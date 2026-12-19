@@ -21,7 +21,8 @@ namespace Hills
 
         void Link(int from,int to)
         {
-            int bit=to-from==1 ? 0 : to-from==-1 ? 1 : to>from ? 2 : 3;
+            int bit=Array.IndexOf(Directions,to-from);
+            if ((Links[from] & (1<<bit))==0) TrailRevision++;
             Links[from]|=1<<bit;
             Links[to]|=1<<(bit^1);
         }
@@ -49,8 +50,15 @@ namespace Hills
         }
 
         // Integer costs keep ties deterministic. Block the river except at its bridge.
-        int Cost(int cell) => Roads[cell] ? 4 : 9;
-        static readonly int[] Directions = { -Width, -1, 1, Width };
+        // Each pair shares a trail axis. The upper four bits project to
+        // horizontal and vertical screen travel. Roads still follow grid edges.
+        static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
+        int Cost(int from,int to)
+        {
+            int run=Math.Abs(to-from);
+            if(run==Width+1 || run==Width-1) return 13; // round(9 * sqrt(2))
+            return Roads[to] ? 4 : 9;
+        }
         int Route(int start, int end, List<int> path)
         {
             path?.Clear();
@@ -86,7 +94,10 @@ namespace Hills
                 {
                     int next = cell + direction;
                     if (next < 0 || next >= Cells || Math.Abs(CellX(next) - CellX(cell)) > 1) continue;
-                    int distance = distances[cell] + Cost(next);
+                    int dx=CellX(next)-CellX(cell);
+                    if(dx!=0 && Math.Abs(direction)!=1 &&
+                        (distances[cell+dx]<0 || distances[next-dx]<0)) continue;
+                    int distance = distances[cell] + Cost(cell,next);
                     if (distance >= distances[next]) continue;
                     previous[next] = cell;
                     distances[next] = distance;
@@ -114,8 +125,9 @@ namespace Hills
                     if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path) < 0) return false;
                     w.Revision = MapRevision;
                 }
-                Link(Cell((int)w.X,(int)w.Z),w.Path[w.Cursor]);
-                w.Steps = Cost(w.Path[w.Cursor]);
+                int from=Cell((int)w.X,(int)w.Z);
+                Link(from,w.Path[w.Cursor]);
+                w.Steps = Cost(from,w.Path[w.Cursor]);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

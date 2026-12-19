@@ -195,6 +195,15 @@ namespace Hills
                         Advance(2);
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick left");
                         break;
+                    case 96:
+                        // The touch stick uses GUI coordinates, positive down.
+                        Steer(new Vector2(0,-36));
+                        Advance(2);
+                        if(town.Workers[0].X!=3 || town.Workers[0].Z!=2) throw new Exception("stick up");
+                        Steer(new Vector2(0,36));
+                        Advance(2);
+                        if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick down");
+                        break;
                     case 99: toast=""; Shot("Walk"); break;
                     case 100: orders=true; Shot("Tools"); break;
                     case 101:
@@ -459,6 +468,24 @@ namespace Hills
                     case 237:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
+                        Map(); zoom=world.Size=19; world.Focus(0,0);
+                        break;
+                    case 239: Shot("Habitats"); break;
+                    case 240: case 242: case 244: case 246:
+                        world.Focus(0,0); world.Size=zoom=9;
+                        world.Refresh(45); world.Refresh(1.3f);
+                        var wildlife=world.transform.Find("Woodland visitor");
+                        if(!wildlife || !wildlife.gameObject.activeSelf) throw new Exception("Missing woodland visitor");
+                        world.Focus(wildlife.position.x,-wildlife.position.z);
+                        zoom=world.Size=2.65f;
+                        break;
+                    case 241: Shot("Hare"); break;
+                    case 243: Shot("Fox"); break;
+                    case 247: Shot("Troll"); break;
+                    case 248: world.Refresh(1.5f); Shot("TrollAwake"); break;
+                    case 249:
+                        world.Refresh(10);
+                        if(world.transform.Find("Woodland visitor").gameObject.activeSelf) throw new Exception("Visitor lingered");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }

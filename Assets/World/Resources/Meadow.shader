@@ -9,11 +9,12 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  sampler2D _MainTex, _Routes, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; };
- v2f vert(appdata_base v){
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; };
+ v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
+    o.habitat=v.color.rgb;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
@@ -24,15 +25,19 @@ Shader "Valley/Meadow" {
     float2 meadowUV=float2(.8*p.x+.6*p.y,.6*p.x-.8*p.y)/11;
     float3 clover=palette(tex2D(_Clover,meadowUV).rgb);
     float patches=.65*valleyNoise(.35*p+7)+.35*valleyNoise(1.11*p);
-    float damp=1-smoothstep(1.1,3.8,abs(p.x-8));
+    float3 zone=saturate(i.habitat+(patches-.5)*i.habitat*(1-i.habitat)*1.6);
     grass=lerp(grass,clover*float3(1.14,1.12,1.08),smoothstep(.25,.68,patches));
-    grass*=lerp(float3(1,1,1),float3(.67,.89,1.35),damp);
+    // Moss and needles beneath spruce, warm straw in the birch glades,
+    // and blue-green sedge on either side of the water.
+    grass=lerp(grass,grass*float3(.58,.78,1.06)+float3(.025,.025,.085),zone.r);
+    grass=lerp(grass,grass*float3(1.22,1.02,.84)+float3(.10,.024,.01),zone.g);
+    grass=lerp(grass,clover*float3(.55,.95,1.42)+float3(.018,.035,.10),zone.b);
     float light=valleyNoise(p*.51)*.24 +valleyNoise(p*.14+_Clock*.025)*.23 +.74;
     float3 land=grass*float3(1,.94,1.13)*light*i.light;
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
-    // Keep distinct parallel routes separate. The blue channel records the four
+    // Keep distinct parallel routes separate. The blue channel records the eight
     // incident edges used by real journeys, including both ends of each bend.
     float2 cell=floor(p+.5);
     float2 local=p-cell;
@@ -43,6 +48,11 @@ Shader "Valley/Meadow" {
     float dz=local.y-clamp(local.y,-.5*exits.w,.5*exits.z);
     float dist=length(float2(dx,local.y));
     dist=min(dist,length(float2(local.x,dz)));
+    float4 diagonal=fmod(floor(links/float4(16,32,64,128)),2);
+    float along=clamp(.5*(local.x+local.y),-.5*diagonal.y,.5*diagonal.x);
+    float across=clamp(.5*(local.y-local.x),-.5*diagonal.w,.5*diagonal.z);
+    dist=min(dist,length(local-along));
+    dist=min(dist,length(local-float2(-across,across)));
     float wear=road.r;
     float wander=.095*(valleyNoise(p*1.6)-.5)+.095*(grit-.5);
     float radius=lerp(.115,.30,wear)+.062*road.g;

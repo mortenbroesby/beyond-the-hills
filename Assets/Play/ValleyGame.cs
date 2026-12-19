@@ -296,6 +296,13 @@ namespace Hills
         }
         void InputMap()
         {
+            if(WalkingMode && Input.touchCount==0)
+            {
+                int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
+                var direction=new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
+                    Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
+                if(direction!=Vector2.zero) Steer(direction*36);
+            }
             if(Input.touchCount>=2)
             {
                 Touch a=Input.GetTouch(0),b=Input.GetTouch(1);
@@ -313,7 +320,7 @@ namespace Hills
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
             if(touch && WalkingMode)
             {
-                var delta=new Vector2(point.x,Screen.height-point.y)/scale-StickCentre;
+                var delta=HudPoint(point)-StickCentre;
                 if(down && delta.magnitude<61) { steering=true; dragging=false; }
                 if(steering)
                 {

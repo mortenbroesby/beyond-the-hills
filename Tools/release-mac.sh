@@ -42,10 +42,10 @@ while read -r number sha status result; do
     grep -q 'Built Builds/Web' build.log
     (
       cd project/Builds/Web
-      for asset in index.html manifest.webmanifest troll.png Build/Web.{data,wasm,loader.js,framework.js}; do test -s "$asset"; done
+      for asset in index.html manifest.webmanifest troll.png Build/{Dusk,DuskWide}.jpg Build/Web.{data,wasm,loader.js,framework.js}; do test -s "$asset"; done
       printf '{"version":"%s","commit":"%s"}\n' "$tag" "$sha" > version.json
       sed -i '' "s|Build/Web\\.\\([A-Za-z.]*\\)\"|Build/Web.\\1?v=$sha\"|g" index.html
-      zip -q "$root/$tag.zip" index.html version.json manifest.webmanifest troll.png Build/Web.{data,wasm,loader.js,framework.js}
+      zip -q "$root/$tag.zip" index.html version.json manifest.webmanifest troll.png Build/{Dusk,DuskWide}.jpg Build/Web.{data,wasm,loader.js,framework.js}
     )
     mv "$tag.zip" valley.zip
     if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then

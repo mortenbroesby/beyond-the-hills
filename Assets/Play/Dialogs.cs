@@ -37,7 +37,7 @@ namespace Hills
 
         void Dialog()
         {
-            Box(new Rect(0,0,W,H),new Color(.02f,.08f,.055f,.57f),0);
+            Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             bool confirm=panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
             float height=confirm ? 208 : panel==Panel.Settings && !playing ? 354 : 492;
