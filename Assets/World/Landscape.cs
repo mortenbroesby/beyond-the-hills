@@ -8,7 +8,7 @@ namespace Hills
     {
         Texture2D paths;
         readonly Color32[] mask = new Color32[64*64];
-        readonly List<Transform> groves = new List<Transform>();
+        readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
         readonly List<int> stages = new List<int>();
 
@@ -37,28 +37,63 @@ namespace Hills
             terrain.SetTexture("_Routes",paths);
             Draw("Meadow and stream",mesh,terrain);
             Bridge();
-            var rand = new System.Random(391);
-            float Roll() => (float)rand.NextDouble();
-            for (int j=0;j<3750;j++)
+            Woodland();
+        }
+
+        // Reserve ground, not the entire painted canopy. Tree crowns may meet,
+        // but no two trunks, rocks or flower patches share a fine cell.
+        static bool Reserve(HashSet<Vector2Int> used,GridFootprint area)
+        {
+            for(int z=area.GZ;z<=area.MaxGZ;z++)
+                for(int x=area.GX;x<=area.MaxGX;x++)
+                    if(used.Contains(new Vector2Int(x,z))) return false;
+            for(int z=area.GZ;z<=area.MaxGZ;z++)
+                for(int x=area.GX;x<=area.MaxGX;x++)
+                    used.Add(new Vector2Int(x,z));
+            return true;
+        }
+
+        void Woodland()
+        {
+            var random=new System.Random(391);
+            var used=new HashSet<Vector2Int>();
+            float Roll() => (float)random.NextDouble();
+            int extent=50*Town.Subdivisions;
+            for(int j=0;j<6000;j++)
             {
-                float x=Roll()*100-50, z=Roll()*100-50;
-                if (Abs(x-8)<2 || x*x+z*z<22) continue;
-                bool inner=Abs(x)<=26 && Abs(z)<=26;
-                float forest=PerlinNoise(18+x*.092f,23+z*.092f);
-                if (inner && Roll()>(Abs(x)<10 && Abs(z)<9 ? .22f : SmoothStep(.08f,.99f,(forest-.32f)*2.6f))) continue;
-                float width=inner ? 1.24f+Roll()*(forest+.57f) : 1.5f+Roll()*1.8f;
-                var tree=Place("Nordic",Roll()<.34f+.23f*Sin(z*.25f) ? 4 : 5,x,z,width,width*.36f);
-                if (inner) groves.Add(tree);
+                int side=Roll()<.34f ? 3 : 2;
+                var area=new GridFootprint(random.Next(-extent,extent),random.Next(-extent,extent),side,side);
+                float x=area.CentreX,z=area.CentreZ;
+                if(Abs(x-8)<2.1f || x*x+z*z<22) continue;
+                float stand=PerlinNoise(18+x*.092f,23+z*.092f);
+                float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
+                float density=SmoothStep(.04f,1,(stand*.77f+thicket*.23f-.29f)*2.65f);
+                if(Abs(x)<10 && Abs(z)<9) density*=.36f;
+                if(Roll()>density || !Reserve(used,area)) continue;
+                float width=side*Width*(1.46f+.32f*Roll());
+                int species=Roll()<.18f+.53f*thicket ? 4 : 5;
+                var tree=Place("Nordic",species,x,z,width,width*.36f);
+                if(Abs(x)<=Town.Radius+6 && Abs(z)<=Town.Radius+6) groves.Add((tree,area,true));
             }
-            for (float z=-25;z<=25;z+=.42f+Roll()*.72f)
+            Flowers(random,used);
+        }
+
+        void RefreshGroves()
+        {
+            foreach(var (root,area,tree) in groves)
             {
-                if (Abs(z)<.95f) continue;
-                float bend=8-.18f*Sin(z*.82f)-.12f*Sin(z*1.7f);
-                float bank=1.14f+.14f*Cos(z*.98f);
-                foreach (int side in new[]{-1,1})
-                    Place("Yard",3,bend+side*(bank+Roll()*.11f),z,.34f+Roll()*.63f,.19f);
+                bool show=!town.Occupied(area);
+                // The camera looks along (+x,-z). Check the ground behind the
+                // trunk too, so a crown cannot cover a path, yard or garden.
+                if(tree)
+                {
+                    // A tall spruce projects up to three trunk widths along
+                    // each map axis. Widen the upper checks for the branches.
+                    for(int offset=1; show && offset<=area.Width*3;offset+=2)
+                        show=!town.Occupied(new GridFootprint(area.GX+offset-1,area.GZ-offset-1,area.Width+2,area.Height+2));
+                }
+                root.gameObject.SetActive(show);
             }
-            Flowers(rand);
         }
 
         int lastRevision=-1;
@@ -75,11 +110,11 @@ namespace Hills
                     byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
                     byte links=(byte)town.Edges(x,z);
                     if (mask[k].r==wear && mask[k].g==built && mask[k].b==links) continue;
+                    if ((wear==0)!=(mask[k].r==0)) roadChanged=true;
                     mask[k]=new Color32(wear,built,links,255);
                     dirty=true;
                 }
             if (!dirty) return;
-            roadChanged=true;
             paths.SetPixels32(mask);
             paths.Apply();
         }
@@ -109,6 +144,28 @@ namespace Hills
             }
         }
 
+        // A square parcel projects to its diagonal at the fixed isometric bearing.
+        public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {
+            Kind.Hall => .96f, Kind.Woodcutter => .69f, Kind.Sawmill => .91f,
+            Kind.Quarry => .80f, Kind.Farm => .81f, Kind.Windmill => .95f,
+            Kind.Bakery => .79f, _ => .8f
+        });
+
+        Transform FinishedBuilding(Kind kind,int x,int z)
+        {
+            float width=BuildingWidth(kind);
+            float radius=width*.38f;
+            return kind switch {
+                Kind.Hall => Place("Workshops",0,x,z,width,radius),
+                Kind.Woodcutter => Place("Nordic",0,x,z,width,radius),
+                Kind.Sawmill => Place("Nordic",1,x,z,width,radius),
+                Kind.Quarry => Place("Workshops",1,x,z,width,radius),
+                Kind.Farm => Place("Workshops",2,x,z,width,radius),
+                Kind.Windmill => Place("Workshops",3,x,z,width,radius),
+                _ => Place("Nordic",2,x,z,width,radius)
+            };
+        }
+
         void Buildings()
         {
             bool changes=houses.Count!=town.Sites.Count;
@@ -123,8 +180,14 @@ namespace Hills
             {
                 var site=town.Sites[i];
                 int stage=site.Complete ? 3 : site.Progress>=.55f ? 2 : site.Progress>0 ? 1 : 0;
-                int key=stage+4*(int)site.Kind;
                 int x=site.X,z=site.Z;
+                // The front apron can be shared with a road. Refresh its
+                // ornaments when either side becomes a route.
+                int key=stage+4*(int)site.Kind;
+                if (RouteAt(x-1,z+1)) key|=32;
+                if (RouteAt(x+1,z+1)) key|=64;
+                if (!site.Complete && site.Planks>0) key|=128;
+                if (!site.Complete && site.Stones>0) key|=256;
                 if (i<houses.Count)
                 {
                     if (stages[i]==key && houses[i].position==Ground(x,z)) continue;
@@ -133,35 +196,20 @@ namespace Hills
                 else { houses.Add(null); stages.Add(-1); }
                 changes=true;
                 stages[i]=key;
+                float width=BuildingWidth(site.Kind);
+                float radius=width*.38f;
                 houses[i]=stage switch {
-                    0 => Place("Yard",0,x,z,3.45f,1.38f),
-                    1 => Place("Yard",1,x,z,3.48f,1.38f),
-                    2 => Place("Nordic",3,x,z,3.56f,1.38f),
-                    _ => site.Kind switch {
-                        Kind.Hall => Place("Workshops",0,x,z,3.88f,1.47f),
-                        Kind.Woodcutter => Place("Nordic",0,x,z,3.15f,1.3f),
-                        Kind.Sawmill => Place("Nordic",1,x,z,3.95f,1.48f),
-                        Kind.Quarry => Place("Workshops",1,x,z,3.5f,1.33f),
-                        Kind.Farm => Place("Workshops",2,x,z,3.67f,1.39f),
-                        Kind.Windmill => Place("Workshops",3,x,z,3.92f,1.49f),
-                        _ => Place("Nordic",2,x,z,3.58f,1.36f)
-                    }
+                    0 => Place("Yard",0,x,z,width,radius),
+                    1 => Place("Yard",1,x,z,width,radius),
+                    2 => Place("Nordic",3,x,z,width,radius),
+                    _ => FinishedBuilding(site.Kind,x,z)
                 };
                 houses[i].name=site.Kind.ToString();
                 Outfit(houses[i],site);
             }
             if (changes || roadChanged)
             {
-                foreach (var tree in groves)
-                {
-                    float x=tree.position.x,z=-tree.position.z;
-                    int cellX=RoundToInt(x),cellZ=RoundToInt(z);
-                    bool clear=town.Road(cellX,cellZ) || town.Worn(cellX,cellZ)>0;
-                    if(tree.name=="Nordic" && (town.Worn(cellX+1,cellZ-1)>0 || x*x+z*z<22)) clear=true;
-                    foreach (var site in town.Sites)
-                        if (Abs(x-site.X)<1.83f && Abs(z-site.Z)<1.83f) { clear=true; break; }
-                    tree.gameObject.SetActive(!clear);
-                }
+                RefreshGroves();
                 roadChanged=false;
             }
         }

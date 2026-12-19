@@ -1,6 +1,6 @@
 # Start here
 
-[Build a village](game-design.md#play-today) with eight workers. Start the timber chain, lay a shortcut and bring four loaves to the hall. That unlocks biscuits at the bakery. Keep growing the village for as long as you like.
+[Build a village](game-design.md#play-today) with eight workers. Start the timber chain, lay a shortcut and bring four loaves to the hall. That unlocks biscuits at the bakery. Or [play as a villager](README.md#play-as-a-villager), plant a garden and deliver grain yourself.
 
 - **Play or build** with the [README](README.md#build-and-check).
 - **Understand the game** through the [manual](game-design.md), [current capabilities](game-design.md#implementation-index) and [deferred expedition proposal](game-design.md#the-mill-beyond-the-bridge).

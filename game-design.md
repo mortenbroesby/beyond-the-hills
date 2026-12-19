@@ -64,6 +64,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
+**Try a garden.** [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
+
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
 
 [Current quantities](#two-sets-of-numbers) · [Controls](Assets/Play/ValleyGame.cs) · [Production and roads](Tests/Program.cs)
@@ -374,9 +376,11 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 **Fixed isometric camera (B, originally provisional)**
 
-Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Personal character control comes later. Revisit zoom limits and rendering after testing engine and asset constraints.
+Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Pull back to resume village management. Revisit zoom limits and rendering after testing engine and asset constraints.
 
 Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+
+**Personal play amendment · 19 December 2026.** The first demo deferred direct control to focus on settlement management. The owner’s request to play as an inhabitant and subdivide building tiles brings a small part of that experience forward. Personal actions share the same supplies and clock. The exact subdivision count is tuning.
 
 **Visual amendment · 19 December 2026.** The original provisional angle protected orientation and shared assets while the team tested feasibility. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) now requires [symmetric isometric projection](art-direction.md#projection) so footprints and construction stages align. Keep smooth zoom. Exact zoom limits and implementation remain open.
 
@@ -432,7 +436,7 @@ The three earlier city-management studies below survive as **gameplay questions*
 
 Select the riverside sawmill. Keep its forest suppliers, open cutting floor, input piles, outgoing boards and a consumer in the same frame. A round cut end should still read as a log among other workers hauling pale, square planks. The wheel, saw and changing stacks should reveal activity. A compact selection panel can confirm the recipe and progress. Try stopping supply. Can you tell the difference between no timber, an idle saw and no room for boards?
 
-**Compare today.** Follow a [worker](Assets/World/Workers.cs) from the hall to a workshop. Workers share the same illustrated poses. Check the selected worker’s task to identify the journey.
+**Compare today.** Follow a [worker](Assets/World/Workers.cs) from the hall to a workshop. Each villager keeps a distinct appearance across jobs. Match their hair and clothing to the People list. Check the selected worker’s task to identify the journey.
 
 ### Does the building need those planks?
 
@@ -506,7 +510,7 @@ The old short scenario is superseded. The roughly 30-minute session is the targe
 - Ask an uncoached player to [follow a loaf](#who-can-use-a-load) during a road change and try each crossing. Can they retreat, recover and continue without accepting guidance?
 - After the return, ask what changed, where the party can now go and why someone might still choose bread. If the answer is only “the quest is complete”, revisit the reward.
 
-Use a single authored valley, shared resources and one fixed resource setup here. Defer world generation, household simulation, wages, full seasons, scarcity settings, advanced construction, other cultures, generational play and personal control.
+Use a single authored valley, shared resources and one fixed resource setup here. Defer world generation, household simulation, wages, full seasons, scarcity settings, advanced construction, other cultures, generational play and personal progression.
 
 ## The far bank in winter
 
@@ -518,9 +522,11 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-District management comes first. Later you might zoom down, control a resident or avatar, follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
+An existing worker can leave the automatic roster to move and tend a garden. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. The planting panel groups squares into aligned 6 × 6 parcels. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Flowers and fence sections are decorative. Planting is free. Growth takes 30 simulation seconds. Harvesting moves one grain into the worker’s hands. Village mode returns the worker to the hall to resume automatic work.
 
-Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). Who the avatar is, how a schedule resumes and how far intervention extends remain open.
+Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
+
+Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
 
@@ -535,11 +541,11 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [05 · Discovery](#decision-05) | Deferred. Four loaves at the hall unlock biscuits locally. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
-| [08 · People](#decision-08) | Named workers with individual jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
+| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with player-placed workshops. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
-| [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. No demolition. [Tests](Tests/Program.cs) |
+| [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Fixed crew. No migration or households. [Town](Assets/Simulation/Town.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
@@ -553,8 +559,8 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
-| [26 · Camera](#decision-26) | Orthographic view with zoom and pan. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | Worker, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [26 · Camera](#decision-26) | Orthographic zoom, pan and [personal control](Assets/Simulation/Meadow.cs). Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
+| [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Shared pause and speed controls. No seasonal calendar. [Clock](Assets/Play/ValleyGame.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
 | [30 · Sandbox](#decision-30) | Open-ended village. Production continues after the first biscuit as space and supplies permit. [Town](Assets/Simulation/Town.cs) |
@@ -565,7 +571,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 - **People and places.** What thresholds govern migration, household hardship, teaching and risk? Which decisions can a delegate make alone? What protects a peaceful settlement on contested land?
 - **Flow.** How should distance, demand, capacity and reserves break ties? When does a path wear in? What does a road carry? What can be recovered after installation?
 - **Environment and time.** Measure depletion and renewal rates, slope limits, the effects of winter, shift patterns and [trial clock settings](#decision-28). The default mode is settled. Its rates are not.
-- **Presentation and personal agency.** Which zoom limits work under crowding? How much can a resident control directly, whose schedule resumes and who is the avatar? See [one world at two scales](#one-world-at-two-scales).
+- **Presentation and personal agency.** Which zoom limits work under crowding? Which jobs should a resident perform directly beyond gardening? See [one world at two scales](#one-world-at-two-scales).
 
 ## Glossary
 

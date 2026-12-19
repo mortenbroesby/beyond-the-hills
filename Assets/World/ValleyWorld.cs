@@ -9,7 +9,7 @@ namespace Hills
     {
         public Camera View;
         public Vector2 Centre { get; private set; }
-        public float Size { get => View.orthographicSize; set => View.orthographicSize = Clamp(value, 2.4f, 24); }
+        public float Size { get => View.orthographicSize; set => View.orthographicSize = Clamp(value, .75f, 24); }
         Town town;
         float clock;
         readonly List<Object> owned = new List<Object>();
@@ -18,6 +18,8 @@ namespace Hills
         Material[] materials;
         Mesh quad;
         Transform preview;
+        Kind shownKind;
+        Vector2Int shownAnchor;
         readonly MaterialPropertyBlock props = new MaterialPropertyBlock();
 
         T Keep<T>(T asset) where T : Object { owned.Add(asset); return asset; }
@@ -49,7 +51,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Clover"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             Figures();
@@ -100,8 +102,10 @@ namespace Hills
                 mat.SetFloat("_Mist",0);
             }
             Roads();
+            Gardens();
             Buildings();
             Animate();
+            VillagerMarker();
         }
 
         MeshRenderer Draw(string label, Mesh mesh, Material material, Transform parent = null)
@@ -116,7 +120,7 @@ namespace Hills
             return renderer;
         }
 
-        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, int dye=0, float sway=0)
+        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0)
         {
             var tex = sheets[sheet];
             r.enabled=true;
@@ -127,7 +131,6 @@ namespace Hills
             props.Clear();
             props.SetTexture("_MainTex", tex);
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
-            props.SetFloat("_Dye",dye);
             props.SetFloat("_Sway",sway);
             r.SetPropertyBlock(props);
         }
@@ -164,17 +167,31 @@ namespace Hills
             patch.localScale = new Vector3(radius*2,radius*1.64f,1);
         }
 
-        public void Preview(int x,int z,int size,bool valid)
+        public void HidePreview()
         {
-            if (!preview) preview = Draw("Placement",quad,shade).transform;
-            preview.gameObject.SetActive(size>0);
-            if (size<=0) return;
-            preview.position = Ground(x,z)+new Vector3(-size*.5f,.035f,-size*.5f);
-            preview.rotation = Quaternion.Euler(90,0,0);
-            preview.localScale = new Vector3(size,size,1);
-            props.Clear();
-            props.SetFloat("_Outline",valid ? 1 : -1);
-            preview.GetComponent<MeshRenderer>().SetPropertyBlock(props);
+            if(preview) preview.gameObject.SetActive(false);
+            GardenCursor(0,0,false);
+        }
+
+        // The hall is never a build option. A missing workshop means a road node.
+        public void Preview(int x,int z,Kind kind,bool valid)
+        {
+            bool building=kind!=Kind.Hall;
+            var bounds=building ? Town.Yard(x,z) : Town.StepArea(x,z);
+            GuideArea(bounds,0,0,valid ? 1 : -1);
+            if(!building || !valid)
+            {
+                if(preview) preview.gameObject.SetActive(false);
+                return;
+            }
+            if(!preview || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
+            {
+                if(preview) Destroy(preview.gameObject);
+                preview=FinishedBuilding(kind,x,z);
+                shownAnchor=new Vector2Int(x,z);
+                shownKind=kind;
+            }
+            preview.gameObject.SetActive(true);
         }
     }
 }

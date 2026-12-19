@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -21,71 +22,96 @@ namespace Hills
             return root;
         }
 
-        void Flowers(System.Random random)
+        void Flowers(System.Random random,HashSet<Vector2Int> used)
         {
-            float Unit() => (float)random.NextDouble();
-            for(int i=0;i<440;i++)
+            // Small colonies share a species and leave gaps between patches.
+            int extent=(Town.Radius+1)*Town.Subdivisions;
+            for(int i=0;i<270;i++)
             {
-                float x=Unit()*54-27, z=Unit()*54-27;
-                if(Abs(x-8)<1.15f || Abs(x-8)<3 && Abs(z)<1.4f) continue;
-                int tile=random.Next(8,12);
-                float size=tile==9 ? .25f : .45f;
-                groves.Add(Detail(tile,x,z,size*(.85f+.85f*Unit())));
-                if(i%2==0) groves.Add(Detail(11,x+.31f,z+.14f,.22f+Unit()*.23f));
+                int gx=random.Next(-extent,extent),gz=random.Next(-extent,extent);
+                int tile=random.Next(8,12), count=random.Next(2,5);
+                for(int j=0;j<count;j++)
+                {
+                    var area=new GridFootprint(gx+random.Next(-1,2),gz+random.Next(-1,2),1,1);
+                    float x=area.CentreX,z=area.CentreZ;
+                    if(Abs(x-8)<1.5f || !Reserve(used,area)) continue;
+                    float width=Width*(.68f+.31f*(float)random.NextDouble());
+                    var patch=Detail(j==0 ? 11 : tile,x,z,width);
+                    groves.Add((patch,area,false));
+                }
             }
-            for(int i=-18;i<19;i++)
+
+            // Keep stones and reeds in the river reserve, clear of the bridge.
+            for(int gz=-extent;gz<=extent;gz++)
             {
-                float z=i*.52f;
+                float z=Town.FineCentre(gz);
                 if(Abs(z)<1) continue;
                 float bend=8-.18f*Sin(z*.82f)-.12f*Sin(z*1.7f);
-                foreach(int side in new[]{-1,1})
-                    Detail(i%4==0 ? 8 : 10,bend+side*(.91f+Unit()*.35f),z,.46f+Unit()*.4f);
+                float bank=1.08f+.14f*Cos(z*.98f);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    int gx=Town.Fine(Clamp(bend+side*bank,6.75f,9.25f));
+                    var area=new GridFootprint(gx,gz,1,1);
+                    if(!Reserve(used,area)) continue;
+                    float width=Width*(.85f+.39f*(float)random.NextDouble());
+                    if(random.Next(3)==0) Detail(gz%4==0 ? 8 : 10,area.CentreX,z,width);
+                    else Place("Yard",3,area.CentreX,z,width,width*.32f);
+                }
             }
-            Detail(14,5.75f,-1,.76f);
-            Detail(8,5.95f,-.89f,.42f);
         }
+
+        bool RouteAt(int x,int z) => town.Road(x,z) || town.Worn(x,z)>0;
 
         void Outfit(Transform house,Site site)
         {
-            void Add(int tile,float dx,float dz,float width) => Detail(tile,site.X+dx,site.Z+dz,width,house);
+            // Coordinates below are cells in the six-by-six parcel. The two
+            // central columns on its near edge stay open for the entrance.
+            var yard=Town.Yard(site.X,site.Z);
+            void Add(int tile,int col,int row,int span=1)
+            {
+                var area=new GridFootprint(yard.GX+col,yard.GZ+row,span,1);
+                if (RouteAt(Town.Parent(area.GX),Town.Parent(area.GZ))) return;
+                Detail(tile,area.CentreX,area.CentreZ,Width*(span==1 ? .94f : 1.65f),house);
+            }
             if(!site.Complete)
             {
-                if(site.Planks>0) Add(1,-.82f,.9f,.65f);
-                if(site.Stones>0) Add(2,.72f,.96f,.53f);
+                if(site.Planks>0) Add(1,0,5,2);
+                if(site.Stones>0) Add(2,4,5,2);
                 return;
             }
-            Add(8,-1.13f,-.45f,.58f);
-            Add(9,-1.02f,-.17f,.37f);
-            Add(11,.86f,1.02f,.39f);
+            if(site.Kind!=Kind.Sawmill)
+            {
+                Add(8,0,3);
+                Add(9,0,4);
+            }
             switch(site.Kind)
             {
                 case Kind.Hall:
-                    Add(12,-1.3f,-.87f,1.35f);
-                    Add(15,1.14f,.82f,.87f);
-                    Add(13,-1.63f,-.78f,.78f);
-                    Add(8,-1.55f,-1.29f,.42f);
+                    Add(12,0,1,2);
+                    Add(15,4,5,2);
+                    Add(13,0,2);
                     break;
-                case Kind.Woodcutter: Add(0,-.7f,1,.85f); break;
+                case Kind.Woodcutter: Add(0,0,5,2); break;
                 case Kind.Sawmill:
-                    Add(1,.54f,1.25f,.73f);
+                    Add(1,4,5,2);
                     var pool=Draw("Millpond",quad,shade,house);
                     pool.transform.localRotation=Quaternion.Euler(90,0,0);
-                    pool.transform.localScale=new Vector3(1.7f,1.87f,1);
-                    pool.transform.localPosition=new Vector3(-1.82f,.02f,-.79f);
+                    pool.transform.localScale=new Vector3(3*Width,2*Width,1);
+                    pool.transform.localPosition=new Vector3(-3*Width,.02f,-Width);
                     props.Clear();
                     props.SetFloat("_Pool",1);
                     pool.SetPropertyBlock(props);
-                    Add(11,-1.47f,.36f,.42f);
-                    Add(10,-1.44f,-.92f,.51f);
+                    Add(11,0,1);
+                    Add(10,0,0);
                     break;
-                case Kind.Quarry: Add(2,-.92f,1.14f,.83f); break;
+                case Kind.Quarry: Add(2,0,5,2); break;
                 case Kind.Farm:
-                    Add(12,-1.32f,-.51f,1.24f);
-                    Add(13,-1.48f,.12f,.72f);
-                    Add(3,.64f,1.06f,.59f);
+                    Add(12,0,1,2);
+                    Add(13,0,2);
+                    Add(3,4,5,2);
                     break;
-                case Kind.Windmill: Add(4,.59f,.99f,.57f); break;
-                case Kind.Bakery: Add(9,.54f,1.15f,.57f); break;
+                case Kind.Windmill: Add(4,4,5,2); break;
+                case Kind.Bakery: Add(9,4,5); break;
             }
         }
     }

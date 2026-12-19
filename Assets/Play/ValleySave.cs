@@ -35,7 +35,7 @@ namespace Hills
                 var t=save?.Town;
                 if(save==null || save.Build!=CurrentBuild || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
-                    t.Recoveries==null ||
+                    t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 foreach(var s in t.Sites)

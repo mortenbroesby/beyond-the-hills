@@ -16,16 +16,15 @@ namespace Hills
             public bool Rear,Flip;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        static readonly Vector2[,] TowardFeet = {
-            { new Vector2(198,351), new Vector2(178,341), new Vector2(154,356), new Vector2(133,341) },
-            { new Vector2(198,357), new Vector2(178,339), new Vector2(154,357), new Vector2(133,341) },
-            { new Vector2(198,346), new Vector2(178,336), new Vector2(154,346), new Vector2(133,330) }
-        };
-        static readonly Vector2[,] AwayFeet = {
-            { new Vector2(213,344), new Vector2(185,340), new Vector2(158,347), new Vector2(140,342) },
-            { new Vector2(213,340), new Vector2(185,337), new Vector2(158,344), new Vector2(140,337) },
-            { new Vector2(213,342), new Vector2(185,338), new Vector2(158,344), new Vector2(140,338) }
-        };
+        // Roster order is stable across jobs and saves. Each person has a row
+        // of three near and three far poses, mirrored for the other two bearings.
+        static readonly float[] Heights={1f,.96f,1.08f,.98f,1.01f,.99f,1.09f,.97f};
+        public static string FolkSheet(int i) => i<4 ? "VillagersA" : "VillagersB";
+        public static Rect FolkFrame(int i,bool rear,int phase)
+        {
+            int column=(rear ? 3 : 0)+(phase==3 ? 1 : phase);
+            return new Rect(column*256+3,i%4*256+3,250,250);
+        }
 
         void Figures()
         {
@@ -60,7 +59,7 @@ namespace Hills
                     actor.Distance=Repeat(actor.Distance+motion.magnitude,1.12f);
                     actor.Pose=FloorToInt(actor.Distance/.28f);
                 }
-                if (w.Task==Work.Idle || w.Task==Work.Processing)
+                if (w.Task==Work.Idle || w.Task==Work.Processing || (w.Task==Work.Manual && w.Steps==0))
                 {
                     actor.Pose=1;
                     if (w.Task==Work.Idle) { actor.Rear=false; actor.Flip=i%4>=2; }
@@ -71,21 +70,33 @@ namespace Hills
                 float yard=1-SmoothStep(0,1,Vector2.Distance(pos,Vector2.up)/1.35f);
                 float right=(i%4-1.5f)*1.08f+(i/4)*.43f-.71f;
                 float near=.79f+(i/4)*1.68f+Sin(i*3.4f)*.51f;
-                pos+=yard*new Vector2(right-near,right+near)*.7071f;
+                if (town.Controlled!=i) pos+=yard*new Vector2(right-near,right+near)*.7071f;
+                else if (w.Task==Work.Manual)
+                {
+                    // Work from the far corner of an occupied tile. Leave the
+                    // small plants visible while the villager tends the bed.
+                    var tile=new Vector2Int(RoundToInt(pos.x),RoundToInt(pos.y));
+                    if (gardenTiles.Contains(tile))
+                    {
+                        float reach=1-SmoothStep(0,1,Vector2.Distance(pos,tile)*2);
+                        pos+=new Vector2(.51f,-.51f)*reach;
+                    }
+                }
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*(Abs(pos.x-8)<1.55f && Abs(pos.y)<.7f ? .105f : 0);
 
-                int row=w.Cargo==Good.Log ? 1 : w.Cargo==Good.Plank ? 2 : 0;
-                var foot=(actor.Rear ? AwayFeet : TowardFeet)[row,actor.Pose];
-                var rect=new Rect(actor.Pose*362,row*362,362,362);
-                var pivot=new Vector2(foot.x/362,1-foot.y/362);
-                Frame(actor.Body,actor.Rear ? "MartaAway" : "MartaToward",rect,
-                    (actor.Rear ? 1.04f : .99f)*(1+(i%3-1)*.05f),pivot,actor.Flip,i);
-                actor.Bundle.enabled=row==0 && w.Cargo!=Good.None;
+                var rect=FolkFrame(i,actor.Rear,actor.Pose);
+                float height=Heights[i];
+                float stance=actor.Pose%2==0 ? .045f : .03f;
+                Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip);
+                actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
                 {
+                    bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
                     var pack=actor.Bundle;
-                    Frame(pack,"Harvest",HarvestCell((int)w.Cargo-1),.43f,new Vector2(.5f,.5f));
-                    pack.transform.localPosition+=View.transform.rotation*new Vector3(actor.Flip ? -.21f : .21f,.4f,-.05f);
+                    Frame(pack,"Harvest",HarvestCell((int)w.Cargo-1),timber ? .53f : .38f,new Vector2(.5f,.5f),actor.Flip);
+                    float offset=actor.Rear ? .19f : .075f;
+                    pack.transform.localPosition+=View.transform.rotation*new Vector3(
+                        actor.Flip ? -offset : offset,height*(.39f+stance),actor.Rear ? .04f : -.05f);
                 }
             }
         }

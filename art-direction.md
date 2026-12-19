@@ -42,6 +42,10 @@ Combine heritage knits and embroidery with familiar work jackets, dungarees, rol
 
 **Marta** is the first test. Keep her braid, red knitted cap, patterned sweater, blue work dungarees and boots readable. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
 
+### Current cast
+
+Match [the eight villagers at the hall](captures/Folk.png) to their [People portraits](captures/People.png). [Sheet A](Assets/Resources/VillagersA.png) contains Marta in a red cap, Liv with a silver bun and embroidered dress, Erik in a blue work jacket and flat cap, and Signe in a green coat with natural curls. [Sheet B](Assets/Resources/VillagersB.png) contains Nils in spectacles and ochre knitwear, Ida with a blonde ponytail and floral hem, Oskar with a copper beard and leather apron, and Freja in a red scarf and rust jacket. Keep the roster order stable. Each row has three poses facing down-right and three facing up-right. Mirror for leftward travel. Draw goods separately so the courier keeps the same clothes throughout a delivery.
+
 ## Projection
 
 The title vista may have a horizon and painterly perspective. **Gameplay is strictly isometric.** Use a fixed orthographic camera with no perspective convergence. Start with 45° yaw and approximately 35.264° downward elevation. The acceptance test is symmetric projection of equal ground axes, not a match to a painted roof or a particular editor field.
@@ -83,7 +87,7 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 | First impression | [Separate logo and vista](Assets/Resources) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
-| People | [Eight workers share walking sheets](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
+| People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
 
 ### Reusing the illustrations
@@ -91,6 +95,12 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) samples the same workshop images the player places. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
 ### What the camera test showed
+
+The [shared grid](Assets/Simulation/GridFootprint.cs) defines every playable footprint. Snap trunks and flower clusters to cell centres, reserve ground for the trunk and leave space for the crown near a busy path. Trees can meet in woodland. The [placement preview](captures/Preview.png) uses the finished workshop and the same bounds as construction, including the entrance strip. Keep the walking route clear of yard props.
+
+In [portrait](captures/PortraitOpening.png), keep stock and time at the top and the primary actions in one bottom row. Put secondary tools under More. Frame the selected patch above the enlarged [planting controls](captures/PortraitPlanting.png). Preserve the camera bearing in either orientation.
+
+In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show the fine lattice only on the active tile. Keep its outline on the terrain, mark the controlled worker in gold and leave the bed visible below their feet. The enlarged planting panel supports touch selection.
 
 The wider valley uses the same camera at sizes 2.4, 7.5, 16 and 24. On level ground, the two road axes pitch 30° in opposite directions from the horizontal. Outside the central meadow routes follow the contours. The [foundation mesh](Assets/World/Foundations.cs) fits two measured edges on each rectangular workshop illustration to those axes. The Mac player verifies 12 selected edges at all four sizes. This includes the farm fence and quarry loading platform. The round windmill has no rectangular sill to calibrate. Check the [road](captures/Road.png) and [full valley](captures/Valley.png) visually as well. Measurements apply to the selected anchors, not every painted line.
 
@@ -110,6 +120,6 @@ The candidate retained equal lengths at sizes 16 and 5 (36.74 and 117.58 px resp
 
 ## Proposed sequence
 
-Keep the working projection and economy. Review the [title and delivery](README.md#captures) at three scales before extending the kit. The next visual priority is Marta’s wardrobe and readable movement, then consistent construction art, moving machinery and a quiet folklore detail. Inspect tall-object occlusion in motion before choosing between layered illustrations and a shallow mesh. Keep input, scene and simulation tests together.
+Keep the working projection and economy. Review the [title and delivery](README.md#captures) at three scales before extending the kit. Next check foot contact and grip on each load, then moving machinery and a quiet folklore detail. Inspect tall-object occlusion in motion before choosing between layered illustrations and a shallow mesh. Keep input, scene and simulation tests together.
 
 **Evidence for approval.** Run the [headless and windowed checks](README.md#build-and-check). Keep the [economic tests](Tests/Program.cs) for priority, interruption, recovery, cancellation and conservation. Verify inspection alone makes no order, priority leaves dispatched goods in transit and suspension recalls the worker without losing staged supplies. Test keyboard and mouse, persisted preferences, focus return, both pause states, reset and quit cancellation, and a small window. Capture title, settings, opening view and a busy delivery at far, middle and near zoom from the packaged game. Record device, resolution, timings, placeholders, untested paths and the largest remaining mismatch. Compare with 01–03 and the current baseline before scaling production.

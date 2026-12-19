@@ -9,7 +9,10 @@ namespace Hills
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
         Texture2D vista,logo,harvest,nordic,workshops,wash;
+        Texture2D[] folk;
         float scale,W,H;
+        bool narrow => W<730;
+        bool more;
         readonly List<Rect> zones=new List<Rect>();
         GUIStyle font;
         void LoadArt()
@@ -24,6 +27,7 @@ namespace Hills
                     wash.SetPixel(x,y,c);
                 }
             wash.Apply(false,true);
+            folk=new[]{Resources.Load<Texture2D>(ValleyWorld.FolkSheet(0)),Resources.Load<Texture2D>(ValleyWorld.FolkSheet(4))};
             vista=Resources.Load<Texture2D>("Vista");
             logo=Resources.Load<Texture2D>("Logo");
             harvest=Resources.Load<Texture2D>("Harvest");
@@ -36,6 +40,13 @@ namespace Hills
             GUI.DrawTextureWithTexCoords(r,sheet,new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
                 region.width/sheet.width,region.height/sheet.height));
         }
+        void Portrait(int index,float x,float y,float size)
+        {
+            Rect region=ValleyWorld.FolkFrame(index,false,1);
+            region.x+=48;
+            region.height=region.width=154;
+            Sprite(new Rect(x,y,size,size),folk[index/4],region);
+        }
         void Icon(float x,float y,float size,int tile) =>
             Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(tile));
 
@@ -44,7 +55,7 @@ namespace Hills
             var r=new Rect(x,y,width,44);
             bool highlight=selected || r.Contains(Event.current.mousePosition);
             if(highlight) Box(r,Pine,9);
-            Label(x,y,width,44,name,18,true,highlight ? Cream : Pine);
+            Label(x,y,width,44,name,narrow?14:17,true,highlight ? Cream : Pine);
             return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         bool OverInterface(Vector2 p)
@@ -83,27 +94,27 @@ namespace Hills
             if(Event.current.type==EventType.Layout) return;
             if(Event.current.type==EventType.Repaint) zones.Clear();
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
-            scale=Min(Screen.width/1050f,Screen.height/620f);
+            scale=Min(Screen.width/390f,Screen.height/560f);
             W=Screen.width/scale; H=Screen.height/scale;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             if(!playing)
             {
                 GUI.DrawTexture(new Rect(0,0,W,H),vista,ScaleMode.ScaleAndCrop);
-                var mark=new Rect(19,5,403,269);
-                GUI.DrawTexture(new Rect(0,0,540,374),wash);
+                var mark=narrow ? new Rect(W/2-175,12,350,232) : new Rect(19,5,403,269);
+                GUI.DrawTexture(new Rect(mark.center.x-242,0,540,374),wash);
                 GUI.DrawTexture(mark,logo,ScaleMode.ScaleToFit);
                 if(panel==Panel.Title)
                 {
-                    float y=H-232;
-                    Card(54,y,260,218);
-                    if(Button(64,y+10,240,saved==null?"Play":"Continue",true)) StartValley(saved);
-                    if(Button(64,y+61,240,saved==null?"How to play":"New valley"))
+                    float y=H-232,x=narrow?W/2-130:54;
+                    Card(x,y,260,218);
+                    if(Button(x+10,y+10,240,saved==null?"Play":"Continue",true)) StartValley(saved);
+                    if(Button(x+10,y+61,240,saved==null?"How to play":"New valley"))
                     { returnPanel=Panel.Title; Open(saved==null ? Panel.Guide : Panel.StartOver); }
-                    if(Button(64,y+112,240,"Settings")) Settings();
+                    if(Button(x+10,y+112,240,"Settings")) Settings();
 #if UNITY_WEBGL
-                    Label(64,y+160,240,48,"Local browser save",16);
+                    Label(x+10,y+160,240,48,"Local browser save",16);
 #else
-                    if(Button(64,y+163,240,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
+                    if(Button(x+10,y+163,240,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
 #endif
                 }
             }
@@ -111,10 +122,11 @@ namespace Hills
             if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(Time.unscaledTime<toastUntil && toast.Length>0 && (panel==Panel.Map || panel==Panel.Settings))
             {
-                Box(new Rect(W/2-260,72,520,45),Pine);
-                Label(W/2-254,72,508,45,toast,16,true,Cream);
+                float width=Min(W-24,520);
+                Box(new Rect((W-width)/2,72,width,46),Pine);
+                Label((W-width)/2+6,72,width-12,46,toast,16,true,Cream);
             }
-            if(H>W) Label(0,H/2-40,W,80,"Rotate to landscape for a wider view",24,true,Cream);
+
         }
 
         string Goal()
@@ -129,61 +141,69 @@ namespace Hills
         static readonly string[] Jobs={"Village stores","Cut logs","Saw logs into planks","Gather stone","Grow grain","Mill grain into flour","Bake flour into bread"};
         void Hud()
         {
-            Card(14,12,538,58);
-            for(int i=1;i<=7;i++)
+            bool mini=W<760;
+            int[] goods=mini ? (Personal ? GardenGoods : BuildingGoods) : AllGoods;
+            float slot=mini ? 56 : 70;
+            Card(9,10,goods.Length*slot+8,48);
+            for(int i=0;i<goods.Length;i++)
             {
-                float left=19+(i-1)*76;
-                var r=new Rect(left,18,72,46);
-                if(r.Contains(Event.current.mousePosition)) Box(r,Gold);
-                if(i>1) Box(new Rect(left-3,25,1,32),new Color(.14f,.29f,.19f,.35f),0);
-                Icon(left+1,22,38,i-1);
-                Label(left+39,19,34,44,town.Stock[i].ToString(),21,true);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Open(Panel.Goods);
+                float left=13+i*slot;
+                int item=goods[i];
+                Icon(left,mini?20:17,mini?28:34,item-1);
+                Label(left+(mini?27:33),12,slot-(mini?27:33),44,town.Stock[item].ToString(),mini?15:18,true);
             }
-            Card(W-346,12,332,58);
-            if(Tab(W-340,19,96,paused?"Resume":"Pause",paused)) paused=!paused;
-            if(Tab(W-239,19,64,speed+"x",true)) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
-            if(Tab(W-170,19,72,"Save") && Save()) Notice("Valley saved");
-            if(Tab(W-93,19,73,"Menu")) Settings();
-            if(debug) Label(12,120,400,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
-            float x=(W-1020)/2,y=H-70;
-            Card(x,y,334,60);
-            if(Button(x+8,y+8,110,"      Build",true)) Open(Panel.Construct);
-            Icon(x+15,y+14,32,7);
-            if(Tab(x+124,y+8,98,"Road",tool==Tool.Road)) RoadMode();
-            if(Tab(x+228,y+8,98,"Hall")) SelectSite(0,true);
-            Card(x+344,y,420,60);
-            if(Tab(x+350,y+8,94,"People")) Open(Panel.People);
-            if(Tab(x+444,y+8,124,"Buildings")) Open(Panel.Buildings);
-            if(Tab(x+568,y+8,94,"Goods")) Open(Panel.Goods);
-            if(Tab(x+662,y+8,94,"Guide")) Open(Panel.Guide);
-            Card(x+774,y,246,60);
-            if(Tab(x+780,y+8,94,"Home")) Centre();
-            if(Button(x+878,y+8,64,"-",false,true,26)) Magnify(.8f);
-            if(Button(x+948,y+8,64,"+",false,true,22)) Magnify(1.25f);
+            if(GUI.Button(new Rect(9,10,goods.Length*slot+8,48),GUIContent.none,GUIStyle.none)) Open(Panel.Goods);
+            Card(W-186,10,177,48);
+            if(Tab(W-184,12,70,paused?"Resume":"Pause",paused)) paused=!paused;
+            if(Tab(W-114,12,42,speed+"x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
+            if(Tab(W-72,12,61,"Menu")) Settings();
+            if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
+
+            float x=W/2-185,y=H-65;
+            if(!narrow)
+            {
+                Card(W-121,y,112,54);
+                if(Tab(W-117,y+5,52,"−")) Magnify(.8f);
+                if(Tab(W-65,y+5,52,"+")) Magnify(1.25f);
+            }
+            if(Personal) { GardenBar(x,y); return; }
             if(tool!=Tool.Inspect)
             {
                 bool place=tool==Tool.Place;
                 bool ok=target.HasValue && (!place || town.CanPlace(blueprint,target.Value.x,target.Value.y));
-                x=W/2-340; y-=68;
-                Card(x,y,680,60);
-                Label(x+8,y,390,60,place ? blueprint+"   •   "+(ok?"Meadow selected":"Tap open land") :
-                    !roadStart.HasValue?"Tap the start of your road":"Tap the end  •  Roads travel faster",18,true);
-                if(Button(x+400,y+8,150,place?"Build here":"Lay road",true,ok)) ConfirmTool();
-                if(Button(x+556,y+8,116,"Cancel")) Map();
+                Card(x,y-38,370,92);
+                Label(x+8,y-35,354,38,place ? blueprint+"   /   "+(ok?"Meadow selected":"Tap open land") :
+                    !roadStart.HasValue?"Tap the start of your road":"Tap the end of your road",16,true);
+                if(Button(x+6,y+4,209,place?"Build here":"Lay road",true,ok)) ConfirmTool();
+                if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
+            }
+            if(site>=0 || follow>=0) { Inspector(); return; }
+            Card(x,y,370,54);
+            if(Button(x+5,y+5,90,"Build",true)) Open(Panel.Construct);
+            if(Tab(x+96,y+5,87,"Road")) RoadMode();
+            if(Tab(x+183,y+5,101,"People")) Open(Panel.People);
+            if(Tab(x+284,y+5,81,"More",more)) more=!more;
+            if(more)
+            {
+                Card(x,y-59,370,54);
+                if(Tab(x+4,y-54,108,"Buildings")) Open(Panel.Buildings);
+                if(Tab(x+112,y-54,82,"Goods")) Open(Panel.Goods);
+                if(Tab(x+194,y-54,85,"Guide")) Open(Panel.Guide);
+                if(Tab(x+279,y-54,86,"Home")) Centre();
             }
             if(tip && !(Time.unscaledTime<toastUntil && toast.Length>0))
             {
-                Card(14,78,420,40);
-                if(Button(17,81,414,Goal()+"   ×",false,true,15,34)) tip=false;
+                float width=Min(W-22,390);
+                if(Button((W-width)/2,68,width,Goal()+"   ×",false,true,14,38)) tip=false;
             }
-            if(site>=0 || follow>=0) Inspector();
         }
+
+        static readonly int[] AllGoods={1,2,3,4,5,6,7}, BuildingGoods={2,3,6}, GardenGoods={4,5,6};
 
         void Inspector()
         {
-            float x=22,y=H-336;
+            float x=narrow ? W/2-158 : 22,y=H-270;
             Card(x-10,y-6,336,260);
             if(Button(x+264,y+2,50,"×")) { Deselect(); return; }
             void Title(string s) => Label(x,y,260,48,s,23,true);
@@ -191,8 +211,10 @@ namespace Hills
             if(follow>=0)
             {
                 Worker worker=town.Workers[follow];
+                Portrait(follow,x+7,y,48);
                 Title(worker.Name); Info(worker.Status);
                 Label(x,y+103,316,55,"Carrying   /   "+worker.Cargo);
+                if(Button(x,y+150,316,"Play as "+worker.Name,true)) PlayAs();
                 if(Button(x,y+200,316,"Next villager")) SelectWorker((follow+1)%town.Workers.Count);
             }
             else
@@ -208,8 +230,9 @@ namespace Hills
                 if(site==0) { if(Button(x,y+150,316,"Inventory")) Open(Panel.Goods); return; }
                 if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
                 if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-                if(!s.Complete && Button(x,y+200,316,"Cancel construction")) Open(Panel.Remove);
-                if(s.Complete && s.Kind==Kind.Bakery && Button(x,y+200,316,town.Recipe?"Biscuits   /   "+(town.BakeBiscuits?"On":"Off"):"Deliver 4 bread to unlock",town.BakeBiscuits,town.Recipe))
+                bool bakery=s.Complete && s.Kind==Kind.Bakery;
+                if(Button(x,y+200,bakery?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+                if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits   /   "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                     town.BakeBiscuits=!town.BakeBiscuits;
             }
         }

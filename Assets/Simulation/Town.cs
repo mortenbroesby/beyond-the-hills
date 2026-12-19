@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery }
-    public enum Work { Idle, Out, Processing, Back, Recover }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual }
 
     [Serializable]
     public class Recovery
@@ -103,13 +103,21 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Bakery || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius || (x>=7 && x<=10) || Road(x, z)) return false;
+            if (kind <= Kind.Hall || kind > Kind.Bakery || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius) return false;
+            var yard = Yard(x, z);
+            var body = Body(x, z);
+            if (SiteIn(yard, true) || PlotIn(yard)) return false;
+            for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
+                for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
+                    if (Road(px, pz) || RiverStrip(px)) return false;
             foreach (Recovery r in Recoveries)
-                if (r.X == x && r.Z == z) return false;
+                if (body.Overlaps(StepArea(r.X, r.Z))) return false;
             foreach (Worker w in Workers)
-                if (w.Task == Work.Recover && w.PickupX == x && w.PickupZ == z) return false;
-            foreach (Site s in Sites)
-                if (Math.Abs(s.X - x) < 3 && Math.Abs(s.Z - z) < 3) return false;
+            {
+                if (w.Task == Work.Recover && body.Overlaps(StepArea(w.PickupX, w.PickupZ))) return false;
+                if (body.Contains(Fine(w.X), Fine(w.Z))) return false;
+                if (w.Steps > 0 && body.Overlaps(StepArea(CellX(w.Path[w.Cursor]), CellZ(w.Path[w.Cursor])))) return false;
+            }
             return true;
         }
 
@@ -143,6 +151,18 @@ namespace Hills
         public void Cancel(int site)
         {
             if (site <= 0 || site >= Sites.Count || Sites[site].Complete) return;
+            RemoveSite(site);
+        }
+
+        public bool Demolish(int index)
+        {
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete) return false;
+            RemoveSite(index);
+            return true;
+        }
+
+        void RemoveSite(int site)
+        {
             Site s = Sites[site];
             foreach (Worker w in Workers)
             {
@@ -152,6 +172,11 @@ namespace Hills
             // Salvage staged timber and stone at the former gate, one carry per item.
             for (int i = 0; i < s.Planks + s.Stones; i++)
                 Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = i < s.Planks ? Good.Plank : Good.Stone });
+            for (int g = 1; g < s.Stores.Length; g++)
+                for (int i = 0; i < s.Stores[g]; i++)
+                    Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = (Good)g });
+            for (int i = 0; i < s.ReadyCount; i++)
+                Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = s.Ready });
             Sites.RemoveAt(site);
             if (Priority == site) Priority = 0;
             else if (Priority > site) Priority--;
@@ -165,6 +190,7 @@ namespace Hills
             while (Fraction >= 1)
             {
                 Fraction--;
+                GrowPlots();
                 foreach (Worker w in Workers) Step(w);
                 if (Available(Good.Bread) >= 4) Recipe = true;
                 foreach (Worker w in Workers)
@@ -289,6 +315,11 @@ namespace Hills
 
         void Step(Worker w)
         {
+            if (w.Task == Work.Manual)
+            {
+                StepControl(w);
+                return;
+            }
             if (w.Task == Work.Idle) return;
             if (w.Task == Work.Recover)
             {
@@ -302,8 +333,12 @@ namespace Hills
                 if (!Walk(w, 0, 1)) return;
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
                 w.Cargo = Good.None;
-                w.Task = Work.Idle;
-                w.Status = "Available";
+                if (Controlled >= 0 && Workers[Controlled] == w) BeginManual(w);
+                else
+                {
+                    w.Task = Work.Idle;
+                    w.Status = "Available";
+                }
                 return;
             }
 

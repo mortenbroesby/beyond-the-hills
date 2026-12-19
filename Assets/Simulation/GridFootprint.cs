@@ -1,0 +1,81 @@
+using System;
+
+namespace Hills
+{
+    // One coordinate system for all overlap checks. Integer cells include both endpoints.
+    public readonly struct GridFootprint
+    {
+        public readonly int GX, GZ, Width, Height;
+        public int MaxGX => GX + Width - 1;
+        public int MaxGZ => GZ + Height - 1;
+        public float CentreX => (Town.FineCentre(GX) + Town.FineCentre(MaxGX)) * .5f;
+        public float CentreZ => (Town.FineCentre(GZ) + Town.FineCentre(MaxGZ)) * .5f;
+
+        public GridFootprint(int gx, int gz, int width, int height)
+        {
+            if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException();
+            GX = gx;
+            GZ = gz;
+            Width = width;
+            Height = height;
+        }
+
+        public bool Contains(int gx, int gz) => GX <= gx && gx <= MaxGX && GZ <= gz && gz <= MaxGZ;
+        public bool Overlaps(GridFootprint other) =>
+            GX <= other.MaxGX && other.GX <= MaxGX && GZ <= other.MaxGZ && other.GZ <= MaxGZ;
+    }
+
+    public partial class Town
+    {
+        public const int Parcel = 3, Subdivisions = 2, GardenSide = Parcel * Subdivisions;
+        public static int GardenStart(int cell) =>
+            (int)Math.Floor((cell + Subdivisions) / (double)GardenSide) * GardenSide - Subdivisions;
+        public static int Fine(float position) => (int)Math.Floor((position + .5d) * Subdivisions);
+        public static float FineCentre(int cell) => (cell + .5f) / Subdivisions - .5f;
+        public static int Parent(int cell) => (int)Math.Floor((double)cell / Subdivisions);
+
+        public static GridFootprint StepArea(int x, int z) =>
+            new GridFootprint(x * Subdivisions, z * Subdivisions, Subdivisions, Subdivisions);
+        public static GridFootprint Yard(int x, int z) =>
+            new GridFootprint((x - Parcel / 2) * Subdivisions, (z - Parcel / 2) * Subdivisions, GardenSide, GardenSide);
+        public static GridFootprint Body(int x, int z)
+        {
+            var yard = Yard(x, z);
+            return new GridFootprint(yard.GX, yard.GZ, yard.Width, yard.Height - Subdivisions);
+        }
+
+        public static bool InParcel(int x, int z, int centreX, int centreZ) => Yard(centreX, centreZ).Overlaps(StepArea(x, z));
+        // Banks stay free of permanent occupation, but walkers can reach the bridge.
+        static bool RiverStrip(int x) => x >= 7 && x <= 9;
+        public static bool Bank(int x, int z) => RiverStrip(x) && z != 0;
+
+        bool PlotIn(GridFootprint area)
+        {
+            foreach (Plot p in Plots)
+                if (area.Contains(p.GX, p.GZ)) return true;
+            return false;
+        }
+
+        bool SiteIn(GridFootprint area, bool includeFront)
+        {
+            foreach (Site s in Sites)
+                if (area.Overlaps(includeFront ? Yard(s.X, s.Z) : Body(s.X, s.Z))) return true;
+            return false;
+        }
+
+        public bool Occupied(GridFootprint area)
+        {
+            if (SiteIn(area, true) || PlotIn(area)) return true;
+            for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
+                for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
+                    if (RiverStrip(x) || Road(x, z) || Worn(x, z) > 0) return true;
+            return false;
+        }
+
+        public bool CanRoad(int x, int z) => Inside(x, z) && !Bank(x, z) &&
+            !SiteIn(StepArea(x, z), false) && !PlotIn(StepArea(x, z));
+
+        public bool GardenGround(int x, int z) =>
+            Inside(x, z) && !RiverStrip(x) && !Road(x, z) && !SiteIn(StepArea(x, z), true);
+    }
+}

@@ -64,7 +64,7 @@ foreach (int target in new[] { 1, 2 })
 int Arrival(bool shortcut)
 {
     var t = new Town();
-    t.Place(Kind.Woodcutter, 6, 0);
+    Check(t.Place(Kind.Woodcutter, 5, 0), "Yard beside road");
     t.Tick(.5f);
     if (shortcut) Check(t.BuildRoad(0, 1, 6, 1), "Mid-haul road");
     for (int tick = 0; tick < 200; tick++)
@@ -116,3 +116,101 @@ Until(reach, () => reach.Available(Good.Log)>0);
 Check(reach.Place(Kind.Farm,-23,23), "Far corner");
 Until(reach, () => reach.Available(Good.Grain)>0);
 Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
+
+for (int c = -150; c <= 150; c++)
+    Check(Town.Fine(Town.FineCentre(c)) == c && Town.Parent(c) == (int)Math.Floor(c / 2d), "Two garden squares per walking step");
+for (int c = -49; c <= 49; c++)
+{
+    int first=Town.GardenStart(c);
+    Check(first<=c && c<first+Town.GardenSide && Town.GardenStart(first+5)==first, "Stable garden panel");
+}
+Check(Town.FineCentre(1)-Town.FineCentre(0)==.5f, "Garden scale");
+var meadow = new Town();
+Check(!meadow.TakeControl(-1) && meadow.TakeControl(0), "Select existing worker");
+var farmer = meadow.Workers[0];
+meadow.MoveTo(-4, 1);
+meadow.Tick(.25f);
+Check(farmer.X < 0 && farmer.X > -4, "Walk to destination");
+meadow.Tend(-3, -1, PlotKind.Plant);
+Check(meadow.Plots.Count == 0, "No planting at a distance");
+Until(meadow, () => meadow.Plots.Count == 1);
+Check(farmer.X == -2 && farmer.Z == -1, "Negative fine coordinates use floor");
+meadow.Tend(-3, -1, PlotKind.Harvest);
+meadow.Tick(1);
+Check(meadow.Plots.Count == 1 && meadow.Carried(Good.Grain) == 0, "No unripe harvest");
+var loaded = JsonSerializer.Deserialize<Town>(Save(meadow), options);
+meadow.Tick(31);
+loaded.Tick(31);
+Check(Save(meadow) == Save(loaded) && loaded.Plots[0].Ripe, "Resume growth");
+meadow.Tend(-3, -1, PlotKind.Harvest);
+Until(meadow, () => farmer.Cargo == Good.Grain);
+Check(meadow.Available(Good.Grain) == 0 && meadow.Plots.Count == 0, "Grain is carried");
+meadow.ReleaseControl();
+Until(meadow, () => meadow.Available(Good.Grain) == 1);
+Check(meadow.Controlled == -1 && farmer.Task == Work.Idle, "Rejoin workforce");
+meadow.TakeControl(1);
+for (int i = 0; i < 36; i++)
+{
+    int count = i + 1;
+    meadow.Tend(8 + i % 6, i / 6, i % 2 == 0 ? PlotKind.Flowers : PlotKind.Fence);
+    Until(meadow, () => meadow.Plots.Count == count);
+}
+Check(!meadow.BuildRoad(3, 0, 5, 0) && !meadow.Place(Kind.Farm, 4, 0), "Protect occupied cells");
+meadow.Tend(8, 0, PlotKind.Clear);
+Until(meadow, () => meadow.Plots.Count == 35);
+Check(meadow.BuildRoad(2, 1, 3, 1), "Garden path");
+meadow.Tend(6, 2, PlotKind.Fence);
+meadow.Tick(5);
+meadow.Tend(-2, 3, PlotKind.Plant);
+meadow.Tick(5);
+Check(meadow.Plots.Count == 35, "No decorations on road or hall");
+
+var control = new Town();
+Check(control.Place(Kind.Farm, 5, 0), "Farm clear of bank");
+control.Tick(1);
+Check(control.Workers[0].Cargo == Good.Plank && control.TakeControl(0), "Take over loaded porter");
+control.MoveTo(-3, 0);
+control.Suspend(1);
+Until(control, () => control.Workers[0].X == -3);
+Check(control.Available(Good.Plank) == 3 && !control.Demolish(1), "Return cargo before going elsewhere");
+control.ReleaseControl();
+control.Suspend(1);
+Until(control, () => control.Sites[1].Complete);
+control.Sites[1].Stores[(int)Good.Flour] = 1;
+control.Sites[1].Ready = Good.Grain;
+control.Sites[1].ReadyCount = 1;
+Check(!control.Demolish(0) && control.Demolish(1), "Remove only workshop");
+Check(control.Available(Good.Plank) == 2, "No instant refund");
+Until(control, () => control.Available(Good.Plank) == 3 && control.Available(Good.Flour) == 1 && control.Available(Good.Grain) == 1);
+Console.WriteLine("Passed control, grain custody, 36-cell decoration, recovery and demolition.");
+
+var grid = new Town();
+var yard = Town.Yard(-4, 3);
+Check(yard.GX == -10 && yard.GZ == 4 && yard.Width == 6 && yard.Height == 6, "Yard is 36 fine cells");
+Check(yard.CentreX == -4 && yard.CentreZ == 3 && yard.MaxGX == -5 && yard.MaxGZ == 9, "Signed bounds");
+Check(!yard.Overlaps(Town.Yard(-1, 3)) && yard.Overlaps(Town.Yard(-2, 3)), "Touch vs overlap");
+Check(!grid.BuildRoad(-3, -1, 1, -1) && !grid.Road(-3, -1), "Hall body blocks road atomically");
+Check(grid.BuildRoad(-3, 1, 3, 1), "Front strip provides access");
+Check(!grid.Place(Kind.Farm, -4, 1) && grid.Place(Kind.Farm, -4, 0), "Road can only overlap frontage");
+Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-3, 0), "Building body blocks walking and roads");
+Check(grid.Occupied(Town.StepArea(-5, 1)) && !grid.Occupied(Town.StepArea(-6, 1)), "Yard occupancy");
+Check(grid.Occupied(new GridFootprint(-12, 0, 3, 1)), "Partial tree collision");
+Check(!grid.GardenGround(7, -2) && !grid.GardenGround(9, 3), "Reserve both banks");
+Check(grid.BuildRoad(6, 0, 10, 0), "Bridge remains connected");
+Check(grid.TakeControl(0) && grid.MoveTo(-4, -1) != "" && grid.MoveTo(-4, 1) == "", "Manual access follows building masks");
+Until(grid, () => !grid.HasTarget);
+Check(grid.Workers[0].X == -4 && grid.Workers[0].Z == 1, "Enter through gate");
+Console.WriteLine("Passed footprint boundaries, road frontage, bridges and manual access.");
+
+
+var blocking = new Town();
+Check(!blocking.Place(Kind.Farm, 6, 0), "Yard cannot cover bridge approach");
+blocking.TakeControl(0);
+blocking.MoveTo(6, 1);
+blocking.Tick(.95f);
+Check(!blocking.CanPlace(Kind.Farm, 3, 1) && !blocking.CanPlace(Kind.Farm, 4, 1), "Keep current and next step open");
+Check(blocking.Place(Kind.Farm, 5, 1), "Construction may invalidate a distant target");
+blocking.Tick(4);
+Check(!blocking.HasTarget && blocking.Workers[0].Cursor <= blocking.Workers[0].Path.Count, "Blocked path is safe to save");
+blocking.ReleaseControl();
+Until(blocking, () => blocking.Sites[1].Complete);

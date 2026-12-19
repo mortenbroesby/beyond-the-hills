@@ -50,6 +50,12 @@ namespace Hills
                         world.Size=zoom;
                         Shot("Opening"); break;
                     case 19: Open(Panel.Construct); Shot("Build"); break;
+                    case 20:
+                        PlaceMode(Kind.Woodcutter);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
+                        if(target!=new Vector2Int(-3,3)) throw new Exception("preview anchor");
+                        world.Preview(-3,3,blueprint,town.CanPlace(blueprint,-3,3));
+                        Shot("Preview"); break;
                     case 22:
                         void Build(Kind kind,int x,int z)
                         {
@@ -109,8 +115,59 @@ namespace Hills
                         zoom=21; world.Focus(0,0);
                         break;
                     case 88: Shot("Valley"); break;
-                    case 94:
+                    case 90:
                         if(!town.Sites[7].Complete || !town.Sites[8].Complete) throw new Exception("distant delivery");
+                        StartValley(); Open(Panel.People);
+                        Shot("People"); break;
+                    case 91:
+                        Map(); tip=false; zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
+                        break;
+                    case 93: Shot("Folk"); break;
+                    case 94:
+                        StartValley();
+                        SelectWorker(0);
+                        PlayAs();
+                        if(town.Controlled!=0) throw new Exception("control");
+                        gardenTool=PlotKind.Walk;
+                        Pick(world.View.WorldToScreenPoint(world.Ground(2,3)));
+                        Advance(6);
+                        if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
+                        break;
+                    case 99: toast=""; Shot("Walk"); break;
+                    case 101:
+                        for(int k=0;k<36;k++)
+                        {
+                            gardenTool=k<18 ? PlotKind.Plant : k<30 ? PlotKind.Flowers : PlotKind.Fence;
+                            var pos=world.Ground(Town.FineCentre(4+k%6),Town.FineCentre(4+k/6));
+                            Pick(world.View.WorldToScreenPoint(pos));
+                            Advance(3);
+                            if(!town.Plots.Exists(p=>p.GX==4+k%6 && p.GZ==4+k/6))
+                                throw new Exception("fine pick "+k);
+                        }
+                        Advance(32);
+                        if(!Save() || saved.Town.Plots.Count!=36) throw new Exception("garden save");
+                        StartValley(saved);
+                        if(town.Controlled!=0 || !town.Plots[0].Ripe) throw new Exception("garden restore");
+                        gardenTool=PlotKind.Harvest;
+                        FrameGarden(new Vector2Int(4,4));
+                        toast="";
+                        break;
+                    case 108:
+                        Shot("Planting"); break;
+                    case 110:
+                        world.GardenCursor(0,0,false);
+                        gardenCell=null;
+                        zoom=3.98f;
+                        world.Focus(1.6f,1.3f);
+                        break;
+                    case 118: Shot("Scale"); break;
+                    case 120:
+                        Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(4),Town.FineCentre(4))));
+                        Advance(10);
+                        if(town.Plots.Count!=35 || town.Available(Good.Grain)!=1) throw new Exception("harvest");
+                        Magnify(.1f);
+                        if(town.Controlled!=-1) throw new Exception("return to management");
+                        Debug.Log("VALLEY 36 plots, save, harvest, return passed");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
                 if(playing) Advance(.05f);

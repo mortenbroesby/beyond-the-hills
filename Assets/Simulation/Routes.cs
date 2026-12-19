@@ -35,9 +35,7 @@ namespace Hills
             var cells = new List<int>();
             while (true)
             {
-                if(!Inside(x1,z1)) return false;
-                foreach (Site site in Sites)
-                    if (site.X == x1 && site.Z == z1) return false;
+                if (!CanRoad(x1, z1)) return false;
                 cells.Add(Cell(x1, z1));
                 if (x1 != x2) x1 += Math.Sign(x2 - x1);
                 else if (z1 != z2) z1 += Math.Sign(z2 - z1);
@@ -58,8 +56,15 @@ namespace Hills
             path?.Clear();
             int[] distances = new int[Cells], previous = new int[Cells];
             Array.Fill(distances, int.MaxValue);
-            foreach (Site site in Sites) distances[Cell(site.X, site.Z)] = -1;
+            foreach (Site site in Sites)
+            {
+                var body = Body(site.X, site.Z);
+                for (int z = Parent(body.GZ); z <= Parent(body.MaxGZ); z++)
+                    for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
+                        distances[Cell(x, z)] = -1;
+            }
             for(int z=-Radius;z<=Radius;z++) if(z!=0) distances[Cell(8,z)]=-1;
+            if (distances[start] < 0 || distances[end] < 0) return -1;
             distances[start] = 0;
             var frontier = new SortedSet<int> { start };
             while (frontier.Count > 0)
@@ -105,8 +110,8 @@ namespace Hills
                 if (w.X == x && w.Z == z) return true;
                 if (w.Revision != MapRevision || w.Cursor >= w.Path.Count)
                 {
-                    if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path) < 0) return false;
                     w.Cursor = 0;
+                    if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path) < 0) return false;
                     w.Revision = MapRevision;
                 }
                 Link(Cell((int)w.X,(int)w.Z),w.Path[w.Cursor]);
