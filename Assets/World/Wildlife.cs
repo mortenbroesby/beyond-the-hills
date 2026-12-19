@@ -107,9 +107,11 @@ namespace Hills
             // its brow and settles. Reverse the hand-drawn poses on the way down.
             float awake=Min(age,duration-age);
             int pose=awake<.94f?0:awake<1.32f?1:awake<2.64f?2:3;
-            int tile=stone?pose:species==Visitor.Fox?2:jumping?1:0;
-            float side=stone?1.52f:tile==2?.85f:tile==1?.60f:.54f;
-            float foot=stone?.14f:tile==2?.27f:.21f;
+            bool fox=species==Visitor.Fox;
+            bool glance=age>=3f && age<5.2f;
+            int tile=stone?pose:fox?(glance?3:2):jumping?1:0;
+            float side=stone?1.52f:fox?.82f:tile==1?.60f:.54f;
+            float foot=stone?.14f:fox?.145f:.20f;
             // Fade the complete illustration and its contact shadow together.
             // Cropping the frame here used to lower the paws through the ground.
             float fade=1-SmoothStep(0,1,awake/.78f);
