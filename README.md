@@ -30,11 +30,11 @@ Grain turns golden after 30 seconds of valley time. **Harvest** sends the villag
 
 ### Find seeds and grow a grove
 
-You start with four grain seeds and three fir seeds. Open your portrait to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
+You start with four grain seeds and three fir seeds. Open your portrait or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
-Choose **Gather** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven patches pays once. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
+Choose **[Gather](captures/WildSeeds.png)** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven patches pays once. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
 
-Choose **Fell fir** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Let your villager finish three strikes and bring the log and a seed home. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
+Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Let your villager finish three strikes and bring the log and a seed home. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
 The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
@@ -87,7 +87,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 
