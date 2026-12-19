@@ -97,12 +97,11 @@ namespace Hills
                     var pool=Draw("Millpond",quad,shade,house);
                     pool.transform.localRotation=Quaternion.Euler(90,0,0);
                     pool.transform.localScale=new Vector3(3*Width,2*Width,1);
-                    pool.transform.localPosition=new Vector3(-3*Width,.02f,-Width);
+                    pool.transform.localPosition=new Vector3(-3.85f*Width,.02f,-1.62f*Width);
                     props.Clear();
                     props.SetFloat("_Pool",1);
                     pool.SetPropertyBlock(props);
-                    Add(11,0,1);
-                    Add(10,0,0);
+                    Add(10,0,3);
                     break;
                 case Kind.Quarry: Add(2,0,5,2); break;
                 case Kind.Farm:

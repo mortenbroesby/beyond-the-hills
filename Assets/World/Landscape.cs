@@ -146,8 +146,8 @@ namespace Hills
 
         // A square parcel projects to its diagonal at the fixed isometric bearing.
         public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {
-            Kind.Hall => .96f, Kind.Woodcutter => .69f, Kind.Sawmill => .91f,
-            Kind.Quarry => .80f, Kind.Farm => .81f, Kind.Windmill => .95f,
+            Kind.Hall => .96f, Kind.Woodcutter => .69f, Kind.Sawmill => .84f,
+            Kind.Quarry => .80f, Kind.Farm => .79f, Kind.Windmill => .95f,
             Kind.Bakery => .79f, _ => .8f
         });
 

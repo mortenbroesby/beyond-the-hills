@@ -136,6 +136,10 @@ namespace Hills
                     case 57:
                         foreach(float span in new[]{2.4f,7.5f,16f,24f}) { world.Size=span; world.VerifyFoundations(); }
                         world.Size=zoom; Shot("Mill"); break;
+                    case 58: world.Focus(0,-5); break;
+                    case 59: Shot("Farm"); break;
+                    case 60: world.Focus(5,4); break;
+                    case 61: Shot("Bakery"); break;
                     case 62:
                         Advance(160);
                         if(!town.Recipe || town.Available(Good.Bread)<4) throw new Exception("bread");
