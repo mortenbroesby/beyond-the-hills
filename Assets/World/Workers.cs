@@ -20,10 +20,25 @@ namespace Hills
         // of three near and three far poses, mirrored for the other two bearings.
         static readonly float[] Heights={1f,.96f,1.08f,.98f,1.01f,.99f,1.09f,.97f};
         public static string FolkSheet(int i) => i<4 ? "VillagersA" : "VillagersB";
-        public static Rect FolkFrame(int i,bool rear,int phase)
+        // Torso centre and ground contact in each painted 256px cell, from top left.
+        static readonly (int x,int y)[,] Anchors={
+            {(138,250),(134,244),(130,250),(131,249),(129,248),(130,246)},
+            {(130,251),(129,248),(126,251),(127,251),(129,249),(124,251)},
+            {(131,250),(127,244),(127,248),(130,248),(126,243),(131,247)},
+            {(132,245),(130,244),(131,245),(129,245),(130,244),(131,245)},
+            {(140,254),(109,245),(107,252),(102,252),(99,246),(103,252)},
+            {(125,254),(113,250),(104,256),(112,255),(122,248),(134,254)},
+            {(134,251),(124,245),(114,252),(124,252),(125,245),(131,252)},
+            {(129,251),(122,245),(110,252),(123,249),(123,241),(123,249)}
+        };
+        public static Rect FolkFrame(int i,bool rear,int phase) => FolkFrame(i,rear,phase,out _);
+        static Rect FolkFrame(int i,bool rear,int phase,out float stance)
         {
             int column=(rear ? 3 : 0)+(phase==3 ? 1 : phase);
-            return new Rect(column*256+3,i%4*256+3,250,250);
+            var anchor=Anchors[i,column];
+            int top=Clamp(anchor.y-248,0,6);
+            stance=(top+250-anchor.y)/250f;
+            return new Rect(column*256+anchor.x-125,i%4*256+top,250,250);
         }
 
         void Figures()
@@ -95,9 +110,8 @@ namespace Hills
                 float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
-                var rect=FolkFrame(i,actor.Rear,actor.Pose);
+                var rect=FolkFrame(i,actor.Rear,actor.Pose,out float stance);
                 float height=Heights[i];
-                float stance=actor.Pose%2==0 ? .045f : .03f;
                 Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
                 if (chopping && !reduced)
                 {

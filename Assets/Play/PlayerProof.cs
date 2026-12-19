@@ -503,16 +503,17 @@ namespace Hills
                         zoom=world.Size=19; world.Focus(0,0);
                         break;
                     case 239: Shot("Habitats"); break;
-                    case 244:
+                    case 244: world.Refresh(2.5f); Shot("FoxLooking"); break;
+                    case 245:
                         var fox=world.transform.Find("Woodland visitor/Visitor");
                         var paws=fox.localPosition;
                         var size=fox.localScale;
-                        world.Refresh(6.2f);
+                        world.Refresh(3.7f);
                         if(!fox.gameObject.activeInHierarchy || fox.localScale!=size || fox.localPosition!=paws)
                             throw new Exception("Fox sank during departure");
                         Shot("FoxLeaving");
                         break;
-                    case 240: case 242: case 245: case 246:
+                    case 240: case 242: case 246: case 247:
                         world.Focus(0,0); world.Size=zoom=narrow ? 19 : 9;
                         world.Refresh(45); world.Refresh(1.3f);
                         var wildlife=world.transform.Find("Woodland visitor");
@@ -524,9 +525,9 @@ namespace Hills
                     case 243:
                         Shot("Fox");
                         break;
-                    case 247: Shot("Troll"); break;
-                    case 248: world.Refresh(1.5f); Shot("TrollAwake"); break;
-                    case 249:
+                    case 248: Shot("Troll"); break;
+                    case 249: world.Refresh(1.5f); Shot("TrollAwake"); break;
+                    case 250:
                         world.Refresh(10);
                         if(world.transform.Find("Woodland visitor").gameObject.activeSelf) throw new Exception("Visitor lingered");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
