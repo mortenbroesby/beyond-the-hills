@@ -74,11 +74,11 @@ namespace Hills
             world.ShowSpot(spot.x,spot.y,gardenTool,spotIssue==null);
         }
 
-        void ConfirmSpot()
+        void ConfirmSpot(bool pack=false)
         {
             if(!gardenCell.HasValue || spotIssue!=null) return;
             var cell=gardenCell.Value;
-            if(Personal) Notice(town.Tend(cell.x,cell.y,gardenTool));
+            if(Personal) Notice(town.Tend(cell.x,cell.y,gardenTool,pack));
             else if(!town.Decorate(cell.x,cell.y,gardenTool)) return;
             gardenCell=null;
             world.HideGarden();
@@ -120,7 +120,13 @@ namespace Hills
                     detail=$"Seeds left   ·   Grain {town.GrainSeeds}    Fir {town.FirSeeds}";
             }
             Label(x,y,328,30,detail,14,true,spotIssue==null ? Cream : Gold);
-            if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
+            if(Personal && (gardenTool==PlotKind.Harvest || gardenTool==PlotKind.Fell))
+            {
+                if(Button(x+3,y+31,95,"To hall",true,ready)) ConfirmSpot();
+                bool room=town.Workers[town.Controlled].Packed<Town.PackSize;
+                if(Button(x+102,y+31,97,room?"Pack":"Pack full",false,ready && room)) ConfirmSpot(true);
+            }
+            else if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
             if(Button(x+205,y+31,120,"Done"))
             {
                 Choose(PlotKind.Walk);

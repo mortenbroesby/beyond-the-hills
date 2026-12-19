@@ -209,8 +209,8 @@ namespace Hills
         void Orders()
         {
             float width=narrow ? 328 : 526;
-            float left=(W-width)/2,x=left+width-328,y=H-225-(Personal?70:0);
-            StonePanel(new Rect(left,y,width,Personal?258:188));
+            float left=(W-width)/2,x=left+width-328,y=H-225-(Personal?70:50);
+            StonePanel(new Rect(left,y,width,Personal?258:238));
             if(narrow)
             {
                 if(Personal) Portrait(town.Controlled,x+14,y,46);
@@ -229,15 +229,9 @@ namespace Hills
                 if(ZoomKey(middle-60,y+132,false)) Magnify(.8f);
                 if(ZoomKey(middle,y+132,true)) Magnify(1.25f);
             }
-            if(town.Steward>=0)
-            {
-                if(Button(x+58,y,209,"Take over from "+town.Workers[town.Steward].Name,size:16))
-                {
-                    town.TakeCharge();
-                    Notice("You decide what to build. Existing orders continue.");
-                }
-            }
-            else Label(x+46,y,236,43,Personal ? (narrow ? town.Workers[town.Controlled].Name : "Garden tools") : "Village",23,true,Gold);
+            string leader=town.Steward<0 ? "You govern" : town.Temporary ? "You govern for now" :
+                town.Workers[town.Steward].Name+" governs";
+            if(Button(x+58,y,209,leader+"  ›",size:16)) Open(Panel.Council);
             if(Dismiss(new Rect(x+270,y,44,44))) { orders=false; return; }
             y+=44;
             if(Personal)
@@ -253,7 +247,7 @@ namespace Hills
                 if(Command(x+164,y+70,5,"Plant fir")) Choose(PlotKind.Sapling);
                 if(Command(x+246,y+70,6,"Fell fir")) Choose(PlotKind.Fell);
                 if(Command(x,y+140,12,"Gather")) Choose(PlotKind.Gather);
-                Label(x+82,y+146,82,52,$"Grain {town.GrainSeeds}\nFir {town.FirSeeds}",15,true,Gold);
+                if(Command(x+82,y+140,13,"Pack")) Open(Panel.Pack);
                 if(Command(x+164,y+140,2,"Find me"))
                 {
                     var w=town.Workers[town.Controlled];
@@ -264,6 +258,7 @@ namespace Hills
                 if(Command(x+246,y+140,7,"Village")) Village();
                 return;
             }
+            if(Button(x+4,y+140,320,"Play as "+town.Workers[town.Player].Name,true)) { follow=town.Player; PlayAs(); return; }
             if(Command(x,y,0,"Build")) Open(Panel.Construct);
             if(Command(x+82,y,1,"Road")) RoadMode();
             if(Command(x+164,y,2,"People")) Open(Panel.People);
@@ -300,16 +295,16 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name,worker.Status);
+                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":""),worker.Status);
                 if(worker.Cargo==Good.None) Label(x,y+94,316,46,"Empty-handed",17,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
                 bool steward=town.Steward==follow;
                 if(Button(x,y+200,201,steward?"Take over":"Appoint steward",size:17))
                 {
-                    if(steward) town.TakeCharge();
-                    else town.Appoint(follow);
-                    Notice(steward ? "You decide what to build." : worker.Name+" will build from timber to bread. Open commands to take over.");
+                    if(steward) { Open(Panel.Council); return; }
+                    town.Appoint(follow);
+                    Notice(worker.Name+" will build from timber to bread. Open commands to take over.");
                 }
                 if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
                 return;

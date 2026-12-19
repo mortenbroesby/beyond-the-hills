@@ -39,10 +39,23 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
+                    t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 ||
+                    t.MiningTicks<0 || (t.Depth==0 && t.MiningTicks!=0) ||
+                    t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && (t.Steward<0 || t.Controlled>=0)) ||
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
                     t.PlanningTicks<0 || t.PlanningTicks>=Town.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
+                for(int i=1;i<=3;i++)
+                    if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i || t.Veins[i-1]%i!=0) return null;
+                if(t.Depth>0 || t.HeadingUnderground)
+                {
+                    if(t.Controlled<0 || t.Workers[t.Controlled].Gear!=Gear.Pickaxe ||
+                        t.Workers[t.Controlled].Task!=Work.Manual || t.MiningTicks>t.MiningDuration ||
+                        (t.HeadingUnderground && (!t.HasTarget || t.Depth!=0 || t.Tool!=PlotKind.Walk)) ||
+                        (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && (t.Veins[t.Depth-1]<t.Depth ||
+                            t.Workers[t.Controlled].Packed+t.Depth>Town.PackSize))) return null;
+                }
                 foreach(var tree in t.Trees)
                     if(tree==null || tree.Kind!=PlotKind.Sapling || !Town.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
                 foreach(var find in t.Finds)
@@ -50,7 +63,12 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
-                    if((w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
+                    if(w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
+                        w.FreshGrain<0 || w.FreshGrain>w.Pack[(int)Good.Grain] ||
+                        w.FreshLogs<0 || w.FreshLogs>w.Pack[(int)Good.Log] ||
+                        w.Ore<0 || w.Ore>Town.PackSize || (w.IronTool && w.Gear==Gear.None) ||
+                        w.Packed>Town.PackSize || !Enum.IsDefined(typeof(Gear),w.Gear) ||
+                        (w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 return save;

@@ -69,7 +69,12 @@ namespace Hills
                         Shot("Title"); break;
                     case 9: Settings(); Shot("TitleSettings"); break;
                     case 10: Back(); break;
-                    case 12: StartValley(); break;
+                    case 12:
+                        StartValley();
+                        if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
+                        break;
+                    case 14: Shot("Arrival"); break;
+                    case 15: TakeCharge(false); Centre(); world.Size=zoom; toast=""; break;
                     case 18:
                         orders=false;
                         foreach(float span in new[]{2.4f,7.5f,16f,24f})
@@ -165,7 +170,7 @@ namespace Hills
                     case 88: Shot("Valley"); break;
                     case 90:
                         if(!town.Sites[7].Complete || !town.Sites[8].Complete) throw new Exception("distant delivery");
-                        StartValley(); Open(Panel.People);
+                        StartValley(); Village(); Open(Panel.People);
                         Shot("People"); break;
                     case 91:
                         Map(); zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
@@ -173,6 +178,7 @@ namespace Hills
                     case 93: Shot("Folk"); break;
                     case 94:
                         StartValley();
+                        TakeCharge(false);
                         SelectWorker(0);
                         PlayAs();
                         if(town.Controlled!=0) throw new Exception("control");
@@ -233,6 +239,7 @@ namespace Hills
                         if(town.Controlled!=-1) throw new Exception("return to management");
                         Debug.Log("VALLEY 36 plots, save, harvest, return passed");
                         StartValley();
+                        TakeCharge(false);
                         DecorateMode();
                         world.Focus(1.7f,1.3f);
                         break;
@@ -251,6 +258,7 @@ namespace Hills
                     case 134:
                         if(!Save() || saved.Town.Plots.Count!=6) throw new Exception("Decoration save");
                         StartValley();
+                        TakeCharge(false);
                         SelectWorker(1);
                         break;
                     case 137:
@@ -278,6 +286,7 @@ namespace Hills
                         break;
                     case 151:
                         StartValley();
+                        TakeCharge(false);
                         SelectWorker(0);
                         PlayAs();
                         Choose(PlotKind.Gather);
@@ -314,6 +323,62 @@ namespace Hills
                         break;
                     case 161: Open(Panel.Goods); Shot("Seeds"); break;
                     case 163:
+                        StartValley();
+                        Open(Panel.Pack);
+                        break;
+                    case 165: Shot("Pack"); break;
+                    case 166:
+                        if(!town.Transfer(Good.Stone,true) || !town.Equip(Gear.Axe) || !town.Transfer(Good.Stone,true)) throw new Exception("equip");
+                        if(!Save()) throw new Exception("save equipped");
+                        StartValley(saved);
+                        if(town.Workers[0].Gear!=Gear.Axe || town.Workers[0].Packed!=1 || !town.Transfer(Good.Stone,false)) throw new Exception("restore equipment");
+                        Open(Panel.Council);
+                        break;
+                    case 168: Shot("Leadership"); break;
+                    case 169:
+                        TakeCharge(true);
+                        Advance(12);
+                        if(!Save()) throw new Exception("save takeover");
+                        StartValley(saved);
+                        if(!town.Temporary || town.Sites.Count!=1 || Personal) throw new Exception("temporary takeover");
+                        follow=town.Player;
+                        PlayAs();
+                        Advance(6);
+                        if(town.Sites.Count!=2 || town.Temporary) throw new Exception("resume planning");
+                        TakeCharge(false);
+                        follow=town.Player;
+                        PlayAs();
+                        Advance(90);
+                        if(town.Sites.Count!=2 || town.Steward!=-1) throw new Exception("permanent takeover");
+                        Debug.Log("VALLEY pack, gear and both council handoffs passed");
+                        break;
+                    case 171:
+                        StartValley();
+                        if(!town.Equip(Gear.Pickaxe)) throw new Exception("craft pickaxe");
+                        Advance(600);
+                        if(!town.Transfer(Good.Log,true) || !town.HeadToMine()) throw new Exception("pack brace");
+                        Advance(24);
+                        if(panel!=Panel.Mine || !town.Descend() || !town.MineOre()) throw new Exception("mine entry");
+                        Advance(1);
+                        if(!Save()) throw new Exception("mine save");
+                        StartValley(saved);
+                        if(panel!=Panel.Mine || town.MiningTicks!=40) throw new Exception("mine restore");
+                        break;
+                    case 174: Shot("Mine"); break;
+                    case 175:
+                        Advance(3);
+                        Back();
+                        town.MoveTo(0,1);
+                        Advance(24);
+                        if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception("forge");
+                        Open(Panel.Forge);
+                        break;
+                    case 177: Shot("Forge"); break;
+                    case 178:
+                        if(!town.Upgrade() || !Save() || !saved.Town.Workers[0].IronTool) throw new Exception("iron tool");
+                        Debug.Log("VALLEY pickaxe, mine, restore, forge and upgrade passed");
+                        break;
+                    case 180:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");

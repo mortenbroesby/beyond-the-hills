@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove }
+        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine }
         enum Tool { Inspect, Place, Road, Decorate }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -52,7 +52,7 @@ namespace Hills
         {
             ClearScene();
             back.enabled=false;
-            town=restore?.Town ?? new Town();
+            town=restore?.Town ?? Town.NewValley();
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
@@ -67,7 +67,14 @@ namespace Hills
             speed=1;
             paused=false;
             Map();
-            if(restore!=null) Notice("Valley restored");
+            if(town.Depth>0) Open(Panel.Mine);
+            else if(restore!=null) Notice("Valley restored");
+            else
+            {
+                FocusResident();
+                world.Size=zoom;
+                Notice("You’re "+town.Workers[town.Player].Name+". "+town.Workers[town.Steward].Name+" runs the village. Tap your portrait for tools.");
+            }
         }
 
         void ClearScene()
@@ -105,6 +112,8 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Mine) { town.Surface(); Map(); return; }
+            if(panel==Panel.Forge) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
@@ -147,7 +156,14 @@ namespace Hills
         void PlayAs()
         {
             if(!town.TakeControl(follow)) { Notice("Choose an available villager."); return; }
+            Map();
             Deselect();
+            FocusResident();
+            Notice("Tap ground to walk. Tap your portrait for tools.");
+        }
+
+        void FocusResident()
+        {
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             zoom=PersonalZoom;
@@ -155,7 +171,15 @@ namespace Hills
             speed=1;
             var w=town.Workers[town.Controlled];
             world.Focus(w.X+.55f,w.Z-.55f);
-            Notice("Tap ground to walk. Tap your portrait for tools.");
+        }
+
+        void TakeCharge(bool temporary)
+        {
+            town.TakeCharge(temporary);
+            Map();
+            Deselect();
+            Village();
+            Notice(temporary ? "Steward paused until you play as a villager." : "You run the village until you appoint a steward.");
         }
 
         void Village()
@@ -185,6 +209,12 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
+            if(panel==Panel.Mine)
+            {
+                if(Input.GetKeyDown(KeyCode.F5)) Save();
+                Advance(Min(.25f,Time.unscaledDeltaTime));
+                return;
+            }
             if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) StartValley(saved);
             if(panel!=Panel.Map || !playing) return;
             if(Personal && (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Home))) Village();
@@ -214,6 +244,7 @@ namespace Hills
             bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
             int before=town.Sites.Count;
             if(seconds>0) town.Tick(seconds);
+            if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
             if(gathering && !town.HasTarget) Notice(town.Workers[town.Controlled].Status);

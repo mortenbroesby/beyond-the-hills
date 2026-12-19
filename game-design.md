@@ -58,15 +58,17 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start a fresh valley. Tap the sleeping troll for commands or select an inhabitant or workshop directly. Find the hall and inspect its three planks and two stone. Eight workers are ready to take jobs.
+1. Start as Marta with Liv planning workshops. Tap your portrait to [open your pack](README.md#packs-and-tools) or go exploring. For the manual opening below, choose **Liv governs → Take control permanently**. The hall starts with three planks and two stone.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
-**Share the work.** [Appoint a steward](README.md#leave-someone-in-charge) to order missing workshops through the bakery while you play or watch. Every five seconds of valley time the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over to stop new orders and keep existing work.
+**Share the work.** [The steward](README.md#leave-someone-in-charge) orders missing workshops through the bakery while you play or watch. Every five seconds of valley time the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over until you return to personal play or until you appoint someone. Existing orders continue.
 
 **Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
+
+**Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs.
 
 **Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
@@ -90,7 +92,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker brings one item at a time. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. There is no separate ownership ledger.
+**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker carries one job load at a time. [Personal packs](README.md#packs-and-tools) hold up to six items separately. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. Packed goods become available for communal use when given to the hall.
 
 ## Getting started and exploring
 
@@ -500,7 +502,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Hall, eight workers, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | Marta under personal control, Liv as steward, eight villagers in total, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
@@ -528,7 +530,7 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-An existing worker can leave the automatic roster to move and tend a garden. Tap a destination or hold the touch stick in a screen direction. Villagers anticipate passing traffic and step sideways, including around the controlled resident. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting is free. Growth takes 30 simulation seconds. Harvesting moves one grain into the worker’s hands. Village mode returns the worker to the hall to resume automatic work.
+An existing worker can leave the automatic roster to move and tend a garden. Tap a destination or hold the touch stick in a screen direction. Villagers anticipate passing traffic and step sideways, including around the controlled resident. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Village mode returns the worker to the hall to resume automatic work.
 
 Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 
@@ -540,7 +542,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | Hall, eight workers, three planks and two stone. [Town](Assets/Simulation/Town.cs) |
+| [01 · Opening](#decision-01) | Marta under personal control, Liv as steward, eight villagers in total. [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Deferred. The village has worker routes only. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
@@ -555,13 +557,13 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [13 · Population](#decision-13) | Fixed crew. No migration or households. [Town](Assets/Simulation/Town.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
-| [16 · Ownership](#decision-16) | Shared stores and custody. No wages or private ownership. [Town](Assets/Simulation/Town.cs) |
+| [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Bread supplies biscuit production. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
-| [19 · Employment](#decision-19) | Automatic assignment. An optional steward orders workshops. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
-| [20 · Production](#decision-20) | Timber, stone, grain, bread and biscuits. No equipment industry. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Automatic assignment. The default steward orders workshops. Equipped tools persist. [Town](Assets/Simulation/Town.cs) |
+| [20 · Production](#decision-20) | Timber, stone, grain, bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
-| [22 · Resources](#decision-22) | Managed firs, finite [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
+| [22 · Resources](#decision-22) | Managed firs, finite [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |

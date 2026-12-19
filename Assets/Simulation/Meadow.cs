@@ -74,6 +74,7 @@ namespace Hills
             if (index < 0 || index >= Workers.Count) return false;
             if (Controlled == index) return true;
             ReleaseControl();
+            Temporary = false;
             if (index == Steward) TakeCharge();
             Controlled = index;
             Worker w = Workers[index];
@@ -97,6 +98,8 @@ namespace Hills
             Worker w = Workers[Controlled];
             if (w.Task == Work.Manual) w.GoHome();
             ChopTicks = 0;
+            Surface();
+            PackHarvest = false;
             Controlled = -1;
             HasTarget = false;
         }
@@ -165,12 +168,17 @@ namespace Hills
 
         public string SpotIssue(int gx, int gz, PlotKind tool) => Obstacle(gx,gz,tool,PlotAt(gx,gz));
 
-        public string Tend(int gx, int gz, PlotKind tool)
+        public string Tend(int gx, int gz, PlotKind tool, bool pack = false)
         {
+            if (Depth > 0) return "Return to the surface first";
             if (Controlled < 0) return "Take control of a villager first";
             Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p);
             if (reason != null) return reason;
+            if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
+            if (pack && Workers[Controlled].Packed >= PackSize) return "Pack full";
+            HeadingUnderground = false;
+            PackHarvest = pack;
             ChopTicks = 0;
             TargetGX = gx;
             TargetGZ = gz;
@@ -185,6 +193,7 @@ namespace Hills
 
         void StepControl(Worker w)
         {
+            if (Depth > 0) { StepMine(w); return; }
             if (!HasTarget)
             {
                 // Finish a step interrupted during takeover, then wait on the cell.
@@ -197,6 +206,7 @@ namespace Hills
                 if (w.Steps == 0 && w.Path.Count == 0)
                 {
                     HasTarget = false;
+                    HeadingUnderground = false;
                     w.Status = "Route blocked";
                 }
                 return;
@@ -206,7 +216,8 @@ namespace Hills
             if (reason == null && Tool == PlotKind.Fell && !ChopReady(w)) return;
             HasTarget = false;
             ChopTicks = 0;
-            if (reason != null) { w.Status = reason; return; }
+            if (reason != null) { HeadingUnderground = false; w.Status = reason; return; }
+            if (HeadingUnderground) { EnterMine(w); return; }
             if (Tool == PlotKind.Gather) { Gather(w,FindAt(x,z)); return; }
             if (Tool == PlotKind.Walk) { w.Status = "Under your control"; return; }
             if (Tool == PlotKind.Sapling)
@@ -217,14 +228,14 @@ namespace Hills
             else if (Tool == PlotKind.Fell)
             {
                 FellFir(w,x,z);
-                w.GoHome();
+                FinishHarvest(w);
             }
             else if (Tool == PlotKind.Harvest)
             {
                 Plots.Remove(p);
                 w.Cargo = Good.Grain;
                 w.CarriesSeed = true;
-                w.GoHome();
+                FinishHarvest(w);
             }
             else if (Tool == PlotKind.Clear)
             {

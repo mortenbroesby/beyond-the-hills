@@ -45,6 +45,8 @@ namespace Hills
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
+                Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
                 Panel.Guide=>"How to play",_=>panel.ToString()
             };
             int emblem=panel switch {
@@ -60,6 +62,14 @@ namespace Hills
             x+=5; width-=10; y+=58;
             switch(panel)
             {
+                case Panel.Mine: Mine(x,y,width); break;
+                case Panel.Forge: Forge(x,y,width); break;
+                case Panel.Pack:
+                    Pack(x,y,width);
+                    break;
+                case Panel.Council:
+                    Council(x,y,width);
+                    break;
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
                     break;
@@ -122,6 +132,87 @@ namespace Hills
                     DirectoryRows(x,y,width,panel==Panel.People);
                     break;
             }
+        }
+
+        void Council(float x,float y,float width)
+        {
+            int leader=town.Steward;
+            string name=leader<0 ? "You" : town.Workers[leader].Name;
+            Portrait(leader<0?town.Player:leader,x+width/2-39,y+6,78);
+            Label(x,y+88,width,34,leader<0?"You govern":name+" · Steward",21,true,Gold);
+            Label(x+8,y+128,width-16,52,leader<0?"Appoint a villager to plan construction." :
+                town.Temporary?"You decide until you return to personal play." :
+                name+" orders workshops. You can still build, set priorities and inspect the village.",16);
+            if(leader>=0)
+            {
+                if(Button(x,y+190,width,town.Temporary?"Resume stewardship":"Take control for now",true))
+                {
+                    if(town.Temporary) { town.Appoint(leader); Map(); Deselect(); }
+                    else TakeCharge(true);
+                    return;
+                }
+                Label(x,y+233,width,38,town.Temporary?"Resume planning immediately.":"Ends when you play as a villager.",15);
+                if(Button(x,y+279,width,"Take control permanently")) { TakeCharge(false); return; }
+                Label(x,y+324,width,37,"Lasts until you appoint a steward.",15);
+            }
+            if(Button(x,y+370,width,"Choose a steward"))
+            {
+                Village();
+                Deselect();
+                Open(Panel.People);
+            }
+        }
+
+        Good selectedGood=Good.Plank;
+        void Pack(float x,float y,float width)
+        {
+            Worker w=town.Workers[town.Controlled];
+            bool mine=town.Controlled==town.Player;
+            Label(x,y,width,32,$"{w.Packed} / {Town.PackSize} packed   ·   Seeds   {town.GrainSeeds} grain   {town.FirSeeds} fir",15,true,Gold);
+            float slot=width/7;
+            for(int i=1;i<=7;i++)
+            {
+                var cell=new Rect(x+(i-1)*slot,y+34,slot-2,66);
+                Inset(cell,selectedGood==(Good)i?Moss:Walnut);
+                Icon(cell.center.x-17,cell.y+4,34,i-1);
+                Label(cell.x,cell.y+38,cell.width,23,w.Pack[i].ToString(),16,true);
+                if(GUI.Button(cell,GUIContent.none,GUIStyle.none)) selectedGood=(Good)i;
+            }
+            Label(x,y+104,width,31,$"{selectedGood}   ·   Hall {town.Available(selectedGood)}   ·   Pack {w.Pack[(int)selectedGood]}",17,true);
+            float half=width/2-3;
+            if(town.AtHall)
+            {
+                if(Button(x,y+138,half,"Take one",false,town.CanTransfer(selectedGood,true))) town.Transfer(selectedGood,true);
+                if(Button(x+half+6,y+138,half,"Give one",false,town.CanTransfer(selectedGood,false))) town.Transfer(selectedGood,false);
+            }
+            else if(Button(x,y+138,width,"Walk to the hall",true))
+            {
+                Map();
+                Choose(PlotKind.Walk);
+                Notice(town.MoveTo(0,1));
+                return;
+            }
+            string gear=w.Gear==Gear.None?"No tool":(w.IronTool?"Iron ":"")+w.Gear;
+            Label(x,y+187,width,40,$"{gear}   ·   {w.Ore} ore in pack",17,true,Gold);
+            if(Button(x,y+231,half,"Forge",true)) Open(Panel.Forge);
+            bool pick=w.Gear==Gear.Pickaxe;
+            if(Button(x+half+6,y+231,half,"Go to mine",false,pick && town.Entrance!=null && w.Task==Work.Manual))
+            {
+                if(town.HeadToMine())
+                {
+                    Map();
+                    Choose(PlotKind.Walk);
+                    paused=false;
+                    speed=1;
+                    Notice("Walking to the quarry.");
+                }
+            }
+            Label(x+4,y+280,width-8,56,!pick?"Craft a pickaxe at the hall to mine." :
+                town.Entrance==null?"Finish or resume a quarry to enter the mine." :
+                "Pack logs for deeper seams. Unload ore at the forge.",15);
+            Box(new Rect(x+6,y+345,width-12,1),Brass,0);
+            if(mine) Label(x,y+363,width,44,w.Name+" is your character",19,true,Gold);
+            else if(Button(x,y+363,width,"Make "+w.Name+" my character")) town.MakeMine();
         }
 
         void Preferences(float x,float y,float width)
@@ -213,7 +304,9 @@ namespace Hills
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
                 else WorkshopPicture((int)town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5));
                 string name=people?town.Workers[i].Name:$"{town.Sites[i].Kind} {i+1}";
+                if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
+                if(people && i==town.Steward) status=town.Temporary?"Steward on break":"Steward";
                 float split=narrow?144:218;
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);

@@ -43,6 +43,20 @@ namespace Hills
         public Work Task;
         public Good Cargo, Product;
         public bool CarriesSeed;
+        public Gear Gear;
+        public bool IronTool;
+        public int Ore;
+        public int FreshLogs, FreshGrain;
+        public int[] Pack = new int[8];
+        public int Packed
+        {
+            get
+            {
+                int count = Ore;
+                foreach (int amount in Pack) count += amount;
+                return count;
+            }
+        }
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, Revision = -1;
@@ -145,21 +159,24 @@ namespace Hills
         public bool Appoint(int index)
         {
             if (index < 0 || index >= Workers.Count || index == Controlled) return false;
+            Temporary = false;
             Steward = index;
             PlanningTicks = 0;
             return true;
         }
 
-        public void TakeCharge()
+        public void TakeCharge(bool temporary = false)
         {
-            Steward = -1;
+            ReleaseControl();
+            Temporary = temporary && Steward >= 0;
+            if (!Temporary) Steward = -1;
             PlanningTicks = 0;
         }
 
         void PlanWorkshop()
         {
             // Consider one order every five simulation seconds. Leave lanes between yards.
-            if (Steward < 0 || ++PlanningTicks < PlanningInterval) return;
+            if (Steward < 0 || Temporary || ++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
             foreach (Kind kind in Plan)
             {
@@ -218,7 +235,7 @@ namespace Hills
 
         void RemoveSite(int site)
         {
-            TakeCharge(); // A veto must survive the next planning tick.
+            if (!Temporary && Steward >= 0) TakeCharge(); // Preserve a direct veto.
             Site s = Sites[site];
             foreach (Worker w in Workers)
             {
@@ -407,7 +424,7 @@ namespace Hills
                 worker.PickupX = x;
                 worker.PickupZ = z;
                 worker.Revision = -1;
-                worker.Timer = 40;
+                worker.Timer = task == Work.Chop && worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40;
                 worker.Status = task == Work.Chop ? "Felling a fir" : "Planting a fir";
                 shed.Status = worker.Name + " · " + worker.Status;
             }
@@ -518,7 +535,7 @@ namespace Hills
                     if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
                 }
                 w.Task = Work.Processing;
-                w.Timer = !s.Complete ? 120 : w.Product == Good.Biscuit ? 160 : 80;
+                w.Timer = !s.Complete ? (w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : 120) : w.Product == Good.Biscuit ? 160 : 80;
                 w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
                 s.Status = w.Status;
                 return;

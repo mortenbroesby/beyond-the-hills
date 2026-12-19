@@ -8,7 +8,9 @@ Grow a Nordic village from a single hall. Follow eight villagers from their firs
 
 ## First valley
 
-Choose **Play**. Tap the sleeping troll at the bottom right for [village commands](captures/Commands.png). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 49 × 49 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
+In this development build, **Play** starts you as [Marta](captures/Arrival.png). Liv orders workshops while you explore. Tap your portrait for tools. Try [finding wild seeds](#find-seeds-and-grow-a-grove) or [craft a pickaxe](#mine-and-refine) at the hall. Zoom out or choose **Village** to manage the settlement.
+
+Tap the sleeping troll for [village commands](captures/Commands.png). To plan the whole opening yourself, [take control](#leave-someone-in-charge). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 49 × 49 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need more stone than you start with. Workers choose jobs, move one load at a time and return products to the hall.
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
@@ -20,29 +22,42 @@ Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose 
 
 ## Play as a villager
 
-Choose **People**, select a name and press **Play as**. Tap ground to walk there. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
+To visit another resident, choose **Village → People**, select a name and press **Play as**. In their **Pack**, choose **Make … my character** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Plant**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 30 seconds of valley time. **Harvest** sends the villager back to the hall with one grain for the mill. Zoom out or choose **Village** to return them to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Zoom out or choose **Village** to return them to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
 ### Find seeds and grow a grove
 
-You start with four grain seeds and three fir seeds. Open your portrait or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
+You start with four grain seeds and three fir seeds. Open your [pack](captures/Pack.png) or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
 Choose **[Gather](captures/WildSeeds.png)** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven patches pays once. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
 
-Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Let your villager finish three strikes and bring the log and a seed home. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
+Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
 The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge
 
-Open **People**, select Liv and choose **[Appoint steward](captures/Appoint.png)**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see [the village grow](captures/Growth.png). The bakery makes bread until you choose biscuits.
+Liv starts as steward. She orders a woodcutter, sawmill, quarry, farm, windmill and bakery while still doing ordinary jobs. You can build alongside her. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
-Open your portrait or the troll menu and choose **[Take over from Liv](captures/Steward.png)** to stop new orders immediately. Current projects continue. Cancel or demolish a workshop to end delegation and remove it. Playing as Liv also ends her appointment. Returning to **Village** alone leaves her in charge.
+Open the [portrait menu](captures/Steward.png) or troll menu and tap **Liv governs** for the [village council](captures/Leadership.png). **Take control for now** pauses new orders until you play as a villager or resume stewardship. **Take control permanently** leaves you in charge until you [appoint a steward](captures/Appoint.png) under **People**. Existing construction continues. Cancelling or demolishing during active delegation ends it. Playing as the steward also ends their appointment.
+
+### Packs and tools
+
+Each villager has a [six-item pack](captures/Pack.png) and one equipped tool. Select a good at the hall to **Take one** or **Give one**. A freshly harvested log or grain returns its seed when donated. The hall reserves the planks needed for timber production. Workers keep their packs and tools while working for the village.
+
+Open **Pack → Forge** at the hall. Crafting spends packed supplies first and draws the balance from the hall. An axe or pickaxe costs one plank and one stone. A hammer costs two planks. Return tool materials to recover them at the hall, including any iron upgrade.
+
+### Mine and refine
+
+1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
+2. Each haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. Leave room for a full haul.
+3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. Choose **Pack → Walk to the hall** and reopen the [forge](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
+4. Spend one iron to upgrade the equipped tool. A pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
 
 ### Settings and saves
 
@@ -87,7 +102,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 

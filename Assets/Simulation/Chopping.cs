@@ -9,12 +9,13 @@ namespace Hills
         // Only count work at a valid tree. StepControl owns the tree and cargo.
         public bool ChopReady(Worker w)
         {
-            if (++ChopTicks >= ChopDuration)
+            int strikes = w.Gear == Gear.Axe ? (w.IronTool ? 1 : 2) : 3;
+            if (++ChopTicks >= strikes * StrikeTicks)
             {
                 ChopTicks = 0;
                 return true;
             }
-            w.Status = "Chopping · " + (1 + (ChopTicks - 1) / StrikeTicks) + " / 3";
+            w.Status = "Chopping · " + (1 + (ChopTicks - 1) / StrikeTicks) + " / " + strikes;
             return false;
         }
     }
