@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit }
 
     [Serializable]
     public class Recovery
@@ -41,6 +41,8 @@ namespace Hills
         public float FootX => X + OffsetX;
         public float FootZ => Z + OffsetZ;
         internal float DeltaX, DeltaZ;
+        internal float PreviousFootX, PreviousFootZ;
+        internal bool HasPreviousFoot;
         public Work Task;
         public Good Cargo, Product;
         public bool CarriesSeed, PersonalGrain;
@@ -279,6 +281,9 @@ namespace Hills
                 PlanWorkshop();
                 foreach (Worker w in Workers)
                 {
+                    w.PreviousFootX = w.FootX;
+                    w.PreviousFootZ = w.FootZ;
+                    w.HasPreviousFoot = w.Task != Work.Sleeping;
                     float x = w.X, z = w.Z;
                     Step(w);
                     w.DeltaX = w.X - x;
@@ -302,6 +307,7 @@ namespace Hills
                 if (Priority > 0) Assign(Priority);
                 for (int i = 1; i < Sites.Count; i++)
                     if (i != Priority) Assign(i);
+                StartVisit();
             }
         }
 
@@ -358,7 +364,7 @@ namespace Hills
             Worker free = null;
             foreach (Worker w in Workers)
             {
-                if (w.SiteIndex == index) return;
+                if (w.SiteIndex == index && w.Task != Work.Visit) return;
                 if (free == null && w.Task == Work.Idle) free = w;
             }
 
@@ -480,6 +486,7 @@ namespace Hills
                 return;
             }
             if (w.Task == Work.Idle || w.Task == Work.Sleeping) return;
+            if (w.Task == Work.Visit) { Visit(w); return; }
             if (w.Task == Work.Rest)
             {
                 Site home = Sites[w.SiteIndex];

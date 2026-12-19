@@ -641,3 +641,51 @@ for (int i = 0; i < 63; i++)
 Check(parallel.Sites[1].Planks == 1, "Delivery on schedule in crowd");
 Until(parallel, () => parallel.Available(Good.Plank) >= 3);
 Console.WriteLine("Passed gate spacing, controlled passing, road timing and shared deliveries.");
+
+var stroll = Town.NewValley();
+stroll.Tick(2*Town.DaySeconds+50);
+int visits=0, movingTicks=0;
+Town replayWalk=null;
+for(int tick=0; tick<90*20; tick++)
+{
+    stroll.Tick(.05f);
+    replayWalk?.Tick(.05f);
+    var visiting=stroll.Workers.Where(w=>w.Task==Work.Visit).ToArray();
+    if(visiting.Length==0) continue;
+    if(replayWalk==null) replayWalk=JsonSerializer.Deserialize<Town>(Save(stroll),options);
+    Check(visiting.Length<=3 && visiting.All(w=>w.Cargo==Good.None && w!=stroll.Workers[stroll.Controlled]), "Only spare hands visit");
+    if(visiting.Any(w=>w.Steps>0)) movingTicks++;
+    if(visiting.Any(w=>w.Timer>0)) visits++;
+}
+Check(movingTicks>100 && visits>0 && Save(stroll)==Save(replayWalk), "Midday visits, pauses and deterministic replay");
+Until(stroll, () => stroll.Workers.Any(w=>w.Task==Work.Visit && w.Steps>0));
+int visitor=stroll.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
+var demolition=JsonSerializer.Deserialize<Town>(Save(stroll), options);
+var displaced=demolition.Workers[visitor];
+Check(demolition.Demolish(displaced.SiteIndex) && displaced.Task==Work.Back && displaced.SiteIndex==-1,
+    "A visitor leaves when the destination is removed");
+Check(stroll.TakeControl(visitor) && stroll.MoveTo(0,1)=="", "Take over during a visit");
+Until(stroll, () => stroll.AtHall);
+stroll.Tick(60);
+Check(stroll.Workers.All(w=>w.Task!=Work.Visit), "Back before night");
+
+var steps = Town.NewValley();
+float peakStep=0;
+for(int tick=0; tick<7*20*Town.DaySeconds; tick++)
+{
+    var feet=steps.Workers.Select(w=>(w.FootX,w.FootZ,w.Task)).ToArray();
+    steps.Tick(.05f);
+    for(int i=0;i<feet.Length;i++)
+    {
+        var w=steps.Workers[i];
+        if(w.Task==Work.Sleeping || feet[i].Task==Work.Sleeping) continue;
+        float dx=w.FootX-feet[i].FootX,dz=w.FootZ-feet[i].FootZ;
+        peakStep=Math.Max(peakStep,MathF.Sqrt(dx*dx+dz*dz));
+        for(int j=0; j<i; j++)
+            if(steps.Workers[j].Task!=Work.Sleeping)
+                Check(FootGap(w,steps.Workers[j])>=.3f, "Keep space between walkers in the first week");
+        Check(!steps.Sites.Any(s=>Town.Body(s.X,s.Z).Contains(Town.Fine(w.FootX),Town.Fine(w.FootZ))), "Keep visible feet outside buildings");
+    }
+}
+Check(peakStep<=.28f, "No gate jumps");
+Console.WriteLine("Passed staggered visits, takeover, replay and foot placement.");

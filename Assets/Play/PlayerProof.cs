@@ -427,6 +427,36 @@ namespace Hills
                     case 195: Shot("Cottage"); break;
                     case 196:
                         Debug.Log("VALLEY guided seed delivery, nightly restore, seven suppers and four cottages passed");
+                        Map();
+                        Deselect();
+                        toast="";
+                        Advance(20);
+                        int guest=-1;
+                        for(int tick=0;tick<600 && guest<0;tick++)
+                        {
+                            Advance(.05f);
+                            guest=town.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
+                        }
+                        if(guest<0) throw new Exception("No morning visitor");
+                        zoom=world.Size=5;
+                        var feet=world.Feet(town.Workers[guest]);
+                        var stop=town.Sites[town.Workers[guest].SiteIndex];
+                        world.Focus((feet.x+stop.X)*.5f,(feet.y+stop.Z+1)*.5f);
+                        var start=world.WorkerPoint(guest);
+                        Advance(.025f);
+                        var middle=world.WorkerPoint(guest);
+                        Advance(0);
+                        if(world.WorkerPoint(guest)!=middle) throw new Exception("Movement without time");
+                        Advance(.025f);
+                        var end=world.WorkerPoint(guest);
+                        if(Vector3.Distance(start,end)<.01f || Vector3.Distance(middle,(start+end)*.5f)>.01f)
+                            throw new Exception("Uneven step");
+                        Debug.Log("VALLEY interpolated visitor and stationary frame passed");
+                        break;
+                    case 198: Shot("VisitStart"); break;
+                    case 216: Shot("Visit"); break;
+                    case 234: Shot("VisitEnd"); break;
+                    case 237:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");

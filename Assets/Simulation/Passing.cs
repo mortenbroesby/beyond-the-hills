@@ -16,7 +16,8 @@ namespace Hills
                 // Face the camera in two staggered groups when gathering outside the hall.
                 float across = (i % 4 - 1.5f) * 1.08f + (i / 4) * .43f - .71f;
                 float down = .79f + (i / 4) * 1.68f + MathF.Sin(i * 3.4f) * .51f;
-                float ease = opening ? 1 : .28f;
+                // Ease into a standing place instead of snapping sideways at the gate.
+                float ease = opening ? 1 : .12f;
                 w.OffsetX += ((across - down) * .7071f * gate - w.OffsetX) * ease;
                 w.OffsetZ += ((across + down) * .7071f * gate - w.OffsetZ) * ease;
             }
@@ -24,7 +25,35 @@ namespace Hills
             // Stable pair order breaks ties between walkers on exactly the same path.
             for (int i = 0; i < Workers.Count; i++)
                 for (int j = 0; j < i; j++)
-                    Pass(Workers[i], Workers[j]);
+                    if (Workers[i].Task!=Work.Sleeping && Workers[j].Task!=Work.Sleeping)
+                        Pass(Workers[i], Workers[j]);
+
+            foreach (Worker w in Workers)
+            {
+                if (w.Task==Work.Sleeping) continue;
+                if (w.HasPreviousFoot)
+                {
+                    float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
+                    float distance=MathF.Sqrt(dx*dx+dz*dz);
+                    float limit=Math.Max(.16f,Math.Max(Math.Abs(w.DeltaX),Math.Abs(w.DeltaZ))+.03f);
+                    if (distance>limit)
+                    {
+                        w.OffsetX-=dx*(1-limit/distance);
+                        w.OffsetZ-=dz*(1-limit/distance);
+                    }
+                }
+                // A passing offset must not place the boots inside a building.
+                foreach (Site s in Sites)
+                {
+                    var body = Body(s.X,s.Z);
+                    if (!body.Contains(Fine(w.FootX),Fine(w.FootZ))) continue;
+                    float x = w.FootX-body.CentreX, z = w.FootZ-body.CentreZ;
+                    float width = .5f*body.Width/Subdivisions, depth = .5f*body.Height/Subdivisions;
+                    if (width-Math.Abs(x)<depth-Math.Abs(z))
+                        w.OffsetX += (x<0 ? -width-.01f : width+.01f)-x;
+                    else w.OffsetZ += (z<0 ? -depth-.01f : depth+.01f)-z;
+                }
+            }
         }
 
         static void Pass(Worker a, Worker b)
@@ -42,6 +71,8 @@ namespace Hills
             dz += vz * ahead;
             float gap = MathF.Sqrt(dx * dx + dz * dz);
             if (gap >= spacing) return;
+            // At the lookahead limit steer sideways, never push a walker backwards.
+            if (ahead == 3 && a.DeltaX*b.DeltaX+a.DeltaZ*b.DeltaZ < 0 && Math.Abs(dx*vz-dz*vx)<.001f) gap=0;
             if (gap < .001f)
             {
                 // Pick the same side of each person's direction in a head-on tie.

@@ -260,14 +260,14 @@ namespace Hills
             world.Size=Lerp(world.Size,zoom,blend);
             if(follow>=0)
             {
-                var point=new Vector2(town.Workers[follow].FootX,town.Workers[follow].FootZ);
+                var point=world.Feet(town.Workers[follow]);
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
             if(walking && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
-                var next=Vector2.Lerp(world.Centre,new Vector2(walker.FootX+.55f,walker.FootZ-.55f),blend);
+                var next=Vector2.Lerp(world.Centre,world.Feet(walker)+new Vector2(.55f,-.55f),blend);
                 world.Focus(next.x,next.y);
             }
             world.Refresh(paused ? 0 : dt,reduced);

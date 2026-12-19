@@ -65,7 +65,9 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
-                    if(w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
+                    if(!Enum.IsDefined(typeof(Work),w.Task) ||
+                        (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>=120)) ||
+                        w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
                         w.FreshGrain<0 || w.FreshGrain>w.Pack[(int)Good.Grain] ||
