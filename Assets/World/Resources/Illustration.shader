@@ -1,8 +1,12 @@
 Shader "Valley/Illustration" {
- Properties { _MainTex("Atlas",2D)="white"{} }
+ Properties {
+    _MainTex("Atlas",2D)="white"{}
+    [HideInInspector] _DstBlend("Destination blend",Float)=0
+    [HideInInspector] _Fade("Fade",Float)=0
+ }
  SubShader {
  Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
- Cull Off
+ Cull Off Blend One [_DstBlend]
  Pass {
  CGPROGRAM
  #pragma vertex vert
@@ -10,7 +14,7 @@ Shader "Valley/Illustration" {
  #include "Valley.cginc"
  sampler2D _MainTex;
  float4 _Rect;
- float _Sway, _Tone;
+ float _Sway, _Tone, _Fade;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 world:TEXCOORD1; };
  v2f vert(appdata_base v) {
     v2f o;
@@ -31,7 +35,7 @@ Shader "Valley/Illustration" {
     float foliage=saturate((c.g-c.b)*4);
     c+=_Tone*foliage*float3(.27,.088,-.12);
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
-    return float4(displayColor(mist(c,i.world)),1);
+    return float4(displayColor(mist(c,i.world)),1)*(1-_Fade);
  }
  ENDCG
  }

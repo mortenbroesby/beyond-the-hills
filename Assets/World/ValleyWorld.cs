@@ -187,12 +187,14 @@ namespace Hills
             return patch;
         }
 
-        void Shadow(Transform root,float radius)
+        MeshRenderer Shadow(Transform root,float radius)
         {
-            var patch = Draw("Shadow",quad,shade,root).transform;
+            var shadow = Draw("Shadow",quad,shade,root);
+            var patch = shadow.transform;
             patch.localRotation = Quaternion.Euler(90,0,0);
             patch.localPosition = new Vector3(-radius,.018f,-radius*.82f);
             patch.localScale = new Vector3(radius*2,radius*1.64f,1);
+            return shadow;
         }
 
         public void HidePreview()

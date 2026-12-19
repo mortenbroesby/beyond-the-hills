@@ -8,7 +8,7 @@ namespace Hills
         enum Visitor { Hare, Fox, Troll }
         readonly System.Random forestRandom=new System.Random(862);
         Transform visitor;
-        MeshRenderer animal;
+        MeshRenderer animal, visitorShadow;
         Vector2 start,heading;
         Visitor species;
         int sightings;
@@ -83,8 +83,12 @@ namespace Hills
                 if(!visitor)
                 {
                     visitor=Root("Woodland visitor",start.x,start.y);
-                    animal=Draw("Visitor",quad,paint,visitor);
-                    Shadow(visitor,.26f);
+                    // Only the visitor blends over the finished landscape.
+                    var ink=Keep(new Material(paint));
+                    ink.renderQueue=(int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    ink.SetInt("_DstBlend",(int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    animal=Draw("Visitor",quad,ink,visitor);
+                    visitorShadow=Shadow(visitor,.26f);
                 }
                 visitor.gameObject.SetActive(true);
             }
@@ -106,13 +110,16 @@ namespace Hills
             int tile=stone?pose:species==Visitor.Fox?2:jumping?1:0;
             float side=stone?1.52f:tile==2?.85f:tile==1?.60f:.54f;
             float foot=stone?.14f:tile==2?.27f:.21f;
-            float reveal=SmoothStep(0,1,awake/.78f);
-            // Rise from cover, clipping the hidden part without scaling the sprite.
-            var crop=new Rect(tile%2*627+4,tile/2*627+4,619,619);
-            crop.height*=1-(1-reveal)*(.97f-foot);
-            Frame(animal,stone?"StoneTroll":"Visitors",crop,side,new Vector2(.5f,foot*619/crop.height),heading.x<0);
-            float lift=jumping?.19f*4*leap*(1-leap):.009f*Sin(age*3);
-            animal.transform.localPosition+=Vector3.up*lift;
+            // Fade the complete illustration and its contact shadow together.
+            // Cropping the frame here used to lower the paws through the ground.
+            float fade=1-SmoothStep(0,1,awake/.78f);
+            var frame=new Rect(tile%2*627+4,tile/2*627+4,619,619);
+            Frame(animal,stone?"StoneTroll":"Visitors",frame,side,new Vector2(.5f,foot),heading.x<0);
+            animal.sharedMaterial.SetFloat("_Fade",fade);
+            props.Clear();
+            props.SetFloat("_Fade",fade);
+            visitorShadow.SetPropertyBlock(props);
+            if(jumping) animal.transform.localPosition+=Vector3.up*(.19f*4*leap*(1-leap));
         }
     }
 }

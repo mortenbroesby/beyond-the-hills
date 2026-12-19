@@ -503,7 +503,16 @@ namespace Hills
                         zoom=world.Size=19; world.Focus(0,0);
                         break;
                     case 239: Shot("Habitats"); break;
-                    case 240: case 242: case 244: case 246:
+                    case 244:
+                        var fox=world.transform.Find("Woodland visitor/Visitor");
+                        var paws=fox.localPosition;
+                        var size=fox.localScale;
+                        world.Refresh(6.2f);
+                        if(!fox.gameObject.activeInHierarchy || fox.localScale!=size || fox.localPosition!=paws)
+                            throw new Exception("Fox sank during departure");
+                        Shot("FoxLeaving");
+                        break;
+                    case 240: case 242: case 245: case 246:
                         world.Focus(0,0); world.Size=zoom=narrow ? 19 : 9;
                         world.Refresh(45); world.Refresh(1.3f);
                         var wildlife=world.transform.Find("Woodland visitor");
@@ -512,7 +521,9 @@ namespace Hills
                         zoom=world.Size=2.65f;
                         break;
                     case 241: Shot("Hare"); break;
-                    case 243: Shot("Fox"); break;
+                    case 243:
+                        Shot("Fox");
+                        break;
                     case 247: Shot("Troll"); break;
                     case 248: world.Refresh(1.5f); Shot("TrollAwake"); break;
                     case 249:

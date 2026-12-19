@@ -9,7 +9,7 @@ Shader "Valley/Patch" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float _Pool, _Bed;
+ float _Pool, _Bed, _Fade;
  sampler2D _MainTex;
  float4 _Cast, _Rect;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float x:TEXCOORD1; };
@@ -56,7 +56,7 @@ Shader "Valley/Patch" {
         return float4(displayColor(float3(.075,.12,.17)),contact+sun*(1-contact));
     }
     float alpha=.52*(1-smoothstep(.12,1,length(i.uv)))*(1-_Mist*smoothstep(8.4,10,i.x));
-    return float4(displayColor(float3(.10,.15,.09)),alpha);
+    return float4(displayColor(float3(.10,.15,.09)),alpha*(1-_Fade));
  }
  ENDCG
  }
