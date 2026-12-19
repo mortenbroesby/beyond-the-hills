@@ -6,7 +6,7 @@
 
 *Design intent, illustrated with one possible journey.*
 
-At dawn a pale line in the grass catches your eye. It bends round a fir and ends at the sawmill. Yesterday the grass there was knee high. You leave the road tool alone for a moment and watch.
+At dawn the birches cast long shadows across the red boards of the mill. A pale line in the grass catches your eye. It bends round a fir and ends at the sawmill. Yesterday the grass there was knee high. You leave the road tool alone for a moment and watch.
 
 Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps the path by the fir deserves a proper road.
 
@@ -18,9 +18,9 @@ By midday the first loaves are cooling. A porter loads bread for the expedition 
 
 She returns at dusk with a recipe from an abandoned mill. The baker can now make biscuits that will keep for a longer journey. The oven is already busy. How much time can you spare from tomorrow's bread? A second oven might help. Then again, the baker spent half the morning waiting for flour.
 
-![Settlement concept with workshops, fields, carriers and a bridge across the valley](art/references/settlement.png)
+![Nordic settlement concept with a red watermill, timber frame, handcarts and a sleeping troll by the bridge](art/references/nordic/02-Isometric-Settlement.png)
 
-*Concept art. Read it as a place where decisions leave traces. A busy junction, a quiet workshop and a full cart should each be worth investigating.*
+*Owner-approved [Nordic gameplay concept](art-direction.md#the-valley). The larger population, structures and HUD are aspirations. Read it as a place where decisions leave traces. A busy junction, a quiet workshop and a full cart should each be worth investigating.*
 
 ## Contents
 
@@ -30,13 +30,13 @@ She returns at dusk with a recipe from an abandoned mill. The baker can now make
 - [13–18 · Population, knowledge and ownership](#population-knowledge-and-ownership)
 - [19–24 · Labour, resources and infrastructure](#labour-resources-and-infrastructure) · [Normal and Casual](#normal-and-casual)
 - [25–30 · Territory, controls and the first session](#territory-controls-and-the-first-session)
-- [Reading the valley](#reading-the-valley) · [Engineering direction](#engineering-direction)
+- [Nordic art direction](art-direction.md) · [Reading the valley](#reading-the-valley) · [Engineering direction](#engineering-direction)
 - [Roadmap](#roadmap) · [Proposed first half hour](#the-mill-beyond-the-bridge) · [Current and trial quantities](#two-sets-of-numbers) · [Longer horizon](#the-far-bank-in-winter)
 - [Implementation index](#implementation-index) · [Open questions](#open-questions) · [Glossary](#glossary) · [Amending a decision](#amending-a-decision)
 
 ## How to read this manual
 
-This is the authority for game design. The numbered player questions carry the agreed intent, including explicit provisional choices. The letters after their names record the original choice only. Use the [implementation index](#implementation-index) to jump directly to any ID. Link to the permanent fragment `#decision-02`, for example, even if a question is reworded. The examples explain the consequences of those choices. Their particular characters, prices, events and presentation are illustrative.
+This is the authority for game mechanics and player intent. The [art guide](art-direction.md) governs visual identity, gameplay geometry and target interface presentation. The numbered player questions carry the agreed intent, including explicit provisional choices. The letters after their names record the original choice only. Use the [implementation index](#implementation-index) to jump directly to any ID. Link to the permanent fragment `#decision-02`, for example, even if a question is reworded. The examples explain the consequences of those choices. Their particular characters, prices, events and presentation are illustrative.
 
 | Reading a claim | What it means |
 | --- | --- |
@@ -56,7 +56,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#play)*
 
-Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
+Today, clicking a plot issues an order. The [future inspection flow](art-direction.md#first-interaction) will separate those actions. Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
 
 1. Choose **New valley**. Site 1 is active. Site 2 is vacant. Watch Marta fetch a log, carry it to the mill and saw it. The HUD shows the current task. The [plank looks different from the log](captures/Plank.png).
 2. Wait for **Delivering to site 1**. Press Space while she still has the plank, choose **Build** for Bakery 2 and press Space again. That both opens the order and gives it priority. Look for **Returning plank** before she reaches the mill. The first site stays at zero. Marta brings the plank back to the mill before taking it to site 2. There is no second harvest for this load.
@@ -336,7 +336,7 @@ Watch where the last autumn cart unloads. A full barn across an impassable river
 
 **Discovery-driven transport (D built on B)**
 
-Build on medieval roads, carts, barges, canals, sailing ships and lifts. Cultural encounters can introduce specialised techniques. Any magical transport should remain rare and capacity-limited so roads and ports keep their value.
+Build on roads, carts, barges, canals, sailing ships and lifts. Cultural encounters can introduce specialised techniques. Any magical transport should remain rare and capacity-limited so roads and ports keep their value.
 
 Choose the connection that suits the cargo. A barge can move timber in bulk, yet somebody must get it from the landing to the builder. Follow a load through that transfer and ask whether the quay or the final path limits throughput. A spectacular shortcut should still leave a reason to maintain the [ordinary carrier network](#decision-02). Specific vehicles and capacities are future choices.
 
@@ -370,11 +370,13 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 ### 26 · What changes as I zoom?
 
-**Fixed isometric camera, provisional (B, provisional)**
+**Fixed isometric camera (B, originally provisional)**
 
-Smoothly zoom at a consistent angle. Share buildings, characters, props and animations across scales. Personal character control comes later. Revisit zoom limits and rendering after testing engine and asset constraints.
+Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Personal character control comes later. Revisit zoom limits and rendering after testing engine and asset constraints.
 
 Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+
+**Visual amendment · 19 December 2026.** The original provisional angle protected orientation and shared assets while the team tested feasibility. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) now requires [symmetric isometric projection](art-direction.md#projection) so footprints and construction stages align. Keep smooth zoom. Exact zoom limits and implementation remain open.
 
 <a id="decision-27"></a>
 
@@ -382,9 +384,11 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 **Refreshed nostalgic interface (C with D)**
 
-Use hand-drawn icons, restrained medieval details and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays.
+Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays.
 
 Look away from the figures in the panel. Can you tell whether grain is arriving, the mill is working and flour is leaving? Then select the mill and reconcile that impression with its counts. If the sails turn through a shutdown or a painted heap always looks full, the picture can mislead. The [three district studies](#reading-the-valley) specify what to look for.
+
+**Visual amendment · 19 December 2026.** The old medieval ornament aimed to keep information compact and the village visible. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) replaces that styling and the subsequent contemporary direction with a [Nordic interface](art-direction.md#first-interaction). Retain legibility and direct control over site priority. In the target interaction, selecting a plot only inspects it. An explicit action changes the order. The proposed Suspend label describes the existing retention of installed material.
 
 <a id="decision-28"></a>
 
@@ -418,11 +422,9 @@ The meaningful ending is another decision. After the party returns, let the play
 
 ## Reading the valley
 
-*Visual targets · the three city-management studies below describe the owner’s review brief in words so they can be used offline. They are aspirations. The linked concept illustrations and game captures have different roles.*
+The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. Use [02 for the settlement](art/references/nordic/02-Isometric-Settlement.png) and [03 for its people](art/references/nordic/03-Valley-Folk.png).
 
-![Bakery district concept with field, workshops, road traffic, construction and riverside mill](art/references/bakery.png)
-
-Use the [settlement](art/references/settlement.png) for density and orientation and the [bakery district](art/references/bakery.png) for materials, scale and work areas. The [close-up](art/references/close-up.png) is a mood study only. Warm tile, deep eaves, timber braces and patches of sun help separate small silhouettes. Keep the texture richest where it helps the eye find a doorway, moving hand or load. A district should be enjoyable to watch with no panel open.
+The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#directional-porter-verification) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
 
 ### Can you read the timber economy?
 
@@ -452,7 +454,7 @@ This is a desktop-first hobby project with commercial potential. Windows and mac
 | [Retired Canvas study](prototype.md) | A scripted trip tested presentation. Its painted slope and time-derived inventory could not validate changing terrain or orders. The visual treatment was rejected. |
 | [Current stack](README.md#how-the-game-works) | Godot 4.5.1 .NET, C# and an orthographic camera. [Terrain and site stages](Landscape.cs), [shader](Meadow.gdshader), [illustrated worker](Porter.cs) and [controls](Valley.cs) present a [headlessly testable economy](Simulation/Economy.cs). A bearing and cargo select the walking frames. The original attached-rig idea is not a requirement. |
 
-Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
+The current camera is orthographic. It does not yet satisfy the [isometric ground-axis check](art-direction.md#what-the-camera-test-showed). Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
 
 **Evidence still needed.** Check a slope behind both a tree and a roof, including foot contact, occlusion and picking. Compare shimmer and silhouette at the same three scales while several carriers overlap. Measure simulation and drawing separately as population grows. Verify Windows and other target hardware independently. Timing one worker on one Intel Mac cannot resolve those questions.
 
@@ -520,7 +522,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Reviewed against `3dd2202be14718e12a1acb68552dd4fc71d145d8` on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
+Reviewed against `f6a681ddddf5ea6150debfcbf1b6429ddee71f26` on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
 
 | Decision | Current implementation and limits |
 | --- | --- |
@@ -549,8 +551,8 @@ Reviewed against `3dd2202be14718e12a1acb68552dd4fc71d145d8` on 19 December 2026.
 | [23 · Seasons](#decision-23) | Absent. [Clock](Simulation/Economy.cs#L61-L70) has ticks but no seasons. |
 | [24 · Transport](#decision-24) | Walking only. [Cargo](Porter.cs) has no vehicle or transfer system. |
 | [25 · Territory](#decision-25) | Absent. [World view](Valley.cs) has no claims or influence overlay. |
-| [26 · Camera](#decision-26) | Working for this scene. [Three-scale picking](Tests/Play.gd#L61-L74) and [zoom](Valley.cs) use shared assets. Personal play is later. |
-| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs#L60-L103) shows orders, stock and worker state. No district overlays. |
+| [26 · Camera](#decision-26) | Partial. Orthographic, unequal ground axes. [Three-scale picking](Tests/Play.gd#L61-L74) and [zoom](Valley.cs) use shared assets. Personal play is later. |
+| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs#L60-L103) shows orders, stock and worker state. No title screen, settings or separate plot inspection. |
 | [28 · Time](#decision-28) | Partial. [Buttons](Hud.cs#L62-L66) and [clock control](Valley.cs) allow pause, 1× and 3×. No day cycle. |
 | [29 · Planning](#decision-29) | Partial. [Click a plot or order](Valley.cs#L59-L86). No draft roads, copying or district tools. |
 | [30 · Sandbox](#decision-30) | Partial building choice. [Current end of work](Hud.cs#L82-L101) is two bakeries. No expedition loop. |
