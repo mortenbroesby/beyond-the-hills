@@ -165,8 +165,11 @@ namespace Hills
             bool rock=sheet=="Yard" && tile==3;
             var cast=rock ? null : SunShadow(root,width);
             float tone=tree ? PerlinNoise(61+x*.47f,35+z*.47f)*2-1 : 0;
+            // Run the long side of the farm fence down the long parcel axis.
+            bool flip=sheet=="Workshops" && tile==2 || tree && Repeat(x*31+z*13,2)>1;
+            var pivot=Eaves.ContainsKey((sheet,tile)) ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
             Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,
-                new Vector2(.5f,tree ? .055f : .155f),flip:tree && Repeat(x*31+z*13,2)>1,
+                pivot,flip:flip,
                 sway:tree ? .012f : 0,cast:cast,tone:tone);
             if (rock && radius>0) Shadow(root,radius);
             return root;
