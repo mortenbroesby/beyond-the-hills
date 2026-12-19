@@ -1,7 +1,9 @@
-# Beyond the Hills
+# Start here
 
-This folder contains the design, visual references and first assignment. It has no game code yet. Open the extracted folder in Codex and use the following prompt.
+Beyond the Hills has a playable Godot game. Two bakery sites compete for one worker’s time. The larger settlement and expedition loop is the goal.
 
-## First implementation prompt
+- **Play or build** with the [README](README.md#play).
+- **Understand the game** through the [manual](game-design.md), [current capabilities](game-design.md#implementation-index) and [proposed first half hour](game-design.md#the-mill-beyond-the-bridge).
+- **Work on a task** starting with [AGENTS.md](AGENTS.md). Its [handoff prompt](AGENTS.md#reusable-handoff) works without prior conversations or external files.
 
-Read AGENTS.md, prototype.md and game-design.md. Inspect the reference images. Check the available engine, build and rendering tools. Implement the smallest runnable experiment described in prototype.md. Start with a visible worker carrying one log from a tree to a sawmill. Evaluate the proposed camera, depth ordering and shared assets in that scene. Keep the scope small enough to run and inspect. Use repeatable placeholder generation where necessary. Document how to launch it and what worked. Run the available tests and capture evidence at three zoom levels if rendering is available. Report missing capabilities and the biggest unresolved risk. Stop at this milestone.
+The [original experiment](prototype.md) is retained for its lessons. It is complete as a historical study.

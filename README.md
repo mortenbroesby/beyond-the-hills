@@ -2,13 +2,15 @@
 
 A desktop settlement game in Godot 4.5.1 .NET and C#. The first playable build lets you decide which of two bakeries gets scarce timber. Both use the same sawmill and porter.
 
+[Game manual](game-design.md) · [Decision and status index](game-design.md#implementation-index) · [Agent instructions](AGENTS.md) · [Proposed sandbox](game-design.md#the-mill-beyond-the-bridge)
+
+The goal is to supply expeditions that change how the town works. **Today you can build two bakeries.** The sites and paths are fixed. Baking, hero travel, population management and saving are still ahead.
+
 ## Play
 
 Open **Beyond the Hills.app** on macOS. No editor or SDK is needed for the exported build.
 
-1. Bakery 1 is already ordered. Click **Build · Bakery 2** to make its site the priority. Each site needs three planks. Watch Marta fetch logs, turn them into planks at the mill and carry each plank to the chosen site.
-2. Switch priority during a delivery. The porter returns the plank to the mill before taking the next order. **Cancel** suspends a site and keeps installed material there. Click its order again to resume.
-3. **Stop logging** prevents new pickups. Existing goods can still arrive. **Resume logging** restarts work. Each plot changes from stakes to masonry, timber frame and finished bakery.
+Bakery 1 is already ordered. Choose **Build** for Bakery 2 to give it priority. Follow Marta from the woodcutter to the sawmill and on to a site. Watch its count rise. Try **Stop logging**, **Resume logging** and **Cancel**. The [guided walk](game-design.md#play-today) explains what happens to stock and installed materials.
 
 Drag to pan, scroll to zoom, click Marta or press F to follow, and press Home to centre. Space pauses. The speed control switches between normal and triple speed. **New valley** restarts immediately. Escape quits. Progress is session-only.
 
@@ -34,10 +36,10 @@ Check export logs for errors and run the actual bundle. The local signature is f
 
 ## How the game works
 
-- [Economy](Simulation/Economy.cs) runs at 60 ticks per simulated second with no Godot dependency. The game and [headless tests](Tests/Program.cs) compile the same code. A single worker handles one item at a time. One log becomes one plank for this first chain. That ratio is a tuning choice for the [updated brief](https://drive.google.com/file/d/1py32SLa493rhhaVCAGQQFAFMgwtBNoOs/view).
+- [Economy](Simulation/Economy.cs) runs at 60 ticks per simulated second with no Godot dependency. The game and [headless tests](Tests/Program.cs) compile the same code. A single worker handles one item at a time. See [the current recipe and proposed alternatives](game-design.md#two-sets-of-numbers).
 - [Valley](Valley.cs) runs the simulation, camera and picking. [Landscape](Landscape.cs) samples the same height function for terrain and feet. [Porter](Porter.cs) selects the illustrated walking sequence from travel direction and carried goods. [Hud](Hud.cs) reads real orders. The Godot test driver is excluded from the game.
 - [Anno 1800's cart design](https://www.anno-union.com/devblog-pushing-carts/) makes a journey explain supply constraints. Here a player can cut supply and follow a stranded order. [Foundation](https://store.steampowered.com/app/690830/Foundation/) lets players guide development through areas and roads. Here the player chooses demand while the worker chooses a task. Free placement, road planning and worn paths still belong to future work.
-- The [30 design decisions](game-design.md) remain the long-term direction. [Session 01](prototype.md) describes the retired study. This build has fixed plots and paths. No population management, bread production, expedition or save system yet.
+- The [engineering direction](game-design.md#engineering-direction) explains why the game changed after [the retired study](prototype.md).
 
 ## Art inputs
 
