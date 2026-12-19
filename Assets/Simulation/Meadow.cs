@@ -233,6 +233,7 @@ namespace Hills
             else if (Tool == PlotKind.Harvest)
             {
                 Plots.Remove(p);
+                w.PersonalGrain = !PackHarvest;
                 w.Cargo = Good.Grain;
                 w.CarriesSeed = true;
                 FinishHarvest(w);

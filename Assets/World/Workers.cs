@@ -49,6 +49,9 @@ namespace Hills
             {
                 var w=town.Workers[i];
                 var actor=walkers[i];
+                bool visible=w.Task!=Work.Sleeping;
+                if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
+                if(!visible) continue;
                 var pos=new Vector2(w.X,w.Z);
                 var motion=pos-actor.Previous;
                 actor.Previous=pos;

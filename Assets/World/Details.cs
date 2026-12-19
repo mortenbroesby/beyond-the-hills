@@ -104,6 +104,11 @@ namespace Hills
                     Add(10,0,3);
                     break;
                 case Kind.Quarry: Add(2,0,5,2); break;
+                case Kind.Cottage:
+                    Add(12,0,1,2);
+                    Add(9,4,5);
+                    Add(8,5,4);
+                    break;
                 case Kind.Farm:
                     Add(12,0,1,2);
                     Add(13,0,2);

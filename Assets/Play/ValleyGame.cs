@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine }
+        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily }
         enum Tool { Inspect, Place, Road, Decorate }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -243,11 +243,16 @@ namespace Hills
             bool walking=Personal && town.HasTarget && town.Tool==PlotKind.Walk;
             bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
             int before=town.Sites.Count;
+            bool seedShortage=town.FarmNeedsSeed;
+            int dayTick=town.DayTick;
             if(seconds>0) town.Tick(seconds);
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
             if(gathering && !town.HasTarget) Notice(town.Workers[town.Controlled].Status);
+            if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
+            if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
+                Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
@@ -390,6 +395,7 @@ namespace Hills
             int found=-1;
             for(int i=0;i<town.Workers.Count;i++)
             {
+                if(town.Workers[i].Task==Work.Sleeping) continue;
                 float d=Vector2.Distance(world.WorkerPoint(i),point);
                 if(d<best) { best=d; found=i; }
             }

@@ -38,6 +38,55 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var week = Town.NewValley();
+Check(week.Day==1 && week.Guidance && week.Beds==0 && week.Phase=="Morning", "Open with guidance at dawn");
+week.Tick(0);
+Check(week.DayTick==0, "Pause freezes daily routines");
+week.Tick(Town.SupperTick/20f-.05f);
+Check(week.MealsServed==0 && week.Recipe, "Food reaches the hall before supper");
+week = JsonSerializer.Deserialize<Town>(Save(week),options);
+week.Tick(.05f);
+Check(week.MealsServed==8 && week.Workers.All(w=>w.MissedMeals==0), "All eight share supper");
+week.Tick(40);
+Check(week.Phase=="Night" && week.Workers.Any(w=>w.Task==Work.Sleeping && w.SiteIndex>0), "Idle villagers retire while others finish deliveries");
+week.Guidance=false;
+var resumedWeek=JsonSerializer.Deserialize<Town>(Save(week),options);
+week.Tick(7*Town.DaySeconds-210);
+resumedWeek.Tick(7*Town.DaySeconds-210);
+Check(Save(week)==Save(resumedWeek) && !resumedWeek.Guidance, "Save and restore nightly routines and guidance");
+Check(week.Day==8 && week.MealsServed==56 && week.Beds==8 && week.Controlled==week.Player &&
+    week.Workers.All(w=>week.HomeOf(w)!=null && week.Mood(w)=="Happy"), "A week with Liv, everyone housed and fed");
+int house=week.Sites.FindIndex(s=>s.Kind==Kind.Cottage);
+Check(week.Demolish(house) && week.Beds==6 && week.Workers.Count(w=>week.HomeOf(w)==null)==2, "Loss of housing is visible");
+var hungry = new Town();
+hungry.Stock[(int)Good.Bread]=2;
+hungry.Tick(Town.SupperTick/20f);
+Check(hungry.Available(Good.Bread)==0 && hungry.MealsServed==4 && hungry.Workers.Count(w=>w.MissedMeals==1)==4, "A partial meal feeds only four");
+hungry.Stock[(int)Good.Bread]=4;
+hungry.Tick(Town.DaySeconds);
+Check(hungry.Workers.All(w=>w.MissedMeals==0) && hungry.MealsServed==12, "Recover at the next supper");
+var cottage = new Town();
+Check(cottage.Place(Kind.Cottage,5,4), "Manual cottage order");
+Until(cottage, () => cottage.Beds==2);
+Check(cottage.Available(Good.Plank)==2 && cottage.Sites[1].Planks==1, "Cottage uses delivered timber");
+var lesson = Town.NewValley();
+for(int i=0;i<4;i++)
+{
+    Check(lesson.Tend(5+i,5,PlotKind.Plant)=="", "Sow starting seeds");
+    Until(lesson, () => !lesson.HasTarget);
+}
+Until(lesson, () => lesson.FarmNeedsSeed);
+Check(!lesson.DeliveredGrain && lesson.GrainSeeds==0, "Village can identify a player-caused shortage");
+lesson.Tend(5,5,PlotKind.Harvest,true);
+Until(lesson, () => lesson.Workers[0].FreshGrain==1);
+Check(!lesson.DeliveredGrain && lesson.FarmNeedsSeed, "Packed harvest has not supplied the farm");
+lesson.MoveTo(0,1);
+Until(lesson, () => lesson.AtHall);
+Check(lesson.Transfer(Good.Grain,false) && lesson.DeliveredGrain && !lesson.FarmNeedsSeed, "Donate grain to resolve the shortage");
+Until(lesson, () => lesson.Recipe);
+Check(lesson.Beds==0, "Food before automatic housing");
+Console.WriteLine("Passed seven days, supper shortages, housing, night routines and replay.");
+
 var home = Town.NewValley();
 Check(home.Player==0 && home.Controlled==home.Player && home.Steward==1, "Start as Marta with Liv in charge");
 home.TakeCharge(true);

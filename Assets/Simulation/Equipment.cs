@@ -59,7 +59,7 @@ namespace Hills
             Worker w = Workers[Controlled];
             w.Pack[(int)good] += amount;
             if (!toPack && good == Good.Log && w.FreshLogs > 0) { w.FreshLogs--; FirSeeds++; }
-            if (!toPack && good == Good.Grain && w.FreshGrain > 0) { w.FreshGrain--; GrainSeeds++; }
+            if (!toPack && good == Good.Grain && w.FreshGrain > 0) { w.FreshGrain--; GrainSeeds++; DeliveredGrain = true; }
             Stock[(int)good] -= amount;
             return true;
         }

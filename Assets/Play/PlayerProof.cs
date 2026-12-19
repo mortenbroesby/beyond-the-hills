@@ -275,7 +275,7 @@ namespace Hills
                     case 140: toast=""; Shot("Steward"); break;
                     case 142:
                         Advance(600);
-                        if(!town.Recipe || town.Controlled!=0 || town.Sites.Count!=7) throw new Exception("steward growth");
+                        if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
                         town.TakeCharge();
                         Village();
                         Centre();
@@ -379,6 +379,54 @@ namespace Hills
                         Debug.Log("VALLEY pickaxe, mine, restore, forge and upgrade passed");
                         break;
                     case 180:
+                        StartValley();
+                        ShowPatch();
+                        break;
+                    case 183:
+                        toast="";
+                        Shot("Lesson");
+                        break;
+                    case 184:
+                        var wild=town.Finds[0];
+                        Pick(world.View.WorldToScreenPoint(world.Ground(wild.X,wild.Z)));
+                        ConfirmSpot();
+                        Advance(8);
+                        if(!town.FoundSeeds) throw new Exception("guided gather");
+                        Choose(PlotKind.Plant);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,-3)));
+                        ConfirmSpot();
+                        Advance(32);
+                        if(town.Plots.Count!=1 || !town.Plots[0].Ripe) throw new Exception("guided sow");
+                        Choose(PlotKind.Harvest);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,-3)));
+                        ConfirmSpot();
+                        Advance(8);
+                        if(!town.DeliveredGrain) throw new Exception("guided grain");
+                        town.Guidance=false;
+                        Advance(210-age);
+                        if(!Save()) throw new Exception("night save");
+                        StartValley(saved);
+                        if(town.Guidance || town.Phase!="Night" || town.Beds<2) throw new Exception("restore first night");
+                        Village();
+                        Centre();
+                        zoom=world.Size=10;
+                        toast="";
+                        break;
+                    case 187: Shot("Night"); break;
+                    case 188:
+                        Advance(7*Town.DaySeconds-age+1);
+                        if(town.Day!=8 || town.MealsServed!=56 || town.Beds!=8) throw new Exception("week");
+                        Open(Panel.Daily);
+                        break;
+                    case 191: Shot("Week"); break;
+                    case 192:
+                        Map();
+                        SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Cottage),true);
+                        toast="";
+                        break;
+                    case 195: Shot("Cottage"); break;
+                    case 196:
+                        Debug.Log("VALLEY guided seed delivery, nightly restore, seven suppers and four cottages passed");
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");

@@ -105,7 +105,12 @@ namespace Hills
                 GUI.DrawTexture(mark,logo,ScaleMode.ScaleToFit);
                 if(panel==Panel.Title) Landing(mark.center.x);
             }
-            else if(panel==Panel.Map) Hud();
+            else
+            {
+                float shade=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
+                if(shade>0) Box(new Rect(0,0,W,H),new Color(.035f,.055f,.19f,.32f*shade),0);
+                if(panel==Panel.Map) Hud();
+            }
             if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(Time.unscaledTime<toastUntil && toast.Length>0 && (panel==Panel.Map || panel==Panel.Settings))
             {
@@ -122,6 +127,8 @@ namespace Hills
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
             if(orders || paused)
             {
+                Card(8,8,190,52);
+                if(Button(12,12,182,$"Day {town.Day} · {town.Phase}",size:16)) { Open(Panel.Daily); return; }
                 Card(W-159,8,151,52);
                 Box(new Rect(W-107,23,1,22),Brass,0);
                 Box(new Rect(W-65,23,1,22),Brass,0);
@@ -150,6 +157,7 @@ namespace Hills
             }
             if(site>=0 || follow>=0) { Inspector(); return; }
             if(orders) { Orders(); return; }
+            if(Personal && !paused && town.Guidance) ValleyLesson();
             bool tending=Personal && gardenTool!=PlotKind.Walk;
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
@@ -318,16 +326,21 @@ namespace Hills
                 Heading("Village hall",town.Workers.Count+" villagers");
                 Detail(15,"Village stores");
                 if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
-                Label(x,y+200,316,44,"Goods available at the hall",16);
+                if(Button(x,y+200,316,"Meals and homes")) Open(Panel.Daily);
                 return;
             }
 
-            bool timber=id<=2 || id==6;
-            int tile=id==6?2:timber?id-1:id-2;
-            Sprite(new Rect(x+2,y+6,78,78),timber?nordic:workshops,
-                timber?ValleyWorld.Nordic[tile]:new Rect(tile%3*512+2,tile/3*512+2,508,508));
+            WorkshopPicture(id,new Rect(x+2,y+6,78,78));
             Heading(s.Kind+" "+(site+1),s.Suspended?"Suspended":s.Status);
 
+            if(s.Complete && s.Kind==Kind.Cottage)
+            {
+                string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
+                Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
+                if(Button(x,y+150,316,"Meals and homes",true)) Open(Panel.Daily);
+                if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
+                return;
+            }
             bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
             if(s.Complete)

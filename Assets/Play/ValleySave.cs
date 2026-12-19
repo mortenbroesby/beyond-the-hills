@@ -37,6 +37,8 @@ namespace Hills
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
+                    t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
+                    t.LastSupper<0 || t.LastSupper>t.Workers.Count ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
                     t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 ||
@@ -63,7 +65,9 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
-                    if(w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
+                    if(w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
+                        (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
+                        w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
                         w.FreshGrain<0 || w.FreshGrain>w.Pack[(int)Good.Grain] ||
                         w.FreshLogs<0 || w.FreshLogs>w.Pack[(int)Good.Log] ||
                         w.Ore<0 || w.Ore>Town.PackSize || (w.IronTool && w.Gear==Gear.None) ||

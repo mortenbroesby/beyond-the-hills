@@ -148,7 +148,7 @@ namespace Hills
         public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {
             Kind.Hall => .96f, Kind.Woodcutter => .69f, Kind.Sawmill => .84f,
             Kind.Quarry => .80f, Kind.Farm => .79f, Kind.Windmill => .95f,
-            Kind.Bakery => .79f, _ => .8f
+            Kind.Bakery => .79f, Kind.Cottage => .62f, _ => .8f
         });
 
         Transform FinishedBuilding(Kind kind,int x,int z)
@@ -160,6 +160,7 @@ namespace Hills
                 Kind.Woodcutter => Place("Nordic",0,x,z,width,radius),
                 Kind.Sawmill => Place("Nordic",1,x,z,width,radius),
                 Kind.Quarry => Place("Workshops",1,x,z,width,radius),
+                Kind.Cottage => Place("Workshops",2,x,z,width,radius),
                 Kind.Farm => Place("Workshops",2,x,z,width,radius),
                 Kind.Windmill => Place("Workshops",3,x,z,width,radius),
                 _ => Place("Nordic",2,x,z,width,radius)

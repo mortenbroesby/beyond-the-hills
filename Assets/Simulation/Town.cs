@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping }
 
     [Serializable]
     public class Recovery
@@ -34,6 +34,7 @@ namespace Hills
     public class Worker
     {
         public string Name, Status = "Available";
+        public int MissedMeals;
         public int SiteIndex = -1;
         public float X, Z = 1;
         public float OffsetX, OffsetZ;
@@ -42,7 +43,7 @@ namespace Hills
         internal float DeltaX, DeltaZ;
         public Work Task;
         public Good Cargo, Product;
-        public bool CarriesSeed;
+        public bool CarriesSeed, PersonalGrain;
         public Gear Gear;
         public bool IronTool;
         public int Ore;
@@ -125,7 +126,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Bakery || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius) return false;
+            if (kind <= Kind.Hall || kind > Kind.Cottage || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius) return false;
             var yard = Yard(x, z);
             var body = Body(x, z);
             if (SiteIn(yard, true) || PlotIn(yard)) return false;
@@ -176,7 +177,7 @@ namespace Hills
         void PlanWorkshop()
         {
             // Consider one order every five simulation seconds. Leave lanes between yards.
-            if (Steward < 0 || Temporary || ++PlanningTicks < PlanningInterval) return;
+            if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
             foreach (Kind kind in Plan)
             {
@@ -188,17 +189,26 @@ namespace Hills
                     built = true;
                 }
                 if (built) continue;
-                if (!CanSpendPlank(kind) || Available(Good.Stone) < StoneCost(kind)) return;
-                for (int ring = 5; ring < Radius; ring += 5)
-                    for (int z = -ring; z <= ring; z += 5)
-                        for (int x = -ring; x <= ring; x += 5)
-                        {
-                            if (Math.Abs(x) != ring && Math.Abs(z) != ring) continue;
-                            if (HasTarget && Yard(x, z).Contains(TargetGX, TargetGZ)) continue;
-                            if (Place(kind, x, z)) return;
-                        }
+                OrderNearHall(kind);
                 return;
             }
+            // One cottage per day, once the bread chain works.
+            if (!Recipe || Beds >= Workers.Count || Beds >= 2*Day ||
+                Sites.Exists(s => s.Kind == Kind.Cottage && !s.Complete)) return;
+            OrderNearHall(Kind.Cottage);
+        }
+
+        void OrderNearHall(Kind kind)
+        {
+            if (!CanSpendPlank(kind) || Available(Good.Stone) < StoneCost(kind)) return;
+            for (int ring = 5; ring < Radius; ring += 5)
+                for (int z = -ring; z <= ring; z += 5)
+                    for (int x = -ring; x <= ring; x += 5)
+                    {
+                        if (Math.Abs(x) != ring && Math.Abs(z) != ring) continue;
+                        if (HasTarget && Yard(x, z).Contains(TargetGX, TargetGZ)) continue;
+                        if (Place(kind, x, z)) return;
+                    }
         }
 
         public void Prioritize(int site)
@@ -210,6 +220,7 @@ namespace Hills
         {
             if (site <= 0 || site >= Sites.Count) return;
             Site s = Sites[site];
+            if (s.Complete && s.Kind == Kind.Cottage) return;
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
@@ -263,6 +274,7 @@ namespace Hills
             while (Fraction >= 1)
             {
                 Fraction--;
+                DailyLife();
                 GrowPlots();
                 PlanWorkshop();
                 foreach (Worker w in Workers)
@@ -338,6 +350,11 @@ namespace Hills
         {
             Site s = Sites[index];
             if (s.Suspended) return;
+            if (s.Kind == Kind.Cottage && s.Complete)
+            {
+                s.Status = "Two beds";
+                return;
+            }
             Worker free = null;
             foreach (Worker w in Workers)
             {
@@ -462,7 +479,17 @@ namespace Hills
                 StepControl(w);
                 return;
             }
-            if (w.Task == Work.Idle) return;
+            if (w.Task == Work.Idle || w.Task == Work.Sleeping) return;
+            if (w.Task == Work.Rest)
+            {
+                Site home = Sites[w.SiteIndex];
+                if (Walk(w,home.X,home.Z+1))
+                {
+                    w.Task = Work.Sleeping;
+                    w.Status = w.SiteIndex == 0 ? "Sleeping at the hall" : "Asleep at home";
+                }
+                return;
+            }
             if (w.Task == Work.Recover)
             {
                 if (!Walk(w, w.PickupX, w.PickupZ)) return;
@@ -479,6 +506,7 @@ namespace Hills
                 if (w.CarriesSeed)
                 {
                     if (w.Cargo == Good.Grain) GrainSeeds++;
+                    if (w.PersonalGrain) { DeliveredGrain = true; w.PersonalGrain = false; }
                     if (w.Cargo == Good.Log) FirSeeds++;
                     w.CarriesSeed = false;
                 }

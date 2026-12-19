@@ -64,9 +64,11 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
-**Share the work.** [The steward](README.md#leave-someone-in-charge) orders missing workshops through the bakery while you play or watch. Every five seconds of valley time the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over until you return to personal play or until you appoint someone. Existing orders continue.
+**Share the work.** [The steward](README.md#leave-someone-in-charge) orders missing workshops through the bakery while you play or watch. Every five waking seconds the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over until you return to personal play or until you appoint someone. Existing orders continue.
 
 **Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
+
+**Share supper.** Follow the optional [first harvest](README.md#your-first-supper). Check the day report for residents who need a bed or missed a meal. The current valley serves bread from hall stock, including a portion for your character wherever you are. There is no separate delivery to each house. After the bakery chain works and biscuits unlock, the steward aims for two beds per elapsed or current day until everyone has one.
 
 **Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs.
 
@@ -503,7 +505,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
 | Opening | Marta under personal control, Liv as steward, eight villagers in total, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
-| Construction | One plank per workshop. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
+| Construction | One plank per workshop or two-bed cottage. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
 | Four loaves | Four loaves at the hall unlock the biscuit switch at the bakery. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
@@ -554,12 +556,12 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
-| [13 · Population](#decision-13) | Fixed crew. No migration or households. [Town](Assets/Simulation/Town.cs) |
+| [13 · Population](#decision-13) | Fixed crew. Pairs share cottages. No migration or family growth. [Town](Assets/Simulation/Town.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
 | [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
-| [18 · Needs](#decision-18) | Bread supplies biscuit production. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
+| [18 · Needs](#decision-18) | Bread feeds two per loaf at supper. Housing and missed meals affect mood. [Daily life](Assets/Simulation/DailyLife.cs) |
 | [19 · Employment](#decision-19) | Automatic assignment. The default steward orders workshops. Equipped tools persist. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
@@ -569,9 +571,9 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Orthographic zoom, pan and [personal control](Assets/Simulation/Meadow.cs). Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
 | [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
-| [28 · Time](#decision-28) | Shared pause and speed controls. No seasonal calendar. [Clock](Assets/Play/ValleyGame.cs) |
+| [28 · Time](#decision-28) | Four-minute days, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
-| [30 · Sandbox](#decision-30) | Open-ended village. Production continues after the first biscuit as space and supplies permit. [Town](Assets/Simulation/Town.cs) |
+| [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a first harvest. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
 
 ## Open questions
 

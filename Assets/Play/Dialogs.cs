@@ -45,6 +45,7 @@ namespace Hills
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
                 Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
                 Panel.Guide=>"How to play",_=>panel.ToString()
@@ -62,6 +63,7 @@ namespace Hills
             x+=5; width-=10; y+=58;
             switch(panel)
             {
+                case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
                 case Panel.Pack:
@@ -249,6 +251,7 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest)
         {
+            if(i==(int)Kind.Cottage) i=(int)Kind.Farm;
             bool legacy=i==1 || i==2 || i==6;
             int tile=i==0?0:i==6?2:legacy?i-1:i-2;
             Rect sample=legacy ? ValleyWorld.Nordic[tile] : new Rect(tile%3*512+2,tile/3*512+2,508,508);
@@ -283,12 +286,8 @@ namespace Hills
                 }
                 if(GUI.Button(row,GUIContent.none,GUIStyle.none)) { PlaceMode(k); return; }
             }
-            float centre=x+width/2;
-            Label(centre-152,y+375,104,44,"At the hall",17,true);
-            Icon(centre-32,y+380,34,1);
-            Label(centre+4,y+375,46,44,town.Available(Good.Plank).ToString(),19,true,Gold);
-            Icon(centre+59,y+380,34,2);
-            Label(centre+96,y+375,46,44,town.Available(Good.Stone).ToString(),19,true,Gold);
+            if(Button(x,y+375,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
+            Label(x+w+7,y+373,w,46,$"Hall   {town.Available(Good.Plank)} plank   {town.Available(Good.Stone)} stone",15,true,Gold);
         }
 
         void DirectoryRows(float x,float y,float width,bool people)

@@ -16,6 +16,16 @@ Tap the sleeping troll for [village commands](captures/Commands.png). To plan th
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
+### Your first supper
+
+Choose **[Show patch](captures/Lesson.png)** to find wild seeds. Tap the **Seeds** marker and confirm **Gather**. When you arrive, choose **Plant**, tap clear ground and confirm. When the grain turns gold, **Show crop** brings you back. Harvest it and choose **To hall**. If you pack the grain instead, take it home and give it to the hall to release its seed.
+
+These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, open your portrait or the troll menu, tap the day at the top left and choose **Show tips**. The setting is saved with the valley.
+
+A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. One loaf feeds two. At supper the hall serves up to four loaves, giving priority to villagers who missed a meal. A missed supper makes someone peckish, then hungry after another miss. A full meal clears hunger. Work continues during shortages.
+
+After four loaves unlock biscuits, Liv aims for one [two-bed cottage](captures/Cottage.png) by the end of day one, two by day two and eventually four. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed shelter in the hall. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
+
 ### Decorate the village
 
 Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose **Flowers**, **Fence** or **Stone**. Tap open ground to preview one square. Tap elsewhere to adjust, then press **Place**. **Clear** in this menu removes only decorations. **Done** returns to the village. No villager or supplies are needed.
@@ -102,7 +112,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It follows the guided harvest, restores the first night and checks seven suppers and four cottages. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 
@@ -110,7 +120,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelera
 
 ## Scope and history
 
-One fixed valley, eight inhabitants, six workshop types and an open-ended bakery goal. The game has no seasons, population growth or character progression. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+One fixed valley, eight inhabitants, six workshop types, cottages and shared meals. The game has no seasons, population growth or character skills. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 
