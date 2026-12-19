@@ -66,6 +66,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 **Share the work.** [Appoint a steward](README.md#leave-someone-in-charge) to order missing workshops through the bakery while you play or watch. Every five seconds of valley time the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over to stop new orders and keep existing work.
 
+**Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
+
 **Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
@@ -559,7 +561,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [19 · Employment](#decision-19) | Automatic assignment. An optional steward orders workshops. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread and biscuits. No equipment industry. [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
-| [22 · Resources](#decision-22) | Repeatable extraction. No depletion or mode selection. [Town](Assets/Simulation/Town.cs) |
+| [22 · Resources](#decision-22) | Managed firs, finite [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |

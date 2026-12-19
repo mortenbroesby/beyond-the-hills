@@ -211,10 +211,12 @@ namespace Hills
             float seconds=paused ? 0 : dt*speed;
             bool had=town.Recipe;
             bool walking=Personal && town.HasTarget && town.Tool==PlotKind.Walk;
+            bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
             int before=town.Sites.Count;
             if(seconds>0) town.Tick(seconds);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
+            if(gathering && !town.HasTarget) Notice(town.Workers[town.Controlled].Status);
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
@@ -308,8 +310,8 @@ namespace Hills
             if((tool==Tool.Decorate || Personal && gardenTool!=PlotKind.Walk) && !gardenCell.HasValue && !hud && !Input.touchSupported && !dragging && !orders)
             {
                 var at=world.GroundAt(point);
-                int gx=Town.Fine(at.x),gz=Town.Fine(at.y);
-                world.ShowSpot(gx,gz,gardenTool,Personal || town.DecorationIssue(gx,gz,gardenTool)==null);
+                var spot=SpotAt(point,at);
+                world.ShowSpot(spot.x,spot.y,gardenTool,Issue(spot)==null);
             }
             if(tool==Tool.Place || tool==Tool.Road)
             {
@@ -335,7 +337,7 @@ namespace Hills
             if(Personal || tool==Tool.Decorate)
             {
                 if(Personal && gardenTool==PlotKind.Walk) Notice(town.MoveTo(cell.x,cell.y));
-                else SelectSpot(new Vector2Int(Town.Fine(at.x),Town.Fine(at.y)));
+                else SelectSpot(SpotAt(point,at));
                 return;
             }
             if(tool==Tool.Place)

@@ -43,7 +43,7 @@ namespace Hills
         public Vector2 WorkerPoint(int index) =>
             View.WorldToScreenPoint(walkers[index].Root.position+View.transform.up*.43f);
 
-        void Animate()
+        void Animate(bool reduced)
         {
             for (int i=0;i<walkers.Count;i++)
             {
@@ -67,7 +67,14 @@ namespace Hills
 
                 // Gate and passing offsets should never reverse a walking pose.
                 pos=new Vector2(w.FootX,w.FootZ);
-                if (town.Controlled==i && w.Task==Work.Manual)
+                bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
+                if (chopping)
+                {
+                    // Stand beside the trunk, facing it, instead of behind its crown.
+                    pos-=new Vector2(.39f,.39f);
+                    actor.Flip=actor.Rear=false;
+                }
+                else if (town.Controlled==i && w.Task==Work.Manual)
                 {
                     // Work from the far corner of an occupied tile. Leave the
                     // small plants visible while the villager tends the bed.
@@ -84,6 +91,13 @@ namespace Hills
                 float height=Heights[i];
                 float stance=actor.Pose%2==0 ? .045f : .03f;
                 Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
+                if (chopping && !reduced)
+                {
+                    // Wind up slowly and strike quickly around the boot pivot.
+                    float phase=(town.ChopTicks%Town.StrikeTicks)/(float)Town.StrikeTicks;
+                    float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
+                    actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
+                }
                 actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
                 {

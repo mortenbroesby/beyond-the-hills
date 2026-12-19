@@ -49,6 +49,10 @@ namespace Hills
 
         bool PlotIn(GridFootprint area)
         {
+            foreach (WildFind find in Finds)
+                if (area.Overlaps(StepArea(find.X, find.Z))) return true;
+            foreach (Plot tree in Trees)
+                if (area.Overlaps(StepArea(Parent(tree.GX), Parent(tree.GZ)))) return true;
             foreach (Plot p in Plots)
                 if (area.Contains(p.GX, p.GZ)) return true;
             return false;

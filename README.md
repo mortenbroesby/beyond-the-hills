@@ -28,9 +28,19 @@ Grain turns golden after 30 seconds of valley time. **Harvest** sends the villag
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
+### Find seeds and grow a grove
+
+You start with four grain seeds and three fir seeds. Open your portrait to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
+
+Choose **Gather** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven patches pays once. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
+
+Choose **Fell fir** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Let your villager finish three strikes and bring the log and a seed home. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
+
+The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
+
 ### Leave someone in charge
 
-In the development build, open **People**, select Liv and choose **[Appoint steward](captures/Appoint.png)**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see [the village grow](captures/Growth.png). The bakery makes bread until you choose biscuits.
+Open **People**, select Liv and choose **[Appoint steward](captures/Appoint.png)**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see [the village grow](captures/Growth.png). The bakery makes bread until you choose biscuits.
 
 Open your portrait or the troll menu and choose **[Take over from Liv](captures/Steward.png)** to stop new orders immediately. Current projects continue. Cancel or demolish a workshop to end delegation and remove it. Playing as Liv also ends her appointment. Returning to **Village** alone leaves her in charge.
 

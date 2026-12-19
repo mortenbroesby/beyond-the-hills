@@ -186,6 +186,8 @@ namespace Hills
                     case 100: orders=true; Shot("Tools"); break;
                     case 101:
                         orders=false;
+                        // This footprint stress test needs more than the four starting seeds.
+                        town.GrainSeeds=18;
                         for(int k=0;k<36;k++)
                         {
                             gardenTool=k<18 ? PlotKind.Plant : k<30 ? PlotKind.Flowers : PlotKind.Fence;
@@ -268,6 +270,43 @@ namespace Hills
                         Shot("Growth");
                         break;
                     case 151:
+                        StartValley();
+                        SelectWorker(0);
+                        PlayAs();
+                        Choose(PlotKind.Gather);
+                        world.Focus(-3,-3);
+                        zoom=world.Size=3;
+                        break;
+                    case 154: Shot("WildSeeds"); break;
+                    case 155:
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,-3)));
+                        ConfirmSpot();
+                        Advance(12);
+                        if(town.GrainSeeds!=6 || town.FirSeeds!=4 || town.Finds.Count!=6) throw new Exception("gather");
+                        Choose(PlotKind.Fell);
+                        world.Focus(-3,3);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
+                        ConfirmSpot();
+                        for(int i=0;i<200 && town.ChopTicks<8;i++) Advance(.05f);
+                        if(town.ChopTicks<8 || !Save()) throw new Exception("chop");
+                        StartValley(saved);
+                        Choose(PlotKind.Fell);
+                        break;
+                    case 157: Shot("Chopping"); break;
+                    case 158:
+                        Advance(12);
+                        if(town.Trees.Count!=2 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
+                        Choose(PlotKind.Sapling);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
+                        ConfirmSpot();
+                        Advance(10);
+                        if(town.Trees.Count!=3 || town.Trees[2].Ripe || town.FirSeeds!=4) throw new Exception("replant");
+                        Advance(45);
+                        if(!town.Trees[2].Ripe) throw new Exception("regrowth");
+                        Debug.Log("VALLEY gathered, restored mid-chop, delivered log and regrew fir");
+                        break;
+                    case 161: Open(Panel.Goods); Shot("Seeds"); break;
+                    case 163:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");

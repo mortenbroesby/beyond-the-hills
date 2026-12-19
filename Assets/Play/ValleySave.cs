@@ -36,14 +36,22 @@ namespace Hills
                 if(save==null || save.Build!=CurrentBuild || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
+                    t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
+                    t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
+                    (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
                     t.PlanningTicks<0 || t.PlanningTicks>=Town.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
+                foreach(var tree in t.Trees)
+                    if(tree==null || tree.Kind!=PlotKind.Sapling || !Town.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
+                foreach(var find in t.Finds)
+                    if(find==null || !Town.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
-                    if(w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
+                    if((w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
+                        w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 return save;
             }

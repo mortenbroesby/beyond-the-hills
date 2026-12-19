@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone }
+    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone, Sapling, Fell, Gather }
 
     [Serializable]
     public class Plot
@@ -18,6 +18,32 @@ namespace Hills
     public partial class Town
     {
         public List<Plot> Plots = new List<Plot>();
+        public int GrainSeeds = 4, FirSeeds = 3;
+        public List<Plot> Trees = new List<Plot> { Fir(-3,3,true), Fir(-5,3,true), Fir(-3,5,true) };
+        static Plot Fir(int x, int z, bool ripe = false) => new Plot {
+            GX = Fine(x), GZ = Fine(z), Kind = PlotKind.Sapling, Ripe = ripe, Growth = ripe ? 1 : 0
+        };
+
+        Plot TreeAt(int x, int z)
+        {
+            foreach (Plot tree in Trees)
+                if (Parent(tree.GX) == x && Parent(tree.GZ) == z) return tree;
+            return null;
+        }
+
+        void PlantFir(int x, int z)
+        {
+            FirSeeds--;
+            Trees.Add(Fir(x,z));
+        }
+
+        void FellFir(Worker worker, int x, int z)
+        {
+            Trees.Remove(TreeAt(x,z));
+            worker.Cargo = Good.Log;
+            worker.CarriesSeed = true;
+        }
+
         public int Controlled = -1;
         public int TargetGX, TargetGZ;
         public PlotKind Tool;
@@ -25,6 +51,12 @@ namespace Hills
 
         void GrowPlots()
         {
+            foreach (Plot tree in Trees)
+                if (!tree.Ripe)
+                {
+                    tree.Growth = ++tree.Age / (45f * 20);
+                    tree.Ripe = tree.Growth >= 1;
+                }
             const int duration = 30 * 20;
             foreach (Plot p in Plots)
             {
@@ -64,6 +96,7 @@ namespace Hills
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
             if (w.Task == Work.Manual) w.GoHome();
+            ChopTicks = 0;
             Controlled = -1;
             HasTarget = false;
         }
@@ -110,6 +143,16 @@ namespace Hills
             if (SiteIn(StepArea(x, z), false)) return "Choose ground beside the building";
             if (tool == PlotKind.Walk) return null;
             if (!GardenGround(x,z)) return "Keep building yards, roads and the bridge clear";
+            var find = FindAt(x,z);
+            if (tool == PlotKind.Gather) return find == null ? "Choose a wild seed patch" : null;
+            if (find != null) return "Gather the wild seeds first";
+            Plot tree = TreeAt(x,z);
+            if (tool == PlotKind.Fell)
+                return tree == null ? "Choose a managed fir" : tree.Ripe ? null : "Fir is still growing";
+            if (tree != null) return "A fir grows here";
+            if (tool == PlotKind.Plant && GrainSeeds <= 0) return "No grain seeds left";
+            if (tool == PlotKind.Sapling && FirSeeds <= 0) return "No fir seeds left";
+            if (tool == PlotKind.Sapling) return PlotIn(StepArea(x,z)) ? "Choose a clear patch" : null;
             if (tool == PlotKind.Clear) return plot == null ? "Already clear" : null;
             if (tool == PlotKind.Harvest)
             {
@@ -120,12 +163,15 @@ namespace Hills
             return plot == null ? null : "Clear this spot first";
         }
 
+        public string SpotIssue(int gx, int gz, PlotKind tool) => Obstacle(gx,gz,tool,PlotAt(gx,gz));
+
         public string Tend(int gx, int gz, PlotKind tool)
         {
             if (Controlled < 0) return "Take control of a villager first";
             Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p);
             if (reason != null) return reason;
+            ChopTicks = 0;
             TargetGX = gx;
             TargetGZ = gz;
             Tool = tool;
@@ -155,15 +201,29 @@ namespace Hills
                 }
                 return;
             }
-            HasTarget = false;
             Plot p = PlotAt(TargetGX, TargetGZ);
             string reason = Obstacle(TargetGX, TargetGZ, Tool, p);
+            if (reason == null && Tool == PlotKind.Fell && !ChopReady(w)) return;
+            HasTarget = false;
+            ChopTicks = 0;
             if (reason != null) { w.Status = reason; return; }
+            if (Tool == PlotKind.Gather) { Gather(w,FindAt(x,z)); return; }
             if (Tool == PlotKind.Walk) { w.Status = "Under your control"; return; }
-            if (Tool == PlotKind.Harvest)
+            if (Tool == PlotKind.Sapling)
+            {
+                PlantFir(x,z);
+                w.Status = "Fir planted";
+            }
+            else if (Tool == PlotKind.Fell)
+            {
+                FellFir(w,x,z);
+                w.GoHome();
+            }
+            else if (Tool == PlotKind.Harvest)
             {
                 Plots.Remove(p);
                 w.Cargo = Good.Grain;
+                w.CarriesSeed = true;
                 w.GoHome();
             }
             else if (Tool == PlotKind.Clear)
@@ -173,6 +233,7 @@ namespace Hills
             }
             else
             {
+                if (Tool == PlotKind.Plant) GrainSeeds--;
                 Plots.Add(new Plot { GX = TargetGX, GZ = TargetGZ, Kind = Tool });
                 w.Status = Tool == PlotKind.Plant ? "Grain planted" : "Placed " + Tool;
             }

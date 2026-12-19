@@ -21,8 +21,49 @@ namespace Hills
 
         static Vector2Int Tile(int gx,int gz) => new Vector2Int(Town.Parent(gx),Town.Parent(gz));
 
+        readonly Dictionary<Vector2Int,Transform> woodland = new Dictionary<Vector2Int,Transform>();
+
+        void WoodlandPlots()
+        {
+            occupied.Clear();
+            foreach (Plot tree in town.Trees)
+            {
+                var cell=Tile(tree.GX,tree.GZ);
+                occupied.Add(cell);
+                if(!woodland.TryGetValue(cell,out var root))
+                {
+                    root=Place("Nordic",5,cell.x,cell.y,1.22f,0);
+                    woodland.Add(cell,root);
+                    roadChanged=true;
+                }
+                root.localScale=Vector3.one*Lerp(.25f,1,tree.Growth);
+            }
+            foreach (var find in town.Finds)
+            {
+                var cell=new Vector2Int(find.X,find.Z);
+                occupied.Add(cell);
+                if(woodland.ContainsKey(cell)) continue;
+                var root=Detail(11,find.X,find.Z,.88f);
+                Detail(8,find.X-.3f,find.Z+.22f,.48f,root);
+                Detail(9,find.X+.24f,find.Z+.28f,.42f,root);
+                woodland.Add(cell,root);
+                roadChanged=true;
+            }
+            if(woodland.Count==occupied.Count) return;
+            removed.Clear();
+            foreach(var pair in woodland)
+                if(!occupied.Contains(pair.Key)) removed.Add(pair.Key);
+            foreach(var cell in removed)
+            {
+                Destroy(woodland[cell].gameObject);
+                woodland.Remove(cell);
+            }
+            roadChanged=true;
+        }
+
         void Gardens()
         {
+            WoodlandPlots();
             occupied.Clear();
             foreach (var plot in town.Plots)
             {
@@ -97,8 +138,9 @@ namespace Hills
 
         public void ShowSpot(int gx,int gz,PlotKind kind,bool valid)
         {
-            GuideArea(new GridFootprint(gx,gz,1,1),valid);
-            bool show=valid && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
+            bool forest=kind==PlotKind.Fell || kind==PlotKind.Gather || kind==PlotKind.Sapling;
+            GuideArea(forest ? Town.StepArea(Town.Parent(gx),Town.Parent(gz)) : new GridFootprint(gx,gz,1,1),valid);
+            bool show=valid && !forest && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
             if(!show)
             {
                 if(sample) sample.gameObject.SetActive(false);

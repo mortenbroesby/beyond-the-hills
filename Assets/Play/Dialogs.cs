@@ -63,7 +63,7 @@ namespace Hills
                         "A farm grows grain. A windmill grinds it. A bakery makes bread. Select a building to prioritise or suspend it.",
                         "Tap the troll and choose Decorate. Tap open ground to preview, then Place. Clear removes a decoration.",
                         "Bring four loaves to the hall to unlock biscuits. Select the bakery to switch recipes. Each biscuit uses two loaves.",
-                        "Choose Play as under People. Walk, plant grain and harvest when golden. Zoom out or choose Village to return.",
+                        "Choose Play as under People. Gather wild seeds, plant grain or fell firs. Zoom out to return.",
                         "Drag to pan. Pinch or scroll to zoom. Tap the troll badge for tools. Home returns to the hall. Space pauses."
                     };
                     int[] images={0,13,5,12,5,3};
@@ -102,7 +102,7 @@ namespace Hills
                         Label(x+116+i*col,y,col,42,i==0?"Hall":i==1?"Carried":"Held",16,true,Gold);
                     for(int i=1;i<=7;i++)
                     {
-                        float row=y+44+(i-1)*54;
+                        float row=y+42+(i-1)*50;
                         if(i%2==1) Box(new Rect(x,row,width,50),Walnut,4);
                         Icon(x+3,row+5,40,i-1);
                         Label(x+42,row,74,50,((Good)i).ToString(),16,true);
@@ -110,6 +110,7 @@ namespace Hills
                         Label(x+116+col,row,col,50,town.Carried((Good)i).ToString());
                         Label(x+116+2*col,row,col,50,town.Reserved((Good)i).ToString());
                     }
+                    Label(x,y+392,width,32,$"Seeds available   ·   Grain {town.GrainSeeds}   Fir {town.FirSeeds}",16,true,Gold);
                     break;
                 default:
                     DirectoryRows(x,y,width,panel==Panel.People);

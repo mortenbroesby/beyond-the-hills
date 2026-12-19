@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant }
 
     [Serializable]
     public class Recovery
@@ -20,6 +20,8 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
+        public bool Forester = true;
+        public bool Sown;
         public string Status = "Awaiting supplies";
         public float Progress;
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
@@ -40,6 +42,7 @@ namespace Hills
         internal float DeltaX, DeltaZ;
         public Work Task;
         public Good Cargo, Product;
+        public bool CarriesSeed;
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, Revision = -1;
@@ -364,14 +367,75 @@ namespace Hills
                 s.Status = "Waiting for carrier";
                 return;
             }
+            if (product == Good.Grain && !s.Sown && GrainSeeds <= 0)
+            {
+                s.Status = "Needs grain seeds";
+                return;
+            }
+            if (product == Good.Log && !ForestJob(s, free))
+            {
+                s.Status = Trees.Count > 0 ? "Waiting for mature firs" :
+                    s.Forester && FirSeeds <= 0 ? "Needs fir seeds" : "Needs firs";
+                return;
+            }
             if (load != Good.None) Take(load, 1);
-            free.Task = Work.Out;
+            if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;
             free.Product = product;
             free.SiteIndex = index;
             free.Revision = -1;
+            if (product == Good.Log) return;
             free.Status = load == Good.None ? "Walking to " + s.Kind : "Delivering " + load;
             s.Status = free.Name + " en route";
+        }
+
+        // A shed shares the managed grove with the player. Reserve the destination
+        // during travel and check it again before changing the ground.
+        bool Claimed(int x, int z)
+        {
+            if (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z) return true;
+            foreach (Worker other in Workers)
+                if ((other.Task==Work.Chop || other.Task==Work.Replant) && other.PickupX==x && other.PickupZ==z) return true;
+            return false;
+        }
+
+        bool ForestJob(Site shed, Worker worker)
+        {
+            void Send(Work task, int x, int z)
+            {
+                worker.Task = task;
+                worker.PickupX = x;
+                worker.PickupZ = z;
+                worker.Revision = -1;
+                worker.Timer = 40;
+                worker.Status = task == Work.Chop ? "Felling a fir" : "Planting a fir";
+                shed.Status = worker.Name + " · " + worker.Status;
+            }
+
+            if (shed.Forester && FirSeeds > 0 && Trees.Count < 3)
+                for (int r = 2; r <= 5; r++)
+                    for (int x = shed.X-r; x <= shed.X+r; x++)
+                        for (int z = shed.Z-r; z <= shed.Z+r; z++)
+                        {
+                            if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
+                            if (!GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
+                            Send(Work.Replant,x,z);
+                            return true;
+                        }
+
+            Plot closest = null;
+            int best = int.MaxValue;
+            foreach (Plot tree in Trees)
+            {
+                int x = Parent(tree.GX), z = Parent(tree.GZ);
+                int distance = Math.Abs(x-shed.X) + Math.Abs(z-shed.Z);
+                if (!tree.Ripe || distance >= best || Claimed(x,z)) continue;
+                best = distance;
+                closest = tree;
+            }
+            if (closest == null) return false;
+            Send(Work.Chop,Parent(closest.GX),Parent(closest.GZ));
+            return true;
         }
 
         void Step(Worker w)
@@ -393,6 +457,14 @@ namespace Hills
             {
                 if (!Walk(w, 0, 1)) return;
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
+                // Only freshly harvested loads include seed. A returned delivery or
+                // salvaged log must never replenish seed a second time.
+                if (w.CarriesSeed)
+                {
+                    if (w.Cargo == Good.Grain) GrainSeeds++;
+                    if (w.Cargo == Good.Log) FirSeeds++;
+                    w.CarriesSeed = false;
+                }
                 w.Cargo = Good.None;
                 if (Controlled >= 0 && Workers[Controlled] == w) BeginManual(w);
                 else
@@ -404,6 +476,23 @@ namespace Hills
             }
 
             Site s = Sites[w.SiteIndex];
+            if (w.Task == Work.Chop || w.Task == Work.Replant)
+            {
+                int x = w.PickupX, z = w.PickupZ;
+                bool plant = w.Task == Work.Replant;
+                if ((plant && (!s.Forester || FirSeeds <= 0 || Trees.Count >= 3 || !GardenGround(x,z) || PlotIn(StepArea(x,z)))) ||
+                    (!plant && TreeAt(x,z)?.Ripe != true) ||
+                    (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z))
+                {
+                    w.GoHome();
+                    return;
+                }
+                if (!Walk(w,x,z) || --w.Timer > 0) return;
+                if (plant) PlantFir(x,z);
+                else FellFir(w,x,z);
+                w.GoHome();
+                return;
+            }
             if (w.Task == Work.Out)
             {
                 if (!Walk(w, s.X, s.Z + 1)) return;
@@ -420,6 +509,12 @@ namespace Hills
                     if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
                     w.Cargo = Good.None;
                     if (s.Ready != Good.None) { Collect(w, s); return; }
+                    if (w.Product == Good.Grain && !s.Sown)
+                    {
+                        if (GrainSeeds <= 0) { w.GoHome(); return; }
+                        GrainSeeds--;
+                        s.Sown = true;
+                    }
                     if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
                 }
                 w.Task = Work.Processing;
@@ -445,6 +540,11 @@ namespace Hills
 
         static void Collect(Worker w, Site s)
         {
+            if (s.Sown && w.Product == Good.Grain)
+            {
+                s.Sown = false;
+                w.CarriesSeed = true;
+            }
             if (--s.ReadyCount == 0) s.Ready = Good.None;
             w.Cargo = w.Product;
             w.GoHome();

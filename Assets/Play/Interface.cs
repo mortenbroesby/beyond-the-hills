@@ -209,8 +209,8 @@ namespace Hills
         void Orders()
         {
             float width=narrow ? 328 : 526;
-            float left=(W-width)/2,x=left+width-328,y=H-225;
-            StonePanel(new Rect(left,y,width,188));
+            float left=(W-width)/2,x=left+width-328,y=H-225-(Personal?70:0);
+            StonePanel(new Rect(left,y,width,Personal?258:188));
             if(narrow)
             {
                 if(Personal) Portrait(town.Controlled,x+14,y,46);
@@ -242,7 +242,7 @@ namespace Hills
             y+=44;
             if(Personal)
             {
-                for(int i=0;i<GardenIcons.Length;i++)
+                for(int i=0;i<6;i++)
                 {
                     if(Command(x+i%4*82,y+i/4*70,GardenIcons[i],GardenTools[i],(int)gardenTool==i))
                     {
@@ -250,14 +250,18 @@ namespace Hills
                         return;
                     }
                 }
-                if(Command(x+164,y+70,2,"Find me"))
+                if(Command(x+164,y+70,5,"Plant fir")) Choose(PlotKind.Sapling);
+                if(Command(x+246,y+70,6,"Fell fir")) Choose(PlotKind.Fell);
+                if(Command(x,y+140,12,"Gather")) Choose(PlotKind.Gather);
+                Label(x+82,y+146,82,52,$"Grain {town.GrainSeeds}\nFir {town.FirSeeds}",15,true,Gold);
+                if(Command(x+164,y+140,2,"Find me"))
                 {
                     var w=town.Workers[town.Controlled];
                     world.Focus(w.X+.55f,w.Z-.55f);
                     zoom=PersonalZoom;
                     Choose(PlotKind.Walk);
                 }
-                if(Command(x+246,y+70,7,"Village")) Village();
+                if(Command(x+246,y+140,7,"Village")) Village();
                 return;
             }
             if(Command(x,y,0,"Build")) Open(Panel.Construct);
@@ -329,6 +333,7 @@ namespace Hills
                 timber?ValleyWorld.Nordic[tile]:new Rect(tile%3*512+2,tile/3*512+2,508,508));
             Heading(s.Kind+" "+(site+1),s.Suspended?"Suspended":s.Status);
 
+            bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
             if(s.Complete)
             {
@@ -353,7 +358,9 @@ namespace Hills
             }
             if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
             if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended)) town.Suspend(site);
-            if(Button(x,y+200,bakery?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(Button(x,y+200,(bakery || forestry)?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(forestry && Button(x+116,y+200,200,"Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
+                s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;
         }
