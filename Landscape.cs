@@ -1,0 +1,119 @@
+using Godot;
+using System;
+using static Godot.Mathf;
+
+public partial class Valley
+{
+    readonly Random dice = new(391);
+    Texture2D atlas = null!, yard = null!;
+    static float Height(float x, float z) => .32f * Sin(.64f * x + .2f * z) + .15f * Cos(z * 1.3f) + .05f * z;
+    static Vector3 Ground(float x, float z) => new(x, Height(x, z), z);
+    static readonly Vector2[] Gates = { new(6, -2), new(5, 4) };
+    readonly Node3D[] plots = new Node3D[2];
+    readonly int[] stages = { -1, -1 };
+
+    void Landscape()
+    {
+        yard = GD.Load<Texture2D>("res://ArtWork/Yard.png");
+        atlas = GD.Load<Texture2D>("res://ArtWork/Valley.png");
+        var mesh = new PlaneMesh { Size = new(44, 42), SubdivideWidth = 175, SubdivideDepth = 167 };
+        var arrays = mesh.GetMeshArrays();
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        for (int i = 0; i < vertices.Length; i++)
+            vertices[i] = Ground(vertices[i].X, vertices[i].Z);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        var land = new ArrayMesh();
+        land.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
+        material.SetShaderParameter("meadow", GD.Load<Texture2D>("res://ArtWork/Grass.png"));
+        AddChild(new MeshInstance3D { Mesh = land, MaterialOverride = material });
+        Building(0, -7, -.45f, 4.35f);
+        Building(1, 0, .60f, 4.7f);
+        for (int i = 0; i < 2; i++)
+        {
+            plots[i] = new Node3D { Position = Ground(Gates[i].X + .65f, Gates[i].Y - .52f) };
+            AddChild(plots[i]);
+        }
+        for (int i = 0; i < 250; i++)
+        {
+            float x = dice.NextSingle() * 33 - 16.5f, z = dice.NextSingle() * 29 - 15;
+            if (Abs(x) < 10 && z > -8 && z < 9) continue;
+            if (Abs(x + 2) < 1.6f && z < 0) continue;
+            Building(dice.Next(4, 6), x, z, 2 + dice.NextSingle() * 2.2f);
+        }
+        foreach (var (x, z) in new (float, float)[] { (-9, 2), (-5, -4), (2, -5), (9, 2), (-6, 7), (-1, 8), (2, 8), (-4, 3.8f) })
+            Building(dice.Next(4, 6), x, z, 2.7f);
+        Building(8, -5.7f, .2f, 1.3f);
+        Building(8, 1.47f, .89f, 1.37f);
+        for (float z = -9; z < -.5f; z += .44f)
+        {
+            float centre = -1.85f - Sin(z * .7f) * .55f;
+            Building(9, centre - .86f, z, .48f + dice.NextSingle() * .45f);
+            Building(9, centre + .86f, z, .5f + dice.NextSingle() * .48f);
+        }
+        foreach (var (x, z) in new (float, float)[] { (-7, 3), (-7.6f, 3.3f), (2.3f, 4), (-4, -2), (7, 1), (8, 1.3f), (-2, 6) })
+            Building(9, x, z, 1.25f);
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-48, -35, 0), LightEnergy = 1.28f });
+    }
+
+    void Building(int tile, float x, float z, float size)
+    {
+        var root = new Node3D { Position = Ground(x, z) };
+        AddChild(root);
+        Illustration(root, tile, size);
+    }
+
+    void Illustration(Node3D root, int tile, float size)
+    {
+        bool prop = tile >= 6;
+        int cell = prop ? 627 : 512, columns = prop ? 2 : 3;
+        if (prop) tile -= 6;
+        var sprite = new Sprite3D
+        {
+            Texture = prop ? yard : atlas,
+            RegionEnabled = true,
+            RegionRect = new Rect2(tile % columns * cell + 2, tile / columns * cell + 2, cell - 4, cell - 4),
+            PixelSize = size / (cell - 4),
+            Offset = new Vector2(0, cell * .43f),
+            RotationDegrees = new(-36, 0, 0),
+            AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+            AlphaScissorThreshold = .48f,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps
+        };
+        root.AddChild(sprite);
+        Shadow(root, size * .41f);
+    }
+
+    static void Shadow(Node3D root, float r)
+    {
+        var mat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(.05f, .09f, .02f, .39f),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+        };
+        root.AddChild(new MeshInstance3D
+        {
+            Mesh = new SphereMesh(),
+            MaterialOverride = mat,
+            Scale = new(r * 2, .085f, r * .92f),
+            Position = new Vector3(.1f, .01f, 0)
+        });
+    }
+
+    void UpdatePlots()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            int count = town.Built[i];
+            int stage = count * 2 + (town.Active[i] ? 1 : 0);
+            if (stages[i] == stage) continue;
+            stages[i] = stage;
+            var plot = plots[i];
+            foreach (Node child in plot.GetChildren()) child.QueueFree();
+            int tile = count switch { 0 => 6, 1 => 7, 2 => 3, _ => 2 };
+            Illustration(plot, tile, count == 0 ? 3.05f : 3.65f);
+            for (int j = 0; j < count; j++) Box(plot, new(-1, .16f + j * .14f, .38f), new(1, .12f, .25f), "fdbb65");
+        }
+    }
+}
