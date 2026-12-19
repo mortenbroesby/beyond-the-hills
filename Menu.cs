@@ -7,12 +7,13 @@ public partial class Valley
     const string Preferences = "user://preferences.cfg";
     readonly ConfigFile preferences = new();
     Control? overlay, returnFocus;
-    bool reverse, tips;
+    bool reverse, tips, reduceMotion;
 
     void StartScreen()
     {
         GetTree().AutoAcceptQuit = false;
         preferences.Load(Preferences);
+        reduceMotion = preferences.GetValue("view","reduceMotion",false).AsBool();
         reverse = preferences.GetValue("view","reverse",false).AsBool();
         tips = preferences.GetValue("view","tips",true).AsBool();
         Place(hud,title,0,0,1280,720);
@@ -70,13 +71,13 @@ public partial class Valley
     void ShowTip()
     {
         var panel = Dialog("Your first delivery",264);
-        Caption(panel,"Marta carries timber to the mill. Select a bakery\nto inspect it. Choose Build or Prioritise to send\nthe next plank there. Suspend keeps installed\nplanks in place.",30,70,485,111);
+        Caption(panel,"Your crew shares the work. Choose a name to\nfollow a worker. Select a bakery and use Build\nor Prioritise to direct planks. Suspend keeps\ninstalled planks in place.",30,70,485,111);
         ActionButton(panel,"Back","Got it",30,195,480,CloseDialog,true,48).GrabFocus();
     }
 
     void Settings()
     {
-        int height = playing ? 355 : 280;
+        int height = playing ? 414 : 339;
         var panel = Dialog("Settings",height);
         void Toggle(string name, string label, int y, Func<bool> read, Action toggle)
         {
@@ -92,10 +93,11 @@ public partial class Valley
         }
         Toggle("reverse","Reverse scroll zoom",80, () => reverse, () => reverse = !reverse);
         Toggle("tips","Show first delivery tip",139, () => tips, () => tips = !tips);
+        Toggle("reduceMotion","Reduce ambient motion",198, () => reduceMotion, () => reduceMotion = !reduceMotion);
         if (playing)
         {
-            ActionButton(panel,"Reset","New valley",30,204,230, () => Confirm("Start a new valley?",Reset));
-            ActionButton(panel,"Quit","Quit game",280,204,230,RequestQuit);
+            ActionButton(panel,"Reset","New valley",30,263,230, () => Confirm("Start a new valley?",Reset));
+            ActionButton(panel,"Quit","Quit game",280,263,230,RequestQuit);
         }
         ActionButton(panel,"Back","Back",30,height-72,480,CloseDialog,true,48).GrabFocus();
     }
@@ -115,8 +117,9 @@ public partial class Valley
         selected = buildings[0];
         speed = 1;
         paused = false;
-        distance = 0;
-        porter.Position = Ground(0,1);
+        selectedWorker = 0;
+        ResetPorters();
+        ResetScenery();
         Home();
     }
 

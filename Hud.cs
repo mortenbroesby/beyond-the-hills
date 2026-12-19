@@ -8,8 +8,9 @@ public partial class Valley
     readonly CanvasLayer hud = new() { Name = "CanvasLayer" };
     readonly Control title = new() { Name = "Title" }, game = new() { Name = "Game" };
     readonly Button[] markers = new Button[Gates.Length];
+    Button[] crew = null!;
     Button supply = null!, pause = null!, multiplier = null!, follow = null!, order = null!, suspend = null!;
-    Label detail = null!, activity = null!, buildingName = null!, progress = null!;
+    Label detail = null!, buildingName = null!, progress = null!;
     TextureRect portrait = null!;
     ProgressBar bar = null!;
     Location selected = null!;
@@ -96,10 +97,26 @@ public partial class Valley
         settings.IconAlignment = HorizontalAlignment.Center;
         Icon(settings, Gear);
 
-        var tracker = Card(game,20,600,347,102);
-        activity = Caption(tracker,"",15,4,320,43);
-        follow = ActionButton(tracker,"Follow","",12,48,154, () => following = !following,true);
-        ActionButton(tracker,"Tip","Delivery tip",176,48,159,ShowTip);
+        crew = new Button[town.Workers.Count];
+        int panelHeight = 68 + crew.Length * 40;
+        var tracker = Card(game,20,702-panelHeight,358,panelHeight);
+        for (int i = 0; i < crew.Length; i++)
+        {
+            int index = i;
+            var worker = town.Workers[i];
+            var row = ActionButton(tracker,"Crew" + worker.Name,"",10,8 + i*40,338, () => {
+                selectedWorker = index;
+                following = true;
+            },false,36,16);
+            row.Alignment = HorizontalAlignment.Left;
+            row.AddThemeConstantOverride("h_separation",10);
+            var swatch = new GradientTexture2D { Width = 12, Height = 22,
+                Gradient = new Gradient { Colors = new[] { CapColor(i), CapColor(i) } } };
+            row.Icon = swatch;
+            crew[i] = row;
+        }
+        follow = ActionButton(tracker,"Follow","",10,panelHeight-54,168, () => following = !following,true);
+        ActionButton(tracker,"Tip","Delivery tip",188,panelHeight-54,160,ShowTip);
         for (int i = 0; i < markers.Length; i++)
         {
             int index = i;
@@ -130,8 +147,12 @@ public partial class Valley
         supply.Text = town.Supply ? "Stop logging" : "Resume logging";
         pause.Text = paused ? "Resume" : "Pause";
         multiplier.Text = speed == 3 ? "3×" : "1×";
-        activity.Text = town.Deliveries == 6 ? "Both bakeries built" : $"Marta   ·   {town.Status}";
-        follow.Text = following ? "Release" : "Follow Marta";
+        for (int i = 0; i < crew.Length; i++)
+        {
+            var worker = town.Workers[i];
+            crew[i].Text = $"{worker.Name}   ·   {worker.Status}";
+        }
+        follow.Text = following ? "Release" : $"Follow {town.Workers[selectedWorker].Name}";
         for (int i = 0; i < markers.Length; i++)
         {
             var point = camera.UnprojectPosition(plots[i].Position);

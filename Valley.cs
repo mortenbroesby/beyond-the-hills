@@ -15,6 +15,7 @@ public partial class Valley : Node3D
     };
     float zoom = HomeSize;
     Vector3 focus = HomeFocus;
+    int selectedWorker;
     bool following, dragging;
     Vector2 press;
     double speed = 1;
@@ -33,7 +34,11 @@ public partial class Valley : Node3D
     public override void _Process(double delta)
     {
         if (!playing || overlay != null) return;
-        if (!paused) town.Tick(delta * speed);
+        if (!paused)
+        {
+            town.Tick(delta * speed);
+            if (!reduceMotion) AnimateValley((float)delta);
+        }
         MovePorter();
         UpdatePlots();
         FrameCamera((float)delta);
@@ -43,7 +48,7 @@ public partial class Valley : Node3D
     void FrameCamera(float delta)
     {
         float blend = 1 - Exp(-10 * delta);
-        if (following) focus = focus.Lerp(porter.Position + Vector3.Up, blend);
+        if (following) focus = focus.Lerp(porters[selectedWorker].Position + Vector3.Up, blend);
         camera.Size = Lerp(camera.Size, zoom, blend);
         camera.Position = focus + camera.Basis.Z * 28;
     }
@@ -90,9 +95,20 @@ public partial class Valley : Node3D
                 // Measure hits in the same camera plane and world units as the illustrations.
                 float pixels = GetViewport().GetVisibleRect().Size.Y / camera.Size;
                 Vector2 Offset(Node3D node) => (m.Position - camera.UnprojectPosition(node.Position)) / pixels;
-                if (new Rect2(-.43f, -1.12f, .86f, 1.25f).HasPoint(Offset(porter)))
+                int hit = -1;
+                float closest = float.PositiveInfinity;
+                for (int i = 0; i < porters.Length; i++)
                 {
-                    following = !following;
+                    Vector2 d = Offset(porters[i]) + new Vector2(0, .48f);
+                    float score = d.LengthSquared();
+                    if (Abs(d.X) > .43f || Abs(d.Y) > .64f || score >= closest) continue;
+                    closest = score;
+                    hit = i;
+                }
+                if (hit >= 0)
+                {
+                    following = selectedWorker != hit || !following;
+                    selectedWorker = hit;
                     Refresh();
                 }
                 else

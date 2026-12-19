@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+uniform float flow = 0.0;
 uniform sampler2D meadow : source_color, repeat_enable, filter_linear_mipmap;
 varying vec3 ground;
 void vertex(){ ground=VERTEX; }
@@ -24,7 +25,7 @@ void fragment(){
  vec3 land=mix(dust,grass*vec3(.92,.9,1.15)*shade,smoothstep(.22,.40,road-edge));
  float river=length(vec2(p.x+1.85+sin(p.y*.7)*.55,max(0.,p.y+.87)));
  river=min(river,path(p,vec2(-1.85,-.87),vec2(-.55,.18)) * 1.48);
- float wave=sin(p.y*24.+TIME*2.7+sin(p.x*17.+TIME));
+ float wave=sin(p.y*24.+flow*2.7+sin(p.x*17.+flow));
  vec3 water=mix(vec3(.016,.16,.22),vec3(.06,.48,.5),river+wave*.1);
  water+=vec3(.46,.64,.65)*step(.961,wave)*step(.51,grit);
  land=mix(water,land,smoothstep(.68,.81,river-grit*.08));

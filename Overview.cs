@@ -32,8 +32,8 @@ public partial class Valley
 
         var log = Timber("<path d='M4 13L23 3Q33 1 32 14L13 25Z'/><ellipse cx='9' cy='19' rx='6' ry='7'/><circle cx='9' cy='19' r='2'/><path d='M14 16L31 7'/>");
         var plank = Timber("<path d='M2 19L22 7 34 12 34 17 14 29 2 24Z M2 13L22 1 34 6 34 11 14 23 2 18Z M2 13L14 18 34 6 M14 18V28'/>");
-        goods.Add(new Good("Logs",log, () => town.Logs, () => town.Cargo == "Log" ? 1 : 0, () => town.Harvested - town.Logs - (town.Cargo == "Log" ? 1 : 0)));
-        goods.Add(new Good("Planks",plank, () => town.Planks, () => town.Cargo == "Plank" ? 1 : 0, () => town.Deliveries));
+        goods.Add(new Good("Logs",log, () => town.Logs, () => town.Carried("Log"), () => town.Harvested - town.Logs - (town.Carried("Log"))));
+        goods.Add(new Good("Planks",plank, () => town.Planks, () => town.Carried("Plank"), () => town.Deliveries));
 
         // Keep the map clear. Only the first four goods occupy permanent space.
         int width = Math.Min(4,goods.Count) * 146;
@@ -118,7 +118,7 @@ public partial class Valley
             Place(row,new TextureRect { Texture = good.Icon },5,10,36,30);
             Caption(row,good.Name,52,0,123,50);
             Caption(row,good.Stock().ToString(),199,0,68,50);
-            Caption(row,good.Carried().ToString(),310,0,68,50);
+            Caption(row,good.Carried().ToString(),310,0,68,50).Name = good.Name + "Carried";
             Caption(row,good.Used().ToString(),428,0,45,50).Name = good.Name + "Used";
         }
         Caption(panel,"Used logs were sawn. Used planks are installed.",30,343,480,36,16);

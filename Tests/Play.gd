@@ -92,6 +92,15 @@ func exercise():
     var title = hud.get_node("Title")
     var game = hud.get_node("Game")
     var worker = current_scene.get_node("Marta")
+    check(current_scene.has_node("Liv/Walk") and current_scene.has_node("Erik/Walk"), "Three visible workers")
+    check(current_scene.has_node("MillSpray"), "Animated mill water")
+    if errors:
+        quit(1)
+        return
+    var workers = [worker,current_scene.get_node("Liv"),current_scene.get_node("Erik")]
+    var start = worker.position
+    var spray = current_scene.get_node("MillSpray").multimesh
+    var tree = current_scene.find_children("*","Sprite3D",true,false).filter(func(s): return s.region_enabled and s.region_rect.position.y == 516)[0]
     var sprite = worker.get_node("Walk")
     var camera = root.get_camera_3d()
     check(title.visible and not game.visible, "Start at title")
@@ -108,9 +117,12 @@ func exercise():
     check(reverse.text != initial and saved.load("user://preferences.cfg") == OK
         and saved.get_value("view","reverse") == (initial == "Off"), "Saved preference")
     await tap(reverse)
+    var motion = modal.find_child("reduceMotion",true,false)
+    var restore_motion = motion.text == "On"
+    if restore_motion: await tap(motion)
     await tap(modal.find_child("Back",true,false))
     check(root.gui_get_focus_owner() == title.get_node("Settings"), "Restore title focus")
-    check(worker.position.x == 0, "No work behind title")
+    check(worker.position == start, "No work behind title")
     await tap(title.get_node("Play"))
     if hud.has_node("Dialog"):
         await shot("Tip")
@@ -129,7 +141,15 @@ func exercise():
     for i in range(120):
         await RenderingServer.frame_post_draw
         if worker.position.x < -.15 and sprite.frame_coords.x != 1: break
+    var splash = spray.get_instance_transform(1)
+    var bough = tree.basis
+    await create_timer(.14).timeout
+    check(spray.get_instance_transform(1) != splash and tree.basis != bough, "Wind and mill spray move")
     await tap(pause)
+    splash = spray.get_instance_transform(1)
+    bough = tree.basis
+    await create_timer(.14).timeout
+    check(spray.get_instance_transform(1) == splash and tree.basis == bough, "Paused ambient motion")
     var pose = sprite.frame_coords
     var stopped = worker.position
     await tap(settings)
@@ -139,6 +159,12 @@ func exercise():
     check(worker.position == stopped and sprite.frame_coords == pose and pause.text == "Resume", "Paused reset cancellation")
     check(sprite.flip_h and sprite.texture.resource_path.ends_with("MartaAway.png"), "Northwest from mill")
     await shot("Settlement")
+    for person in workers:
+        var row = game.find_child("Crew" + str(person.name),true,false)
+        await tap(row)
+        await create_timer(.4).timeout
+        check(follow.text == "Release" and camera.unproject_position(person.position + Vector3.UP).distance_to(Vector2(640,360)) < 8, "Follow " + str(person.name))
+    await tap(game.find_child("Centre",true,false))
     check(game.find_child("Buildings",true,false) != null, "Building directory")
     if errors:
         quit(1)
@@ -200,10 +226,20 @@ func exercise():
     print("Zoom frame ms median, p95, max ",samples[45]," ",samples[85]," ",samples[89])
     check(camera.size < 5.2, "Near zoom")
     await shot("Outbound")
+    var parallel = false
     for row in [1,2]:
         var poses = {}
         var captured = false
         for i in range(500):
+            if not parallel and workers.filter(func(w): return w.get_node("Walk").frame_coords.y > 0).size() >= 2:
+                parallel = true
+                await shot("Crew")
+                await keypress(KEY_G)
+                var goods = hud.get_node("Dialog")
+                var hauled = int(goods.find_child("LogsCarried",true,false).text) + int(goods.find_child("PlanksCarried",true,false).text)
+                check(hauled >= 2, "Ledger counts concurrent loads")
+                await shot("Cargo")
+                await keypress(KEY_ESCAPE)
             if sprite.frame_coords.y == row:
                 if poses.is_empty() and row == 1: await shot("Pickup")
                 if not captured and worker.position.x > (-2.5 if row == 1 else 1.5):
@@ -215,6 +251,7 @@ func exercise():
             await create_timer(.02).timeout
         check(poses.size() == 4 and captured, "All walking poses for cargo row " + str(row))
     await tap(game.find_child("Centre",true,false))
+    check(parallel,"Simultaneous loads")
     await tap(game.find_child("Speed",true,false))
     var bar = game.find_children("*","ProgressBar",true,false)[0]
     for i in range(100):
@@ -237,10 +274,14 @@ func exercise():
     await shot("Bakery")
     await tap(game.find_child("Buildings",true,false))
     await tap(hud.get_node("Dialog").find_child("Plot1",true,false))
+    var carrier = null
     for i in range(220):
-        if sprite.frame_coords.y == 2 and worker.position.x > 2 and worker.position.z < 0: break
+        for person in workers:
+            if person.get_node("Walk").frame_coords.y == 2 and person.position.x > 2 and person.position.z < 0:
+                carrier = person.get_node("Walk")
+        if carrier != null: break
         await create_timer(.04).timeout
-    check(worker.position.z < 0 and not sprite.flip_h and sprite.texture.resource_path.ends_with("MartaToward.png"), "Down-right even on negative Z route")
+    check(carrier != null and not carrier.flip_h and carrier.texture.resource_path.ends_with("MartaToward.png"), "Down-right even on negative Z route")
     await shot("Gate")
     for notch in range(6): click(Vector2(600,300),zoom_out)
     await create_timer(.6).timeout
@@ -254,5 +295,16 @@ func exercise():
     await tap(hud.get_node("Dialog").find_child("Confirm",true,false))
     await process_frame
     check(bar.value == 0 and order.text == "Priority", "Confirmed reset")
+    await tap(settings)
+    await tap(hud.get_node("Dialog").find_child("reduceMotion",true,false))
+    await keypress(KEY_ESCAPE)
+    splash = spray.get_instance_transform(1)
+    stopped = worker.position
+    await create_timer(.25).timeout
+    check(splash == spray.get_instance_transform(1) and worker.position != stopped, "Reduced motion leaves work running")
+    if not restore_motion:
+        await tap(settings)
+        await tap(hud.get_node("Dialog").find_child("reduceMotion",true,false))
+        await keypress(KEY_ESCAPE)
     print("Interaction failures: ",errors)
     quit(errors)

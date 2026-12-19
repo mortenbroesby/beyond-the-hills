@@ -24,11 +24,12 @@ public partial class Valley
         arrays[(int)Mesh.ArrayType.Vertex] = vertices;
         var land = new ArrayMesh();
         land.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
-        material.SetShaderParameter("meadow", GD.Load<Texture2D>("res://ArtWork/Grass.png"));
-        AddChild(new MeshInstance3D { Mesh = land, MaterialOverride = material });
+        meadowMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
+        meadowMaterial.SetShaderParameter("meadow", GD.Load<Texture2D>("res://ArtWork/Grass.png"));
+        AddChild(new MeshInstance3D { Mesh = land, MaterialOverride = meadowMaterial });
         woodcutter = Building(0, -7, -.45f, 4.35f);
         mill = Building(1, 0, .60f, 4.7f);
+        CreateSpray();
         for (int i = 0; i < 2; i++)
         {
             plots[i] = new Node3D { Name = $"Bakery{i + 1}", Position = Ground(Gates[i].X + .75f, Gates[i].Y - .75f) };
@@ -93,6 +94,7 @@ public partial class Valley
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps
         };
         root.AddChild(sprite);
+        if (!prop && tile is 4 or 5) trees.Add((sprite, root.Position.X * .47f + root.Position.Z * .32f, tile == 4 ? .012f : .006f));
     }
 
     // Drape the contact patch over the meadow so uphill edges cannot cut through a sphere.
