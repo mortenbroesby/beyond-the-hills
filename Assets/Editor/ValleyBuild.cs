@@ -1,0 +1,68 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public sealed class ValleyImport : AssetPostprocessor
+{
+    void OnPreprocessTexture()
+    {
+        if (!assetPath.StartsWith("Assets/Resources/")) return;
+        var t = (TextureImporter)assetImporter;
+        t.textureType = TextureImporterType.Default;
+        t.npotScale = TextureImporterNPOTScale.None;
+        t.alphaIsTransparency = true;
+        t.mipmapEnabled = true;
+        t.wrapMode = assetPath.EndsWith("Grass.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        t.filterMode = FilterMode.Bilinear;
+        t.maxTextureSize = 4096;
+        t.textureCompression = TextureImporterCompression.Uncompressed;
+    }
+}
+
+public static class ValleyBuild
+{
+    const string Scene = "Assets/Valley.unity";
+    public static void Prepare()
+    {
+        if (!File.Exists(Scene))
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            EditorSceneManager.SaveScene(scene, Scene);
+        }
+        EditorBuildSettings.scenes = new[] {new EditorBuildSettingsScene(Scene,true)};
+        PlayerSettings.companyName = "Broesby-Olsen";
+        PlayerSettings.productName = "Beyond the Hills";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone,"dk.broesby.beyondthehills");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
+        PlayerSettings.defaultScreenWidth = 1280;
+        PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+        PlayerSettings.resizableWindow = true;
+        PlayerSettings.runInBackground = false;
+        PlayerSettings.WebGL.template = "PROJECT:Valley";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+        PlayerSettings.WebGL.dataCaching = false;
+        PlayerSettings.defaultWebScreenWidth = 1280;
+        PlayerSettings.defaultWebScreenHeight = 720;
+        PlayerSettings.SplashScreen.show = false;
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("Valley/Build Mac")]
+    public static void Mac() => Build(BuildTarget.StandaloneOSX, "Builds/Mac/Beyond the Hills.app");
+    [MenuItem("Valley/Build Web")]
+    public static void Web() => Build(BuildTarget.WebGL, "Builds/Web");
+
+    static void Build(BuildTarget target,string path)
+    {
+        Prepare();
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var report = BuildPipeline.BuildPlayer(new[] {Scene},path,target,BuildOptions.None);
+        if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
+        Debug.Log("Built " + path + " in " + report.summary.totalTime);
+    }
+}

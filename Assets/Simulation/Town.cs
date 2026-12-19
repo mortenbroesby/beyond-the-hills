@@ -1,0 +1,357 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hills
+{
+    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery }
+    public enum Work { Idle, Out, Processing, Back, Recover }
+
+    [Serializable]
+    public class Recovery
+    {
+        public int X, Z;
+        public Good Good;
+    }
+
+    [Serializable]
+    public class Site
+    {
+        public Kind Kind;
+        public int X, Z, Planks, Stones;
+        public bool Complete, Suspended;
+        public string Status = "Awaiting supplies";
+        public float Progress;
+        // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
+        public Good Ready;
+        public int ReadyCount;
+        public int[] Stores = new int[8];
+    }
+
+    [Serializable]
+    public class Worker
+    {
+        public string Name, Status = "Available";
+        public int SiteIndex = -1;
+        public float X, Z = 1;
+        public Work Task;
+        public Good Cargo, Product;
+        public int Timer, PickupX, PickupZ;
+        public List<int> Path = new List<int>();
+        public int Steps, Cursor, Revision = -1;
+
+        internal void GoHome()
+        {
+            Task = Work.Back;
+            Status = Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            Revision = -1;
+            Timer = 0;
+            Product = Good.None;
+            SiteIndex = -1;
+        }
+    }
+
+    [Serializable]
+    public partial class Town
+    {
+        public List<Site> Sites = new List<Site>();
+        public List<Worker> Workers = new List<Worker>();
+        public List<Recovery> Recoveries = new List<Recovery>();
+        public int[] Stock = new int[8];
+        public int Priority;
+        public bool Recipe, BakeBiscuits;
+        public double Fraction;
+
+        public Town()
+        {
+            Sites.Add(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
+            Stock[(int)Good.Plank] = 3;
+            Stock[(int)Good.Stone] = 2;
+            foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
+                Workers.Add(new Worker { Name = name });
+        }
+
+        public int Available(Good g) => Stock[(int)g];
+        public bool Take(Good g, int count)
+        {
+            if (count < 0 || count > Available(g)) return false;
+            Stock[(int)g] -= count;
+            return true;
+        }
+
+        public int Carried(Good g)
+        {
+            int count = 0;
+            foreach (Worker w in Workers) if (w.Cargo == g) count++;
+            return count;
+        }
+
+        public int Reserved(Good g)
+        {
+            int count = 0;
+            foreach (Site site in Sites)
+            {
+                count += site.Stores[(int)g];
+                if (site.Ready == g) count += site.ReadyCount;
+            }
+            foreach (Recovery r in Recoveries) if (r.Good == g) count++;
+            foreach (Worker w in Workers) if (w.Task == Work.Recover && w.Product == g) count++;
+            return count;
+        }
+
+        public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
+
+        public bool CanPlace(Kind kind, int x, int z)
+        {
+            if (kind <= Kind.Hall || kind > Kind.Bakery || x < -10 || x > 6 || z < -8 || z > 8 || Road(x, z)) return false;
+            foreach (Recovery r in Recoveries)
+                if (r.X == x && r.Z == z) return false;
+            foreach (Worker w in Workers)
+                if (w.Task == Work.Recover && w.PickupX == x && w.PickupZ == z) return false;
+            foreach (Site s in Sites)
+                if (Math.Abs(s.X - x) < 3 && Math.Abs(s.Z - z) < 3) return false;
+            return true;
+        }
+
+        public bool Place(Kind kind, int x, int z)
+        {
+            if (!CanPlace(kind, x, z)) return false;
+            Sites.Add(new Site { Kind = kind, X = x, Z = z });
+            MapRevision++;
+            return true;
+        }
+
+        public void Prioritize(int site)
+        {
+            if (site > 0 && site < Sites.Count) Priority = site;
+        }
+
+        public void Suspend(int site)
+        {
+            if (site <= 0 || site >= Sites.Count) return;
+            Site s = Sites[site];
+            s.Suspended = !s.Suspended;
+            if (s.Suspended)
+            {
+                foreach (Worker w in Workers)
+                    if (w.SiteIndex == site) w.GoHome();
+                s.Status = "Suspended";
+            }
+            else s.Status = "Resuming";
+        }
+
+        public void Cancel(int site)
+        {
+            if (site <= 0 || site >= Sites.Count || Sites[site].Complete) return;
+            Site s = Sites[site];
+            foreach (Worker w in Workers)
+            {
+                if (w.SiteIndex == site) w.GoHome();
+                else if (w.SiteIndex > site) w.SiteIndex--;
+            }
+            // Salvage staged timber and stone at the former gate, one carry per item.
+            for (int i = 0; i < s.Planks + s.Stones; i++)
+                Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = i < s.Planks ? Good.Plank : Good.Stone });
+            Sites.RemoveAt(site);
+            if (Priority == site) Priority = 0;
+            else if (Priority > site) Priority--;
+            MapRevision++;
+        }
+
+        public void Tick(float seconds)
+        {
+            if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+            Fraction += seconds * 20f;
+            while (Fraction >= 1)
+            {
+                Fraction--;
+                AdvanceHero();
+                foreach (Worker w in Workers) Step(w);
+                foreach (Worker w in Workers)
+                {
+                    if (Recoveries.Count == 0) break;
+                    if (w.Task != Work.Idle) continue;
+                    Recovery r = Recoveries[0];
+                    Recoveries.RemoveAt(0);
+                    w.Task = Work.Recover;
+                    w.Status = "Recovering " + r.Good;
+                    w.Product = r.Good;
+                    w.PickupX = r.X;
+                    w.PickupZ = r.Z;
+                    w.Revision = -1;
+                }
+                if (Priority > 0) Assign(Priority);
+                for (int i = 1; i < Sites.Count; i++)
+                    if (i != Priority) Assign(i);
+            }
+        }
+
+        bool Secured(Kind kind)
+        {
+            for (int i = 1; i < Sites.Count; i++)
+            {
+                Site s = Sites[i];
+                if (s.Kind != kind) continue;
+                if (s.Complete || (!s.Suspended && s.Planks > 0)) return true;
+                foreach (Worker w in Workers)
+                    if (w.SiteIndex == i && w.Cargo == Good.Plank) return true;
+            }
+            return false;
+        }
+
+        bool CanSpendPlank(Kind kind)
+        {
+            int floor = 0;
+            if (kind != Kind.Woodcutter && !Secured(Kind.Woodcutter)) floor++;
+            if (kind != Kind.Sawmill && !Secured(Kind.Sawmill)) floor++;
+            return Available(Good.Plank) > floor;
+        }
+
+        static Good Output(Kind kind) => kind switch
+        {
+            Kind.Woodcutter => Good.Log,
+            Kind.Quarry => Good.Stone,
+            Kind.Sawmill => Good.Plank,
+            Kind.Farm => Good.Grain,
+            Kind.Windmill => Good.Flour,
+            Kind.Bakery => Good.Bread,
+            _ => Good.None
+        };
+
+        static Good Input(Good product) => product switch
+        {
+            Good.Plank => Good.Log,
+            Good.Flour => Good.Grain,
+            Good.Bread => Good.Flour,
+            Good.Biscuit => Good.Bread,
+            _ => Good.None
+        };
+
+        void Assign(int index)
+        {
+            Site s = Sites[index];
+            if (s.Suspended) return;
+            Worker free = null;
+            foreach (Worker w in Workers)
+            {
+                if (w.SiteIndex == index) return;
+                if (free == null && w.Task == Work.Idle) free = w;
+            }
+
+            Good product = Good.None, load = Good.None;
+            if (!s.Complete)
+            {
+                if (s.Planks == 0) load = Good.Plank;
+                else if (s.Stones < StoneCost(s.Kind)) load = Good.Stone;
+                if (load == Good.Plank && !CanSpendPlank(s.Kind))
+                {
+                    s.Status = Available(load) == 0 ? "Needs plank" : "Planks protected for timber";
+                    return;
+                }
+            }
+            else
+            {
+                product = Output(s.Kind);
+                bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits;
+                if (s.Ready != Good.None) product = s.Ready;
+                else
+                {
+                    if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
+                        product = Good.Biscuit;
+                    if (Available(product) >= 12)
+                    {
+                        s.Status = "Store full";
+                        return;
+                    }
+                    Good input = Input(product);
+                    if (s.Stores[(int)input] < (product == Good.Biscuit ? 2 : 1)) load = input;
+                }
+            }
+            if (load != Good.None && Available(load) == 0)
+            {
+                s.Status = "Needs " + load;
+                return;
+            }
+            if (free == null)
+            {
+                s.Status = "Waiting for carrier";
+                return;
+            }
+            if (load != Good.None) Take(load, 1);
+            free.Task = Work.Out;
+            free.Cargo = load;
+            free.Product = product;
+            free.SiteIndex = index;
+            free.Revision = -1;
+            free.Status = load == Good.None ? "Walking to " + s.Kind : "Delivering " + load;
+            s.Status = free.Name + " en route";
+        }
+
+        void Step(Worker w)
+        {
+            if (w.Task == Work.Idle) return;
+            if (w.Task == Work.Recover)
+            {
+                if (!Walk(w, w.PickupX, w.PickupZ)) return;
+                w.Cargo = w.Product;
+                w.GoHome();
+                return;
+            }
+            if (w.Task == Work.Back)
+            {
+                if (!Walk(w, 0, 1)) return;
+                if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
+                w.Cargo = Good.None;
+                w.Task = Work.Idle;
+                w.Status = "Available";
+                return;
+            }
+
+            Site s = Sites[w.SiteIndex];
+            if (w.Task == Work.Out)
+            {
+                if (!Walk(w, s.X, s.Z + 1)) return;
+                if (!s.Complete)
+                {
+                    if (w.Cargo == Good.Plank) s.Planks++;
+                    if (w.Cargo == Good.Stone) s.Stones++;
+                    w.Cargo = Good.None;
+                    s.Progress = (s.Planks + s.Stones) / (float)(2 + StoneCost(s.Kind));
+                    if (s.Stones < StoneCost(s.Kind)) { w.GoHome(); return; }
+                }
+                else
+                {
+                    if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
+                    w.Cargo = Good.None;
+                    if (s.Ready != Good.None) { Collect(w, s); return; }
+                    if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
+                }
+                w.Task = Work.Processing;
+                w.Timer = !s.Complete ? 120 : w.Product == Good.Biscuit ? 160 : 80;
+                w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
+                s.Status = w.Status;
+                return;
+            }
+            if (--w.Timer > 0) return;
+            if (!s.Complete)
+            {
+                s.Progress = 1;
+                s.Complete = true;
+                w.GoHome();
+                return;
+            }
+            Good input = Input(w.Product);
+            if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
+            s.Ready = w.Product;
+            s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            Collect(w, s);
+        }
+
+        static void Collect(Worker w, Site s)
+        {
+            if (--s.ReadyCount == 0) s.Ready = Good.None;
+            w.Cargo = w.Product;
+            w.GoHome();
+        }
+    }
+}

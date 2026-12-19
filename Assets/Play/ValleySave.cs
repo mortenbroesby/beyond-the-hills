@@ -1,0 +1,65 @@
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    // Alternating local checkpoints. Only advance the head after a readable write.
+    [Serializable]
+    public sealed class ValleySave
+    {
+        public int Version;
+        public Town Town;
+        public float X, Z, Size, Seconds;
+        public string When;
+        public static string Prefix = "hills1.";
+        static int Head => PlayerPrefs.GetInt(Prefix+"head",0);
+
+        public static ValleySave Load()
+        {
+            for (int i=0;i<2;++i)
+            {
+                var slot = Read(Head ^ i);
+                if(slot!=null) return slot;
+            }
+            return null;
+        }
+
+        static ValleySave Read(int slot)
+        {
+            string json=PlayerPrefs.GetString(Prefix+slot,"");
+            if (string.IsNullOrEmpty(json)) return null;
+            try
+            {
+                var save=JsonUtility.FromJson<ValleySave>(json);
+                var t=save?.Town;
+                if(save?.Version!=1 || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                    t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
+                    t.Roads?.Length!=361 || t.Traffic?.Length!=361 || t.Recoveries==null ||
+                    t.Priority < 0 || t.Priority>=t.Sites.Count || !Enum.IsDefined(typeof(Journey),t.Journey)) return null;
+                foreach(var s in t.Sites)
+                    if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                foreach(var w in t.Workers)
+                    if(w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
+                        w.Path.Exists(c=>c<0||c>=361)) return null;
+                return save;
+            }
+            catch(Exception) { return null; }
+        }
+
+        public bool Write()
+        {
+            Version=1;
+            When=DateTime.Now.ToString("dd MMM  HH:mm");
+            int slot=Read(Head)==null ? Head : 1-Head;
+            try
+            {
+                PlayerPrefs.SetString(Prefix+slot,JsonUtility.ToJson(this));
+                if (Read(slot)==null) return false;
+                PlayerPrefs.SetInt(Prefix+"head",slot);
+                PlayerPrefs.Save();
+                return true;
+            }
+            catch(PlayerPrefsException) { return false; }
+        }
+    }
+}

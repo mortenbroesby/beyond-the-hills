@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyWorld
+    {
+        Texture2D paths;
+        readonly Color32[] mask = new Color32[32*32];
+        readonly List<Transform> groves = new List<Transform>();
+        readonly List<Transform> houses = new List<Transform>();
+        readonly List<int> stages = new List<int>();
+        Transform oldMill, tower;
+
+        void Landscape()
+        {
+            const int n=240;
+            var vertices = new Vector3[(n+1)*(n+1)];
+            var indices = new int[n*n*6];
+            for (int j=0; j<=n; j++)
+                for (int i=0; i<=n; i++)
+                {
+                    int k=j*(n+1)+i;
+                    vertices[k]=Ground(i*.75f-90,j*.75f-90);
+                    if (i==n || j==n) continue;
+                    int t=(j*n+i)*6;
+                    indices[t]=k; indices[t+1]=k+1; indices[t+2]=k+n+1;
+                    indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
+                }
+            var mesh=Keep(new Mesh { vertices=vertices, triangles=indices });
+            mesh.RecalculateNormals();
+            paths=Keep(new Texture2D(32,32,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp});
+            paths.SetPixels32(mask);
+            paths.Apply();
+            terrain.mainTexture=sheets["Grass"];
+            terrain.SetTexture("_Routes",paths);
+            Draw("Meadow and stream",mesh,terrain);
+            Bridge();
+            var rand = new System.Random(391);
+            float Roll() => (float)rand.NextDouble();
+            for (int j=0;j<1250;j++)
+            {
+                float x=Roll()*63-30, z=Roll()*58-29;
+                if (Abs(x-8)<2 || (x>9 && x<19 && Abs(z)<8)) continue;
+                bool inner=x>=-12 && x<=6 && Abs(z)<=10;
+                if (inner && (Abs(x)<3 || Roll()<.70f)) continue;
+                float width=inner ? 1.15f+Roll()*.84f : 1.5f+Roll()*1.8f;
+                var tree=Place("Nordic",rand.Next(4,6),x,z,width,width*.36f);
+                if (inner) groves.Add(tree);
+            }
+            for (float z=-25;z<=25;z+=.42f+Roll()*.72f)
+            {
+                if (Abs(z)<.95f) continue;
+                float bend=8-.18f*Sin(z*.82f)-.12f*Sin(z*1.7f);
+                float bank=1.14f+.14f*Cos(z*.98f);
+                foreach (int side in new[]{-1,1})
+                    Place("Yard",3,bend+side*(bank+Roll()*.11f),z,.34f+Roll()*.63f,.19f);
+            }
+            oldMill=Place("Workshops",4,13,-3,3.8f,1.44f);
+            tower=Place("Workshops",5,16,5,3.1f,1.18f);
+        }
+
+        void Roads()
+        {
+            bool dirty=false;
+            for (int z=-9;z<=9;z++)
+                for (int x=-11;x<=7;x++)
+                {
+                    int k=x+16+(z+16)*32;
+                    byte built=(byte)(town.Road(x,z) ? 255 : 0);
+                    byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
+                    if (mask[k].r==wear && mask[k].g==built) continue;
+                    mask[k]=new Color32(wear,built,0,255);
+                    dirty=true;
+                }
+            if (!dirty) return;
+            roadChanged=true;
+            paths.SetPixels32(mask);
+            paths.Apply();
+        }
+
+        void Bridge()
+        {
+            var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
+            void Beam(float x,float y,float z,float w,float h,float d,int tone)
+            {
+                var block=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(block.GetComponent<Collider>());
+                block.name="Bridge";
+                block.transform.SetParent(transform,false);
+                block.transform.position=new Vector3(x,y,-z);
+                block.transform.localScale=new Vector3(w,h,d);
+                var r=block.GetComponent<MeshRenderer>();
+                r.sharedMaterial=wood;
+                props.Clear();
+                props.SetFloat("_Tone",tone*.08f);
+                r.SetPropertyBlock(props);
+            }
+            for (int i=0;i<17;i++) Beam(6.56f+i*.18f,.035f,0,.172f,.095f,1.37f,i%3);
+            foreach (float z in new[]{-.62f,.62f})
+            {
+                Beam(8,.29f,z,3.14f,.065f,.06f,-2);
+                for (int i=0;i<5;i++) Beam(6.52f+i*.74f,.199f,z,.105f,.425f,.105f,-1);
+            }
+        }
+
+        void Buildings()
+        {
+            bool changes=houses.Count!=town.Sites.Count;
+            while (houses.Count>town.Sites.Count)
+            {
+                int last=houses.Count-1;
+                Destroy(houses[last].gameObject);
+                houses.RemoveAt(last);
+                stages.RemoveAt(last);
+            }
+            for (int i=0;i<town.Sites.Count;i++)
+            {
+                var site=town.Sites[i];
+                int stage=site.Complete ? 3 : site.Progress>=.55f ? 2 : site.Progress>0 ? 1 : 0;
+                int key=stage+4*(int)site.Kind;
+                int x=site.X,z=site.Z;
+                if (i<houses.Count)
+                {
+                    if (stages[i]==key && houses[i].position==Ground(x,z)) continue;
+                    Destroy(houses[i].gameObject);
+                }
+                else { houses.Add(null); stages.Add(-1); }
+                changes=true;
+                stages[i]=key;
+                houses[i]=stage switch {
+                    0 => Place("Yard",0,x,z,3.45f,1.38f),
+                    1 => Place("Yard",1,x,z,3.48f,1.38f),
+                    2 => Place("Nordic",3,x,z,3.56f,1.38f),
+                    _ => site.Kind switch {
+                        Kind.Hall => Place("Workshops",0,x,z,3.88f,1.47f),
+                        Kind.Woodcutter => Place("Nordic",0,x,z,3.15f,1.3f),
+                        Kind.Sawmill => Place("Nordic",1,x,z,3.95f,1.48f),
+                        Kind.Quarry => Place("Workshops",1,x,z,3.5f,1.33f),
+                        Kind.Farm => Place("Workshops",2,x,z,3.67f,1.39f),
+                        Kind.Windmill => Place("Workshops",3,x,z,3.92f,1.49f),
+                        _ => Place("Nordic",2,x,z,3.58f,1.36f)
+                    }
+                };
+                houses[i].name=site.Kind.ToString();
+            }
+            if (changes || roadChanged)
+            {
+                foreach (var tree in groves)
+                {
+                    float x=tree.position.x,z=-tree.position.z;
+                    bool clear=town.Road(RoundToInt(x),RoundToInt(z));
+                    foreach (var site in town.Sites)
+                        if (Abs(x-site.X)<2.45f && Abs(z-site.Z)<2.45f) { clear=true; break; }
+                    tree.gameObject.SetActive(!clear);
+                }
+                roadChanged=false;
+            }
+            oldMill.gameObject.SetActive(town.Scouted);
+            tower.gameObject.SetActive(town.Scouted);
+        }
+        bool roadChanged;
+    }
+}

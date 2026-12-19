@@ -10,9 +10,7 @@ At dawn the birches cast long shadows across the red boards of the mill. A pale 
 
 Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps the path by the fir deserves a proper road.
 
-![Current game capture of Marta carrying timber from the woodcutter](captures/Pickup.png)
-
-*Actual game, [before the bend](captures/Pickup.png). You can already redirect work and watch a [bakery take shape](captures/Foundation.png). The paths are fixed. The playable chain ends at [completed construction](captures/Bakery.png). The worn track and everything that follows belong to the intended game.*
+*For the Unity game, see [captures](README.md#captures) and [the playable journey](#play-today). This story takes liberties with who carries each load, the scenery and the time of day.*
 
 By midday the first loaves are cooling. A porter loads bread for the expedition while the hero waits by the bridge. You could follow her into the mist. Instead you linger by the oven. For a few minutes the pleasure is simply seeing the place work without you.
 
@@ -54,17 +52,17 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-*Worked example · current implementation · [controls and launch](README.md#play)*
+*Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-Selecting a plot [inspects it](art-direction.md#first-interaction). Build, Prioritise and Resume issue orders. Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
+1. Start a fresh valley. Press **H** and choose **Scout the river** before anyone has baked bread. Recall the scout from the bank. You can work on the settlement while the hero travels.
+2. Press **B**, choose a woodcutter, select clear ground west of the bridge and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
+3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
+4. Wait for four loaves at the hall. Send the hero with an offering for peaceful passage. With just two loaves you can instead fight the guardian. The game pauses for combat. Strike, resume and dodge when the countdown reaches 0.9 seconds or less. Strike again when ready. If the hero retreats, restock and try again.
+5. At the old mill, send the hero home. Only arrival unlocks the recipe. Enable biscuits at the bakery. Keep bread production going until four loaves are available across the hall and bakery. Two go into a ration. Once it reaches the hall, send the hero to the lookout. The settlement keeps working.
 
-1. Choose **Play**, or confirm **New valley** from Settings. Site 1 is active. Site 2 is vacant. Watch Marta fetch a log, carry it to the mill and saw it. The HUD shows the current task. The [plank looks different from the log](captures/Plank.png).
-2. Wait for **Delivering to site 1**. Press Space while she still has the plank, select Bakery 2 and choose **Build** and press Space again. That both opens the order and gives it priority. Look for **Returning plank** before she reaches the mill. The first site stays at zero. Marta brings the plank back to the mill before taking it to site 2. There is no second harvest for this load.
-3. Select the woodcutter under **Buildings** and choose **Stop logging** before another pickup. Timber already in hand or at the mill can finish its journey. When the pipeline empties, look for **Waiting for timber**. If Marta was already on her way to the woods she may walk back empty. The site keeps its progress.
-4. Choose **Resume logging**. On the next plank trip to site 2, select Bakery 2 and press **Suspend** for that site. The load stays with Marta until the mill. Site 1 can now use it. If you also suspend site 1 before she returns, the mill holds the plank while demand is absent.
-5. The first installed plank at site 2 is still there. **Resume** reopens that order with priority. An empty suspended plot says **Build**. Finish the sites and compare [masonry](captures/Foundation.png) with the [finished bakery](captures/Bakery.png). A completed site cannot be cancelled. Confirming **New valley** discards the whole session.
+**Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
 
-[Current quantities](#two-sets-of-numbers) · [Order and return logic](Simulation/Economy.cs#L45-L129) · [Button states](Hud.cs) · [Conservation and redirection tests](Tests/Program.cs#L10-L67) · [Windowed check](Tests/Play.gd)
+[Current quantities](#two-sets-of-numbers) · [Controls](Assets/Play/ValleyGame.cs) · [Production and roads](Tests/Program.cs) · [Guardian and return](Tests/JourneyTests.cs)
 
 ## Who can use a load
 
@@ -82,7 +80,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** The small simulation counts harvested units, mill logs and planks, one carried item and installed planks. With its one-for-one recipe, harvested units equal mill stock plus cargo plus both sites’ installed totals. There is no reservation ledger or staging yard. Delivery and installation coincide. [Today's Suspend](#play-today) suspends an order. The [demo recovery proposal](#recovery-and-validation) considers returning loose deliveries. Salvage of fitted materials remains open.
+**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker brings one item at a time. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. The [hero](Assets/Simulation/Hero.cs) spends provisions at departure. There is no separate ownership ledger.
 
 ## Getting started and exploring
 
@@ -264,7 +262,7 @@ Pooling essential supplies lets you plan a bridge without negotiating with every
 
 Route goods directly to consumers when practical, weighing demand, distance and capacity. Warehouses buffer surplus. Optional stock targets, filters, reserves and dedicated routes let the player handle exceptions.
 
-Try a sawmill beside a working building site, then fill the site’s receiving space. Watch the next plank. A direct delivery saves handling when the customer can take it. A store protects production from a temporary lull. A policy can protect scarce inputs without ordering every trip. Exact weights and tie breaks are open. Compare [today’s priority switch](#play-today), which has only two possible consumers, with [who takes the job](#decision-19).
+Try a sawmill beside a working building site, then fill the site’s receiving space. Watch the next plank. A direct delivery saves handling when the customer can take it. A store protects production from a temporary lull. A policy can protect scarce inputs without ordering every trip. Exact weights and tie breaks are open. Compare [today’s priority switch](#play-today), which applies at assignment, with [who takes the job](#decision-19).
 
 <a id="decision-18"></a>
 
@@ -424,25 +422,25 @@ The meaningful ending is another decision. After the party returns, let the play
 
 The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. Use [02 for the settlement](art/references/nordic/02-Isometric-Settlement.png) and [03 for its people](art/references/nordic/03-Valley-Folk.png).
 
-The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#directional-porter-verification) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
+The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#captures) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
 
 ### Can you read the timber economy?
 
 Select the riverside sawmill. Keep its forest suppliers, open cutting floor, input piles, outgoing boards and a consumer in the same frame. A round cut end should still read as a log among other workers hauling pale, square planks. The wheel, saw and changing stacks should reveal activity. A compact selection panel can confirm the recipe and progress. Try stopping supply. Can you tell the difference between no timber, an idle saw and no room for boards?
 
-**Compare today.** [The actual district](captures/Settlement.png) has one moving worker. [Pickup](captures/Pickup.png) and [the bend](captures/Follow.png) show the same load through a bend. The wheel, smoke and most piles are scenery. Trust Marta, the counters and the changing sites. A screenshot cannot prove stock ownership.
+**Compare today.** Follow a [worker](Assets/World/Workers.cs) from the hall to a workshop. Workers share the same illustrated poses. Check the selected worker’s task to identify the journey.
 
 ### Does the building need those planks?
 
 Frame an active neighbourhood with a market, workshops and the selected bakery. Let stonework, an open frame, scaffolding and a roof reveal progress without opening a menu. In the concept a materials panel distinguishes stone, boards and brick received from quantities still needed. A cart on the way must not fill that panel early. Check [the custody example](#who-can-use-a-load) against the moment the porter unloads.
 
-**Compare today.** The [foundation](captures/Foundation.png) and [finished building](captures/Bakery.png) represent installed plank counts. The painted masonry is no evidence that a stone delivery took place. There is no separate brick order.
+**Compare today.** Inspect a windmill or bakery while it waits for stone. [Construction progress](Assets/Simulation/Town.cs) separates staged materials from finished work.
 
 ### Does a new road change the town?
 
 Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
 
-**Compare today.** Fixed paths let us inspect an illustrated load in motion. They cannot answer the shortcut question. See [02](#decision-02) and [29](#decision-29).
+**Compare today.** The [road test](Tests/Program.cs) compares actual plank arrival times with and without a shortcut. [Traffic](Assets/Simulation/Routes.cs) records use. Dedicated road crews remain a design goal.
 
 ## Engineering direction
 
@@ -452,19 +450,20 @@ This is a desktop-first hobby project with commercial potential. Windows and mac
 | --- | --- |
 | Original hypothesis | Try Godot 4 with C#, hybrid 2.5D and a fixed orthographic view. Establish whether a shared scene can carry a legible load across zoom levels. |
 | [Retired Canvas study](prototype.md) | A scripted trip tested presentation. Its painted slope and time-derived inventory could not validate changing terrain or orders. The visual treatment was rejected. |
-| [Current stack](README.md#how-the-game-works) | Godot 4.5.1 .NET, C# and an orthographic camera. [Terrain and site stages](Landscape.cs), [shader](Meadow.gdshader), [illustrated worker](Porter.cs) and [controls](Valley.cs) present a [headlessly testable economy](Simulation/Economy.cs). A bearing and cargo select the walking frames. The original attached-rig idea is not a requirement. |
+| [Current stack](README.md#build-and-check) | Unity with an [orthographic camera](Assets/World/ValleyWorld.cs), [illustrated workers](Assets/World/Workers.cs), [terrain](Assets/World/Landscape.cs) and an independent [C# simulation](Assets/Simulation). |
 
-The fixed orthographic camera passes the [isometric ground-axis check](art-direction.md#what-the-camera-test-showed). Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
+The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-direction.md#what-the-camera-test-showed) in each target build. Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](Assets/Resources) and [verification conditions](README.md#captures).
 
-**Evidence still needed.** Check a slope behind both a tree and a roof, including foot contact, occlusion and picking. Compare shimmer and silhouette at the same three scales while several carriers overlap. Measure simulation and drawing separately as population grows. Verify Windows and other target hardware independently. Timing one worker on one Intel Mac cannot resolve those questions.
+**Evidence still needed.** Check a slope behind both a tree and a roof, including foot contact, occlusion and picking. Compare shimmer and silhouette at the same three scales while several carriers overlap. Measure simulation and drawing separately as population grows. Verify Windows and other target hardware independently.
 
 ## Roadmap
 
 The order below explains the design dependencies. It assigns no tasks.
 
-1. **Current foundation.** [Competing orders](#play-today) test whether the player can redirect scarce goods and read the consequence.
-2. **Proposed connection.** [Test a shortcut](#does-a-new-road-change-the-town), then connect food production to a journey and its return. A route matters when somebody is waiting at the other end.
-3. **Proposed playable loop.** [The mill beyond the bridge](#the-mill-beyond-the-bridge) tests whether an outward trip changes the settlement. Stop expanding the demo when that decision is satisfying.
+1. **Current foundation.** [Competing orders](#play-today) test how the town allocates scarce goods.
+2. **Current connection.** [Test a shortcut](#does-a-new-road-change-the-town), then follow the bread supply and the returning hero.
+
+3. **Proposed pacing.** [The mill beyond the bridge](#the-mill-beyond-the-bridge) tests whether an outward trip changes the settlement. Stop expanding the demo when that decision is satisfying.
 4. **Later ambition.** [The far bank in winter](#the-far-bank-in-winter) tests how the same economy supports a larger world. [Personal play](#one-world-at-two-scales) depends on shared custody and persistent people.
 
 ## The mill beyond the bridge
@@ -486,21 +485,21 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 **The current and proposed settings serve different tests.** None of the demo costs, timings, yields, unit counts or encounter prices are commitments.
 
-| Item | [Current implementation](Simulation/Economy.cs) | Proposed demo experiment |
+| Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Marta, woodcutter, mill, two fixed bakery sites. One order already open. | Headquarters houses the crew and stores goods. Start with 12 workers, one hero, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
-| Construction | Three installed planks per bakery. Six to complete both. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
-| Timber | One log yields one plank. | Woodcutter supplies logs. Sawmill yields two planks per log. |
-| Food | No edible output. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
-| Passage | No expedition. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
-| Return | Construction is the last step. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
+| Opening | Hall, eight workers, one hero, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, one hero, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Construction | One plank per workshop. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
+| Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
+| Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
+| Passage | Two loaves to travel, four total for peaceful passage. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
+| Return | Two loaves make one biscuit ration for the lookout. Baking it takes twice the processing time of bread. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
 
 The old short scenario is superseded. The roughly 30-minute session is the target for testing [30](#decision-30). It is not a description of today's play time.
 
 ### Recovery and validation
 
 - Spend the unprotected plank first. Can you still start timber production? Change the build order, interrupt construction and check for stranded stock. Keep hauling possible through job changes without assigning a named carrier.
-- **Proposed cancellation.** Release unused reservations and have a carrier return delivered but unused material. In-flight goods must remain accounted for. The treatment of dismantled components is open. Do not promise this behaviour for [today's installed planks](#play-today).
+- **Proposed cancellation.** Release unused reservations and have a carrier return delivered but unused material. In-flight goods must remain accounted for. The treatment of dismantled components is open. [Today's recovery](#play-today) covers unfinished sites.
 - Ask an uncoached player to [follow a loaf](#who-can-use-a-load) during a road change and try each crossing. Can they retreat, recover and continue without accepting guidance?
 - After the return, ask what changed, where the party can now go and why someone might still choose bread. If the answer is only “the quest is complete”, revisit the reward.
 
@@ -522,40 +521,40 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Updated for the [playable Nordic valley](README.md#directional-porter-verification) on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
+Unity source review, 19 December 2026. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | Absent. [Starting state](Simulation/Economy.cs#L8-L21) has one worker and two plots, no headquarters or hero. |
-| [02 · Paths](#decision-02) | Partial. [Fixed waypoints](Simulation/Economy.cs#L90-L129) and [painted routes](Meadow.gdshader) have no wear or road network. |
-| [03 · Hero travel](#decision-03) | Absent. [Follow](Valley.cs) moves the camera only. |
-| [04 · Combat](#decision-04) | Absent. [Pause](Valley.cs) has no combat orders. |
-| [05 · Discovery](#decision-05) | Absent. [The chain](Simulation/Economy.cs#L74-L129) stops at installed boards. |
-| [06 · Low fantasy](#decision-06) | Setting only. [A rural valley](captures/Settlement.png) has no supernatural progression. |
-| [07 · Culture](#decision-07) | Absent. [Site images](Landscape.cs) have fixed styles. No exchange. |
-| [08 · People](#decision-08) | Partial. [Marta](Porter.cs) has a recognisable look. [Restart](Menu.cs) replaces the session. No persistent biography. |
-| [09 · World](#decision-09) | Partial. [Landscape](Landscape.cs) uses seeded decoration on one layout. No persistent generated world or distant settlements. |
-| [10 · Risk](#decision-10) | Absent. [Jobs](Simulation/Economy.cs#L21-L43) have no threat response. |
-| [11 · Placement](#decision-11) | Partial. [Two fixed gates](Landscape.cs) can receive orders. No footprint preview. |
-| [12 · Construction](#decision-12) | Partial. [Stages](Landscape.cs) follow plank counts. [Suspend and resume](Tests/Program.cs#L59-L67) retain installed goods. |
-| [13 · Population](#decision-13) | Absent. [One porter](Valley.cs) throughout. No arrival or departure model. |
-| [14 · Hero histories](#decision-14) | Absent. [Worker state](Simulation/Economy.cs#L8-L25) has no recruitment or development. |
-| [15 · Research](#decision-15) | Absent. [Sawing](Simulation/Economy.cs#L112-L121) has one fixed conversion. |
-| [16 · Ownership](#decision-16) | Partial. [Shared counters](Simulation/Economy.cs#L8-L20) have no wages, trading or purses. |
-| [17 · Distribution](#decision-17) | Partial. [Priority and stock](Simulation/Economy.cs#L27-L91) choose the next order. [Tests](Tests/Program.cs#L44-L67) check returns. No warehouse policy. |
-| [18 · Needs](#decision-18) | Absent. [Inventory](Simulation/Economy.cs#L8-L20) contains no food or household stores. |
-| [19 · Employment](#decision-19) | Partial. [One worker changes tasks](Simulation/Economy.cs#L74-L129). No hiring pool, tools or skill retention. |
-| [20 · Production](#decision-20) | Partial. [Harvest, saw, install](Simulation/Economy.cs#L90-L129) work. [Completed bakery](captures/Bakery.png) makes no bread. |
-| [21 · Terrain](#decision-21) | Partial. [Elevation](Landscape.cs) affects appearance. [Walking](Simulation/Economy.cs#L132-L146) uses planar distance. No editing or grade costs. |
-| [22 · Resources](#decision-22) | Absent as a mode. [Logging toggle](Hud.cs) controls pickup, not depletion. |
-| [23 · Seasons](#decision-23) | Absent. [Clock](Simulation/Economy.cs#L61-L70) has ticks but no seasons. |
-| [24 · Transport](#decision-24) | Walking only. [Cargo](Porter.cs) has no vehicle or transfer system. |
-| [25 · Territory](#decision-25) | Absent. [World view](Valley.cs) has no claims or influence overlay. |
-| [26 · Camera](#decision-26) | Partial. Strict isometric projection with equal ground axes. [Three-scale picking](Tests/Play.gd) and [zoom](Valley.cs) use shared assets. Personal play is later. |
-| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs) shows orders, stock and worker state. The [title and settings](Menu.cs) share a theme with the [building and goods directories](Overview.cs). Inspection and ordering are separate. |
-| [28 · Time](#decision-28) | Partial. [Buttons](Hud.cs) and [clock control](Valley.cs) allow pause, 1× and 3×. No day cycle. |
-| [29 · Planning](#decision-29) | Partial. [Inspect a plot before ordering](Valley.cs). No draft roads, copying or district tools. |
-| [30 · Sandbox](#decision-30) | Partial building choice. [Current end of work](Hud.cs) is two bakeries. No expedition loop. |
+| [01 · Opening](#decision-01) | Hall, eight workers and a hero. Early scouting is optional. [Town](Assets/Simulation/Town.cs) |
+| [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
+| [03 · Hero travel](#decision-03) | Scout, recall and travel to fixed destinations. No free waypoint orders. [Hero](Assets/Simulation/Hero.cs) |
+| [04 · Combat](#decision-04) | Strike, dodge and retreat against one guardian. No squad tactics. [Hero](Assets/Simulation/Hero.cs) |
+| [05 · Discovery](#decision-05) | Return unlocks biscuits and a lookout trip. No general discovery system. [Journey](Tests/JourneyTests.cs) |
+| [06 · Low fantasy](#decision-06) | One guarded crossing. No wider magic system. [World](Assets/World/ValleyWorld.cs) |
+| [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
+| [08 · People](#decision-08) | Named workers with individual jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
+| [09 · World](#decision-09) | One valley with fixed destinations. [Landscape](Assets/World/Landscape.cs) |
+| [10 · Risk](#decision-10) | Food offering or combat. Defeat sends the hero home. No settlement raids. [Hero](Assets/Simulation/Hero.cs) |
+| [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
+| [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. No demolition. [Tests](Tests/Program.cs) |
+| [13 · Population](#decision-13) | Fixed crew. No migration or households. [Town](Assets/Simulation/Town.cs) |
+| [14 · Hero histories](#decision-14) | One hero without recruitment or career history. [Hero](Assets/Simulation/Hero.cs) |
+| [15 · Research](#decision-15) | One returned recipe. No research queue. [Hero](Assets/Simulation/Hero.cs) |
+| [16 · Ownership](#decision-16) | Shared stores and custody. No wages or private ownership. [Town](Assets/Simulation/Town.cs) |
+| [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
+| [18 · Needs](#decision-18) | Food fuels journeys. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Automatic assignment. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
+| [20 · Production](#decision-20) | Timber, stone, grain, bread and biscuits. No equipment industry. [Town](Assets/Simulation/Town.cs) |
+| [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
+| [22 · Resources](#decision-22) | Repeatable extraction. No depletion or mode selection. [Town](Assets/Simulation/Town.cs) |
+| [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
+| [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
+| [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
+| [26 · Camera](#decision-26) | Orthographic view with zoom and pan. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
+| [27 · Interface](#decision-27) | Worker, site, goods and hero inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [28 · Time](#decision-28) | Shared pause and speed controls. No seasonal calendar. [Clock](Assets/Play/ValleyGame.cs) |
+| [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
+| [30 · Sandbox](#decision-30) | Two opening orders, guardian, return and lookout. Pacing remains a trial. [Tests](Tests/Program.cs) |
 
 ## Open questions
 

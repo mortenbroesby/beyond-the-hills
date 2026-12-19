@@ -1,135 +1,142 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using Hills;
 
 static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
 }
-
-static void Verify(Economy game)
+static void Until(Town t, Func<bool> test)
 {
-    int installed = game.Built.Sum();
-    Check(game.Deliveries == installed, "Installed plank count");
-    Check(game.Workers.All(w => w.Cargo is "" or "Log" or "Plank"), "One cargo per carrier");
-    int loads = game.Workers.Count(w => w.Cargo != "");
-    Check(game.Harvested == game.Logs + game.Planks + installed + loads, "Each unit in one place");
-    Check(game.Workers.Count(w => w.Status == "Sawing a plank") <= 1, "Single saw");
-    for (int site = 0; site < 2; site++)
+    for (int i = 0; i < 12000; i++)
     {
-        int assigned = game.Workers.Count(w => w.Destination == site);
-        Check(game.Active[site] || assigned == 0, "No suspended deliveries");
-        Check(assigned + game.Built[site] <= Economy.Required, "No duplicate reservation");
+        if (test()) return;
+        t.Tick(.05f);
+        Check(t.Stock.All(g => g >= 0), "Negative stock");
     }
+    throw new Exception("Stalled: " + string.Join(", ", t.Sites.Select(s => s.Status)));
 }
 
-static void Advance(Economy game, Func<bool> until)
+var town = new Town();
+Check(town.Stock[(int)Good.Plank] == 3 && town.Stock[(int)Good.Stone] == 2, "Starting supplies");
+Check(!town.Place(Kind.Farm, 1, 1) && !town.Place(Kind.Quarry, 7, 0), "Invalid parcels");
+Check(town.Place(Kind.Bakery, 5, 4), "Order bakery");
+Until(town, () => town.Carried(Good.Plank) == 1);
+town.Suspend(1);
+Check(town.Carried(Good.Plank) == 1, "Teleport on suspension");
+Until(town, () => town.Stock[(int)Good.Plank] == 3);
+town.Suspend(1);
+Until(town, () => town.Sites[1].Complete);
+Check(town.Place(Kind.Farm, 0, -5), "Farm");
+town.Tick(60);
+Check(!town.Sites[2].Complete && town.Stock[(int)Good.Plank] == 2, "Protect timber startup");
+Check(town.Place(Kind.Woodcutter, -7, 4) && town.Place(Kind.Sawmill, -4, -1), "Timber works");
+Check(town.Place(Kind.Windmill, 5, -4) && town.Place(Kind.Quarry, -9, -5), "Stone and grain");
+town.Prioritize(5);
+Until(town, () => town.Carried(Good.Log) > 0);
+
+var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+string Save(Town t) => JsonSerializer.Serialize(t, options);
+var copy = JsonSerializer.Deserialize<Town>(Save(town), options);
+town.Tick(15);
+for (int i = 0; i < 300; i++) copy.Tick(.05f);
+Check(Save(town) == Save(copy), "Mid-route save diverged");
+Until(town, () => town.Stock[(int)Good.Bread] >= 4);
+Check(town.Sites.All(s => s.Complete), "All workshops constructed");
+Check(town.Take(Good.Bread, 4), "Provide four loaves");
+town.BakeBiscuits = true;
+town.Tick(60);
+Check(town.Stock[(int)Good.Biscuit] == 0, "Recipe locked");
+town.Recipe = true;
+Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
+var road = new Town();
+float slow = road.TravelTime(0, 1, 6, 1);
+Check(road.BuildRoad(0, 1, 6, 1) && road.Road(4, 1) && road.TravelTime(0, 1, 6, 1) < slow, "Road cost");
+Check(!road.BuildRoad(1, 0, -1, 0) && !road.Road(1, 0), "Invalid road rollback");
+foreach (int target in new[] { 1, 2 })
 {
-    for (int tick = 0; tick < 60 * 150; tick++)
+    var t = new Town();
+    t.Place(Kind.Farm, -5, 0);
+    t.Place(Kind.Quarry, 5, 0);
+    t.Prioritize(target);
+    Until(t, () => t.Sites[target].Complete);
+    Check(t.Sites[3 - target].Planks == 0, "Priority must change the recipient of the unprotected plank");
+}
+
+int Arrival(bool shortcut)
+{
+    var t = new Town();
+    t.Place(Kind.Woodcutter, 6, 0);
+    t.Tick(.5f);
+    if (shortcut) Check(t.BuildRoad(0, 1, 6, 1), "Mid-haul road");
+    for (int tick = 0; tick < 200; tick++)
     {
-        if (until()) return;
-        game.Tick(1d / 60);
-        Verify(game);
-    }
-    throw new Exception("Stalled during " + string.Join(", ", game.Workers.Select(w => w.Status)));
-}
-
-var crew = new Economy();
-var initial = crew.Workers.ToArray();
-Check(initial.Select(w => w.Name).SequenceEqual(new[] { "Marta", "Liv", "Erik" }), "Named residents");
-crew.Tick(1);
-Check(initial[0].IsWalking && !initial[1].IsWalking && !initial[2].IsWalking, "Staggered starts");
-Advance(crew, () => crew.Carried("Log") >= 2);
-Advance(crew, () => crew.Carried("Plank") >= 2);
-Advance(crew, () => crew.Deliveries == 3);
-crew.Tick(30);
-Check(initial.SequenceEqual(crew.Workers), "Persistent identities");
-Check(crew.Harvested == 3 && crew.Built[1] == 0, "No timber beyond one order");
-
-foreach (int site in new[] { 0, 1 })
-{
-    var town = new Economy { Supply = false };
-    Check(town.Active[0] && !town.Active[1], "Initial sites");
-    town.Place(1);
-    town.Prioritize(site);
-    town.Tick(30);
-    Check(town.Harvested == 0, "No timber without supply");
-    town.Supply = true;
-    Advance(town, () => town.Harvested == 1);
-    town.Supply = false;
-    Advance(town, () => town.Deliveries == 1);
-    Check(town.Built[site] == 1, "Priority must change the first recipient");
-    town.Tick(30);
-    Check(town.Deliveries == 1 && town.Harvested == 1, "Stall with unfinished job");
-    town.Supply = true;
-    Advance(town, () => town.Built[site] == 3);
-    Check(town.Deliveries == 3, "Finish priority site first");
-    Advance(town, () => town.Deliveries == 6);
-    town.Tick(30);
-    Check(town.Harvested == 6, "No production without demand");
-}
-
-foreach (string cargo in new[] { "Log", "Plank" })
-{
-    var town = new Economy();
-    Advance(town, () => town.Carried(cargo) == 2);
-    int harvested = town.Harvested;
-    town.Cancel(0);
-    town.Supply = false;
-    Check(town.Carried(cargo) == 2, "Cancellation must not teleport cargo");
-    Advance(town, () => town.Logs + town.Planks == harvested);
-    Check(town.Deliveries == 0, "Unload at mill");
-    town.Place(1);
-    Advance(town, () => town.Deliveries == harvested);
-    Check(town.Built[1] == harvested && town.Harvested == harvested, "Reallocate returned goods");
-}
-
-var diverted = new Economy();
-diverted.Place(1);
-Advance(diverted, () => diverted.Carried("Plank") == 2);
-diverted.Prioritize(1);
-Check(diverted.Workers.Count(w => w.Status == "Returning plank") == 2, "Reassign both reservations");
-Advance(diverted, () => diverted.Deliveries == 1);
-Check(diverted.Built[1] == 1, "New priority");
-diverted.Cancel(1);
-diverted.Place(1);
-Check(diverted.Built[1] == 1, "Installed materials stay on their foundation");
-Advance(diverted, () => diverted.Deliveries == 6);
-Check(diverted.Harvested == 6, "No excess harvest after disruption");
-
-// Exercise changes during harvest, sawing, delivery and the empty return.
-var random = new Random(87);
-for (int run = 0; run < 10; run++)
-{
-    var town = new Economy();
-    for (int tick = 0; tick < 2400; tick++)
-    {
-        if (tick % 73 == 0)
+        t.Tick(.05f);
+        Check(t.Available(Good.Plank) + t.Carried(Good.Plank) + t.Sites[1].Planks == 3, "Plank on the road");
+        if (t.Sites[1].Planks == 1)
         {
-            int site = random.Next(2);
-            switch (random.Next(4))
-            {
-                case 0: town.Cancel(site); break;
-                case 1: town.Place(site); break;
-                case 2: town.Prioritize(site); break;
-                case 3: town.Supply = !town.Supply; break;
-            }
+            Check(t.Worn(5, 1) > 0, "Path records traffic");
+            return tick;
         }
-        town.Tick(1d / 60);
-        Verify(town);
     }
-    town.Place(0);
-    town.Place(1);
-    town.Supply = true;
-    Advance(town, () => town.Deliveries == 6);
-    Check(town.Harvested == 6, "Recovery after repeated disruptions");
+    throw new Exception("Plank did not arrive");
 }
+Check(Arrival(true) < Arrival(false), "Road must shorten a real delivery");
 
-var first = new Economy();
-var second = new Economy();
-first.Tick(12);
-for (int i = 0; i < 360; i++) second.Tick(1d / 30);
-Check(first.Harvested == second.Harvested && first.Deliveries == second.Deliveries, "Replay totals");
-foreach (var (a,b) in first.Workers.Zip(second.Workers))
-    Check((a.X, a.Z, a.Cargo, a.Status) == (b.X, b.Z, b.Cargo, b.Status), "Frame partition");
-Console.WriteLine("Passed: shared workers, reservations, priorities, stall/recovery, conservation, cancellation, reuse and replay.");
+var salvaged = new Town();
+salvaged.Place(Kind.Bakery, -8, -4);
+Until(salvaged, () => salvaged.Sites[1].Stones == 1);
+salvaged.Cancel(1);
+Check(salvaged.Available(Good.Plank) == 2 && salvaged.Reserved(Good.Plank) == 1, "Staged goods wait at cancelled gate");
+for (int i = 0; i < 1000; i++)
+{
+    salvaged.Tick(.05f);
+    foreach (Good g in new[] { Good.Stone, Good.Plank })
+        Check(salvaged.Available(g) + salvaged.Reserved(g) + salvaged.Carried(g) == (g == Good.Plank ? 3 : 2), "Custody on cancellation");
+}
+Check(salvaged.Available(Good.Plank) == 3 && salvaged.Available(Good.Stone) == 2, "Salvage arrived");
+
+foreach (bool heroFirst in new[] { false, true })
+{
+    var t = new Town();
+    if (heroFirst)
+    {
+        Check(t.Scout(), "Scout before building");
+        Until(t, () => t.Scouted);
+    }
+    t.Place(Kind.Bakery, 5, 4);
+    t.Place(Kind.Farm, 0, -5);
+    t.Place(Kind.Woodcutter, -7, 4);
+    t.Place(Kind.Sawmill, -4, -1);
+    t.Place(Kind.Windmill, 5, -4);
+    t.Place(Kind.Quarry, -9, -5);
+    if (!heroFirst)
+    {
+        Until(t, () => t.Sites[3].Complete);
+        Check(t.Scout(), "Scout after commissioning the town");
+    }
+    Until(t, () => t.Scouted);
+    Check(t.ReturnHome(), "Recall scout");
+    Until(t, () => t.Journey == Journey.Home);
+    Until(t, () => t.Available(Good.Bread) >= 4);
+    int bread = t.Available(Good.Bread);
+    Check(t.Depart(true) && t.Available(Good.Bread) == bread - 4, "Reserve the entire peaceful trip");
+    t.Tick(.78f);
+    var replay = JsonSerializer.Deserialize<Town>(Save(t), options);
+    replay.Tick(1);
+    t.Tick(1);
+    Check(Save(t) == Save(replay), "Fractional tick and paid trip must survive restore");
+    Until(t, () => t.Passage);
+    Until(t, () => t.Journey == Journey.Mill);
+    Check(!t.Recipe && t.ReturnHome(), "Discovery takes effect only at home");
+    Until(t, () => t.Recipe && t.Journey == Journey.Home);
+    t.BakeBiscuits = true;
+    Until(t, () => t.Available(Good.Biscuit) >= 1);
+    int packs = t.Available(Good.Biscuit);
+    Check(t.DepartFar() && t.Available(Good.Biscuit) == packs - 1, "Use a ration at departure");
+    Until(t, () => t.Lookout);
+    Console.WriteLine($"Hero first={heroFirst}: reached lookout.");
+}
+JourneyTests.Run();
+Console.WriteLine("Passed settlement production, shortage, suspension, roads and save replay.");

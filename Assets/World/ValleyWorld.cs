@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    // Town coordinates run down the map in +Z. Unity's positive Z points away.
+    public sealed partial class ValleyWorld : MonoBehaviour
+    {
+        public Camera View;
+        public Vector2 Centre { get; private set; }
+        public float Size { get => View.orthographicSize; set => View.orthographicSize = Clamp(value, 2.4f, 16); }
+        Town town;
+        float clock, fog;
+        readonly List<Object> owned = new List<Object>();
+        readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
+        Material paint, shade, terrain;
+        Material[] materials;
+        Mesh quad;
+        Transform preview;
+        readonly MaterialPropertyBlock props = new MaterialPropertyBlock();
+
+        T Keep<T>(T asset) where T : Object { owned.Add(asset); return asset; }
+        void OnDestroy() { foreach (var asset in owned) Destroy(asset); }
+
+        public void Init(Town town)
+        {
+            this.town = town;
+            View = Camera.main;
+            if (!View)
+            {
+                View = new GameObject("Valley camera").AddComponent<Camera>();
+                View.tag = "MainCamera";
+                View.transform.SetParent(transform, false);
+            }
+            View.orthographic = true;
+            View.transform.rotation = Quaternion.LookRotation(new Vector3(1,-1,1));
+            View.nearClipPlane = .1f;
+            View.farClipPlane = 170;
+            View.clearFlags = CameraClearFlags.SolidColor;
+            View.backgroundColor = new Color(.71f,.82f,.81f);
+            Size = 7.5f;
+            Focus(0,0);
+            paint = Keep(new Material(Resources.Load<Shader>("Illustration")));
+            shade = Keep(new Material(Resources.Load<Shader>("Patch")));
+            terrain = Keep(new Material(Resources.Load<Shader>("Meadow")));
+            materials = new[] {terrain,paint,shade};
+            quad = Keep(new Mesh { name = "Illustration" });
+            quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
+            quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
+            quad.triangles = new[] { 0,1,2,0,2,3 };
+            foreach (var key in new[] {"Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Hero","Guardian"})
+                sheets[key] = Resources.Load<Texture2D>(key);
+            fog = town.Scouted ? 0 : 1;
+            Landscape();
+            Figures();
+            Refresh(0);
+        }
+
+        public void Focus(float x,float z)
+        {
+            Centre = new Vector2(Clamp(x,-12,19), Clamp(z,-11,11));
+            View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 80;
+        }
+        public void Pan(Vector2 pixelDelta)
+        {
+            var next = GroundAt(new Vector2(View.pixelWidth, View.pixelHeight) * .5f - pixelDelta);
+            Focus(next.x,next.y);
+        }
+        public void Zoom(float multiplier) => Size /= Max(.01f,multiplier);
+
+        public Vector2 GroundAt(Vector2 pixelPos)
+        {
+            var ray = View.ScreenPointToRay(pixelPos);
+            float h = 0;
+            Vector3 p = default;
+            for (int i=0; i<6; i++)
+            {
+                p = ray.GetPoint((h-ray.origin.y)/ray.direction.y);
+                h = Height(p.x,-p.z);
+            }
+            return new Vector2(p.x,-p.z);
+        }
+
+        public Vector3 Ground(float x, float z) => new Vector3(x,Height(x,z),-z);
+        static float Height(float x,float z)
+        {
+            float edge = Max(Abs(z)-8, Max(-11-x,x-17));
+            float hills = PerlinNoise(31+x*.105f,42+z*.105f);
+            return (.28f * (hills-.5f) + .065f*Sin(.54f*x+.36f*z)) * Clamp01(Abs(x-8)-1)
+                + SmoothStep(0,3.8f,edge*.09f)*hills
+                + SmoothStep(0,.84f,(x-10)*.18f);
+        }
+
+        public void Refresh(float delta,bool reduced=false)
+        {
+            if(!reduced) clock += delta;
+            fog = MoveTowards(fog, town.Scouted ? 0 : 1, reduced ? 1 : delta*.65f);
+            foreach (var mat in materials)
+            {
+                mat.SetFloat("_Clock",clock);
+                mat.SetFloat("_Mist",fog);
+            }
+            Roads();
+            Buildings();
+            Animate();
+        }
+
+        MeshRenderer Draw(string label, Mesh mesh, Material material, Transform parent = null)
+        {
+            var obj = new GameObject(label);
+            obj.transform.SetParent(parent ? parent : transform,false);
+            obj.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = obj.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return renderer;
+        }
+
+        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, int dye=0, float sway=0)
+        {
+            var tex = sheets[sheet];
+            r.enabled=true;
+            var scale = new Vector3(flip ? -width : width, width*pixels.height/pixels.width,1);
+            r.transform.localScale = scale;
+            r.transform.localRotation = View.transform.rotation;
+            r.transform.localPosition = -(View.transform.rotation * Vector3.Scale(pivot,scale));
+            props.Clear();
+            props.SetTexture("_MainTex", tex);
+            props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
+            props.SetFloat("_Dye",dye);
+            props.SetFloat("_Sway",sway);
+            r.SetPropertyBlock(props);
+        }
+
+        static readonly Rect[] Nordic = {
+            new Rect(42,72,402,378), new Rect(497,24,537,470), new Rect(1040,0,496,496),
+            new Rect(27,544,470,455), new Rect(571,516,370,506), new Rect(1100,516,370,508)
+        };
+
+        Transform Root(string label, float x, float z)
+        {
+            var root = new GameObject(label).transform;
+            root.SetParent(transform,false);
+            root.position = Ground(x,z);
+            return root;
+        }
+
+        Transform Place(string sheet,int tile,float x,float z,float width,float radius)
+        {
+            var root = Root(sheet,x,z);
+            int cell = sheet=="Yard" ? 627 : 512, columns = sheet=="Yard" ? 2 : 3;
+            var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
+            bool tree = sheet=="Nordic" && tile>=4;
+            Frame(Draw("Paint",quad,paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),sway:tree ? .012f : 0);
+            if (radius>0) Shadow(root,radius);
+            return root;
+        }
+
+        void Shadow(Transform root,float radius)
+        {
+            var patch = Draw("Shadow",quad,shade,root).transform;
+            patch.localRotation = Quaternion.Euler(90,0,0);
+            patch.localPosition = new Vector3(-radius,.018f,-radius*.82f);
+            patch.localScale = new Vector3(radius*2,radius*1.64f,1);
+        }
+
+        public void Preview(int x,int z,int size,bool valid)
+        {
+            if (!preview) preview = Draw("Placement",quad,shade).transform;
+            preview.gameObject.SetActive(size>0);
+            if (size<=0) return;
+            preview.position = Ground(x,z)+new Vector3(-size*.5f,.035f,-size*.5f);
+            preview.rotation = Quaternion.Euler(90,0,0);
+            preview.localScale = new Vector3(size,size,1);
+            props.Clear();
+            props.SetFloat("_Outline",valid ? 1 : -1);
+            preview.GetComponent<MeshRenderer>().SetPropertyBlock(props);
+        }
+    }
+}
