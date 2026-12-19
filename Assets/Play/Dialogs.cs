@@ -38,13 +38,13 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
-            bool confirm=panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
+            bool confirm=panel==Panel.DismissResident || panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
             float height=confirm ? 208 : panel==Panel.Settings && !playing ? 354 : 492;
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.DismissResident=>"Village mode",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
                 Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
@@ -63,6 +63,11 @@ namespace Hills
             x+=5; width-=10; y+=58;
             switch(panel)
             {
+                case Panel.DismissResident:
+                    Label(x,y,width,72,$"Dismiss {town.Workers[town.Controlled].Name} from your control? They’ll return to village work.",18);
+                    if(Button(x,y+86,width/2-4,"Keep playing")) Back();
+                    else if(Button(x+width/2+4,y+86,width/2-4,"Dismiss",true)) ConfirmDismissal();
+                    break;
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
@@ -81,7 +86,7 @@ namespace Hills
                         "A farm grows grain. A windmill grinds it. A bakery makes bread. Select a building to prioritise or suspend it.",
                         "Tap the troll and choose Decorate. Tap open ground to preview, then Place. Clear removes a decoration.",
                         "Bring four loaves to the hall to unlock biscuits. Select the bakery to switch recipes. Each biscuit uses two loaves.",
-                        "Choose Play as under People. Gather wild seeds, plant grain or fell firs. Zoom out to return.",
+                        "Choose Play as under People. Gather wild seeds, plant grain or fell firs. Tap your portrait, then Village to dismiss.",
                         "Drag to pan. Pinch or scroll to zoom. Tap the troll badge for tools. Home returns to the hall. Space pauses."
                     };
                     int[] images={0,13,5,12,5,3};
@@ -150,18 +155,16 @@ namespace Hills
                 if(Button(x,y+190,width,town.Temporary?"Resume stewardship":"Take control for now",true))
                 {
                     if(town.Temporary) { town.Appoint(leader); Map(); Deselect(); }
-                    else TakeCharge(true);
+                    else RequestVillage(()=>TakeCharge(true));
                     return;
                 }
                 Label(x,y+233,width,38,town.Temporary?"Resume planning immediately.":"Ends when you play as a villager.",15);
-                if(Button(x,y+279,width,"Take control permanently")) { TakeCharge(false); return; }
+                if(Button(x,y+279,width,"Take control permanently")) { RequestVillage(()=>TakeCharge(false)); return; }
                 Label(x,y+324,width,37,"Lasts until you appoint a steward.",15);
             }
             if(Button(x,y+370,width,"Choose a steward"))
             {
-                Village();
-                Deselect();
-                Open(Panel.People);
+                RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }
         }
 

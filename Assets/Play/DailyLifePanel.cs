@@ -36,8 +36,7 @@ namespace Hills
             }
             if(Button(x+col+6,y+366,col,"Build cottage",true,true,16))
             {
-                if(Personal) Village();
-                PlaceMode(Kind.Cottage);
+                RequestVillage(()=>PlaceMode(Kind.Cottage));
             }
         }
 

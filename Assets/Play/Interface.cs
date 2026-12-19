@@ -117,6 +117,8 @@ namespace Hills
         void OnGUI()
         {
             if(Event.current.type==EventType.Layout) return;
+            // A pinch that started on a button must not click it on finger-up.
+            if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
             if(Event.current.type==EventType.Repaint) zones.Clear();
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
             LayoutHud();
@@ -292,7 +294,7 @@ namespace Hills
                     zoom=PersonalZoom;
                     Choose(PlotKind.Walk);
                 }
-                if(Command(x+246,y+140,7,"Village")) Village();
+                if(Command(x+246,y+140,7,"Village")) RequestVillage();
                 return;
             }
             if(Button(x+4,y+140,320,"Play as "+town.Workers[town.Player].Name,true)) { follow=town.Player; PlayAs(); return; }

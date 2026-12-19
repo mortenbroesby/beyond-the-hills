@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily }
+        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -112,6 +112,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
@@ -119,7 +120,6 @@ namespace Hills
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
-            else if(Personal) Village();
             else if(site!=-1 || follow!=-1) Deselect();
             else Settings();
         }
@@ -182,6 +182,25 @@ namespace Hills
             Notice(temporary ? "Steward paused until you play as a villager." : "You run the village until you appoint a steward.");
         }
 
+        // Only a confirmed handoff may return a resident to automatic work.
+        Action afterDismissal;
+        void RequestVillage(Action next=null)
+        {
+            if(!Personal) { next?.Invoke(); return; }
+            afterDismissal=next;
+            returnPanel=panel;
+            Open(Panel.DismissResident);
+        }
+
+        void ConfirmDismissal()
+        {
+            var next=afterDismissal;
+            afterDismissal=null;
+            Map();
+            Village();
+            next?.Invoke();
+        }
+
         void Village()
         {
             orders=false;
@@ -217,10 +236,9 @@ namespace Hills
             }
             if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) StartValley(saved);
             if(panel!=Panel.Map || !playing) return;
-            if(Personal && (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Home))) Village();
-            if(Input.GetKeyDown(KeyCode.B)) Open(Panel.Construct);
+            if(Input.GetKeyDown(KeyCode.B)) RequestVillage(()=>Open(Panel.Construct));
             if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);
-            if(Input.GetKeyDown(KeyCode.R)) RoadMode();
+            if(Input.GetKeyDown(KeyCode.R)) RequestVillage(RoadMode);
             if(Input.GetKeyDown(KeyCode.Home)) Centre();
             if(Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
@@ -368,7 +386,6 @@ namespace Hills
         void Magnify(float factor)
         {
             zoom=Clamp(zoom/factor,Personal ? .75f : 2.4f,24);
-            if(Personal && zoom>=Max(4,3.15f/Aspect)) Village();
         }
         static Vector2Int Anchor(Vector2 at) =>
             new Vector2Int(Town.Parent(Town.Fine(at.x)),Town.Parent(Town.Fine(at.y)));

@@ -184,6 +184,9 @@ namespace Hills
                         if(town.Controlled!=0) throw new Exception("control");
                         gardenTool=PlotKind.Walk;
                         Pick(world.View.WorldToScreenPoint(world.Ground(2,3)));
+                        Magnify(.1f);
+                        if(!town.HasTarget || town.Controlled!=0) throw new Exception("Zoom cancelled walking");
+                        Magnify(zoom/PersonalZoom);
                         Advance(6);
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
                         break;
@@ -203,6 +206,21 @@ namespace Hills
                         Steer(new Vector2(0,36));
                         Advance(2);
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick down");
+                        break;
+                    case 97:
+                        Magnify(.01f);
+                        if(zoom!=24 || !WalkingMode || town.Controlled!=0) throw new Exception("Zoom out lost control");
+                        world.Size=zoom;
+                        toast="";
+                        Shot("PersonalWide");
+                        break;
+                    case 98:
+                        Magnify(100);
+                        if(zoom!=.75f || town.Controlled!=0) throw new Exception("Zoom in lost control");
+                        zoom=world.Size=PersonalZoom;
+                        Back();
+                        if(panel!=Panel.Settings || !Personal) throw new Exception("Back released resident");
+                        Back();
                         break;
                     case 99: toast=""; Shot("Walk"); break;
                     case 100: orders=true; Shot("Tools"); break;
@@ -244,9 +262,19 @@ namespace Hills
                         ConfirmSpot();
                         Advance(10);
                         if(town.Plots.Count!=35 || town.Available(Good.Grain)!=1) throw new Exception("harvest");
+                        var selectedTool=gardenTool;
                         Magnify(.1f);
+                        if(!Personal || gardenTool!=selectedTool) throw new Exception("Zoom changed tool");
+                        RequestVillage(RoadMode);
+                        Back();
+                        if(!Personal || tool!=Tool.Inspect || gardenTool!=selectedTool) throw new Exception("Cancelled dismissal");
+                        RequestVillage();
+                        break;
+                    case 122: Shot("Dismiss"); break;
+                    case 123:
+                        ConfirmDismissal();
                         if(town.Controlled!=-1) throw new Exception("return to management");
-                        Debug.Log("VALLEY 36 plots, save, harvest, return passed");
+                        Debug.Log("VALLEY personal zoom, 36 plots, save, harvest and confirmed dismissal passed");
                         StartValley();
                         TakeCharge(false);
                         DecorateMode();
@@ -468,11 +496,15 @@ namespace Hills
                     case 237:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
-                        Map(); zoom=world.Size=19; world.Focus(0,0);
+                        // Begin the sighting sequence in fresh woodland. A full
+                        // week of construction can cover every nearby clearing.
+                        StartValley();
+                        Village();
+                        zoom=world.Size=19; world.Focus(0,0);
                         break;
                     case 239: Shot("Habitats"); break;
                     case 240: case 242: case 244: case 246:
-                        world.Focus(0,0); world.Size=zoom=9;
+                        world.Focus(0,0); world.Size=zoom=narrow ? 19 : 9;
                         world.Refresh(45); world.Refresh(1.3f);
                         var wildlife=world.transform.Find("Woodland visitor");
                         if(!wildlife || !wildlife.gameObject.activeSelf) throw new Exception("Missing woodland visitor");

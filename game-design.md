@@ -384,13 +384,15 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 **Fixed isometric camera (B, originally provisional)**
 
-Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Pull back to resume village management. Revisit zoom limits and rendering after testing engine and asset constraints.
+Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Keep control at every zoom level. Return the villager to automatic work only after the player confirms dismissal. Revisit zoom limits and rendering after testing engine and asset constraints.
 
-Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the portrait still offers personal tools. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
 
 **Personal play amendment · 19 December 2026.** The first demo deferred direct control to focus on settlement management. The owner’s request to play as an inhabitant and subdivide building tiles brings a small part of that experience forward. Personal actions share the same supplies and clock. The exact subdivision count is tuning.
 
 **Visual amendment · 19 December 2026.** The original provisional angle protected orientation and shared assets while the team tested feasibility. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) now requires [symmetric isometric projection](art-direction.md#projection) so footprints and construction stages align. Keep smooth zoom. Exact zoom limits and implementation remain open.
+
+**Control amendment · 19 December 2026.** Pulling back originally provided a shortcut to village commands. It also released a villager when the player was simply looking around on a phone. The owner requested manual dismissal during the phone zoom review. Zoom and pan now preserve control. The portrait menu’s Village command asks for confirmation, as do actions that require village management under [decision 27](#decision-27).
 
 <a id="decision-27"></a>
 
@@ -532,7 +534,7 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-An existing worker can leave the automatic roster to move and tend a garden. Tap a destination or hold the touch stick in a screen direction. NPCs and controlled villagers share eight-way walking. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Worn paths alone never clear a tree or a yard detail. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Village mode returns the worker to the hall to resume automatic work.
+An existing worker can leave the automatic roster to move and tend a garden. Tap a destination or hold the touch stick in a screen direction. NPCs and controlled villagers share eight-way walking. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Worn paths alone never clear a tree or a yard detail. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Confirming Dismiss returns the worker to the hall to resume automatic work.
 
 Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 
@@ -540,7 +542,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Unity village scope. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+Unity village scope reviewed against `1292c8b` with the phone control amendment above. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
@@ -569,7 +571,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
-| [26 · Camera](#decision-26) | Orthographic zoom, pan and [personal control](Assets/Simulation/Meadow.cs). Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
+| [26 · Camera](#decision-26) | Orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
 | [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, staggered daytime visits by idle villagers, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
