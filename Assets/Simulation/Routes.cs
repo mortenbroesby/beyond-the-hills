@@ -26,29 +26,6 @@ namespace Hills
             Links[to]|=1<<(bit^1);
         }
 
-        public bool ExpandLegacyMap()
-        {
-            const int old=19;
-            if(Roads?.Length!=old*old || Traffic?.Length!=old*old) return false;
-            int Convert(int id) => Cell(id%old-11,id/old-9);
-            foreach(var worker in Workers)
-            {
-                if(worker.Path==null || worker.Path.Exists(id=>id<0 || id>=old*old)) return false;
-                for(int k=0;k<worker.Path.Count;k++) worker.Path[k]=Convert(worker.Path[k]);
-            }
-            var roads=Roads; var wear=Traffic;
-            Roads=new bool[Cells]; Traffic=new int[Cells]; Links=new int[Cells];
-            for(int i=0;i<roads.Length;i++)
-            {
-                int cell=Convert(i);
-                Roads[cell]=roads[i]; Traffic[cell]=wear[i];
-                if(!roads[i] && wear[i]==0) continue;
-                if(i%old>0 && (roads[i-1] || wear[i-1]>0)) Link(cell,cell-1);
-                if(i>=old && (roads[i-old] || wear[i-old]>0)) Link(cell,cell-Width);
-            }
-            return true;
-        }
-
         public bool Road(int x, int z) => Inside(x, z) && Roads[Cell(x, z)];
         public int Worn(int x, int z) => Inside(x, z) ? Traffic[Cell(x, z)] : 0;
 

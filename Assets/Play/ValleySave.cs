@@ -7,7 +7,8 @@ namespace Hills
     [Serializable]
     public sealed class ValleySave
     {
-        public int Version;
+        public string Build;
+        static string CurrentBuild => Application.version + "/" + Application.buildGUID;
         public Town Town;
         public float X, Z, Size, Seconds;
         public string When;
@@ -32,11 +33,10 @@ namespace Hills
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save==null || (save.Version!=1 && save.Version!=2) || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || save.Build!=CurrentBuild || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
-                if(save.Version==1 && !t.ExpandLegacyMap()) return null;
                 if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
@@ -50,7 +50,7 @@ namespace Hills
 
         public bool Write()
         {
-            Version=2;
+            Build=CurrentBuild;
             When=DateTime.Now.ToString("dd MMM  HH:mm");
             int slot=Read(Head)==null ? Head : 1-Head;
             try

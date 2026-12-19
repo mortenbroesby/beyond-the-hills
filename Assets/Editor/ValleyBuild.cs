@@ -36,6 +36,8 @@ public static class ValleyBuild
         EditorBuildSettings.scenes = new[] {new EditorBuildSettingsScene(Scene,true)};
         PlayerSettings.companyName = "Broesby-Olsen";
         PlayerSettings.productName = "Beyond the Hills";
+        if(int.TryParse(Environment.GetEnvironmentVariable("VALLEY_RELEASE"), out int release))
+            PlayerSettings.bundleVersion = "1.0." + release;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone,"dk.broesby.beyondthehills");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
         PlayerSettings.defaultScreenWidth = 1280;

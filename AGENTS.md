@@ -11,6 +11,10 @@
 
 State the requested outcome, relevant decision IDs and what the player should see or be able to change. Trace the existing behaviour and identify an observable check. A missing future feature is a scope gap. If two rules genuinely conflict, explain the conflict and preserve the agreed intent until the owner resolves it. Follow the assigned task only.
 
+## Compatibility
+
+Every release starts fresh. Support save and restore only in the same build. Do not implement migrations, compatibility layers, aliases or fallback readers for previous versions. Remove superseded code and tests. Retain historical work in Git. Verify that a different build’s checkpoint is rejected and same-build recovery still works.
+
 ## Delivery
 
 Keep the simulation independent of Unity and testable without a window. Extend the same playable game in small steps. Use original assets, reproducible imports and one art set across zoom levels. The owner directs the art. Keep the reference folder out of the game. Use native controls and derive gameplay geometry from the camera. Minimise manual editing, modelling and animation. Prefer existing tools.

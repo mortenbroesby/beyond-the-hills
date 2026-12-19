@@ -14,7 +14,7 @@ Choose **Play**. Open **Build**, select a workshop, tap the meadow and confirm *
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and cannot cross building centres.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
-The top bar shows hall stock. **Goods** separates carried loads and materials held outside the hall. **Menu** includes motion, hints and restore. Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. Each device has its own local valley. Starting over replaces the current game.
+The top bar shows hall stock. **Goods** separates carried loads and materials held outside the hall. **Menu** includes motion, hints and restore. Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
 | Key | Action |
 | --- | --- |

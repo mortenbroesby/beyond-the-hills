@@ -69,6 +69,13 @@ namespace Hills
                     case 26:
                         toast="";
                         if(ReferenceEquals(saved.Town,town) || saved.Seconds>=age) throw new Exception("shared checkpoint");
+                        int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
+                        string key=ValleySave.Prefix+active;
+                        string current=PlayerPrefs.GetString(key);
+                        PlayerPrefs.SetString(key,current.Replace(saved.Build,"other-build"));
+                        if(ValleySave.Load()!=null) throw new Exception("Accepted a different build's save");
+                        PlayerPrefs.SetString(key,current);
+                        Debug.Log("VALLEY rejected foreign build and restored current save");
                         float previous=saved.Seconds;
                         if(!Save()) throw new Exception("second checkpoint");
                         int latest=PlayerPrefs.GetInt(ValleySave.Prefix+"head");

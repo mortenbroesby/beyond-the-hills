@@ -8,7 +8,7 @@ root="$HOME/Library/Application Support/Beyond the Hills/Release"
 mkdir -p "$root/project"
 cd "$root"
 last=0
-if [[ -s published ]]; then last=$(cat published); fi
+if [[ -s processed ]]; then last=$(cat processed); fi
 # Include pushes that arrived while the laptop was asleep, in delivery order.
 gh api --paginate "repos/$repo/actions/workflows/valley.yml/runs?event=push&branch=main&per_page=100" \
   --jq '.workflow_runs[] | [.run_number,.head_sha,.status,(.conclusion // "pending")] | @tsv' |
@@ -37,7 +37,7 @@ while read -r number sha status result; do
     version=$(awk '/^m_EditorVersion:/{print $2}' project/ProjectSettings/ProjectVersion.txt)
     [[ "$version" =~ ^[0-9.]+f[0-9]+$ ]]
     editor="$HOME/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity"
-    "$editor" -batchmode -nographics -quit -projectPath "$root/project" -buildTarget WebGL \
+    VALLEY_RELEASE="$number" "$editor" -batchmode -nographics -quit -projectPath "$root/project" -buildTarget WebGL \
       -executeMethod ValleyBuild.Web -logFile "$root/build.log"
     grep -q 'Built Builds/Web' build.log
     (
@@ -64,6 +64,6 @@ while read -r number sha status result; do
     fi
     break
   fi
-  echo "$number" > published.tmp
-  mv published.tmp published
+  echo "$number" > processed.tmp
+  mv processed.tmp processed
 done < runs.tmp

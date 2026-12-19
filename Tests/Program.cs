@@ -116,9 +116,3 @@ Until(reach, () => reach.Available(Good.Log)>0);
 Check(reach.Place(Kind.Farm,-23,23), "Far corner");
 Until(reach, () => reach.Available(Good.Grain)>0);
 Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
-var legacy=new Town { Roads=new bool[361], Traffic=new int[361] };
-legacy.Roads[201]=true;
-legacy.Traffic[201]=5;
-legacy.Workers[0].Path.Add(201);
-Check(legacy.ExpandLegacyMap() && legacy.Road(0,1) && legacy.Worn(0,1)==5 &&
-    legacy.Workers[0].Path[0]==Town.Radius+(Town.Radius+1)*Town.Width, "Old roads, traffic and paths remapped");

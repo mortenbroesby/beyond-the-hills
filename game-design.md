@@ -54,6 +54,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
+**Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
+
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
 1. Start a fresh valley. Find the hall and inspect its three planks and two stone. Eight workers are ready to take jobs.
