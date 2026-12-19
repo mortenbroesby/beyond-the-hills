@@ -48,7 +48,7 @@ Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell 
 
 You start with four grain seeds and three fir seeds. Open your [pack](captures/Pack.png) or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
-Choose **[Gather](captures/WildSeeds.png)** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven patches pays once. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
+Choose **[Gather](captures/WildSeeds.png)** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
 
 Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
@@ -58,6 +58,8 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 Liv starts as steward. She orders a woodcutter, sawmill, quarry, farm, windmill and bakery while still doing ordinary jobs. You can build alongside her. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
+The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
+
 Open the [portrait menu](captures/Steward.png) or troll menu and tap **Liv governs** for the [village council](captures/Leadership.png). **Take control for now** pauses new orders until you play as a villager or resume stewardship. **Take control permanently** leaves you in charge until you [appoint a steward](captures/Appoint.png) under **People**. Existing construction continues. Cancelling or demolishing during active delegation ends it. Playing as the steward also ends their appointment.
 
 ### Packs and tools
@@ -66,12 +68,18 @@ Each villager has a [six-item pack](captures/Pack.png) and one equipped tool. Se
 
 Open **Pack → Forge** at the hall. Crafting spends packed supplies first and draws the balance from the hall. An axe or pickaxe costs one plank and one stone. A hammer costs two planks. Return tool materials to recover them at the hall, including any iron upgrade.
 
+Open **Pack → Skills and tools** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
+
+At the hall, select a neighbour who is available there to [give, take or swap tools](captures/Exchange.png). Iron stays with the tool. Packs stay with their owners. Try giving a neighbour an iron hammer before ordering a cottage.
+
 ### Mine and refine
 
+For a guided trip, tap your portrait, open the day report and choose [**Iron tips**](captures/IronLesson.png). The prompts follow your supplies and equipment. Hide them with **×**, resume with **Show tips** or switch to **Crop tips** in the day report.
+
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
-2. Each haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. Leave room for a full haul.
+2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, take two logs down, mine two ore on the middle level and three at the bottom. Chip once to fill the sixth slot.
 3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. Choose **Pack → Walk to the hall** and reopen the [forge](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
-4. Spend one iron to upgrade the equipped tool. A pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
+4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
 
 ### Settings and saves
 
@@ -117,7 +125,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Title](captures/Title.png) · [Phone title](captures/PortraitTitle.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It checks both zoom limits, cancelling dismissal and confirming the return to village work. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It follows the guided harvest, restores the first night and checks seven suppers and four cottages. It checks a visitor halfway through a step and verifies that the sprite stays still when time stops. It compares the fox’s position and size [before](captures/Fox.png) and [during departure](captures/FoxLeaving.png) so its feet stay planted. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation, recovery and a week of foot spacing and building clearance. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It checks both zoom limits, cancelling dismissal and confirming the return to village work. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It restores a partial haul and an iron hammer given to a neighbour. It follows the guided harvest, restores the first night and checks seven suppers and four cottages. It checks a visitor halfway through a step and verifies that the sprite stays still when time stops. It compares the fox’s position and size [before](captures/Fox.png) and [during departure](captures/FoxLeaving.png) so its feet stay planted. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation, recovery and a week of foot spacing and building clearance. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 

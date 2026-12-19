@@ -293,6 +293,7 @@ namespace Hills
 
         Vector2 press,last;
         bool dragging, pinching, steering;
+        float pinchSpan;
         Vector2 thumb;
         Vector2 StickCentre => new Vector2(76,H-88);
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
@@ -324,8 +325,14 @@ namespace Hills
             if(Input.touchCount>=2)
             {
                 Touch a=Input.GetTouch(0),b=Input.GetTouch(1);
-                float span=(a.position-b.position).magnitude;
-                if(pinching && span>20) Magnify(span/Max(20,(a.position-b.position-a.deltaPosition+b.deltaPosition).magnitude));
+                float span=Max(20,(a.position-b.position).magnitude);
+                // Web touch events may repeat the last delta across frames.
+                // Compare consecutive spans so held fingers never keep zooming.
+                if(pinching && a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began &&
+                    a.phase!=TouchPhase.Ended && b.phase!=TouchPhase.Ended &&
+                    a.phase!=TouchPhase.Canceled && b.phase!=TouchPhase.Canceled)
+                    Magnify(span/pinchSpan);
+                pinchSpan=span;
                 pinching=true; dragging=steering=false; return;
             }
             if(pinching) { if(Input.touchCount==0) pinching=false; return; }

@@ -201,10 +201,10 @@ Check(chip.ChipOre() && !chip.ChipOre(), "One careful swing when almost full");
 chip.Tick(1);
 var abandoned=JsonSerializer.Deserialize<Town>(Save(chip),options);
 abandoned.Surface();
-Check(abandoned.Veins[2]==15 && abandoned.Workers[0].Ore==5,"Interrupted strike leaves seam untouched");
+Check(abandoned.Veins[2]==15 && abandoned.Workers[0].Ore==5 && abandoned.Workers[0].Practice[(int)Gear.Pickaxe]==2,"Interrupted strike leaves seam untouched");
 chip=JsonSerializer.Deserialize<Town>(Save(chip),options);
 chip.Tick(2);
-Check(chip.Workers[0].Ore==6 && chip.Veins[2]==14 && !chip.CanChip,"One ore fits after restore");
+Check(chip.Workers[0].Ore==6 && chip.Veins[2]==14 && !chip.CanChip && chip.MiningDuration==54,"One ore fits after restore");
 chip.Workers[0].Ore=0;
 chip.Veins[2]=2;
 for(int n=0;n<2;n++)
@@ -259,6 +259,18 @@ Check(!neighbours.ExchangeTool(0) && !neighbours.ExchangeTool(99), "Reject self 
 Check(neighbours.ExchangeTool(3) && neighbour.Gear==Gear.Axe && neighbour.IronTool &&
     giving.Gear==Gear.None && !giving.IronTool && beforeGift.SequenceEqual(neighbours.Stock), "Give a complete tool without creating materials");
 Check(neighbours.ExchangeTool(3) && giving.IronTool && neighbour.Gear==Gear.None, "Take back the same tool");
+neighbour.Gear=Gear.Hammer;
+neighbour.Pack[(int)Good.Grain]=1;
+giving.Pack[(int)Good.Stone]=1;
+neighbour.Practice[(int)Gear.Axe]=Worker.Trained;
+Check(neighbours.ExchangeTool(3) && giving.Gear==Gear.Hammer && !giving.IronTool &&
+    neighbour.Gear==Gear.Axe && neighbour.IronTool && neighbour.Pack[(int)Good.Grain]==1 &&
+    giving.Pack[(int)Good.Stone]==1 && giving.Practice[(int)Gear.Axe]==0 &&
+    neighbour.Practice[(int)Gear.Axe]==Worker.Trained && neighbours.Stock.SequenceEqual(beforeGift),
+    "Swapping two tools keeps practice and packed goods with their owners");
+neighbour.Task=Work.Back;
+Check(!neighbours.ExchangeTool(3),"Wait for a returning neighbour to finish");
+neighbour.Task=Work.Idle;
 neighbours.MoveTo(4,1);
 Check(!neighbours.ExchangeTool(3),"No handoffs on the road");
 Until(neighbours,()=>!neighbours.HasTarget);
@@ -305,7 +317,7 @@ Check(sharp.Equip(Gear.Axe) && sharp.Upgrade(), "Upgrade axe");
 sharp.Tend(-6,6,PlotKind.Fell);
 Until(sharp, () => sharp.ChopTicks==1);
 sharp.Tick(11*.05f);
-Check(sharp.Carried(Good.Log)==1, "Iron axe fells in one strike");
+Check(sharp.Carried(Good.Log)==1 && sharp.Workers[0].Practice[(int)Gear.Axe]==1, "Iron axe fells in one strike and earns practice");
 Console.WriteLine("Passed mine access, depletion, depth, refining and all iron tools.");
 
 var trek = new Town { GrainSeeds = 0, FirSeeds = 0 };
@@ -821,3 +833,43 @@ Until(crossing,()=>!crossing.HasTarget);
 crossing.MoveTo(4,5);
 crossing.Tick(.05f);
 Check(!crossing.CanPlace(Kind.Farm,5,4),"Protect the inside corner of an in-progress diagonal");
+
+// Both openings can turn an expedition into faster construction without granting supplies.
+foreach(bool villageFirst in new[]{false,true})
+foreach(bool tips in new[]{false,true})
+{
+    var valley=Town.NewValley();
+    valley.Guidance=tips;
+    if(villageFirst)
+    {
+        valley.TakeCharge(true);
+        Check(valley.Place(Kind.Woodcutter,-5,-5),"Manual first order");
+        valley.Tick(1);
+        Check(valley.TakeControl(valley.Player),"Return to the founding villager");
+        Until(valley,()=>valley.AtHall);
+    }
+    Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");
+    Until(valley,()=>valley.Entrance!=null && valley.Available(Good.Log)>=2);
+    Check(valley.Transfer(Good.Log,true) && valley.Transfer(Good.Log,true) && valley.HeadToMine(),"Prepare two braces");
+    Until(valley,()=>valley.Depth==1);
+    Check(valley.Descend() && valley.Descend() && valley.MineOre(),"Reach deep ore");
+    valley.Tick(3);
+    valley.Surface();
+    Check(valley.MoveTo(0,1)=="","Head home");
+    Until(valley,()=>valley.AtHall && valley.Available(Good.Log)>0 && valley.SparePlanks>=1);
+    Check(valley.UnloadOre() && valley.Refine() && valley.Recycle() && valley.Equip(Gear.Hammer) &&
+        valley.Upgrade() && valley.Ore==1 && valley.Iron==0,"Deep trip funds an iron hammer");
+    Until(valley,()=>valley.Beds==8 && valley.Phase=="Midday" && valley.Workers.Exists(w=>w.Task==Work.Idle));
+    int recipient=valley.Workers.FindIndex(w=>w.Task==Work.Idle);
+    Check(valley.ExchangeTool(recipient),"Pass hammer to a neighbour");
+    valley=JsonSerializer.Deserialize<Town>(Save(valley),options);
+    Check(valley.Controlled==valley.Player && valley.Guidance==tips && valley.MealsServed>=24 &&
+        valley.Workers[recipient].IronTool,"A fed village keeps its resident, equipment and tip preference");
+    Check(valley.Place(Kind.Cottage,-15,15),"Build after the expedition");
+    valley.Prioritize(valley.Sites.Count-1);
+    var equipped=valley.Workers[recipient];
+    Until(valley,()=>equipped.Task==Work.Processing && equipped.SiteIndex==valley.Sites.Count-1);
+    Check(equipped.Timer<=60,"The neighbour uses the forged tool");
+    Until(valley,()=>valley.Sites.Last().Complete);
+}
+Console.WriteLine("Passed personal and settlement openings through deep mining, gear sharing and construction, with tips on and off.");

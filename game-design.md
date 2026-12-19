@@ -58,7 +58,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start as Marta with Liv planning workshops. Tap your portrait to [open your pack](README.md#packs-and-tools) or go exploring. For the manual opening below, choose **Liv governs → Take control permanently**. The hall starts with three planks and two stone.
+1. Start as Marta with Liv planning workshops. Tap your portrait to [open your pack](README.md#packs-and-tools) or go exploring. For the manual opening below, choose **Liv governs → Take control permanently → Dismiss**. The hall starts with three planks and two stone.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -66,11 +66,11 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 **Share the work.** [The steward](README.md#leave-someone-in-charge) orders missing workshops through the bakery while you play or watch. Every five waking seconds the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over until you return to personal play or until you appoint someone. Existing orders continue.
 
-**Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
+**Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. When the last has been picked, dawn can bring one new patch on clear, reachable ground. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
 
 **Share supper.** Follow the optional [first harvest](README.md#your-first-supper). Check the day report for residents who need a bed or missed a meal. The current valley serves bread from hall stock, including a portion for your character wherever you are. There is no separate delivery to each house. After the bakery chain works and biscuits unlock, the steward aims for two beds per elapsed or current day until everyone has one.
 
-**Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs.
+**Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs. [Compare trades and exchange tools](README.md#packs-and-tools) at the hall.
 
 **Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
@@ -544,7 +544,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Unity village scope reviewed against `1292c8b` with the phone control amendment above. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
@@ -552,10 +552,10 @@ Unity village scope reviewed against `1292c8b` with the phone control amendment 
 | [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Deferred. The village has worker routes only. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
-| [05 · Discovery](#decision-05) | Deferred. Four loaves at the hall unlock biscuits locally. [Town](Assets/Simulation/Town.cs) |
+| [05 · Discovery](#decision-05) | Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. The expedition proposal is deferred. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
-| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
+| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
@@ -563,13 +563,13 @@ Unity village scope reviewed against `1292c8b` with the phone control amendment 
 | [13 · Population](#decision-13) | Fixed crew. Pairs share cottages. No migration or family growth. [Town](Assets/Simulation/Town.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
-| [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
+| [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Bread feeds two per loaf at supper. Housing and missed meals affect mood. [Daily life](Assets/Simulation/DailyLife.cs) |
-| [19 · Employment](#decision-19) | Automatic assignment. The default steward orders workshops. Equipped tools persist. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Automatic assignment. The steward explains each order. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
-| [22 · Resources](#decision-22) | Managed firs, finite [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
+| [22 · Resources](#decision-22) | Managed firs, renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
@@ -577,7 +577,7 @@ Unity village scope reviewed against `1292c8b` with the phone control amendment 
 | [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, staggered daytime visits by idle villagers, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
-| [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a first harvest. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
+| [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a first harvest and iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
 
 ## Open questions
 

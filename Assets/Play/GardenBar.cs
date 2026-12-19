@@ -113,7 +113,7 @@ namespace Hills
             {
                 var worker=town.Workers[town.Controlled];
                 if(town.HasTarget || worker.Cargo!=Good.None) detail=worker.Status;
-                else if(gardenTool==PlotKind.Gather) detail=town.Finds.Count==0 ? "All wild patches gathered" :
+                else if(gardenTool==PlotKind.Gather) detail=town.Finds.Count==0 ? "Look for a new patch at dawn" :
                     town.FindAt(-3,-3)!=null ? "Look left of the hall for Seeds" : "Explore for patches marked Seeds";
                 else if(gardenTool==PlotKind.Fell) detail=town.Trees.Count==0 ? "Plant a fir to start a new grove" : "Tap Fell at the base of a mature fir";
                 else if(gardenTool==PlotKind.Plant || gardenTool==PlotKind.Sapling)

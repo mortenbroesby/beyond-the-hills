@@ -6,7 +6,7 @@ namespace Hills
     {
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
         public int Day = 1, DayTick, MealsServed, LastSupper;
-        public bool Guidance = true, FoundSeeds, DeliveredGrain;
+        public bool Guidance = true, ForgeGuide, FoundSeeds, DeliveredGrain;
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
             Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown) &&
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);

@@ -530,6 +530,63 @@ namespace Hills
                     case 250:
                         world.Refresh(10);
                         if(world.transform.Find("Woodland visitor").gameObject.activeSelf) throw new Exception("Visitor lingered");
+                        StartValley();
+                        StartLesson(true);
+                        toast="";
+                        break;
+                    case 252: Shot("IronLesson"); break;
+                    case 253:
+                        if(!town.Equip(Gear.Pickaxe)) throw new Exception("Lesson pickaxe");
+                        Advance(6);
+                        town.Suspend(1);
+                        if(town.NextOrder().Site!=1 || !Personal) throw new Exception("Council focus");
+                        Open(Panel.Council);
+                        break;
+                    case 255: Shot("Plan"); break;
+                    case 256:
+                        town.Suspend(1);
+                        Map();
+                        Advance(600);
+                        if(!town.Transfer(Good.Log,true) || !town.Transfer(Good.Log,true) || !town.HeadToMine())
+                            throw new Exception("Two braces");
+                        Advance(24);
+                        if(!town.Descend() || !town.MineOre()) throw new Exception("Middle seam");
+                        Advance(3);
+                        if(!town.Descend() || !town.MineOre()) throw new Exception("Lower seam");
+                        Advance(3);
+                        if(!town.CanChip || town.Workers[0].Ore!=5) throw new Exception("Partial haul");
+                        break;
+                    case 258: Shot("Chip"); break;
+                    case 259:
+                        if(!town.ChipOre()) throw new Exception("Chip ore");
+                        Advance(1);
+                        if(!Save()) throw new Exception("Save partial swing");
+                        StartValley(saved);
+                        Advance(3);
+                        if(!town.ForgeGuide || town.Workers[0].Ore!=6 || town.Veins[2]!=14 || town.MiningDuration!=54)
+                            throw new Exception("Restore partial swing");
+                        Back();
+                        town.MoveTo(0,1);
+                        Advance(24);
+                        if(!town.UnloadOre() || !town.Refine() || !town.Recycle() || !town.Equip(Gear.Hammer) || !town.Upgrade())
+                            throw new Exception("Iron hammer");
+                        neighbour=town.Controlled;
+                        Open(Panel.Trades);
+                        break;
+                    case 261: Shot("Practice"); break;
+                    case 262:
+                        neighbour=town.Workers.FindIndex(w=>w.Task==Work.Idle);
+                        if(!town.CanExchangeTool(neighbour)) throw new Exception("Available neighbour");
+                        break;
+                    case 264: Shot("Exchange"); break;
+                    case 265:
+                        if(!town.ExchangeTool(neighbour) || !town.Workers[neighbour].IronTool || !Save())
+                            throw new Exception("Give iron tool");
+                        StartValley(saved);
+                        if(!town.Workers[neighbour].IronTool || town.Workers[0].Gear!=Gear.None ||
+                            town.Workers[0].Practice[(int)Gear.Pickaxe]!=Worker.Trained || !town.ForgeGuide)
+                            throw new Exception("Restore training and gift");
+                        Debug.Log("VALLEY steward, iron guidance, partial mining, practice and iron handoff passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
