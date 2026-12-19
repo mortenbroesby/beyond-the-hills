@@ -2,13 +2,15 @@
 
 A desktop settlement game in Godot 4.5.1 .NET and C#. The first playable build lets you decide which of two bakeries gets scarce timber. Both use the same sawmill and porter.
 
-[Game manual](game-design.md) · [Decision and status index](game-design.md#implementation-index) · [Agent instructions](AGENTS.md) · [Proposed sandbox](game-design.md#the-mill-beyond-the-bridge)
+[Game manual](game-design.md) · [Nordic art direction](art-direction.md) · [Decision and status index](game-design.md#implementation-index) · [Agent instructions](AGENTS.md) · [Proposed sandbox](game-design.md#the-mill-beyond-the-bridge)
 
 The goal is to supply expeditions that change how the town works. **Today you can build two bakeries.** The sites and paths are fixed. Baking, hero travel, population management and saving are still ahead.
 
 ## Play
 
 Open **Beyond the Hills.app** on macOS. No editor or SDK is needed for the exported build.
+
+The game opens directly in the valley. In this build, clicking a plot places or prioritises its order immediately. The [proposed title, settings and inspect-first controls](art-direction.md#first-interaction) are future work.
 
 Bakery 1 is already ordered. Choose **Build** for Bakery 2 to give it priority. Follow Marta from the woodcutter to the sawmill and on to a site. Watch its count rise. Try **Stop logging**, **Resume logging** and **Cancel**. The [guided walk](game-design.md#play-today) explains what happens to stock and installed materials.
 
@@ -43,7 +45,9 @@ Check export logs for errors and run the actual bundle. The local signature is f
 
 ## Art inputs
 
-Original image-generation outputs in ArtWork use the owner's reference illustrations as visual direction. Valley is a 3 × 2 transparent sheet of 512 px cells for the shed, mill, bakery, frame, oak and firs. Yard uses 2 × 2 cells of 627 px for the vacant site, masonry, stores and riverbank. Grass is a repeatable meadow material. Godot imports the saved PNGs directly. Tree placement uses seed 391. No reference image is displayed by the game. MartaToward and MartaAway are original illustrated three-quarter views generated from the same character design using the village art as reference. Each transparent atlas has four 362 px walking frames per row. Rows show empty hands, a round log and a flat plank. The porter mirrors each view for westbound travel. Horizontal ground movement controls facing, so a change in elevation cannot flip the view. Frame-specific boot anchors hold the sprite on the path. The current paths use four diagonal directions. Additional bearings would need more views. The illustrated workshop occupants, smoke, waterwheel and painted stock are static scenery. Trust the counters, carried goods and building stages for live state.
+The [approved Nordic references](art-direction.md#reference-order) guide future work. They live under `art/`, which Godot ignores. The captures below document the earlier appearance.
+
+The current game loads original generated assets from `ArtWork/`. Valley is a 3 × 2 transparent sheet of 512 px cells for the shed, mill, bakery, frame, oak and firs. Yard uses 2 × 2 cells of 627 px for the vacant site, masonry, stores and riverbank. Grass is a repeatable meadow material. Godot imports the saved PNGs directly. Tree placement uses seed 391. No reference image is displayed by the game. MartaToward and MartaAway are original illustrated three-quarter views generated from the same character design using the village art as reference. Each transparent atlas has four 362 px walking frames per row. Rows show empty hands, a round log and a flat plank. The porter mirrors each view for westbound travel. Horizontal ground movement controls facing, so a change in elevation cannot flip the view. Frame-specific boot anchors hold the sprite on the path. The current paths use four diagonal directions. Additional bearings would need more views. The illustrated workshop occupants, smoke, waterwheel and painted stock are static scenery. Trust the counters, carried goods and building stages for live state.
 
 ## Directional porter verification
 

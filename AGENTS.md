@@ -4,7 +4,8 @@
 
 1. Read the opening and contents of [game-design.md](game-design.md), the authority for design intent. Follow the relevant numbered questions, their dependencies and worked examples. Distinguish decisions from proposals, later ambitions and open tuning.
 2. Check the [implementation index](game-design.md#implementation-index) against [README.md](README.md), the current working tree, relevant code and tests. The index is dated evidence. The code determines what runs today.
-3. For visual work, compare [the visual targets](game-design.md#reading-the-valley) with [actual captures](README.md#directional-porter-verification). [Session 01](prototype.md) is historical. It assigns no work.
+3. For visual, camera, interaction or asset work, read [art-direction.md](art-direction.md) and inspect the [five ranked local references](art-direction.md#reference-order). This is the visual authority. Use 01 for the sleeping troll title, 02 for strict isometric gameplay and 03 for wardrobe. Treat 04 and 05 as layout studies only. Compare against [actual captures](README.md#directional-porter-verification). The earlier styles and [Session 01](prototype.md) are historical.
+4. Distinguish the [target interaction](art-direction.md#first-interaction) from [current behaviour](game-design.md#play-today). Preserve the economy and controls unless a task explicitly changes them. Present evidence and a plan for owner review before substantial rendering changes.
 
 ## Before choosing an implementation
 
@@ -12,7 +13,7 @@ State the requested outcome, relevant decision IDs and what the player should se
 
 ## Delivery
 
-Keep the simulation independent of Godot and testable without a window. Extend the same playable game in small steps. Use original assets, reproducible imports and one art set across zoom levels. The owner directs the art. Minimise manual editing, modelling and animation. Prefer existing tools.
+Keep the simulation independent of Godot and testable without a window. Extend the same playable game in small steps. Use original assets, reproducible imports and one art set across zoom levels. The owner directs the art. Keep the reference folder out of the game. Use native controls and derive gameplay geometry from the camera. Minimise manual editing, modelling and animation. Prefer existing tools.
 
 Use the [build and verification instructions](README.md#build-and-check) for relevant changes. Report decision IDs, commands, results, visual evidence where applicable, and untested platforms. For documentation alone check claims, navigation and scope. Update affected status and evidence links. For a design change follow [the amendment process](game-design.md#amending-a-decision).
 

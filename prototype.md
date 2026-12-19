@@ -8,6 +8,8 @@ At `2a5190c` a Canvas scene showed one recognisable load in motion. Replaying a 
 
 Carry forward the test of watching a load from far away and inspecting the same trip up close. Check a player choice in a build on a device before calling a milestone playable. The old acceptance list below is not a record that every check passed.
 
+The linked art in the original brief records the old target. For all new work use the [Nordic art direction](art-direction.md).
+
 ## Original brief
 
 Can a player tell what a worker is doing from across the valley, then zoom in and enjoy the same scene up close? Build one runnable desktop scene to answer that before tackling the [30-minute sandbox](game-design.md).
