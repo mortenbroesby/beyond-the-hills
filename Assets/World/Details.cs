@@ -24,9 +24,9 @@ namespace Hills
         void Flowers(System.Random random)
         {
             float Unit() => (float)random.NextDouble();
-            for(int i=0;i<165;i++)
+            for(int i=0;i<440;i++)
             {
-                float x=Unit()*31-15, z=Unit()*26-13;
+                float x=Unit()*54-27, z=Unit()*54-27;
                 if(Abs(x-8)<1.15f || Abs(x-8)<3 && Abs(z)<1.4f) continue;
                 int tile=random.Next(8,12);
                 float size=tile==9 ? .25f : .45f;

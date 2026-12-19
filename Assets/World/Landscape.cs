@@ -7,11 +7,10 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Texture2D paths;
-        readonly Color32[] mask = new Color32[32*32];
+        readonly Color32[] mask = new Color32[64*64];
         readonly List<Transform> groves = new List<Transform>();
         readonly List<Transform> houses = new List<Transform>();
         readonly List<int> stages = new List<int>();
-        Transform oldMill, tower;
 
         void Landscape()
         {
@@ -30,23 +29,25 @@ namespace Hills
                 }
             var mesh=Keep(new Mesh { vertices=vertices, triangles=indices });
             mesh.RecalculateNormals();
-            paths=Keep(new Texture2D(32,32,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp});
+            paths=Keep(new Texture2D(64,64,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
             paths.Apply();
             terrain.mainTexture=sheets["Grass"];
+            terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
             Draw("Meadow and stream",mesh,terrain);
             Bridge();
             var rand = new System.Random(391);
             float Roll() => (float)rand.NextDouble();
-            for (int j=0;j<1250;j++)
+            for (int j=0;j<3750;j++)
             {
-                float x=Roll()*63-30, z=Roll()*58-29;
-                if (Abs(x-8)<2 || (x>9 && x<19 && Abs(z)<8)) continue;
-                bool inner=x>=-12 && x<=6 && Abs(z)<=10;
-                if (inner && (Abs(x)<3 || Roll()<.70f)) continue;
-                float width=inner ? 1.15f+Roll()*.84f : 1.5f+Roll()*1.8f;
-                var tree=Place("Nordic",rand.Next(4,6),x,z,width,width*.36f);
+                float x=Roll()*100-50, z=Roll()*100-50;
+                if (Abs(x-8)<2 || x*x+z*z<22) continue;
+                bool inner=Abs(x)<=26 && Abs(z)<=26;
+                float forest=PerlinNoise(18+x*.092f,23+z*.092f);
+                if (inner && Roll()>(Abs(x)<10 && Abs(z)<9 ? .22f : SmoothStep(.08f,.99f,(forest-.32f)*2.6f))) continue;
+                float width=inner ? 1.24f+Roll()*(forest+.57f) : 1.5f+Roll()*1.8f;
+                var tree=Place("Nordic",Roll()<.34f+.23f*Sin(z*.25f) ? 4 : 5,x,z,width,width*.36f);
                 if (inner) groves.Add(tree);
             }
             for (float z=-25;z<=25;z+=.42f+Roll()*.72f)
@@ -58,21 +59,23 @@ namespace Hills
                     Place("Yard",3,bend+side*(bank+Roll()*.11f),z,.34f+Roll()*.63f,.19f);
             }
             Flowers(rand);
-            oldMill=Place("Workshops",4,13,-3,3.8f,1.44f);
-            tower=Place("Workshops",5,16,5,3.1f,1.18f);
         }
 
+        int lastRevision=-1;
         void Roads()
         {
+            if(lastRevision==town.TrailRevision) return;
+            lastRevision=town.TrailRevision;
             bool dirty=false;
-            for (int z=-9;z<=9;z++)
-                for (int x=-11;x<=7;x++)
+            for (int z=-Town.Radius;z<=Town.Radius;z++)
+                for (int x=-Town.Radius;x<=Town.Radius;x++)
                 {
-                    int k=x+16+(z+16)*32;
+                    int k=x+32+(z+32)*64;
                     byte built=(byte)(town.Road(x,z) ? 255 : 0);
                     byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
-                    if (mask[k].r==wear && mask[k].g==built) continue;
-                    mask[k]=new Color32(wear,built,0,255);
+                    byte links=(byte)town.Edges(x,z);
+                    if (mask[k].r==wear && mask[k].g==built && mask[k].b==links) continue;
+                    mask[k]=new Color32(wear,built,links,255);
                     dirty=true;
                 }
             if (!dirty) return;
@@ -87,7 +90,7 @@ namespace Hills
             void Beam(float x,float y,float z,float w,float h,float d,int tone)
             {
                 var block=GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(block.GetComponent<Collider>());
+                Destroy(block.GetComponent<BoxCollider>());
                 block.name="Bridge";
                 block.transform.SetParent(transform,false);
                 block.transform.position=new Vector3(x,y,-z);
@@ -161,8 +164,6 @@ namespace Hills
                 }
                 roadChanged=false;
             }
-            oldMill.gameObject.SetActive(town.Scouted);
-            tower.gameObject.SetActive(town.Scouted);
         }
         bool roadChanged;
     }

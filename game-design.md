@@ -1,16 +1,18 @@
 # Beyond the Hills
 
-**Build a settlement that can supply an expedition. Bring home a discovery that changes what you build next.**
+**Grow a village, stock the hall with four loaves and put the bakery to work making biscuits.**
+
+The village is open-ended. Hero travel and combat are deferred. The longer-term vision is to supply an expedition and bring home a discovery that changes what you build next.
 
 ## A day in the valley
 
-*Design intent, illustrated with one possible journey.*
+*Future design intent, illustrated with one possible journey.*
 
 At dawn the birches cast long shadows across the red boards of the mill. A pale line in the grass catches your eye. It bends round a fir and ends at the sawmill. Yesterday the grass there was knee high. You leave the road tool alone for a moment and watch.
 
 Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps the path by the fir deserves a proper road.
 
-*For the Unity game, see [captures](README.md#captures) and [the playable journey](#play-today). This story takes liberties with who carries each load, the scenery and the time of day.*
+*For the Unity village, see [captures](README.md#captures) and [Play today](#play-today). The expedition below belongs to the longer-term design.*
 
 By midday the first loaves are cooling. A porter loads bread for the expedition while the hero waits by the bridge. You could follow her into the mist. Instead you linger by the oven. For a few minutes the pleasure is simply seeing the place work without you.
 
@@ -29,7 +31,7 @@ She returns at dusk with a recipe from an abandoned mill. The baker can now make
 - [19–24 · Labour, resources and infrastructure](#labour-resources-and-infrastructure) · [Normal and Casual](#normal-and-casual)
 - [25–30 · Territory, controls and the first session](#territory-controls-and-the-first-session)
 - [Nordic art direction](art-direction.md) · [Reading the valley](#reading-the-valley) · [Engineering direction](#engineering-direction)
-- [Roadmap](#roadmap) · [Proposed first half hour](#the-mill-beyond-the-bridge) · [Current and trial quantities](#two-sets-of-numbers) · [Longer horizon](#the-far-bank-in-winter)
+- [Roadmap](#roadmap) · [Deferred expedition proposal](#the-mill-beyond-the-bridge) · [Current and trial quantities](#two-sets-of-numbers) · [Longer horizon](#the-far-bank-in-winter)
 - [Implementation index](#implementation-index) · [Open questions](#open-questions) · [Glossary](#glossary) · [Amending a decision](#amending-a-decision)
 
 ## How to read this manual
@@ -54,15 +56,15 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start a fresh valley. Press **H** and choose **Scout the river** before anyone has baked bread. Recall the scout from the bank. You can work on the settlement while the hero travels.
-2. Press **B**, choose a woodcutter, select clear ground west of the bridge and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
+1. Start a fresh valley. Find the hall and inspect its three planks and two stone. Eight workers are ready to take jobs.
+2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
-4. Wait for four loaves at the hall. Send the hero with an offering for peaceful passage. With just two loaves you can instead fight the guardian. The game pauses for combat. Strike, resume and dodge when the countdown reaches 0.9 seconds or less. Strike again when ready. If the hero retreats, restock and try again.
-5. At the old mill, send the hero home. Only arrival unlocks the recipe. Enable biscuits at the bakery. Keep bread production going until four loaves are available across the hall and bakery. Two go into a ration. Once it reaches the hall, send the hero to the lookout. The settlement keeps working.
+4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
+5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
 
-[Current quantities](#two-sets-of-numbers) · [Controls](Assets/Play/ValleyGame.cs) · [Production and roads](Tests/Program.cs) · [Guardian and return](Tests/JourneyTests.cs)
+[Current quantities](#two-sets-of-numbers) · [Controls](Assets/Play/ValleyGame.cs) · [Production and roads](Tests/Program.cs)
 
 ## Who can use a load
 
@@ -80,7 +82,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker brings one item at a time. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. The [hero](Assets/Simulation/Hero.cs) spends provisions at departure. There is no separate ownership ledger.
+**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker brings one item at a time. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. There is no separate ownership ledger.
 
 ## Getting started and exploring
 
@@ -461,14 +463,13 @@ The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-di
 The order below explains the design dependencies. It assigns no tasks.
 
 1. **Current foundation.** [Competing orders](#play-today) test how the town allocates scarce goods.
-2. **Current connection.** [Test a shortcut](#does-a-new-road-change-the-town), then follow the bread supply and the returning hero.
-
-3. **Proposed pacing.** [The mill beyond the bridge](#the-mill-beyond-the-bridge) tests whether an outward trip changes the settlement. Stop expanding the demo when that decision is satisfying.
+2. **Current connection.** [Test a shortcut](#does-a-new-road-change-the-town), then follow the bread supply from the bakery to the hall.
+3. **Deferred expedition.** [The mill beyond the bridge](#the-mill-beyond-the-bridge) tests whether an outward trip changes the settlement. Stop expanding the demo when that decision is satisfying.
 4. **Later ambition.** [The far bank in winter](#the-far-bank-in-winter) tests how the same economy supports a larger world. [Personal play](#one-world-at-two-scales) depends on shared custody and persistent people.
 
 ## The mill beyond the bridge
 
-*Proposed first 30 minutes · one possible playthrough. The agreed format is an open sandbox. These windows illustrate pacing, with no deadline, required build order or forced tutorial.*
+*Deferred expedition proposal · first 30 minutes · one possible playthrough. The agreed format is an open sandbox. These windows illustrate pacing, with no deadline, required build order or forced tutorial.*
 
 | Trial window | What the player might try | What should become apparent |
 | --- | --- | --- |
@@ -487,12 +488,12 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Hall, eight workers, one hero, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, one hero, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | Hall, eight workers, three planks and two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
-| Passage | Two loaves to travel, four total for peaceful passage. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
-| Return | Two loaves make one biscuit ration for the lookout. Baking it takes twice the processing time of bread. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
+| Four loaves | Four loaves at the hall unlock the biscuit switch at the bakery. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
+| Biscuits | Two loaves make one biscuit. Baking it takes twice the processing time of bread. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
 
 The old short scenario is superseded. The roughly 30-minute session is the target for testing [30](#decision-30). It is not a description of today's play time.
 
@@ -521,28 +522,28 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Unity source review, 19 December 2026. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+Unity village scope. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | Hall, eight workers and a hero. Early scouting is optional. [Town](Assets/Simulation/Town.cs) |
+| [01 · Opening](#decision-01) | Hall, eight workers, three planks and two stone. [Town](Assets/Simulation/Town.cs) |
 | [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
-| [03 · Hero travel](#decision-03) | Scout, recall and travel to fixed destinations. No free waypoint orders. [Hero](Assets/Simulation/Hero.cs) |
-| [04 · Combat](#decision-04) | Strike, dodge and retreat against one guardian. No squad tactics. [Hero](Assets/Simulation/Hero.cs) |
-| [05 · Discovery](#decision-05) | Return unlocks biscuits and a lookout trip. No general discovery system. [Journey](Tests/JourneyTests.cs) |
-| [06 · Low fantasy](#decision-06) | One guarded crossing. No wider magic system. [World](Assets/World/ValleyWorld.cs) |
+| [03 · Hero travel](#decision-03) | Deferred. The village has worker routes only. |
+| [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
+| [05 · Discovery](#decision-05) | Deferred. Four loaves at the hall unlock biscuits locally. [Town](Assets/Simulation/Town.cs) |
+| [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with individual jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
-| [09 · World](#decision-09) | One valley with fixed destinations. [Landscape](Assets/World/Landscape.cs) |
-| [10 · Risk](#decision-10) | Food offering or combat. Defeat sends the hero home. No settlement raids. [Hero](Assets/Simulation/Hero.cs) |
+| [09 · World](#decision-09) | One meadow with player-placed workshops. [Landscape](Assets/World/Landscape.cs) |
+| [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. No demolition. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Fixed crew. No migration or households. [Town](Assets/Simulation/Town.cs) |
-| [14 · Hero histories](#decision-14) | One hero without recruitment or career history. [Hero](Assets/Simulation/Hero.cs) |
-| [15 · Research](#decision-15) | One returned recipe. No research queue. [Hero](Assets/Simulation/Hero.cs) |
+| [14 · Hero histories](#decision-14) | Deferred with hero travel. |
+| [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
 | [16 · Ownership](#decision-16) | Shared stores and custody. No wages or private ownership. [Town](Assets/Simulation/Town.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
-| [18 · Needs](#decision-18) | Food fuels journeys. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
+| [18 · Needs](#decision-18) | Bread supplies biscuit production. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
 | [19 · Employment](#decision-19) | Automatic assignment. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread and biscuits. No equipment industry. [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
@@ -551,10 +552,10 @@ Unity source review, 19 December 2026. Each ID links to its design decision. Com
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Orthographic view with zoom and pan. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | Worker, site, goods and hero inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [27 · Interface](#decision-27) | Worker, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Shared pause and speed controls. No seasonal calendar. [Clock](Assets/Play/ValleyGame.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
-| [30 · Sandbox](#decision-30) | Two opening orders, guardian, return and lookout. Pacing remains a trial. [Tests](Tests/Program.cs) |
+| [30 · Sandbox](#decision-30) | Open-ended village. Production continues after the first biscuit as space and supplies permit. [Town](Assets/Simulation/Town.cs) |
 
 ## Open questions
 

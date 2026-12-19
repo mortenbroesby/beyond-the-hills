@@ -1,0 +1,38 @@
+name: Publish valley
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published valley release tag
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: valley-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && startsWith(inputs.tag, 'valley-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Fetch released Web player
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern valley.zip
+          unzip -q valley.zip -d site
+          test -s site/index.html && test -s site/Build/Web.wasm && test -s site/Build/Web.data
+          jq -e --arg version "$TAG" '.version == $version' site/version.json
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

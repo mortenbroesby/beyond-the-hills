@@ -51,8 +51,8 @@ namespace Hills
                         "Build a woodcutter and sawmill to replenish planks. Add a quarry to supply stone. Leave room around the hall.",
                         "A farm grows grain. A windmill grinds it. A bakery turns flour into bread. Select a building to prioritise or suspend it.",
                         "Workers take jobs at the hall. Follow them under People. Lay faster roads between gates. Roads bend along the first axis.",
-                        "Send your hero to the old mill. Strike when ready and dodge just before each blow, or offer four bread to pass peacefully.",
-                        "Bring home the recipe. Switch on biscuits at the bakery and stock four bread. Take a biscuit to the lookout to win.",
+                        "Deliver four loaves to the hall to unlock biscuits. Select the bakery to switch recipes. Each biscuit uses two loaves.",
+                        "The valley keeps growing after the first four loaves. Try a second bakery or shorten your busiest delivery route.",
                         "Drag to pan. Pinch or scroll to zoom. Home recentres. Space pauses. Menus stop time. Tap the goal to hide it."
                     };
                     for(int i=0;i<lines.Length;i++) Label(x+10,y+i*76,640,72,lines[i],19,i%2==0);

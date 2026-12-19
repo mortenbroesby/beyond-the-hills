@@ -16,7 +16,7 @@ public sealed class ValleyImport : AssetPostprocessor
         t.npotScale = TextureImporterNPOTScale.None;
         t.alphaIsTransparency = true;
         t.mipmapEnabled = true;
-        t.wrapMode = assetPath.EndsWith("Grass.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        t.wrapMode = (assetPath.EndsWith("Grass.png") || assetPath.EndsWith("Clover.png")) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
         t.filterMode = FilterMode.Bilinear;
         t.maxTextureSize = 4096;
         t.textureCompression = TextureImporterCompression.Uncompressed;

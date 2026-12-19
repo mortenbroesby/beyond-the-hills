@@ -5,15 +5,50 @@ namespace Hills
 {
     public partial class Town
     {
-        const int Width = 19, Cells = Width * Width;
+        public const int Radius = 24, Width = 2*Radius+1, Cells = Width * Width;
         public bool[] Roads = new bool[Cells];
         public int[] Traffic = new int[Cells];
         public int MapRevision;
 
-        static bool Inside(int x, int z) => x >= -11 && x <= 7 && z >= -9 && z <= 9;
-        static int Cell(int x, int z) => x + 11 + (z + 9) * Width;
-        static int CellX(int cell) => cell % Width - 11;
-        static int CellZ(int cell) => cell / Width - 9;
+        // A bit for each traversed edge prevents neighbouring paths from merging into a grid.
+        public int[] Links = new int[Cells];
+        public int TrailRevision;
+        public static bool Inside(int x, int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && (x!=8 || z==0);
+        static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
+        static int CellX(int cell) => cell % Width - Radius;
+        static int CellZ(int cell) => cell / Width - Radius;
+        public int Edges(int x,int z) => Inside(x,z) ? Links[Cell(x,z)] : 0;
+
+        void Link(int from,int to)
+        {
+            int bit=to-from==1 ? 0 : to-from==-1 ? 1 : to>from ? 2 : 3;
+            Links[from]|=1<<bit;
+            Links[to]|=1<<(bit^1);
+        }
+
+        public bool ExpandLegacyMap()
+        {
+            const int old=19;
+            if(Roads?.Length!=old*old || Traffic?.Length!=old*old) return false;
+            int Convert(int id) => Cell(id%old-11,id/old-9);
+            foreach(var worker in Workers)
+            {
+                if(worker.Path==null || worker.Path.Exists(id=>id<0 || id>=old*old)) return false;
+                for(int k=0;k<worker.Path.Count;k++) worker.Path[k]=Convert(worker.Path[k]);
+            }
+            var roads=Roads; var wear=Traffic;
+            Roads=new bool[Cells]; Traffic=new int[Cells]; Links=new int[Cells];
+            for(int i=0;i<roads.Length;i++)
+            {
+                int cell=Convert(i);
+                Roads[cell]=roads[i]; Traffic[cell]=wear[i];
+                if(!roads[i] && wear[i]==0) continue;
+                if(i%old>0 && (roads[i-1] || wear[i-1]>0)) Link(cell,cell-1);
+                if(i>=old && (roads[i-old] || wear[i-old]>0)) Link(cell,cell-Width);
+            }
+            return true;
+        }
+
         public bool Road(int x, int z) => Inside(x, z) && Roads[Cell(x, z)];
         public int Worn(int x, int z) => Inside(x, z) ? Traffic[Cell(x, z)] : 0;
 
@@ -23,6 +58,7 @@ namespace Hills
             var cells = new List<int>();
             while (true)
             {
+                if(!Inside(x1,z1)) return false;
                 foreach (Site site in Sites)
                     if (site.X == x1 && site.Z == z1) return false;
                 cells.Add(Cell(x1, z1));
@@ -31,11 +67,13 @@ namespace Hills
                 else break;
             }
             foreach (int cell in cells) Roads[cell] = true;
+            for(int i=1;i<cells.Count;i++) Link(cells[i-1],cells[i]);
+            TrailRevision++;
             MapRevision++;
             return true;
         }
 
-        // Integer costs keep ties deterministic. Dijkstra visits a maximum of 361 cells.
+        // Integer costs keep ties deterministic. Block the river except at its bridge.
         int Cost(int cell) => Roads[cell] ? 4 : 9;
         static readonly int[] Directions = { -Width, -1, 1, Width };
         int Route(int start, int end, List<int> path)
@@ -44,6 +82,7 @@ namespace Hills
             int[] distances = new int[Cells], previous = new int[Cells];
             Array.Fill(distances, int.MaxValue);
             foreach (Site site in Sites) distances[Cell(site.X, site.Z)] = -1;
+            for(int z=-Radius;z<=Radius;z++) if(z!=0) distances[Cell(8,z)]=-1;
             distances[start] = 0;
             var frontier = new SortedSet<int> { start };
             while (frontier.Count > 0)
@@ -93,6 +132,7 @@ namespace Hills
                     w.Cursor = 0;
                     w.Revision = MapRevision;
                 }
+                Link(Cell((int)w.X,(int)w.Z),w.Path[w.Cursor]);
                 w.Steps = Cost(w.Path[w.Cursor]);
             }
             int next = w.Path[w.Cursor];
@@ -102,7 +142,7 @@ namespace Hills
             w.X = CellX(next);
             w.Z = CellZ(next);
             w.Cursor++;
-            Traffic[next]++;
+            if(Traffic[next]++ < 6) TrailRevision++;
             return w.X == x && w.Z == z;
         }
     }

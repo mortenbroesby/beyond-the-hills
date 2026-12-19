@@ -81,18 +81,21 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
 | First impression | [Separate logo and vista](Assets/Resources) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
-| District | [Valley and workshops](Assets/World/Landscape.cs) | Compare construction stages and finished roofs with 02. Check routes behind tall objects. |
+| District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
-| People | [Eight workers share walking sheets](Assets/World/Workers.cs). Hero and guardian have separate images. | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
-| Interface | [Site actions, goods, hero and combat](Assets/Play/Interface.cs) | Check that a player can read the attack countdown and see the crossing at once. |
+| People | [Eight workers share walking sheets](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
+| Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
 
 ### Reusing the illustrations
 
-The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](captures/Build.png) samples the same workshop images the player places. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) samples the same workshop images the player places. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
 ### What the camera test showed
 
-In the Unity Mac player the [projection check](Assets/Play/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the settlement](captures/Settlement.png) and [the mill](captures/Mill.png) separately for illustrated proportions and occlusion.
+The wider valley uses the same camera at sizes 2.4, 7.5, 16 and 24. On level ground, the two road axes pitch 30° in opposite directions from the horizontal. Outside the central meadow routes follow the contours. The [foundation mesh](Assets/World/Foundations.cs) fits two measured edges on each rectangular workshop illustration to those axes. The Mac player verifies 12 selected edges at all four sizes. This includes the farm fence and quarry loading platform. The round windmill has no rectangular sill to calibrate. Check the [road](captures/Road.png) and [full valley](captures/Valley.png) visually as well. Measurements apply to the selected anchors, not every painted line.
+
+
+In the Unity Mac player at `3dc60ee` the [projection check](Assets/Play/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the latest captures](README.md#captures) separately for illustrated proportions and occlusion.
 
 A historical Godot 4.5.1 headless check used a 1280 × 720 SubViewport, an orthographic Camera3D, the original focus and distance, and camera sizes 16, 13.5 and 5. Subtract the projected origin from each projected unit endpoint using `UnprojectPosition`. These are projection measurements. They do not measure asset fit, performance or playability.
 

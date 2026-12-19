@@ -9,9 +9,9 @@ namespace Hills
     {
         public Camera View;
         public Vector2 Centre { get; private set; }
-        public float Size { get => View.orthographicSize; set => View.orthographicSize = Clamp(value, 2.4f, 16); }
+        public float Size { get => View.orthographicSize; set => View.orthographicSize = Clamp(value, 2.4f, 24); }
         Town town;
-        float clock, fog;
+        float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
         Material paint, shade, terrain;
@@ -36,10 +36,10 @@ namespace Hills
             View.orthographic = true;
             View.transform.rotation = Quaternion.LookRotation(new Vector3(1,-1,1));
             View.nearClipPlane = .1f;
-            View.farClipPlane = 170;
+            View.farClipPlane = 220;
             View.clearFlags = CameraClearFlags.SolidColor;
             View.backgroundColor = new Color(.71f,.82f,.81f);
-            Size = 6.5f;
+            Size = 7.5f;
             Focus(0,0);
             paint = Keep(new Material(Resources.Load<Shader>("Illustration")));
             shade = Keep(new Material(Resources.Load<Shader>("Patch")));
@@ -49,9 +49,8 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Hero","Guardian"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Clover"})
                 sheets[key] = Resources.Load<Texture2D>(key);
-            fog = town.Scouted ? 0 : 1;
             Landscape();
             Figures();
             Refresh(0);
@@ -59,8 +58,8 @@ namespace Hills
 
         public void Focus(float x,float z)
         {
-            Centre = new Vector2(Clamp(x,-12,19), Clamp(z,-11,11));
-            View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 80;
+            Centre = new Vector2(Clamp(x,-Town.Radius,Town.Radius), Clamp(z,-Town.Radius,Town.Radius));
+            View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
         public void Pan(Vector2 pixelDelta)
         {
@@ -85,21 +84,20 @@ namespace Hills
         public Vector3 Ground(float x, float z) => new Vector3(x,Height(x,z),-z);
         static float Height(float x,float z)
         {
-            float edge = Max(Abs(z)-8, Max(-11-x,x-17));
+            float edge = Max(Abs(z)-11, Abs(x)-12);
             float hills = PerlinNoise(31+x*.105f,42+z*.105f);
-            return (.28f * (hills-.5f) + .065f*Sin(.54f*x+.36f*z)) * Clamp01(Abs(x-8)-1)
-                + SmoothStep(0,3.8f,edge*.09f)*hills
+            return Clamp01(edge*.28f)*(.28f * (hills-.5f) + .065f*Sin(.54f*x+.36f*z)) * Clamp01(Abs(x-8)-1)
+                + SmoothStep(0,2.1f,edge*.065f)*hills*Clamp01(Abs(x-8)-1)
                 + SmoothStep(0,.84f,(x-10)*.18f);
         }
 
         public void Refresh(float delta,bool reduced=false)
         {
             if(!reduced) clock += delta;
-            fog = MoveTowards(fog, town.Scouted ? 0 : 1, reduced || town.Journey==Journey.Fight ? 1 : delta*.85f);
             foreach (var mat in materials)
             {
                 mat.SetFloat("_Clock",clock);
-                mat.SetFloat("_Mist",fog);
+                mat.SetFloat("_Mist",0);
             }
             Roads();
             Buildings();
@@ -153,7 +151,7 @@ namespace Hills
             int cell = sheet=="Yard" ? 627 : 512, columns = sheet=="Yard" ? 2 : 3;
             var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
             bool tree = sheet=="Nordic" && tile>=4;
-            Frame(Draw("Paint",quad,paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),flip:tree && x*31%2>1,sway:tree ? .012f : 0);
+            Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),flip:tree && x*31%2>1,sway:tree ? .012f : 0);
             if (radius>0) Shadow(root,radius);
             return root;
         }

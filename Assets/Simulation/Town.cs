@@ -103,7 +103,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Bakery || x < -10 || x > 6 || z < -8 || z > 8 || Road(x, z)) return false;
+            if (kind <= Kind.Hall || kind > Kind.Bakery || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius || (x>=7 && x<=10) || Road(x, z)) return false;
             foreach (Recovery r in Recoveries)
                 if (r.X == x && r.Z == z) return false;
             foreach (Worker w in Workers)
@@ -165,8 +165,8 @@ namespace Hills
             while (Fraction >= 1)
             {
                 Fraction--;
-                AdvanceHero();
                 foreach (Worker w in Workers) Step(w);
+                if (Available(Good.Bread) >= 4) Recipe = true;
                 foreach (Worker w in Workers)
                 {
                     if (Recoveries.Count == 0) break;

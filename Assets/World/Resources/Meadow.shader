@@ -1,5 +1,5 @@
 Shader "Valley/Meadow" {
- Properties { _MainTex("Grass",2D)="white"{} _Routes("Paths",2D)="black"{} }
+ Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} }
  SubShader {
  Tags { "Queue"="Geometry-10" }
  Cull Off ZWrite Off
@@ -8,7 +8,7 @@ Shader "Valley/Meadow" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- sampler2D _MainTex, _Routes;
+ sampler2D _MainTex, _Routes, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; };
  v2f vert(appdata_base v){
     v2f o;
@@ -21,13 +21,35 @@ Shader "Valley/Meadow" {
     float2 p=i.world;
     float grit=hash2(floor(p*32));
     float3 grass=palette(tex2D(_MainTex,p/9).rgb);
+    float2 meadowUV=float2(.8*p.x+.6*p.y,.6*p.x-.8*p.y)/11;
+    float3 clover=palette(tex2D(_Clover,meadowUV).rgb);
+    float patches=.65*valleyNoise(.35*p+7)+.35*valleyNoise(1.11*p);
+    float damp=1-smoothstep(1.1,3.8,abs(p.x-8));
+    grass=lerp(grass,clover*float3(1.14,1.12,1.08),smoothstep(.25,.68,patches));
+    grass*=lerp(float3(1,1,1),float3(.67,.89,1.35),damp);
     float light=valleyNoise(p*.51)*.24 +valleyNoise(p*.14+_Clock*.025)*.23 +.74;
     float3 land=grass*float3(1,.94,1.13)*light*i.light;
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
-    float2 road=tex2D(_Routes,(p+16.5)/32).rg;
-    float edge=grit*.1+.14*grass.g;
+    // Keep distinct parallel routes separate. The blue channel records the four
+    // incident edges used by real journeys, including both ends of each bend.
+    float2 cell=floor(p+.5);
+    float2 local=p-cell;
+    float3 road=tex2D(_Routes,(cell+32.5)/64).rgb;
+    float links=round(road.b*255);
+    float4 exits=fmod(floor(links/float4(1,2,4,8)),2);
+    float dx=local.x-clamp(local.x,-.5*exits.y,.5*exits.x);
+    float dz=local.y-clamp(local.y,-.5*exits.w,.5*exits.z);
+    float dist=length(float2(dx,local.y));
+    dist=min(dist,length(float2(local.x,dz)));
+    float wear=road.r;
+    float wander=.095*(valleyNoise(p*1.6)-.5)+.095*(grit-.5);
+    float radius=lerp(.115,.30,wear)+.062*road.g;
+    float verge=dist-radius+wander;
+    float coverage=(1-smoothstep(-.105,.075,verge))*saturate(wear*1.5);
+    float shoulder=(1-smoothstep(0,.21,verge))*wear;
+    land=lerp(land,land*float3(1.48,.93,.72),shoulder*.74);
     float2 cobble=p*float2(7,8);
     cobble.x+=floor(cobble.y)*.5;
     float2 border=abs(frac(cobble)-.5);
@@ -35,7 +57,7 @@ Shader "Valley/Meadow" {
     float stone=hash2(floor(cobble));
     float3 sand=float3(.99,.80,.57)*(.80+.16*grit+.19*stone-.13*joint);
     sand=lerp(sand,sand*float3(1.,1.04,1.14),road.g);
-    land=lerp(land,sand,smoothstep(.37,.54,road.r+edge)*lerp(.79,1.,road.g));
+    land=lerp(land,sand,coverage*lerp(.82,1.,road.g));
     float river=abs(p.x-8+.18*sin(p.y*.82)+.12*sin(p.y*1.7));
     float width=1.02+.14*cos(p.y*.98);
     float bank=river-width+grit*.085;

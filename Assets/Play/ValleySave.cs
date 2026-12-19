@@ -32,15 +32,17 @@ namespace Hills
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save?.Version!=1 || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || (save.Version!=1 && save.Version!=2) || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
-                    t.Roads?.Length!=361 || t.Traffic?.Length!=361 || t.Recoveries==null ||
-                    t.Priority < 0 || t.Priority>=t.Sites.Count || !Enum.IsDefined(typeof(Journey),t.Journey)) return null;
+                    t.Recoveries==null ||
+                    t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
+                if(save.Version==1 && !t.ExpandLegacyMap()) return null;
+                if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
                     if(w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
-                        w.Path.Exists(c=>c<0||c>=361)) return null;
+                        w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 return save;
             }
             catch(Exception) { return null; }
@@ -48,7 +50,7 @@ namespace Hills
 
         public bool Write()
         {
-            Version=1;
+            Version=2;
             When=DateTime.Now.ToString("dd MMM  HH:mm");
             int slot=Read(Head)==null ? Head : 1-Head;
             try

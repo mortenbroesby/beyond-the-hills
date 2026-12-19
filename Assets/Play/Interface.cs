@@ -119,17 +119,12 @@ namespace Hills
 
         string Goal()
         {
-            if(town.Journey==Journey.ToLookout) return "Follow your hero up to the lookout";
-            if(town.Lookout) return "Lookout reached   •   Keep growing your valley";
-            if(town.Journey==Journey.Fight) return "Guardian at the bridge   •   Open Hero";
-            if(town.Journey==Journey.Mill || town.Journey==Journey.Bank) return "Hero   •   Return to the hall";
             for(Kind k=Kind.Woodcutter;k<=Kind.Bakery;k++)
             {
                 if(!town.Sites.Exists(s=>s.Kind==k)) return "Build a "+k+"   •   "+Jobs[(int)k];
             }
-            if(town.Recipe) return town.Available(Good.Biscuit)>0 || town.GoingFar ? "Hero   •   Reach the lookout" :
-                town.BakeBiscuits ? "Keep four bread in stock for the biscuit recipe" : "Select your bakery and enable biscuits";
-            return town.Available(Good.Bread)>=2 ? "Hero   •   Cross the bridge to find the old mill" : "Supply the hero   •   Bring bread to the hall";
+            if(town.Recipe) return town.BakeBiscuits ? "Keep the bakery supplied with bread" : "Four loaves delivered   •   Biscuits unlocked";
+            return $"Bring four loaves to the hall   •   {town.Available(Good.Bread)} / 4";
         }
         static readonly string[] Jobs={"Village stores","Cut logs","Saw logs into planks","Gather stone","Grow grain","Mill grain into flour","Bake flour into bread"};
         void Hud()
@@ -156,7 +151,7 @@ namespace Hills
             if(Button(x+8,y+8,110,"      Build",true)) Open(Panel.Construct);
             Icon(x+15,y+14,32,7);
             if(Tab(x+124,y+8,98,"Road",tool==Tool.Road)) RoadMode();
-            if(Tab(x+228,y+8,98,"Hero",hero)) SelectHero();
+            if(Tab(x+228,y+8,98,"Hall")) SelectSite(0,true);
             Card(x+344,y,420,60);
             if(Tab(x+350,y+8,94,"People")) Open(Panel.People);
             if(Tab(x+444,y+8,124,"Buildings")) Open(Panel.Buildings);
@@ -183,7 +178,7 @@ namespace Hills
                 Card(14,78,420,40);
                 if(Button(17,81,414,Goal()+"   ×",false,true,15,34)) tip=false;
             }
-            if(hero || site>=0 || follow>=0) Inspector();
+            if(site>=0 || follow>=0) Inspector();
         }
 
         void Inspector()
@@ -193,38 +188,7 @@ namespace Hills
             if(Button(x+264,y+2,50,"×")) { Deselect(); return; }
             void Title(string s) => Label(x,y,260,48,s,23,true);
             void Info(string s) => Label(x,y+48,316,49,s,17);
-            if(hero)
-            {
-                var j=town.Journey;
-                Title("Hero   /   "+j);
-                if(j==Journey.Home)
-                {
-                    Info(town.Recipe?"One biscuit fuels a longer hike.":"Take 2 bread to fight or offer 4 for safe passage.");
-                    if(Button(x,y+100,316,"Scout the river")) town.Scout();
-                    if(town.Recipe)
-                    {
-                        if(Button(x,y+150,316,"Lookout   •   1 biscuit",true,town.Available(Good.Biscuit)>0)) town.DepartFar();
-                    }
-                    else
-                    {
-                        if(Button(x,y+150,316,"Old mill   •   2 bread",true,town.Available(Good.Bread)>=2)) town.Depart(false);
-                        if(!town.Passage && Button(x,y+200,316,"Make offering   •   4 bread",false,town.Available(Good.Bread)>=4)) town.Depart(true);
-                    }
-                }
-                else
-                {
-                    if(j==Journey.Fight)
-                    {
-                        Info($"Hearts {town.Hearts}   /   Guardian {town.GuardianStrength}\nBlow in {town.BlowIn:0.0}s   •   Dodge below 0.9s");
-                        if(Button(x,y+100,155,"Strike",true,town.StrikeTicks==0)) town.Strike();
-                        if(Button(x+161,y+100,155,town.DodgeSide!=0?"Dodging":"Dodge",true,town.BlowTicks<=18 && town.DodgeSide==0)) town.Dodge();
-                        if(Button(x,y+150,316,paused?"Resume battle":"Tactical pause")) paused=!paused;
-                    }
-                    else Info(j==Journey.Peak?"The valley is yours. Continue building!":j==Journey.Mill?"Carry the recipe home to the bakery.":j==Journey.Bank?"A guardian watches the bridge. Return for bread.":"Following the riverside trail");
-                    if(Button(x,y+200,316,"Return home",false,j!=Journey.Returning)) { town.ReturnHome(); paused=false; }
-                }
-            }
-            else if(follow>=0)
+            if(follow>=0)
             {
                 Worker worker=town.Workers[follow];
                 Title(worker.Name); Info(worker.Status);
@@ -245,7 +209,7 @@ namespace Hills
                 if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
                 if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
                 if(!s.Complete && Button(x,y+200,316,"Cancel construction")) Open(Panel.Remove);
-                if(s.Complete && s.Kind==Kind.Bakery && Button(x,y+200,316,town.Recipe?"Biscuits   /   "+(town.BakeBiscuits?"On":"Off"):"Find recipe at old mill",town.BakeBiscuits,town.Recipe))
+                if(s.Complete && s.Kind==Kind.Bakery && Button(x,y+200,316,town.Recipe?"Biscuits   /   "+(town.BakeBiscuits?"On":"Off"):"Deliver 4 bread to unlock",town.BakeBiscuits,town.Recipe))
                     town.BakeBiscuits=!town.BakeBiscuits;
             }
         }

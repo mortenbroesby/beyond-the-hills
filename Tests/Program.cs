@@ -44,11 +44,8 @@ for (int i = 0; i < 300; i++) copy.Tick(.05f);
 Check(Save(town) == Save(copy), "Mid-route save diverged");
 Until(town, () => town.Stock[(int)Good.Bread] >= 4);
 Check(town.Sites.All(s => s.Complete), "All workshops constructed");
-Check(town.Take(Good.Bread, 4), "Provide four loaves");
+Check(town.Recipe, "Four loaves unlock biscuits");
 town.BakeBiscuits = true;
-town.Tick(60);
-Check(town.Stock[(int)Good.Biscuit] == 0, "Recipe locked");
-town.Recipe = true;
 Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
 var road = new Town();
 float slow = road.TravelTime(0, 1, 6, 1);
@@ -97,46 +94,31 @@ for (int i = 0; i < 1000; i++)
 }
 Check(salvaged.Available(Good.Plank) == 3 && salvaged.Available(Good.Stone) == 2, "Salvage arrived");
 
-foreach (bool heroFirst in new[] { false, true })
-{
-    var t = new Town();
-    if (heroFirst)
-    {
-        Check(t.Scout(), "Scout before building");
-        Until(t, () => t.Scouted);
-    }
-    t.Place(Kind.Bakery, 5, 4);
-    t.Place(Kind.Farm, 0, -5);
-    t.Place(Kind.Woodcutter, -7, 4);
-    t.Place(Kind.Sawmill, -4, -1);
-    t.Place(Kind.Windmill, 5, -4);
-    t.Place(Kind.Quarry, -9, -5);
-    if (!heroFirst)
-    {
-        Until(t, () => t.Sites[3].Complete);
-        Check(t.Scout(), "Scout after commissioning the town");
-    }
-    Until(t, () => t.Scouted);
-    Check(t.ReturnHome(), "Recall scout");
-    Until(t, () => t.Journey == Journey.Home);
-    Until(t, () => t.Available(Good.Bread) >= 4);
-    int bread = t.Available(Good.Bread);
-    Check(t.Depart(true) && t.Available(Good.Bread) == bread - 4, "Reserve the entire peaceful trip");
-    t.Tick(.78f);
-    var replay = JsonSerializer.Deserialize<Town>(Save(t), options);
-    replay.Tick(1);
-    t.Tick(1);
-    Check(Save(t) == Save(replay), "Fractional tick and paid trip must survive restore");
-    Until(t, () => t.Passage);
-    Until(t, () => t.Journey == Journey.Mill);
-    Check(!t.Recipe && t.ReturnHome(), "Discovery takes effect only at home");
-    Until(t, () => t.Recipe && t.Journey == Journey.Home);
-    t.BakeBiscuits = true;
-    Until(t, () => t.Available(Good.Biscuit) >= 1);
-    int packs = t.Available(Good.Biscuit);
-    Check(t.DepartFar() && t.Available(Good.Biscuit) == packs - 1, "Use a ration at departure");
-    Until(t, () => t.Lookout);
-    Console.WriteLine($"Hero first={heroFirst}: reached lookout.");
-}
-JourneyTests.Run();
-Console.WriteLine("Passed settlement production, shortage, suspension, roads and save replay.");
+var village = new Town();
+village.Stock[(int)Good.Bread] = 3;
+village.Tick(.05f);
+Check(!village.Recipe, "Three loaves leave recipe locked");
+village.Stock[(int)Good.Bread]++;
+village.Tick(.05f);
+Check(village.Recipe && village.Available(Good.Bread)==4, "Unlock only once and keep the bread");
+village.Take(Good.Bread, 2);
+village.Tick(.05f);
+Check(village.Recipe, "Recipe survives spending");
+Console.WriteLine("Passed settlement production, bakery unlock, shortage, suspension, roads and save replay.");
+
+var reach = new Town();
+Check(reach.Place(Kind.Woodcutter, 20, -14), "Build a logging camp across the river");
+Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -24, 0), "Leave river and border clear");
+Check(!reach.BuildRoad(5, 3, 11, 3) && !reach.Road(5, 3), "No roads through water");
+Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
+Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));
+Until(reach, () => reach.Available(Good.Log)>0);
+Check(reach.Place(Kind.Farm,-23,23), "Far corner");
+Until(reach, () => reach.Available(Good.Grain)>0);
+Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
+var legacy=new Town { Roads=new bool[361], Traffic=new int[361] };
+legacy.Roads[201]=true;
+legacy.Traffic[201]=5;
+legacy.Workers[0].Path.Add(201);
+Check(legacy.ExpandLegacyMap() && legacy.Road(0,1) && legacy.Worn(0,1)==5 &&
+    legacy.Workers[0].Path[0]==Town.Radius+(Town.Radius+1)*Town.Width, "Old roads, traffic and paths remapped");

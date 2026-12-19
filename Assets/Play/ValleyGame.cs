@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    // The title, settlement and expedition use one camera and one live simulation.
+    // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove }
@@ -18,7 +18,7 @@ namespace Hills
         int site=-1, follow=-1, page, speed=1;
         float age, nextSave, toastUntil;
         string toast="";
-        bool paused, tip, trackingHero, hero, reduced, reverse, debug;
+        bool paused, tip, reduced, reverse, debug;
         Vector2Int? roadStart, target;
         float zoom;
         Camera back;
@@ -61,7 +61,6 @@ namespace Hills
             paused=false;
             tip=PlayerPrefs.GetInt("tips",1)==1;
             Map();
-            if(town.Journey==Journey.Fight) { paused=true; SelectHero(); }
             if(restore!=null) Notice("Valley restored");
         }
 
@@ -70,7 +69,6 @@ namespace Hills
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             town=null;
             follow=site=-1;
-            hero=trackingHero=false;
             toast="";
             back.enabled=true;
         }
@@ -103,16 +101,16 @@ namespace Hills
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
-            else if(site!=-1 || hero || follow!=-1) Deselect();
+            else if(site!=-1 || follow!=-1) Deselect();
             else Settings();
         }
 
-        void Deselect() { follow=site=-1; hero=trackingHero=false; }
+        void Deselect() { follow=site=-1; }
         void Centre()
         {
             Map();
             Deselect();
-            zoom=6.5f;
+            zoom=7.5f;
             world.Focus(0,0);
         }
 
@@ -128,12 +126,6 @@ namespace Hills
         {
             Map(); Deselect();
             follow=index;
-        }
-
-        void SelectHero()
-        {
-            Map(); Deselect();
-            trackingHero=hero=true;
         }
 
         void PlaceMode(Kind kind)
@@ -155,11 +147,9 @@ namespace Hills
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
             if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) StartValley(saved);
             if(panel!=Panel.Map || !playing) return;
-            if(town.Journey==Journey.Fight && !hero && !paused) { paused=true; SelectHero(); }
             if(Input.GetKeyDown(KeyCode.B)) Open(Panel.Construct);
             if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);
             if(Input.GetKeyDown(KeyCode.R)) RoadMode();
-            if(Input.GetKeyDown(KeyCode.H)) SelectHero();
             if(Input.GetKeyDown(KeyCode.Home)) Centre();
             if(Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
@@ -172,25 +162,16 @@ namespace Hills
         void Advance(float dt)
         {
             float seconds=paused ? 0 : dt*speed;
-            var prior=town.Journey;
             bool had=town.Recipe;
             if(seconds>0) town.Tick(seconds);
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
-            if(prior!=town.Journey)
-            {
-                if(town.Journey==Journey.Fight) { speed=1; paused=true; SelectHero(); Notice("Battle paused. Strike, then resume."); }
-                if(town.Journey==Journey.Bank) Notice("The crossing is guarded. Bring provisions.");
-                if(town.Journey==Journey.Mill) Notice("Recipe found! Return to the hall to share it.");
-                if(town.Journey==Journey.Peak) Notice("You reached the lookout. Your valley is still growing.");
-                if(town.Journey==Journey.Home && !had && town.Recipe) Notice("New recipe at the bakery: trail biscuits");
-                if(town.Journey==Journey.Returning && town.Hearts==0) Notice("Retreating to safety. Try food or dodge the next blow.");
-            }
+            if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
             float blend=reduced ? 1 : 1-Exp(-dt*12);
             world.Size=Lerp(world.Size,zoom,blend);
-            if(follow>=0 || trackingHero)
+            if(follow>=0)
             {
-                var point=trackingHero ? new Vector2(town.HeroX,town.HeroZ) : new Vector2(town.Workers[follow].X,town.Workers[follow].Z);
+                var point=new Vector2(town.Workers[follow].X,town.Workers[follow].Z);
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
@@ -218,7 +199,7 @@ namespace Hills
             }
             if(dragging && Input.GetMouseButton(0) && Vector2.Distance(point,press)>6*scale)
             {
-                follow=-1; trackingHero=false;
+                follow=-1;
                 world.Pan(point-last);
                 last=point;
             }
@@ -238,8 +219,8 @@ namespace Hills
             }
         }
 
-        void Magnify(float factor) => zoom=Clamp(zoom/factor,2.4f,16);
-        bool InBounds(Vector2Int p) => p.x>=-11 && p.x<=7 && Abs(p.y)<=9;
+        void Magnify(float factor) => zoom=Clamp(zoom/factor,2.4f,24);
+        bool InBounds(Vector2Int p) => Town.Inside(p.x,p.y);
 
         void Pick(Vector2 point)
         {
@@ -248,7 +229,7 @@ namespace Hills
             if(tool==Tool.Place)
             {
                 target=cell;
-                if(!town.CanPlace(blueprint,cell.x,cell.y)) Notice("Choose open meadow west of the bridge.");
+                if(!town.CanPlace(blueprint,cell.x,cell.y)) Notice("Choose open meadow away from the river.");
                 return;
             }
             if(tool==Tool.Road)
@@ -260,8 +241,6 @@ namespace Hills
             }
             float px=Screen.height/(2*world.Size);
             Vector2 ScreenPoint(float x,float z,float h) => world.View.WorldToScreenPoint(world.Ground(x,z)+world.View.transform.up*h);
-            if((point-ScreenPoint(town.HeroX,town.HeroZ,.65f)).magnitude<Max(15*scale,px*.52f) || at.x>=7.4f)
-            { SelectHero(); return; }
             float best=Max(14*scale,px*.45f);
             int found=-1;
             for(int i=0;i<town.Workers.Count;i++)
@@ -294,7 +273,7 @@ namespace Hills
                     Notice($"Road laid   •   Travel {before:0.0}s to {town.TravelTime(start.x,start.y,p.x,p.y):0.0}s");
                     Map();
                 }
-                else { Notice("Road crosses a building. Pick new endpoints."); roadStart=target=null; }
+                else { Notice("Avoid buildings and cross the river at the bridge."); roadStart=target=null; }
             }
         }
     }

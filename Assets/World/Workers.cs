@@ -16,7 +16,6 @@ namespace Hills
             public bool Rear,Flip;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Transform hero,guardian;
         static readonly Vector2[,] TowardFeet = {
             { new Vector2(198,351), new Vector2(178,341), new Vector2(154,356), new Vector2(133,341) },
             { new Vector2(198,357), new Vector2(178,339), new Vector2(154,357), new Vector2(133,341) },
@@ -28,21 +27,8 @@ namespace Hills
             { new Vector2(213,342), new Vector2(185,338), new Vector2(158,344), new Vector2(140,338) }
         };
 
-        Transform Figure(string key,float width,float x,float z)
-        {
-            var root=Root(key,x,z);
-            var tex=sheets[key];
-            var r=Draw(key,quad,paint,root);
-            Frame(r,key,new Rect(0,0,tex.width,tex.height),width,new Vector2(.5f,.036f));
-            Shadow(root,width*.27f);
-            return root;
-        }
-
         void Figures()
         {
-            hero=Figure("Hero",.93f,town.HeroX,town.HeroZ);
-            guardian=Figure("Guardian",1.76f,8,0);
-            guardian.position+=Vector3.up*.116f;
             foreach (var w in town.Workers)
             {
                 var root=Root(w.Name,w.X,w.Z);
@@ -60,8 +46,6 @@ namespace Hills
 
         void Animate()
         {
-            hero.position=Ground(town.HeroX,town.HeroZ)+(Abs(town.HeroX-8)<1.55f && Abs(town.HeroZ)<.7f ? .12f : 0)*Vector3.up;
-            guardian.gameObject.SetActive(!town.Passage);
             for (int i=0;i<walkers.Count;i++)
             {
                 var w=town.Workers[i];
@@ -88,7 +72,7 @@ namespace Hills
                 float right=(i%4-1.5f)*1.08f+(i/4)*.43f-.71f;
                 float near=.79f+(i/4)*1.68f+Sin(i*3.4f)*.51f;
                 pos+=yard*new Vector2(right-near,right+near)*.7071f;
-                actor.Root.position=Ground(pos.x,pos.y);
+                actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*(Abs(pos.x-8)<1.55f && Abs(pos.y)<.7f ? .105f : 0);
 
                 int row=w.Cargo==Good.Log ? 1 : w.Cargo==Good.Plank ? 2 : 0;
                 var foot=(actor.Rear ? AwayFeet : TowardFeet)[row,actor.Pose];

@@ -33,7 +33,7 @@ namespace Hills
                     case 8: Shot("Title"); break;
                     case 12: StartValley(); break;
                     case 18:
-                        foreach(float span in new[]{2.4f,7.5f,16f})
+                        foreach(float span in new[]{2.4f,7.5f,16f,24f})
                         {
                             world.Size=span;
                             var origin=world.Ground(0,0);
@@ -83,24 +83,27 @@ namespace Hills
                         break;
                     case 44: Shot("Settlement"); break;
                     case 48: zoom=3.8f; world.Focus(-4,-1); break;
-                    case 57: Shot("Mill"); break;
-                    case 62: Advance(200); if(!town.Depart(false)) throw new Exception("bread"); Advance(6); break;
-                    case 72: toast=""; Shot("Guardian"); break;
-                    case 77:
-                        paused=false;
-                        for(int i=0;i<400 && !town.Passage;i++)
-                        {
-                            if(town.BlowIn<.65f) town.Dodge(); else town.Strike();
-                            town.Tick(.05f);
-                        }
-                        Advance(18);
-                        town.ReturnHome(); Advance(25);
-                        town.BakeBiscuits=true; Advance(150);
-                        if(!town.DepartFar()) throw new Exception("recipe");
-                        Advance(32); break;
-                    case 88: Shot("Lookout"); break;
-                    case 95:
-                        if(!town.Lookout) throw new Exception("lookout");
+                    case 57:
+                        foreach(float span in new[]{2.4f,7.5f,16f,24f}) { world.Size=span; world.VerifyFoundations(); }
+                        world.Size=zoom; Shot("Mill"); break;
+                    case 62:
+                        Advance(160);
+                        if(!town.Recipe || town.Available(Good.Bread)<4) throw new Exception("bread");
+                        town.BakeBiscuits=true;
+                        Advance(150);
+                        if(town.Available(Good.Biscuit)<1) throw new Exception("bakery");
+                        if(!town.BuildRoad(0,1,5,1)) throw new Exception("road");
+                        Centre(); toast="";
+                        break;
+                    case 74: Shot("Road"); break;
+                    case 76:
+                        if(!town.Place(Kind.Farm,18,-6) || !town.Place(Kind.Woodcutter,-17,10)) throw new Exception("expansion");
+                        Advance(160);
+                        zoom=21; world.Focus(0,0);
+                        break;
+                    case 88: Shot("Valley"); break;
+                    case 94:
+                        if(!town.Sites[7].Complete || !town.Sites[8].Complete) throw new Exception("distant delivery");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
                 if(playing) Advance(.05f);
