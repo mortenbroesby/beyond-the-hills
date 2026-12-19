@@ -64,6 +64,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
+**Share the work.** [Appoint a steward](README.md#leave-someone-in-charge) to order missing workshops through the bakery while you play or watch. Every five seconds of valley time the steward checks the production chain in opening order. They wait for materials, a free yard and earlier workshops to finish or resume. You keep control of roads, priorities and recipes. Take over to stop new orders and keep existing work.
+
 **Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
@@ -544,7 +546,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs and cargo. No relationships. [Town](Assets/Simulation/Town.cs) |
-| [09 · World](#decision-09) | One meadow with player-placed workshops. [Landscape](Assets/World/Landscape.cs) |
+| [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
@@ -554,7 +556,7 @@ Unity village scope. The expedition prototype at `3dc60ee` is historical. Each I
 | [16 · Ownership](#decision-16) | Shared stores and custody. No wages or private ownership. [Town](Assets/Simulation/Town.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Bread supplies biscuit production. No resident hunger model. [Town](Assets/Simulation/Town.cs) |
-| [19 · Employment](#decision-19) | Automatic assignment. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Automatic assignment. An optional steward orders workshops. No persistent trades or tools. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread and biscuits. No equipment industry. [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
 | [22 · Resources](#decision-22) | Repeatable extraction. No depletion or mode selection. [Town](Assets/Simulation/Town.cs) |

@@ -38,6 +38,44 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var settlement = new Town();
+settlement.Tick(30);
+Check(settlement.Sites.Count == 1 && settlement.TakeControl(0), "Manual opening");
+Check(!settlement.Appoint(0) && settlement.Appoint(1), "Choose a separate steward");
+settlement.Tick(0);
+Check(settlement.Sites.Count == 1, "Paused steward");
+Until(settlement, () => settlement.Sites.Count == 2);
+Check(settlement.Sites[1].Kind == Kind.Woodcutter && !settlement.Sites[1].Complete, "Order physical construction");
+var takeover = JsonSerializer.Deserialize<Town>(Save(settlement), options);
+takeover.TakeCharge();
+takeover.Tick(100);
+Check(takeover.Sites.Count == 2 && takeover.Sites[1].Complete, "Keep ordered work after takeover");
+Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == -1, "Playing the steward ends delegation");
+var veto = JsonSerializer.Deserialize<Town>(Save(settlement), options);
+veto.Cancel(1);
+veto.Tick(100);
+Check(veto.Sites.Count == 1 && veto.Steward == -1, "Respect cancellation");
+var delegated = JsonSerializer.Deserialize<Town>(Save(settlement), options);
+Until(delegated, () => delegated.Recipe);
+Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count == 7 &&
+    delegated.Sites.All(s => s.Complete) && !delegated.BakeBiscuits, "Grow to bread during personal play");
+
+var gardener = new Town();
+gardener.TakeControl(0);
+gardener.Appoint(1);
+gardener.Tick(4.95f);
+Check(gardener.Tend(-10, -10, PlotKind.Plant) == "", "Send gardener to first candidate yard");
+gardener.Tick(10);
+Check(gardener.Plots.Count == 1 && gardener.Sites.Count >= 2, "Steward leaves the gardener's destination free");
+gardener.Suspend(1);
+int pausedCount = gardener.Sites.Count;
+gardener.Tick(60);
+Check(gardener.Sites.Count == pausedCount, "Respect suspension");
+gardener.Suspend(1);
+Until(gardener, () => gardener.Recipe);
+Check(gardener.Plots.Single().Ripe, "Garden and workshops grow together");
+Console.WriteLine("Passed steward growth, takeover, cancellation, personal gardening and recovery.");
+
 var copy = JsonSerializer.Deserialize<Town>(Save(town), options);
 town.Tick(15);
 for (int i = 0; i < 300; i++) copy.Tick(.05f);

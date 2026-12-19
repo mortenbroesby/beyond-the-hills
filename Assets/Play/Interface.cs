@@ -229,7 +229,15 @@ namespace Hills
                 if(ZoomKey(middle-60,y+132,false)) Magnify(.8f);
                 if(ZoomKey(middle,y+132,true)) Magnify(1.25f);
             }
-            Label(x+46,y,236,43,Personal ? (narrow ? town.Workers[town.Controlled].Name : "Garden tools") : "Village",23,true,Gold);
+            if(town.Steward>=0)
+            {
+                if(Button(x+58,y,209,"Take over from "+town.Workers[town.Steward].Name,size:16))
+                {
+                    town.TakeCharge();
+                    Notice("You decide what to build. Existing orders continue.");
+                }
+            }
+            else Label(x+46,y,236,43,Personal ? (narrow ? town.Workers[town.Controlled].Name : "Garden tools") : "Village",23,true,Gold);
             if(Dismiss(new Rect(x+270,y,44,44))) { orders=false; return; }
             y+=44;
             if(Personal)
@@ -292,7 +300,14 @@ namespace Hills
                 if(worker.Cargo==Good.None) Label(x,y+94,316,46,"Empty-handed",17,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
-                if(Button(x,y+200,316,"Next villager")) SelectWorker((follow+1)%town.Workers.Count);
+                bool steward=town.Steward==follow;
+                if(Button(x,y+200,201,steward?"Take over":"Appoint steward",size:17))
+                {
+                    if(steward) town.TakeCharge();
+                    else town.Appoint(follow);
+                    Notice(steward ? "You decide what to build." : worker.Name+" will build from timber to bread. Open commands to take over.");
+                }
+                if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
                 return;
             }
 

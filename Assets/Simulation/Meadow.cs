@@ -42,6 +42,7 @@ namespace Hills
             if (index < 0 || index >= Workers.Count) return false;
             if (Controlled == index) return true;
             ReleaseControl();
+            if (index == Steward) TakeCharge();
             Controlled = index;
             Worker w = Workers[index];
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.

@@ -134,6 +134,53 @@ namespace Hills
             return true;
         }
 
+        public int Steward = -1;
+        public int PlanningTicks;
+        public const int PlanningInterval = 5 * 20;
+        static readonly Kind[] Plan = { Kind.Woodcutter, Kind.Sawmill, Kind.Quarry, Kind.Farm, Kind.Windmill, Kind.Bakery };
+
+        public bool Appoint(int index)
+        {
+            if (index < 0 || index >= Workers.Count || index == Controlled) return false;
+            Steward = index;
+            PlanningTicks = 0;
+            return true;
+        }
+
+        public void TakeCharge()
+        {
+            Steward = -1;
+            PlanningTicks = 0;
+        }
+
+        void PlanWorkshop()
+        {
+            // Consider one order every five simulation seconds. Leave lanes between yards.
+            if (Steward < 0 || ++PlanningTicks < PlanningInterval) return;
+            PlanningTicks = 0;
+            foreach (Kind kind in Plan)
+            {
+                bool built = false;
+                foreach (Site site in Sites)
+                {
+                    if (site.Kind != kind) continue;
+                    if (site.Suspended || !site.Complete) return;
+                    built = true;
+                }
+                if (built) continue;
+                if (!CanSpendPlank(kind) || Available(Good.Stone) < StoneCost(kind)) return;
+                for (int ring = 5; ring < Radius; ring += 5)
+                    for (int z = -ring; z <= ring; z += 5)
+                        for (int x = -ring; x <= ring; x += 5)
+                        {
+                            if (Math.Abs(x) != ring && Math.Abs(z) != ring) continue;
+                            if (HasTarget && Yard(x, z).Contains(TargetGX, TargetGZ)) continue;
+                            if (Place(kind, x, z)) return;
+                        }
+                return;
+            }
+        }
+
         public void Prioritize(int site)
         {
             if (site > 0 && site < Sites.Count) Priority = site;
@@ -168,6 +215,7 @@ namespace Hills
 
         void RemoveSite(int site)
         {
+            TakeCharge(); // A veto must survive the next planning tick.
             Site s = Sites[site];
             foreach (Worker w in Workers)
             {
@@ -196,6 +244,7 @@ namespace Hills
             {
                 Fraction--;
                 GrowPlots();
+                PlanWorkshop();
                 foreach (Worker w in Workers)
                 {
                     float x = w.X, z = w.Z;

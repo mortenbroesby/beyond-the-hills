@@ -28,6 +28,12 @@ Grain turns golden after 30 seconds of valley time. **Harvest** sends the villag
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
+### Leave someone in charge
+
+In the development build, open **People**, select Liv and choose **Appoint steward**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see the village grow. The bakery makes bread until you choose biscuits.
+
+Open your portrait or the troll menu and choose **Take over from Liv** to stop new orders immediately. Current projects continue. Cancel or demolish a workshop to end delegation and remove it. Playing as Liv also ends her appointment. Returning to **Village** alone leaves her in charge.
+
 ### Settings and saves
 
 Use the troll’s **Goods** command or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. The resting view keeps those counts hidden.

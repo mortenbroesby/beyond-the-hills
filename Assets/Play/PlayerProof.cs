@@ -237,6 +237,33 @@ namespace Hills
                     case 131: Shot("Decorate"); break;
                     case 134:
                         if(!Save() || saved.Town.Plots.Count!=6) throw new Exception("Decoration save");
+                        StartValley();
+                        SelectWorker(1);
+                        break;
+                    case 137:
+                        Shot("Appoint"); break;
+                    case 138:
+                        if(!town.Appoint(1)) throw new Exception("appoint");
+                        SelectWorker(0);
+                        PlayAs();
+                        Advance(6);
+                        if(!Save() || saved.Town.Steward!=1) throw new Exception("steward save");
+                        StartValley(saved);
+                        orders=true;
+                        break;
+                    case 140: toast=""; Shot("Steward"); break;
+                    case 142:
+                        Advance(600);
+                        if(!town.Recipe || town.Controlled!=0 || town.Sites.Count!=7) throw new Exception("steward growth");
+                        town.TakeCharge();
+                        Village();
+                        Centre();
+                        toast="";
+                        break;
+                    case 148:
+                        Shot("Growth");
+                        break;
+                    case 151:
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
