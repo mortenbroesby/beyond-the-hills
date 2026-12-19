@@ -85,8 +85,8 @@ namespace Hills
                 // Separate the crew at the common gate. Fade the offsets while
                 // leaving the yard so stride and facing still use the real route.
                 float yard=1-SmoothStep(0,1,Vector2.Distance(pos,Vector2.up)/1.35f);
-                float right=(i%4-1.5f)*.65f;
-                float near=.40f+(i/4)*1.02f;
+                float right=(i%4-1.5f)*1.08f+(i/4)*.43f-.71f;
+                float near=.79f+(i/4)*1.68f+Sin(i*3.4f)*.51f;
                 pos+=yard*new Vector2(right-near,right+near)*.7071f;
                 actor.Root.position=Ground(pos.x,pos.y);
 
@@ -100,7 +100,7 @@ namespace Hills
                 if (actor.Bundle.enabled)
                 {
                     var pack=actor.Bundle;
-                    Frame(pack,"Yard",new Rect(2,629,623,623),.41f,new Vector2(.5f,.5f));
+                    Frame(pack,"Harvest",HarvestCell((int)w.Cargo-1),.43f,new Vector2(.5f,.5f));
                     pack.transform.localPosition+=View.transform.rotation*new Vector3(actor.Flip ? -.21f : .21f,.4f,-.05f);
                 }
             }

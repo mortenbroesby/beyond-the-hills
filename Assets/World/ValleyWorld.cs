@@ -39,7 +39,7 @@ namespace Hills
             View.farClipPlane = 170;
             View.clearFlags = CameraClearFlags.SolidColor;
             View.backgroundColor = new Color(.71f,.82f,.81f);
-            Size = 7.5f;
+            Size = 6.5f;
             Focus(0,0);
             paint = Keep(new Material(Resources.Load<Shader>("Illustration")));
             shade = Keep(new Material(Resources.Load<Shader>("Patch")));
@@ -49,7 +49,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Hero","Guardian"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","MartaToward","MartaAway","Hero","Guardian"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             fog = town.Scouted ? 0 : 1;
             Landscape();
@@ -95,7 +95,7 @@ namespace Hills
         public void Refresh(float delta,bool reduced=false)
         {
             if(!reduced) clock += delta;
-            fog = MoveTowards(fog, town.Scouted ? 0 : 1, reduced ? 1 : delta*.65f);
+            fog = MoveTowards(fog, town.Scouted ? 0 : 1, reduced || town.Journey==Journey.Fight ? 1 : delta*.85f);
             foreach (var mat in materials)
             {
                 mat.SetFloat("_Clock",clock);
@@ -134,7 +134,7 @@ namespace Hills
             r.SetPropertyBlock(props);
         }
 
-        static readonly Rect[] Nordic = {
+        internal static readonly Rect[] Nordic = {
             new Rect(42,72,402,378), new Rect(497,24,537,470), new Rect(1040,0,496,496),
             new Rect(27,544,470,455), new Rect(571,516,370,506), new Rect(1100,516,370,508)
         };
@@ -153,7 +153,7 @@ namespace Hills
             int cell = sheet=="Yard" ? 627 : 512, columns = sheet=="Yard" ? 2 : 3;
             var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
             bool tree = sheet=="Nordic" && tile>=4;
-            Frame(Draw("Paint",quad,paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),sway:tree ? .012f : 0);
+            Frame(Draw("Paint",quad,paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),flip:tree && x*31%2>1,sway:tree ? .012f : 0);
             if (radius>0) Shadow(root,radius);
             return root;
         }

@@ -42,16 +42,16 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 ## Captures
 
-[Title](captures/Title.png) · [First valley](captures/Opening.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Guardian](captures/Guardian.png) · [Lookout](captures/Lookout.png)
+[Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Guardian](captures/Guardian.png) · [Lookout](captures/Lookout.png)
 
 The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, crosses the bridge by combat, returns with the recipe and reaches the lookout. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ## Scope and history
 
-One fixed valley, eight inhabitants, six workshop types and one expedition route. The game has no audio, seasons, population growth or free-roaming character mode. Workers share directional art. Most goods use the same crate. The hero follows destinations. Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+One fixed valley, eight inhabitants, six workshop types and one expedition route. The game has no audio, seasons, population growth or free-roaming character mode. Workers share directional art. Log and plank loads have dedicated poses. Other cargo uses the same illustrated goods as the inventory. The hero follows destinations. Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 
 ### Browser verification
 
-A Chrome session at 844 × 390 used emulated touch over the LAN. It ordered a woodcutter, saved, returned to the title, reloaded and found the [unfinished site](captures/WebRestore.png) after Continue. It built the other five workshops at 6×, offered four loaves, returned with the recipe, enabled biscuits and [reached the lookout](captures/WebLookout.png). These captures precede the final zoom button label adjustment. The Mac run used combat. Physical iPhones and Safari remain unverified.
+A Chrome session at 844 × 390 used emulated touch over the LAN. It used the [illustrated menu](captures/WebBuild.png) to order a woodcutter, saved, returned to the title, reloaded and found the [unfinished site](captures/WebRestore.png) after Continue. It [built the other five workshops](captures/WebConstruction.png) at 6×, offered four loaves, returned with the recipe, enabled biscuits and [reached the lookout](captures/WebLookout.png). Returning to the hall, it [zoomed in](captures/WebVillage.png), zoomed out and [laid a road](captures/WebRoad.png). The game reported a route time change from 1.8 to 0.8 simulation seconds. The Mac run used combat. Physical iPhones and Safari remain unverified.

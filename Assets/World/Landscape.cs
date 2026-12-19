@@ -57,6 +57,7 @@ namespace Hills
                 foreach (int side in new[]{-1,1})
                     Place("Yard",3,bend+side*(bank+Roll()*.11f),z,.34f+Roll()*.63f,.19f);
             }
+            Flowers(rand);
             oldMill=Place("Workshops",4,13,-3,3.8f,1.44f);
             tower=Place("Workshops",5,16,5,3.1f,1.18f);
         }
@@ -144,15 +145,18 @@ namespace Hills
                     }
                 };
                 houses[i].name=site.Kind.ToString();
+                Outfit(houses[i],site);
             }
             if (changes || roadChanged)
             {
                 foreach (var tree in groves)
                 {
                     float x=tree.position.x,z=-tree.position.z;
-                    bool clear=town.Road(RoundToInt(x),RoundToInt(z));
+                    int cellX=RoundToInt(x),cellZ=RoundToInt(z);
+                    bool clear=town.Road(cellX,cellZ) || town.Worn(cellX,cellZ)>0;
+                    if(tree.name=="Nordic" && (town.Worn(cellX+1,cellZ-1)>0 || x*x+z*z<22)) clear=true;
                     foreach (var site in town.Sites)
-                        if (Abs(x-site.X)<2.45f && Abs(z-site.Z)<2.45f) { clear=true; break; }
+                        if (Abs(x-site.X)<1.83f && Abs(z-site.Z)<1.83f) { clear=true; break; }
                     tree.gameObject.SetActive(!clear);
                 }
                 roadChanged=false;

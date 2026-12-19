@@ -86,6 +86,10 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 | People | [Eight workers share walking sheets](Assets/World/Workers.cs). Hero and guardian have separate images. | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods, hero and combat](Assets/Play/Interface.cs) | Check that a player can read the attack countdown and see the crossing at once. |
 
+### Reusing the illustrations
+
+The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](captures/Build.png) samples the same workshop images the player places. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+
 ### What the camera test showed
 
 In the Unity Mac player the [projection check](Assets/Play/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the settlement](captures/Settlement.png) and [the mill](captures/Mill.png) separately for illustrated proportions and occlusion.

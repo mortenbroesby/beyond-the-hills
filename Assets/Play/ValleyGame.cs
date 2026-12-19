@@ -112,7 +112,7 @@ namespace Hills
         {
             Map();
             Deselect();
-            zoom=7.5f;
+            zoom=6.5f;
             world.Focus(0,0);
         }
 

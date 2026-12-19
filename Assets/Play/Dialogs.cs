@@ -24,8 +24,25 @@ namespace Hills
                     {
                         var k=(Kind)i;
                         float dx=x+(i-1)%2*334,dy=y+(i-1)/2*132;
-                        if(Button(dx,dy,326,k.ToString(),false,true,22,57)) PlaceMode(k);
-                        Label(dx,dy+60,326,59,Jobs[i]+"\n1 plank"+(Town.StoneCost(k)>0?" and 2 stone":""));
+                        var row=new Rect(dx,dy,326,122);
+                        bool hot=row.Contains(Event.current.mousePosition);
+                        Box(row,hot?Gold:new Color(.94f,.89f,.75f),13);
+                        bool legacy=i==1 || i==2 || i==6;
+                        int tile=i==6 ? 2 : legacy ? i-1 : i-2;
+                        Rect sample=legacy ? ValleyWorld.Nordic[tile] :
+                            new Rect(tile%3*512+2,tile/3*512+2,508,508);
+                        Sprite(new Rect(dx+5,dy+11,102,98),legacy?nordic:workshops,sample);
+                        Label(dx+106,dy+10,215,36,k.ToString(),22,true);
+                        Label(dx+106,dy+43,215,34,Jobs[i],16);
+                        float pos=dx+(Town.StoneCost(k)>0 ? 155 : 184);
+                        Icon(pos,dy+81,30,1);
+                        Label(pos+31,dy+81,22,30,"1",17,true);
+                        if(Town.StoneCost(k)>0)
+                        {
+                            Icon(pos+63,dy+81,30,2);
+                            Label(pos+94,dy+81,22,30,"2",17,true);
+                        }
+                        if(GUI.Button(row,GUIContent.none,GUIStyle.none)) PlaceMode(k);
                     }
                     Label(x,y+390,660,78,"Queue in any order. Your last planks are protected for a woodcutter and sawmill. Workers fetch supplies automatically.",18,true);
                     break;
@@ -79,7 +96,8 @@ namespace Hills
                     for(int i=1;i<=7;i++)
                     {
                         float row=y+i*54;
-                        Label(x,row,180,48,((Good)i).ToString(),20,true);
+                        Icon(x+12,row+5,38,i-1);
+                        Label(x+48,row,145,48,((Good)i).ToString(),20,true);
                         Label(x+180,row,140,48,town.Stock[i].ToString());
                         Label(x+340,row,140,48,town.Carried((Good)i).ToString());
                         Label(x+500,row,140,48,town.Reserved((Good)i).ToString());

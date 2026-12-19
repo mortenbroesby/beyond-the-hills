@@ -49,6 +49,7 @@ namespace Hills
                         }
                         world.Size=zoom;
                         Shot("Opening"); break;
+                    case 19: Open(Panel.Construct); Shot("Build"); break;
                     case 22:
                         void Build(Kind kind,int x,int z)
                         {
@@ -78,7 +79,7 @@ namespace Hills
                     case 29: Shot("Construction"); break;
                     case 36:
                         Advance(98);
-                        zoom=10; world.Focus(-2,-1);
+                        zoom=8.7f; world.Focus(-2,-1);
                         break;
                     case 44: Shot("Settlement"); break;
                     case 48: zoom=3.8f; world.Focus(-4,-1); break;
