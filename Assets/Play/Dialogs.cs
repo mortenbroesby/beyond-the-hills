@@ -7,6 +7,9 @@ namespace Hills
     {
         static readonly Color Walnut=new Color32(67,43,26,255);
 
+        // The release job stamps the same version into both players.
+        static string VersionLabel => "v" + Application.version;
+
         void Landing(float centre)
         {
             float x=centre-124,y=H-258;
@@ -25,10 +28,11 @@ namespace Hills
             { returnPanel=Panel.Title; Open(saved==null ? Panel.Guide : Panel.StartOver); }
             if(Entry(119,14,"Settings")) Settings();
 #if UNITY_WEBGL
-            Label(x,y+168,248,42,"Saved in this browser",16,true);
+            Label(x,y+168,174,42,"Saved in this browser",15,true);
 #else
-            if(Button(x+54,y+167,140,"Quit",false,true,17)) { returnPanel=Panel.Title; Open(Panel.Quit); }
+            if(Button(x+12,y+167,145,"Quit",false,true,17)) { returnPanel=Panel.Title; Open(Panel.Quit); }
 #endif
+            Label(x+174,y+168,74,42,VersionLabel,15,true,Gold);
         }
 
         void Dialog()
@@ -48,7 +52,9 @@ namespace Hills
                 Panel.Guide=>11,Panel.StartOver=>8,Panel.Remove=>10,_=>7
             };
             Emblem(x+6,y+5,42,emblem);
-            Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
+            bool settings=panel==Panel.Settings;
+            Label(x+48,y,width-96,settings?31:52,title,narrow?22:27,true,Gold);
+            if(settings) Label(x+48,y+29,width-96,21,VersionLabel,15,true);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
             Box(new Rect(x+6,y+52,width-12,1),Brass,0);
             x+=5; width-=10; y+=58;

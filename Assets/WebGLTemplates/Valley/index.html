@@ -26,7 +26,7 @@ createUnityInstance(surface,{
  dataUrl:"Build/{{{ DATA_FILENAME }}}",
  frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
  codeUrl:"Build/{{{ CODE_FILENAME }}}",
- companyName:"Broesby-Olsen",productName:"Beyond the Hills",productVersion:"1.0",
+ companyName:"Broesby-Olsen",productName:"Beyond the Hills",productVersion:"{{{ PRODUCT_VERSION }}}",
  devicePixelRatio:Math.min(devicePixelRatio,1.5)
 },n=>statusText.textContent="Opening the valley · "+Math.round(n*100)+"%")
 .then(()=>{statusText.remove();surface.focus()})
