@@ -101,6 +101,16 @@ public partial class Valley
         });
     }
 
+    static void Box(Node3D parent, Vector3 pos, Vector3 size, string color)
+    {
+        parent.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = size },
+            Position = pos,
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = Color.FromHtml(color) }
+        });
+    }
+
     void UpdatePlots()
     {
         for (int i = 0; i < 2; i++)

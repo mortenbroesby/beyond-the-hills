@@ -37,6 +37,28 @@ func exercise():
         return
     var camera = root.get_camera_3d()
     var worker = current_scene.get_node("Marta")
+    var sprite = worker.get_node_or_null("Walk")
+    check(sprite is Sprite3D and sprite.hframes == 4 and sprite.vframes == 3, "Illustrated worker with three cargo rows")
+    if sprite == null:
+        quit(1)
+        return
+    for i in range(120):
+        await RenderingServer.frame_post_draw
+        if worker.position.x < -.15 and sprite.frame_coords.x != 1: break
+    Engine.time_scale = 0
+    await RenderingServer.frame_post_draw
+    var walking_pose = sprite.frame_coords
+    check(walking_pose.x != 1, "Freeze on an extended stride")
+    await RenderingServer.frame_post_draw
+    check(sprite.frame_coords == walking_pose, "Stable pose between simulation ticks")
+    Engine.time_scale = 1
+    if errors:
+        quit(1)
+        return
+    check(sprite.flip_h and sprite.texture.resource_path.ends_with("MartaToward.png"), "Southwest from mill")
+    if errors:
+        quit(1)
+        return
     var follow = hud.get_children().filter(func(node): return node is Button and node.text == "Follow")[0]
     for level in range(3):
         var point = camera.unproject_position(worker.position + Vector3.UP * .55)
@@ -53,7 +75,7 @@ func exercise():
     click(Vector2(1190,38))
     await create_timer(.5).timeout
     click(Vector2(1020,680))
-    click(Vector2(970,36))
+
     await create_timer(0.35).timeout
     check("Priority" in orders[1].text, "Order second bakery first")
     await shot("Settlement")
@@ -68,8 +90,31 @@ func exercise():
     print("Zoom frame ms median, p95, max ",samples[45]," ",samples[85]," ",samples[89])
     check(camera.size < 8, "Camera zoom")
     click(Vector2(390,680))
-    await create_timer(0.5).timeout
-    await shot("Follow")
+    for i in range(250):
+        if worker.position.x < -5.6: break
+        await create_timer(.02).timeout
+    check(sprite.flip_h and sprite.texture.resource_path.ends_with("MartaAway.png"), "Northwest to timber")
+    await shot("Outbound")
+    for i in range(250):
+        if sprite.frame_coords.y == 1 and worker.position.x > -6.0: break
+        await create_timer(.02).timeout
+    check(not sprite.flip_h and sprite.texture.resource_path.ends_with("MartaToward.png"), "Southeast with log before bend")
+    await shot("Pickup")
+    for row in [1,2]:
+        var poses = {}
+        var captured = false
+        for i in range(500):
+            if sprite.frame_coords.y == row:
+                if not captured and worker.position.x > (-2.5 if row == 1 else 1.5):
+                    var expected = "MartaAway.png" if row == 1 else "MartaToward.png"
+                    check(not sprite.flip_h and sprite.texture.resource_path.ends_with(expected), "Northeast to mill or southeast to bakery")
+                    captured = true
+                    await shot("Follow" if row == 1 else "Plank")
+                poses[sprite.frame_coords.x] = true
+                if poses.size() == 4 and captured: break
+            await create_timer(.02).timeout
+        check(poses.size() == 4 and captured, "All walking poses for cargo row " + str(row))
+    click(Vector2(970,36))
     click(Vector2(1055,36))
     await create_timer(0.6).timeout
     for i in range(260):

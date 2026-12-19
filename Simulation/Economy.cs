@@ -27,6 +27,8 @@ public sealed class Economy
     bool NeedsPlank(int site) => Active[site] && Built[site] < Required;
     int NextSite => NeedsPlank(Priority) ? Priority : NeedsPlank(1 - Priority) ? 1 - Priority : -1;
 
+    public bool IsWalking => job is not (Job.AtMill or Job.Saw);
+
     public string Status => job switch
     {
         Job.Outbound or Job.Fetch => "Fetching timber",
