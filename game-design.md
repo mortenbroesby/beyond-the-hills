@@ -478,6 +478,8 @@ The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-di
 
 ## Roadmap
 
+Track the current combination of personal play and settlement work in [A life in the valley](valley-epic.md).
+
 The order below explains the design dependencies. It assigns no tasks.
 
 1. **Current foundation.** [Competing orders](#play-today) test how the town allocates scarce goods.
