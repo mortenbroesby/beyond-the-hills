@@ -1,257 +1,588 @@
 # Beyond the Hills
 
-Game design and demo scope · v0.2
+**Build a settlement that can supply an expedition. Bring home a discovery that changes what you build next.**
 
-## A village worth coming home to
+## A day in the valley
 
-*DESIGN VISION*
+*Design intent, illustrated with one possible journey.*
 
-Build a settlement that can supply an expedition. Send a hero beyond the river. Bring home a discovery that changes what you build next.
+At dawn a pale line in the grass catches your eye. It bends round a fir and ends at the sawmill. Yesterday the grass there was knee high. You leave the road tool alone for a moment and watch.
 
-### One world, two ambitions
+Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps the path by the fir deserves a proper road.
 
-Follow grain from a field to a mill, then flour to an oven. A porter hands the resulting bread to a waiting hero. On the far side of the valley, that hero finds a way to make the mill work differently. The player can see both halves of the journey.
+![Current game capture of Marta carrying timber from the woodcutter](captures/Pickup.png)
 
-### How to read this document
+*Actual game, [before the bend](captures/Pickup.png). You can already redirect work and watch a [bakery take shape](captures/Foundation.png). The paths are fixed. The playable chain ends at [completed construction](captures/Bakery.png). The worn track and everything that follows belong to the intended game.*
 
-Pages 2 to 6 record the 30 decisions. Pages 7 to 9 propose a first playable version and tests. The agreed 30-minute sandbox replaces the earlier short scenario. The engine, exact numbers and final art production method remain open.
+By midday the first loaves are cooling. A porter loads bread for the expedition while the hero waits by the bridge. You could follow her into the mist. Instead you linger by the oven. For a few minutes the pleasure is simply seeing the place work without you.
 
-## Setting out
+She returns at dusk with a recipe from an abandoned mill. The baker can now make biscuits that will keep for a longer journey. The oven is already busy. How much time can you spare from tomorrow's bread? A second oven might help. Then again, the baker spent half the morning waiting for flour.
 
-*DECISIONS     /     01 TO 06*
+![Settlement concept with workshops, fields, carriers and a bridge across the valley](art/references/settlement.png)
 
-The first choice belongs to the player. Follow the hero into the mist or stay behind to lay out the first workshops. Both activities can progress at once.
+*Concept art. Read it as a place where decisions leave traces. A busy junction, a quiet workshop and a full cart should each be worth investigating.*
 
-### 01   Hybrid opening
+## Contents
+
+- [How to read this manual](#how-to-read-this-manual) · [Play today](#play-today) · [Who can use a load](#who-can-use-a-load)
+- [01–06 · Getting started and exploring](#getting-started-and-exploring)
+- [07–12 · People, place and construction](#people-place-and-construction)
+- [13–18 · Population, knowledge and ownership](#population-knowledge-and-ownership)
+- [19–24 · Labour, resources and infrastructure](#labour-resources-and-infrastructure) · [Normal and Casual](#normal-and-casual)
+- [25–30 · Territory, controls and the first session](#territory-controls-and-the-first-session)
+- [Reading the valley](#reading-the-valley) · [Engineering direction](#engineering-direction)
+- [Roadmap](#roadmap) · [Proposed first half hour](#the-mill-beyond-the-bridge) · [Current and trial quantities](#two-sets-of-numbers) · [Longer horizon](#the-far-bank-in-winter)
+- [Implementation index](#implementation-index) · [Open questions](#open-questions) · [Glossary](#glossary) · [Amending a decision](#amending-a-decision)
+
+## How to read this manual
+
+This is the authority for game design. The numbered player questions carry the agreed intent, including explicit provisional choices. The letters after their names record the original choice only. Use the [implementation index](#implementation-index) to jump directly to any ID. Link to the permanent fragment `#decision-02`, for example, even if a question is reworded. The examples explain the consequences of those choices. Their particular characters, prices, events and presentation are illustrative.
+
+| Reading a claim | What it means |
+| --- | --- |
+| Design intent | What the game should allow. A decision can be agreed years before it is playable. |
+| Current implementation | A specific observation about the [reviewed build](#implementation-index). Check the checkout before relying on it. |
+| Proposed demo | One way to test the complete loop. Timings and quantities can change. |
+| Later ambition | A direction to keep possible without putting it in the first half hour. |
+| Open question | An unresolved detail. An example or a temporary constant cannot settle it. |
+
+### The experience we are protecting
+
+The heart of the game is managing a living civilisation. Shape conditions, watch people respond, intervene where the result matters and let them get on with it. A peaceful valley is a worthwhile place to stay. Improving a journey can be satisfying even if it never leads to a fight.
+
+The Settlers I–III inspire the pleasure of tracing a product through many hands. Heroes of Might and Magic III suggests a landscape full of reasons to take a detour. Majesty inspires adventurers who can make progress while your attention is elsewhere. Black & White suggests looking down on a whole community and then leaning in to see a single task. Stardew Valley and The Guild suggest the attachment that grows when a familiar person has a trade, a routine and relationships. These are touchstones for an original game. You need no knowledge of them to play.
+
+## Play today
+
+*Worked example · current implementation · [controls and launch](README.md#play)*
+
+Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
+
+1. Choose **New valley**. Site 1 is active. Site 2 is vacant. Watch Marta fetch a log, carry it to the mill and saw it. The HUD shows the current task. The [plank looks different from the log](captures/Plank.png).
+2. Wait for **Delivering to site 1**. Press Space while she still has the plank, choose **Build** for Bakery 2 and press Space again. That both opens the order and gives it priority. Look for **Returning plank** before she reaches the mill. The first site stays at zero. Marta brings the plank back to the mill before taking it to site 2. There is no second harvest for this load.
+3. Choose **Stop logging** before another pickup. Timber already in hand or at the mill can finish its journey. When the pipeline empties, look for **Waiting for timber**. If Marta was already on her way to the woods she may walk back empty. The site keeps its progress.
+4. Choose **Resume logging**. On the next plank trip to site 2, press **Cancel** for that site. The load stays with Marta until the mill. Site 1 can now use it. If you also cancel site 1 before she returns, the mill holds the plank while demand is absent.
+5. The first installed plank at site 2 is still there. **Resume** reopens that order with priority. An empty cancelled plot says **Build**. Finish the sites and compare [masonry](captures/Foundation.png) with the [finished bakery](captures/Bakery.png). A completed site cannot be cancelled. **New valley** discards the whole session.
+
+[Current quantities](#two-sets-of-numbers) · [Order and return logic](Simulation/Economy.cs#L45-L129) · [Button states](Hud.cs#L82-L101) · [Conservation and redirection tests](Tests/Program.cs#L10-L67) · [Windowed check](Tests/Play.gd#L118-L135)
+
+## Who can use a load
+
+*Design intent · follow a loaf through the intended supply system. See [12](#decision-12), [16](#decision-16), [17](#decision-17), [19](#decision-19) and [20](#decision-20).*
+
+A worker, a destination and an item answer different questions. The town finds someone to do the work. Distribution chooses a useful destination. The item's location and commitment determine who may use it.
+
+| State | Where the item is and who can use it |
+| --- | --- |
+| Available | A loaf sits at the bakery. A household or expedition can request it. Only one can receive it. |
+| Reserved | Still on the shelf, committed to one order. No other order may spend it. Releasing a reservation makes it available where it sits. |
+| Carried | The porter has taken it. Neither the shelf nor the receiving pack can offer it. Changing a destination does not move it instantly. |
+| Delivered | The receiving party has it and may use it. At a work site a delivered plank might still be waiting for a builder. |
+| Installed or consumed | A fitted plank is part of the frame. An eaten loaf is gone. Neither is loose inventory. For a recipe, account for the inputs consumed and the new outputs created. |
+
+**Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
+
+**Boundary today.** The small simulation counts harvested units, mill logs and planks, one carried item and installed planks. With its one-for-one recipe, harvested units equal mill stock plus cargo plus both sites’ installed totals. There is no reservation ledger or staging yard. Delivery and installation coincide. [Today's Cancel](#play-today) suspends an order. The [demo recovery proposal](#recovery-and-validation) considers returning loose deliveries. Salvage of fitted materials remains open.
+
+## Getting started and exploring
+
+The first path tells you where people have already decided to go. The first expedition tells you where you might want them to go next.
+
+<a id="decision-01"></a>
+
+### 01 · What can I do in the first minute?
+
+**Hybrid opening (D)**
 
 Start with headquarters, settlers, basic supplies and one founding hero. The player can commission a building and send the hero scouting immediately. Neither action requires completing a tutorial.
 
-### 02   Paths grow into roads
+The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
+
+<a id="decision-02"></a>
+
+### 02 · Do I need roads before anyone can move goods?
+
+**Paths grow into roads (E)**
 
 Settlers cross accessible ground freely. Repeated journeys wear paths into the grass. Formal roads add junctions, dedicated carriers and greater capacity. Visible foot traffic helps players decide where to invest.
 
-### 03   Heroes take orders or travel independently
+An unplanned walk is information. Watching boots converge at a ford tells you where a junction might pay for itself. Send timber across an unpaved meadow, improve only the busiest stretch, then compare loads arriving over the same period. The last few yards to the customer still work on foot. A road that accelerates an empty trip may do little for a mill starved of logs. Read [distribution](#decision-17) before blaming the surface.
+
+<a id="decision-03"></a>
+
+### 03 · How much of a hero’s journey can I delegate?
+
+**Heroes take orders or travel independently (E)**
 
 Click a destination, queue waypoints or delegate an expedition. The hero can return to resupply. Let the player take over mid-journey and choose whether important encounters pause the simulation.
 
-### 04   Real-time combat with tactical pause
+You should be able to leave a safe trip to the hero while you sort out a shortage. Try taking over at a fork, ordering a return for food and delegating again. You should be able to tell from the party’s direction and remaining provisions which intention it is pursuing. Delegating travel and deciding when to interrupt the player are separate choices. [Encounter orders](#decision-04) apply on the same journey.
+
+<a id="decision-04"></a>
+
+### 04 · Can I intervene during a battle?
+
+**Real-time combat with tactical pause (D)**
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
-### 05   Interconnected progression
+Attention is scarce when two things go wrong at once. If a carrier is threatened while you are inspecting a quarry, self-defence buys time. Pause, order the party to withdraw along the road and look back at the quarry. The quarry should have made no further progress until you resume. A player who prefers to avoid the encounter should be able to recognise the risk in advance under [10](#decision-10).
+
+<a id="decision-05"></a>
+
+### 05 · How does exploring change my economy?
+
+**Interconnected progression (E)**
 
 Food and equipment extend the reach of expeditions. Discoveries introduce industries, people and routes. A new industry changes where the player wants to settle and what the next expedition should seek.
 
-### 06   Progressive low fantasy
+A good discovery changes a decision you could already make. Compare the next destination you can reach before and after the [oven experiment](#the-mill-beyond-the-bridge). Can you point to the ingredient, worker or workshop now in short supply? If the return merely adds a trophy, the outward journey has no economic consequence. [Research](#decision-15) offers another route from an intriguing find to a useful change.
+
+<a id="decision-06"></a>
+
+### 06 · When does magic enter everyday life?
+
+**Progressive low fantasy (B toward E)**
 
 Open with familiar farms, workshops and woodland. Introduce the extraordinary through clues, ruins and rare encounters. A magical settlement still needs skilled craftspeople, food and carriers.
 
-## People and places
+Let players learn what ordinary work costs before asking them to judge a wonder. A strange light by a ruined sluice might invite investigation. If a discovery lets the mill use that water, follow the grain again. Where does it enter? Who carries the flour out? The exception should make the underlying [production chain](#decision-20) more interesting to watch.
 
-*DECISIONS     /     07 TO 12*
+## People, place and construction
 
-A settlement develops an identity through the people it welcomes, the places it reaches and the decisions its inhabitants live with.
+Follow the route back to its starting point. Who lives here, what does the land permit, and what will it take to put another roof beside the river?
 
-### 07   Cultural exchange
+<a id="decision-07"></a>
+
+### 07 · How does my civilisation acquire a distinct culture?
+
+**Cultural exchange (E)**
 
 Start with a human settlement. Other populations enter through exploration, diplomacy and migration. New residents bring building traditions and practical knowledge. A visiting craftsperson might teach a local apprentice a new technique.
 
-### 08   Persistent inhabitants
+A town should look different because of whom it welcomed. Two valleys might start alike. In one, a newcomer teaches a local builder a roof technique. When a later workshop uses that roof, the player should be able to connect it to the teacher or the apprentice. The precise traditions are open. Tie change to [people](#decision-08) and [usable knowledge](#decision-15), so that even a peaceful visit can matter.
+
+<a id="decision-08"></a>
+
+### 08 · What makes one settler different from another?
+
+**Persistent inhabitants (E)**
 
 Give each settler a name, appearance, home, profession, experience, personality and routine. Let deeper stories emerge around particular people through relationships, accomplishments and reputations.
 
-### 09   A continuous world
+The pleasure of recognising a porter after a long absence depends on continuity. Follow a woodcutter who leaves the forest for a different trade. When timber demand returns, her old experience should still mean something. A change of clothes can show a new job without erasing the person. [Employment](#decision-19) decides who takes the work. [Personal play](#one-world-at-two-scales) should deepen the same history.
+
+<a id="decision-09"></a>
+
+### 09 · Do distant settlements keep running when I leave?
+
+**A continuous world (E)**
 
 Generate a persistent landscape from a seed and populate it with handcrafted encounters and storylines. Distant settlements stay active and connected. Use a single authored valley to tune the first demo.
 
-### 10   Tension follows ambition
+Distance should create a planning problem. Leave a stocked settlement working, travel upriver, then check whether the expected goods arrived. If they did not, look for a real interruption such as a blocked [connection](#decision-24). The camera must never be the reason production stopped. A known layout in [the first valley](#the-mill-beyond-the-bridge) makes it easier to tell a design problem from a difficult seed.
+
+<a id="decision-10"></a>
+
+### 10 · What brings danger to my settlement?
+
+**Tension follows ambition (E)**
 
 Keep the starting area relatively safe. A remote supply route may attract bandits, an excavation may disturb a guardian and a frontier post may provoke a neighbour. Show the cause of danger and let peaceful development remain viable.
 
-### 11   Terrain-aware placement
+A player who knowingly opens a mountain pass has made a different choice from one tending fields at home. Try delaying the pass. There should still be useful, enjoyable work in the valley. If trouble does come, the player should understand what exposed the route and where withdrawing or protecting supply could help. [Territorial reach](#decision-25) makes that exposure visible. Relative safety is no promise of invulnerability.
+
+<a id="decision-11"></a>
+
+### 11 · Where can I build and what can I change?
+
+**Terrain-aware placement (E)**
 
 Use a hidden grid for predictable footprints and navigation. Snap to suitable terrain, roads and neighbouring structures. Allow alignment and rotation where supported. Preview slope, clearance and costs before committing.
 
-### 12   Physical construction
+A pretty position for a sawmill can be a miserable place to unload logs. Move the preview along the bank, turn the entrance toward a path and check what would need clearing. The player should understand the compromise before paying. Predictable footprints can sit under an irregular village. [Earthworks](#decision-21) may later turn an awkward plot into a useful one. Exact tolerances remain open.
+
+<a id="decision-12"></a>
+
+### 12 · When does a building actually progress?
+
+**Physical construction (E)**
 
 Workers prepare the site and deliver materials in stages. Show the foundation, frame, roof and equipment as they arrive. Allow priorities, pause and cancellation. Specialised crews and supply depots can support larger projects later.
 
-## The village economy
+Prioritising the bakery should change the next useful journey. It cannot conjure a roof. Stop the timber halfway and the visible stage should hold. Inspect what is missing, restore the supply and watch work resume. This is how construction makes a bottleneck legible. The [load states](#who-can-use-a-load) distinguish waiting stock from fitted beams. [Current plots](#play-today) compress some of those stages.
 
-*DECISIONS     /     13 TO 18*
+## Population, knowledge and ownership
 
-The player sets priorities. Inhabitants find work, move goods and meet their own needs. The visible movement of goods should explain why a building is busy or idle.
+The frame of a house is easy to count. The knowledge and expectations that arrive with a new household are harder to see. Both shape the next decision.
 
-### 13   Population growth
+<a id="decision-13"></a>
+
+### 13 · Where do new residents come from and why might they leave?
+
+**Population growth (E)**
 
 Housing, work, provisions, prosperity and safety attract migrants. Specialists can be recruited. Families contribute to growth over time. Show newcomers arriving with belongings. Persistent hardship can lead to departures.
 
-### 14   Heroes with histories
+An empty house is a possibility. Whether it becomes a home also depends on the life a newcomer can make there. Invite a specialist to a prosperous but poorly supplied district and watch the pressure on [household needs](#decision-18). A family arriving or packing up tells a story a changing population total cannot. Arrival thresholds and how long hardship must persist are open.
+
+<a id="decision-14"></a>
+
+### 14 · Who can become a hero and what happens after adventuring?
+
+**Heroes with histories (E)**
 
 Heroes can rise from the workforce, join in a tavern or arrive through diplomacy. Practice builds skill. Specialisation, equipment and personal ties shape their roles. Veterans may eventually teach, govern or establish guilds.
 
-### 15   Innovation and directed research
+Recruiting from within can cost the town a skilled pair of hands. Follow a miller on a first expedition and see how [automatic staffing](#decision-19) copes with the vacancy. If she later teaches a recruit, her former occupation and what she learned abroad should help explain why she is valuable at home. The paths available in retirement belong to the longer horizon.
+
+<a id="decision-15"></a>
+
+### 15 · How do discoveries become usable technologies?
+
+**Innovation and directed research (E)**
 
 Workers improve their craft through practice. Heroes and newcomers bring ideas. Scholars investigate discoveries, and the player selects research priorities. Reveal possibilities as the relevant knowledge becomes available.
 
-### 16   Mixed economy
+A find gives you a question worth pursuing. Suppose two manuscripts come back and there is time to study one. The choice should be intelligible from the work each could change. Look for an unlocked process at the relevant workshop when study succeeds. The [trial recipe](#the-mill-beyond-the-bridge) can go straight to the baker. Which ideas require scholars or practice remains open.
+
+<a id="decision-16"></a>
+
+### 16 · Who owns resources and what do people buy?
+
+**Mixed economy (B)**
 
 Manage essential resources and infrastructure collectively. Inhabitants earn and spend personal money on services, possessions and luxuries. The first demo can exercise the shared economy alone.
 
-### 17   Autonomous distribution
+Pooling essential supplies lets you plan a bridge without negotiating with every resident. Personal spending gives the baker a reason to care about her life after work. Compare a communal beam committed to the bridge with a coat bought by a household. You should be able to tell which stock or purse changed. [Custody](#who-can-use-a-load) alone does not grant ownership. The boundary between public provision and private purchase needs tuning.
+
+<a id="decision-17"></a>
+
+### 17 · Who decides where a load goes?
+
+**Autonomous distribution (D)**
 
 Route goods directly to consumers when practical, weighing demand, distance and capacity. Warehouses buffer surplus. Optional stock targets, filters, reserves and dedicated routes let the player handle exceptions.
 
-### 18   Layered needs
+Try a sawmill beside a working building site, then fill the site’s receiving space. Watch the next plank. A direct delivery saves handling when the customer can take it. A store protects production from a temporary lull. A policy can protect scarce inputs without ordering every trip. Exact weights and tie breaks are open. Compare [today’s priority switch](#play-today), which has only two possible consumers, with [who takes the job](#decision-19).
+
+<a id="decision-18"></a>
+
+### 18 · What do households need to thrive?
+
+**Layered needs (C)**
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
-## Work and landscape
+The first sign of a poor harvest might be a less varied meal long before anyone lacks bread. Follow a household to see what it can still obtain. Would a shorter route, extra storage or a new source help? A shortage should leave time for that judgment. [Winter](#decision-23) tests reserves and [migration](#decision-13) gives prolonged hardship consequences. The order and strength of penalties are unsettled.
 
-*DECISIONS     /     19 TO 24*
+## Labour, resources and infrastructure
 
-Normal is the default. Casual leans toward relaxed village life. Treat resource scarcity as a configurable range and leave its exact balance open for testing.
+A stopped workshop can be short of hands, tools, inputs or a way out. Looking at the building alone will rarely tell you which.
 
-### 19   Fully automatic employment
+<a id="decision-19"></a>
+
+### 19 · Who assigns a worker to a job?
+
+**Fully automatic employment (A)**
 
 Available workers collect the tools needed for open jobs and change professions as demand shifts. They retain experience. Players influence the workforce by building workshops and supplying tools. Individual job assignment stays automatic.
 
-### 20   Progressive production chains
+Choose to expand a sawmill and make the right tools available. Watch for someone to collect one and start work. Then reduce demand and see where that person goes. The player's problem is creating useful opportunities and removing shortages. There is no routine roster to edit. [Site priority](#decision-12) names a destination, [distribution](#decision-17) directs a load and [hero orders](#decision-03) are an explicit exception to ordinary labour autonomy.
+
+<a id="decision-20"></a>
+
+### 20 · How complex do production chains become?
+
+**Progressive production chains (C)**
 
 Early recipes are short and useful throughout the game. Advanced workshops add ingredients, by-products where useful and specialist recipes. A bakery can keep making everyday bread after learning to make expedition biscuits.
 
-### 21   Modifiable terrain
+Work backwards from a hungry party. Is the oven busy, is the flour late or has the farm run short of grain? Each link gives you a different remedy. Add an expedition recipe and check that ordinary customers can still receive bread. A new process earns its complexity when it changes the choice at a familiar workshop. See [05](#decision-05) and [the trial quantities](#two-sets-of-numbers).
+
+<a id="decision-21"></a>
+
+### 21 · Can I reshape the landscape?
+
+**Modifiable terrain (C)**
 
 Slope affects travel and construction. Labour, materials and engineering allow levelling, terracing, excavation, retaining walls, bridges, tunnels and waterworks. Players can eventually reshape routes around natural barriers.
 
-### 22   Configurable resources
+A steep ridge should be a reason to compare a long cart road today with a costly cutting tomorrow. Preview the work under [11](#decision-11). Watch crews and materials arrive, then compare an actual journey across the changed ground. If a blocked slope still carries traffic as if it were flat, the change is cosmetic. Costs, slope thresholds and the behaviour of water remain open.
+
+<a id="decision-22"></a>
+
+### 22 · What runs out and what grows back?
+
+**Configurable resources (Configurable A to C, default C)**
 
 Normal uses regenerating forests, wildlife and fish, managed soil and finite mineral deposits with deeper extraction opportunities. Casual favours generous regeneration and abundant minerals. The exact depletion rules remain open.
 
-### 23   Seasonal economy
+A player needs time to respond to a thinning wood or an exhausted seam. Compare the visible return of trees with the effort of extending a mine. Should you protect nearby supply, dig deeper or support a [distant camp](#decision-25)? The [mode comparison](#normal-and-casual) changes the pressure on that choice while keeping discovery worthwhile.
+
+<a id="decision-23"></a>
+
+### 23 · How should I prepare for winter?
+
+**Seasonal economy (Normal C, Casual B)**
 
 Normal rewards harvest planning, storage, heating and seasonal routes. Casual keeps seasonal changes gentle. Both offer changing scenery, festivities and opportunities such as a winter crossing to otherwise isolated ruins.
 
-### 24   Discovery-driven transport
+Watch where the last autumn cart unloads. A full barn across an impassable river may be less useful than a modest store beside the village. Compare the route in both [modes](#normal-and-casual). The same cold snap that lengthens one journey might invite another. Check that the player can anticipate the change and recognise when the opportunity will pass. Exact seasonal effects remain open.
+
+<a id="decision-24"></a>
+
+### 24 · How do I move goods over long distances?
+
+**Discovery-driven transport (D built on B)**
 
 Build on medieval roads, carts, barges, canals, sailing ships and lifts. Cultural encounters can introduce specialised techniques. Any magical transport should remain rare and capacity-limited so roads and ports keep their value.
 
-## Playing the world
+Choose the connection that suits the cargo. A barge can move timber in bulk, yet somebody must get it from the landing to the builder. Follow a load through that transfer and ask whether the quay or the final path limits throughput. A spectacular shortcut should still leave a reason to maintain the [ordinary carrier network](#decision-02). Specific vehicles and capacities are future choices.
 
-*DECISIONS     /     25 TO 30*
+### Normal and Casual
 
-At a glance, the player should see what is moving, what is waiting and where an adventure might begin. Details appear when the player asks for them.
+*Design intent · Normal is the default. Abundance is configurable along the original A–C range, from generous supply to the mixed limits of Normal. The letters identify options, not numerical rates.*
 
-### 25   Layered territorial influence
+| Pressure | Normal | Casual |
+| --- | --- | --- |
+| Resources | Renewing woodland, wildlife and fish, managed soil, finite deposits with opportunities to dig deeper | More abundant deposits and generous renewal. Whether any particular supply is inexhaustible is open. |
+| Winter | Anticipate harvests, heating, stores and vulnerable routes | Gentler consequences and more room to recover while scenery and opportunities still change |
+| Reasons to explore | Seasonal passages, festivals and discoveries can reward preparation | Keep those same reasons to explore even when survival pressure is low |
+
+A peaceful player can choose either. [Danger](#decision-10) follows what you attempt. No separate combat difficulty or calendar length follows from this table.
+
+## Territory, controls and the first session
+
+As the town spreads, the player needs to move between a distant claim and a single missing load without losing track of either.
+
+<a id="decision-25"></a>
+
+### 25 · Can I settle beyond my borders?
+
+**Layered territorial influence (D)**
 
 Distinguish wilderness, frontier camps, settled and secured land, contested claims and foreign territory. Remote operations depend on supply and protection. Economic presence can expand influence peacefully. Borders use an optional overlay.
 
-### 26   Fixed isometric camera, provisional
+Sending a party beyond a border is different from keeping a workshop supplied there. Establish a camp, watch provisions arrive, then interrupt the route. The player should be able to distinguish a claim from a place the town can actually support. Compare [the winter outpost](#the-far-bank-in-winter). Exact rules for permission and disputes in foreign lands are open.
+
+<a id="decision-26"></a>
+
+### 26 · What changes as I zoom?
+
+**Fixed isometric camera, provisional (B, provisional)**
 
 Smoothly zoom at a consistent angle. Share buildings, characters, props and animations across scales. Personal character control comes later. Revisit zoom limits and rendering after testing engine and asset constraints.
 
-### 27   Refreshed nostalgic interface
+Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+
+<a id="decision-27"></a>
+
+### 27 · How do I know what is happening without opening a panel?
+
+**Refreshed nostalgic interface (C with D)**
 
 Use hand-drawn icons, restrained medieval details and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays.
 
-### 28   Configurable time
+Look away from the figures in the panel. Can you tell whether grain is arriving, the mill is working and flour is leaving? Then select the mill and reconcile that impression with its counts. If the sails turn through a shutdown or a painted heap always looks full, the picture can mislead. The [three district studies](#reading-the-valley) specify what to look for.
+
+<a id="decision-28"></a>
+
+### 28 · How does time pass and what can I do while paused?
+
+**Configurable time (C, configurable)**
 
 Days, nights, routines and seasons affect work. Keep essential services running through appropriate schedules. Allow orders while paused. Trial settings include 0.5× to 8× speed, 20-minute days and 12-day seasons. Tune through play.
 
-### 29   Contextual building and planning
+You may want to hurry through a quiet night and inspect a dangerous crossing in detail. Pause while a porter and a hero are moving. Change a priority and give a movement order. Time should stand still for both while the orders are considered. Resume and check their effects. [Tactical pause](#decision-04) shares this clock. Exact schedules and speed presets need playtesting.
+
+<a id="decision-29"></a>
+
+### 29 · Can I build immediately or plan an entire district?
+
+**Contextual building and planning (D)**
 
 Start from terrain or a toolbar. Preview costs and access, drag roads and cancel plans. Support mouse-only play. Blueprint districts, repeat placement, copying layouts and undoing uncommitted edits support larger towns later.
 
-### 30   An interconnected sandbox
+Sketch a road from the quay toward the market. Pull the endpoint back and watch cost and access respond. Abandon the preview and verify that no worker sets out for a cancelled sketch. Once goods are actually moving, [physical construction](#decision-12) and [custody](#who-can-use-a-load) apply. This distinction makes it safe to experiment before committing a town’s supplies.
+
+<a id="decision-30"></a>
+
+### 30 · What should the first half hour feel like?
+
+**An interconnected sandbox (D with C guidance)**
 
 Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes.
 
+The meaningful ending is another decision. After the party returns, let the player spend the next morning on village needs or prepare a longer trip. Can they explain why either choice is attractive? Test [both starting orders](#the-mill-beyond-the-bridge) with guidance dismissed. The half hour is a target for understanding the connection between home and expedition, never a clock that ends the settlement.
+
+## Reading the valley
+
+*Visual targets · the three city-management studies below describe the owner’s review brief in words so they can be used offline. They are aspirations. The linked concept illustrations and game captures have different roles.*
+
+![Bakery district concept with field, workshops, road traffic, construction and riverside mill](art/references/bakery.png)
+
+Use the [settlement](art/references/settlement.png) for density and orientation and the [bakery district](art/references/bakery.png) for materials, scale and work areas. The [close-up](art/references/close-up.png) is a mood study only. Warm tile, deep eaves, timber braces and patches of sun help separate small silhouettes. Keep the texture richest where it helps the eye find a doorway, moving hand or load. A district should be enjoyable to watch with no panel open.
+
+### Can you read the timber economy?
+
+Select the riverside sawmill. Keep its forest suppliers, open cutting floor, input piles, outgoing boards and a consumer in the same frame. A round cut end should still read as a log among other workers hauling pale, square planks. The wheel, saw and changing stacks should reveal activity. A compact selection panel can confirm the recipe and progress. Try stopping supply. Can you tell the difference between no timber, an idle saw and no room for boards?
+
+**Compare today.** [The actual district](captures/Settlement.png) has one moving worker. [Pickup](captures/Pickup.png) and [the bend](captures/Follow.png) show different bearings with the same load. The wheel, workers inside the painted mill, smoke and most piles are scenery. Trust Marta, the counters and the changing sites. A screenshot cannot prove stock ownership.
+
+### Does the building need those planks?
+
+Frame an active neighbourhood with a market, workshops and the selected bakery. Let stonework, an open frame, scaffolding and a roof reveal progress without opening a menu. In the concept a materials panel distinguishes stone, boards and brick received from quantities still needed. A cart on the way must not fill that panel early. Check [the custody example](#who-can-use-a-load) against the moment the porter unloads.
+
+**Compare today.** The [foundation](captures/Foundation.png) and [finished building](captures/Bakery.png) represent installed plank counts. The painted masonry is no evidence that a stone delivery took place. There is no separate brick order.
+
+### Does a new road change the town?
+
+Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
+
+**Compare today.** Fixed paths let us inspect an illustrated load in motion. They cannot answer the shortcut question. See [02](#decision-02) and [29](#decision-29).
+
+## Engineering direction
+
+This is a desktop-first hobby project with commercial potential. Windows and macOS are targets. Small milestones should extend the same game a player can launch on a device. Keep the observation loop short enough for the owner to direct the art.
+
+| Stage | What it establishes |
+| --- | --- |
+| Original hypothesis | Try Godot 4 with C#, hybrid 2.5D and a fixed orthographic view. Establish whether a shared scene can carry a legible load across zoom levels. |
+| [Retired Canvas study](prototype.md) | A scripted trip tested presentation. Its painted slope and time-derived inventory could not validate changing terrain or orders. The visual treatment was rejected. |
+| [Current stack](README.md#how-the-game-works) | Godot 4.5.1 .NET, C# and an orthographic camera. [Terrain and site stages](Landscape.cs), [shader](Meadow.gdshader), [illustrated worker](Porter.cs) and [controls](Valley.cs) present a [headlessly testable economy](Simulation/Economy.cs). A bearing and cargo select the walking frames. The original attached-rig idea is not a requirement. |
+
+Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
+
+**Evidence still needed.** Check a slope behind both a tree and a roof, including foot contact, occlusion and picking. Compare shimmer and silhouette at the same three scales while several carriers overlap. Measure simulation and drawing separately as population grows. Verify Windows and other target hardware independently. Timing one worker on one Intel Mac cannot resolve those questions.
+
+## Roadmap
+
+The order below explains the design dependencies. It assigns no tasks.
+
+1. **Current foundation.** [Competing orders](#play-today) test whether the player can redirect scarce goods and read the consequence.
+2. **Proposed connection.** [Test a shortcut](#does-a-new-road-change-the-town), then connect food production to a journey and its return. A route matters when somebody is waiting at the other end.
+3. **Proposed playable loop.** [The mill beyond the bridge](#the-mill-beyond-the-bridge) tests whether an outward trip changes the settlement. Stop expanding the demo when that decision is satisfying.
+4. **Later ambition.** [The far bank in winter](#the-far-bank-in-winter) tests how the same economy supports a larger world. [Personal play](#one-world-at-two-scales) depends on shared custody and persistent people.
+
 ## The mill beyond the bridge
 
-*DEMO PROPOSAL     /     PACING*
+*Proposed first 30 minutes · one possible playthrough. The agreed format is an open sandbox. These windows illustrate pacing, with no deadline, required build order or forced tutorial.*
 
-An old mill stands on the far bank. A recipe hidden inside could put a distant lookout within reach of your hero. These times describe one possible playthrough.
+| Trial window | What the player might try | What should become apparent |
+| --- | --- | --- |
+| 0–5 minutes | Settlement first? Commission a woodcutter by the forest, then send the founding hero toward smoke. Hero first? Dispatch the scout straight away and plan the timber yard while the mist clears. | The same initial crew and stores support either opening. Scouting can begin before the first loaf exists. |
+| 5–10 | Add a sawmill and quarry. Inspect where free walkers converge. Drag a road along a busy path. | Logs become building supplies. A dedicated carrier and comparable journey times show what the road bought. |
+| 10–15 | Supply a farm, windmill and bakery. Select the hero to locate available food and watch the expedition receive provisions. | Both openings now depend on grain becoming flour and flour becoming bread. The guard blocks the crossing, not early exploration. |
+| 15–20 | Offer food to the hungry guardian or lead the party through a short encounter. Pause, reposition, attack or retreat. | Peaceful passage has a real supply cost. If the attempt fails, recover at home and try another approach. The village can continue working during an encounter except during a shared pause. |
+| 20–25 | Search the old mill beyond the bridge. Bring a twice-baked biscuit recipe home. | Finding it and delivering it are distinct events. Arrival adds a choice at the existing bakery, keeping the old bread recipe useful. |
+| 25–30 | Inspect the range of each pack before committing oven time. Deliver the chosen food and look for the distant lookout. | A previously unreachable landmark becomes practical. Acknowledge it quietly and keep playing. The player can also choose to feed the village first. |
 
-### 0 to 5 minutes   /   Two things to do immediately
+Select and inspect goods and destinations, pan, zoom, place and cancel, draw a road, pause and change speed. Try moving the hero directly and delegating a return journey. Guidance should be dismissible, including a hint naming a stalled bakery’s missing input.
 
-Dispatch the hero toward smoke rising beyond the trees. Place a woodcutter by the forest. As the hero clears the mist, the first porter crosses open grass with a log. The player can start with either action.
+### Two sets of numbers
 
-### 5 to 10 minutes   /   Read the ground
+**The current and proposed settings serve different tests.** None of the demo costs, timings, yields, unit counts or encounter prices are commitments.
 
-Build a sawmill and quarry. Repeated trips reveal a busy footpath. Drag a road over it and watch a dedicated carrier join the route. Show the difference in delivery time when the player inspects the route.
+| Item | [Current implementation](Simulation/Economy.cs) | Proposed demo experiment |
+| --- | --- | --- |
+| Opening | Marta, woodcutter, mill, two fixed bakery sites. One order already open. | Headquarters houses the crew and stores goods. Start with 12 workers, one hero, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Construction | Three installed planks per bakery. Six to complete both. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
+| Timber | One log yields one plank. | Woodcutter supplies logs. Sawmill yields two planks per log. |
+| Food | No edible output. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
+| Passage | No expedition. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
+| Return | Construction is the last step. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
 
-### 10 to 15 minutes   /   Feed the expedition
+The old short scenario is superseded. The roughly 30-minute session is the target for testing [30](#decision-30). It is not a description of today's play time.
 
-Connect farm, windmill and bakery through ordinary walking routes or roads. The hero can scout freely, but crossing the guarded bridge needs provisions. Selecting the hero highlights the nearest available food.
+### Recovery and validation
 
-### 15 to 20 minutes   /   Choose how to cross
+- Spend the unprotected plank first. Can you still start timber production? Change the build order, interrupt construction and check for stranded stock. Keep hauling possible through job changes without assigning a named carrier.
+- **Proposed cancellation.** Release unused reservations and have a carrier return delivered but unused material. In-flight goods must remain accounted for. The treatment of dismantled components is open. Do not promise this behaviour for [today's installed planks](#play-today).
+- Ask an uncoached player to [follow a loaf](#who-can-use-a-load) during a road change and try each crossing. Can they retreat, recover and continue without accepting guidance?
+- After the return, ask what changed, where the party can now go and why someone might still choose bread. If the answer is only “the quest is complete”, revisit the reward.
 
-Offer bread to the hungry guardian or lead the hero past it in a short real-time encounter. Pause to order a retreat. A failed attempt sends the hero home to recover. The player can try the peaceful route next time.
+Use a single authored valley, shared resources and one fixed resource setup here. Defer world generation, household simulation, wages, full seasons, scarcity settings, advanced construction, other cultures, generational play and personal control.
 
-### 20 to 25 minutes   /   Bring home a discovery
+## The far bank in winter
 
-Inspect the mill and recover a recipe for twice-baked travel biscuits. Have the hero carry the recipe home. On arrival, the bakery gains a second recipe using the same grain supply and oven.
+*Later ambition · one possible consequence of [07](#decision-07), [23](#decision-23), [24](#decision-24) and [25](#decision-25).*
 
-### 25 to 30 minutes   /   See the difference
+A frozen channel opens a short route to ruins. A visiting craftsperson knows how to move timber over the ice. A player who sends crews across must decide where to store food before the thaw. If the landing becomes a permanent outpost, the winter saving may justify a barge service in spring. Watch what that commitment does to the supply of boards at home.
 
-Bake the first batch and watch a porter deliver it to the hero. Extend the visible travel range to a distant lookout. Acknowledge the milestone quietly and leave the world running. The player chooses what to do next.
+A peaceful player could trade for the knowledge, bring the party back before the thaw and leave the far bank unsettled. The winter trip has still changed what the town knows. Over generations a local apprentice might pass the technique on. No particular encounter, profession or transport bonus is fixed by this example.
 
-## What the first build needs
+### One world at two scales
 
-*DEMO PROPOSAL     /     BUILD SCOPE*
+District management comes first. Later you might zoom down, control a resident or avatar, follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 
-Use the smallest set of systems that lets the player experience the whole journey. All quantities, recipes and encounter costs below are starting values for playtesting.
+Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). Who the avatar is, how a schedule resumes and how far intervention extends remain open.
 
-### Map and starting stock
+## Implementation index
 
-Start with headquarters, 12 workers, one hero, three planks and two stone. Each workshop costs one plank. Reserve two planks for the woodcutter and sawmill. The windmill and bakery each need two stone as well.
+Reviewed against `3dd2202be14718e12a1acb68552dd4fc71d145d8` on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
 
-### Six workshops and one headquarters
+| Decision | Current implementation and limits |
+| --- | --- |
+| [01 · Opening](#decision-01) | Absent. [Starting state](Simulation/Economy.cs#L8-L21) has one worker and two plots, no headquarters or hero. |
+| [02 · Paths](#decision-02) | Partial. [Fixed waypoints](Simulation/Economy.cs#L90-L129) and [painted routes](Meadow.gdshader) have no wear or road network. |
+| [03 · Hero travel](#decision-03) | Absent. [Follow](Valley.cs) moves the camera only. |
+| [04 · Combat](#decision-04) | Absent. [Pause](Valley.cs#L48-L86) has no combat orders. |
+| [05 · Discovery](#decision-05) | Absent. [The chain](Simulation/Economy.cs#L74-L129) stops at installed boards. |
+| [06 · Low fantasy](#decision-06) | Setting only. [A rural valley](captures/Settlement.png) has no supernatural progression. |
+| [07 · Culture](#decision-07) | Absent. [Site images](Landscape.cs#L114-L129) have fixed styles. No exchange. |
+| [08 · People](#decision-08) | Partial. [Marta](Porter.cs) has a recognisable look. [Restart](Hud.cs#L66) replaces the session. No persistent biography. |
+| [09 · World](#decision-09) | Partial. [Landscape](Landscape.cs) uses seeded decoration on one layout. No persistent generated world or distant settlements. |
+| [10 · Risk](#decision-10) | Absent. [Jobs](Simulation/Economy.cs#L21-L43) have no threat response. |
+| [11 · Placement](#decision-11) | Partial. [Two fixed gates](Landscape.cs#L9-L13) can receive orders. No footprint preview. |
+| [12 · Construction](#decision-12) | Partial. [Stages](Landscape.cs#L114-L129) follow plank counts. [Suspend and resume](Tests/Program.cs#L59-L67) retain installed goods. |
+| [13 · Population](#decision-13) | Absent. [One porter](Valley.cs#L19-L40) throughout. No arrival or departure model. |
+| [14 · Hero histories](#decision-14) | Absent. [Worker state](Simulation/Economy.cs#L8-L25) has no recruitment or development. |
+| [15 · Research](#decision-15) | Absent. [Sawing](Simulation/Economy.cs#L112-L121) has one fixed conversion. |
+| [16 · Ownership](#decision-16) | Partial. [Shared counters](Simulation/Economy.cs#L8-L20) have no wages, trading or purses. |
+| [17 · Distribution](#decision-17) | Partial. [Priority and stock](Simulation/Economy.cs#L27-L91) choose the next order. [Tests](Tests/Program.cs#L44-L67) check returns. No warehouse policy. |
+| [18 · Needs](#decision-18) | Absent. [Inventory](Simulation/Economy.cs#L8-L20) contains no food or household stores. |
+| [19 · Employment](#decision-19) | Partial. [One worker changes tasks](Simulation/Economy.cs#L74-L129). No hiring pool, tools or skill retention. |
+| [20 · Production](#decision-20) | Partial. [Harvest, saw, install](Simulation/Economy.cs#L90-L129) work. [Completed bakery](captures/Bakery.png) makes no bread. |
+| [21 · Terrain](#decision-21) | Partial. [Elevation](Landscape.cs#L1-L42) affects appearance. [Walking](Simulation/Economy.cs#L132-L146) uses planar distance. No editing or grade costs. |
+| [22 · Resources](#decision-22) | Absent as a mode. [Logging toggle](Hud.cs#L62) controls pickup, not depletion. |
+| [23 · Seasons](#decision-23) | Absent. [Clock](Simulation/Economy.cs#L61-L70) has ticks but no seasons. |
+| [24 · Transport](#decision-24) | Walking only. [Cargo](Porter.cs) has no vehicle or transfer system. |
+| [25 · Territory](#decision-25) | Absent. [World view](Valley.cs) has no claims or influence overlay. |
+| [26 · Camera](#decision-26) | Working for this scene. [Three-scale picking](Tests/Play.gd#L61-L74) and [zoom](Valley.cs) use shared assets. Personal play is later. |
+| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs#L60-L103) shows orders, stock and worker state. No district overlays. |
+| [28 · Time](#decision-28) | Partial. [Buttons](Hud.cs#L62-L66) and [clock control](Valley.cs) allow pause, 1× and 3×. No day cycle. |
+| [29 · Planning](#decision-29) | Partial. [Click a plot or order](Valley.cs#L59-L86). No draft roads, copying or district tools. |
+| [30 · Sandbox](#decision-30) | Partial building choice. [Current end of work](Hud.cs#L82-L101) is two bakeries. No expedition loop. |
 
-Woodcutter produces logs. Sawmill turns one log into two planks. Quarry supplies stone. Farm produces grain. Windmill turns one grain into one flour. Bakery turns one flour into two loaves. Headquarters stores goods and houses the starting crew.
+## Open questions
 
-### A real choice at the oven
+- **Balance.** Try [the proposed quantities](#two-sets-of-numbers) with different starting orders. Which costs create a choice, and which strand a player? How should travel range, encounter costs, research delays and oven time interact?
+- **People and places.** What thresholds govern migration, household hardship, teaching and risk? Which decisions can a delegate make alone? What protects a peaceful settlement on contested land?
+- **Flow.** How should distance, demand, capacity and reserves break ties? When does a path wear in? What does a road carry? What can be recovered after installation?
+- **Environment and time.** Measure depletion and renewal rates, slope limits, the effects of winter, shift patterns and [trial clock settings](#decision-28). The default mode is settled. Its rates are not.
+- **Presentation and personal agency.** Which zoom limits work under crowding? How much can a resident control directly, whose schedule resumes and who is the avatar? See [one world at two scales](#one-world-at-two-scales).
 
-Reserve two loaves to cross and two more for a peaceful passage. The new recipe turns two loaves into one ration of biscuits. It takes extra oven time but doubles the travel range of a two-loaf pack. Show the range before the player commits.
+## Glossary
 
-### Minimum controls
+| Term | Meaning in this manual |
+| --- | --- |
+| Inhabitant or settler | A resident with a continuing identity. A worker is a resident doing a job. |
+| Porter or carrier | Someone transporting a load. A dedicated road carrier is one possible role. |
+| Hero | An adventurer who can act independently or accept direct orders. |
+| Expedition | A journey supported from home with a reason to return. |
+| Order | Work requested for a place or a command to a hero. The context determines which. |
+| Priority | A preference among eligible destinations. It does not name a worker. |
+| Stock and custody | Stock is what a location holds. Custody identifies who physically holds an item. See [the load table](#who-can-use-a-load). |
+| Recipe | A transformation of inputs into outputs that takes work or time. |
+| Site | A construction destination. A plot is a location where such work can be ordered. |
+| Path and road | A path records use. A road is an investment in transport. |
+| Sandbox | A continuing settlement in which the player can ignore suggested goals. |
 
-Select, inspect, pan, zoom, place, cancel, drag a road, pause and change speed. Click to move the hero or delegate a round trip. Show cargo and destination on selection. During combat allow move, attack and retreat while paused.
+## Amending a decision
 
-### Recovery and guidance
+Keep the numbered anchor and question recognisable. For a proposed change, name the affected IDs, the existing reason, the observed problem and the alternative’s effect on players and connected decisions. Keep proposals separate until the owner agrees. An implementation shortcut or test value cannot amend intent.
 
-Release reserved goods when a plan is cancelled and return delivered materials by carrier. Keep one worker able to haul while jobs change. If a bakery stalls, offer a dismissible hint pointing to the missing input. Never gate progress on reading hints.
+When approved, revise the single answer here. Append a dated amendment under that decision recording the previous intent and rationale, the new choice, why it changed and the approval reference. Retain earlier amendments. Update linked examples, index evidence, reviewed revision and relevant onboarding in the same change. A change in implementation alone normally updates status and evidence, leaving the decision intact.
 
-### Save for later
-
-Defer procedural generation, personal control, households, wages, full seasonal schedules, configurable scarcity, advanced construction and additional cultures. Use one fixed resource setup for the demo. Retain the two presets for the wider game.
-
-## What to test before expanding
-
-*DEMO PROPOSAL     /     VALIDATION*
-
-Watch players attempt the valley without coaching. Ask what they think happened before showing them the underlying numbers.
-
-### Let the player lead
-
-Try a hero-first run and a village-first run. Both should reach the mill without accepting a tutorial objective. Try spending the starting materials in a different order and cancelling a half-built workshop. Check for stranded supplies.
-
-### Follow the loaf
-
-Pause with bread in transit. Confirm it has left the bakery, appears on the porter and cannot be spent again. Resume and verify that the hero receives the same load. Repeat after changing the road while the porter is walking.
-
-### Test the return journey
-
-Ask the player to point out what changed after the hero returned. Can they make biscuits, identify the newly reachable landmark and explain why they might still bake bread? If the discovery feels like a badge, revisit the reward.
-
-### Test agency and recovery
-
-Try both crossing choices. Check that the village keeps working during the encounter, that pause freezes both systems and that withdrawing leaves a viable path back. Confirm the player can keep building after the first batch arrives.
-
-### Art and engine discussion
-
-Use one bakery, a road bend and a loaded porter at near, middle and far zoom. Check cargo readability, shimmer, occlusion, selection and animation. Compare rendering cost and art workload before selecting an engine or fixing zoom limits.
-
-### When to revisit personal play
-
-Once players can explain the loop and want another trip, prototype taking control of the hero at the bakery. Picking up one loaf must remove one loaf from shared stock. Reuse the same camera, building, character and simulation.
+[Back to contents](#contents)

@@ -1,4 +1,14 @@
-# Beyond the Hills · Session 01 · Follow a log
+# Historical study · Session 01 · Follow a log
+
+> **Retired.** The assignment below records the original experiment. Its imperatives are historical. See [the manual](game-design.md), [current build](README.md) and [agent instructions](AGENTS.md) for present work.
+
+## Lessons from the study
+
+At `2a5190c` a Canvas scene showed one recognisable load in motion. Replaying a timed route could test legibility and picking. It could not show who owned a plank, respond to a shortage or establish depth on real slopes. The owner rejected the visual direction. Commit `c3c8aee` retired the study. The first Godot playable followed in `5a2b5c9`. The [current technical notes](game-design.md#engineering-direction) distinguish the original hypotheses from the running game.
+
+Carry forward the test of watching a load from far away and inspecting the same trip up close. Check a player choice in a build on a device before calling a milestone playable. The old acceptance list below is not a record that every check passed.
+
+## Original brief
 
 Can a player tell what a worker is doing from across the valley, then zoom in and enjoy the same scene up close? Build one runnable desktop scene to answer that before tackling the [30-minute sandbox](game-design.md).
 
