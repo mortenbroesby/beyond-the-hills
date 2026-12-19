@@ -19,6 +19,7 @@ namespace Hills
         float age, nextSave, toastUntil;
         string toast="";
         bool paused, tip, reduced, reverse, debug;
+        bool music, nature;
         Vector2Int? roadStart, target;
         float zoom;
         Camera back;
@@ -33,11 +34,14 @@ namespace Hills
         void Awake()
         {
             Application.targetFrameRate=60;
+            if (!FindFirstObjectByType<AudioListener>()) gameObject.AddComponent<AudioListener>();
             back=gameObject.AddComponent<Camera>();
             back.cullingMask=0;
             back.clearFlags=CameraClearFlags.SolidColor;
             back.backgroundColor=Pine;
             LoadArt();
+            music=PlayerPrefs.GetInt("music",1)!=0;
+            nature=PlayerPrefs.GetInt("nature",1)!=0;
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
@@ -53,6 +57,7 @@ namespace Hills
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Init(town);
+            world.BeginAtmosphere();
             if (restore!=null) { world.Focus(restore.X,restore.Z); world.Size=restore.Size; }
             gardenTool=PlotKind.Walk;
             gardenCell=null;
@@ -219,6 +224,12 @@ namespace Hills
             if(panel!=Panel.Map) return;
             InputMap();
             Advance(Min(.25f,Time.unscaledDeltaTime));
+        }
+
+        // Keep fades responsive while a panel has paused the simulation.
+        void LateUpdate()
+        {
+            if (playing) world.UpdateAtmosphere(Min(.1f,Time.unscaledDeltaTime),reduced,music,nature);
         }
 
         void Advance(float dt)
