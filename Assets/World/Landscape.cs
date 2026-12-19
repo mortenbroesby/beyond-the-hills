@@ -12,22 +12,35 @@ namespace Hills
         readonly List<Transform> houses = new List<Transform>();
         readonly List<int> stages = new List<int>();
 
+        // Shared by the ground, tree mix and flowers. Slow changes in aspect
+        // and moisture meet at irregular edges, with no tile boundaries.
+        static Color Habitat(float x,float z)
+        {
+            float warp=10*(PerlinNoise(21+x*.078f,35+z*.078f)-.5f);
+            float wet=SmoothStep(1,0,InverseLerp(1.35f,5.3f,Abs(x-8)+warp*.28f));
+            float spruce=SmoothStep(0,1,InverseLerp(3,14,z-x*.52f+warp))*(1-wet);
+            float birch=SmoothStep(0,1,InverseLerp(3,14,-z+x*.38f-warp))*(1-wet);
+            return new Color(spruce,birch,wet,1);
+        }
+
         void Landscape()
         {
             const int n=240;
             var vertices = new Vector3[(n+1)*(n+1)];
+            var habitats=new Color32[vertices.Length];
             var indices = new int[n*n*6];
             for (int j=0; j<=n; j++)
                 for (int i=0; i<=n; i++)
                 {
                     int k=j*(n+1)+i;
                     vertices[k]=Ground(i*.75f-90,j*.75f-90);
+                    habitats[k]=Habitat(vertices[k].x,-vertices[k].z);
                     if (i==n || j==n) continue;
                     int t=(j*n+i)*6;
                     indices[t]=k; indices[t+1]=k+1; indices[t+2]=k+n+1;
                     indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
                 }
-            var mesh=Keep(new Mesh { vertices=vertices, triangles=indices });
+            var mesh=Keep(new Mesh { vertices=vertices, colors32=habitats, triangles=indices });
             mesh.RecalculateNormals();
             paths=Keep(new Texture2D(64,64,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
@@ -68,10 +81,15 @@ namespace Hills
                 float stand=PerlinNoise(18+x*.092f,23+z*.092f);
                 float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
                 float density=SmoothStep(.04f,1,(stand*.77f+thicket*.23f-.29f)*2.65f);
+                var habitat=Habitat(x,z);
+                density=Lerp(density,.93f,habitat.r*.68f);
+                density*=1-.4f*habitat.b;
                 if(Abs(x)<10 && Abs(z)<9) density*=.36f;
                 if(Roll()>density || !Reserve(used,area)) continue;
                 float width=side*Width*(1.46f+.32f*Roll());
-                int species=Roll()<.18f+.53f*thicket ? 4 : 5;
+                float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
+                int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+                width*=1+habitat.r*.12f;
                 var tree=Place("Nordic",species,x,z,width,width*.36f);
                 if(Abs(x)<=Town.Radius+6 && Abs(z)<=Town.Radius+6) groves.Add((tree,area,true));
             }
@@ -110,7 +128,7 @@ namespace Hills
                     byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
                     byte links=(byte)town.Edges(x,z);
                     if (mask[k].r==wear && mask[k].g==built && mask[k].b==links) continue;
-                    if ((wear==0)!=(mask[k].r==0)) roadChanged=true;
+                    if (mask[k].g!=built) roadChanged=true;
                     mask[k]=new Color32(wear,built,links,255);
                     dirty=true;
                 }

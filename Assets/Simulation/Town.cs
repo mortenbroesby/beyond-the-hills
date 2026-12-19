@@ -121,7 +121,15 @@ namespace Hills
             {
                 if (w.Task == Work.Recover && body.Overlaps(StepArea(w.PickupX, w.PickupZ))) return false;
                 if (body.Contains(Fine(w.X), Fine(w.Z))) return false;
-                if (w.Steps > 0 && body.Overlaps(StepArea(CellX(w.Path[w.Cursor]), CellZ(w.Path[w.Cursor])))) return false;
+                if (w.Steps > 0)
+                {
+                    int next=w.Path[w.Cursor],nx=CellX(next),nz=CellZ(next);
+                    if(body.Overlaps(StepArea(nx,nz))) return false;
+                    // A diagonal still needs the two flanking cells until arrival.
+                    int dx=Math.Sign(nx-w.X),dz=Math.Sign(nz-w.Z);
+                    if(dx!=0 && dz!=0 && (body.Overlaps(StepArea(nx-dx,nz)) ||
+                        body.Overlaps(StepArea(nx,nz-dz)))) return false;
+                }
             }
             return true;
         }

@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
-        Texture2D vista,logo,harvest,nordic,workshops,wash;
+        Texture2D vista,morning,logo,harvest,nordic,workshops,wash;
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
@@ -30,6 +30,7 @@ namespace Hills
             wash.Apply(false,true);
             folk=new[]{Resources.Load<Texture2D>(ValleyWorld.FolkSheet(0)),Resources.Load<Texture2D>(ValleyWorld.FolkSheet(4))};
             vista=Resources.Load<Texture2D>("Vista");
+            morning=Resources.Load<Texture2D>("Morning");
             logo=Resources.Load<Texture2D>("Logo");
             harvest=Resources.Load<Texture2D>("Harvest");
             nordic=Resources.Load<Texture2D>("Nordic");
@@ -59,9 +60,33 @@ namespace Hills
             Label(x,y,width,44,name,narrow?15:17,true,selected ? Pine : Cream);
             return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
+        Vector2 hudOrigin=Vector2.zero;
+        Rect fullScreen;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern float ValleyInset(int side);
+#endif
+
+        // Keep the camera edge to edge. Only controls use the inset rectangle.
+        void LayoutHud()
+        {
+            float width=Screen.width,height=Screen.height;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            hudOrigin=new Vector2(width*ValleyInset(0),height*ValleyInset(1));
+            width-=hudOrigin.x+width*ValleyInset(2);
+            height-=hudOrigin.y+height*ValleyInset(3);
+#endif
+            scale=Min(width/390f,height/560f);
+            W=width/scale; H=height/scale;
+            fullScreen=new Rect(-hudOrigin/scale,new Vector2(Screen.width,Screen.height)/scale);
+            GUI.matrix=Matrix4x4.TRS(hudOrigin,Quaternion.identity,new Vector3(scale,scale,1));
+        }
+
+        Vector2 HudPoint(Vector2 pixel) => (new Vector2(pixel.x,Screen.height-pixel.y)-hudOrigin)/scale;
+
         bool OverInterface(Vector2 p)
         {
-            p=new Vector2(p.x,Screen.height-p.y)/scale;
+            p=HudPoint(p);
             foreach(var r in zones) if(r.Contains(p)) return true;
             return false;
         }
@@ -94,14 +119,18 @@ namespace Hills
             if(Event.current.type==EventType.Layout) return;
             if(Event.current.type==EventType.Repaint) zones.Clear();
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
-            scale=Min(Screen.width/390f,Screen.height/560f);
-            W=Screen.width/scale; H=Screen.height/scale;
-            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+            LayoutHud();
             if(!playing)
             {
-                GUI.DrawTexture(new Rect(0,0,W,H),vista,ScaleMode.ScaleAndCrop);
+                bool portrait=Screen.height>Screen.width;
+                GUI.DrawTexture(fullScreen,portrait?morning:vista,ScaleMode.ScaleAndCrop);
                 var mark=narrow ? new Rect(W/2-175,12,350,232) : new Rect(12,2,386,257);
-                GUI.DrawTexture(new Rect(mark.center.x-242,0,540,374),wash);
+                if(portrait)
+                {
+                    float w=Min(350,(H-302)*1.5f);
+                    mark=new Rect((W-w)/2,0,w,w*2/3);
+                }
+                else GUI.DrawTexture(new Rect(mark.center.x-242,0,540,374),wash);
                 GUI.DrawTexture(mark,logo,ScaleMode.ScaleToFit);
                 if(panel==Panel.Title) Landing(mark.center.x);
             }
@@ -163,7 +192,7 @@ namespace Hills
             if(town.HasTarget && town.Tool==PlotKind.Walk)
             {
                 var pixel=world.View.WorldToScreenPoint(world.Ground(Town.Parent(town.TargetGX),Town.Parent(town.TargetGZ)));
-                var p=new Vector2(pixel.x,Screen.height-pixel.y)/scale;
+                var p=HudPoint(pixel);
                 Disc(p,9,Ink); Disc(p,7,Gold); Disc(p,4,Pine);
             }
             if(!Input.touchSupported) return;

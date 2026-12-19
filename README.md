@@ -6,6 +6,8 @@ Grow a Nordic village from a single hall. Follow eight villagers from their firs
 
 ![A working settlement in the Unity player](captures/Settlement.png)
 
+Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the edge of a grove for a hare, a fox or a [stone troll](captures/TrollAwake.png) waking up. They are occasional visitors and leave the economy untouched. Reduce motion switches them off.
+
 ## First valley
 
 Choose **Play**. Tap the sleeping troll at the bottom right for [village commands](captures/Commands.png). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 49 × 49 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
@@ -20,7 +22,7 @@ Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose 
 
 ## Play as a villager
 
-Choose **People**, select a name and press **Play as**. Tap ground to walk there. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
+Choose **People**, select a name and press **Play as**. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Footsteps leave trails without removing trees or flowers. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Plant**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
@@ -40,6 +42,7 @@ Autosave runs every minute of simulation time. Save before closing a browser tab
 
 | Key | Action |
 | --- | --- |
+| WASD or arrows | Walk while controlling a villager in Walk mode |
 | Space | Pause or resume |
 | B / R / G | Build / roads / goods |
 | Esc or secondary click on map | Back |
@@ -69,13 +72,13 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Workshop menu](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
 
-[Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
+[Title](captures/Title.png) · [Phone title](captures/PortraitTitle.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
 The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It also checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 
-[Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The [morning scene](Assets/Resources/Morning.jpg) frames the phone menu. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 
@@ -85,7 +88,7 @@ The former Godot game is preserved on [archive/godot-main](https://github.com/mo
 
 ### Browser verification
 
-At 390 × 844 in portrait, use Decorate to preview and move one stone before confirming. Select a villager, steer with the boot, tap to walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
+In the Home Screen web app, check that the landscape fills the display behind the status bar and Home indicator. Rotate with the menu open. Check that the troll, pause button, thumbstick and Settings remain visible and respond to taps. At 390 × 844 in portrait, use Decorate to preview and move one stone before confirming. Select a villager, steer with the boot, tap to walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
 
 At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the title, reload and continue. Check Buildings for the site. Order the five remaining workshops and run at 6×. Enable biscuits after four loaves reach the hall. Zoom in and out and lay a road. Check the hall, settlement and the far bank on an iPhone before drawing conclusions about device performance.
 

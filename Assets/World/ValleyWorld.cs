@@ -51,7 +51,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             Figures();
@@ -106,6 +106,7 @@ namespace Hills
             Buildings();
             Animate();
             VillagerMarker();
+            Wildlife(reduced);
         }
 
         MeshRenderer Draw(string label, Mesh mesh, Material material, Transform parent = null)
@@ -168,6 +169,7 @@ namespace Hills
             // Run the long side of the farm fence down the long parcel axis.
             bool flip=sheet=="Workshops" && tile==2 || tree && Repeat(x*31+z*13,2)>1;
             var pivot=Eaves.ContainsKey((sheet,tile)) ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
+            if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
             Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,
                 pivot,flip:flip,
                 sway:tree ? .012f : 0,cast:cast,tone:tone);

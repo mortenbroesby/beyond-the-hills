@@ -310,3 +310,35 @@ for (int i = 0; i < 63; i++)
 Check(parallel.Sites[1].Planks == 1, "Delivery on schedule in crowd");
 Until(parallel, () => parallel.Available(Good.Plank) >= 3);
 Console.WriteLine("Passed gate spacing, controlled passing, road timing and shared deliveries.");
+
+var walk = new Town();
+walk.TakeControl(0);
+walk.MoveTo(4, 1);
+Until(walk, () => !walk.HasTarget);
+Check(walk.Worn(4, 1)>0 && !walk.Occupied(Town.StepArea(4, 1)), "Walking must not clear scenery");
+foreach (int dx in new[]{-1,1})
+foreach (int dz in new[]{-1,1})
+{
+    var hero=walk.Workers[0];
+    walk.MoveTo(4+dx,1+dz);
+    walk.Tick(.05f);
+    Check(hero.X!=4 && hero.Z!=1 && hero.Path.Count==1, "Straight screen movement");
+    walk.Tick(.6f);
+    Check(!walk.HasTarget && hero.X==4+dx && hero.Z==1+dz, "Diagonal travel duration");
+    walk.MoveTo(4,1);
+    Until(walk,()=>!walk.HasTarget);
+}
+Check((walk.Edges(4,1)&240)==240,"Four distinct diagonal trails");
+Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(1,1,2,0)>.65f,"No corner cuts at bridge or hall");
+var hauling=new Town();
+Check(hauling.Place(Kind.Woodcutter,4,4),"Order a diagonal delivery");
+Until(hauling,()=>hauling.Workers.Any(w=>w.X%1!=0 && w.Z%1!=0));
+Until(hauling,()=>hauling.Sites[1].Complete);
+Console.WriteLine("Passed eight-way travel, trail persistence, corner clearance and automatic diagonal deliveries.");
+var crossing=new Town();
+crossing.TakeControl(0);
+crossing.MoveTo(3,4);
+Until(crossing,()=>!crossing.HasTarget);
+crossing.MoveTo(4,5);
+crossing.Tick(.05f);
+Check(!crossing.CanPlace(Kind.Farm,5,4),"Protect the inside corner of an in-progress diagonal");

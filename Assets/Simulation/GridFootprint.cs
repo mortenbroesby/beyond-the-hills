@@ -66,7 +66,7 @@ namespace Hills
             if (SiteIn(area, true) || PlotIn(area)) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
-                    if (RiverStrip(x) || Road(x, z) || Worn(x, z) > 0) return true;
+                    if (RiverStrip(x) || Road(x, z)) return true;
             return false;
         }
 

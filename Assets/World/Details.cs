@@ -36,7 +36,9 @@ namespace Hills
                     float x=area.CentreX,z=area.CentreZ;
                     if(Abs(x-8)<1.5f || !Reserve(used,area)) continue;
                     float width=Width*(.68f+.31f*(float)random.NextDouble());
-                    var patch=Detail(j==0 ? 11 : tile,x,z,width);
+                    var habitat=Habitat(x,z);
+                    int flower=habitat.r>.54f ? 8 : habitat.g>.54f ? 9 : habitat.b>.5f ? 11 : tile;
+                    var patch=Detail(j==0 ? 11 : flower,x,z,width);
                     groves.Add((patch,area,false));
                 }
             }
@@ -60,7 +62,7 @@ namespace Hills
             }
         }
 
-        bool RouteAt(int x,int z) => town.Road(x,z) || town.Worn(x,z)>0;
+        bool RouteAt(int x,int z) => town.Road(x,z);
 
         void Outfit(Transform house,Site site)
         {

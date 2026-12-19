@@ -30,6 +30,8 @@ Retire the red-berry and orange-sun title variants. The three older images direc
 
 **Landscape.** Mix bright birch trunks with dark spruce, pasture, stone, water, moss and patches of wildflowers. Leave quiet ground beneath busy traffic. Preserve broken banks and worn, curving paths where they meet aligned structures. A handcart, fence opening or worn threshold can explain a delivery route. Follow the eye from source to worker to consumer before adding another building.
 
+**Woodland visitors.** Paint [animals](Assets/Resources/Visitors.png) and the [stone troll](Assets/Resources/StoneTroll.png) from the same elevated three-quarter viewpoint as villagers. Keep the feet on the terrain, with movement following the grid axes or their diagonals. The stone troll is an old, weathered boulder with amber eyes. Keep the friendly green sleeping troll for the identity and opening artwork. One sighting at a time leaves room for work in the foreground.
+
 **Light and scale.** Use warm daylight, consistent shadow direction and contact shadows where feet, stacks and foundations touch the ground. Use doors, a worker, a board and a cart as shared scale references. At settlement zoom a load must read against the road. At neighbourhood zoom the destination and work area should be apparent. Close up, reveal joinery, stitching and grain without replacing the scene.
 
 **Folklore.** Keep Nordic mythology playful and easy to overlook. The rock troll beside the water in 02, the nisse at the fence in 01 and the quiet carved stone in 05 suggest how to do it. Keep these out of the way of routes, selection marks and stock. A sleeping stone need not promise a quest. [Decision 06](game-design.md#decision-06) governs when the extraordinary changes everyday work.
@@ -59,7 +61,9 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 ![Title concept 01. A sleeping moss-haired troll rests on the green wordmark beside an illustrated valley](art/references/nordic/01-Green-Troll-Menu.png)
 
-**Title.** Let the troll’s hands rest on the green lettering. Keep its mossy hair, small leaves and sleeping expression legible when the window shrinks. Preserve a quiet ivory area behind the mark, the sweep of the river and the distant sleeping hill. Produce separate logo and backdrop assets. Use Unity controls for **Play**, **Settings** and **Quit**. Play enters the real existing valley. Only show Continue if it can resume real saved state.
+**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame.
+
+**Title.** In portrait, move into morning light. Fill the entire display with the landscape and keep interactive elements inside the safe area. Let the troll’s hands rest on the green lettering. Keep its mossy hair, small leaves and sleeping expression legible when the window shrinks. Preserve a quiet ivory area behind the mark, the sweep of the river and the distant sleeping hill. Produce separate logo and backdrop assets. Use Unity controls for **Play**, **Settings** and **Quit**. Play enters the real existing valley. Only show Continue if it can resume real saved state.
 
 **Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 

@@ -54,8 +54,10 @@ namespace Hills
                 actor.Previous=pos;
                 if (motion.sqrMagnitude>.000001f)
                 {
-                    actor.Rear=motion.x>motion.y;
-                    actor.Flip=motion.x+motion.y<0;
+                    // Preserve the last bearing on a vertical step. Tiny rounding
+                    // differences must not flip the illustration between frames.
+                    actor.Rear=motion.x-motion.y>.0001f;
+                    if(Abs(motion.x+motion.y)>.0001f) actor.Flip=motion.x+motion.y<0;
                     actor.Distance=Repeat(actor.Distance+motion.magnitude,1.12f);
                     actor.Pose=FloorToInt(actor.Distance/.28f);
                 }
