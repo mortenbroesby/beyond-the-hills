@@ -155,7 +155,7 @@ namespace Hills
             speed=1;
             var w=town.Workers[town.Controlled];
             world.Focus(w.X+.55f,w.Z-.55f);
-            Notice("Tap to walk. Open your portrait for tools.");
+            Notice("Tap ground to walk. Tap your portrait for tools.");
         }
 
         void Village()
@@ -219,21 +219,40 @@ namespace Hills
             world.Size=Lerp(world.Size,zoom,blend);
             if(follow>=0)
             {
-                var point=new Vector2(town.Workers[follow].X,town.Workers[follow].Z);
+                var point=new Vector2(town.Workers[follow].FootX,town.Workers[follow].FootZ);
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
             if(walking && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
-                var next=Vector2.Lerp(world.Centre,new Vector2(walker.X+.55f,walker.Z-.55f),blend);
+                var next=Vector2.Lerp(world.Centre,new Vector2(walker.FootX+.55f,walker.FootZ-.55f),blend);
                 world.Focus(next.x,next.y);
             }
             world.Refresh(paused ? 0 : dt,reduced);
         }
 
         Vector2 press,last;
-        bool dragging, pinching;
+        bool dragging, pinching, steering;
+        Vector2 thumb;
+        Vector2 StickCentre => new Vector2(76,H-88);
+        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
+
+        // Walk one route step per command. Use the actual camera axes, so the
+        // thumb always points along the projected direction on the ground.
+        void Steer(Vector2 delta)
+        {
+            thumb=Vector2.ClampMagnitude(delta,36);
+            if(delta.sqrMagnitude<100 || paused || town.HasTarget) return;
+            var w=town.Workers[town.Controlled];
+            if(w.Task!=Work.Manual) return;
+            var origin=world.Ground(w.X,w.Z);
+            var pixel=world.View.WorldToScreenPoint(origin);
+            var at=world.GroundAt(new Vector2(pixel.x+delta.x*scale,pixel.y-delta.y*scale));
+            var step=new Vector2(at.x-w.X,at.y-w.Z);
+            step/=Max(.0001f,Max(Abs(step.x),Abs(step.y)));
+            town.MoveTo(RoundToInt(w.X)+RoundToInt(step.x),RoundToInt(w.Z)+RoundToInt(step.y));
+        }
         void InputMap()
         {
             if(Input.touchCount>=2)
@@ -241,24 +260,41 @@ namespace Hills
                 Touch a=Input.GetTouch(0),b=Input.GetTouch(1);
                 float span=(a.position-b.position).magnitude;
                 if(pinching && span>20) Magnify(span/Max(20,(a.position-b.position-a.deltaPosition+b.deltaPosition).magnitude));
-                pinching=true; dragging=false; return;
+                pinching=true; dragging=steering=false; return;
             }
             if(pinching) { if(Input.touchCount==0) pinching=false; return; }
-            Vector2 point=Input.mousePosition;
+            if(!WalkingMode || Input.touchCount==0) steering=false;
+            bool touch=Input.touchCount==1;
+            var finger=touch ? Input.GetTouch(0) : default;
+            Vector2 point=touch ? finger.position : (Vector2)Input.mousePosition;
+            if(touch && finger.phase==TouchPhase.Canceled) { dragging=steering=false; return; }
+            bool down=touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0);
+            bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
+            if(touch && WalkingMode)
+            {
+                var delta=new Vector2(point.x,Screen.height-point.y)/scale-StickCentre;
+                if(down && delta.magnitude<61) { steering=true; dragging=false; }
+                if(steering)
+                {
+                    if(up) steering=false;
+                    else Steer(delta);
+                    return;
+                }
+            }
             bool hud=OverInterface(point);
-            if(Input.GetMouseButtonDown(0) && !hud)
+            if(down && !hud)
             {
                 if(orders) { orders=false; dragging=false; return; }
                 press=last=point;
                 dragging=true;
             }
-            if(dragging && Input.GetMouseButton(0) && Vector2.Distance(point,press)>6*scale)
+            if(dragging && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
             {
                 follow=-1;
                 world.Pan(point-last);
                 last=point;
             }
-            if(Input.GetMouseButtonUp(0))
+            if(up)
             {
                 if(dragging && !hud && Vector2.Distance(press,point)<9*scale) Pick(point);
                 dragging=false;

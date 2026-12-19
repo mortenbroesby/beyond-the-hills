@@ -2,10 +2,17 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:,"><title>Beyond the Hills</title>
+<meta name="theme-color" content="#173d31">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Hills">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="troll.png">
+<link rel="icon" href="troll.png"><title>Beyond the Hills</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#173d31;color:#fff6da;font:600 19px system-ui}
+html,body{overflow:hidden;overscroll-behavior:none;height:100%;margin:0;background:#173d31;color:#fff6da;font:bold 19px Georgia,serif}
 main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center}
 canvas{width:100%;height:100%;position:absolute;touch-action:none;outline:none}
 output{position:absolute;text-align:center;padding:1em}

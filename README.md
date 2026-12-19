@@ -1,6 +1,6 @@
 # Beyond the Hills
 
-[Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. Try opening the link in Safari on iPhone.
+[Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
 Grow a Nordic village from a single hall. Follow eight villagers from their first timber delivery to the bakery's first four loaves. Keep building and refine the routes as your settlement grows.
 
@@ -20,7 +20,7 @@ Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose 
 
 ## Play as a villager
 
-Choose **People**, select a name and press **Play as**. Tap ground to walk there. Drag to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
+Choose **People**, select a name and press **Play as**. Tap ground to walk there. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Plant**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
@@ -83,7 +83,7 @@ The former Godot game is preserved on [archive/godot-main](https://github.com/mo
 
 ### Browser verification
 
-At 390 × 844 in portrait, select a villager, walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
+At 390 × 844 in portrait, use Decorate to preview and move one stone before confirming. Select a villager, steer with the boot, tap to walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
 
 At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the title, reload and continue. Check Buildings for the site. Order the five remaining workshops and run at 6×. Enable biscuits after four loaves reach the hall. Zoom in and out and lay a road. Check the hall, settlement and the far bank on an iPhone before drawing conclusions about device performance.
 

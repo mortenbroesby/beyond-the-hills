@@ -120,7 +120,7 @@ namespace Hills
             return renderer;
         }
 
-        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0)
+        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0, MeshRenderer cast=null, float tone=0)
         {
             var tex = sheets[sheet];
             r.enabled=true;
@@ -132,7 +132,15 @@ namespace Hills
             props.SetTexture("_MainTex", tex);
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
             props.SetFloat("_Sway",sway);
+            props.SetFloat("_Tone",tone);
             r.SetPropertyBlock(props);
+            if (cast)
+            {
+                // Both projections use this frame and pivot. Positive Y on the
+                // ground patch points up-screen at the fixed isometric bearing.
+                props.SetVector("_Cast",new Vector4(flip ? -1 : 1,pixels.width/pixels.height,pivot.y,pivot.x));
+                cast.SetPropertyBlock(props);
+            }
         }
 
         internal static readonly Rect[] Nordic = {
@@ -154,9 +162,24 @@ namespace Hills
             int cell = sheet=="Yard" ? 627 : 512, columns = sheet=="Yard" ? 2 : 3;
             var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
             bool tree = sheet=="Nordic" && tile>=4;
-            Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,new Vector2(.5f,tree ? .055f : .155f),flip:tree && x*31%2>1,sway:tree ? .012f : 0);
-            if (radius>0) Shadow(root,radius);
+            bool rock=sheet=="Yard" && tile==3;
+            var cast=rock ? null : SunShadow(root,width);
+            float tone=tree ? PerlinNoise(61+x*.47f,35+z*.47f)*2-1 : 0;
+            Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,
+                new Vector2(.5f,tree ? .055f : .155f),flip:tree && Repeat(x*31+z*13,2)>1,
+                sway:tree ? .012f : 0,cast:cast,tone:tone);
+            if (rock && radius>0) Shadow(root,radius);
             return root;
+        }
+
+        MeshRenderer SunShadow(Transform root,float width)
+        {
+            var patch=Draw("Shadow",quad,shade,root);
+            var ground=Quaternion.Euler(0,45,0)*Quaternion.Euler(90,0,0);
+            patch.transform.localRotation=ground;
+            patch.transform.localPosition=ground*(new Vector3(-.59f,-.87f,0)*width)+Vector3.up*.016f;
+            patch.transform.localScale=new Vector3(1.75f*width,1.33f*width,1);
+            return patch;
         }
 
         void Shadow(Transform root,float radius)

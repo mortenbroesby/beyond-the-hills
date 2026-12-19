@@ -78,15 +78,15 @@ namespace Hills
         {
             font.fontSize=size;
             font.normal.textColor=c??Cream;
-            font.font=bold ? lettering : null;
+            font.font=lettering;
             GUI.Label(new Rect(x,y,w,h),s,font);
         }
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44)
         {
             var r=new Rect(x,y,w,h);
             bool hot=enabled && r.Contains(Event.current.mousePosition);
-            Inset(r,!enabled?Color.gray:active?Gold:hot?Moss:Pine);
-            Label(x,y,w,h,s,size,true,active && enabled ? Pine : Cream);
+            Inset(r,!enabled?Walnut:active?Gold:hot?Moss:Pine);
+            Label(x,y,w,h,s,size,true,!enabled ? Brass : active ? Ink : Cream);
             return enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         void OnGUI()
@@ -153,6 +153,27 @@ namespace Hills
             bool tending=Personal && gardenTool!=PlotKind.Walk;
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
+            else if(WalkingMode) WalkControls();
+        }
+
+        void WalkControls()
+        {
+            void Disc(Vector2 p,float radius,Color colour) =>
+                Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),colour,radius);
+            if(town.HasTarget && town.Tool==PlotKind.Walk)
+            {
+                var pixel=world.View.WorldToScreenPoint(world.Ground(Town.Parent(town.TargetGX),Town.Parent(town.TargetGZ)));
+                var p=new Vector2(pixel.x,Screen.height-pixel.y)/scale;
+                Disc(p,9,Ink); Disc(p,7,Gold); Disc(p,4,Pine);
+            }
+            if(!Input.touchSupported) return;
+            var c=StickCentre;
+            var knob=steering?c+thumb:c;
+            Disc(c,57,new Color(.1f,.06f,.025f,.52f));
+            Disc(c,54,new Color(.88f,.69f,.37f,.55f));
+            Disc(c,52,new Color(.12f,.16f,.1f,.65f));
+            Disc(knob,24,Ink); Disc(knob,22,Gold); Disc(knob,20,Pine);
+            Emblem(knob.x-16,knob.y-16,32,4);
         }
 
         // Use the same carved mark at both font scales, independent of symbol coverage.
@@ -213,7 +234,7 @@ namespace Hills
             y+=44;
             if(Personal)
             {
-                for(int i=0;i<GardenTools.Length;i++)
+                for(int i=0;i<GardenIcons.Length;i++)
                 {
                     if(Command(x+i%4*82,y+i/4*70,GardenIcons[i],GardenTools[i],(int)gardenTool==i))
                     {

@@ -10,7 +10,7 @@ Shader "Valley/Illustration" {
  #include "Valley.cginc"
  sampler2D _MainTex;
  float4 _Rect;
- float _Sway;
+ float _Sway, _Tone;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 world:TEXCOORD1; };
  v2f vert(appdata_base v) {
     v2f o;
@@ -26,6 +26,11 @@ Shader "Valley/Illustration" {
     float4 sampleColor=tex2D(_MainTex,_Rect.xy+_Rect.zw*i.uv);
     clip(sampleColor.a-.46);
     float3 c=palette(sampleColor.rgb);
+    // Keep pale birch trunks neutral while crowns vary between warm leaf
+    // green and cooler blue spruce. Colour stays fixed as branches sway.
+    float foliage=saturate((c.g-c.b)*4);
+    c+=_Tone*foliage*float3(.27,.088,-.12);
+    c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
     return float4(displayColor(mist(c,i.world)),1);
  }
  ENDCG

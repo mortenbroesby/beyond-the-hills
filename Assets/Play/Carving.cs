@@ -109,6 +109,18 @@ namespace Hills
             Box(r,Ink,5);
             Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-3),Brass,4);
             Box(new Rect(r.x+2,r.y+2,r.width-4,r.height-5),fill,3);
+            if(Event.current.type==EventType.Repaint)
+            {
+                // Grain cut from the same timber as the frame, at a constant pitch.
+                var old=GUI.color;
+                GUI.color=new Color(1,1,1,fill==Gold?.11f:.21f);
+                for(float left=r.x+4;left<r.xMax-4;left+=136)
+                {
+                    float span=Min(136,r.xMax-4-left);
+                    Sprite(new Rect(left,r.y+3,span,r.height-7),frameArt,new Rect(190,190,span*6,(r.height-7)*6));
+                }
+                GUI.color=old;
+            }
             Box(new Rect(r.x+3,r.y+3,r.width-6,1),new Color(1,.93f,.65f,.4f),0);
         }
 
@@ -130,9 +142,7 @@ namespace Hills
         {
             Rect r=new Rect(x,y,80,68);
             bool hover=r.Contains(Event.current.mousePosition) && !Input.touchSupported;
-            Box(new Rect(x+3,y+1,74,66),new Color32(105,79,49,255),5);
-            Box(new Rect(x+4,y+2,72,65),new Color32(19,15,12,255),4);
-            Box(new Rect(x+6,y+4,68,61),selected?Moss:hover?Pine:new Color32(54,44,32,255),3);
+            Inset(new Rect(x+3,y+1,74,66),selected?Moss:hover?Pine:Walnut);
             float size=hover ? 44 : 39;
             Emblem(r.center.x-size*.5f,y+24-size*.5f,size,tile);
             Label(x,y+43,r.width,22,title,15,true,selected ? Gold : Cream);

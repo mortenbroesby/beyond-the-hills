@@ -251,3 +251,62 @@ foreach (int delay in new[] { 0, 31 })
     Check(Save(garden) == original, "No direct harvest or clearing of grain");
 }
 Console.WriteLine("Passed direct decoration, crop protection, personal stone placement and save replay.");
+
+float FootGap(Worker a, Worker b)
+{
+    float dx = a.FootX - b.FootX, dz = a.FootZ - b.FootZ;
+    return MathF.Sqrt(dx * dx + dz * dz);
+}
+
+var crowd = new Town();
+for (int i = 0; i < crowd.Workers.Count; i++)
+    for (int j = 0; j < i; j++)
+        Check(FootGap(crowd.Workers[i], crowd.Workers[j]) > .6f, "Distinct places outside village hall");
+
+// Marta approaches a worker returning a salvaged plank in the opposite direction.
+foreach (bool roadBuilt in new[] { false, true })
+{
+    var passing = new Town();
+    if (roadBuilt) Check(passing.BuildRoad(0, 1, 6, 1), "Passing lane");
+    var a = passing.Workers[0];
+    var b = passing.Workers[1];
+    a.X = 2;
+    b.X = 6;
+    a.OffsetX = a.OffsetZ = b.OffsetX = b.OffsetZ = 0;
+    b.Cargo = Good.Plank;
+    b.Task = Work.Back;
+    passing.Stock[(int)Good.Plank]--;
+    passing.TakeControl(0);
+    passing.MoveTo(6, 1);
+    int ticks = roadBuilt ? 4 : 9;
+    Town resumed = null;
+    for (int i = 0; i < 4 * ticks; i++)
+    {
+        passing.Tick(.05f);
+        resumed?.Tick(.05f);
+        Check(FootGap(a, b) > .48f, "No overlap while passing");
+        Check(b.Cargo == Good.Plank && passing.Available(Good.Plank) == 2, "Custody during pass");
+        if (i == 2 * ticks - 1)
+        {
+            Check(a.X == 4 && b.X == 4 && (a.FootZ-1)*(b.FootZ-1)<0, "Split across the path");
+            resumed = JsonSerializer.Deserialize<Town>(Save(passing), options);
+        }
+    }
+    Check(Save(resumed) == Save(passing), "Save during pass matches uninterrupted travel");
+    Check(a.X == 6 && b.X == 2 && !passing.HasTarget, "No travel delay");
+    passing.Tick(2*ticks*.05f);
+    Check(passing.Available(Good.Plank)==3 && b.Cargo==Good.None, "Gate handoff on schedule");
+}
+
+var parallel = new Town();
+parallel.Place(Kind.Woodcutter, -7, 0);
+parallel.Place(Kind.Sawmill, -11, 0);
+parallel.Tick(.05f);
+for (int i = 0; i < 63; i++)
+{
+    parallel.Tick(.05f);
+    if (i >= 18) Check(FootGap(parallel.Workers[0], parallel.Workers[1]) > .48f, "Separate co-travellers");
+}
+Check(parallel.Sites[1].Planks == 1, "Delivery on schedule in crowd");
+Until(parallel, () => parallel.Available(Good.Plank) >= 3);
+Console.WriteLine("Passed gate spacing, controlled passing, road timing and shared deliveries.");

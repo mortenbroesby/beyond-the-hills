@@ -65,6 +65,23 @@ public static class ValleyBuild
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report = BuildPipeline.BuildPlayer(new[] {Scene},path,target,BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
+        if (target == BuildTarget.WebGL)
+        {
+            // Use the sleeping troll from the bottom right command slot.
+            var atlas = new Texture2D(2, 2);
+            if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");
+            var icon = new Texture2D(512, 512, TextureFormat.RGB24, false);
+            var pine = new Color32(23,61,49,255);
+            for (int y=0;y<512;y++)
+            for (int x=0;x<512;x++)
+            {
+                var pixel = atlas.GetPixelBilinear(.75f+(x+.5f)/2048f,(y+.5f)/2048f);
+                icon.SetPixel(x,y,Color.Lerp(pine,pixel,pixel.a));
+            }
+            File.WriteAllBytes(Path.Combine(path,"troll.png"),icon.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(icon);
+            UnityEngine.Object.DestroyImmediate(atlas);
+        }
         Debug.Log("Built " + path + " in " + report.summary.totalTime);
     }
 }

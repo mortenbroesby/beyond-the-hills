@@ -34,6 +34,10 @@ namespace Hills
         public string Name, Status = "Available";
         public int SiteIndex = -1;
         public float X, Z = 1;
+        public float OffsetX, OffsetZ;
+        public float FootX => X + OffsetX;
+        public float FootZ => Z + OffsetZ;
+        internal float DeltaX, DeltaZ;
         public Work Task;
         public Good Cargo, Product;
         public int Timer, PickupX, PickupZ;
@@ -69,6 +73,7 @@ namespace Hills
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
                 Workers.Add(new Worker { Name = name });
+            SpaceWorkers(true);
         }
 
         public int Available(Good g) => Stock[(int)g];
@@ -191,7 +196,14 @@ namespace Hills
             {
                 Fraction--;
                 GrowPlots();
-                foreach (Worker w in Workers) Step(w);
+                foreach (Worker w in Workers)
+                {
+                    float x = w.X, z = w.Z;
+                    Step(w);
+                    w.DeltaX = w.X - x;
+                    w.DeltaZ = w.Z - z;
+                }
+                SpaceWorkers(false);
                 if (Available(Good.Bread) >= 4) Recipe = true;
                 foreach (Worker w in Workers)
                 {

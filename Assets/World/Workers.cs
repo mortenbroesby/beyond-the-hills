@@ -9,7 +9,7 @@ namespace Hills
         sealed class Walker
         {
             public Transform Root;
-            public MeshRenderer Body,Bundle;
+            public MeshRenderer Body,Bundle,Shadow;
             public Vector2 Previous;
             public float Distance;
             public int Pose=1;
@@ -34,9 +34,9 @@ namespace Hills
                 walkers.Add(new Walker {
                     Root=root, Previous=new Vector2(w.X,w.Z),
                     Body=Draw("Walk",quad,paint,root),
+                    Shadow=SunShadow(root,Heights[walkers.Count]),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
-                Shadow(root,.31f);
             }
         }
 
@@ -65,13 +65,9 @@ namespace Hills
                     if (w.Task==Work.Idle) { actor.Rear=false; actor.Flip=i%4>=2; }
                 }
 
-                // Separate the crew at the common gate. Fade the offsets while
-                // leaving the yard so stride and facing still use the real route.
-                float yard=1-SmoothStep(0,1,Vector2.Distance(pos,Vector2.up)/1.35f);
-                float right=(i%4-1.5f)*1.08f+(i/4)*.43f-.71f;
-                float near=.79f+(i/4)*1.68f+Sin(i*3.4f)*.51f;
-                if (town.Controlled!=i) pos+=yard*new Vector2(right-near,right+near)*.7071f;
-                else if (w.Task==Work.Manual)
+                // Gate and passing offsets should never reverse a walking pose.
+                pos=new Vector2(w.FootX,w.FootZ);
+                if (town.Controlled==i && w.Task==Work.Manual)
                 {
                     // Work from the far corner of an occupied tile. Leave the
                     // small plants visible while the villager tends the bed.
@@ -87,7 +83,7 @@ namespace Hills
                 var rect=FolkFrame(i,actor.Rear,actor.Pose);
                 float height=Heights[i];
                 float stance=actor.Pose%2==0 ? .045f : .03f;
-                Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip);
+                Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
                 actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
                 {

@@ -12,6 +12,7 @@ namespace Hills
         int frame;
         readonly float[] soundSamples=new float[1024];
         float peak;
+        bool playerError;
         void VerifyMix()
         {
             var tracks=world.GetComponents<AudioSource>();
@@ -39,6 +40,10 @@ namespace Hills
             folder=args[i+1];
             Directory.CreateDirectory(folder);
             proof=true;
+            Application.logMessageReceived += (_, __, type) =>
+            {
+                if(type==LogType.Exception || type==LogType.Error || type==LogType.Assert) playerError=true;
+            };
             Application.runInBackground=true;
             ValleySave.Prefix="proof.";
             PlayerPrefs.DeleteKey("proof.0");
@@ -165,6 +170,14 @@ namespace Hills
                         Advance(6);
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
                         break;
+                    case 95:
+                        Steer(Vector2.right*36);
+                        Advance(2);
+                        if(town.Workers[0].X!=3 || town.Workers[0].Z!=4) throw new Exception("stick right");
+                        Steer(Vector2.left*36);
+                        Advance(2);
+                        if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick left");
+                        break;
                     case 99: toast=""; Shot("Walk"); break;
                     case 100: orders=true; Shot("Tools"); break;
                     case 101:
@@ -226,6 +239,7 @@ namespace Hills
                         if(!Save() || saved.Town.Plots.Count!=6) throw new Exception("Decoration save");
                         Debug.Log("VALLEY listener peak "+peak);
                         if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
+                        if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
                 if(playing) Advance(.05f);
