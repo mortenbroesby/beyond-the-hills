@@ -30,9 +30,9 @@ Grain turns golden after 30 seconds of valley time. **Harvest** sends the villag
 
 ### Leave someone in charge
 
-In the development build, open **People**, select Liv and choose **Appoint steward**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see the village grow. The bakery makes bread until you choose biscuits.
+In the development build, open **People**, select Liv and choose **[Appoint steward](captures/Appoint.png)**. Choose **Next** or return to **People** and play as another villager. Plant a patch of grain while Liv orders a woodcutter, sawmill, quarry, farm, windmill and bakery. She keeps doing ordinary jobs. Watch for her orders and zoom out to see [the village grow](captures/Growth.png). The bakery makes bread until you choose biscuits.
 
-Open your portrait or the troll menu and choose **Take over from Liv** to stop new orders immediately. Current projects continue. Cancel or demolish a workshop to end delegation and remove it. Playing as Liv also ends her appointment. Returning to **Village** alone leaves her in charge.
+Open your portrait or the troll menu and choose **[Take over from Liv](captures/Steward.png)** to stop new orders immediately. Current projects continue. Cancel or demolish a workshop to end delegation and remove it. Playing as Liv also ends her appointment. Returning to **Village** alone leaves her in charge.
 
 ### Settings and saves
 
@@ -75,7 +75,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It also checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 
