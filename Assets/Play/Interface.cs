@@ -12,11 +12,12 @@ namespace Hills
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
-        bool more;
+        bool orders;
         readonly List<Rect> zones=new List<Rect>();
         GUIStyle font;
         void LoadArt()
         {
+            LoadCarving();
             wash=new Texture2D(96,64,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
             for(int y=0;y<64;y++)
                 for(int x=0;x<96;x++)
@@ -54,8 +55,8 @@ namespace Hills
         {
             var r=new Rect(x,y,width,44);
             bool highlight=selected || r.Contains(Event.current.mousePosition);
-            if(highlight) Box(r,Pine,9);
-            Label(x,y,width,44,name,narrow?14:17,true,highlight ? Cream : Pine);
+            if(highlight) Inset(new Rect(x,y+3,width,38),selected?Gold:Moss);
+            Label(x,y,width,44,name,narrow?15:17,true,selected ? Pine : Cream);
             return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         bool OverInterface(Vector2 p)
@@ -70,23 +71,22 @@ namespace Hills
         {
             Rect r=new Rect(x,y,w,h);
             if(Event.current.type==EventType.Repaint) zones.Add(r);
-            Box(new Rect(x,y+3,w,h),new Color(0,0,0,.24f),15);
-            Box(r,Pine,15);
-            Box(new Rect(x+2,y+2,w-4,h-4),Cream,13);
+            Box(new Rect(x,y+3,w,h),new Color(.06f,.025f,.01f,.55f),5);
+            FramePanel(r);
         }
         void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null)
         {
             font.fontSize=size;
-            font.normal.textColor=c??Pine;
-            font.fontStyle=bold ? FontStyle.Bold : FontStyle.Normal;
+            font.normal.textColor=c??Cream;
+            font.font=bold ? lettering : null;
             GUI.Label(new Rect(x,y,w,h),s,font);
         }
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44)
         {
             var r=new Rect(x,y,w,h);
             bool hot=enabled && r.Contains(Event.current.mousePosition);
-            Box(r,!enabled ? new Color(.78f,.78f,.69f) : active ? Gold : hot ? Moss : Pine);
-            Label(x,y,w,h,s,size,true,active || !enabled ? Pine : Cream);
+            Inset(r,!enabled?Color.gray:active?Gold:hot?Moss:Pine);
+            Label(x,y,w,h,s,size,true,active && enabled ? Pine : Cream);
             return enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         void OnGUI()
@@ -100,141 +100,226 @@ namespace Hills
             if(!playing)
             {
                 GUI.DrawTexture(new Rect(0,0,W,H),vista,ScaleMode.ScaleAndCrop);
-                var mark=narrow ? new Rect(W/2-175,12,350,232) : new Rect(19,5,403,269);
+                var mark=narrow ? new Rect(W/2-175,12,350,232) : new Rect(12,2,386,257);
                 GUI.DrawTexture(new Rect(mark.center.x-242,0,540,374),wash);
                 GUI.DrawTexture(mark,logo,ScaleMode.ScaleToFit);
-                if(panel==Panel.Title)
-                {
-                    float y=H-232,x=narrow?W/2-130:54;
-                    Card(x,y,260,218);
-                    if(Button(x+10,y+10,240,saved==null?"Play":"Continue",true)) StartValley(saved);
-                    if(Button(x+10,y+61,240,saved==null?"How to play":"New valley"))
-                    { returnPanel=Panel.Title; Open(saved==null ? Panel.Guide : Panel.StartOver); }
-                    if(Button(x+10,y+112,240,"Settings")) Settings();
-#if UNITY_WEBGL
-                    Label(x+10,y+160,240,48,"Local browser save",16);
-#else
-                    if(Button(x+10,y+163,240,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
-#endif
-                }
+                if(panel==Panel.Title) Landing(mark.center.x);
             }
             else if(panel==Panel.Map) Hud();
             if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(Time.unscaledTime<toastUntil && toast.Length>0 && (panel==Panel.Map || panel==Panel.Settings))
             {
                 float width=Min(W-24,520);
-                Box(new Rect((W-width)/2,72,width,46),Pine);
+                FramePanel(new Rect((W-width)/2,72,width,46));
                 Label((W-width)/2+6,72,width-12,46,toast,16,true,Cream);
             }
 
         }
 
-        string Goal()
-        {
-            for(Kind k=Kind.Woodcutter;k<=Kind.Bakery;k++)
-            {
-                if(!town.Sites.Exists(s=>s.Kind==k)) return "Build a "+k+"   •   "+Jobs[(int)k];
-            }
-            if(town.Recipe) return town.BakeBiscuits ? "Keep the bakery supplied with bread" : "Four loaves delivered   •   Biscuits unlocked";
-            return $"Bring four loaves to the hall   •   {town.Available(Good.Bread)} / 4";
-        }
         static readonly string[] Jobs={"Village stores","Cut logs","Saw logs into planks","Gather stone","Grow grain","Mill grain into flour","Bake flour into bread"};
         void Hud()
         {
-            bool mini=W<760;
-            int[] goods=mini ? (Personal ? GardenGoods : BuildingGoods) : AllGoods;
-            float slot=mini ? 56 : 70;
-            Card(9,10,goods.Length*slot+8,48);
-            for(int i=0;i<goods.Length;i++)
-            {
-                float left=13+i*slot;
-                int item=goods[i];
-                Icon(left,mini?20:17,mini?28:34,item-1);
-                Label(left+(mini?27:33),12,slot-(mini?27:33),44,town.Stock[item].ToString(),mini?15:18,true);
-            }
-            if(GUI.Button(new Rect(9,10,goods.Length*slot+8,48),GUIContent.none,GUIStyle.none)) Open(Panel.Goods);
-            Card(W-186,10,177,48);
-            if(Tab(W-184,12,70,paused?"Resume":"Pause",paused)) paused=!paused;
-            if(Tab(W-114,12,42,speed+"x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
-            if(Tab(W-72,12,61,"Menu")) Settings();
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
+            if(orders || paused)
+            {
+                Card(W-159,8,151,52);
+                Box(new Rect(W-107,23,1,22),Brass,0);
+                Box(new Rect(W-65,23,1,22),Brass,0);
+                if(GUI.Button(new Rect(W-151,12,45,44),GUIContent.none,GUIStyle.none)) paused=!paused;
+                if(paused) Label(W-151,12,45,44,"Play",15,true,Gold);
+                else for(int i=0;i<2;i++) Box(new Rect(W-135+i*9,25,5,17),Cream,1);
+                if(Tab(W-106,12,40,speed+"x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
+                Emblem(W-56,20,28,14);
+                if(GUI.Button(new Rect(W-66,12,54,44),GUIContent.none,GUIStyle.none)) Settings();
+            }
 
             float x=W/2-185,y=H-65;
-            if(!narrow)
-            {
-                Card(W-121,y,112,54);
-                if(Tab(W-117,y+5,52,"−")) Magnify(.8f);
-                if(Tab(W-65,y+5,52,"+")) Magnify(1.25f);
-            }
-            if(Personal) { GardenBar(x,y); return; }
+            if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool!=Tool.Inspect)
             {
                 bool place=tool==Tool.Place;
                 bool ok=target.HasValue && (!place || town.CanPlace(blueprint,target.Value.x,target.Value.y));
-                Card(x,y-38,370,92);
-                Label(x+8,y-35,354,38,place ? blueprint+"   /   "+(ok?"Meadow selected":"Tap open land") :
-                    !roadStart.HasValue?"Tap the start of your road":"Tap the end of your road",16,true);
+                Card(x,y-41,370,97);
+                Emblem(x+14,y-34,32,place ? 0 : 1);
+                string hint=place ? blueprint+(ok?"   ·   Site selected":"   ·   Choose open land") :
+                    !roadStart.HasValue?"Choose where the road starts":"Choose where the road ends";
+                Label(x+50,y-35,300,35,hint,17,true,Gold);
                 if(Button(x+6,y+4,209,place?"Build here":"Lay road",true,ok)) ConfirmTool();
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
             if(site>=0 || follow>=0) { Inspector(); return; }
-            Card(x,y,370,54);
-            if(Button(x+5,y+5,90,"Build",true)) Open(Panel.Construct);
-            if(Tab(x+96,y+5,87,"Road")) RoadMode();
-            if(Tab(x+183,y+5,101,"People")) Open(Panel.People);
-            if(Tab(x+284,y+5,81,"More",more)) more=!more;
-            if(more)
-            {
-                Card(x,y-59,370,54);
-                if(Tab(x+4,y-54,108,"Buildings")) Open(Panel.Buildings);
-                if(Tab(x+112,y-54,82,"Goods")) Open(Panel.Goods);
-                if(Tab(x+194,y-54,85,"Guide")) Open(Panel.Guide);
-                if(Tab(x+279,y-54,86,"Home")) Centre();
-            }
-            if(tip && !(Time.unscaledTime<toastUntil && toast.Length>0))
-            {
-                float width=Min(W-22,390);
-                if(Button((W-width)/2,68,width,Goal()+"   ×",false,true,14,38)) tip=false;
-            }
+            if(orders) { Orders(); return; }
+            bool tending=Personal && gardenTool!=PlotKind.Walk;
+            if(Badge(W-76,H-(tending?178:80))) orders=true;
+            if(tending) GardenBar();
         }
 
-        static readonly int[] AllGoods={1,2,3,4,5,6,7}, BuildingGoods={2,3,6}, GardenGoods={4,5,6};
-
-        void Inspector()
+        // Use the same carved mark at both font scales, independent of symbol coverage.
+        void Mark(Vector2 centre,bool plus,bool cross=false)
         {
-            float x=narrow ? W/2-158 : 22,y=H-270;
-            Card(x-10,y-6,336,260);
-            if(Button(x+264,y+2,50,"×")) { Deselect(); return; }
-            void Title(string s) => Label(x,y,260,48,s,23,true);
-            void Info(string s) => Label(x,y+48,316,49,s,17);
-            if(follow>=0)
+            if(cross)
             {
-                Worker worker=town.Workers[follow];
-                Portrait(follow,x+7,y,48);
-                Title(worker.Name); Info(worker.Status);
-                Label(x,y+103,316,55,"Carrying   /   "+worker.Cargo);
-                if(Button(x,y+150,316,"Play as "+worker.Name,true)) PlayAs();
-                if(Button(x,y+200,316,"Next villager")) SelectWorker((follow+1)%town.Workers.Count);
+                Label(centre.x-15,centre.y-16,30,30,"×",24,true);
+                return;
+            }
+            Box(new Rect(centre.x-9,centre.y-1.5f,18,3),Cream,1);
+            if(plus) Box(new Rect(centre.x-1.5f,centre.y-9,3,18),Cream,1);
+        }
+
+        bool Dismiss(Rect hit)
+        {
+            var c=hit.center;
+            bool hover=hit.Contains(Event.current.mousePosition) && !Input.touchSupported;
+            Box(new Rect(c.x-17,c.y-17,34,34),Brass,17);
+            Box(new Rect(c.x-15,c.y-15,30,30),hover?Moss:Pine,15);
+            Mark(c,true,true);
+            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+        }
+
+        bool ZoomKey(float x,float y,bool plus)
+        {
+            var hit=new Rect(x,y,60,44);
+            Inset(new Rect(x+3,y+3,54,38),hit.Contains(Event.current.mousePosition)?Moss:Pine);
+            Mark(hit.center,plus);
+            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+        }
+
+        void Orders()
+        {
+            float width=narrow ? 328 : 526;
+            float left=(W-width)/2,x=left+width-328,y=H-225;
+            StonePanel(new Rect(left,y,width,188));
+            if(narrow)
+            {
+                if(Personal) Portrait(town.Controlled,x+14,y,46);
+                else Emblem(x+14,y+3,39,7);
             }
             else
             {
-                var s=town.Sites[site];
-                Title(s.Kind+"   "+(site+1)); Info(s.Suspended?"Suspended":s.Status);
-                Label(x,y+96,316,45,s.Complete ? Jobs[(int)s.Kind] : $"Plank {s.Planks}/1    Stone {s.Stones}/{Town.StoneCost(s.Kind)}    {s.Progress:P0}");
-                if(!s.Complete)
-                {
-                    Box(new Rect(x+8,y+136,300,7),new Color(.86f,.79f,.62f),4);
-                    if(s.Progress>0) Box(new Rect(x+8,y+136,s.Progress*300,7),Moss,4);
-                }
-                if(site==0) { if(Button(x,y+150,316,"Inventory")) Open(Panel.Goods); return; }
-                if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
-                if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-                bool bakery=s.Complete && s.Kind==Kind.Bakery;
-                if(Button(x,y+200,bakery?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
-                if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits   /   "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
-                    town.BakeBiscuits=!town.BakeBiscuits;
+                float middle=(left+x)/2;
+                float span=x-left-16;
+                Box(new Rect(x-6,y+14,1,158),Brass,0);
+                if(Personal) Portrait(town.Controlled,middle-40,y,80);
+                else Sprite(new Rect(middle-39,y+1,78,78),workshops,new Rect(2,2,508,508));
+                Label(middle-span/2,y+78,span,24,Personal ? town.Workers[town.Controlled].Name : "Village hall",19,true,Gold);
+                string detail=Personal ? town.Workers[town.Controlled].Status : town.Workers.Count+" villagers";
+                Label(middle-span/2,y+101,span,31,detail,15);
+                if(ZoomKey(middle-60,y+132,false)) Magnify(.8f);
+                if(ZoomKey(middle,y+132,true)) Magnify(1.25f);
             }
+            Label(x+46,y,236,43,Personal ? (narrow ? town.Workers[town.Controlled].Name : "Garden tools") : "Village",23,true,Gold);
+            if(Dismiss(new Rect(x+270,y,44,44))) { orders=false; return; }
+            y+=44;
+            if(Personal)
+            {
+                for(int i=0;i<GardenTools.Length;i++)
+                {
+                    if(Command(x+i%4*82,y+i/4*70,GardenIcons[i],GardenTools[i],(int)gardenTool==i))
+                    {
+                        Choose((PlotKind)i);
+                        return;
+                    }
+                }
+                if(Command(x+164,y+70,2,"Find me"))
+                {
+                    var w=town.Workers[town.Controlled];
+                    world.Focus(w.X+.55f,w.Z-.55f);
+                    zoom=PersonalZoom;
+                    Choose(PlotKind.Walk);
+                }
+                if(Command(x+246,y+70,7,"Village")) Village();
+                return;
+            }
+            if(Command(x,y,0,"Build")) Open(Panel.Construct);
+            if(Command(x+82,y,1,"Road")) RoadMode();
+            if(Command(x+164,y,2,"People")) Open(Panel.People);
+            if(Command(x+246,y,13,"Buildings")) Open(Panel.Buildings);
+            if(Command(x,y+70,12,"Goods")) Open(Panel.Goods);
+            if(Command(x+82,y+70,8,"Decorate")) DecorateMode();
+            if(Command(x+164,y+70,7,"Home")) { orders=false; Centre(); }
+            if(Command(x+246,y+70,14,"Settings")) Settings();
+        }
+
+        void Inspector()
+        {
+            float x=W/2-158,y=H-286;
+            StonePanel(new Rect(x-6,y-3,328,256));
+            if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
+
+            void Heading(string name,string status)
+            {
+                var old=font.alignment;
+                font.alignment=TextAnchor.MiddleLeft;
+                Label(x+87,y+7,176,35,name,22,true,Gold);
+                Label(x+87,y+40,214,44,status,16);
+                font.alignment=old;
+                Box(new Rect(x+5,y+89,306,1),Brass,0);
+            }
+
+            void Detail(int icon,string text)
+            {
+                Icon(x+22,y+96,42,icon);
+                Label(x+71,y+94,235,46,text,17,true);
+            }
+
+            if(follow>=0)
+            {
+                Worker worker=town.Workers[follow];
+                Portrait(follow,x+1,y+5,79);
+                Heading(worker.Name,worker.Status);
+                if(worker.Cargo==Good.None) Label(x,y+94,316,46,"Empty-handed",17,true);
+                else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
+                if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
+                if(Button(x,y+200,316,"Next villager")) SelectWorker((follow+1)%town.Workers.Count);
+                return;
+            }
+
+            var s=town.Sites[site];
+            int id=(int)s.Kind;
+            if(site==0)
+            {
+                Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
+                Heading("Village hall",town.Workers.Count+" villagers");
+                Detail(15,"Village stores");
+                if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
+                Label(x,y+200,316,44,"Goods available at the hall",16);
+                return;
+            }
+
+            bool timber=id<=2 || id==6;
+            int tile=id==6?2:timber?id-1:id-2;
+            Sprite(new Rect(x+2,y+6,78,78),timber?nordic:workshops,
+                timber?ValleyWorld.Nordic[tile]:new Rect(tile%3*512+2,tile/3*512+2,508,508));
+            Heading(s.Kind+" "+(site+1),s.Suspended?"Suspended":s.Status);
+
+            bool bakery=s.Complete && s.Kind==Kind.Bakery;
+            if(s.Complete)
+            {
+                bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
+                Detail(biscuits ? 6 : id-1,biscuits ? "Bake bread into biscuits" : Jobs[id]);
+            }
+            else
+            {
+                int need=Town.StoneCost(s.Kind);
+                float start=x+(need>0?12:54);
+                Icon(start,y+94,36,1);
+                Label(start+38,y+93,52,38,s.Planks+" / 1",17,true);
+                if(need>0)
+                {
+                    Icon(start+100,y+94,36,2);
+                    Label(start+138,y+93,52,38,s.Stones+" / "+need,17,true);
+                }
+                Label(x+(need>0?224:177),y+93,78,38,RoundToInt(100*s.Progress)+"%",18,true,Gold);
+                Box(new Rect(x+7,y+132,302,10),Brass,4);
+                Box(new Rect(x+8,y+133,300,8),Ink,3);
+                if(s.Progress>0) Box(new Rect(x+9,y+134,s.Progress*298,6),Gold,3);
+            }
+            if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
+            if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended)) town.Suspend(site);
+            if(Button(x,y+200,bakery?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
+                town.BakeBiscuits=!town.BakeBiscuits;
         }
     }
 }

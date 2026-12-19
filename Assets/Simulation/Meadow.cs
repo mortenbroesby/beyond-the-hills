@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear }
+    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone }
 
     [Serializable]
     public class Plot
@@ -73,6 +73,35 @@ namespace Hills
             return Tend(Fine(x), Fine(z), PlotKind.Walk);
         }
 
+        static bool IsDecoration(PlotKind kind) =>
+            kind == PlotKind.Flowers || kind == PlotKind.Fence || kind == PlotKind.Stone;
+
+        Plot PlotAt(int gx, int gz)
+        {
+            foreach (Plot p in Plots)
+                if (p.GX == gx && p.GZ == gz) return p;
+            return null;
+        }
+
+        public string DecorationIssue(int gx, int gz, PlotKind tool) =>
+            DecorationIssue(gx, gz, tool, PlotAt(gx, gz));
+
+        string DecorationIssue(int gx, int gz, PlotKind tool, Plot plot)
+        {
+            if (tool != PlotKind.Clear && !IsDecoration(tool)) return "Choose a decoration";
+            if (plot != null && !IsDecoration(plot.Kind)) return "Leave grain for a villager";
+            return Obstacle(gx, gz, tool, plot);
+        }
+
+        public bool Decorate(int gx, int gz, PlotKind tool)
+        {
+            Plot plot = PlotAt(gx, gz);
+            if (DecorationIssue(gx, gz, tool, plot) != null) return false;
+            if (tool == PlotKind.Clear) Plots.Remove(plot);
+            else Plots.Add(new Plot { GX = gx, GZ = gz, Kind = tool });
+            return true;
+        }
+
         string Obstacle(int gx, int gz, PlotKind tool, Plot plot)
         {
             int x = Parent(gx), z = Parent(gz);
@@ -86,14 +115,14 @@ namespace Hills
                 if (plot == null || plot.Kind != PlotKind.Plant) return "Choose a grain crop";
                 return plot.Ripe ? null : "Grain is still growing";
             }
-            if (tool != PlotKind.Plant && tool != PlotKind.Flowers && tool != PlotKind.Fence) return "Choose a tool";
+            if (tool != PlotKind.Plant && !IsDecoration(tool)) return "Choose a tool";
             return plot == null ? null : "Clear this spot first";
         }
 
         public string Tend(int gx, int gz, PlotKind tool)
         {
             if (Controlled < 0) return "Take control of a villager first";
-            Plot p = Plots.Find(plot => plot.GX == gx && plot.GZ == gz);
+            Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p);
             if (reason != null) return reason;
             TargetGX = gx;
@@ -126,7 +155,7 @@ namespace Hills
                 return;
             }
             HasTarget = false;
-            Plot p = Plots.Find(plot => plot.GX == TargetGX && plot.GZ == TargetGZ);
+            Plot p = PlotAt(TargetGX, TargetGZ);
             string reason = Obstacle(TargetGX, TargetGZ, Tool, p);
             if (reason != null) { w.Status = reason; return; }
             if (Tool == PlotKind.Walk) { w.Status = "Under your control"; return; }

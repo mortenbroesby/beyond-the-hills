@@ -10,6 +10,27 @@ namespace Hills
 #if UNITY_STANDALONE_OSX
         string folder;
         int frame;
+        readonly float[] soundSamples=new float[1024];
+        float peak;
+        void VerifyMix()
+        {
+            var tracks=world.GetComponents<AudioSource>();
+            AudioSource Track(string name) => Array.Find(tracks,s=>s.clip && s.clip.name==name);
+            var tune=Track("Rowan"); var trees=Track("Birches"); var water=Track("Brook");
+            if(tracks.Length!=3 || !tune || !trees || !water) throw new Exception("Music assets");
+            world.Focus(8,0);
+            world.UpdateAtmosphere(2,false,true,true);
+            foreach(var track in tracks)
+                if(!track.loop || !track.isPlaying || track.volume<=0) throw new Exception("Loop "+track.name);
+            world.UpdateAtmosphere(2,false,false,true);
+            if(tune.isPlaying || !trees.isPlaying) throw new Exception("Music control");
+            world.Focus(0,0);
+            world.UpdateAtmosphere(2,false,true,true);
+            if(water.volume>0 || !tune.isPlaying) throw new Exception("Distance mix");
+            world.UpdateAtmosphere(2,false,true,false);
+            if(trees.isPlaying || !tune.isPlaying) throw new Exception("Nature control");
+            Debug.Log("VALLEY independent music and nature, distance mix passed");
+        }
         void StartProofIfRequested()
         {
             var args=Environment.GetCommandLineArgs();
@@ -28,11 +49,17 @@ namespace Hills
         {
             try
             {
+                if(playing)
+                {
+                    AudioListener.GetOutputData(soundSamples,0);
+                    foreach(float sample in soundSamples) peak=Mathf.Max(peak,Mathf.Abs(sample));
+                }
                 switch(++frame)
                 {
                     case 8: Shot("Title"); break;
                     case 12: StartValley(); break;
                     case 18:
+                        orders=false;
                         foreach(float span in new[]{2.4f,7.5f,16f,24f})
                         {
                             world.Size=span;
@@ -49,6 +76,8 @@ namespace Hills
                         }
                         world.Size=zoom;
                         Shot("Opening"); break;
+                    case 16: VerifyMix(); break;
+                    case 17: orders=true; Shot("Commands"); break;
                     case 19: Open(Panel.Construct); Shot("Build"); break;
                     case 20:
                         PlaceMode(Kind.Woodcutter);
@@ -95,7 +124,10 @@ namespace Hills
                         zoom=8.7f; world.Focus(-2,-1);
                         break;
                     case 44: Shot("Settlement"); break;
-                    case 48: zoom=3.8f; world.Focus(-4,-1); break;
+                    case 45: orders=true; Shot("Council"); break;
+                    case 46: Settings(); Shot("Settings"); break;
+                    case 47: SelectSite(2,false); Shot("Workshop"); break;
+                    case 48: Map(); Deselect(); zoom=3.8f; world.Focus(-4,-1); break;
                     case 57:
                         foreach(float span in new[]{2.4f,7.5f,16f,24f}) { world.Size=span; world.VerifyFoundations(); }
                         world.Size=zoom; Shot("Mill"); break;
@@ -120,7 +152,7 @@ namespace Hills
                         StartValley(); Open(Panel.People);
                         Shot("People"); break;
                     case 91:
-                        Map(); tip=false; zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
+                        Map(); zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
                         break;
                     case 93: Shot("Folk"); break;
                     case 94:
@@ -134,12 +166,15 @@ namespace Hills
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
                         break;
                     case 99: toast=""; Shot("Walk"); break;
+                    case 100: orders=true; Shot("Tools"); break;
                     case 101:
+                        orders=false;
                         for(int k=0;k<36;k++)
                         {
                             gardenTool=k<18 ? PlotKind.Plant : k<30 ? PlotKind.Flowers : PlotKind.Fence;
                             var pos=world.Ground(Town.FineCentre(4+k%6),Town.FineCentre(4+k/6));
                             Pick(world.View.WorldToScreenPoint(pos));
+                            ConfirmSpot();
                             Advance(3);
                             if(!town.Plots.Exists(p=>p.GX==4+k%6 && p.GZ==4+k/6))
                                 throw new Exception("fine pick "+k);
@@ -149,13 +184,15 @@ namespace Hills
                         StartValley(saved);
                         if(town.Controlled!=0 || !town.Plots[0].Ripe) throw new Exception("garden restore");
                         gardenTool=PlotKind.Harvest;
-                        FrameGarden(new Vector2Int(4,4));
+                        world.Focus(3.35f,2.65f);
+                        zoom=narrow ? 5.2f : 2.8f;
+                        SelectSpot(new Vector2Int(4,4));
                         toast="";
                         break;
                     case 108:
                         Shot("Planting"); break;
                     case 110:
-                        world.GardenCursor(0,0,false);
+                        world.HideGarden();
                         gardenCell=null;
                         zoom=3.98f;
                         world.Focus(1.6f,1.3f);
@@ -163,11 +200,32 @@ namespace Hills
                     case 118: Shot("Scale"); break;
                     case 120:
                         Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(4),Town.FineCentre(4))));
+                        ConfirmSpot();
                         Advance(10);
                         if(town.Plots.Count!=35 || town.Available(Good.Grain)!=1) throw new Exception("harvest");
                         Magnify(.1f);
                         if(town.Controlled!=-1) throw new Exception("return to management");
                         Debug.Log("VALLEY 36 plots, save, harvest, return passed");
+                        StartValley();
+                        DecorateMode();
+                        world.Focus(1.7f,1.3f);
+                        break;
+                    case 128:
+                        for(int k=0;k<6;k++)
+                        {
+                            Choose(k==2 ? PlotKind.Stone : k>3 ? PlotKind.Fence : PlotKind.Flowers);
+                            Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(4+k),Town.FineCentre(3))));
+                            ConfirmSpot();
+                        }
+                        if(town.Plots.Count!=6 || town.Controlled>=0) throw new Exception("Decorate");
+                        Choose(PlotKind.Flowers);
+                        SelectSpot(new Vector2Int(6,4));
+                        break;
+                    case 131: Shot("Decorate"); break;
+                    case 134:
+                        if(!Save() || saved.Town.Plots.Count!=6) throw new Exception("Decoration save");
+                        Debug.Log("VALLEY listener peak "+peak);
+                        if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
                 if(playing) Advance(.05f);

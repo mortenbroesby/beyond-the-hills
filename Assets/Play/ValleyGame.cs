@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove }
-        enum Tool { Inspect, Place, Road }
+        enum Tool { Inspect, Place, Road, Decorate }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -18,7 +18,7 @@ namespace Hills
         int site=-1, follow=-1, page, speed=1;
         float age, nextSave, toastUntil;
         string toast="";
-        bool paused, tip, reduced, reverse, debug;
+        bool paused, reduced, reverse, debug;
         bool music, nature;
         Vector2Int? roadStart, target;
         float zoom;
@@ -66,7 +66,6 @@ namespace Hills
             nextSave=age+60;
             speed=1;
             paused=false;
-            tip=PlayerPrefs.GetInt("tips",1)==1;
             Map();
             if(restore!=null) Notice("Valley restored");
         }
@@ -93,10 +92,11 @@ namespace Hills
         void OnApplicationPause(bool hidden) { if(hidden && playing && !proof) Save(); }
         void OnApplicationQuit() { if(playing && !proof) Save(); }
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
-        void Open(Panel p) { more=false; panel=p; page=0; dragging=false; }
+        void Open(Panel p) { orders=false; panel=p; page=0; dragging=false; }
         void Map()
         {
             Open(Panel.Map);
+            if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
             roadStart=target=null;
             world.HidePreview();
@@ -105,10 +105,11 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
-            if(more) { more=false; return; }
+            if(orders) { orders=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
+            else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
             else if(Personal) Village();
             else if(site!=-1 || follow!=-1) Deselect();
             else Settings();
@@ -154,44 +155,17 @@ namespace Hills
             speed=1;
             var w=town.Workers[town.Controlled];
             world.Focus(w.X+.55f,w.Z-.55f);
-            Notice("Tap to walk. Choose Plant to start a garden.");
+            Notice("Tap to walk. Open your portrait for tools.");
         }
 
         void Village()
         {
-            more=false;
+            orders=false;
             town.ReleaseControl();
             gardenCell=null;
-            world.GardenCursor(0,0,false);
+            world.HideGarden();
             zoom=7.5f;
             toast="";
-        }
-
-        void FrameGarden(Vector2Int spot)
-        {
-            gardenCell=spot;
-            world.GardenCursor(spot.x,spot.y,true);
-            // Leave room for the enlarged picker on the left.
-            int x=Town.Parent(Town.GardenStart(spot.x))+Town.Parcel/2;
-            int z=Town.Parent(Town.GardenStart(spot.y))+Town.Parcel/2;
-            if(narrow)
-            {
-                zoom=Max(3f,2.38f/Aspect);
-                float below=zoom*Min(.52f,315/H);
-                world.Focus(x-below,z+below);
-            }
-            else
-            {
-                zoom=2.55f;
-                world.Focus(x-.65f,z-1.15f);
-            }
-        }
-
-        void Tend(Vector2Int cell)
-        {
-            gardenCell=cell;
-            world.GardenCursor(cell.x,cell.y,true);
-            Notice(town.Tend(cell.x,cell.y,gardenTool));
         }
 
         void PlaceMode(Kind kind)
@@ -274,7 +248,7 @@ namespace Hills
             bool hud=OverInterface(point);
             if(Input.GetMouseButtonDown(0) && !hud)
             {
-                more=false;
+                if(orders) { orders=false; dragging=false; return; }
                 press=last=point;
                 dragging=true;
             }
@@ -292,12 +266,13 @@ namespace Hills
             if(!hud && Input.mouseScrollDelta.y!=0)
                 Magnify(Pow(1.13f,Clamp(Input.mouseScrollDelta.y,-3,3)*(reverse ? -1 : 1)));
             if(Input.GetMouseButtonDown(1)) Back();
-            if(Personal && gardenTool!=PlotKind.Walk && !hud && !Input.touchSupported && !dragging)
+            if((tool==Tool.Decorate || Personal && gardenTool!=PlotKind.Walk) && !gardenCell.HasValue && !hud && !Input.touchSupported && !dragging && !orders)
             {
                 var at=world.GroundAt(point);
-                world.GardenCursor(Town.Fine(at.x),Town.Fine(at.y),true);
+                int gx=Town.Fine(at.x),gz=Town.Fine(at.y);
+                world.ShowSpot(gx,gz,gardenTool,Personal || town.DecorationIssue(gx,gz,gardenTool)==null);
             }
-            if(tool!=Tool.Inspect)
+            if(tool==Tool.Place || tool==Tool.Road)
             {
                 var cell=target ?? Anchor(world.GroundAt(point));
                 bool valid=tool==Tool.Place ? town.CanPlace(blueprint,cell.x,cell.y) : town.CanRoad(cell.x,cell.y);
@@ -318,22 +293,10 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
-            if(Personal)
+            if(Personal || tool==Tool.Decorate)
             {
-                if(gardenTool==PlotKind.Walk)
-                {
-                    Notice(town.MoveTo(cell.x,cell.y));
-                }
-                else
-                {
-                    var spot=new Vector2Int(Town.Fine(at.x),Town.Fine(at.y));
-                    if(Input.touchSupported)
-                    {
-                        FrameGarden(spot);
-                        Notice("Tap a square in the garden panel.");
-                    }
-                    else Tend(spot);
-                }
+                if(Personal && gardenTool==PlotKind.Walk) Notice(town.MoveTo(cell.x,cell.y));
+                else SelectSpot(new Vector2Int(Town.Fine(at.x),Town.Fine(at.y)));
                 return;
             }
             if(tool==Tool.Place)

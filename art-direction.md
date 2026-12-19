@@ -61,18 +61,17 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 **Title.** Let the troll’s hands rest on the green lettering. Keep its mossy hair, small leaves and sleeping expression legible when the window shrinks. Preserve a quiet ivory area behind the mark, the sweep of the river and the distant sleeping hill. Produce separate logo and backdrop assets. Use Unity controls for **Play**, **Settings** and **Quit**. Play enters the real existing valley. Only show Continue if it can resume real saved state.
 
-**Shared interface.** Forest green carries the wordmark, main actions, icons and emphasis. Ivory carries quiet panels, secondary buttons and reversed text. Reserve red and ochre for the world. The orange highlights in 04 and 05 are superseded. Establish one theme with readable labels, generous hit areas, clear focus outlines and distinct normal, hover, pressed and disabled states. Pair colour with shape, text or an icon. Keep the terrain visible between compact groups.
+**Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
-**Settings.** Use the [04 layout](art/references/nordic/04-Settings-Layout.png) for a calm panel with aligned labels, values and a clear close action. Offer only functional preferences. Persist them across restarts separately from game saves. Open from title or play, preserve the prior pause and speed state, and return focus to the invoking control on close. Test both a running valley and an already paused one.
+**Valley.** Use [02](art/references/nordic/02-Isometric-Settlement.png) for the visual language. The earlier permanent HUD distribution in 05 is superseded.
 
-**Valley.** Use [02](art/references/nordic/02-Isometric-Settlement.png) for the visual language and [05](art/references/nordic/05-First-Delivery-Layout.png) for the distribution of information.
-
-| Position | Responsibility |
+| State | What to show |
 | --- | --- |
-| Upper left | Live stock with distinct log and plank icons. Keep goods in transit separate from free stock at the hall. |
-| Upper right | Pause, speed and Settings. Make the current state unmistakable. |
-| Lower left | A dismissible first tip or Marta’s activity. Avoid covering the route. |
-| Lower right | One selected building, its portrait, live status and relevant actions. For construction, include installed materials and progress. |
+| [Rest](captures/PortraitOpening.png) | One sleeping troll. No minimap, goal banner or stock strip. |
+| [Commands](captures/Council.png) | Group the portrait, relevant status and illustrated actions. Expose time and settings here. Keep Resume reachable during pause. |
+| [Inspection](captures/Workshop.png) | Selected subject, job, progress and relevant actions. For construction, show installed materials. |
+| [Personal play](captures/Tools.png) | The villager portrait or active tool replaces the troll. Preview one square at a time. |
+| Inventory | Keep goods in transit separate from free stock at the hall. Show building costs during planning. |
 
 **Tip guidance.** “Select a workshop to inspect it. Choose Prioritise to give it first call on the next available worker.” Selecting alone must leave the order untouched. Keep placement explicit. Distinguish pausing work from removing a site. Preserve access to logging through the woodcutter, follow, centre and reset. Protect progress on reset and quit, including keyboard and window close paths.
 
@@ -98,9 +97,9 @@ The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. 
 
 The [shared grid](Assets/Simulation/GridFootprint.cs) defines every playable footprint. Snap trunks and flower clusters to cell centres, reserve ground for the trunk and leave space for the crown near a busy path. Trees can meet in woodland. The [placement preview](captures/Preview.png) uses the finished workshop and the same bounds as construction, including the entrance strip. Keep the walking route clear of yard props.
 
-In [portrait](captures/PortraitOpening.png), keep stock and time at the top and the primary actions in one bottom row. Put secondary tools under More. Frame the selected patch above the enlarged [planting controls](captures/PortraitPlanting.png). Preserve the camera bearing in either orientation.
+In [portrait](captures/PortraitOpening.png), keep the badge within thumb reach. Open a two-row command panel above the bottom edge. Leave the world visible above compact [planting controls](captures/PortraitPlanting.png). Preserve corner proportions and mirror short sections of stone and timber to extend a frame. Preserve the camera bearing in either orientation.
 
-In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show the fine lattice only on the active tile. Keep its outline on the terrain, mark the controlled worker in gold and leave the bed visible below their feet. The enlarged planting panel supports touch selection.
+In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show only the selected square with a faint outline on the terrain. Preview the actual [decoration](captures/Decorate.png) at its final scale. Mark the controlled worker in gold and leave the bed visible below their feet.
 
 The wider valley uses the same camera at sizes 2.4, 7.5, 16 and 24. On level ground, the two road axes pitch 30° in opposite directions from the horizontal. Outside the central meadow routes follow the contours. The [foundation mesh](Assets/World/Foundations.cs) fits two measured edges on each rectangular workshop illustration to those axes. The Mac player verifies 12 selected edges at all four sizes. This includes the farm fence and quarry loading platform. The round windmill has no rectangular sill to calibrate. Check the [road](captures/Road.png) and [full valley](captures/Valley.png) visually as well. Measurements apply to the selected anchors, not every painted line.
 

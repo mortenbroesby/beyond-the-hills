@@ -170,7 +170,7 @@ namespace Hills
         public void HidePreview()
         {
             if(preview) preview.gameObject.SetActive(false);
-            GardenCursor(0,0,false);
+            HideGarden();
         }
 
         // The hall is never a build option. A missing workshop means a road node.
@@ -178,7 +178,7 @@ namespace Hills
         {
             bool building=kind!=Kind.Hall;
             var bounds=building ? Town.Yard(x,z) : Town.StepArea(x,z);
-            GuideArea(bounds,0,0,valid ? 1 : -1);
+            GuideArea(bounds,valid);
             if(!building || !valid)
             {
                 if(preview) preview.gameObject.SetActive(false);

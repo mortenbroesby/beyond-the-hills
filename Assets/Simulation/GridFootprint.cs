@@ -28,8 +28,6 @@ namespace Hills
     public partial class Town
     {
         public const int Parcel = 3, Subdivisions = 2, GardenSide = Parcel * Subdivisions;
-        public static int GardenStart(int cell) =>
-            (int)Math.Floor((cell + Subdivisions) / (double)GardenSide) * GardenSide - Subdivisions;
         public static int Fine(float position) => (int)Math.Floor((position + .5d) * Subdivisions);
         public static float FineCentre(int cell) => (cell + .5f) / Subdivisions - .5f;
         public static int Parent(int cell) => (int)Math.Floor((double)cell / Subdivisions);

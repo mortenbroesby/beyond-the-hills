@@ -8,23 +8,33 @@ Grow a Nordic village from a single hall. Follow eight villagers from their firs
 
 ## First valley
 
-Choose **Play**. Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons. **More → Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 49 × 49 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
+Choose **Play**. Tap the sleeping troll at the bottom right for [village commands](captures/Commands.png). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 49 × 49 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need more stone than you start with. Workers choose jobs, move one load at a time and return products to the hall.
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
-### Play as a villager
+### Decorate the village
 
-Choose **People**, select a name and press **Play as**. Tap ground to walk there. Drag to look around. Under **More**, press the villager’s name to find them again.
+Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose **Flowers**, **Fence** or **Stone**. Tap open ground to preview one square. Tap elsewhere to adjust, then press **Place**. **Clear** in this menu removes only decorations. **Done** returns to the village. No villager or supplies are needed.
 
-One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Pick **Plant**, **More → Flowers** or **More → Fence** and choose open ground near the hall. On touchscreens, tap the land first, then choose a square in the enlarged panel. A mouse click acts directly. The panel’s columns run up-right on the land and its rows run down-right. Wait for the villager to arrive before giving another order. **More → Clear** removes one item.
+## Play as a villager
+
+Choose **People**, select a name and press **Play as**. Tap ground to walk there. Drag to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
+
+One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Plant**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
 Grain turns golden after 30 seconds of valley time. **Harvest** sends the villager back to the hall with one grain for the mill. Zoom out or choose **Village** to return them to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
-Tap the stock display for all seven goods. In portrait it highlights planks, stone and bread in village mode or grain, flour and bread in personal mode. **More → Goods** separates carried loads and materials held outside the hall. **Menu** includes motion, hints, save and restore. Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
+### Settings and saves
+
+Use the troll’s **Goods** command or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. The resting view keeps those counts hidden.
+
+[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. The original score *Rowan at the Ford* begins when you enter the valley. Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
+
+Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
 | Key | Action |
 | --- | --- |
@@ -53,23 +63,29 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 ## Captures
 
+[Village commands](captures/Council.png) · [Workshop inspection](captures/Workshop.png) · [Personal tools](captures/Tools.png) · [Settings](captures/Settings.png)
+
 [Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Workshop menu](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
 
 [Title](captures/Title.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
-The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It also checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation and recovery. These checks do not establish human playtime or iPhone performance.
+
+### Art and sound sources
+
+[Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 
-One fixed valley, eight inhabitants, six workshop types and an open-ended bakery goal. The game has no audio, seasons, population growth or character progression. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+One fixed valley, eight inhabitants, six workshop types and an open-ended bakery goal. The game has no seasons, population growth or character progression. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 
 ### Browser verification
 
-At 390 × 844 in portrait, select a villager, walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Verify the toolbar and selection survive the change.
+At 390 × 844 in portrait, select a villager, walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Choose Village, place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
 
-At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the title, reload and continue. Check More → Buildings for the site. Order the five remaining workshops and run at 6×. Enable biscuits after four loaves reach the hall. Zoom in and out and lay a road. Check the hall, settlement and the far bank on an iPhone before drawing conclusions about device performance.
+At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the title, reload and continue. Check Buildings for the site. Order the five remaining workshops and run at 6×. Enable biscuits after four loaves reach the hall. Zoom in and out and lay a road. Check the hall, settlement and the far bank on an iPhone before drawing conclusions about device performance.
 
 ## Publishing
 

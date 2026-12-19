@@ -34,7 +34,7 @@ namespace Hills
                     float x=Town.FineCentre(cell.x), z=Town.FineCentre(cell.y);
                     bool odd=((cell.x+cell.y)&1)!=0;
                     bool fence=plot.Kind==PlotKind.Fence;
-                    int tile=fence ? 12 : plot.Kind==PlotKind.Flowers ? (odd ? 8 : 9) : plot.Ripe ? 3 : 11;
+                    int tile=PlotTile(plot.Kind,cell.x,cell.y);
                     var root=Root(plot.Kind.ToString(),x,z);
                     if (plot.Kind==PlotKind.Plant && plot.Ripe)
                     {
@@ -51,7 +51,7 @@ namespace Hills
                     soil.transform.localPosition=new Vector3(-Width*.5f,.01f,-Width*.5f);
                     soil.transform.localScale=new Vector3(Width,Width,1);
                     props.Clear();
-                    props.SetFloat("_Bed",fence ? 1 : 2);
+                    props.SetFloat("_Bed",plot.Kind==PlotKind.Plant ? 2 : 1);
                     soil.SetPropertyBlock(props);
                     bed=(root,plot.Kind,plot.Ripe);
                     beds[cell]=bed;
@@ -83,18 +83,41 @@ namespace Hills
 
         Material Guide => guide ? guide : (guide=Keep(new Material(Resources.Load<Shader>("GardenGuide"))));
 
-        // Follow the terrain at every crossing, including negative map coordinates.
-        public void GardenCursor(int gx,int gz,bool show)
+        static int PlotTile(PlotKind kind,int gx,int gz) =>
+            kind==PlotKind.Flowers ? ((gx+gz)%2!=0 ? 8 : 9) :
+            kind==PlotKind.Fence ? 12 : kind==PlotKind.Stone ? 10 : 11;
+
+        Transform sample;
+        int sampleTile;
+        public void HideGarden()
         {
-            if (!show)
-            {
-                if (gardenGrid) gardenGrid.enabled=false;
-                return;
-            }
-            GuideArea(new GridFootprint(Town.GardenStart(gx),Town.GardenStart(gz),Cells,Cells),gx,gz,0);
+            if(gardenGrid) gardenGrid.enabled=false;
+            if(sample) sample.gameObject.SetActive(false);
         }
 
-        void GuideArea(GridFootprint area,int gx,int gz,int previewState)
+        public void ShowSpot(int gx,int gz,PlotKind kind,bool valid)
+        {
+            GuideArea(new GridFootprint(gx,gz,1,1),valid);
+            bool show=valid && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
+            if(!show)
+            {
+                if(sample) sample.gameObject.SetActive(false);
+                return;
+            }
+            int tile=PlotTile(kind,gx,gz);
+            float x=Town.FineCentre(gx),z=Town.FineCentre(gz);
+            if(!sample || tile!=sampleTile)
+            {
+                if(sample) Destroy(sample.gameObject);
+                sampleTile=tile;
+                sample=Detail(tile,x,z,Width*(kind==PlotKind.Fence ? .91f : .93f));
+            }
+            sample.position=Ground(x,z);
+            sample.gameObject.SetActive(true);
+        }
+
+        // Subdivide the ground mesh only so the single outline follows elevation.
+        void GuideArea(GridFootprint area,bool valid)
         {
             if (!gardenGrid)
             {
@@ -105,7 +128,7 @@ namespace Hills
                     for(int i=0;i<=Cells;i++)
                     {
                         int n=j*Stride+i;
-                        uv[n]=new Vector2(i,j);
+                        uv[n]=new Vector2((float)i/Cells,(float)j/Cells);
                         if(i==Cells || j==Cells) continue;
                         int k=(Cells*j+i)*6;
                         indices[k]=n; indices[k+1]=n+1; indices[k+2]=n+Stride;
@@ -129,7 +152,7 @@ namespace Hills
                 gardenGrid.enabled=true;
             }
             props.Clear();
-            props.SetVector("_Cell",new Vector4(gx-area.GX,gz-area.GZ,Cells,previewState));
+            props.SetFloat("_Invalid",valid?0:1);
             gardenGrid.SetPropertyBlock(props);
         }
 

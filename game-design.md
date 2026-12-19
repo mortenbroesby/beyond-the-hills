@@ -58,13 +58,13 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start a fresh valley. Find the hall and inspect its three planks and two stone. Eight workers are ready to take jobs.
+1. Start a fresh valley. Tap the sleeping troll for commands or select an inhabitant or workshop directly. Find the hall and inspect its three planks and two stone. Eight workers are ready to take jobs.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
 4. Follow grain from the farm to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
-**Try a garden.** [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
+**Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
 
@@ -394,6 +394,8 @@ Use hand-drawn icons, forest green and ivory controls and compact contextual pan
 
 Look away from the figures in the panel. Can you tell whether grain is arriving, the mill is working and flour is leaving? Then select the mill and reconcile that impression with its counts. If the sails turn through a shutdown or a painted heap always looks full, the picture can mislead. The [three district studies](#reading-the-valley) specify what to look for.
 
+**Interaction amendment · 19 December 2026.** The earlier stock strip and proposed minimap put information within reach but competed with watching the valley. The owner asked to hide resources until needed, remove the map and give the expanded panels the character of a classic strategy game with Scandinavian materials. Keep one badge visible at rest. Select a subject directly or open the [command panel](captures/Commands.png). Keep stock in Goods, hall inspection and construction planning. Navigation uses pan, zoom and Home.
+
 **Visual amendment · 19 December 2026.** The old medieval ornament aimed to keep information compact and the village visible. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) replaces that styling and the subsequent contemporary direction with a [Nordic interface](art-direction.md#first-interaction). Retain legibility and direct control over site priority. In the target interaction, selecting a plot only inspects it. An explicit action changes the order. The proposed Suspend label describes the existing retention of installed material.
 
 <a id="decision-28"></a>
@@ -522,7 +524,7 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-An existing worker can leave the automatic roster to move and tend a garden. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. The planting panel groups squares into aligned 6 × 6 parcels. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Flowers and fence sections are decorative. Planting is free. Growth takes 30 simulation seconds. Harvesting moves one grain into the worker’s hands. Village mode returns the worker to the hall to resume automatic work.
+An existing worker can leave the automatic roster to move and tend a garden. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting is free. Growth takes 30 simulation seconds. Harvesting moves one grain into the worker’s hands. Village mode returns the worker to the hall to resume automatic work.
 
 Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 

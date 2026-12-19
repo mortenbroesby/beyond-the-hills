@@ -119,11 +119,6 @@ Console.WriteLine("Passed distant construction, bridge crossing and deliveries."
 
 for (int c = -150; c <= 150; c++)
     Check(Town.Fine(Town.FineCentre(c)) == c && Town.Parent(c) == (int)Math.Floor(c / 2d), "Two garden squares per walking step");
-for (int c = -49; c <= 49; c++)
-{
-    int first=Town.GardenStart(c);
-    Check(first<=c && c<first+Town.GardenSide && Town.GardenStart(first+5)==first, "Stable garden panel");
-}
 Check(Town.FineCentre(1)-Town.FineCentre(0)==.5f, "Garden scale");
 var meadow = new Town();
 Check(!meadow.TakeControl(-1) && meadow.TakeControl(0), "Select existing worker");
@@ -214,3 +209,45 @@ blocking.Tick(4);
 Check(!blocking.HasTarget && blocking.Workers[0].Cursor <= blocking.Workers[0].Path.Count, "Blocked path is safe to save");
 blocking.ReleaseControl();
 Until(blocking, () => blocking.Sites[1].Complete);
+
+var decor = new Town();
+Check(decor.Place(Kind.Farm, -7, -4) && decor.BuildRoad(4, 1, 5, 1), "Prepare decoration boundaries");
+decor.Tick(1);
+string beforeDecor = Save(decor);
+foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-49,0) })
+    Check(decor.DecorationIssue(cell.Item1, cell.Item2, PlotKind.Flowers) != null &&
+          !decor.Decorate(cell.Item1, cell.Item2, PlotKind.Flowers), "Reject buildings, yards, roads, bridge, banks and off-map cells");
+foreach (PlotKind invalid in new[] { PlotKind.Plant, PlotKind.Harvest, PlotKind.Walk, PlotKind.Clear, (PlotKind)99 })
+    Check(!decor.Decorate(6, 6, invalid), "Only place decorations on empty land");
+int gx = 6;
+foreach (PlotKind decoration in new[] { PlotKind.Flowers, PlotKind.Fence, PlotKind.Stone })
+{
+    Check(decor.DecorationIssue(gx, 6, decoration) == null && decor.Decorate(gx, 6, decoration), "Place decoration");
+    Check(!decor.Decorate(gx, 6, PlotKind.Stone), "No overwrite");
+    gx++;
+}
+Check(!decor.Place(Kind.Farm, 3, 3) && !decor.BuildRoad(3, 3, 6, 3), "Occupied ground stays protected");
+var restoredDecor = JsonSerializer.Deserialize<Town>(Save(decor), options);
+Check(Save(restoredDecor) == Save(decor), "Preserve decorations");
+for (gx = 6; gx < 9; gx++) Check(restoredDecor.Decorate(gx, 6, PlotKind.Clear), "Remove decoration");
+Check(Save(restoredDecor) == beforeDecor, "Decorating never changes workers, clock, cargo or stock");
+Check(restoredDecor.BuildRoad(3, 3, 6, 3), "Cleared ground is available");
+
+var garden = new Town();
+garden.TakeControl(0);
+garden.Tend(6, 6, PlotKind.Stone);
+Check(garden.Plots.Count == 0, "Personal stone placement still requires travel");
+Until(garden, () => garden.Plots.Count == 1);
+Check(garden.Plots[0].Kind == PlotKind.Stone, "Personal stone placed");
+garden.Tend(7, 6, PlotKind.Plant);
+Until(garden, () => garden.Plots.Count == 2);
+garden.ReleaseControl();
+foreach (int delay in new[] { 0, 31 })
+{
+    garden.Tick(delay);
+    string original = Save(garden);
+    foreach (PlotKind tool in Enum.GetValues<PlotKind>())
+        Check(garden.DecorationIssue(7, 6, tool) != null && !garden.Decorate(7, 6, tool), "Protect crops from management");
+    Check(Save(garden) == original, "No direct harvest or clearing of grain");
+}
+Console.WriteLine("Passed direct decoration, crop protection, personal stone placement and save replay.");
