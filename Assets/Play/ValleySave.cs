@@ -49,14 +49,13 @@ namespace Hills
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 for(int i=1;i<=3;i++)
-                    if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i || t.Veins[i-1]%i!=0) return null;
+                    if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
                 if(t.Depth>0 || t.HeadingUnderground)
                 {
                     if(t.Controlled<0 || t.Workers[t.Controlled].Gear!=Gear.Pickaxe ||
                         t.Workers[t.Controlled].Task!=Work.Manual || t.MiningTicks>t.MiningDuration ||
                         (t.HeadingUnderground && (!t.HasTarget || t.Depth!=0 || t.Tool!=PlotKind.Walk)) ||
-                        (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && (t.Veins[t.Depth-1]<t.Depth ||
-                            t.Workers[t.Controlled].Packed+t.Depth>Town.PackSize))) return null;
+                        (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return null;
                 }
                 foreach(var tree in t.Trees)
                     if(tree==null || tree.Kind!=PlotKind.Sapling || !Town.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
@@ -69,6 +68,7 @@ namespace Hills
                         (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>=120)) ||
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
+                        w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
                         w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
                         w.FreshGrain<0 || w.FreshGrain>w.Pack[(int)Good.Grain] ||
                         w.FreshLogs<0 || w.FreshLogs>w.Pack[(int)Good.Log] ||

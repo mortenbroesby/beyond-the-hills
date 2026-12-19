@@ -44,7 +44,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.DismissResident=>"Village mode",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Village mode",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
                 Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
@@ -68,6 +68,7 @@ namespace Hills
                     if(Button(x,y+86,width/2-4,"Keep playing")) Back();
                     else if(Button(x+width/2+4,y+86,width/2-4,"Dismiss",true)) ConfirmDismissal();
                     break;
+                case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
@@ -145,11 +146,30 @@ namespace Hills
         {
             int leader=town.Steward;
             string name=leader<0 ? "You" : town.Workers[leader].Name;
-            Portrait(leader<0?town.Player:leader,x+width/2-39,y+6,78);
-            Label(x,y+88,width,34,leader<0?"You govern":name+" · Steward",21,true,Gold);
-            Label(x+8,y+128,width-16,52,leader<0?"Appoint a villager to plan construction." :
-                town.Temporary?"You decide until you return to personal play." :
-                name+" orders workshops. You can still build, set priorities and inspect the village.",16);
+            var plan=town.NextOrder();
+            Portrait(leader<0?town.Player:leader,x+width/2-29,y,58);
+            Label(x,y+58,width,31,leader<0?"You govern":name+" · Steward",20,true,Gold);
+            Label(x+4,y+88,width-8,46,plan.Detail,16);
+            if(plan.Site>0 || plan.Ready)
+            {
+                bool suspended=plan.Site>0 && town.Sites[plan.Site].Suspended;
+                float span=suspended ? width/2-3 : width;
+                if(Button(x,y+137,span,"Show site",size:16))
+                {
+                    Map();
+                    Deselect();
+                    world.Focus(plan.X,plan.Z);
+                    zoom=5;
+                    if(!Personal && plan.Site>0) SelectSite(plan.Site,false);
+                    Notice(plan.Detail);
+                    return;
+                }
+                if(suspended && Button(x+span+6,y+137,span,"Resume work",size:16))
+                {
+                    town.Suspend(plan.Site);
+                    return;
+                }
+            }
             if(leader>=0)
             {
                 if(Button(x,y+190,width,town.Temporary?"Resume stewardship":"Take control for now",true))
@@ -216,8 +236,51 @@ namespace Hills
                 town.Entrance==null?"Finish or resume a quarry to enter the mine." :
                 "Pack logs for deeper seams. Unload ore at the forge.",15);
             Box(new Rect(x+6,y+345,width-12,1),Brass,0);
-            if(mine) Label(x,y+363,width,44,w.Name+" is your character",19,true,Gold);
-            else if(Button(x,y+363,width,"Make "+w.Name+" my character")) town.MakeMine();
+            if(Button(x,y+363,half,"Skills and tools",size:16))
+            {
+                neighbour=town.Controlled;
+                Open(Panel.Trades);
+            }
+            if(mine) Label(x+half+6,y+363,half,44,"You · "+w.Name,17,true,Gold);
+            else if(Button(x+half+6,y+363,half,"Make "+w.Name+" mine",size:15)) town.MakeMine();
+        }
+
+        int neighbour;
+        void Trades(float x,float y,float width)
+        {
+            Worker own=town.Workers[town.Controlled];
+            string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : (w.IronTool?"Iron ":"")+w.Gear;
+            float slot=width/4;
+            for(int i=0;i<town.Workers.Count;i++)
+            {
+                var cell=new Rect(x+i%4*slot,y+i/4*78,slot-3,75);
+                Inset(cell,i==neighbour ? Moss : Walnut);
+                Portrait(i,cell.center.x-24,cell.y+1,48);
+                Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);
+                if(GUI.Button(cell,GUIContent.none,GUIStyle.none)) neighbour=i;
+            }
+            Worker other=town.Workers[neighbour];
+            Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold);
+            Label(x,y+188,width,28,other.Status,15);
+            void Skill(int column,Gear gear,string label)
+            {
+                int n=other.Practice[(int)gear];
+                Label(x+width/3*column,y+219,width/3,52,label+"\n"+(n==Worker.Trained?"Skilled":n+" / "+Worker.Trained),16,true);
+            }
+            Skill(0,Gear.Hammer,"Building");
+            Skill(1,Gear.Axe,"Felling");
+            Skill(2,Gear.Pickaxe,"Mining");
+            Label(x,y+273,width,44,"Finish three jobs in a trade to cut its work time by about 10%.",15);
+            string hint=other==own ? "Pick a neighbour to compare tools." :
+                !town.AtHall ? "Walk to the hall to exchange tools." :
+                other.Task!=Work.Idle ? "Wait for "+other.Name+" to be free at the hall." :
+                own.Name+" · "+ToolName(own);
+            Label(x,y+318,width,45,hint,16,true,Gold);
+            float half=width/2-3;
+            if(Button(x,y+372,half,"Back to pack",size:16)) { Back(); return; }
+            string action=own.Gear==Gear.None?"Take tool":other.Gear==Gear.None?"Give tool":"Swap tools";
+            if(Button(x+half+6,y+372,half,action,true,town.CanExchangeTool(neighbour),16))
+                town.ExchangeTool(neighbour);
         }
 
         void Preferences(float x,float y,float width)

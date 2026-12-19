@@ -27,6 +27,29 @@ namespace Hills
             new WildFind { X = 19, Z = 13 }
         };
 
+        // Only a picked-clean valley gets a new patch at dawn. The stride is
+        // coprime to Width², so each day's search visits every cell at most once.
+        void RenewWildSeeds()
+        {
+            if (Finds.Count != 0) return;
+            int stride = Width * 17 + 13;
+            int cell = (Day % Cells) * stride % Cells;
+            for (int i = 0; i < Cells; i++, cell = (cell + stride) % Cells)
+            {
+                int x = CellX(cell), z = CellZ(cell);
+                var area = StepArea(x, z);
+                if (Math.Abs(x) + Math.Abs(z) < 6 || Occupied(area) || Claimed(x, z)) continue;
+                if (Recoveries.Exists(r => r.X == x && r.Z == z)) continue;
+                if (Workers.Exists(w => area.Contains(Fine(w.X), Fine(w.Z)) ||
+                    area.Contains(Fine(w.FootX), Fine(w.FootZ)) ||
+                    (w.Steps > 0 && w.Path[w.Cursor] == cell) ||
+                    (w.Task == Work.Recover && w.PickupX == x && w.PickupZ == z))) continue;
+                if (TravelTime(0, 1, x, z) < 0) continue;
+                Finds.Add(new WildFind { X = x, Z = z });
+                return;
+            }
+        }
+
         public WildFind FindAt(int x, int z)
         {
             foreach (WildFind find in Finds)

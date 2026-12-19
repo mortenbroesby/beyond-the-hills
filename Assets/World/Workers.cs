@@ -102,7 +102,8 @@ namespace Hills
                 if (chopping && !reduced)
                 {
                     // Wind up slowly and strike quickly around the boot pivot.
-                    float phase=(town.ChopTicks%Town.StrikeTicks)/(float)Town.StrikeTicks;
+                    int rhythm=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
+                    float phase=(town.ChopTicks%rhythm)/(float)rhythm;
                     float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
                     actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
                 }

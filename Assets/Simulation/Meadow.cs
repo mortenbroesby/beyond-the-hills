@@ -40,6 +40,7 @@ namespace Hills
         void FellFir(Worker worker, int x, int z)
         {
             Trees.Remove(TreeAt(x,z));
+            worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;
             worker.CarriesSeed = true;
         }

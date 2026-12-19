@@ -10,12 +10,13 @@ namespace Hills
         public bool ChopReady(Worker w)
         {
             int strikes = w.Gear == Gear.Axe ? (w.IronTool ? 1 : 2) : 3;
-            if (++ChopTicks >= strikes * StrikeTicks)
+            int rhythm = w.WorkTicks(Gear.Axe,StrikeTicks);
+            if (++ChopTicks >= strikes * rhythm)
             {
                 ChopTicks = 0;
                 return true;
             }
-            w.Status = "Chopping · " + (1 + (ChopTicks - 1) / StrikeTicks) + " / " + strikes;
+            w.Status = "Chopping · " + (1 + (ChopTicks - 1) / rhythm) + " / " + strikes;
             return false;
         }
     }

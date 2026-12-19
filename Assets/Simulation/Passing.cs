@@ -67,6 +67,9 @@ namespace Hills
             float vx = a.DeltaX - b.DeltaX, vz = a.DeltaZ - b.DeltaZ;
             float speed2 = vx * vx + vz * vz;
             float ahead = speed2 > 0 ? Math.Clamp(-(dx * vx + dz * vz) / speed2, 0, 3) : 0;
+            // Gate offsets can bring two people together even when their routes
+            // diverge. Separate their actual feet first at close range.
+            if (dx*dx+dz*dz < .44f*.44f) ahead=0;
             dx += vx * ahead;
             dz += vz * ahead;
             float gap = MathF.Sqrt(dx * dx + dz * dz);

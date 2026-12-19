@@ -47,6 +47,14 @@ namespace Hills
         public Good Cargo, Product;
         public bool CarriesSeed, PersonalGrain;
         public Gear Gear;
+        // The tool identifies the trade. Practice stays with the person.
+        public const int Trained = 3;
+        public int[] Practice = new int[4];
+        internal void Learn(Gear trade) => Practice[(int)trade] = Math.Min(Trained,Practice[(int)trade]+1);
+        public int WorkTicks(Gear trade,int ticks) =>
+            Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
+        internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
+            Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : 5) : 0);
         public bool IronTool;
         public int Ore;
         public int FreshLogs, FreshGrain;
@@ -189,36 +197,60 @@ namespace Hills
             // Consider one order every five simulation seconds. Leave lanes between yards.
             if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
+            var order = NextOrder();
+            if (order.Ready) Place(order.Project,order.X,order.Z);
+        }
+
+        // The council reads the same decision the steward will execute. Looking
+        // ahead never reserves supplies or advances the planning clock.
+        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
+        {
+            if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
+            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
+            if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
             foreach (Kind kind in Plan)
             {
                 bool built = false;
-                foreach (Site site in Sites)
+                for (int i=1; i<Sites.Count; i++)
                 {
+                    Site site = Sites[i];
                     if (site.Kind != kind) continue;
-                    if (site.Suspended || !site.Complete) return;
+                    if (site.Suspended || !site.Complete)
+                        return (kind,i,site.X,site.Z,false,site.Suspended ? $"{kind} paused" : $"{kind} · {site.Status}");
                     built = true;
                 }
-                if (built) continue;
-                OrderNearHall(kind);
-                return;
+                if (!built) return OrderNearHall(kind);
             }
-            // One cottage per day, once the bread chain works.
-            if (!Recipe || Beds >= Workers.Count || Beds >= 2*Day ||
-                Sites.Exists(s => s.Kind == Kind.Cottage && !s.Complete)) return;
-            OrderNearHall(Kind.Cottage);
+            if (!Recipe)
+                return (Kind.Bakery,-1,0,0,false,FarmNeedsSeed ? "Gather grain seeds to restart the farm." :
+                    $"First cottage after four loaves · {Available(Good.Bread)}/4");
+            if (Beds >= Workers.Count) return (Kind.Hall,-1,0,0,false,"Everyone is housed. All workshops are open.");
+            int home = Sites.FindIndex(s => s.Kind == Kind.Cottage && !s.Complete);
+            if (home >= 0)
+            {
+                Site s = Sites[home];
+                return (Kind.Cottage,home,s.X,s.Z,false,s.Suspended ? "Cottage paused" : $"Cottage · {s.Status}");
+            }
+            if (Beds >= 2*Day) return (Kind.Cottage,-1,0,0,false,"Next cottage tomorrow. One new home per day.");
+            return OrderNearHall(Kind.Cottage);
         }
 
-        void OrderNearHall(Kind kind)
+        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) OrderNearHall(Kind kind)
         {
-            if (!CanSpendPlank(kind) || Available(Good.Stone) < StoneCost(kind)) return;
+            if (!CanSpendPlank(kind)) return (kind,-1,0,0,false,Available(Good.Plank)==0 ?
+                $"{kind} needs one hall plank." : $"{kind} waits while planks are saved for timber.");
+            int stones = StoneCost(kind);
+            if (Available(Good.Stone)<stones)
+                return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
             for (int ring = 5; ring < Radius; ring += 5)
                 for (int z = -ring; z <= ring; z += 5)
                     for (int x = -ring; x <= ring; x += 5)
                     {
                         if (Math.Abs(x) != ring && Math.Abs(z) != ring) continue;
                         if (HasTarget && Yard(x, z).Contains(TargetGX, TargetGZ)) continue;
-                        if (Place(kind, x, z)) return;
+                        if (CanPlace(kind, x, z)) return (kind,-1,x,z,true,$"Next · {kind} in {(PlanningInterval-PlanningTicks+19)/20}s");
                     }
+            return (kind,-1,0,0,false,$"No clear yard for a {kind}. Choose a site manually.");
         }
 
         public void Prioritize(int site)
@@ -369,11 +401,12 @@ namespace Hills
                 s.Status = "Two beds";
                 return;
             }
+            Gear trade = !s.Complete ? Gear.Hammer : s.Kind==Kind.Woodcutter ? Gear.Axe : Gear.None;
             Worker free = null;
             foreach (Worker w in Workers)
             {
                 if (w.SiteIndex == index && w.Task != Work.Visit) return;
-                if (free == null && w.Task == Work.Idle) free = w;
+                if (w.Task == Work.Idle && (free == null || w.Suitability(trade)>free.Suitability(trade))) free = w;
             }
 
             Good product = Good.None, load = Good.None;
@@ -455,7 +488,8 @@ namespace Hills
                 worker.PickupX = x;
                 worker.PickupZ = z;
                 worker.Revision = -1;
-                worker.Timer = task == Work.Chop && worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40;
+                worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
+                    worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
                 worker.Status = task == Work.Chop ? "Felling a fir" : "Planting a fir";
                 shed.Status = worker.Name + " · " + worker.Status;
             }
@@ -578,7 +612,8 @@ namespace Hills
                     if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
                 }
                 w.Task = Work.Processing;
-                w.Timer = !s.Complete ? (w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : 120) : w.Product == Good.Biscuit ? 160 : 80;
+                w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : 120)
+                    : w.Product == Good.Biscuit ? 160 : 80;
                 w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
                 s.Status = w.Status;
                 return;
@@ -586,6 +621,7 @@ namespace Hills
             if (--w.Timer > 0) return;
             if (!s.Complete)
             {
+                w.Learn(Gear.Hammer);
                 s.Progress = 1;
                 s.Complete = true;
                 w.GoHome();

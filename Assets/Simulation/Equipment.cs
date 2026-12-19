@@ -92,6 +92,23 @@ namespace Hills
             return true;
         }
 
+        public bool CanExchangeTool(int other)
+        {
+            if (!AtHall || other<0 || other>=Workers.Count || other==Controlled) return false;
+            Worker a=Workers[Controlled], b=Workers[other];
+            return b.Task==Work.Idle && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
+                (a.Gear!=b.Gear || a.IronTool!=b.IronTool);
+        }
+
+        public bool ExchangeTool(int other)
+        {
+            if (!CanExchangeTool(other)) return false;
+            Worker a=Workers[Controlled], b=Workers[other];
+            (a.Gear,b.Gear)=(b.Gear,a.Gear);
+            (a.IronTool,b.IronTool)=(b.IronTool,a.IronTool);
+            return true;
+        }
+
         public bool Recycle()
         {
             if (!AtHall) return false;

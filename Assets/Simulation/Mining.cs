@@ -6,7 +6,8 @@ namespace Hills
         public int[] Veins = { 6, 12, 18 };
         public int Depth, MiningTicks, Ore, Iron;
         public bool HeadingUnderground;
-        public int MiningDuration => Controlled >= 0 && Workers[Controlled].IronTool ? 30 : 60;
+        public int MiningDuration => Controlled < 0 ? 60 :
+            Workers[Controlled].WorkTicks(Gear.Pickaxe,Workers[Controlled].IronTool ? 30 : 60);
 
         public Site Entrance => Sites.Find(s => s.Kind == Kind.Quarry && s.Complete && !s.Suspended);
 
@@ -44,8 +45,21 @@ namespace Hills
             return true;
         }
 
-        public bool CanMine => Depth > 0 && MiningTicks == 0 && Veins[Depth-1] >= Depth &&
-            Workers[Controlled].Gear == Gear.Pickaxe && Workers[Controlled].Packed + Depth <= PackSize;
+        // Pack contents and seam stock stay fixed during a swing, including across saves.
+        public int MiningYield
+        {
+            get
+            {
+                if (Depth == 0 || Controlled < 0 || Workers[Controlled].Gear != Gear.Pickaxe) return 0;
+                int room = PackSize - Workers[Controlled].Packed;
+                int left = Veins[Depth-1];
+                if (room <= 0 || left <= 0) return 0;
+                return room >= Depth && left >= Depth ? Depth : 1;
+            }
+        }
+
+        public bool CanMine => MiningTicks == 0 && Depth > 0 && MiningYield == Depth;
+        public bool CanChip => MiningTicks == 0 && Depth > 1 && MiningYield == 1;
 
         public bool MineOre()
         {
@@ -54,12 +68,21 @@ namespace Hills
             return true;
         }
 
+        public bool ChipOre()
+        {
+            if (!CanChip) return false;
+            MiningTicks = MiningDuration;
+            return true;
+        }
+
         void StepMine(Worker w)
         {
             if (!AtEntrance(w)) { Surface(); return; }
             if (MiningTicks == 0 || --MiningTicks > 0) return;
-            Veins[Depth-1] -= Depth;
-            w.Ore += Depth;
+            int amount = MiningYield;
+            Veins[Depth-1] -= amount;
+            w.Ore += amount;
+            if (amount>0) w.Learn(Gear.Pickaxe);
         }
 
         public void Surface()

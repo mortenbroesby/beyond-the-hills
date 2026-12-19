@@ -96,6 +96,7 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
+                RenewWildSeeds();
                 foreach (Worker w in Workers)
                     if (w.Task == Work.Rest || w.Task == Work.Sleeping) w.GoHome();
             }

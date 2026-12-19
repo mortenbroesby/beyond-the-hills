@@ -66,14 +66,22 @@ namespace Hills
                 Label(left+62,top+29,width-(left-x)-80,25,$"{town.Veins[i-1]} left   ·   {i} ore per haul",15);
             }
             bool busy=town.MiningTicks>0;
-            string detail=busy?"Breaking ore…" : town.Veins[town.Depth-1]==0?"Seam exhausted" :
-                !town.CanMine?"Not enough room for a full haul" :
+            int leftInSeam=town.Veins[town.Depth-1];
+            bool chip=town.Depth>1 && town.MiningYield==1;
+            string detail=busy?(chip?"Chipping one piece…":"Breaking ore…") :
+                leftInSeam==0?"Seam exhausted" :
+                w.Packed==Town.PackSize?"Pack full" :
+                chip?(leftInSeam<town.Depth?"Only fragments remain":"Too little space for a full haul") :
                 town.Depth==3?"Lowest level reached":"Each descent uses one packed log";
             Label(x,y+235,width,36,detail,15,true,Gold);
             if(busy) Box(new Rect(x+6,y+269,(width-12)*(1f-(float)town.MiningTicks/town.MiningDuration),4),Gold,2);
-            if(Button(x,y+282,width,$"Mine {town.Depth} ore",true,town.CanMine)) town.MineOre();
+            if(chip)
+            {
+                if(Button(x,y+282,width,$"Chip 1 ore · {town.MiningDuration/20f:0.#} s",true,town.CanChip)) town.ChipOre();
+            }
+            else if(Button(x,y+282,width,$"Mine {town.Depth} ore",true,town.CanMine)) town.MineOre();
             float half=width/2-3;
-            if(Button(x,y+336,half,"Descend",false,!busy && logs>0 && town.Depth<3)) town.Descend();
+            if(Button(x,y+336,half,"Descend · 1 log",false,!busy && logs>0 && town.Depth<3,16)) town.Descend();
             if(Button(x+half+6,y+336,half,"Surface")) { Back(); return; }
             Label(x,y+384,width,36,busy?"Leaving stops this swing.":"Return to the hall to smelt ore.",15);
         }

@@ -38,6 +38,25 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var agenda=Town.NewValley();
+var unchanged=Save(agenda);
+var forecast=agenda.NextOrder();
+Check(forecast.Ready && forecast.Project==Kind.Woodcutter && Save(agenda)==unchanged, "Council preview is read-only");
+agenda.Tick(5);
+Check(agenda.Sites[1].X==forecast.X && agenda.Sites[1].Z==forecast.Z,"Build where the council forecast");
+agenda.Suspend(1);
+Check(agenda.NextOrder().Site==1 && !agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"),"Show paused job");
+agenda.Suspend(1);
+Until(agenda,()=>agenda.Sites[1].Complete);
+Check(agenda.NextOrder().Project==Kind.Sawmill,"Resume next project");
+agenda.Stock[(int)Good.Plank]=0;
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("plank"),"Explain missing timber");
+agenda.DayTick=Town.NightTick;
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("morning"), "No night construction orders");
+agenda.TakeCharge(true);
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"), "Pause council");
+agenda.TakeCharge();
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("steward"), "Explain manual rule");
 var week = Town.NewValley();
 Check(week.Day==1 && week.Guidance && week.Beds==0 && week.Phase=="Morning", "Open with guidance at dawn");
 week.Tick(0);
@@ -58,6 +77,7 @@ resumedWeek.Tick(7*Town.DaySeconds-resumedWeek.DayTick/20f);
 Check(Save(week)==Save(resumedWeek) && !resumedWeek.Guidance, "Save and restore nightly routines and guidance");
 Check(week.Day==8 && week.MealsServed==56 && week.Beds==8 && week.Controlled==week.Player &&
     week.Workers.All(w=>week.HomeOf(w)!=null && week.Mood(w)=="Happy"), "A week with Liv, everyone housed and fed");
+Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Council recognises full housing");
 int house=week.Sites.FindIndex(s=>s.Kind==Kind.Cottage);
 Check(week.Demolish(house) && week.Beds==6 && week.Workers.Count(w=>week.HomeOf(w)==null)==2, "Loss of housing is visible");
 var hungry = new Town();
@@ -176,6 +196,23 @@ Check(pit.Descend() && pit.Depth==3 && !pit.Descend(), "Reach lowest seam");
 Check(pit.MineOre(), "Mine deep");
 pit.Tick(3);
 Check(pit.Workers[0].Ore==5 && pit.Veins[2]==15 && !pit.MineOre(), "Only take a full haul that fits");
+var chip=JsonSerializer.Deserialize<Town>(Save(pit),options);
+Check(chip.ChipOre() && !chip.ChipOre(), "One careful swing when almost full");
+chip.Tick(1);
+var abandoned=JsonSerializer.Deserialize<Town>(Save(chip),options);
+abandoned.Surface();
+Check(abandoned.Veins[2]==15 && abandoned.Workers[0].Ore==5,"Interrupted strike leaves seam untouched");
+chip=JsonSerializer.Deserialize<Town>(Save(chip),options);
+chip.Tick(2);
+Check(chip.Workers[0].Ore==6 && chip.Veins[2]==14 && !chip.CanChip,"One ore fits after restore");
+chip.Workers[0].Ore=0;
+chip.Veins[2]=2;
+for(int n=0;n<2;n++)
+{
+    Check(chip.ChipOre() && !chip.CanMine, "Recover a fragment");
+    chip.Tick(3);
+}
+Check(!chip.CanChip && chip.Veins[2]==0 && chip.Workers[0].Ore==2,"Finite seam exhausted exactly");
 pit.Surface();
 pit.MoveTo(0,1);
 Until(pit, () => pit.AtHall);
@@ -212,6 +249,47 @@ pit.MoveTo(0,1);
 Until(pit, () => pit.AtHall);
 Check(pit.Recycle() && pit.Iron==1 && !pit.Workers[0].IronTool, "Recover iron from old pickaxe");
 Check(pit.Equip(Gear.Hammer) && pit.Upgrade(), "Use recovered iron on hammer");
+var neighbours=Town.NewValley();
+neighbours.Iron=1;
+Check(neighbours.Equip(Gear.Axe) && neighbours.Upgrade(), "Prepare iron axe for a neighbour");
+var neighbour=neighbours.Workers[3];
+var giving=neighbours.Workers[0];
+int[] beforeGift=(int[])neighbours.Stock.Clone();
+Check(!neighbours.ExchangeTool(0) && !neighbours.ExchangeTool(99), "Reject self and unknown neighbour");
+Check(neighbours.ExchangeTool(3) && neighbour.Gear==Gear.Axe && neighbour.IronTool &&
+    giving.Gear==Gear.None && !giving.IronTool && beforeGift.SequenceEqual(neighbours.Stock), "Give a complete tool without creating materials");
+Check(neighbours.ExchangeTool(3) && giving.IronTool && neighbour.Gear==Gear.None, "Take back the same tool");
+neighbours.MoveTo(4,1);
+Check(!neighbours.ExchangeTool(3),"No handoffs on the road");
+Until(neighbours,()=>!neighbours.HasTarget);
+Check(!neighbours.ExchangeTool(3),"No remote equipment changes");
+var trained=new Town();
+var apprentice=trained.Workers[5];
+apprentice.Gear=Gear.Hammer;
+Check(trained.Place(Kind.Cottage,-5,0),"First apprentice project");
+Until(trained,()=>apprentice.Task==Work.Processing);
+Check(!trained.CanExchangeTool(5) && apprentice.Timer==80, "Available hammer holder automatically builds");
+trained.Suspend(1);
+Check(apprentice.Practice[(int)Gear.Hammer]==0,"Interrupted work grants no practice");
+Until(trained,()=>apprentice.Task==Work.Idle);
+trained.Suspend(1);
+Until(trained,()=>trained.Sites[1].Complete);
+Check(apprentice.Practice[(int)Gear.Hammer]==1,"One credit for one finished building");
+trained.Stock[(int)Good.Plank]=7;
+foreach(int x in new[]{-10,-15})
+{
+    Until(trained,()=>apprentice.Task==Work.Idle);
+    Check(trained.Place(Kind.Cottage,x,0),"Practice project");
+    Until(trained,()=>trained.Sites.Last().Complete);
+}
+Check(trained.TakeControl(5) && trained.TakeControl(1),"Change jobs and control");
+trained=JsonSerializer.Deserialize<Town>(Save(trained),options);
+apprentice=trained.Workers[5];
+Until(trained,()=>apprentice.Task==Work.Idle);
+Check(trained.Place(Kind.Cottage,-20,0),"Trained project");
+Until(trained,()=>apprentice.Task==Work.Processing);
+Check(apprentice.Timer==72 && apprentice.Practice[(int)Gear.Axe]==0, "Training shortens only the learned trade across saves");
+Console.WriteLine("Passed neighbour tools and persistent training.");
 var builder = Town.NewValley();
 builder.Stock[(int)Good.Plank]=4;
 builder.Iron=1;
@@ -289,7 +367,27 @@ while (wilds.Finds.Count>0)
     wilds = JsonSerializer.Deserialize<Town>(Save(wilds),options);
     Check(wilds.FindAt(patch.X,patch.Z)==null, "Patch depletion survives a checkpoint");
 }
-Console.WriteLine("Passed seed costs, farm suspension, and seven wild discoveries.");
+wilds.GrainSeeds=wilds.FirSeeds=0;
+wilds.DayTick=Town.DaySeconds*20-2;
+wilds.Tick(.05f);
+var dawn=JsonSerializer.Deserialize<Town>(Save(wilds),options);
+Check(dawn.Finds.Count==0,"A picked valley stays empty until dawn");
+wilds.Tick(.05f);
+dawn.Tick(.05f);
+var fresh=wilds.Finds.Single();
+Check(Save(wilds)==Save(dawn) && wilds.GrainSeeds==0 && wilds.FirSeeds==0 &&
+    wilds.TravelTime(0,1,fresh.X,fresh.Z)>0,"Dawn offers one reachable patch, no free seeds");
+dawn.Finds.Clear();
+dawn.Day--;
+dawn.DayTick=Town.DaySeconds*20-1;
+Check(dawn.BuildRoad(fresh.X,fresh.Z,fresh.X,fresh.Z),"Road through previous clearing");
+dawn.Tick(.05f);
+Check(dawn.Finds.Count==1 && dawn.FindAt(fresh.X,fresh.Z)==null,"Dawn skips a new road");
+wilds.Tick(Town.DaySeconds);
+Check(wilds.Finds.Single()==fresh && wilds.Tend(Town.Fine(fresh.X),Town.Fine(fresh.Z),PlotKind.Gather)=="","Unpicked find stays put");
+Until(wilds,()=>!wilds.HasTarget);
+Check(wilds.GrainSeeds==fresh.GrainSeeds && wilds.FirSeeds==fresh.FirSeeds && wilds.Finds.Count==0,"One reward after renewal");
+Console.WriteLine("Passed seed costs, farm suspension, wild discoveries and renewal.");
 
 var woods = new Town();
 woods.TakeControl(0);
