@@ -61,7 +61,14 @@ namespace Hills
                 }
                 switch(++frame)
                 {
-                    case 8: Shot("Title"); break;
+                    case 8:
+                        string release=Environment.GetEnvironmentVariable("VALLEY_RELEASE");
+                        if(!string.IsNullOrEmpty(release) && VersionLabel!="v1.0."+release)
+                            throw new Exception("Release label "+VersionLabel);
+                        Debug.Log("VALLEY version "+VersionLabel);
+                        Shot("Title"); break;
+                    case 9: Settings(); Shot("TitleSettings"); break;
+                    case 10: Back(); break;
                     case 12: StartValley(); break;
                     case 18:
                         orders=false;

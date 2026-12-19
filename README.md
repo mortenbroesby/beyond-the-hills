@@ -46,6 +46,8 @@ Open your portrait or the troll menu and choose **[Take over from Liv](captures/
 
 ### Settings and saves
 
+For a bug report, include the version shown at the bottom of the [main menu](captures/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
+
 Use the troll’s **Goods** command or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. The resting view keeps those counts hidden.
 
 [Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. The original score *Rowan at the Ford* begins when you enter the valley. Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
