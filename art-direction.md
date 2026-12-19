@@ -68,44 +68,39 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 | Upper left | Live stock with distinct log and plank icons. A load in transit is unavailable at the mill. |
 | Upper right | Pause, speed and Settings. Make the current state unmistakable. |
 | Lower left | A dismissible first tip or Marta’s activity. Avoid covering the route. |
-| Lower right | Selected plot, actual installed materials, progress and an explicit action appropriate to the order. |
+| Lower right | One selected building, its portrait, live status and relevant actions. For construction, include installed materials and progress. |
 
-**Proposed tip** “Select a bakery to inspect it. Choose Prioritise to send the next plank there.” Selecting alone must leave the order untouched. Keep an explicit Build action for an unopened site. Use **Suspend** and **Resume** for work that retains installed materials. Preserve access to logging, follow, centre and reset. Protect progress on reset and quit, including keyboard and window close paths.
+**Tip guidance** “Select a bakery to inspect it. Choose Prioritise to send the next plank there.” Selecting alone must leave the order untouched. Keep an explicit Build action for an unopened site. Use **Suspend** and **Resume** for work that retains installed materials. Preserve access to logging, follow, centre and reset. Protect progress on reset and quit, including keyboard and window close paths.
 
-These are future interaction requirements. [Today's controls](README.md#play) still place or prioritise on a plot click and call suspension Cancel. Keep [the existing transfer rules](game-design.md#play-today) intact. A choice made during delivery returns the plank to the mill before reassignment. Illustrate what actually happened, including when a site has no work.
+[Current controls](README.md#play) implement inspection before ordering. The tip opens as a dismissible panel. The [settlement interface](README.md#settlement-interface) keeps up to four resources visible. Use scrollable directories for the full lists of goods and buildings. Keep one contextual panel as the settlement grows. The simulation still calls suspension Cancel internally. A priority change during delivery returns the plank to the mill before reassignment.
 
 ## Current assessment
 
-Reviewed against `f6a681d` on 19 December 2026. These are source observations and comparisons with repository captures. No new Nordic gameplay, menu or settings screen is shown here.
+The [packaged-game captures](README.md#directional-porter-verification) show the first Nordic pass. The original measurements below describe the preceding build at `f6a681d`.
 
-| Area | Evidence in the current game | Consequence |
+| Area | Implemented | Remaining visual work |
 | --- | --- | --- |
-| First impression | [Startup](project.godot) opens [Valley](Valley.tscn) directly. [New valley](Hud.cs#L60-L66) resets immediately. [Escape](Valley.cs#L49-L59) quits. | The identity and safe entry flow are absent. A colour change alone cannot deliver them. |
-| District | [Settlement](captures/Settlement.png) and [finished bakery](captures/Bakery.png) show readable work sites, green terrain and a stream. Tile roofs, dark framing and repeated trees dominate. | Preserve work areas and the river. Rebuild the mill and one bakery around painted boards, white trim, moss and a mix of birch and spruce before expanding the kit. |
-| Geometry | [Camera](Valley.cs#L7-L14) is orthographic with zero yaw. [Landscape](Landscape.cs#L65-L86) gives flat building sheets a fixed tilt. [Terrain](Meadow.gdshader#L10-L24) draws paths from fixed waypoints. | Painted roof lines imply depth but cannot establish a common footprint. Changing yaw alone would turn those sheets obliquely to the camera. |
-| People | [Marta](Porter.cs) already uses both bearings, mirroring, boot anchors and three cargo states. [Pickup](captures/Pickup.png), [turn](captures/Follow.png) and [plank](captures/Plank.png) show a braid and soft cap with older clothing. | Preserve the cargo and walking states. Recheck projected directions and update the outfit from 03 before producing more residents. |
-| Interaction | [HUD](Hud.cs#L28-L100) uses fixed rectangles, brown and gold controls, disabled keyboard focus on buttons and two permanent order groups. [Picking](Valley.cs#L60-L86) calls Order directly. | Keep stock, activity and commands. Separate inspection from commitment and cover keyboard navigation, pause restoration and smaller windows. |
-| State | [Economy](Simulation/Economy.cs) governs custody and demand. [Site stages](Landscape.cs#L114-L129) change with deliveries. Workshop figures, pictured heaps and the wheel are painted into the scene. | Preserve real stages and counters. Separate moving machinery and variable piles from backgrounds before suggesting activity or quantity. No extra production or residents just to fill the picture. |
+| First impression | Separate landscape, sleeping troll wordmark and native controls. Shared settings and confirmation dialogs. | Check more display sizes and keyboard navigation on Windows. |
+| District | Red mill, yellow bakery, timber frame, birch and spruce share one atlas. | The older plot, props and masonry still need a consistent material treatment. The painted wheel and water spray are static. |
+| Projection | The fixed orthographic camera projects equal ground axes. Dragging uses the ground plane. Footprints keep one pivot across construction. | Individual painted roof edges are approximate. Test a route behind a roof before deciding whether it needs separate layers. |
+| People | Camera-relative ground travel drives the mirrored poses. Feet, cargo and the contact shadow follow the height surface. | Marta still uses the earlier walking sheets. Match the knitwear and dungarees from 03 and evaluate extra bearings for near-vertical travel. |
+| Interface | Ivory and forest green controls, stock icons, inspection, progress and explicit order actions. | Check smaller displays, text scaling and additional accessibility needs. |
 
 ### What the camera test showed
 
-A separate Godot 4.5.1 headless check used a 1280 × 720 SubViewport, an orthographic Camera3D, the current focus and distance, and camera sizes 16, 13.5 and 5. Subtract the projected origin from each projected unit endpoint using `UnprojectPosition`. These are projection measurements. They do not measure asset fit, performance or playability.
+A separate Godot 4.5.1 headless check used a 1280 × 720 SubViewport, an orthographic Camera3D, the original focus and distance, and camera sizes 16, 13.5 and 5. Subtract the projected origin from each projected unit endpoint using `UnprojectPosition`. These are projection measurements. They do not measure asset fit, performance or playability.
 
 | Ground unit at size 13.5 | X length | Z length | Screen angles from right, positive down |
 | --- | ---: | ---: | --- |
-| Current · yaw 0°, elevation 36° | 53.33 px | 31.35 px | 0°, 90° |
-| Candidate · yaw 45°, elevation 35.26439° | 43.55 px | 43.55 px | 30°, 150° |
+| Original · yaw 0°, elevation 36° | 53.33 px | 31.35 px | 0°, 90° |
+| Adopted · yaw 45°, elevation 35.26439° | 43.55 px | 43.55 px | 30°, 150° |
 
-The candidate retained equal lengths at sizes 16 and 5 (36.74 and 117.58 px respectively). The present camera retained a Z to X ratio of 0.588. Its angle of elevation is close. The missing yaw accounts for the large difference in the ground view.
+The candidate retained equal lengths at sizes 16 and 5 (36.74 and 117.58 px respectively). The original camera retained a Z to X ratio of 0.588. Its angle of elevation is close. The missing yaw accounts for the large difference in the ground view.
 
-**A route catches a problem the diamond cannot.** Project the mill at (0, 1) and the two [gate coordinates](Landscape.cs#L8-L11) with the existing height function. From mill to site 1 the screen bearing changes from −12.93° to +14.23°. Site 2 changes from +20.46° to +67.23°. Both go down the screen with the candidate. A rule based only on the sign of world Z will face the wrong way on one leg. Evaluate facing from the camera-relative ground tangent, excluding vertical bob. Check whether four views still suffice. Preserve simulation distances and order timing.
+**A route catches a problem the diamond cannot.** Project the mill at (0, 1) and the two [gate coordinates](Landscape.cs#L8-L11) with the existing height function. From mill to site 1 the screen bearing changes from −12.93° to +14.23°. Site 2 changes from +20.46° to +67.23°. Both go down the screen with the adopted camera. A rule based only on the sign of world Z will face the wrong way on one leg. Evaluate facing from the camera-relative ground tangent, excluding vertical bob. Check whether four views still suffice. Preserve simulation distances and order timing.
 
 ## Proposed sequence
 
-**Recommendation.** Keep Godot, C#, the height surface and the existing economy. First establish a common projection in the real valley. In parallel design the title and theme from 01. Defer bulk asset replacement until the owner can judge one representative route in motion. This is a plan for review, not an instruction to start a rewrite.
-
-1. **Prove the view.** In the same game, project a diagnostic grid and the existing gates. Adjust camera-relative dragging, framing, hit testing, sprite orientation and facing together. Recheck both destinations. Compare anchored illustrated layers with a shallow mesh for one roof only if overlap fails. Keep the simplest option that passes. Review a live trip at three scales before committing to a production method.
-2. **Make one journey representative.** Author one Nordic mill, the four stages of one bakery, a small vegetation set and Marta’s three load states from the approved wardrobe. Give the player a native title, shared theme and Play into this valley. Add one quiet folklore detail. Inspect the first minute on the laptop, including the gate, shadows and cargo through the bend.
-3. **Complete the interaction.** Implement the shared Settings path, contextual plot panel, explicit orders and progress protection. Retain the same simulation operations. Update UI tests alongside the changed input contract. Only extend the kit after visual review.
+Keep the working projection and economy. Review the [title and delivery](README.md#directional-porter-verification) at three scales before extending the kit. The next visual priority is Marta’s wardrobe and readable movement, then consistent construction art, moving machinery and a quiet folklore detail. Inspect tall-object occlusion in motion before choosing between layered illustrations and a shallow mesh. Keep input, scene and simulation tests together.
 
 **Evidence for approval.** Run the [headless and windowed checks](README.md#build-and-check). Keep the [economic tests](Tests/Program.cs) for priority diversion, interruption, recovery, cancellation and conservation. Verify inspection alone makes no order, an explicit switch returns the load and suspension retains installed planks. Test keyboard and mouse, persisted preferences, focus return, both pause states, reset and quit cancellation, and a small window. Capture title, settings, opening view and a busy delivery at far, middle and near zoom from the packaged game. Record device, resolution, timings, placeholders, untested paths and the largest remaining mismatch. Compare with 01–03 and the current baseline before scaling production.
