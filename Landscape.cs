@@ -15,7 +15,7 @@ public partial class Valley
     void Landscape()
     {
         yard = GD.Load<Texture2D>("res://ArtWork/Yard.png");
-        atlas = GD.Load<Texture2D>("res://ArtWork/Valley.png");
+        atlas = GD.Load<Texture2D>("res://ArtWork/Nordic.png");
         var mesh = new PlaneMesh { Size = new(44, 42), SubdivideWidth = 175, SubdivideDepth = 167 };
         var arrays = mesh.GetMeshArrays();
         var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -27,24 +27,29 @@ public partial class Valley
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Meadow.gdshader") };
         material.SetShaderParameter("meadow", GD.Load<Texture2D>("res://ArtWork/Grass.png"));
         AddChild(new MeshInstance3D { Mesh = land, MaterialOverride = material });
-        Building(0, -7, -.45f, 4.35f);
-        Building(1, 0, .60f, 4.7f);
+        woodcutter = Building(0, -7, -.45f, 4.35f);
+        mill = Building(1, 0, .60f, 4.7f);
         for (int i = 0; i < 2; i++)
         {
-            plots[i] = new Node3D { Position = Ground(Gates[i].X + .65f, Gates[i].Y - .52f) };
+            plots[i] = new Node3D { Name = $"Bakery{i + 1}", Position = Ground(Gates[i].X + .75f, Gates[i].Y - .75f) };
             AddChild(plots[i]);
+            Shadow(plots[i], 1.45f);
         }
         for (int i = 0; i < 250; i++)
         {
             float x = dice.NextSingle() * 33 - 16.5f, z = dice.NextSingle() * 29 - 15;
             if (Abs(x) < 10 && z > -8 && z < 9) continue;
             if (Abs(x + 2) < 1.6f && z < 0) continue;
-            Building(dice.Next(4, 6), x, z, 2 + dice.NextSingle() * 2.2f);
+            int tree = dice.Next(4, 6);
+            float size = 2 + dice.NextSingle() * 2.2f;
+            // Keep the first gate legible behind the near bank of trees.
+            if (x + z > 4 && x + z < 15 && Abs(x - z - 8) < 3) continue;
+            Building(tree, x, z, size);
         }
-        foreach (var (x, z) in new (float, float)[] { (-9, 2), (-5, -4), (2, -5), (9, 2), (-6, 7), (-1, 8), (2, 8), (-4, 3.8f) })
+        foreach (var (x, z) in new (float, float)[] { (-9, 2), (-5, -4), (2, -5), (11, -1), (-6, 7), (-1, 8), (2, 8), (-4, 3.8f) })
             Building(dice.Next(4, 6), x, z, 2.7f);
-        Building(8, -5.7f, .2f, 1.3f);
-        Building(8, 1.47f, .89f, 1.37f);
+        Building(8, -5.3f, -.55f, 1.3f);
+        Building(8, 2.1f, -1.1f, 1.37f);
         for (float z = -9; z < -.5f; z += .44f)
         {
             float centre = -1.85f - Sin(z * .7f) * .55f;
@@ -56,12 +61,19 @@ public partial class Valley
         AddChild(new DirectionalLight3D { RotationDegrees = new(-48, -35, 0), LightEnergy = 1.28f });
     }
 
-    void Building(int tile, float x, float z, float size)
+    Node3D Building(int tile, float x, float z, float size)
     {
         var root = new Node3D { Position = Ground(x, z) };
         AddChild(root);
         Illustration(root, tile, size);
+        Shadow(root, size * .41f);
+        return root;
     }
+
+    static readonly Rect2[] Regions = {
+            new(42,72,402,378), new(497,24,537,470), new(1040,0,496,496),
+            new(27,544,470,455), new(571,516,370,506), new(1100,516,370,508)
+        };
 
     void Illustration(Node3D root, int tile, float size)
     {
@@ -72,33 +84,49 @@ public partial class Valley
         {
             Texture = prop ? yard : atlas,
             RegionEnabled = true,
-            RegionRect = new Rect2(tile % columns * cell + 2, tile / columns * cell + 2, cell - 4, cell - 4),
+            RegionRect = prop ? new Rect2(tile % columns * cell + 2, tile / columns * cell + 2, cell - 4, cell - 4) : Regions[tile],
             PixelSize = size / (cell - 4),
-            Offset = new Vector2(0, cell * .43f),
-            RotationDegrees = new(-36, 0, 0),
+            Offset = new Vector2(0, prop ? cell * .43f : Regions[tile].Size.Y * .43f),
+            Rotation = camera.Rotation,
             AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
             AlphaScissorThreshold = .48f,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps
         };
         root.AddChild(sprite);
-        Shadow(root, size * .41f);
     }
 
-    static void Shadow(Node3D root, float r)
+    // Drape the contact patch over the meadow so uphill edges cannot cut through a sphere.
+    static MeshInstance3D Shadow(Node3D root, float radius, bool moving = false)
     {
-        var mat = new StandardMaterial3D
+        var plane = new PlaneMesh { Size = new(radius * 2, radius * 2), SubdivideWidth = 9, SubdivideDepth = 9 };
+        var arrays = plane.GetMeshArrays();
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var colors = new Color[vertices.Length];
+        for (int i = 0; i < vertices.Length; i++)
         {
-            AlbedoColor = new Color(.05f, .09f, .02f, .39f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+            var v = vertices[i];
+            float opacity = .46f * (1 - SmoothStep(.25f, 1, v.Length() / radius));
+            colors[i] = new Color(.05f, .09f, .02f, opacity);
+            var p = root.Position + v;
+            vertices[i].Y = (moving ? 0 : Height(p.X, p.Z) - root.Position.Y) + .014f;
+        }
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.Color] = colors;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var contact = new MeshInstance3D
+        {
+            Name = "Contact",
+            Mesh = mesh,
+            MaterialOverride = new StandardMaterial3D
+            {
+                VertexColorUseAsAlbedo = true,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+            }
         };
-        root.AddChild(new MeshInstance3D
-        {
-            Mesh = new SphereMesh(),
-            MaterialOverride = mat,
-            Scale = new(r * 2, .085f, r * .92f),
-            Position = new Vector3(.1f, .01f, 0)
-        });
+        root.AddChild(contact);
+        return contact;
     }
 
     static void Box(Node3D parent, Vector3 pos, Vector3 size, string color)
@@ -120,7 +148,8 @@ public partial class Valley
             if (stages[i] == stage) continue;
             stages[i] = stage;
             var plot = plots[i];
-            foreach (Node child in plot.GetChildren()) child.QueueFree();
+            foreach (Node child in plot.GetChildren())
+                if (child.Name != "Contact") child.QueueFree();
             int tile = count switch { 0 => 6, 1 => 7, 2 => 3, _ => 2 };
             Illustration(plot, tile, count == 0 ? 3.05f : 3.65f);
             for (int j = 0; j < count; j++) Box(plot, new(-1, .16f + j * .14f, .38f), new(1, .12f, .25f), "fdbb65");

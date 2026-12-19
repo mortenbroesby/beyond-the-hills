@@ -56,15 +56,15 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#play)*
 
-Today, clicking a plot issues an order. The [future inspection flow](art-direction.md#first-interaction) will separate those actions. Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
+Selecting a plot [inspects it](art-direction.md#first-interaction). Build, Prioritise and Resume issue orders. Try to get the first plank to the second bakery, then leave both sites unfinished for a moment. The two sites compete because one worker handles every stage. A trip to one site is time that cannot be spent serving the other. Use 1× so you have time to follow the return.
 
-1. Choose **New valley**. Site 1 is active. Site 2 is vacant. Watch Marta fetch a log, carry it to the mill and saw it. The HUD shows the current task. The [plank looks different from the log](captures/Plank.png).
-2. Wait for **Delivering to site 1**. Press Space while she still has the plank, choose **Build** for Bakery 2 and press Space again. That both opens the order and gives it priority. Look for **Returning plank** before she reaches the mill. The first site stays at zero. Marta brings the plank back to the mill before taking it to site 2. There is no second harvest for this load.
-3. Choose **Stop logging** before another pickup. Timber already in hand or at the mill can finish its journey. When the pipeline empties, look for **Waiting for timber**. If Marta was already on her way to the woods she may walk back empty. The site keeps its progress.
-4. Choose **Resume logging**. On the next plank trip to site 2, press **Cancel** for that site. The load stays with Marta until the mill. Site 1 can now use it. If you also cancel site 1 before she returns, the mill holds the plank while demand is absent.
-5. The first installed plank at site 2 is still there. **Resume** reopens that order with priority. An empty cancelled plot says **Build**. Finish the sites and compare [masonry](captures/Foundation.png) with the [finished bakery](captures/Bakery.png). A completed site cannot be cancelled. **New valley** discards the whole session.
+1. Choose **Play**, or confirm **New valley** from Settings. Site 1 is active. Site 2 is vacant. Watch Marta fetch a log, carry it to the mill and saw it. The HUD shows the current task. The [plank looks different from the log](captures/Plank.png).
+2. Wait for **Delivering to site 1**. Press Space while she still has the plank, select Bakery 2 and choose **Build** and press Space again. That both opens the order and gives it priority. Look for **Returning plank** before she reaches the mill. The first site stays at zero. Marta brings the plank back to the mill before taking it to site 2. There is no second harvest for this load.
+3. Select the woodcutter under **Buildings** and choose **Stop logging** before another pickup. Timber already in hand or at the mill can finish its journey. When the pipeline empties, look for **Waiting for timber**. If Marta was already on her way to the woods she may walk back empty. The site keeps its progress.
+4. Choose **Resume logging**. On the next plank trip to site 2, select Bakery 2 and press **Suspend** for that site. The load stays with Marta until the mill. Site 1 can now use it. If you also suspend site 1 before she returns, the mill holds the plank while demand is absent.
+5. The first installed plank at site 2 is still there. **Resume** reopens that order with priority. An empty suspended plot says **Build**. Finish the sites and compare [masonry](captures/Foundation.png) with the [finished bakery](captures/Bakery.png). A completed site cannot be cancelled. Confirming **New valley** discards the whole session.
 
-[Current quantities](#two-sets-of-numbers) · [Order and return logic](Simulation/Economy.cs#L45-L129) · [Button states](Hud.cs#L82-L101) · [Conservation and redirection tests](Tests/Program.cs#L10-L67) · [Windowed check](Tests/Play.gd#L118-L135)
+[Current quantities](#two-sets-of-numbers) · [Order and return logic](Simulation/Economy.cs#L45-L129) · [Button states](Hud.cs) · [Conservation and redirection tests](Tests/Program.cs#L10-L67) · [Windowed check](Tests/Play.gd)
 
 ## Who can use a load
 
@@ -82,7 +82,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** The small simulation counts harvested units, mill logs and planks, one carried item and installed planks. With its one-for-one recipe, harvested units equal mill stock plus cargo plus both sites’ installed totals. There is no reservation ledger or staging yard. Delivery and installation coincide. [Today's Cancel](#play-today) suspends an order. The [demo recovery proposal](#recovery-and-validation) considers returning loose deliveries. Salvage of fitted materials remains open.
+**Boundary today.** The small simulation counts harvested units, mill logs and planks, one carried item and installed planks. With its one-for-one recipe, harvested units equal mill stock plus cargo plus both sites’ installed totals. There is no reservation ledger or staging yard. Delivery and installation coincide. [Today's Suspend](#play-today) suspends an order. The [demo recovery proposal](#recovery-and-validation) considers returning loose deliveries. Salvage of fitted materials remains open.
 
 ## Getting started and exploring
 
@@ -430,7 +430,7 @@ The three earlier city-management studies below survive as **gameplay questions*
 
 Select the riverside sawmill. Keep its forest suppliers, open cutting floor, input piles, outgoing boards and a consumer in the same frame. A round cut end should still read as a log among other workers hauling pale, square planks. The wheel, saw and changing stacks should reveal activity. A compact selection panel can confirm the recipe and progress. Try stopping supply. Can you tell the difference between no timber, an idle saw and no room for boards?
 
-**Compare today.** [The actual district](captures/Settlement.png) has one moving worker. [Pickup](captures/Pickup.png) and [the bend](captures/Follow.png) show different bearings with the same load. The wheel, workers inside the painted mill, smoke and most piles are scenery. Trust Marta, the counters and the changing sites. A screenshot cannot prove stock ownership.
+**Compare today.** [The actual district](captures/Settlement.png) has one moving worker. [Pickup](captures/Pickup.png) and [the bend](captures/Follow.png) show the same load through a bend. The wheel, smoke and most piles are scenery. Trust Marta, the counters and the changing sites. A screenshot cannot prove stock ownership.
 
 ### Does the building need those planks?
 
@@ -454,7 +454,7 @@ This is a desktop-first hobby project with commercial potential. Windows and mac
 | [Retired Canvas study](prototype.md) | A scripted trip tested presentation. Its painted slope and time-derived inventory could not validate changing terrain or orders. The visual treatment was rejected. |
 | [Current stack](README.md#how-the-game-works) | Godot 4.5.1 .NET, C# and an orthographic camera. [Terrain and site stages](Landscape.cs), [shader](Meadow.gdshader), [illustrated worker](Porter.cs) and [controls](Valley.cs) present a [headlessly testable economy](Simulation/Economy.cs). A bearing and cargo select the walking frames. The original attached-rig idea is not a requirement. |
 
-The current camera is orthographic. It does not yet satisfy the [isometric ground-axis check](art-direction.md#what-the-camera-test-showed). Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
+The fixed orthographic camera passes the [isometric ground-axis check](art-direction.md#what-the-camera-test-showed). Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](README.md#art-inputs) and [verification conditions](README.md#directional-porter-verification).
 
 **Evidence still needed.** Check a slope behind both a tree and a roof, including foot contact, occlusion and picking. Compare shimmer and silhouette at the same three scales while several carriers overlap. Measure simulation and drawing separately as population grows. Verify Windows and other target hardware independently. Timing one worker on one Intel Mac cannot resolve those questions.
 
@@ -522,23 +522,23 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Reviewed against `f6a681ddddf5ea6150debfcbf1b6429ddee71f26` on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
+Updated for the [playable Nordic valley](README.md#directional-porter-verification) on 19 December 2026. Each ID links to the sole design answer. Evidence links point to the working repository so future readers can spot drift. For absent systems the linked file shows the nearest existing behaviour. Absence was assessed across the [scene](Valley.tscn), game sources and [simulation](Simulation/Economy.cs), not inferred from a missing button.
 
 | Decision | Current implementation and limits |
 | --- | --- |
 | [01 · Opening](#decision-01) | Absent. [Starting state](Simulation/Economy.cs#L8-L21) has one worker and two plots, no headquarters or hero. |
 | [02 · Paths](#decision-02) | Partial. [Fixed waypoints](Simulation/Economy.cs#L90-L129) and [painted routes](Meadow.gdshader) have no wear or road network. |
 | [03 · Hero travel](#decision-03) | Absent. [Follow](Valley.cs) moves the camera only. |
-| [04 · Combat](#decision-04) | Absent. [Pause](Valley.cs#L48-L86) has no combat orders. |
+| [04 · Combat](#decision-04) | Absent. [Pause](Valley.cs) has no combat orders. |
 | [05 · Discovery](#decision-05) | Absent. [The chain](Simulation/Economy.cs#L74-L129) stops at installed boards. |
 | [06 · Low fantasy](#decision-06) | Setting only. [A rural valley](captures/Settlement.png) has no supernatural progression. |
-| [07 · Culture](#decision-07) | Absent. [Site images](Landscape.cs#L114-L129) have fixed styles. No exchange. |
-| [08 · People](#decision-08) | Partial. [Marta](Porter.cs) has a recognisable look. [Restart](Hud.cs#L66) replaces the session. No persistent biography. |
+| [07 · Culture](#decision-07) | Absent. [Site images](Landscape.cs) have fixed styles. No exchange. |
+| [08 · People](#decision-08) | Partial. [Marta](Porter.cs) has a recognisable look. [Restart](Menu.cs) replaces the session. No persistent biography. |
 | [09 · World](#decision-09) | Partial. [Landscape](Landscape.cs) uses seeded decoration on one layout. No persistent generated world or distant settlements. |
 | [10 · Risk](#decision-10) | Absent. [Jobs](Simulation/Economy.cs#L21-L43) have no threat response. |
-| [11 · Placement](#decision-11) | Partial. [Two fixed gates](Landscape.cs#L9-L13) can receive orders. No footprint preview. |
-| [12 · Construction](#decision-12) | Partial. [Stages](Landscape.cs#L114-L129) follow plank counts. [Suspend and resume](Tests/Program.cs#L59-L67) retain installed goods. |
-| [13 · Population](#decision-13) | Absent. [One porter](Valley.cs#L19-L40) throughout. No arrival or departure model. |
+| [11 · Placement](#decision-11) | Partial. [Two fixed gates](Landscape.cs) can receive orders. No footprint preview. |
+| [12 · Construction](#decision-12) | Partial. [Stages](Landscape.cs) follow plank counts. [Suspend and resume](Tests/Program.cs#L59-L67) retain installed goods. |
+| [13 · Population](#decision-13) | Absent. [One porter](Valley.cs) throughout. No arrival or departure model. |
 | [14 · Hero histories](#decision-14) | Absent. [Worker state](Simulation/Economy.cs#L8-L25) has no recruitment or development. |
 | [15 · Research](#decision-15) | Absent. [Sawing](Simulation/Economy.cs#L112-L121) has one fixed conversion. |
 | [16 · Ownership](#decision-16) | Partial. [Shared counters](Simulation/Economy.cs#L8-L20) have no wages, trading or purses. |
@@ -546,16 +546,16 @@ Reviewed against `f6a681ddddf5ea6150debfcbf1b6429ddee71f26` on 19 December 2026.
 | [18 · Needs](#decision-18) | Absent. [Inventory](Simulation/Economy.cs#L8-L20) contains no food or household stores. |
 | [19 · Employment](#decision-19) | Partial. [One worker changes tasks](Simulation/Economy.cs#L74-L129). No hiring pool, tools or skill retention. |
 | [20 · Production](#decision-20) | Partial. [Harvest, saw, install](Simulation/Economy.cs#L90-L129) work. [Completed bakery](captures/Bakery.png) makes no bread. |
-| [21 · Terrain](#decision-21) | Partial. [Elevation](Landscape.cs#L1-L42) affects appearance. [Walking](Simulation/Economy.cs#L132-L146) uses planar distance. No editing or grade costs. |
-| [22 · Resources](#decision-22) | Absent as a mode. [Logging toggle](Hud.cs#L62) controls pickup, not depletion. |
+| [21 · Terrain](#decision-21) | Partial. [Elevation](Landscape.cs) affects appearance. [Walking](Simulation/Economy.cs#L132-L146) uses planar distance. No editing or grade costs. |
+| [22 · Resources](#decision-22) | Absent as a mode. [Logging toggle](Hud.cs) controls pickup, not depletion. |
 | [23 · Seasons](#decision-23) | Absent. [Clock](Simulation/Economy.cs#L61-L70) has ticks but no seasons. |
 | [24 · Transport](#decision-24) | Walking only. [Cargo](Porter.cs) has no vehicle or transfer system. |
 | [25 · Territory](#decision-25) | Absent. [World view](Valley.cs) has no claims or influence overlay. |
-| [26 · Camera](#decision-26) | Partial. Orthographic, unequal ground axes. [Three-scale picking](Tests/Play.gd#L61-L74) and [zoom](Valley.cs) use shared assets. Personal play is later. |
-| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs#L60-L103) shows orders, stock and worker state. No title screen, settings or separate plot inspection. |
-| [28 · Time](#decision-28) | Partial. [Buttons](Hud.cs#L62-L66) and [clock control](Valley.cs) allow pause, 1× and 3×. No day cycle. |
-| [29 · Planning](#decision-29) | Partial. [Click a plot or order](Valley.cs#L59-L86). No draft roads, copying or district tools. |
-| [30 · Sandbox](#decision-30) | Partial building choice. [Current end of work](Hud.cs#L82-L101) is two bakeries. No expedition loop. |
+| [26 · Camera](#decision-26) | Partial. Strict isometric projection with equal ground axes. [Three-scale picking](Tests/Play.gd) and [zoom](Valley.cs) use shared assets. Personal play is later. |
+| [27 · Interface](#decision-27) | Partial. [HUD](Hud.cs) shows orders, stock and worker state. The [title and settings](Menu.cs) share a theme with the [building and goods directories](Overview.cs). Inspection and ordering are separate. |
+| [28 · Time](#decision-28) | Partial. [Buttons](Hud.cs) and [clock control](Valley.cs) allow pause, 1× and 3×. No day cycle. |
+| [29 · Planning](#decision-29) | Partial. [Inspect a plot before ordering](Valley.cs). No draft roads, copying or district tools. |
+| [30 · Sandbox](#decision-30) | Partial building choice. [Current end of work](Hud.cs) is two bakeries. No expedition loop. |
 
 ## Open questions
 
