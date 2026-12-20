@@ -9,15 +9,16 @@ mkdir -p "$root/project"
 cd "$root"
 last=0
 if [[ -s processed ]]; then last=$(cat processed); fi
-# Include pushes that arrived while the laptop was asleep, in delivery order.
-gh api --paginate "repos/$repo/actions/workflows/valley.yml/runs?event=push&branch=main&per_page=100" \
-  --jq '.workflow_runs[] | [.run_number,.head_sha,.status,(.conclusion // "pending")] | @tsv' |
-  sort -n > runs.tmp
+# Only the latest push is eligible, even if an older success is available.
+gh api "repos/$repo/actions/workflows/valley.yml/runs?event=push&branch=main&per_page=1" \
+  --jq '.workflow_runs[] | [.run_number,.head_sha,.status,(.conclusion // "pending")] | @tsv' > runs.tmp
 while read -r number sha status result; do
   (( number > last )) || continue
   [[ "$status" == completed ]] || break
   [[ "$result" == success ]] || continue
   [[ "$sha" =~ ^[0-9a-f]{40}$ && "$number" =~ ^[0-9]+$ ]]
+  current=$(bash "$root/release-head.sh" "$repo" "$sha")
+  [[ $current == true ]] || break
   tag="valley-$number-${sha:0:8}"
   echo "$(date -u) $tag"
   if ! gh release view "$tag" -R "$repo" --json isDraft --jq '.isDraft' | grep -qx false; then
@@ -48,6 +49,8 @@ while read -r number sha status result; do
       zip -q "$root/$tag.zip" index.html version.json manifest.webmanifest troll.png Build/{Dusk,DuskWide}.jpg Build/Web.{data,wasm,loader.js,framework.js}
     )
     mv "$tag.zip" valley.zip
+    current=$(bash "$root/release-head.sh" "$repo" "$sha")
+    [[ $current == true ]] || break
     if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
       gh release create "$tag" --draft --target "$sha" --title "Valley $number" \
         --notes "Unity web build of $sha. Play at https://beyond-the-hills.vercel.app/" -R "$repo"
@@ -59,6 +62,8 @@ while read -r number sha status result; do
   live=$(curl -fsS --max-time 25 "https://mortenbroesby.github.io/beyond-the-hills/version.json?v=$sha" || true)
   if [[ "$live" != *"$sha"* ]]; then
     if [[ ! -f dispatched || "$(cat dispatched)" != "$tag" ]]; then
+      current=$(bash "$root/release-head.sh" "$repo" "$sha")
+      [[ $current == true ]] || break
       gh workflow run pages.yml --ref main -f "tag=$tag" -R "$repo"
       echo "$tag" > dispatched
     fi
