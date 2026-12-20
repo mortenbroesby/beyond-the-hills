@@ -112,11 +112,11 @@ One lantern exists per valley. You can store it in your personal chest or exchan
 
 ### Trade timber and recruit Runa
 
-Open **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the price board and choose **Visit**. When your visitor reaches the striped awning, choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+Open **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
 
 **Try a logging village.** Turn automatic building off if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
 
-**Invite Runa & play** is free. Runa has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for orders. To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
+**Invite Runa & play** is free. [See Runa](captures/Runa.png) · [Adventure orders](captures/HeroOrders.png) Runa has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for orders. To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
 
 ### Paths beyond the bridge
 
