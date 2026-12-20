@@ -1,0 +1,40 @@
+## ADDED Requirements
+
+### Requirement: Explicit road network
+
+Roads SHALL consist of deliberate cardinal connections separate from worn footpaths.
+
+#### Scenario: Overlap or obstruction
+
+- **WHEN** a player proposes a point, retraces any paved segment in either direction or crosses protected land
+- **THEN** the proposal is rejected without changing traffic, road links or revisions, including valid portions of a failed extension
+
+#### Scenario: Junctions and nearby tracks
+
+- **WHEN** new edges meet an existing end, branch or cross at a point
+- **THEN** the connections are accepted and persist after same-build restoration
+- **WHEN** workers walk between adjacent parallel roads or across a diagonal trail
+- **THEN** the gap is neither paved nor accelerated solely because its endpoints are paved
+
+### Requirement: Informed commitment
+
+Village road planning SHALL show the route, trip benefit and a separate confirmation.
+
+#### Scenario: Preview and revise
+
+- **WHEN** the player selects two endpoints
+- **THEN** display the route and length, show the current and proposed trip time for valid plans or explain the blockage, and allow the other elbow where applicable
+- **WHEN** the player cancels, changes the end or switches tools
+- **THEN** no road is laid and any superseded preview is removed
+
+#### Scenario: Working shortcut
+
+- **WHEN** the player confirms a valid road
+- **THEN** the committed trip matches its preview and visible paving follows only constructed edges
+- **WHEN** comparing the same plank delivery across a clear corridor with and without that road
+- **THEN** the paved delivery arrives earlier while an unpaved delivery still succeeds
+
+#### Scenario: Touch and mouse
+
+- **WHEN** planning from the village on phone or desktop
+- **THEN** projection follows the active camera and the controls leave the route adjustable without an accidental order
