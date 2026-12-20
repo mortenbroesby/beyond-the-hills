@@ -143,14 +143,15 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        static int Cost(int from,int to,bool stroll,int[] roads)
+        int Cost(int from,int to,bool stroll,int[] roads)
         {
             int run=Math.Abs(to-from);
-            if(run==Width+1 || run==Width-1) return stroll ? 21 : 13; // A diagonal covers √2 tiles.
+            bool diagonal=run==Width+1 || run==Width-1;
             int bit=run==1 ? 0 : 2;
             if(to<from) bit++;
-            bool paved=(roads[from]&(1<<bit))!=0;
-            return stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
+            bool paved=!diagonal && (roads[from]&(1<<bit))!=0;
+            int flat=diagonal ? (stroll ? 21 : 13) : stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
+            return flat+Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
         }
         int Route(int start, int end, List<int> path, bool stroll=false,int[] roads=null)
         {
@@ -213,7 +214,10 @@ namespace Hills
         void WalkFree(Worker w,float dx,float dz)
         {
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
-            float divisor=(Road(x,z) ? 4 : 9)*Math.Max(1,MathF.Sqrt(dx*dx+dz*dz));
+            bool paved=Road(x,z);
+            float length=MathF.Sqrt(dx*dx+dz*dz);
+            int uphill=Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length),paved);
+            float divisor=((paved ? 4 : 9)+uphill)*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
             foreach(var site in Sites)
