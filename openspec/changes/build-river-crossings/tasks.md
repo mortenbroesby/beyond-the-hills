@@ -1,0 +1,4 @@
+- [ ] 1. Gate routes and voyages on player-built spans, including restore.
+- [ ] 2. Add coastal relief, terrain rendering, preview and fishing.
+- [ ] 3. Check bridge orders, workers and crossings on Mac and in simulation.
+- [ ] 4. Owner playtest on phone and art review.
