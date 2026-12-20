@@ -14,3 +14,7 @@ Default to free play. Offer short, illustrated, self-paced lessons in the live v
 ## Impact
 
 Decisions 01, 04, 08, 27 and 30. Role selection, controls, saved tutorial state and help. Keep terrain, costs, stewardship, work and difficulty unchanged.
+
+## Player roadmap
+
+The owner wants the game introduction to explain the sandbox and its direction. Leave instructions to optional lessons. Replace How to play with a public roadmap shared by the game and repository.

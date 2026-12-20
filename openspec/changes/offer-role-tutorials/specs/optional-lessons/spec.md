@@ -14,3 +14,14 @@ The player SHALL choose free play or a role tutorial without losing normal contr
 #### Scenario: Leave and return
 - **WHEN** the player skips pages, dismisses a lesson and restores the same game
 - **THEN** the lesson stays dismissed, active work is preserved and tutorials are available again on request
+
+### Requirement: Read the game roadmap
+The game SHALL present the repository's player roadmap independently of tutorials.
+
+#### Scenario: Discover the game
+- **WHEN** a new player opens About & roadmap on the title screen
+- **THEN** they can browse what they can play now and distinguish it from the vision without entering a valley
+
+#### Scenario: Return with a save
+- **WHEN** a player opens the roadmap through Settings and closes it
+- **THEN** they return to Settings with the same game and tutorial state

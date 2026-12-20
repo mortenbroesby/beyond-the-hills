@@ -11,3 +11,8 @@
 - Chrome WebGL on the pre-crew build with the same tutorial code as the captures below (`162553f`). At 390 × 844 with touch emulation, skipped walking, chose Fish, exited on the way to the bank, saw the fishing timer continue and reopened Life as a resident via Tools → Tutorials. At 1280 × 720 with the mouse, left Free play selected, gathered, planted, harvested and returned grain to the hall without a lesson. Physical phone and Safari remain untested.
 - Rebuilt WebGL at `8c4078c`. With a mouse in Chrome, selected Tutorial and Village on Normal, skipped four pages and clicked Finish. The camp still offered Build, with all three planks and both stones intact. All 26 changes passed strict OpenSpec validation.
 - [Role choice](../../../captures/ChooseRole.png) · [Free play](../../../captures/FreeResident.png) · [Walking lesson](../../../captures/ResidentWalk.png) · [Resident fishing](../../../captures/PortraitResidentLesson.png) · [Village](../../../captures/PortraitVillageLesson.png) · [Tutorial menu](../../../captures/PortraitTutorials.png)
+
+## Player roadmap
+
+- [ ] 5. Replace the instructions with one player roadmap linked from the manual and rendered in the game.
+- [ ] 6. Check page navigation and return to title and Settings in portrait and landscape.
