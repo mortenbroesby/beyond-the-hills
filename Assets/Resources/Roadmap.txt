@@ -42,7 +42,11 @@ Free play is the default. Optional tutorials cover each role, the first harvest 
 
 ## How a village grows
 ### Follow a single plank
-A woodcutter brings in a log. The sawmill turns it into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
+The woodcutter stacks up to 18 logs under the roof. Tap the shed in Village to set the number of haulers. One starts on duty. When a sawmill needs wood, a hauler walks to the rack and takes a log straight to the mill. Set haulers to zero to handle deliveries yourself.
+
+As a resident, tap the woodcutter and walk to its gate to take a log. Bring it to a sawmill for planks, a warehouse for shared storage or the hall for forge fuel. Keep it in your pack for a mine brace.
+
+The sawmill turns one log into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
 
 The hall holds the supplies for construction. A worker has to fetch the material and carry it to the site. Watch the floor go down, the frame rise and the roof take shape. If nobody is there to do the work, the building waits.
 

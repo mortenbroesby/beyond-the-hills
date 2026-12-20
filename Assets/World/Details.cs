@@ -49,8 +49,11 @@ namespace Hills
 
         static Vector3 RackSlot(int index)
         {
-            int row=0, col=index;
-            while(col>=6-row) { col-=6-row; row++; }
+            int row=0;
+            while(index>=6-row) { index-=6-row; row++; }
+            // Fill the centre first so the first delivery clears the corner posts.
+            int direction=(6-row)%2==0 ? 1 : -1;
+            int col=(5-row)/2 + direction*(index%2==0 ? -index/2 : (index+1)/2);
             return new Vector3(-.82f+col*.252f+row*.126f,.37f+row*.217f,.34f+.016f*(index*3%5));
         }
 

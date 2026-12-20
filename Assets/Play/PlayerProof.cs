@@ -386,12 +386,13 @@ namespace Hills
                         Shot("FarSight");
                         break;
                     case 67:
-                        for(int i=0;i<200 && town.Hero==null;i++)
+                        // Hauling can occupy both night workers. Allow the next shift to arrive.
+                        for(int i=0;i<1400 && town.Hero==null;i++)
                         {
                             town.SendHero(town.Workers.FindIndex(town.Eligible),2);
                             Advance(.05f);
                         }
-                        if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit");
+                        if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit: "+town.BlockedJourney(2)+" at "+town.DayTick);
                         string journeyKey=ValleySave.Prefix+PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string intact=PlayerPrefs.GetString(journeyKey);
                         saved.Town.Hero.Cargo=Good.Bread;
@@ -1983,6 +1984,23 @@ namespace Hills
                         Debug.Log("VALLEY timber rack passed");
                         return;
                     case 433:
+                        SelectSite(1,true);
+                        Shot("VillageRack");
+                        return;
+                    case 434:
+                        Deselect();
+                        town.TakeControl(0);
+                        Advance(14);
+                        FrameRack(town.Sites[1]);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-7,4)+world.View.transform.up*1.15f));
+                        if(site!=1 || !Personal) throw new Exception("Resident rack picking");
+                        town.MoveTo(-7,5);
+                        Advance(20);
+                        if(!town.AtGate(town.Sites[1]) || !town.TakeLog(town.Sites[1])) throw new Exception("Resident rack pickup");
+                        world.Refresh(0);
+                        Shot("ResidentRack");
+                        return;
+                    case 435:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

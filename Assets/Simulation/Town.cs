@@ -350,6 +350,9 @@ namespace Hills
                     w.Revision = -1;
                 }
                 DispatchTimber();
+                reserveCrew=Haulers>0 && Workers.Count>(Controlled>=0 ? 2 : 1) &&
+                    Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended) &&
+                    Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete && !s.Suspended);
                 if (!HallReady) Assign(0);
                 if (Priority > 0) Assign(Priority);
                 for (int i = 1; i < Sites.Count; i++)
@@ -398,13 +401,27 @@ namespace Hills
             _ => Good.None
         };
 
-        public Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
+        public int HaulerLimit => Math.Max(1,Workers.Count-(Controlled>=0 ? 1 : 0)-1);
+
+        public bool IsHauler(Worker worker)
+        {
+            int remaining=Math.Min(Haulers,HaulerLimit);
+            for(int i=Workers.Count-1;i>=0 && remaining>0;i--)
+            {
+                if(i==Controlled) continue;
+                if(Workers[i]==worker) return true;
+                remaining--;
+            }
+            return false;
+        }
+
+        Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
         void DispatchTimber()
         {
             if(Haulers==0 || Available(Good.Log)>0 || Available(Good.Plank)>=BinLimit) return;
-            int free=Haulers;
+            int free=Math.Min(Haulers,HaulerLimit);
             foreach(var w in Workers)
                 if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
             for(int i=1;i<Sites.Count && free>0;i++)
@@ -414,7 +431,7 @@ namespace Hills
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
-                var porter=Workers.Find(w=>w.Task==Work.Idle);
+                var porter=Workers.Find(w=>w.Task==Work.Idle && IsHauler(w));
                 if(porter==null) return;
                 Site source=null;
                 int distance=int.MaxValue;
@@ -441,7 +458,13 @@ namespace Hills
         public bool CanDeliverLog(Site s)
         {
             if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
-            if(s.Kind==Kind.Warehouse) return Available(Good.Log)+Carried(Good.Log)<BinLimit;
+            if(s.Kind==Kind.Warehouse)
+            {
+                int spaceLeft=BinLimit-Available(Good.Log);
+                foreach(var carrier in Workers)
+                    if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft--;
+                return spaceLeft>0;
+            }
             if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
             int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : 1)-s.Logs;
             int index=Sites.IndexOf(s);
@@ -469,6 +492,7 @@ namespace Hills
             return true;
         }
 
+        bool reserveCrew;
         void Assign(int index)
         {
             Site s = Sites[index];
@@ -492,7 +516,7 @@ namespace Hills
             {
                 if(w.SiteIndex==index && w.Task!=Work.Visit && w.Task!=Work.Sleeping && w.Task!=Work.Rest &&
                     (!staged || ++assigned>=s.CrewLimit)) return;
-                if (w.Task == Work.Idle && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
+                if (w.Task == Work.Idle && (!reserveCrew || !IsHauler(w)) && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
             }
 
             if(fishing) { StaffHut(s,index,free); return; }

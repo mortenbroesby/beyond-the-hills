@@ -186,6 +186,14 @@ Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the t
 
 A planted fir grows through [four stages](captures/FirGrowth.gif). The seedling becomes a sapling after 15 seconds of valley time, a young fir at 30 seconds and a mature fir at 45 seconds. Only mature firs can be cut.
 
+### Follow a log
+
+An [empty shed](captures/RackEmpty.png) stays empty while the cutter walks back. Each delivery adds [one real log](captures/RackOne.png), settling from the centre out. At [18 logs](captures/RackFull.png) cutting stops until someone takes one.
+
+In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** and **+** set the hauling crew for the whole village. One villager starts on duty. When a sawmill needs a log and hall stock is empty, the hauler collects one from a stocked shed and walks it straight to the mill. Set the crew to zero to finish current trips and stop new ones.
+
+As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to gate**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
+
 The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge

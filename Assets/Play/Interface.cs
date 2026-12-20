@@ -315,7 +315,7 @@ namespace Hills
         {
             if(atlas) { AdventureMap(); return; }
             float x=W/2-158,y=H-286;
-            if(!narrow && (atKeeper || (site>0 && town.Sites[site].Kind==Kind.Farm && town.Sites[site].Complete)))
+            if(!narrow && (atKeeper || (site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)))
                 x=24;
             StonePanel(new Rect(x-6,y-3,328,256));
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
@@ -340,7 +340,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":""),
+                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
@@ -394,6 +394,13 @@ namespace Hills
 
             WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
             string activity=s.Suspended?"Suspended":s.Status;
+            if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
+            {
+                var crew=town.Workers.FindAll(town.IsHauler);
+                string names=crew.Count==0 ? "Manual hauling" : crew.Count<=2 ?
+                    "Haul · "+string.Join(", ",crew.ConvertAll(w=>w.Name)) : $"Village haulers · {crew.Count}";
+                activity+="\n"+names;
+            }
             Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
 
             if(Personal && s.Complete && (s.Kind==Kind.Woodcutter || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse))
@@ -402,7 +409,7 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/1" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
-                Label(x,y+94,316,46,$"{storage} · Pack {resident.Count(Good.Log)} logs",17,true,Gold);
+                Label(x,y+94,316,46,$"{storage} · Pack {resident.Count(Good.Log)}",17,true,Gold);
                 if(!town.AtGate(s))
                 {
                     if(Button(x,y+150,316,"Walk to gate",true)) Notice(town.MoveTo(s.X,s.Z+1));
@@ -448,8 +455,8 @@ namespace Hills
             {
                 Label(x,y+94,130,44,$"Logs {s.Logs}/{Site.LogCapacity}",17,true,Gold);
                 if(Button(x+130,y+94,44,"−",false,town.Haulers>0)) town.Haulers--;
-                Label(x+174,y+94,98,44,$"Haulers {town.Haulers}",16,true);
-                if(Button(x+272,y+94,44,"+",false,town.Haulers<town.Workers.Count)) town.Haulers++;
+                Label(x+174,y+94,98,44,$"Haulers {Min(town.Haulers,town.HaulerLimit)}",16,true);
+                if(Button(x+272,y+94,44,"+",false,town.Haulers<town.HaulerLimit)) town.Haulers++;
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Fishery)

@@ -153,8 +153,17 @@ namespace Hills
             Map(); Deselect();
             site=index;
             Site s=town.Sites[index];
-            if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
+            if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
+            else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
             else if(focus) world.Focus(s.X,s.Z);
+        }
+
+        void FrameRack(Site shed)
+        {
+            world.Focus(shed.X,shed.Z);
+            world.Size=zoom=narrow ? 4.6f : 3.4f;
+            world.Pan(narrow ? Vector2.up*(Screen.height*.055f) :
+                Vector2.right*(Screen.width*.18f)-Vector2.up*(Screen.height*.09f));
         }
 
         void SelectWorker(int index)
@@ -385,7 +394,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering || fishing) && !dragging)
+            if((walking || delivering || fishing) && !dragging && site<0)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);

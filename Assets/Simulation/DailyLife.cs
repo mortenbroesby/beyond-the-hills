@@ -158,7 +158,7 @@ namespace Hills
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
                 if (w.Task==Work.Visit || w.Task==Work.StrollHome) visiting++;
-                if (w.Task!=Work.Idle) continue;
+                if (w.Task!=Work.Idle || (reserveCrew && IsHauler(w))) continue;
                 idle++;
                 if (guest==null) guest=w;
             }
