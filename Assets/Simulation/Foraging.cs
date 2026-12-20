@@ -13,7 +13,8 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest }
+    public enum Secret { Rune, Cabin, Chest, Ruins }
+    public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
     {
         public readonly Secret Kind;
@@ -23,13 +24,30 @@ namespace Hills
         {
             Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
         }
-        public GridFootprint Body => Kind==Secret.Cabin ? Town.Body(X,Z) : Town.StepArea(X,Z);
+        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins ? Town.Body(X,Z) : Town.StepArea(X,Z);
     }
 
     public enum RuneGift { None, Cache, Sight }
 
     public partial class Town
     {
+        public const int LeadCount=4;
+        public RuinOutcome Ruin;
+        public bool HasCompass => Ruin==RuinOutcome.Compass;
+        // A separate roll keeps the wager stable if placement needs another attempt.
+        RuinOutcome Vault => new Random(LayoutSeed ^ (int)Map*7919 ^ 173).Next(2)==0 ?
+            RuinOutcome.Compass : RuinOutcome.Empty;
+        public bool ValidRuin() => Ruin==RuinOutcome.Open ||
+            (Adventurer>=0 && (Ruin==RuinOutcome.Bread || Ruin==Vault));
+
+        public bool ExploreRuins(bool risk)
+        {
+            if(!GuidingHero || Ruin!=RuinOutcome.Open || !AtSecret(Secret.Ruins)) return false;
+            if(!risk && !Workers[Controlled].Add(Good.Bread,2)) return false;
+            Ruin=risk ? Vault : RuinOutcome.Bread;
+            return true;
+        }
+
         public RuneGift Rune;
         public bool CabinSearched,TreasureTaken;
         Clue[] leads;
@@ -46,18 +64,24 @@ namespace Hills
             var random=new Random(LayoutSeed ^ ((int)Map+1)*7919);
             var kinds=new[]{Secret.Rune,Secret.Cabin,Secret.Chest};
             var goods=new[]{Good.Bread,Good.Grain,Good.Plank,Good.Stone};
-            leads=new Clue[3];
-            for(int i=0;i<3;i++)
+            leads=new Clue[LeadCount];
+            for(int i=0;i<LeadCount;i++)
             {
-                int j=random.Next(i,3);
-                (kinds[i],kinds[j])=(kinds[j],kinds[i]);
+                // Shuffle the first three only. The ruins occupy the outer band.
+                bool outer=i==kinds.Length;
+                if(!outer)
+                {
+                    int j=random.Next(i,kinds.Length);
+                    (kinds[i],kinds[j])=(kinds[j],kinds[i]);
+                }
+                var kind=outer ? Secret.Ruins : kinds[i];
                 int x=0,z=0,best=int.MaxValue;
                 for(int attempt=0;attempt<24 && best>0;attempt++)
                 {
-                    int col=-Math.Sign(CrossingX)*random.Next(21,32);
-                    int row=(i-1)*9+random.Next(-2,3);
+                    int col=-Math.Sign(CrossingX)*(outer ? random.Next(39,51) : random.Next(21,32));
+                    int row=outer ? random.Next(-8,13) : (i-1)*9+random.Next(-2,3);
                     int low=Rise(col,row),high=low;
-                    if(kinds[i]==Secret.Cabin)
+                    if(kind is Secret.Cabin or Secret.Ruins)
                         for(int dz=-1;dz<=1;dz++)
                             for(int dx=-1;dx<=1;dx++)
                             {
@@ -68,20 +92,20 @@ namespace Hills
                     if(high-low>=best) continue;
                     x=col; z=row; best=high-low;
                 }
-                var loot=kinds[i]==Secret.Rune ? Good.Stone : goods[random.Next(goods.Length)];
-                leads[i]=new Clue(kinds[i],x,z,loot,loot==Good.Grain ? 3 : 1);
+                var loot=outer ? Good.Bread : kind==Secret.Rune ? Good.Stone : goods[random.Next(goods.Length)];
+                leads[i]=new Clue(kind,x,z,loot,outer ? 2 : loot==Good.Grain ? 3 : 1);
             }
             return leads[index];
         }
 
         public Clue SecretAt(Secret kind)
         {
-            for(int i=0;i<3;i++) if(Lead(i).Kind==kind) return leads[i];
+            for(int i=0;i<LeadCount;i++) if(Lead(i).Kind==kind) return leads[i];
             throw new ArgumentOutOfRangeException(nameof(kind));
         }
 
         public bool ClaimedSecret(Secret kind) => kind==Secret.Rune ? Rune!=RuneGift.None :
-            kind==Secret.Cabin ? CabinSearched : TreasureTaken;
+            kind==Secret.Cabin ? CabinSearched : kind==Secret.Ruins ? Ruin!=RuinOutcome.Open : TreasureTaken;
         public int RuneX => SecretAt(Secret.Rune).X;
         public int RuneZ => SecretAt(Secret.Rune).Z;
         public bool AtRune => AtSecret(Secret.Rune);
@@ -90,7 +114,7 @@ namespace Hills
             if(!CanArrangePack) return false;
             var clue=SecretAt(kind);
             var w=Workers[Controlled];
-            return Known(clue.X,clue.Z) && (kind==Secret.Cabin ?
+            return Known(clue.X,clue.Z) && (kind is Secret.Cabin or Secret.Ruins ?
                 w.X==clue.X && w.Z==clue.Z+1 : Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f);
         }
 

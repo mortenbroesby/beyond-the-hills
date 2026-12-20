@@ -2526,6 +2526,34 @@ namespace Hills
                         return;
                     case 479:
                         Debug.Log("VALLEY Trusted courier search and chart recovery passed");
+                        Back();
+                        ScoutSecret(Secret.Ruins);
+                        return;
+                    case 480:
+                        ReadRumour(3);
+                        investigating=true;
+                        Back();
+                        if(town.Ruin!=RuinOutcome.Open || !Save()) throw new Exception("Leave ruins");
+                        StartValley(saved);
+                        ReadRumour(3);
+                        if(investigating || !town.AtSecret(Secret.Ruins)) throw new Exception("Return to arch");
+                        investigating=true;
+                        Shot("RuinChoice");
+                        return;
+                    case 481:
+                        ResolveRuins(true);
+                        if(!town.HasCompass || town.ExploreRuins(false)) throw new Exception("Compass wager");
+                        Shot("RuinCompass");
+                        return;
+                    case 482:
+                        StartValley(saved);
+                        if(!town.HasCompass || town.ScoutRange(town.Workers[town.Controlled])!=12 ||
+                            town.ExploreRuins(true)) throw new Exception("Restored compass");
+                        Open(Panel.Pack);
+                        Shot("CompassPack");
+                        return;
+                    case 483:
+                        Debug.Log("VALLEY four ruin bearings, choice and compass recovery passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

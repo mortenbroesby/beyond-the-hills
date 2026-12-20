@@ -68,7 +68,7 @@ namespace Hills
                 }
                 if(!Enum.IsDefined(typeof(RuneGift),t.Rune)) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
-                for(int i=0;i<3;i++)
+                for(int i=0;i<Town.LeadCount;i++)
                 {
                     var clue=t.Lead(i);
                     if(t.ClaimedSecret(clue.Kind) && !t.Known(clue.X,clue.Z)) return null;
@@ -133,7 +133,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidJourney() || !t.ValidContract()) return null;
+                if(!t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }

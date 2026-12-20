@@ -163,7 +163,7 @@ namespace Hills
         void Populate(int col,int row)
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
-            for(int i=0;i<3;i++)
+            for(int i=0;i<Town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
                 if(Abs(col-clue.X)<=2 && Abs(row-clue.Z)<=2) return;

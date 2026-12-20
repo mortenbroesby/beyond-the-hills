@@ -108,9 +108,12 @@ Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron 
 
 ## Beyond the familiar paths
 ### A rumour on foot
-Open Tools and choose Rumours, or walk into the mist on your own. The three leads change order and location with the valley. You can turn back without claiming a find.
+Open Tools and choose Rumours, or walk into the mist on your own. The first three leads change order and location with the valley. You can turn back without claiming a find.
 
 One carving offers a choice between a loose stone and a view beyond the mist. A coffer in the woods and a chest inside a deserted cabin hold supplies for your pack. Leave room or come back later. Once a resident takes a find, it is gone for everyone.
+
+### The broken arch
+Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
 
 ### A visitor at the trading post
 Choose Trading post in More or Tools. Visit the striped awning to meet Runa. She can join for free and keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.

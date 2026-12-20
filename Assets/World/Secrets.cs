@@ -5,6 +5,39 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh RuinedGate(float depth,int seed)
+        {
+            var moss=Dye(0x788647);
+            var random=new System.Random(seed);
+            for(float y=-.09f;y> -depth-.18f;y-=.18f)
+                for(int i=-2;i<=2;i++)
+                    Block(i*.39f,y,Centre,.385f,.177f,1.39f,Weather(Slate));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*.61f;
+                Block(x,.1f,.32f,.58f,.2f,.58f,Slate);
+                for(int j=0;j<5;j++)
+                    Block(x,.33f+j*.26f,.32f,.43f,.25f,.46f,Weather(Stone));
+                Block(x,1.55f,.32f,.56f,.13f,.56f,Slate);
+                for(int j=0;j<3;j++)
+                {
+                    int courses=random.Next(1,5);
+                    float z=.71f+j*.18f;
+                    for(int k=0;k<courses;k++)
+                        Block(x,.11f+k*.22f,z,.4f,.21f,.17f,Weather(Stone));
+                    Block(x,courses*.22f,z,.41f,.045f,.18f,moss);
+                }
+            }
+            Block(0,1.75f,.32f,1.87f,.27f,.52f,Weather(Stone));
+            Block(0,1.74f,.32f,.32f,.4f,.58f,Slate);
+            Block(0,1.74f,.32f,.09f,.23f,.6f,Gold);
+            Block(.54f,1.92f,.33f,.76f,.09f,.56f,moss);
+            for(int i=0;i<5;i++)
+                Board(new Vector3((i-2)*.34f,.09f,1.02f),new Vector3(.3f,.19f,.29f),
+                    Weather(Slate),Quaternion.Euler(0,random.Next(-25,26),0));
+            return Join("Ancient gate");
+        }
+
         internal Mesh Waystone(bool quiet)
         {
             var moss=Dye(0x687746);
@@ -71,12 +104,12 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        readonly Transform[] secrets=new Transform[3];
+        readonly Transform[] secrets=new Transform[Town.LeadCount];
         bool quietRune,emptyCache;
         Mesh openCache;
         Mesh OpenCache => openCache ? openCache : openCache=Keep(new BuildingModel().PersonalChest(true));
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
-            View.transform.up*(clue.Kind==Secret.Cabin ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
+            View.transform.up*(clue.Kind is Secret.Cabin or Secret.Ruins ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
 
         Transform post, guestAtPost;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
@@ -110,16 +143,17 @@ namespace Hills
                 }
             }
             if(guestAtPost && town.Adventurer>=0) guestAtPost.gameObject.SetActive(false);
-            for(int i=0;i<3;i++)
+            for(int i=0;i<Town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
                 if(!town.Known(clue.X,clue.Z)) continue;
                 if(!secrets[i])
                 {
-                    if(clue.Kind==Secret.Cabin)
+                    if(clue.Kind is Secret.Cabin or Secret.Ruins)
                     {
-                        secrets[i]=FinishedBuilding(Kind.Cottage,clue.X,clue.Z);
-                        secrets[i].name="Lost cabin";
+                        bool gate=clue.Kind==Secret.Ruins;
+                        secrets[i]=gate ? Root("Ancient ruins",clue.X,clue.Z) : FinishedBuilding(Kind.Cottage,clue.X,clue.Z);
+                        if(!gate) secrets[i].name="Lost cabin";
                         float low=Height(clue.X,clue.Z),high=low;
                         for(int dz=-1;dz<=1;dz++)
                             for(int dx=-1;dx<=1;dx++)
@@ -129,8 +163,10 @@ namespace Hills
                                 high=Max(high,h);
                             }
                         secrets[i].position=new Vector3(clue.X,high,-clue.Z);
-                        var model=new BuildingModel().OldTimbers(high-low,high-Height(clue.X,clue.Z+1));
-                        Draw("Old boards",Keep(model),solidSurface,secrets[i]);
+                        var builder=new BuildingModel();
+                        var model=gate ? builder.RuinedGate(high-low,town.LayoutSeed) :
+                            builder.OldTimbers(high-low,high-Height(clue.X,clue.Z+1));
+                        Draw(gate ? "Stone arch" : "Old boards",Keep(model),solidSurface,secrets[i]);
                     }
                     else
                     {
