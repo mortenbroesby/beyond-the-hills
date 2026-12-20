@@ -1,5 +1,5 @@
-- [ ] 1. Capture the unmodified packaged baseline and inspect hot paths.
+- [x] 1. Capture the unmodified packaged baseline and inspect hot paths.
 - [ ] 2. Verify rolling terrain against direct sampling and keep rendering unchanged.
-- [ ] 3. Reuse the validated checkpoint and prove independence, fallback and build rejection.
+- [x] 3. Reuse the validated checkpoint and prove independence, fallback and build rejection.
 - [ ] 4. Reduce recurring HUD work and verify dynamic labels and controls.
 - [ ] 5. Compare packaged profiles, check ordinary player and Web, document limits and validate cumulative coverage.
