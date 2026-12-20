@@ -105,7 +105,11 @@ namespace Hills
         }
         void OnGUI()
         {
+#if VALLEY_PROFILE
+            if(Event.current.type!=EventType.Repaint) return;
+#else
             if(Event.current.type==EventType.Layout) return;
+#endif
             // A pinch that started on a button must not click it on finger-up.
             if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
             if(Event.current.type==EventType.Repaint) zones.Clear();
