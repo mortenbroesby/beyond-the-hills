@@ -64,7 +64,12 @@ namespace Hills
                     if (worker.SiteIndex == index && worker.Task != Work.Visit &&
                         worker.Task != Work.Sleeping && worker.Task != Work.Rest)
                     {
-                        if (!staged || ++assigned >= site.CrewLimit) return false;
+                        if (!staged || ++assigned >= site.CrewLimit)
+                        {
+                            town.RecordOven(site,worker.Task==Work.Processing ? Oven.Baking :
+                                worker.Cargo==Good.Flour ? Oven.Delivery : Oven.Collection);
+                            return false;
+                        }
                     }
                     if (!Available(worker)) continue;
                     int score = fishing ? worker.FishingSkill : worker.Suitability(trade);
@@ -116,7 +121,7 @@ namespace Hills
         void Assign(int index, WorkerScheduler scheduler)
         {
             Site s = Sites[index];
-            if (s.Suspended) return;
+            if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
@@ -157,6 +162,7 @@ namespace Hills
                         product = Good.Biscuit;
                     if (product!=Good.Log && Available(product) >= BinLimit)
                     {
+                        RecordOven(s,Oven.Full);
                         s.Status = "Store full";
                         return;
                     }
@@ -166,12 +172,14 @@ namespace Hills
             }
             if (load != Good.None && Available(load) == 0)
             {
+                RecordOven(s,Oven.Flour);
                 s.Status = "Needs " + load;
                 return;
             }
             if (free == null)
             {
                 if(assigned>0) return;
+                RecordOven(s,Oven.Labour);
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
@@ -186,6 +194,7 @@ namespace Hills
             if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
                 free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
             if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
+            RecordOven(s,load==Good.Flour ? Oven.Delivery : Oven.Collection);
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;
