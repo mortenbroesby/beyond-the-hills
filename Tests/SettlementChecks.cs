@@ -1,0 +1,112 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Hills;
+
+static class SettlementChecks
+{
+    static readonly JsonSerializerOptions Fields = new() { IncludeFields = true, IgnoreReadOnlyProperties = true };
+
+    static void Check(bool ok, string issue)
+    {
+        if (!ok) throw new Exception(issue);
+    }
+
+    public static void Verify()
+    {
+        foreach (var map in Enum.GetValues<Valley>())
+        {
+            var a = Town.NewValley(3, map, Difficulty.Easy);
+            var b = Town.NewValley(3, map, Difficulty.Normal);
+            Check(a.Inside(a.CrossingX, a.CrossingZ) && !b.Inside(b.CrossingX, b.CrossingZ), "Shared crossing");
+            Check(a.BuildRoad(0, 1, 3, 3) && !b.Road(3, 3), "Shared pavement");
+            Check(a.MoveTo(-116, 83) == "", "Distant walk");
+            for (int i = 0; i < 12000 && a.HasTarget; i++) a.Tick(.05f);
+            Check(a.Known(-116, 83) && !b.Known(-116, 83), "Shared discovery");
+            Check(a.Rise(-116, 83) == b.Rise(-116, 83) && a.SeaDistance(0, 0) == b.SeaDistance(0, 0),
+                "Terrain changed during travel");
+
+            var before = JsonSerializer.Serialize(b, Fields);
+            var preview = b.NextOrder();
+            b.Tick(0);
+            Check(preview == b.NextOrder() && before == JsonSerializer.Serialize(b, Fields), "Preview changed camp");
+            b.Tick(.05f);
+            Check(preview.Ready && preview.Project == Kind.Hall && !b.Sites[0].Suspended, "Founding differs from preview");
+        }
+
+        var town = new Town();
+        town.Stock[(int)Good.Plank] = 2;
+        var yard = new Site { Kind = Kind.Woodcutter };
+        town.Sites.Add(yard);
+        var worker = town.Workers[0];
+        Check(town.SparePlanks == 0, "Both timber yards need protection");
+        worker.SiteIndex = 1;
+        worker.Cargo = Good.Plank;
+        Check(town.SparePlanks == 1, "Incoming plank counted twice");
+        worker.Cargo = Good.None;
+        yard.Planks = 1;
+        Check(town.SparePlanks == 1, "Delivered plank lost");
+        yard.Suspended = true;
+        Check(town.SparePlanks == 0, "Paused yard is not secured");
+        yard.Complete = true;
+        Check(town.SparePlanks == 1, "Completed supplier lost");
+
+        town.Stock[(int)Good.Stone] = 15;
+        var warehouse = new Site { Kind = Kind.Warehouse, Complete = true };
+        town.Sites.Add(warehouse);
+        Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 3, "Warehouse capacity stale");
+        Check(town.Take(Good.Stone, 3) && town.Overflow == 0, "Overflow inaccessible");
+        yard.Stores[(int)Good.Grain] = 1;
+        town.Recoveries.Add(new Recovery { Good = Good.Grain });
+        Check(town.Reserved(Good.Grain) == 2, "Queued recovery missing");
+        town.Recoveries.Clear();
+        worker.Task = Work.Recover;
+        worker.Product = Good.Grain;
+        Check(town.Reserved(Good.Grain) == 2, "Assigned recovery missing");
+        worker.Task = Work.Back;
+        worker.Cargo = Good.Grain;
+        Check(town.Reserved(Good.Grain) == 1 && town.Carried(Good.Grain) == 1, "Carried recovery counted twice");
+    }
+
+    // Redirect stdout to compare complete checkpoint fields and council decisions across revisions.
+    public static void Trace()
+    {
+        var output = new JsonSerializerOptions { IncludeFields = true };
+        foreach (var map in Enum.GetValues<Valley>())
+        foreach (var mode in Enum.GetValues<Difficulty>())
+        {
+            var t = Town.NewValley(7, map, mode);
+            void Record(string step)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new {
+                    step, order = t.NextOrder(), t.SparePlanks, t.BinLimit, t.Overflow,
+                    reserved = Enum.GetValues<Good>().Select(t.Reserved).ToArray(),
+                    carried = Enum.GetValues<Good>().Select(t.Carried).ToArray(), town = JsonSerializer.SerializeToElement(t, Fields)
+                }, output));
+            }
+            Record("arrival");
+            t.Tick(.025f);
+            t.Tick(0);
+            Record("paused");
+            t.Tick(.025f);
+            Record("first tick");
+            t.Tick(15);
+            t.TogglePace();
+            Record("brisk");
+            for (int i = 0; i < 1200 && t.Sites.Count == 1; i++) t.Tick(.05f);
+            Check(t.Sites.Count > 1, "Missing construction");
+            t.SetCrew(1, 3);
+            t.Tick(1);
+            t.Suspend(1);
+            Record("interrupted");
+            t = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t, Fields), Fields);
+            Record("restored");
+            t.Suspend(1);
+            foreach (int seconds in new[] { 1, 5, 35, 120, 240, 240 })
+            {
+                t.Tick(seconds);
+                Record("advance " + seconds);
+            }
+        }
+    }
+}
