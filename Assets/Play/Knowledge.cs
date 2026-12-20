@@ -12,13 +12,51 @@ namespace Hills
             Box(r,focus?Color.white:new Color32(112,117,118,255),5);
             Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color32(47,51,53,255),4);
         }
-        static string BuildingName(Kind kind) => kind switch
+        static string BuildingName(Kind kind) => ProductionCatalog.Building(kind).Name;
+        // Build study labels once. Both studies add one unit to the base yield.
+        static readonly string MillingRate = StudyRate(Good.Flour);
+        static readonly string SawingRate = StudyRate(Good.Plank);
+
+        static string StudyRate(Good product, bool announcement=false)
         {
-            Kind.School=>"House of Learning",
-            Kind.Fishery=>"Fisher hut",
-            _=>kind.ToString()
-        };
+            var batch=ProductionCatalog.Batch(product);
+            string input=product==Good.Flour ? "grain" : batch.Amount==1 ? "log" : "logs";
+            if(batch.Amount>1) input=batch.Amount+" "+input;
+            string output=product==Good.Flour ? "flour" : "planks";
+            string count=announcement && batch.Yield==1 ? "Two" : (batch.Yield+1).ToString();
+            return $"{count} {output} per {input}";
+        }
+
         Study inspected;
+
+        Panel smokingOrigin;
+
+        void OpenSmoking()
+        {
+            if(!town.Learned(Study.Smoking)) return;
+            smokingOrigin=panel;
+            Open(Panel.Smoking);
+        }
+
+        void SmokingPanel()
+        {
+            const float width=324,height=298;
+            float x=(W-width)/2,y=(H-height)/2;
+            StonePanel(new Rect(x,y,width,height));
+            Label(x+40,y,width-80,48,"Fish smoking",23,true,Gold);
+            if(Button(x+width-44,y,44,"×",size:24)) { Back(); return; }
+            Inlay(x+6,y+48,width-12);
+            Label(x,y+56,width,32,"2 fish + 1 log make 3 portions",17,true);
+            int logs=town.Available(Good.Log);
+            Label(x,y+92,width,30,$"Hall stock · Fish {town.Fish} · Logs {logs}",16);
+            Label(x,y+122,width,32,$"{town.SmokedFish} smoked portions stored",17,true,Gold);
+            string tip=town.Fish<2 ? "Bring two fresh fish to the hall." :
+                logs<1 ? "Deliver a log to the hall or buy one at the trading post." :
+                "Smoked portions keep until a supper needs them.";
+            Label(x+14,y+157,width-28,58,tip,16);
+            if(Button(x+14,y+231,width-28,"Smoke one batch",true,town.CanSmoke))
+                town.SmokeFish();
+        }
 
         void OpenKnowledge()
         {
@@ -32,7 +70,10 @@ namespace Hills
         {
             Study.Practice=>"Workshop practice",
             Study.Milling=>"Improved milling",
-            _=>"Efficient sawing"
+            Study.Sawing=>"Efficient sawing",
+            Study.Smoking=>"Fish smoking",
+            Study.Nursery=>"Tree nursery",
+            _=>"Handcarts"
         };
 
         void KnowledgeMap()
@@ -45,7 +86,41 @@ namespace Hills
             if(Button(x+width-44,y,44,"×",size:24)) { Map(); return; }
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
-            GUI.DrawTexture(new Rect(x,y,w,h),meadow,ScaleMode.ScaleAndCrop);
+            bool practical=(int)inspected>=(int)Study.Smoking;
+            float half=(w-4)/2;
+            if(Button(x,y,half,"Foundations",!practical,size:16) && practical) inspected=Study.Practice;
+            if(Button(x+half+4,y,half,"Practical skills",practical,size:16) && !practical) inspected=Study.Smoking;
+            float top=y+48, area=h-48;
+            GUI.DrawTexture(new Rect(x,top,w,area),meadow,ScaleMode.ScaleAndCrop);
+            if(practical) PracticalStudies(x,top,w,area);
+            else Foundations(x,top,w,area);
+            StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
+        }
+
+        void PracticalStudies(float x,float y,float width,float height)
+        {
+            float row=height/3;
+            void Entry(int index,Study study,Kind building)
+            {
+                float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
+                bool locked=!town.CanStudy(study);
+                WorkshopPicture((int)building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
+                var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
+                Inset(card,inspected==study ? Moss : Walnut);
+                string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
+                    town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(Town.Prerequisite(study).Value):
+                    Town.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
+                Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
+                Label(card.x,card.center.y+1,card.width,29,status,14,true);
+                if(GUI.Button(new Rect(x,top,width,row),GUIContent.none,GUIStyle.none)) inspected=study;
+            }
+            Entry(0,Study.Smoking,Kind.Fishery);
+            Entry(1,Study.Nursery,Kind.Woodcutter);
+            Entry(2,Study.Handcarts,Kind.Sawmill);
+        }
+
+        void Foundations(float x,float y,float w,float h)
+        {
             float fork=y+h*.52f;
             void Path(Rect r)
             {
@@ -84,7 +159,6 @@ namespace Hills
             Node(Study.Practice,Kind.School,x+w*.5f,y+h*.46f);
             Node(Study.Milling,Kind.Windmill,x+w*.255f,y+h*.94f);
             Node(Study.Sawing,Kind.Sawmill,x+w*.745f,y+h*.94f);
-            StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
         }
 
         void StudyDetails(float x,float y,float width,float height)
@@ -92,12 +166,16 @@ namespace Hills
             int scholar=town.Scholar;
             bool active=scholar>=0 && town.Topic==inspected;
             bool done=town.Learned(inspected);
-            bool locked=inspected!=Study.Practice && !town.Learned(Study.Practice);
+            bool locked=!town.CanStudy(inspected);
+            Study required=Town.Prerequisite(inspected) ?? Study.Practice;
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
-                Study.Practice=>"Unlocks the fisher hut and two studies.",
-                Study.Milling=>"Mill 2 flour per grain.",
-                _=>"3 planks per log · Unlocks warehouse"
+                Study.Practice=>"Opens fishing huts and three studies.",
+                Study.Milling=>"Mill "+MillingRate+".",
+                Study.Sawing=>SawingRate+" · Unlocks warehouse",
+                Study.Smoking=>"2 fish + 1 log make 3 supper portions.",
+                Study.Nursery=>"Foresters tend up to 6 firs.",
+                _=>"Haul 2 logs from rack to mill."
             };
             // The chapter illustration is independent of the action textures.
             // Leave room for two lines of explanation on wide layouts.
@@ -116,8 +194,8 @@ namespace Hills
             int school=town.SchoolIndex;
             Site house=school<0 ? null : town.Sites[school];
             bool ready=house!=null && house.Complete && !house.Suspended;
-            string status=done?"Learned":locked?"Learn Workshop practice first":
-                !town.HallReady?"Build the hall to begin":house==null?"Needs a House of Learning":
+            string status=done?"Learned":locked?"Learn "+StudyName(required)+" first":
+                !town.HallReady?"Build the hall to begin":house==null?"Needs a "+BuildingName(Kind.School):
                 house.Suspended?"School suspended":!house.Complete?"School under construction":
                 scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
                 (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
@@ -143,16 +221,17 @@ namespace Hills
                 _=>(Kind?)null
             };
             string action;
-            if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
-            else if(locked) action="View Workshop practice";
+            if(done && inspected==Study.Smoking) action="View recipe";
+            else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
+            else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
-            else if(house==null) action="Build House of Learning · 1 plank";
+            else if(house==null) action="Build "+BuildingName(Kind.School)+" · 1 plank";
             else if(!ready) action="View school";
             else if(active) action="Pause and release";
             else if(scholar>=0) action="Switch study";
             else if(!available) action="Waiting for a villager";
             else action=work>0?"Resume study":"Assign a villager";
-            bool offer=scholar>=0 && !done && !active && inspected!=Study.Practice;
+            bool offer=town.CanQueue(inspected);
             if(offer)
             {
                 bool queued=town.QueuedStudy==(int)inspected;
@@ -163,13 +242,14 @@ namespace Hills
                     else town.QueueStudy(inspected);
                     return;
                 }
-                if(locked) action="View practice";
+                if(locked) action="View prerequisite";
                 if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
             }
             else if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
-            if(done && reward.HasValue) PlaceMode(reward.Value);
+            if(done && inspected==Study.Smoking) OpenSmoking();
+            else if(done && reward.HasValue) PlaceMode(reward.Value);
             else if(done) Map();
-            else if(locked) inspected=Study.Practice;
+            else if(locked) inspected=required;
             else if(!town.HallReady) Open(Panel.Construct);
             else if(house==null) PlaceMode(Kind.School);
             else if(!ready) SelectSite(school,true);

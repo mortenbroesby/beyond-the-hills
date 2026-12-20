@@ -7,12 +7,12 @@ namespace Hills
     [Serializable]
     public sealed class EconomyDay
     {
-        public int[] Opening=new int[8];
+        public int[] Opening=new int[ProductionCatalog.GoodSlots];
         public int[] Time=new int[7];
         public int Baked, Supper, Biscuits;
 
         public int Ticks(Oven activity) => Time[(int)activity];
-        public bool Valid() => Opening?.Length==8 && Time?.Length==7 &&
+        public bool Valid() => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
             Baked>=0 && Supper>=0 && Biscuits>=0;
     }

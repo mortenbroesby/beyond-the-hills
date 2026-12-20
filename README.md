@@ -102,13 +102,16 @@ Select the finished school, open **Village knowledge** and assign a free village
 
 | Study | Staffed time at 1× | What changes |
 | --- | --- | --- |
-| Workshop practice | 24 seconds | Opens the fisher hut and both branches |
+| Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing and handcarts |
 | Improved milling | 48 seconds | Each grain yields two flour at the windmill |
 | Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
+| Handcarts | 48 seconds | After practice, haulers can move two logs at once |
+| Fish smoking | 48 seconds | After milling, prepare three portions from two fish and one hall log |
+| Tree nursery | 48 seconds | After sawing, foresters tend up to six firs across the village |
 
-While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. You can queue milling or sawing during Workshop practice. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
+While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or a nursery during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
-Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing a study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
+Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
 ### Build a crossing
 
@@ -180,6 +183,8 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Fishing for supper
 
+After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall serves fresh fish first, then smoked portions, then bread. Packed supper leaves the portions for another day.
+
 - **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
@@ -214,7 +219,7 @@ These tips follow your actual actions. Dismiss them with **×** at any time. To 
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
-A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fresh fish, then smoked portions, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
@@ -274,11 +279,11 @@ A planted fir grows through [four stages](captures/FirGrowth.gif). The seedling 
 
 An [empty shed](captures/RackEmpty.png) stays empty while the cutter walks back. Each delivery adds [one real log](captures/RackOne.png), settling from the centre out. At [18 logs](captures/RackFull.png) cutting stops until someone takes one.
 
-In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** and **+** set the hauling crew for the whole village. One villager starts on duty. When a sawmill needs a log and hall stock is empty, the hauler collects one from a stocked shed and walks it straight to the mill. Set the crew to zero to finish current trips and stop new ones.
+In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** and **+** set the hauling crew for the whole village. One villager starts on duty. When a sawmill needs a log and hall stock is empty, the hauler collects one from a stocked shed and walks it straight to the mill. With [Handcarts](captures/Handcart.png), one hauler takes two logs if the second is free. A second mill keeps its booked log. Set the crew to zero to finish current trips and stop new ones.
 
 As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to door**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
 
-The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
+The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Tree nursery raises that target to six with the same seed cost per tree. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge
 
@@ -342,6 +347,8 @@ Autosave runs every minute of simulation time. Save before closing a browser tab
 | F3 / F5 | Frame and simulation readout / save in desktop player |
 
 ## Build and check
+
+See [Tune village production](Economy/README.md) to edit building costs, pack sizes, trading prices and workshop batches.
 
 Use Unity 6000.3.31f1 with Mac and Web support and .NET 8 for the independent simulation tests. Open the repository root in Unity, load Assets/Valley.unity and press Play. The scene starts through [ValleyGame](Assets/Play/ValleyGame.cs). Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected. For unattended builds, close the project in the Editor and set U to the Unity executable.
 

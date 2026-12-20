@@ -6,6 +6,37 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh Handcart()
+        {
+            for(int i=-2;i<=2;i++) Block(0,.224f,.54f+i*.084f,.42f,.04f,.079f,i%2==0 ? Pine : Heart);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*.17f;
+                Beam(new Vector3(x,.54f,.21f),new Vector3(x,.22f,.51f),.035f,Bark);
+                Beam(new Vector3(x,.54f,.18f),new Vector3(x,.54f,.32f),.038f,Heart);
+                Block(x,.31f,.54f,.035f,.15f,.46f,Ochre);
+                float z=.54f+side*.099f;
+                Log(new Vector3(-.32f,.34f,z),new Vector3(.32f,.34f,z),.096f,Bark,Heart);
+            }
+            Log(new Vector3(-.28f,.18f,.54f),new Vector3(.28f,.18f,.54f),.038f,Iron,Iron);
+            return Join("Loaded handcart");
+        }
+
+        internal Mesh CartWheels()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*.245f;
+                Vector3 Rim(int i) => new Vector3(x,.165f*Cos(i*PI/8),.165f*Sin(i*PI/8));
+                for(int i=0;i<16;i++)
+                {
+                    Beam(Rim(i),Rim(i+1),.033f,Iron);
+                    if(i%2==0) Beam(new Vector3(x,0,0),Rim(i),.022f,Heart);
+                }
+            }
+            return Join("Cart wheels");
+        }
+
         internal Mesh BuilderHammer()
         {
             Block(0,.12f,0,.043f,.41f,.043f,Ochre);
@@ -41,7 +72,8 @@ namespace Hills
         {
             public Worker Resident;
             public Transform Root;
-            public MeshRenderer Body,Bundle,Solid,Hammer;
+            public MeshRenderer Body,Bundle,Solid,Hammer,Wheels;
+            public float WheelAngle;
             public MeshFilter Filter;
             public Vector2 Previous;
             public ResidentRig Model;
@@ -49,7 +81,7 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh sheaf,rod,trout,hammer;
+        Mesh sheaf,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Grain ? sheaf : null;
 
@@ -124,6 +156,8 @@ namespace Hills
         Material figureWood,figureKnit;
         void Figures()
         {
+            cart=Keep(new BuildingModel().Handcart());
+            wheels=Keep(new BuildingModel().CartWheels());
             log=Keep(Timber(true));
             plank=Keep(Timber(false));
             hammer=Keep(new BuildingModel().BuilderHammer());
@@ -211,6 +245,7 @@ namespace Hills
                     if(actor.Weight==0) actor.Cycle=0;
                     else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
                 }
+                if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+Vector2.Distance(pos,actor.Previous)*Rad2Deg/.18f,360);
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
@@ -247,7 +282,7 @@ namespace Hills
                     Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
-                var load=picking ? null : casting ? rod : w.Catch ? trout : fitting ? null : SolidLoad(w.Cargo);
+                var load=picking ? null : casting ? rod : w.Catch ? trout : fitting ? null : w.CartLog ? cart : SolidLoad(w.Cargo);
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -292,9 +327,16 @@ namespace Hills
                     actor.Hammer.transform.localRotation=facing*Quaternion.Euler(pitch,0,0);
                 }
                 var centre=facing*actor.Model.Grip;
+                if(w.CartLog && !actor.Wheels) actor.Wheels=Draw("Wheels",wheels,figureWood,actor.Root);
+                if(actor.Wheels)
+                {
+                    actor.Wheels.enabled=w.CartLog;
+                    actor.Wheels.transform.localPosition=facing*new Vector3(0,.18f,.54f);
+                    actor.Wheels.transform.localRotation=facing*Quaternion.Euler(actor.WheelAngle,0,0);
+                }
                 if(load)
                 {
-                    actor.Solid.transform.localPosition=centre;
+                    actor.Solid.transform.localPosition=w.CartLog ? Vector3.zero : centre;
                     actor.Solid.transform.localRotation=facing;
                 }
                 else if(actor.Bundle.enabled)

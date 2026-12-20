@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge, Smoking }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -127,6 +127,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
@@ -351,9 +352,12 @@ namespace Hills
             EndTickSample();
             if(studying && town.Learned(currentStudy))
                 Notice(currentStudy switch {
-                    Study.Practice=>"Fisher hut unlocked · Find it in Build",
-                    Study.Sawing=>"Warehouse unlocked · Find it in Build",
-                    _=>"Milling improved · Two flour per grain"
+                    Study.Practice=>BuildingName(Kind.Fishery)+" unlocked · Find it in Build",
+                    Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
+                    Study.Smoking=>"Fish smoking · Ready at the fisher hut",
+                    Study.Nursery=>"Nursery ready · Foresters tend six firs",
+                    Study.Handcarts=>"Handcarts ready · Two logs per trip",
+                    _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
             if(construction.HallCompleted)
                 Notice(town.Planning

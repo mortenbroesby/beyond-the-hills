@@ -4,6 +4,8 @@ using System.Text.Json;
 using Hills;
 
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+ProductionChecks.Verify();
+if (args.Contains("--production")) return;
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
 SettlementChecks.Verify();
@@ -185,6 +187,90 @@ town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+{
+    var t=new Town();
+    t.Sites.Add(new Site {Kind=Kind.School,Complete=true,X=-5});
+    Check(t.StartStudy(Study.Practice) && !t.QueueStudy(Study.Smoking) && t.QueueStudy(Study.Milling),"One reachable prerequisite at a time");
+    Until(t,()=>t.Learned(Study.Practice));
+    Check(!t.QueueStudy(Study.Nursery) && t.QueueStudy(Study.Smoking),"Queue the next generation only on its own branch");
+    t.PauseStudy();
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidStudy() && t.StartStudy(Study.Milling),"Resume milling before smoking");
+    Until(t,()=>t.Learned(Study.Smoking));
+    t.Fish=2;
+    Check(!t.SmokeFish() && t.Fish==2,"No free fuel");
+    t.Stock[(int)Good.Log]=1;
+    Check(t.SmokeFish() && !t.SmokeFish() && t.Fish==0 && t.Available(Good.Log)==0 && t.SmokedFish==3,"Smoke exactly one batch");
+    t.PackedSupper=true;
+    t.DayTick=Town.SupperTick-1;
+    t.Tick(.05f);
+    Check(t.SmokedFish==3,"Packed supper saves smoked fish");
+    t.Fish=7;
+    t.DayTick=Town.SupperTick-1;
+    t.Tick(.05f);
+    Check(t.SmokedFish==2 && t.Fish==0 && t.LastSupper==8,"Use fresh fish then keep surplus smoked portions");
+    t.StudyProgress[(int)Study.Milling]=0;
+    Check(!t.ValidStudy(),"Reject smoking without milling");
+}
+{
+    var t=new Town();
+    SeedResearch(t,Study.Sawing);
+    Check(t.Place(Kind.Woodcutter,-7,4),"Nursery shed");
+    var shed=t.Sites[1];
+    shed.Complete=true;
+    SeedResearch(t,Study.Nursery);
+    int seeds=t.FirSeeds;
+    Until(t,()=>t.Trees.Count==6);
+    Check(t.FirSeeds==seeds-3 && t.GroveTarget==6,"Spend three seeds to expand the grove");
+    shed.Forester=false;
+    t.Trees.Clear();
+    t.FirSeeds=6;
+    t.Tick(6);
+    Check(t.Trees.Count==0 && t.FirSeeds==6,"Nursery respects the forester switch");
+}
+{
+    var t=new Town {Haulers=2};
+    SeedResearch(t,Study.Handcarts);
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0),"Shared rack");
+    foreach(var s in t.Sites) s.Complete=true;
+    t.Trees.Clear();
+    t.Sites[1].Forester=false;
+    t.Sites[1].Stores[(int)Good.Log]=2;
+    t.Tick(.05f);
+    Check(t.Workers.Count(w=>w.Task==Work.FetchLog)==2,"Two mills booked a pickup");
+    Until(t,()=>t.Carried(Good.Log)>0);
+    Check(!t.Workers.Any(w=>w.CartLog),"Do not take the other hauler's log");
+    Until(t,()=>t.Sites[2].Logs==1 && t.Sites[3].Logs==1);
+    Check(t.Sites[1].Logs==0,"One log per mill when both are reserved");
+}
+foreach(bool interrupt in new[]{false,true})
+{
+    var t=new Town {Haulers=2};
+    SeedResearch(t,Study.Handcarts);
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0),"Cart fixture");
+    foreach(var s in t.Sites) s.Complete=true;
+    t.Trees.Clear();
+    t.Sites[1].Forester=false;
+    t.Sites[1].Stores[(int)Good.Log]=3;
+    Until(t,()=>t.Workers.Any(w=>w.CartLog));
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    var cart=t.Workers.First(w=>w.CartLog);
+    int mill=cart.SiteIndex;
+    Check(t.Carried(Good.Log)+t.Sites[1].Logs==3 && t.ValidStudy(),"Loaded cart survives save");
+    if(interrupt)
+    {
+        t.Suspend(mill);
+        t.Suspend(mill==2 ? 3 : 2);
+        Until(t,()=>t.Available(Good.Log)>=2);
+        Check(t.Balance(Good.Log)==3 && !cart.CartLog,"Interrupted carts return both logs");
+    }
+    else
+    {
+        Until(t,()=>t.Sites[mill].Logs==2);
+        Check(t.Balance(Good.Log)==3 && !cart.CartLog,"Double delivery preserves timber");
+    }
+}
+Console.WriteLine("Passed practical research, smoked supper, nursery and two-log cart custody.");
 {
     var t=new Town();
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };

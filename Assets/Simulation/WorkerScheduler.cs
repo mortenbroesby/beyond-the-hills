@@ -81,6 +81,14 @@ namespace Hills
             }
         }
 
+        int FreeLogs(Site shed)
+        {
+            int available=shed.Logs;
+            foreach(var w in Workers)
+                if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+            return available;
+        }
+
         void DispatchTimber()
         {
             if(Haulers==0 || Available(Good.Log)>0 || Available(Good.Plank)>=BinLimit) return;
@@ -90,7 +98,7 @@ namespace Hills
             for(int i=1;i<Sites.Count && free>0;i++)
             {
                 var mill=Sites[i];
-                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>0 || mill.Ready!=Good.None) continue;
+                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None) continue;
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
@@ -101,9 +109,7 @@ namespace Hills
                 foreach(var shed in Sites)
                 {
                     if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
-                    int available=shed.Logs;
-                    foreach(var w in Workers)
-                        if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+                    int available=FreeLogs(shed);
                     int trip=Math.Abs(shed.X-mill.X)+Math.Abs(shed.Z-mill.Z);
                     if(available>0 && trip<distance) { source=shed; distance=trip; }
                 }
@@ -153,7 +159,7 @@ namespace Hills
             }
             else
             {
-                product = Output(s.Kind);
+                product = ProductionCatalog.Building(s.Kind).Product;
                 bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits;
                 if (s.Ready != Good.None) product = s.Ready;
                 else
@@ -166,8 +172,8 @@ namespace Hills
                         s.Status = "Store full";
                         return;
                     }
-                    Good input = Input(product);
-                    if (s.Stores[(int)input] < (product == Good.Biscuit ? 2 : 1)) load = input;
+                    var batch = ProductionCatalog.Batch(product);
+                    if (s.Stores[(int)batch.Input] < batch.Amount) load = batch.Input;
                 }
             }
             if (load != Good.None && Available(load) == 0)

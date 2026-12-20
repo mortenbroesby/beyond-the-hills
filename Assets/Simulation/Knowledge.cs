@@ -1,20 +1,37 @@
 namespace Hills
 {
-    public enum Study { Practice, Milling, Sawing }
+    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts }
 
     public partial class Town
     {
         public Study Topic;
         public int QueuedStudy=-1;
 
+        const int StudyCount=(int)Study.Handcarts+1;
+        public static Study? Prerequisite(Study topic) => topic switch
+        {
+            Study.Practice => null,
+            Study.Smoking => Study.Milling,
+            Study.Nursery => Study.Sawing,
+            _ => Study.Practice
+        };
+
+        public bool CanStudy(Study topic) => (uint)topic<StudyCount &&
+            (Prerequisite(topic) is not Study required || Learned(required));
+
+        bool Follows(Study next) => (uint)next<StudyCount && next!=Topic && !Learned(next) &&
+            (CanStudy(next) || Prerequisite(next)==Topic);
+
+        public bool CanQueue(Study next) => Scholar>=0 && Follows(next);
+
         public bool QueueStudy(Study next)
         {
-            if(Scholar<0 || (uint)next>2 || next==Topic || Learned(next)) return false;
+            if(!CanQueue(next)) return false;
             QueuedStudy=(int)next;
             return true;
         }
 
-        public int[] StudyProgress=new int[3];
+        public int[] StudyProgress=new int[StudyCount];
         // Derive the assignment from the worker. Taking control interrupts work,
         // and a neighbour moving away cannot leave a stale worker index.
         public int Scholar => Workers.FindIndex(w=>w.Task==Work.Studying);
@@ -46,8 +63,7 @@ namespace Hills
 
         public bool StartStudy(Study topic)
         {
-            if(!HallReady || (uint)topic>2 || Learned(topic) ||
-                (topic!=Study.Practice && !Learned(Study.Practice))) return false;
+            if(!HallReady || !CanStudy(topic) || Learned(topic)) return false;
             int school=SchoolIndex;
             if(school<0 || !Sites[school].Complete || Sites[school].Suspended) return false;
             int index=Scholar;
@@ -70,14 +86,15 @@ namespace Hills
 
         public bool ValidStudy()
         {
-            if((uint)Topic>2 || StudyProgress?.Length!=3) return false;
+            if(StudyProgress?.Length!=StudyCount || !CanStudy(Topic)) return false;
             for(int i=0;i<StudyProgress.Length;i++)
                 if(StudyProgress[i]<0 || StudyProgress[i]>StudyCost((Study)i) ||
-                    (StudyProgress[i]>0 && !HallReady)) return false;
-            if(QueuedStudy < -1 || QueuedStudy>2 || (QueuedStudy>=0 &&
-                (QueuedStudy==(int)Topic || Learned(Topic) || Learned((Study)QueuedStudy)))) return false;
-            if(!Learned(Study.Practice) && (Topic!=Study.Practice ||
-                StudyTicks(Study.Milling)>0 || StudyTicks(Study.Sawing)>0)) return false;
+                    (StudyProgress[i]>0 && (!HallReady || !CanStudy((Study)i)))) return false;
+            if(QueuedStudy != -1 && (!HallReady || Learned(Topic) || !Follows((Study)QueuedStudy))) return false;
+            if(SmokedFish<0 || (SmokedFish>0 && !Learned(Study.Smoking))) return false;
+            foreach(var carrier in Workers)
+                if(carrier.CartLog && (!Learned(Study.Handcarts) || carrier.Cargo!=Good.Log ||
+                    carrier.CarriesSeed || (carrier.Task!=Work.HaulLog && carrier.Task!=Work.Back))) return false;
             int school=SchoolIndex;
             if(Sites.Exists(s=>!Unlocked(s.Kind)) || (school>=0 &&
                 Sites.FindIndex(school+1,s=>s.Kind==Kind.School)>=0)) return false;

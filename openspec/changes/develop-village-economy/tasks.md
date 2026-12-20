@@ -64,3 +64,16 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - The report totals time across bakeries and links to a workplace of each kind. It does not attribute waits to an individual trip. Physical phone, WebGL and the paired intervention trial remain open. Next, check whether a player can distinguish a slow route from an understaffed kitchen without hints.
 - After #64 moved assignment into WorkerScheduler, the integrated .NET suite passed all 50 groups and strict validation passed 64 items. The captures above predate that scheduling refactor.
 - Review regression reproduced an apparent loss of planks and stone before completion. Held counts now include staged construction materials. The .NET suite passed cancellation across dawn and actual completion after the fix. Both integrated Mac orientations passed before this final accounting adjustment.
+
+## Practical studies within 2.3 and 3.2–3.3
+
+- [x] D. Test prerequisites, one queued follow-up, malformed checkpoints, shared cooking inputs, supper, forester limits, competing pickups and interrupted cart loads.
+- [x] E. Expose all three techniques, their costs, workplace effects and a visible two-log cart. Update controls and player documentation.
+- [x] F. Run simulation and packaged portrait and landscape proofs. Check the second chapter, cooking and cargo, then record evidence and remaining scope.
+- [x] G. Keep the day report free of cooking controls. Verify the separate recipe, both access paths and untouched supplies before confirmation.
+
+### Practical studies evidence · 20 December 2026
+
+- `dotnet run --project Tests -c Release` passed 52 groups including prerequisite validation, follow-up after interruption, unavailable cooking inputs, packed supper, stored portions, planting limits, two mills competing for the last two logs and interrupted cart loads. The merged production catalog passed `python3 Tools/production.py --check` and all four `python3 -B Tools/test_production.py` tests.
+- Packaged Unity 6000.3.31f1 Mac `-valleyProof` at 1280×720 and 390×844 exercised school, recipe, save and cart delivery scenes. See [skills](../../../captures/PracticalStudies.png), [portrait](../../../captures/PracticalPhone.png), [day report after research](../../../captures/MealsAfterStudy.png), [recipe](../../../captures/SmokeFish.png) and [loaded cart](../../../captures/Handcart.png).
+- The current routes use the same paths for small carts and porters. The nursery and smoking techniques use existing workplaces. The full buildings, coastal discovery, wheel-specific terrain restrictions and autonomous research remain open. No WebGL or physical phone test here. Next, compare player choices between the three branches without hints.
