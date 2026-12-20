@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -271,7 +271,7 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine || panel==Panel.Room)
+            if(panel==Panel.Mine || panel==Panel.Room || panel==Panel.Knowledge)
             {
                 if(panel==Panel.Room) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
@@ -311,6 +311,7 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             bool had=town.Recipe;
+            bool studying=town.Scholar>=0;
             Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
@@ -331,6 +332,7 @@ namespace Hills
             BeginTickSample();
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
             EndTickSample();
+            if(studying && town.Learned(town.Topic)) Notice("Study complete · "+StudyName(town.Topic));
             if(construction.HallCompleted)
                 Notice(town.Planning
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."

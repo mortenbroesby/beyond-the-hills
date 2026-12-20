@@ -310,7 +310,8 @@ namespace Hills
                 y+=50;
             }
             if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
-            if(Button(x+(Personal?168:4),y,Personal?156:320,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
+            if(!Personal && Button(x+4,y,156,"Knowledge",size:16)) { OpenKnowledge(); return; }
+            if(Button(x+168,y,156,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
             y+=50;
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);

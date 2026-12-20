@@ -1,4 +1,4 @@
-- [ ] 1. Test study costs, dependencies, pause and production effects.
-- [ ] 2. Implement scholar assignment, benefits and checkpoint validation.
-- [ ] 3. Connect the illustrated map to live Village orders.
+- [x] 1. Test study costs, dependencies, pause and production effects.
+- [x] 2. Implement scholar assignment, benefits and checkpoint validation.
+- [x] 3. Connect the illustrated map to live Village orders.
 - [ ] 4. Check simulation, OpenSpec and both player layouts. Record review evidence.

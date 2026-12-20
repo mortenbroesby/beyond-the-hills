@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying }
 
     [Serializable]
     public class Recovery
@@ -630,6 +630,11 @@ namespace Hills
                 StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task == Work.Studying)
+            {
+                if (++StudyProgress[(int)Topic]==StudyCost(Topic)) PauseStudy();
+                return;
+            }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
             if (w.Task == Work.Visit) { Visit(w); return; }
             if (w.Task == Work.Rest)
@@ -796,6 +801,8 @@ namespace Hills
             if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
             s.Ready = w.Product;
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
+                (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }

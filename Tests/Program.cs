@@ -177,6 +177,46 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 {
+    var t=new Town();
+    Check(!Town.NewValley().StartStudy(Study.Practice) && !t.StartStudy(Study.Milling),"Study requires hall and prerequisite");
+    foreach(var person in t.Workers) person.Task=Work.Back;
+    Check(!t.StartStudy(Study.Practice),"Busy workers cannot study");
+    t.Workers[2].Task=Work.Idle;
+    Check(t.StartStudy(Study.Practice) && t.Scholar==2,"Reserve the available scholar");
+    t.Tick(.05f);
+    Check(t.StudyTicks(Study.Practice)==1 && !t.StartStudy(Study.Sawing),"Advance only chosen topic");
+    t.PauseStudy();
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    t.Tick(.05f);
+    Check(t.ValidStudy() && t.Scholar<0 && t.StudyTicks(Study.Practice)==1,"Restore paused study");
+    Check(t.StartStudy(Study.Practice),"Resume study");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidStudy() && t.Scholar>=0,"Restore staffed study");
+    Until(t,()=>t.Learned(Study.Practice));
+    Check(t.Scholar<0 && !t.StartStudy(Study.Practice) && t.StartStudy(Study.Milling),"Release and unlock");
+    int scholar=t.Scholar;
+    t.Tick(.05f);
+    Check(t.StartStudy(Study.Sawing) && t.Scholar==scholar && t.StudyTicks(Study.Milling)==1,"Switch without losing work");
+    Check(t.TakeControl(scholar) && t.Scholar<0,"Direct control releases scholar");
+    t.ReleaseControl();
+    Check(t.StartStudy(Study.Sawing),"Resume sawing");
+    Until(t,()=>t.Learned(Study.Sawing));
+    Check(t.StudyTicks(Study.Milling)==1 && t.StartStudy(Study.Milling),"Independent branches");
+    Until(t,()=>t.Learned(Study.Milling));
+    var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=2 };
+    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-5,Z=2 };
+    t.Sites.Add(saw);
+    t.Sites.Add(mill);
+    saw.Stores[(int)Good.Log]=1;
+    mill.Stores[(int)Good.Grain]=1;
+    t.MillGifts=1;
+    Until(t,()=>t.Available(Good.Plank)==7 && t.Available(Good.Flour)==2);
+    Check(t.MillGifts==0 && t.ValidStudy() && t.Scholar<0,"Workshop bonuses stack with the mill gift");
+    t.Workers[0].Task=Work.Studying;
+    Check(!t.ValidStudy(),"Reject staffing completed topic");
+    Console.WriteLine("Passed directed study, handoff, recovery and workshop bonuses.");
+}
+{
     var t=EasyStart();
     t.SetPlanning(false);
     t.Finds.Clear();

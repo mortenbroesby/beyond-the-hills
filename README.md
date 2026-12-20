@@ -86,6 +86,15 @@ The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain v
 
 **Try a shortcut.** Watch which gates carriers use most often. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) compares the fastest trip in the selected direction before and after paving. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Start on an existing road to branch toward a new gate. A junction can join separate networks. [Already connected by road](captures/SingleRoad.png) means the proposal would give two points a second paved route, even if they meet midway. Workers can still deliver across grass.
 
+### Village knowledge
+
+With a completed hall, open **More → Knowledge** in Village mode. Assign one free villager to **Workshop practice** for 20 game seconds. Select a building on the map to inspect its benefit. Each branch takes 40 game seconds with a scholar.
+
+- **Improved milling** gives two flour per grain at the windmill.
+- **Efficient sawing** gives three planks per log at the sawmill.
+
+Time continues while you study. Switch branches or release the scholar to keep progress for later. The scholar returns to village work when a study finishes. You can learn both branches in either order. The four-loaf biscuit unlock is unchanged.
+
 ### Build a crossing
 
 Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Wide water, bends, nearby bridges, active fishing and waterwheels can rule out a spot.

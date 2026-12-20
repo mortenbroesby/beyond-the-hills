@@ -2370,6 +2370,28 @@ namespace Hills
                         Shot("RunaTurn"+(frame-464));
                         return;
                     case 468:
+                        difficulty=Difficulty.Easy;
+                        autoBuild=false;
+                        BeginValley();
+                        OpenKnowledge();
+                        if(panel!=Panel.Knowledge || town.StartStudy(Study.Milling) || !town.StartStudy(Study.Practice))
+                            throw new Exception("Study prerequisites");
+                        Advance(21);
+                        if(!town.Learned(Study.Practice) || !town.StartStudy(Study.Milling))
+                            throw new Exception("Workshop practice");
+                        Advance(14);
+                        if(!Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
+                            saved.Town.StudyTicks(Study.Milling)!=town.StudyTicks(Study.Milling))
+                            throw new Exception("Scholar checkpoint");
+                        OpenKnowledge();
+                        Shot("VillageKnowledge");
+                        return;
+                    case 469:
+                        Advance(27);
+                        if(!town.Learned(Study.Milling) || town.Scholar!=-1) throw new Exception("Milling study");
+                        Shot("MillingLearned");
+                        return;
+                    case 470:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
