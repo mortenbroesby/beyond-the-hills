@@ -7,4 +7,5 @@
 - [ ] 3. Add village needs, an actionable priority and direct management controls.
 - [ ] 4. Exercise cancellation, both roles and site actions in the packaged player.
 - [ ] 5. Play on touch and mouse, inspect captures, refine and record limits.
+- [ ] 5.1 Check preview costs, shortage, cancellation and distinct work icons in the packaged and web players.
 - [ ] 6. Review hierarchy, feel and thumb reach with the owner before adoption.

@@ -64,3 +64,19 @@ A fresh valley SHALL offer Resident and Village before play starts. Continue SHA
 
 - **WHEN** backing out of the role choice for a new valley
 - **THEN** any existing checkpoint remains intact
+
+### Requirement: Understand work before committing
+
+The game SHALL explain the cost on the placement screen and distinguish tools by image and label.
+
+#### Scenario: Direct preview
+
+- **WHEN** choosing a building through Plan site or Build
+- **THEN** the preview names the building, required materials and available counts before commitment, including stone for a windmill or bakery
+- **WHEN** a material is short
+- **THEN** flag the shortage without preventing a legal staging order
+
+#### Scenario: Finding the right tool
+
+- **WHEN** opening resident tools
+- **THEN** pack and buildings use distinct illustrations and sowing, planting trees, harvesting, felling, stone and clearing have distinct labelled choices

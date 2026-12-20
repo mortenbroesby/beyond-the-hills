@@ -11,3 +11,9 @@ Keep four bearings, map input exclusion, undo by cancellation, lessons and expli
 ## Owner direction
 
 Offer two illustrated starting roles before creating a fresh valley. Continue restores the saved role. Use existing temporary control for a Village start and a confirmed change to management. The appointed steward (Liv initially) resumes on personal play. Preserve deliberate permanent leadership changes. Give Build and Road first billing. Keep just one main resident suggestion, move alternate tools into a drawer and keep distinct delivery decisions explicit.
+
+The owner selected four visible village measures on 20 December 2026. Show available planks, stone and bread and compare beds to population. Keep those measures off the personal map. The owner selected the roles and action hierarchy, with final visual review still open.
+
+## Playing the shortcut
+
+Plan site bypasses the catalogue. Keep material requirements visible until the player confirms or cancels. Use available hall counts to flag a shortage. Existing rules allow staging a site while supplies are pending. In the first drawer capture a windmill stood for a personal pack and a sickle appeared twice. Use original goods, tree and work illustrations to distinguish personal tasks.
