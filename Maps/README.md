@@ -10,7 +10,7 @@ Copy the last object in [valleys.json](valleys.json), append it with a unique ID
 | `coast` | Northern sea edge at x = 0, or null for inland. The shoreline varies up to six cells on either side. |
 | `crossing`, `straight` | Suggested bridge [x, z] relative to the hall at [0, 0], and distance north and south before bends start |
 | `bend` | Two pairs of amplitude in cells and frequency in radians per row. The rounded sum of the two sine waves offsets the river. |
-| `spacing` | Steward search interval in cells. Start with 5 on open ground or 4 on shelves. |
+| `spacing` | Relaxed workshops favour this many cells plus one between centres. Five favours three open cells and four favours two. Closer sites remain legal. |
 | `logs`, `stone` | Additional starting goods. Keep the total within camp capacity. |
 
 For example, Willow Inlet combines Plain with a coast at −27. The first crossing sits four cells north of River Meadow’s. Try moving the coast to −32 on a copy. Walk north to (0, −31) to test the new shore.

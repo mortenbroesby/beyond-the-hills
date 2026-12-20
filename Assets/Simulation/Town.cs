@@ -332,6 +332,11 @@ namespace Hills
             MapRevision++;
         }
 
+        // A 1× wall second advances five sixths of a valley second. Keep all
+        // production, travel and hunger on the same deterministic 20 Hz clock.
+        public const float ClockRate = 5f/6f;
+        public static int NormalSeconds(int ticks) => (ticks*6+99)/100;
+
         public ConstructionChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
             if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));

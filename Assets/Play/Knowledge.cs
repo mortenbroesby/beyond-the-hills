@@ -133,7 +133,7 @@ namespace Hills
                 Box(new Rect(x+18,bar,filled,3),Gold,2);
             }
             Label(x,bar+10,width,22,done?"Study complete":
-                (paused?"Time paused · ":"")+CeilToInt((cost-work)/20f)+" s of study left",15);
+                (paused?"Time paused · ":"")+Town.NormalSeconds(cost-work)+" s of study left",15);
             y+=height-(narrow?51:65);
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
             Kind? reward=inspected switch {
