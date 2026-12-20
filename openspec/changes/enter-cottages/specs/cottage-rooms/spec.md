@@ -13,3 +13,20 @@ A controlled resident SHALL be able to visit a completed cottage at its gate and
 #### Scenario: Leave
 - **WHEN** the visitor removes the stool and leaves
 - **THEN** the room is empty and map control resumes at the gate with bed capacity unchanged
+
+### Requirement: Walk inside a visible room
+The interior SHALL show the active resident and furniture in the same space with an unobstructed view of the floor.
+
+#### Scenario: Reach across the room
+- **WHEN** a resident selects a free destination beyond a stool
+- **THEN** the resident moves along open squares around it without moving the furniture or ordering an exterior walk
+
+#### Scenario: Furnish explicitly
+- **WHEN** the visitor enables placement
+- **THEN** show legal positions and reserve the door and occupied square
+- **WHEN** the visitor cancels or walks without entering placement
+- **THEN** no furniture changes
+
+#### Scenario: Keep outside play intact
+- **WHEN** the resident spends time inside then exits
+- **THEN** the selected simulation speed and exterior camera bearing are preserved, control resumes at the same entrance and tutorial, harvest and chest interactions remain available
