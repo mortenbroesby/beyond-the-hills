@@ -43,6 +43,9 @@ namespace Hills
 
         void BrowseBuildMenu()
         {
+            if(world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery) ||
+                world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))
+                throw new Exception("Unavailable buildings need muted artwork");
             int count=town.Sites.Count;
             foreach(var project in Projects)
             {
@@ -2565,6 +2568,9 @@ namespace Hills
                         autoBuild=false;
                         BeginValley();
                         OpenKnowledge();
+                        Shot("LockedStudies");
+                        return;
+                    case 481:
                         if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
                             town.StartStudy(Study.Practice)) throw new Exception("School required");
                         Map();
@@ -2584,13 +2590,13 @@ namespace Hills
                         toast="";
                         Shot("LearningHouse");
                         return;
-                    case 481: case 482: case 483: case 484:
+                    case 482: case 483: case 484: case 485:
                         Deselect();
                         world.Turn(1);
                         FrameWorkshop(-5,0,2.7f);
-                        Shot("SchoolTurn"+(frame-481));
+                        Shot("SchoolTurn"+(frame-482));
                         return;
-                    case 485:
+                    case 486:
                         Advance(27);
                         if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
                             throw new Exception("Workshop practice");
@@ -2601,7 +2607,7 @@ namespace Hills
                         OpenKnowledge();
                         Shot("VillageKnowledge");
                         return;
-                    case 486:
+                    case 487:
                         Advance(40);
                         if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
                             || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
@@ -2609,12 +2615,15 @@ namespace Hills
                             throw new Exception("Lit empty school");
                         Shot("MillingLearned");
                         return;
-                    case 487:
+                    case 488:
                         Open(Panel.Construct);
                         buildOffset=BuildLimit;
+                        if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
+                            world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))
+                            throw new Exception("Only learned projects return to colour");
                         Shot("StudyUnlock");
                         return;
-                    case 488:
+                    case 489:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

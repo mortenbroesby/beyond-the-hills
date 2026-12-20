@@ -6,6 +6,12 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         Texture2D meadow,schoolArt;
+        static readonly Color MutedText=new Color32(205,209,211,255);
+        void LockedPanel(Rect r,bool focus=false)
+        {
+            Box(r,focus?Color.white:new Color32(112,117,118,255),5);
+            Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color32(47,51,53,255),4);
+        }
         static string BuildingName(Kind kind) => kind switch
         {
             Kind.School=>"House of Learning",
@@ -55,15 +61,19 @@ namespace Hills
                 bool root=study==Study.Practice, chosen=inspected==study;
                 float size=Min(128,h*.36f-16), span=root?166:Min(158,w*.47f);
                 var plaque=new Rect(center-span/2,bottom-32,span,32);
-                WorkshopPicture((int)building,new Rect(center-size/2,plaque.y-size+6,size,size));
-                Inset(plaque,chosen?Pine:Cream);
-                Label(plaque.x,plaque.y,span,30,StudyName(study),15,true,chosen?Cream:Ink);
+                bool locked=!root && !town.Learned(Study.Practice);
+                WorkshopPicture((int)building,new Rect(center-size/2,plaque.y-size+6,size,size),locked:locked);
+                if(locked) LockedPanel(plaque,chosen);
+                else Inset(plaque,chosen?Pine:Cream);
+                Label(plaque.x,plaque.y,span,30,StudyName(study),15,true,locked?Color.white:chosen?Cream:Ink);
                 bool done=town.Learned(study);
                 bool active=town.Scholar>=0 && town.Topic==study;
-                if(done || active || (study!=Study.Practice && !town.Learned(Study.Practice)))
+                if(done || active || locked)
                 {
                     float top=plaque.y-27;
-                    Inset(new Rect(center+9,top,64,26),done?Moss:active?Gold:Walnut);
+                    var badge=new Rect(center+9,top,64,26);
+                    if(locked) LockedPanel(badge);
+                    else Inset(badge,done?Moss:Gold);
                     Label(center+9,top,64,24,done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active?Ink:Cream);
                 }
                 if(GUI.Button(new Rect(plaque.x,plaque.y-size+6,span,size+26),GUIContent.none,GUIStyle.none))

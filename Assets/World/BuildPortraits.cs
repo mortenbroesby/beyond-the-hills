@@ -6,7 +6,31 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         readonly Dictionary<(Kind?,int),RenderTexture> buildPictures=new();
-        Material catalogueSurface;
+        Material catalogueSurface,unavailable;
+        readonly Dictionary<(Texture,Rect),RenderTexture> lockedPictures=new();
+
+        internal RenderTexture BuildChoice(Kind? project)
+        {
+            var picture=BuildPortrait(project);
+            return project.HasValue && !town.Unlocked(project.Value)
+                ? LockedPicture(picture,new Rect(0,0,picture.width,picture.height)) : picture;
+        }
+
+        // Copy only the requested icon from an atlas, once per world.
+        internal RenderTexture LockedPicture(Texture source,Rect pixels)
+        {
+            var key=(source,pixels);
+            if(lockedPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
+            if(!picture) picture=Keep(new RenderTexture(192,192,0));
+            if(!unavailable) unavailable=Keep(new Material(Resources.Load<Shader>("Unavailable")));
+            unavailable.SetVector("_Region",new Vector4(pixels.x/source.width,1-pixels.yMax/source.height,
+                pixels.width/source.width,pixels.height/source.height));
+            var previous=RenderTexture.active;
+            try { Graphics.Blit(source,picture,unavailable); }
+            finally { RenderTexture.active=previous; }
+            lockedPictures[key]=picture;
+            return picture;
+        }
 
         // Use the same finished geometry as placement. The catalogue has no
         // selected site yet, so show the inland mill and first cottage style.

@@ -262,7 +262,7 @@ namespace Hills
             if(Button(x+width/2+4,bottom,width/2-4,playing?"Resume valley":"Back",true)) Back();
         }
 
-        void WorkshopPicture(int i,Rect dest,Site building=null)
+        void WorkshopPicture(int i,Rect dest,Site building=null,bool locked=false)
         {
             if(i==(int)Kind.School)
             {
@@ -289,7 +289,9 @@ namespace Hills
             bool legacy=i==1 || i==2 || i==6;
             int tile=i==0?0:i==6?2:legacy?i-1:i-2;
             Rect sample=legacy ? ValleyWorld.Nordic[tile] : new Rect(tile%3*512+2,tile/3*512+2,508,508);
-            Sprite(dest,legacy?nordic:workshops,sample);
+            var sheet=legacy?nordic:workshops;
+            if(!locked) Sprite(dest,sheet,sample);
+            else if(Event.current.type==EventType.Repaint) GUI.DrawTexture(dest,world.LockedPicture(sheet,sample));
         }
 
         // A bridge uses a river crossing preview instead of a building yard.
@@ -353,11 +355,13 @@ namespace Hills
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
-                Inset(row,hot?Moss:Walnut);
                 var project=Projects[i];
+                bool locked=project.HasValue && !town.Unlocked(project.Value);
+                if(locked) LockedPanel(row,hot);
+                else Inset(row,hot?Moss:Walnut);
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 if(Event.current.type==EventType.Repaint)
-                    GUI.DrawTexture(art,world.BuildPortrait(project));
+                    GUI.DrawTexture(art,world.BuildChoice(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project switch {
                     Kind.Cottage=>"House two villagers",
@@ -368,11 +372,11 @@ namespace Hills
                     _=>Jobs[(int)project.Value]
                 };
                 float left=row.x+96, span=row.width-102;
-                Label(left,row.y+8,span,26,name,project==Kind.School?17:20,true,Gold);
-                Label(left,row.y+35,span,22,job,15);
-                if(project.HasValue && !town.Unlocked(project.Value))
+                Label(left,row.y+8,span,26,name,project==Kind.School?17:20,true,locked?Color.white:Gold);
+                Label(left,row.y+35,span,22,job,15,false,locked?MutedText:Cream);
+                if(locked)
                 {
-                    Label(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,true,Gold);
+                    Label(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,true,Color.white);
                     continue;
                 }
                 if(project==Kind.School && town.SchoolIndex>=0)
