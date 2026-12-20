@@ -464,7 +464,7 @@ namespace Hills
             }
             if(tool==Tool.Road)
             {
-                if(roadPlan!=null && (plannedMap!=town.MapRevision || plannedDiscovery!=town.DiscoveryRevision))
+                if(roadPlan!=null && !roadPlan.IsCurrent(town))
                     RefreshRoad();
                 if(!roadStart.HasValue && !hud && !Input.touchSupported)
                 {

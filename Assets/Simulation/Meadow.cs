@@ -35,11 +35,13 @@ namespace Hills
         {
             FirSeeds--;
             Trees.Add(Fir(x,z));
+            forestryRevision++;
         }
 
         void FellFir(Worker worker, int x, int z)
         {
             Trees.Remove(TreeAt(x,z));
+            forestryRevision++;
             worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;
             worker.CarriesSeed = true;

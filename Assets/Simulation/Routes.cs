@@ -71,8 +71,16 @@ namespace Hills
             return true;
         }
 
+        // Fir occupancy affects paving but does not change walking routes.
+        int forestryRevision;
+        (int map,int discovery,int forestry) RoadRevision => (MapRevision,DiscoveryRevision,forestryRevision);
+
         public sealed class RoadPlan
         {
+            readonly (int map,int discovery,int forestry) revision;
+            internal RoadPlan(Town town) => revision=town.RoadRevision;
+            public bool IsCurrent(Town town) => revision==town.RoadRevision;
+
             public readonly List<(int X,int Z)> Cells = new List<(int,int)>();
             public string Issue;
             public float Before, After;
@@ -80,7 +88,7 @@ namespace Hills
 
         RoadPlan TraceRoad(int x,int z,int endX,int endZ,bool alternate,out int[] proposed)
         {
-            var plan=new RoadPlan();
+            var plan=new RoadPlan(this);
             proposed=null;
             if(x< -Radius || x>Radius || z< -Radius || z>Radius ||
                 endX< -Radius || endX>Radius || endZ< -Radius || endZ>Radius)

@@ -7,7 +7,6 @@ namespace Hills
     {
         Town.RoadPlan roadPlan;
         bool alternateBend;
-        int plannedMap, plannedDiscovery;
 
         Vector2Int RoadGate(Vector2Int cell)
         {
@@ -38,8 +37,6 @@ namespace Hills
         {
             var a=roadStart.Value;
             var b=target.Value;
-            plannedMap=town.MapRevision;
-            plannedDiscovery=town.DiscoveryRevision;
             roadPlan=town.PlanRoad(a.x,a.y,b.x,b.y,alternateBend);
             world.ShowRoad(roadPlan);
         }
