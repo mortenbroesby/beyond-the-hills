@@ -4,7 +4,8 @@ on:
     branches: [main]
 concurrency:
   group: valley-main
-  queue: max
+  # Replace the pending run on each push. Never interrupt Unity license cleanup.
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -13,8 +14,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: echo "Queued for the Mac publisher"
-  build:
+  current:
     if: vars.VALLEY_PUBLISHER == 'cloud'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.tip.outputs.current }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools
+      - id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(bash Tools/release-head.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA")
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+  build:
+    needs: current
+    if: needs.current.outputs.build == 'true' && vars.VALLEY_PUBLISHER == 'cloud'
     uses: ./.github/workflows/build-web.yml
     secrets:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -41,6 +61,7 @@ jobs:
         run: bash Tools/publish-web.sh
   pages:
     needs: release
+    if: needs.release.outputs.tag != ''
     permissions:
       contents: read
       actions: read

@@ -167,7 +167,7 @@ namespace Hills
                 }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
                 if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
-                uint rank=Preference(Day*17+w.Face);
+                uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Day*17+w.Face);
                 if(leaving<0 || rank<best) { best=rank; leaving=i; }
             }
             if(leaving<0) return;
