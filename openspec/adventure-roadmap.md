@@ -19,6 +19,7 @@ A1 now includes seeded placement and the first cabin search from A2 and A3. A4 t
 | [ ] A5 · Meet the neighbours | Introduce a nisse, a bridge troll or a forest spirit through signs, time of day or ordinary work. Show the cost before a bargain. | Decline without loss, return after dusk, deliver a real offering and see one bounded effect. Never block the only route with a mandatory payment. |
 | [ ] A6 · Bring a discovery home | A ruined sluice could open a mill site. Mark the find in Village, choose whether to repair it, plan a road and bring the first load home. | Follow one material from stock to repair, then a real worker and output on the new route. Check the original industry still works. |
 | [ ] A7 · A shared adventure map | Record rumours, visited places and exhausted finds. Let a player follow an errand or continue on foot as a resident, preserving cargo and responsibility. | Hand off before and after arrival. Verify one traveller, one provision, one outcome and an intelligible way home on a phone. |
+| [ ] A8 · Hero contracts and progression | Give [Runa](changes/distinguish-runa/tasks.md) a reason to return to the post. Start with one merchant request on a rotating noticeboard. Show the destination, deadline and reward before acceptance. | Complete a delivery on foot, change control and reload before payment. Verify one payout, a visible reputation change and a clear way to decline. Decide whether experience should unlock equipment or new leads before tuning rewards. |
 
 ## Example afternoon
 
