@@ -120,26 +120,26 @@ namespace Hills
 
             bool Offer(string hint,string action)
             {
-                float width=Min(W-24,510), left=(W-width)/2;
+                float width=Min(W-24,narrow ? 510 : 368), left=narrow ? (W-width)/2 : 8;
                 if(!town.ForgeGuide)
                 {
                     int stage=delivered ? 5 : w.FreshGrain>0 || ripe!=null ? 4 : growing!=null ? 3 :
                         gathered && !needSeed ? 2 : town.Walked || gardenTool==PlotKind.Gather ? 1 : 0;
-                    Card(left,8,width,94);
+                    Card(left,72,width,94);
                     int host=town.Steward>=0 ? town.Steward : town.Player;
-                    Portrait(host,left+6,13,38);
-                    Label(left+47,12,width-90,26,town.Workers[host].Name+"  ·  First harvest  "+stage+"/5",16,true,Gold);
+                    Portrait(host,left+6,77,38);
+                    Label(left+47,76,width-90,26,town.Workers[host].Name+"  ·  First harvest  "+stage+"/5",16,true,Gold);
                     float part=(width-96)/5;
                     for(int i=0;i<5;i++)
-                        Box(new Rect(left+48+i*part,40,part-4,4),i<stage ? Gold : Walnut,2);
-                    if(Dismiss(new Rect(left+width-45,9,44,44))) { town.Guidance=false; return false; }
-                    Label(left+7,47,width-127,50,hint,15,true);
-                    return Button(left+width-114,50,106,action,true,true,15);
+                        Box(new Rect(left+48+i*part,104,part-4,4),i<stage ? Gold : Walnut,2);
+                    if(Dismiss(new Rect(left+width-45,73,44,44))) { town.Guidance=false; return false; }
+                    Label(left+7,111,width-127,50,hint,15,true);
+                    return Button(left+width-114,114,106,action,true,true,15);
                 }
-                Card(left,8,width,58);
-                Label(left+6,10,width-158,54,hint,15,true);
-                if(Dismiss(new Rect(left+width-45,14,44,44))) { town.Guidance=false; return false; }
-                return Button(left+width-151,15,104,action,true,true,15);
+                Card(left,72,width,58);
+                Label(left+6,74,width-158,54,hint,15,true);
+                if(Dismiss(new Rect(left+width-45,78,44,44))) { town.Guidance=false; return false; }
+                return Button(left+width-151,79,104,action,true,true,15);
             }
 
             if(town.ForgeGuide)
@@ -245,7 +245,7 @@ namespace Hills
             else if(growing!=null)
             {
                 int seconds=CeilToInt((1-growing.Growth)*30);
-                if(Offer($"Grain in {seconds}s. See what the village is building.","Council")) Open(Panel.Council);
+                if(Offer($"Grain in {seconds}s. Check the growing ears.","View crop")) PreviewCrop(growing);
             }
             else if(town.GrainSeeds>0)
             {

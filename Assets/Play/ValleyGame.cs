@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -160,7 +160,7 @@ namespace Hills
             Map();
             Deselect();
             FocusResident();
-            Notice("Tap ground to walk. Tap your portrait for tools.");
+            if(town.Steward>=0) Notice(town.Workers[town.Steward].Name+" is planning the village.");
         }
 
         // Leave headroom for the resident at every bearing.
@@ -208,9 +208,14 @@ namespace Hills
         {
             var next=afterDismissal;
             afterDismissal=null;
-            Map();
-            Village();
+            ManageVillage();
             next?.Invoke();
+        }
+
+        void ManageVillage()
+        {
+            TakeCharge(true);
+            toast="";
         }
 
         void Village()
@@ -246,7 +251,7 @@ namespace Hills
                 Advance(Min(.25f,Time.unscaledDeltaTime));
                 return;
             }
-            if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) StartValley(saved);
+            if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) EnterValley();
             if(panel!=Panel.Map || !playing) return;
             if(Input.GetKeyDown(KeyCode.B)) RequestVillage(()=>Open(Panel.Construct));
             if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);

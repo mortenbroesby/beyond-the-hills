@@ -119,7 +119,8 @@ namespace Hills
             {
                 if(panel==Panel.Map) Hud();
             }
-            if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
+            if(panel==Panel.Roles) RoleChoice();
+            else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && (panel==Panel.Map || panel==Panel.Settings))
             {
                 font.font=lettering;
@@ -127,7 +128,7 @@ namespace Hills
                 var text=new GUIContent(toast);
                 float width=Min(W-24,Min(520,Max(192,font.CalcSize(text).x+38)));
                 float height=Max(44,font.CalcHeight(text,width-32)+18);
-                float y=panel==Panel.Map && !orders && !paused ? 10 : 72;
+                float y=72;
                 float x=(W-width)/2;
                 FramePanel(new Rect(x,y,width,height));
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
@@ -140,49 +141,30 @@ namespace Hills
         void Hud()
         {
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
-            if(orders || paused)
-            {
-                Card(8,8,190,52);
-                if(Button(12,12,182,$"Day {town.Day} · {town.Phase}",size:16)) { Open(Panel.Daily); return; }
-                Card(W-159,8,151,52);
-                Box(new Rect(W-107,23,1,22),Brass,0);
-                Box(new Rect(W-65,23,1,22),Brass,0);
-                if(GUI.Button(new Rect(W-151,12,45,44),GUIContent.none,GUIStyle.none)) paused=!paused;
-                if(paused) Label(W-151,12,45,44,"Play",15,true,Gold);
-                else for(int i=0;i<2;i++) Box(new Rect(W-135+i*9,25,5,17),Cream,1);
-                if(Tab(W-106,12,40,speed+"x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
-                Emblem(W-56,20,28,14);
-                if(GUI.Button(new Rect(W-66,12,54,44),GUIContent.none,GUIStyle.none)) Settings();
-            }
-
+            RoleHeader();
+            if(panel!=Panel.Map) return;
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool!=Tool.Inspect)
             {
                 bool place=tool==Tool.Place;
                 bool ok=target.HasValue && (!place || town.CanPlace(blueprint,target.Value.x,target.Value.y));
-                Card(x,y-41,370,97);
-                Emblem(x+14,y-34,32,place ? 0 : 1);
-                string hint=place ? blueprint+(ok?"   ·   Site selected":"   ·   Choose open land") :
-                    !roadStart.HasValue?"Choose where the road starts":"Choose where the road ends";
-                Label(x+50,y-35,300,35,hint,17,true,Gold);
+                if(place) BuildingPreview(x,y,ok);
+                else
+                {
+                    Card(x,y-41,370,97);
+                    Emblem(x+14,y-34,32,1);
+                    Label(x+50,y-35,300,35,!roadStart.HasValue ?
+                        "Choose where the road starts" : "Choose where the road ends",17,true,Gold);
+                }
                 if(Button(x+6,y+4,209,place?"Build here":"Lay road",true,ok)) ConfirmTool();
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
             if(site>=0 || follow>=0) { Inspector(); return; }
             if(orders) { Orders(); return; }
-            if(Personal && !paused && !ShowingNotice && town.Guidance) ValleyLesson();
-            bool tending=Personal && gardenTool!=PlotKind.Walk;
-            if(CanTurnMap)
-            {
-                float row=H-(tending ? 175 : 77);
-                TurnKey(W-200,row,-1);
-                TurnKey(W-142,row,1);
-            }
-            if(Badge(W-76,H-(tending?178:80))) orders=true;
-            if(tending) GardenBar();
-            else if(WalkingMode) { WalkControls(); HarvestShortcuts(); }
+            if(Personal) ResidentHud();
+            else VillageHud();
         }
 
         void TurnKey(float x,float y,int direction)
@@ -253,65 +235,56 @@ namespace Hills
 
         void Orders()
         {
-            float width=narrow ? 328 : 526;
-            float left=(W-width)/2,x=left+width-328,y=H-225-(Personal?70:50);
-            StonePanel(new Rect(left,y,width,Personal?258:238));
-            if(narrow)
-            {
-                if(Personal) Portrait(town.Controlled,x+14,y,46);
-                else Emblem(x+14,y+3,39,7);
-            }
-            else
-            {
-                float middle=(left+x)/2;
-                float span=x-left-16;
-                Box(new Rect(x-6,y+14,1,158),Brass,0);
-                if(Personal) Portrait(town.Controlled,middle-40,y,80);
-                else Sprite(new Rect(middle-39,y+1,78,78),workshops,new Rect(2,2,508,508));
-                Label(middle-span/2,y+78,span,24,Personal ? town.Workers[town.Controlled].Name : "Village hall",19,true,Gold);
-                string detail=Personal ? town.Workers[town.Controlled].Status : town.Workers.Count+" villagers";
-                Label(middle-span/2,y+101,span,31,detail,15);
-                if(ZoomKey(middle-60,y+132,false)) Magnify(.8f);
-                if(ZoomKey(middle,y+132,true)) Magnify(1.25f);
-            }
-            string leader=town.Steward<0 ? "You govern" : town.Temporary ? "You govern for now" :
-                town.Workers[town.Steward].Name+" governs";
-            if(Button(x+58,y,209,leader+"  ›",size:16)) Open(Panel.Council);
-            if(Dismiss(new Rect(x+270,y,44,44))) { orders=false; return; }
-            y+=44;
+            float x=(W-328)/2,height=Personal ? 304 : 166,y=H-height-38;
+            StonePanel(new Rect(x,y,328,height));
+            if(Personal) Portrait(town.Controlled,x+8,y,44);
+            else Emblem(x+8,y,44,7);
+            Label(x+52,y,224,45,Personal ? town.Workers[town.Controlled].Name+"’s tools" : "Village services",21,true,Gold);
+            if(Dismiss(new Rect(x+280,y,44,44))) { orders=false; return; }
+            y+=46;
             if(Personal)
             {
-                for(int i=0;i<6;i++)
+                void ToolSlot(int slot,PlotKind kind)
                 {
-                    if(Command(x+i%4*82,y+i/4*70,GardenIcons[i],GardenTools[i],(int)gardenTool==i))
-                    {
-                        Choose((PlotKind)i);
-                        return;
-                    }
+                    if(Command(x+slot%4*82,y+slot/4*70,GardenIcons[(int)kind],GardenTools[(int)kind],kind))
+                        Choose(kind);
                 }
-                if(Command(x+164,y+70,5,"Plant fir")) Choose(PlotKind.Sapling);
-                if(Command(x+246,y+70,6,"Fell fir")) Choose(PlotKind.Fell);
-                if(Command(x,y+140,12,"Gather")) Choose(PlotKind.Gather);
-                if(Command(x+82,y+140,13,"Pack")) Open(Panel.Pack);
-                if(Command(x+164,y+140,2,"Find me"))
+                ToolSlot(0,PlotKind.Walk);
+                if(Command(x+82,y,12,"Gather"))
+                {
+                    var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+                    if(patch==null) Choose(PlotKind.Gather);
+                    else PreviewSeeds(patch);
+                }
+                if(Command(x+164,y,5,"Sow")) SuggestPlot();
+                ToolSlot(3,PlotKind.Harvest);
+                ToolSlot(4,PlotKind.Sapling);
+                ToolSlot(5,PlotKind.Fell);
+                ToolSlot(6,PlotKind.Flowers);
+                ToolSlot(7,PlotKind.Fence);
+                ToolSlot(8,PlotKind.Stone);
+                ToolSlot(9,PlotKind.Clear);
+                if(Command(x+164,y+140,11,"Daily life")) Open(Panel.Daily);
+                if(Command(x+246,y+140,2,"Find me"))
                 {
                     var w=town.Workers[town.Controlled];
-                    world.Focus(w.X+.55f,w.Z-.55f);
+                    world.Focus(w.X+Headroom.x,w.Z+Headroom.y);
                     zoom=PersonalZoom;
                     Choose(PlotKind.Walk);
                 }
-                if(Command(x+246,y+140,7,"Village")) RequestVillage();
-                return;
+                y+=210;
             }
-            if(Button(x+4,y+140,320,"Play as "+town.Workers[town.Player].Name,true)) { follow=town.Player; PlayAs(); return; }
-            if(Command(x,y,0,"Build")) Open(Panel.Construct);
-            if(Command(x+82,y,1,"Road")) RoadMode();
-            if(Command(x+164,y,2,"People")) Open(Panel.People);
-            if(Command(x+246,y,13,"Buildings")) Open(Panel.Buildings);
-            if(Command(x,y+70,12,"Goods")) Open(Panel.Goods);
-            if(Command(x+82,y+70,8,"Decorate")) DecorateMode();
-            if(Command(x+164,y+70,7,"Home")) { orders=false; Centre(); }
-            if(Command(x+246,y+70,14,"Settings")) Settings();
+            else
+            {
+                if(Command(x,y,13,"Buildings")) Open(Panel.Buildings);
+                if(Command(x+82,y,8,"Decorate")) DecorateMode();
+                if(Command(x+164,y,7,"Home")) Centre();
+                if(Command(x+246,y,2,"Daily life")) Open(Panel.Daily);
+                y+=70;
+            }
+            if(ZoomKey(x,y,false)) Magnify(.8f);
+            if(ZoomKey(x+268,y,true)) Magnify(1.25f);
+            if(Button(x+63,y,202,"Village council",size:16)) Open(Panel.Council);
         }
 
         void Inspector()
