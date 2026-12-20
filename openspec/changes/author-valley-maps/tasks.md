@@ -1,0 +1,5 @@
+- [ ] 1. Capture original geography and verify an unchanged baseline.
+- [ ] 2. Add authoring data, generation, invalid input checks and freshness verification.
+- [ ] 3. Share profiles across simulation, survey and world. Exercise the fourth map headlessly.
+- [ ] 4. Browse the catalog and verify role starts, restore and projection in Unity.
+- [ ] 5. Document authoring, evidence and limitations. Validate OpenSpec and coverage.
