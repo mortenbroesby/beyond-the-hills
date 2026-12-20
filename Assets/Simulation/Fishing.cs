@@ -6,8 +6,9 @@ namespace Hills
     {
         public int Fish;
 
-        public bool FishingSpot(int x,int z) => Known(x,z) && z!=CrossingZ &&
-            Math.Abs(x-RiverX(z))==HalfWidth(z)+1;
+        public bool FishingSpot(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
+            (SeaDistance(x,z)==1 || (Math.Abs(x-RiverX(z))==HalfWidth(z)+1 &&
+                !Bridges.Contains(z) && BridgeBuilder?.PickupZ!=z));
 
         // The dry reserve is kept clear of structures. Prefer the same bank
         // so a nearby hut never needs a detour across the bridge.
@@ -15,15 +16,21 @@ namespace Hills
         {
             px=pz=0;
             int best=range*range+1, side=x<RiverX(z) ? -1 : 1;
-            for(int j=z-range;j<=z+range;j++)
+            int sx=0,sz=0;
+            void Consider(int i,int j)
             {
-                int i=RiverX(j)+side*(HalfWidth(j)+1);
                 int distance=(i-x)*(i-x)+(j-z)*(j-z);
-                if(distance>=best || !FishingSpot(i,j)) continue;
+                if(distance>=best || !FishingSpot(i,j)) return;
                 best=distance;
-                px=i;
-                pz=j;
+                sx=i;
+                sz=j;
             }
+            for(int j=z-range;j<=z+range;j++)
+                Consider(RiverX(j)+side*(HalfWidth(j)+1),j);
+            if(Map==Valley.Crown)
+                for(int i=x-range;i<=x+range;i++) Consider(i,Land.Coast[Row(i)]+1);
+            px=sx;
+            pz=sz;
             return best<=range*range;
         }
 

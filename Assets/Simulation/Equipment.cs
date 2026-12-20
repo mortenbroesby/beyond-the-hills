@@ -2,6 +2,7 @@ using System;
 
 namespace Hills
 {
+    public enum Difficulty { Easy, Normal, Hard }
     public enum Gear { None, Axe, Hammer, Pickaxe }
 
     public partial class Town
@@ -9,9 +10,25 @@ namespace Hills
         public int Player;
         public bool Temporary;
 
-        public static Town NewValley(int seed=0,Valley map=Valley.Meadow)
+        public Difficulty Mode=Difficulty.Normal;
+        public bool HallReady => Sites[0].Complete;
+
+        // The camp is the delivery point even before the first walls go up.
+        public bool FoundHall()
         {
-            var valley = new Town { Map=map, LayoutSeed=seed, PackedSupper=true };
+            var camp=Sites[0];
+            if(HallReady || !camp.Suspended || !CanSpendPlank(Kind.Hall)) return false;
+            camp.Suspended=false;
+            camp.Status="Waiting for builder";
+            PlanningTicks=0;
+            return true;
+        }
+
+        public static Town NewValley(int seed=0,Valley map=Valley.Meadow,Difficulty mode=Difficulty.Normal)
+        {
+            var valley = new Town { Map=map, Mode=mode, LayoutSeed=seed, PackedSupper=mode!=Difficulty.Hard };
+            if(mode==Difficulty.Easy) valley.Bridges.Add(valley.CrossingZ);
+            else valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
             if(map==Valley.Pine) valley.Stock[(int)Good.Log]+=3;
             if(map==Valley.Crown) valley.Stock[(int)Good.Stone]+=2;
             valley.TakeControl(valley.Player);
@@ -44,7 +61,7 @@ namespace Hills
         public bool AtHall => Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
             Parent(Fine(Workers[Controlled].X)) == 0 && Parent(Fine(Workers[Controlled].Z)) == 1 && !HasTarget && Workers[Controlled].Steps==0;
 
-        public int SparePlanks => Math.Max(0, Available(Good.Plank) -
+        public int SparePlanks => !HallReady ? 0 : Math.Max(0, Available(Good.Plank) -
             (Secured(Kind.Woodcutter) ? 0 : 1) - (Secured(Kind.Sawmill) ? 0 : 1));
 
         public bool CanTransfer(Good good, bool toPack)

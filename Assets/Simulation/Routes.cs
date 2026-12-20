@@ -34,7 +34,7 @@ namespace Hills
         static void Connect(int[] words,int i,int bit) => words[i>>3]|=1<<((i&7)*4+bit);
         public int MapRevision;
 
-        public bool Inside(int x, int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (z==CrossingZ || !Water(x,z));
+        public bool Inside(int x, int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (!Water(x,z) || (Bridges.Contains(z) && x==RiverX(z)));
         static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
         static int CellX(int cell) => cell % Width - Radius;
         static int CellZ(int cell) => cell / Width - Radius;
@@ -181,18 +181,26 @@ namespace Hills
                     for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
                         { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
             }
-            if(Blocked(start) || Blocked(end)) return -1;
+            if(Blocked(start) || Blocked(end) || (Bridges.Count==0 &&
+                (CellX(start)-RiverX(CellZ(start)))*(CellX(end)-RiverX(CellZ(end)))<0)) return -1;
             stamp[start]=search;
             distances[start] = 0;
             // A paved step is the lowest possible cost. On opposite banks
-            // every legal path must also visit the single bridge.
+            // use the cheapest lower bound over all finished decks.
             int ex=CellX(end), ez=CellZ(end);
             int Estimate(int cell)
             {
                 int x=CellX(cell), z=CellZ(cell);
                 int length=Math.Abs(x-ex)+Math.Abs(z-ez);
                 if((x-RiverX(z))*(ex-RiverX(ez))<0)
-                    length=Math.Abs(x-CrossingX)+Math.Abs(z-CrossingZ)+Math.Abs(ex-CrossingX)+Math.Abs(ez-CrossingZ);
+                {
+                    length=int.MaxValue;
+                    foreach(int row in Bridges)
+                    {
+                        int bx=RiverX(row);
+                        length=Math.Min(length,Math.Abs(x-bx)+Math.Abs(z-row)+Math.Abs(ex-bx)+Math.Abs(ez-row));
+                    }
+                }
                 return length*(stroll ? 10 : 4);
             }
             long Key(int cell) => (long)(distances[cell]+Estimate(cell))*Cells+cell;

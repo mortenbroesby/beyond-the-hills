@@ -375,6 +375,7 @@ namespace Hills
                         break;
                     case 74: Shot("Road"); break;
                     case 76:
+                        if(!town.Bridges.Contains(0)) { town.Bridges.Add(0); town.MapRevision++; }
                         if(town.Known(18,-6) || town.CanPlace(Kind.Farm,18,-6)) throw new Exception("Unexplored farm");
                         town.TakeControl(0);
                         Advance(25);
@@ -771,7 +772,7 @@ namespace Hills
                         toast="";
                         break;
                     case 194:
-                        if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing crossing");
+                        if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing Easy crossing");
                         var cottage=world.transform.Find("Cottage/Structure");
                         if(!cottage || cottage.GetComponent<MeshFilter>().sharedMesh.bounds.size.z<1)
                             throw new Exception("Cottage missing from settlement");
@@ -1271,9 +1272,11 @@ namespace Hills
                         EnterValley();
                         if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
                         Open(Panel.Roles);
+                        if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
                         Shot("ChooseRole");
                         return;
                     case 335:
+                        difficulty=Difficulty.Easy;
                         Back();
                         if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
                         Back();
@@ -1543,6 +1546,95 @@ namespace Hills
                         Shot("DistantRidge");
                         return;
                     case 368:
+                        StartValley(mode:Difficulty.Normal);
+                        town.FoundHall();
+                        Advance(9);
+                        // Isolate bridge work with a spare plank after founding.
+                        town.Stock[(int)Good.Plank]++;
+                        TakeCharge(false);
+                        town.Guidance=false;
+                        toast="";
+                        if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
+                        Open(Panel.Construct);
+                        Shot("BridgeMenu");
+                        return;
+                    case 369:
+                        BridgeMode();
+                        Shot("BridgePlan");
+                        return;
+                    case 370:
+                        ConfirmTool();
+                        if(town.BridgeBuilder==null) throw new Exception("Bridge not ordered");
+                        for(int i=0;i<300 && town.BridgeBuilder.Timer>41;i++) Advance(.05f);
+                        if(town.Inside(8,0) || town.BridgeBuilder.Timer>41 || !Save()) throw new Exception("Unattended bridge");
+                        toast="";
+                        Shot("BridgeWork");
+                        return;
+                    case 371:
+                        StartValley(saved);
+                        Advance(3);
+                        if(!town.Inside(8,0) || !world.transform.Find("Bridge/Timber crossing"))
+                            throw new Exception("Missing crossing after restore");
+                        Shot("BridgeDone");
+                        return;
+                    case 372:
+                        StartValley(null,Valley.Crown);
+                        town.Guidance=false;
+                        if(town.MoveTo(-12,-28)!="") throw new Exception("Beach walk");
+                        Advance(28);
+                        if(!town.Known(-12,-29) || !town.FishFromShore()) throw new Exception("Sea fishing");
+                        Advance(2);
+                        world.Focus(-12,-28);
+                        zoom=world.Size=narrow ? 6.2f : 4.8f;
+                        toast="";
+                        Shot("Coast");
+                        return;
+                    case 373:
+                        chosenValley=Valley.Meadow;
+                        difficulty=Difficulty.Normal;
+                        BeginRole(true);
+                        Advance(40);
+                        if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
+                            throw new Exception("Manual settlement must wait");
+                        toast="";
+                        Shot("NormalCamp");
+                        return;
+                    case 374:
+                        StartValley(saved);
+                        if(town.Mode!=Difficulty.Normal || !town.FoundHall()) throw new Exception("Camp restore");
+                        Advance(3);
+                        if(town.Sites[0].Stage!=2 || !Save()) throw new Exception("Hall frame");
+                        toast="";
+                        Shot("RaisingHall");
+                        return;
+                    case 375:
+                        StartValley(saved);
+                        Advance(5);
+                        if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
+                            throw new Exception("Founding recovery");
+                        difficulty=Difficulty.Hard;
+                        BeginRole(false);
+                        town.Guidance=false;
+                        if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
+                        for(int i=0;i<110;i++) Advance(.05f);
+                        if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
+                            throw new Exception("Camera left the fisherman");
+                        toast="";
+                        Shot("HardFishing");
+                        return;
+                    case 376:
+                        Advance(42);
+                        if(!town.HallReady || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
+                            throw new Exception("Hard steward opening");
+                        difficulty=Difficulty.Easy;
+                        BeginRole(true);
+                        if(!town.HallReady || town.Bridges.Count!=1 || !town.PackedSupper || !Save())
+                            throw new Exception("Easy settlement");
+                        toast="";
+                        Shot("EasyStart");
+                        Debug.Log("VALLEY starting difficulty, fishing camera and founding passed");
+                        return;
+                    case 377:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

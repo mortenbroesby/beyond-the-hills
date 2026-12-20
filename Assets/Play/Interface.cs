@@ -147,6 +147,16 @@ namespace Hills
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
+            if(tool==Tool.Bridge)
+            {
+                string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
+                StonePanel(new Rect(x,y-60,370,116));
+                Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
+                Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);
+                if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
+                if(Button(x+221,y+4,143,"Cancel")) Map();
+                return;
+            }
             if(tool==Tool.Place)
             {
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y);
@@ -350,8 +360,16 @@ namespace Hills
             {
                 if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
-                Heading("Village hall",town.Workers.Count+" villagers");
-                if(town.KeeperAwake)
+                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Workers.Count+" villagers");
+                if(!town.HallReady)
+                {
+                    if(s.Suspended)
+                    {
+                        if(Button(x,y+95,316,"Build hall · 1 plank",true)) town.FoundHall();
+                    }
+                    else Label(x,y+95,316,44,s.Status+" · "+RoundToInt(100*s.Progress)+"%",17);
+                }
+                else if(town.KeeperAwake)
                 {
                     if(Button(x,y+95,316,"Visit the hill keeper")) MeetKeeper();
                 }

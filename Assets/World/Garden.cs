@@ -271,13 +271,13 @@ namespace Hills
                 gardenGrid=Draw("Garden lattice",lattice,Guide);
                 gardenGrid.enabled=false;
             }
-            if (!gardenGrid.enabled || area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width)
+            if (!gardenGrid.enabled || area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width || area.Height!=guideBounds.Height)
             {
                 guideBounds=area;
                 float step=area.Width*Width/Cells;
                 for(int j=0;j<=Cells;j++)
                     for(int i=0;i<=Cells;i++)
-                        nodes[j*Stride+i]=Ground(area.GX*Width-.5f+i*step,area.GZ*Width-.5f+j*step);
+                        nodes[j*Stride+i]=Ground(area.GX*Width-.5f+i*step,area.GZ*Width-.5f+j*area.Height*Width/Cells);
                 lattice.vertices=nodes;
                 lattice.RecalculateBounds();
                 gardenGrid.enabled=true;

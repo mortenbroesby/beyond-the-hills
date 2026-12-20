@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge }
 
     [Serializable]
     public class Recovery
@@ -148,7 +148,8 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
             var body = Body(x, z);
@@ -301,6 +302,7 @@ namespace Hills
                     w.PickupZ = r.Z;
                     w.Revision = -1;
                 }
+                if (!HallReady) Assign(0);
                 if (Priority > 0) Assign(Priority);
                 for (int i = 1; i < Sites.Count; i++)
                     if (i != Priority) Assign(i);
@@ -455,7 +457,7 @@ namespace Hills
                         for (int z = shed.Z-r; z <= shed.Z+r; z++)
                         {
                             if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
-                            if (!GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
+                            if (AcrossRiver(x,z) || !GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
                             Send(Work.Replant,x,z);
                             return true;
                         }
@@ -466,7 +468,7 @@ namespace Hills
             {
                 int x = Parent(tree.GX), z = Parent(tree.GZ);
                 int distance = Math.Abs(x-shed.X) + Math.Abs(z-shed.Z);
-                if (!tree.Ripe || distance >= best || Claimed(x,z)) continue;
+                if (!tree.Ripe || distance >= best || AcrossRiver(x,z) || Claimed(x,z)) continue;
                 best = distance;
                 closest = tree;
             }
@@ -501,6 +503,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
+            if(w.Task==Work.Bridge) { FitBridge(w); return; }
             if(w.Task==Work.Fishing) { Cast(w); return; }
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
@@ -593,6 +596,7 @@ namespace Hills
                 w.Learn(Gear.Hammer);
                 s.Progress = 1;
                 s.Complete = true;
+                if(s.Kind==Kind.Hall) s.Status="Headquarters";
                 w.GoHome();
                 return;
             }

@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily, Trades, DismissResident }
-        enum Tool { Inspect, Place, Road, Decorate }
+        enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -48,11 +48,11 @@ namespace Hills
             saved=ValleySave.Load();
         }
 
-        void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow)
+        void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
         {
             ClearScene();
             back.enabled=false;
-            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain);
+            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain,mode);
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
@@ -239,6 +239,24 @@ namespace Hills
             tool=Tool.Place;
         }
 
+        void BridgeMode()
+        {
+            Map(); Deselect();
+            tool=Tool.Bridge;
+            int row=town.CrossingZ;
+            for(int i=0;i<Town.Width;i++)
+            {
+                int z=row+(i%2==0 ? i/2 : -(i+1)/2);
+                if(!town.Narrow(z) || town.Bridges.Exists(b=>Abs(b-z)<2)) continue;
+                row=z;
+                break;
+            }
+            target=new Vector2Int(town.RiverX(row),row);
+            world.Focus(target.Value.x,row);
+            world.PreviewBridge(row,town.BridgeIssue(row)==null);
+            zoom=world.Size=narrow ? 5 : 3.8f;
+        }
+
         void RoadMode()
         {
             Map(); Deselect();
@@ -283,7 +301,9 @@ namespace Hills
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
             var resident=Personal ? town.Workers[town.Controlled] : null;
+            bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
+            bool founding=!town.HallReady;
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
@@ -297,7 +317,10 @@ namespace Hills
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             int route=town.Destination;
             bool returning=town.FindInTransit;
+            int spans=town.Bridges.Count;
             if(seconds>0) town.Tick(seconds,drive.x,drive.y);
+            if(founding && town.HallReady) Notice("Hall ready · Build a woodcutter and sawmill for more planks");
+            if(town.Bridges.Count>spans) Notice("Bridge ready · The far bank is open");
             if(town.Day!=day)
             {
                 if(tracked!=null) follow=town.Workers.IndexOf(tracked);
@@ -345,7 +368,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering) && !dragging)
+            if((walking || delivering || fishing) && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
@@ -475,6 +498,8 @@ namespace Hills
                     world.Preview(hovered.x,hovered.y,Kind.Hall,town.CanRoad(hovered.x,hovered.y));
                 }
             }
+            if(tool==Tool.Bridge && target.HasValue)
+                world.PreviewBridge(target.Value.y,town.BridgeIssue(target.Value.y)==null);
             if(tool==Tool.Place)
             {
                 var cell=target ?? Anchor(world.GroundAt(point));
@@ -495,6 +520,18 @@ namespace Hills
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
             if(tool==Tool.Road) { RoadPoint(cell); return; }
+            if(tool==Tool.Bridge)
+            {
+                if(Abs(cell.x-town.RiverX(cell.y))>town.HalfWidth(cell.y)+2 || !town.Known(cell.x,cell.y))
+                {
+                    target=null;
+                    world.HidePreview();
+                    Notice("Tap an explored riverbank");
+                    return;
+                }
+                target=new Vector2Int(town.RiverX(cell.y),cell.y);
+                return;
+            }
             if(!town.Known(cell.x,cell.y) && !(Personal && gardenTool==PlotKind.Walk))
             {
                 Notice("Walk here as a villager to lift the mist.");
@@ -545,6 +582,12 @@ namespace Hills
         {
             if(!target.HasValue) return;
             var p=target.Value;
+            if(tool==Tool.Bridge && town.BuildBridge(p.y))
+            {
+                Map();
+                Notice(town.BridgeBuilder.Name+" is bringing a plank");
+                return;
+            }
             if(tool==Tool.Place && town.Place(blueprint,p.x,p.y)) SelectSite(town.Sites.Count-1,false);
         }
     }

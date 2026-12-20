@@ -53,7 +53,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
                 Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
@@ -349,20 +349,33 @@ namespace Hills
 
         void WorkshopMenu(float x,float y,float width)
         {
+            if(!town.HallReady)
+            {
+                var camp=town.Sites[0];
+                Sprite(new Rect(x+width/2-78,y+12,156,156),workshops,new Rect(2,2,508,508));
+                Label(x,y+176,width,40,"Village hall",24,true,Gold);
+                Label(x,y+224,width,78,"Raise the hall at camp first.\nSave the next two planks for a\nwoodcutter and sawmill.",17);
+                if(Button(x,y+325,width,camp.Suspended ? "Build at camp · 1 plank" : "View construction",true))
+                {
+                    if(camp.Suspended) town.FoundHall();
+                    Centre();
+                }
+                return;
+            }
             float w=width/2-4;
             for(int i=1;i<=6;i++)
             {
                 var k=(Kind)i;
-                float dx=x+(i-1)%2*(w+8),dy=y+(i-1)/2*124;
-                var row=new Rect(dx,dy,w,118);
+                float dx=x+(i-1)%2*(w+8),dy=y+(i-1)/2*108;
+                var row=new Rect(dx,dy,w,104);
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
                 Inset(row,hot?Moss:Walnut);
                 bool needsStone=Town.StoneCost(k)>0;
-                float side=narrow?70:108;
+                float side=narrow?58:96;
                 WorkshopPicture(i,new Rect(dx+5,dy+4,side,side));
                 float left=narrow?dx:dx+109, textWidth=narrow?w:w-111;
-                Label(left,dy+(narrow?69:8),textWidth,26,k.ToString(),narrow?17:21,true,Gold);
-                Label(left,dy+(narrow?91:39),textWidth,22,Jobs[i],narrow?13:15);
+                Label(left,dy+(narrow?57:8),textWidth,26,k.ToString(),narrow?17:21,true,Gold);
+                Label(left,dy+(narrow?79:39),textWidth,22,Jobs[i],narrow?13:15);
                 float costX=narrow?dx+85:left+textWidth/2-(needsStone?57:25);
                 float costY=dy+(narrow?(needsStone?6:20):74);
                 Icon(costX,costY,30,1);
@@ -375,8 +388,9 @@ namespace Hills
                 }
                 if(GUI.Button(row,GUIContent.none,GUIStyle.none)) { PlaceMode(k); return; }
             }
-            if(Button(x,y+375,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
-            if(Button(x+w+8,y+375,w,"Fisher hut · 1 plank",size:16)) PlaceMode(Kind.Fishery);
+            if(Button(x,y+326,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
+            if(Button(x+w+8,y+326,w,"Fisher hut · 1 plank",size:16)) PlaceMode(Kind.Fishery);
+            if(Button(x,y+377,width,"Bridge · 1 plank",size:17)) BridgeMode();
         }
 
         void DirectoryRows(float x,float y,float width,bool people)

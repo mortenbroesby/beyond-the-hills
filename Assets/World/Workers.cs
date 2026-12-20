@@ -159,7 +159,7 @@ namespace Hills
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
-                bool building=w.Task==Work.Processing && w.SiteIndex>0 &&
+                bool building=w.Task==Work.Processing && w.SiteIndex>=0 &&
                     !town.Sites[w.SiteIndex].Complete;
                 if (chopping)
                 {
@@ -175,7 +175,8 @@ namespace Hills
                     if(firTiles.ContainsKey(tile)) pos-=new Vector2(.45f,.45f)*reach;
                     else if(gardenTiles.Contains(tile)) pos+=new Vector2(.51f,-.51f)*reach;
                 }
-                float bridge=Abs(pos.y-town.CrossingZ)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.CrossingX))) : 0;
+                int row=RoundToInt(pos.y);
+                float bridge=town.Bridges.Contains(row) ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.RiverX(row)))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
                 if(town.Controlled==i)
@@ -186,10 +187,12 @@ namespace Hills
 
                 float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
                 bool casting=w.Task==Work.Fishing && w.X==w.PickupX && w.Z==w.PickupZ;
-                if(casting) actor.Heading=Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
-                var load=casting ? rod : w.Catch ? trout : SolidLoad(w.Cargo);
+                bool fitting=w.Task==Work.Bridge && w.Timer<Town.BridgeTicks;
+                if(casting || fitting) actor.Heading=town.SeaDistance(w.PickupX,w.PickupZ)==1 ?
+                    Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+                var load=casting ? rod : w.Catch ? trout : fitting ? null : SolidLoad(w.Cargo);
                 actor.Solid.enabled=load!=null;
-                actor.Bundle.enabled=load==null && w.Cargo!=Good.None;
+                actor.Bundle.enabled=!fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
                 float strike=0;
                 if(chopping)
@@ -205,12 +208,13 @@ namespace Hills
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                     if(!reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 }
+                if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(w==gardener)
                 {
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch ? Good.Log : w.Cargo,strike,w==gardener ? HarvestReach : 0);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch ? Good.Log : fitting ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : 0);
                 var facing=Quaternion.LookRotation(actor.Heading);
                 actor.Body.transform.localRotation=facing;
                 var centre=facing*actor.Model.Grip;

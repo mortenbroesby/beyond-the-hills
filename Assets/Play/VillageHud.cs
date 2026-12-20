@@ -66,7 +66,7 @@ namespace Hills
             string hint=ok ? "Site selected" : "Choose open land";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
-                hint=world.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
+                hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :
@@ -112,6 +112,24 @@ namespace Hills
 
         void VillageProject(float x,float y,float width)
         {
+            if(!town.HallReady)
+            {
+                var camp=town.Sites[0];
+                Card(x,y,width,80);
+                Emblem(x+10,y+12,56,7);
+                Label(x+66,y+6,width-175,28,camp.Suspended ? "Found the village" : "Village hall",18,true,Gold);
+                Label(x+66,y+33,width-175,35,camp.Suspended ? "Build the hall · 1 plank" : camp.Status,15);
+                if(camp.Suspended)
+                {
+                    if(Button(x+width-104,y+17,92,"Build",true,size:16)) { Centre(); town.FoundHall(); }
+                }
+                else
+                {
+                    Label(x+width-98,y+18,86,44,RoundToInt(100*camp.Progress)+"%",17,true);
+                    Box(new Rect(x+69,y+68,(width-183)*camp.Progress,4),Gold,2);
+                }
+                return;
+            }
             int index=PrioritySite();
             Site work=index>0 ? town.Sites[index] : null;
             bool delegated=town.Steward>=0 && !town.Temporary;

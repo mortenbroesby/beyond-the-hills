@@ -129,6 +129,7 @@ namespace Hills
             StreamLandscape();
             Discovery();
             Roads();
+            Crossings();
             Gardens(delta,reduced);
             Buildings();
             HillKeeper();

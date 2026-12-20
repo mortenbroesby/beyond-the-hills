@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Starting difficulty](changes/choose-starting-difficulty/tasks.md)** · Compare the equipped Easy start with a manual hall order on Normal and the first supper on Hard. Confirm both roles can feed the crew.
+
 **[Long valleys](changes/sculpt-fjord-valleys/tasks.md) and [shore fishing](changes/fish-from-shore/tasks.md)** · Review three isometric starts and one distant journey. Compare a resident cast with a staffed [fisher hut](changes/model-fisher-hut/tasks.md) and a bread-only village. [Harbours](changes/sculpt-fjord-valleys/design.md#later-harbour-trial) stay on the transport roadmap.
 
 **[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.
@@ -41,9 +43,9 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 
 [Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown now have distinct rivers and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
 
-Wheel clearance comes from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
+The [crossing trial](changes/build-river-crossings/tasks.md) connects the highlands to a fishable sea and lets players order more than one bridge. Wheel clearance comes from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
 
-A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
+Further biome ideas include a freshwater lake or a dry desert landscape. Neither is scheduled. A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
 
 ## Later terrain decisions
 

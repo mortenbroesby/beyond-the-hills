@@ -53,7 +53,7 @@ namespace Hills
                             : Color.Lerp(new Color32(21,34,44,255),new Color32(57,86,91,255),ridge);
                         if(known && (!town.Known(x-1,z) || !town.Known(x+1,z) ||
                             !town.Known(x,z-1) || !town.Known(x,z+1))) tint=Gold;
-                        if(known && town.Water(x,z) && z!=town.CrossingZ) tint=new Color32(70,166,200,255);
+                        if(known && town.Water(x,z)) tint=town.Inside(x,z) ? Gold : new Color32(70,166,200,255);
                         if(known && town.Road(x,z)) tint=Gold;
                         chartPixels[(ChartRadius-z)*width+x+ChartRadius]=tint;
                     }

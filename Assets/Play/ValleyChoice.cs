@@ -38,7 +38,7 @@ namespace Hills
                     float grit=(float)random.NextDouble();
                     float noise=PerlinNoise(31+x*.15f,42+z*.15f);
                     float slope=t.Rise(a-1,b)-t.Rise(a+1,b);
-                    int water=Abs(a-t.RiverX(b))-t.HalfWidth(b);
+                    int water=Min(t.SeaDistance(a,b),Abs(a-t.RiverX(b))-t.HalfWidth(b));
                     float forest=PerlinNoise(19+x*.08f,8+z*.08f);
                     Color grass=Color.Lerp(new Color32(93,138,63,255),new Color32(234,197,99,255),noise);
                     Color pine=Color.Lerp(new Color32(22,72,65,255),new Color32(87,138,75,255),noise);
@@ -48,7 +48,7 @@ namespace Hills
                     ground*=.95f+.14f*grit+.18f*slope;
                     if(water==1) ground=new Color32(207,187,124,255);
                     if(water<=0) ground=Color.Lerp(new Color32(23,105,143,255),new Color32(107,213,218,255),grit*.65f);
-                    if(b==t.CrossingZ && water<=1) ground=grit>.35f ? new Color32(138,68,31,255) : new Color32(239,185,96,255);
+                    if(t.SeaDistance(a,b)<0) ground=Color.Lerp(ground,new Color32(17,58,98,255),Clamp01(-water*.14f));
                     if(d<=0 && Abs(u)==span)
                         for(int k=1;k<=level*2.35f+17;k++)
                             Dot(i,y-k,new Color(.42f,.29f,.19f)*(u<0 ? .8f : 1.24f)*(.72f+.24f*grit+.18f*Cos(k*.7f)));
@@ -91,7 +91,7 @@ namespace Hills
                 float textWidth=narrow ? r.xMax-left-6 : w;
                 Label(left,top,textWidth,30,ValleyName(map),21,true,Gold);
                 string benefit=i==0 ? "Wide, level fields" : i==1 ? "3 extra logs" : "2 extra stone";
-                string cost=i==0 ? "Standard supplies" : i==1 ? "Narrow terraces" : "Uphill from the bridge";
+                string cost=i==0 ? "Standard supplies" : i==1 ? "Narrow terraces" : "Hills, river & sea";
                 Label(left,top+34,textWidth,26,benefit,17,true);
                 Label(left,top+61,textWidth,29,cost,16);
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none))
