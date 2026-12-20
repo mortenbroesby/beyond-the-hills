@@ -68,11 +68,7 @@ namespace Hills
             Worker guest=Workers[leaving];
             LastDeparture=guest.Name+" left · "+Mood(guest);
             DepartureDay=Day;
-            for(int g=1;g<guest.Pack.Length;g++) Stock[g]+=guest.Pack[g];
-            FirSeeds+=guest.FreshLogs;
-            GrainSeeds+=guest.FreshGrain;
-            Ore+=guest.Ore;
-            ReclaimTool(guest);
+            foreach(var slot in guest.Slots) if(!slot.Empty) Receive(slot);
             Workers.RemoveAt(leaving);
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;

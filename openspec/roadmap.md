@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Resident backpacks](changes/equip-resident-backpacks/tasks.md)** · Try the six quick slots, split a stack and switch tools on a phone. Check density and balance before acceptance.
+
 **[Starting difficulty](changes/choose-starting-difficulty/tasks.md)** · Compare the equipped Easy start with a manual hall order on Normal and the first supper on Hard. Confirm both roles can feed the crew.
 
 **[Long valleys](changes/sculpt-fjord-valleys/tasks.md) and [shore fishing](changes/fish-from-shore/tasks.md)** · Review three isometric starts and one distant journey. Compare a resident cast with a staffed [fisher hut](changes/model-fisher-hut/tasks.md) and a bread-only village. [Harbours](changes/sculpt-fjord-valleys/design.md#later-harbour-trial) stay on the transport roadmap.

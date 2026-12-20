@@ -155,7 +155,12 @@ namespace Hills
                     }
                     return;
                 }
-                bool needsHall=w.Ore>0 || town.Ore>=2 || town.Iron>0 || w.Gear!=Gear.Pickaxe || w.Packed==Town.PackSize;
+                if(w.Gear!=Gear.Pickaxe && System.Array.Exists(w.Slots,s=>s.Tool==Gear.Pickaxe) && w.Ore==0 && town.Iron==0 && town.Ore<2)
+                {
+                    if(Offer("Tap your pickaxe to equip it.","Pack")) Open(Panel.Pack);
+                    return;
+                }
+                bool needsHall=w.Ore>0 || town.Ore>=2 || town.Iron>0 || w.Gear!=Gear.Pickaxe || w.OreRoom==0;
                 if(needsHall && !town.AtHall)
                 {
                     if(Offer("Bring your pack to the hall.","Go home")) Notice(town.MoveTo(0,1));
@@ -174,9 +179,9 @@ namespace Hills
                     {
                         if(Offer("Smelt two ore with one hall log.","Forge")) Open(Panel.Forge);
                     }
-                    else if(w.Pack[(int)Good.Log]>0)
+                    else if(w.Count(Good.Log)>0)
                     {
-                        if(Offer("Give a log to the hall for fuel.","Pack")) { selectedGood=Good.Log; Open(Panel.Pack); }
+                        if(Offer("Give a log to the hall for fuel.","Pack")) FocusGood(Good.Log);
                     }
                     else if(Offer("Deliver a fir log to fuel the forge.","Fell fir")) Choose(PlotKind.Fell);
                 }
@@ -188,8 +193,7 @@ namespace Hills
                 }
                 else if(w.Gear!=Gear.Pickaxe)
                 {
-                    if(Offer("Give your tool away to equip a pickaxe.","Skills"))
-                    { neighbour=town.Controlled; Open(Panel.Trades); }
+                    if(Offer("Craft a pickaxe to carry alongside your tool.","Forge")) Open(Panel.Forge);
                 }
                 else if(town.Entrance==null)
                 {
@@ -199,7 +203,7 @@ namespace Hills
                 {
                     if(Offer("Seams empty. Check stored ore and tools.","Pack")) Open(Panel.Pack);
                 }
-                else if(Offer(w.Packed==Town.PackSize?"Give supplies to the hall to make room." :
+                else if(Offer(w.OreRoom==0?"Give supplies to the hall to make room." :
                     "Mine two ore. Pack logs to go deeper.","Pack")) Open(Panel.Pack);
                 return;
             }
@@ -209,8 +213,7 @@ namespace Hills
                 if(town.AtHall)
                 {
                     if(!Offer("Give grain to the hall to return its seed.","Pack")) return;
-                    selectedGood=Good.Grain;
-                    Open(Panel.Pack);
+                    FocusGood(Good.Grain);
                 }
                 else if(Offer("Bring your grain home.","Go home"))
                 {

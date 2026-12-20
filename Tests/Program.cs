@@ -330,7 +330,8 @@ project=JsonSerializer.Deserialize<Town>(Save(project),options);
 plot=project.Sites[1];
 Check(plot.Progress==fitted && plot.Planks==1,"Suspension and restore retain fitted work");
 var replacement=project.Workers[5];
-replacement.Gear=Gear.Hammer;
+replacement.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
+replacement.Equipped=0;
 project.Suspend(1);
 Until(project,()=>replacement.Task==Work.Processing);
 Check(plot.Progress==fitted,"Returning to site preserves frame");
@@ -420,17 +421,18 @@ moodTown.TakeControl(7);
 var traveller=moodTown.Workers[7];
 foreach(var w in moodTown.Workers)
 {
-    w.Gear=Gear.Axe;
-    w.IronTool=true;
-    w.Ore=1;
-    w.FreshGrain=w.Pack[(int)Good.Grain]=1;
+    w.Slots[0]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
+    w.Slots[1]=new PackSlot {Tool=Gear.Hammer,Count=1};
+    w.Equipped=0;
+    w.AddOre(1);
+    w.Add(Good.Grain,1,true);
 }
 var replayLoss=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
 moodTown.Tick(Town.DaySeconds);
 replayLoss.Tick(Town.DaySeconds);
 Check(Save(moodTown)==Save(replayLoss) && moodTown.Workers[moodTown.Controlled]==traveller &&
     moodTown.Workers[moodTown.Player].Name=="Marta","Departure preserves identity and replays");
-Check(moodTown.Available(Good.Plank)==4 && moodTown.Available(Good.Stone)==3 &&
+Check(moodTown.Available(Good.Plank)==6 && moodTown.Available(Good.Stone)==3 &&
     moodTown.Iron==1 && moodTown.Ore==1 && moodTown.Available(Good.Grain)==1 && moodTown.GrainSeeds==5,
     "Return tool parts, ore, grain and seed exactly once");
 Check(moodTown.Workers.Count==7,"Persistent hardship leads to a departure");
@@ -567,13 +569,83 @@ Check(home.TakeControl(2) && home.Player==0 && home.MakeMine() && home.Player==2
 home.TakeControl(0);
 Check(home.Player==2, "One persistent personal character");
 
+var bagTown=EasyStart();
+var owner=bagTown.Workers[0];
+Check(owner.Slots.Length==24 && owner.ValidPack() && owner.Packed==0,"Start with a personal 24-slot backpack");
+bagTown.Stock[(int)Good.Log]=21;
+Check(bagTown.Transfer(Good.Log,true,true) && owner.Slots[0].Count==10 &&
+    bagTown.Transfer(Good.Log,true,true) && bagTown.Transfer(Good.Log,true,true) &&
+    owner.Slots[2].Count==1 && owner.Packed==3,"Take stacks and leave the remainder");
+Check(bagTown.MoveSlot(0,5,true) && owner.Slots[5].Count==5 && owner.Slots[0].Count==5 &&
+    bagTown.MoveSlot(5,2) && owner.Slots[2].Count==6 && bagTown.MoveSlot(2,0) &&
+    owner.Slots[0].Count==10 && owner.Slots[2].Count==1 && owner.Count(Good.Log)==21,"Split, merge, cap and conserve");
+Check(!bagTown.MoveSlot(-1,4) && !bagTown.MoveSlot(24,0) && !bagTown.SelectSlot(24) &&
+    !bagTown.MoveSlot(2,3,true) && !bagTown.MoveSlot(0,1),"Invalid moves refuse without mutation");
+Check(owner.Add(Good.Grain,5,true) && bagTown.MoveSlot(3,10,true) && bagTown.GiveSlot(10,true)
+    && bagTown.GrainSeeds==6 && owner.Count(Good.Grain)==3,"Split fresh grain keeps seed custody");
+bagTown.Stock[(int)Good.Plank]=7;
+bagTown.Iron=1;
+Check(bagTown.Equip(Gear.Axe) && bagTown.Upgrade() && bagTown.Equip(Gear.Pickaxe) &&
+    bagTown.Equip(Gear.Hammer) && !owner.IronTool,"Keep and switch three tools");
+Check(bagTown.MoveSlot(4,0) && owner.Slots[4].Good==Good.Log && bagTown.SelectSlot(0) &&
+    owner.Gear==Gear.Axe && owner.IronTool && bagTown.MoveSlot(0,5) && owner.Equipped==5 && owner.Selected==5,"Equipped tool follows a swap and a move");
+Check(bagTown.SelectSlot(1) && owner.Gear==Gear.Axe && owner.Selected==1,"Inspect goods without unequipping");
+bagTown.TakeCharge();
+bagTown.TakeControl(2);
+Check(bagTown.Workers[2].Packed==0 && bagTown.SelectSlot(3),"Other villager owns quick slots");
+bagTown=JsonSerializer.Deserialize<Town>(Save(bagTown),options);
+bagTown.TakeControl(0);
+owner=bagTown.Workers[0];
+Check(owner.ValidPack() && owner.Equipped==5 && owner.Selected==1 && owner.IronTool &&
+    bagTown.Workers[2].Selected==3 && owner.Slots[5].Tool==Gear.Axe,"Village handoff and save retain each layout");
+Check(owner.AddOre(23) && bagTown.DepositAll() && !bagTown.DepositAll() && owner.Packed==3 &&
+    bagTown.Ore==23 && bagTown.GrainSeeds==9 && bagTown.Available(Good.Log)==21,"Bulk deposit preserves tools and seed returns");
+Check(bagTown.Recycle() && owner.Packed==2 && owner.Gear==Gear.None && bagTown.Iron==1 &&
+    bagTown.SelectSlot(6) && owner.Gear==Gear.Hammer,"Recycle active tool only");
+bagTown.Tend(-6,6,PlotKind.Fell);
+Check(!bagTown.SelectSlot(5) && !bagTown.MoveSlot(6,5) && !bagTown.DepositAll(),"No switching during a job");
+var brokenBag=new Worker();
+brokenBag.Slots[2]=new PackSlot{Good=Good.Log,Count=11};
+Check(!brokenBag.ValidPack(),"Reject overflow");
+brokenBag.Slots[2]=new PackSlot{Good=Good.Log,Count=1,Tool=Gear.Axe};
+Check(!brokenBag.ValidPack(),"Reject mixed items");
+brokenBag.Slots[2]=new PackSlot{Good=Good.Stone,Count=1,Fresh=1};
+Check(!brokenBag.ValidPack(),"No seed-bearing stone");
+brokenBag.Slots[2]=default;
+brokenBag.Equipped=2;
+Check(!brokenBag.ValidPack(),"Reject phantom tool");
+brokenBag.Equipped=-1;
+brokenBag.Selected=24;
+Check(!brokenBag.ValidPack(),"Reject corrupt selection");
+var fullTown=EasyStart();
+var fullBag=fullTown.Workers[0];
+Check(fullBag.Add(Good.Log,230) && fullBag.Add(Good.Bread,9) && fullBag.Packed==24 &&
+    fullBag.Room(Good.Bread)==1 && !fullBag.Add(Good.Bread,2) && fullBag.Count(Good.Bread)==9,
+    "Full grid accepts existing stacks without partial overflow");
+fullTown.Stock[(int)Good.Bread]=4;
+var donor=fullTown.Workers[2];
+donor.Slots[0]=new PackSlot {Tool=Gear.Axe,Count=1};
+donor.Equipped=0;
+Check(fullTown.Transfer(Good.Bread,true,true) && fullTown.Available(Good.Bread)==3 &&
+    !fullTown.ExchangeTool(2) && donor.Gear==Gear.Axe && !fullTown.Equip(Gear.Axe) &&
+    fullTown.Available(Good.Stone)==2,"No room for transferring or crafting a tool");
+Check(fullTown.GiveSlot(23,true) && fullTown.Transfer(Good.Plank,true,true) &&
+    fullBag.Count(Good.Plank)==1 && fullTown.Available(Good.Plank)==2 && fullTown.Equip(Gear.Axe) &&
+    fullBag.Gear==Gear.Axe && fullBag.Packed==24,"Stack withdrawal respects reserve and payment can free the last slot");
+var freshTown=EasyStart();
+var grainCarrier=freshTown.Workers[0];
+Check(grainCarrier.Add(Good.Grain,50) && grainCarrier.Add(Good.Grain,1,true) && freshTown.Transfer(Good.Grain,false) &&
+    grainCarrier.FreshGrain==0 && grainCarrier.Count(Good.Grain)==50 && freshTown.GrainSeeds==5 &&
+    freshTown.DepositAll() && freshTown.GrainSeeds==5,"Fresh harvest shortcut bypasses older stored grain");
+Console.WriteLine("Passed 24-slot stacks, moves, quick selection, multiple tools, ownership and deposits.");
+
 var kit = EasyStart();
 var hero = kit.Workers[0];
 Check(!kit.Transfer(Good.None,true) && !kit.Transfer(Good.Log,true), "No imaginary goods");
-Check(kit.Transfer(Good.Plank,true) && hero.Pack[2]==1 && kit.Available(Good.Plank)==2, "Pack removes hall stock");
+Check(kit.Transfer(Good.Plank,true) && hero.Count(Good.Plank)==1 && kit.Available(Good.Plank)==2, "Pack removes hall stock");
 Check(!kit.Transfer(Good.Plank,true) && !kit.Equip(Gear.Hammer), "Protect startup timber and reject partial payments");
-Check(hero.Pack[2]==1 && kit.Equip(Gear.Axe) && !kit.Equip(Gear.Axe), "Craft axe from pack and hall exactly once");
-Check(kit.Available(Good.Stone)==1 && hero.Pack[2]==0 && hero.Gear==Gear.Axe, "Tool has a cost");
+Check(hero.Count(Good.Plank)==1 && kit.Equip(Gear.Axe) && !kit.Equip(Gear.Axe), "Craft axe from pack and hall exactly once");
+Check(kit.Available(Good.Stone)==1 && hero.Count(Good.Plank)==0 && hero.Gear==Gear.Axe, "Tool has a cost");
 kit.Transfer(Good.Stone,true);
 kit.TakeControl(2);
 Check(kit.Workers[2].Gear==Gear.None && !kit.Transfer(Good.Stone,false), "Packs do not follow the camera");
@@ -612,8 +684,8 @@ outing.MoveTo(0,1);
 Until(outing, () => outing.AtHall);
 Check(outing.Transfer(Good.Log,false) && outing.FirSeeds==4 && outing.Available(Good.Log)==1, "Donate fresh log and seed once");
 Check(outing.Transfer(Good.Log,true) && outing.Transfer(Good.Log,false) && outing.FirSeeds==4, "No seed from exchanging a stored log");
-outing.Stock[(int)Good.Bread]=7;
-for (int i=0; i<Town.PackSize; i++) Check(outing.Transfer(Good.Bread,true), "Fill pack");
+outing.Stock[(int)Good.Bread]=Town.PackSize*10+1;
+for (int i=0; i<Town.PackSize; i++) Check(outing.Transfer(Good.Bread,true,true), "Fill pack");
 Check(!outing.Transfer(Good.Bread,true) && outing.Tend(-10,6,PlotKind.Fell,true)!="" && outing.Available(Good.Bread)==1, "Full pack prevents collection");
 
 var pit = EasyStart();
@@ -626,7 +698,7 @@ Until(pit, () => pit.Sites.Any(s => s.Complete && s.Kind==Kind.Quarry));
 Check(pit.HeadToMine() && pit.Depth==0 && !pit.MineOre(), "Walk to the quarry");
 Until(pit, () => pit.Depth==1);
 Check(!pit.AtHall && !pit.Refine() && !pit.Transfer(Good.Log,false), "No remote forge or donation");
-Check(pit.Descend() && pit.Depth==2 && pit.Workers[0].Pack[1]==1, "Use a log as a brace");
+Check(pit.Descend() && pit.Depth==2 && pit.Workers[0].Count(Good.Log)==1, "Use a log as a brace");
 Check(pit.MineOre() && !pit.Descend() && !pit.MineOre(), "One active mining action");
 pit.Tick(1);
 Check(pit.Workers[0].Ore==0, "No instant ore");
@@ -636,17 +708,21 @@ Check(pit.Workers[0].Ore==2 && pit.Veins[1]==10, "Restore mid-swing without dupl
 Check(pit.Descend() && pit.Depth==3 && !pit.Descend(), "Reach lowest seam");
 Check(pit.MineOre(), "Mine deep");
 pit.Tick(3);
-Check(pit.Workers[0].Ore==5 && pit.Veins[2]==15 && !pit.MineOre(), "Only take a full haul that fits");
+Check(pit.Workers[0].Ore==5 && pit.Veins[2]==15, "Deep haul");
 var chip=JsonSerializer.Deserialize<Town>(Save(pit),options);
+var almostFull=chip.Workers[0];
+Check(almostFull.AddOre(14) && almostFull.Add(Good.Stone,22*20) && almostFull.OreRoom==1 && !chip.MineOre(),
+    "Only take a full haul that fits");
+Check(!chip.SelectSlot(1) && !chip.MoveSlot(0,1),"Keep pickaxe in hand underground");
 Check(chip.ChipOre() && !chip.ChipOre(), "One careful swing when almost full");
 chip.Tick(1);
 var abandoned=JsonSerializer.Deserialize<Town>(Save(chip),options);
 abandoned.Surface();
-Check(abandoned.Veins[2]==15 && abandoned.Workers[0].Ore==5 && abandoned.Workers[0].Practice[(int)Gear.Pickaxe]==2,"Interrupted strike leaves seam untouched");
+Check(abandoned.Veins[2]==15 && abandoned.Workers[0].Ore==19 && abandoned.Workers[0].Practice[(int)Gear.Pickaxe]==2,"Interrupted strike leaves seam untouched");
 chip=JsonSerializer.Deserialize<Town>(Save(chip),options);
 chip.Tick(2);
-Check(chip.Workers[0].Ore==6 && chip.Veins[2]==14 && !chip.CanChip && chip.MiningDuration==54,"One ore fits after restore");
-chip.Workers[0].Ore=0;
+Check(chip.Workers[0].Ore==20 && chip.Veins[2]==14 && !chip.CanChip && chip.MiningDuration==54,"One ore fits after restore");
+chip.Workers[0].Slots[Array.FindIndex(chip.Workers[0].Slots,s=>s.IsOre)]=default;
 chip.Veins[2]=2;
 for(int n=0;n<2;n++)
 {
@@ -700,13 +776,14 @@ Check(!neighbours.ExchangeTool(0) && !neighbours.ExchangeTool(99), "Reject self 
 Check(neighbours.ExchangeTool(3) && neighbour.Gear==Gear.Axe && neighbour.IronTool &&
     giving.Gear==Gear.None && !giving.IronTool && beforeGift.SequenceEqual(neighbours.Stock), "Give a complete tool without creating materials");
 Check(neighbours.ExchangeTool(3) && giving.IronTool && neighbour.Gear==Gear.None, "Take back the same tool");
-neighbour.Gear=Gear.Hammer;
-neighbour.Pack[(int)Good.Grain]=1;
-giving.Pack[(int)Good.Stone]=1;
+neighbour.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
+neighbour.Equipped=0;
+neighbour.Add(Good.Grain);
+giving.Add(Good.Stone);
 neighbour.Practice[(int)Gear.Axe]=Worker.Trained;
 Check(neighbours.ExchangeTool(3) && giving.Gear==Gear.Hammer && !giving.IronTool &&
-    neighbour.Gear==Gear.Axe && neighbour.IronTool && neighbour.Pack[(int)Good.Grain]==1 &&
-    giving.Pack[(int)Good.Stone]==1 && giving.Practice[(int)Gear.Axe]==0 &&
+    neighbour.Gear==Gear.Axe && neighbour.IronTool && neighbour.Count(Good.Grain)==1 &&
+    giving.Count(Good.Stone)==1 && giving.Practice[(int)Gear.Axe]==0 &&
     neighbour.Practice[(int)Gear.Axe]==Worker.Trained && neighbours.Stock.SequenceEqual(beforeGift),
     "Swapping two tools keeps practice and packed goods with their owners");
 neighbour.Task=Work.Back;
@@ -718,7 +795,8 @@ Until(neighbours,()=>!neighbours.HasTarget);
 Check(!neighbours.ExchangeTool(3),"No remote equipment changes");
 var trained=new Town();
 var apprentice=trained.Workers[5];
-apprentice.Gear=Gear.Hammer;
+apprentice.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
+apprentice.Equipped=0;
 Check(trained.Place(Kind.Cottage,-5,0),"First apprentice project");
 Until(trained,()=>apprentice.Task==Work.Processing);
 Check(!trained.CanExchangeTool(5) && apprentice.Timer==80, "Available hammer holder automatically builds");
