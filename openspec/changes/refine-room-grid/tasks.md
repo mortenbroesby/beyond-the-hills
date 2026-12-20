@@ -10,3 +10,8 @@
 - [Placement](../../../captures/CottageGrid.png) · [Two beds and two chests](../../../captures/CottageFloor.png) · [Reverse view](../../../captures/CottageReverse.png) · [Woodcutter](../../../captures/InsideWoodcutter.png)
 - `openspec validate --all --strict` passed 41 items. `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed.
 - Physical phone testing remains open, especially the precision of tapping adjacent squares.
+
+## Adjacent furniture review
+- [x] 4. Exercise adjacent lids from every camera bearing and prioritize visible furniture before floor fallback. PR #39 review identified that a floor hit could cover another chest.
+
+The first grid specification was committed in `b794b60`, parent of the implementation `763e14b`. The adjacent picking scenario followed in `e474608`. The packaged 844×390 proof first failed with “Adjacent lid selected the wrong chest”. After checking the visible mesh bounds first, both 844×390 and 390×844 reported VALLEY PASS. The test verifies an actual projection overlap, selection at all four bearings and removal without deleting the neighbouring chest. With village-first play integrated the Release simulation passed 43 groups and strict OpenSpec validation passed 42 items.
