@@ -186,10 +186,13 @@ Check(!rooms.AtDoor(houseSite),"No entry from hall");
 Explore(rooms,-5,1);
 Check(rooms.AtDoor(houseSite) && rooms.Beds==2,"Walk to the door");
 var visit=new RoomVisit(houseSite);
-Check(!visit.Step(0) && !visit.Place(7,Furnishing.Bed) && !visit.Place(-1,Furnishing.Chest) &&
-    visit.Step(4) && !visit.Place(4,Furnishing.Bed),"Reserve door and feet");
-Check(visit.Place(3,Furnishing.Bed) && !visit.Step(3) && !visit.Place(1,Furnishing.Bed),"Do not isolate corner");
-Check(visit.Place(2,Furnishing.Bed) && !visit.Place(0,Furnishing.Bed) && visit.Place(8,Furnishing.Chest),"Only two beds");
+Check(houseSite.Floor.Length==81 && !visit.Step(0) && !visit.Place(75,Furnishing.Chest) &&
+    !visit.Place(-1,Furnishing.Chest) && visit.Step(67) && !visit.Place(66,Furnishing.Chest),"Reserve door and feet");
+Check(visit.Place(18,Furnishing.Bed) && !visit.Open(37) && !visit.Place(36,Furnishing.Chest) &&
+    visit.Place(6,Furnishing.Bed) && !visit.Place(3,Furnishing.Bed) && visit.Place(79,Furnishing.Chest),"Bed footprints and limits");
+Check(visit.Place(72,Furnishing.Chest) && visit.Anchor(73)==72,"Pick a second chest");
+visit.Remove(73);
+Check(visit.Open(72) && visit.Anchor(80)==79,"Remove only the selected piece");
 var roomGuest=rooms.Workers[0];
 Check(roomGuest.Add(Good.Log,2,true) && !rooms.TransferChest(true,0,true) &&
     rooms.TransferChest(true,0,true,visit) && roomGuest.Chest[0].Fresh==2,"Private room storage at gate only");
@@ -198,18 +201,18 @@ roomGuest.Equipped=1;
 Check(!rooms.Unequip() && !rooms.TransferChest(true,1,true,visit) && rooms.Unequip(visit) &&
     roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && roomGuest.Chest[1].Iron,
     "Unequip at a placed chest, then store the upgraded tool explicitly");
-visit.Remove(8);
-Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(8,Furnishing.Chest) &&
+visit.Remove(79);
+Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(79,Furnishing.Chest) &&
     rooms.TransferChest(false,0,true,visit) && roomGuest.Count(Good.Log)==2,"Reposition without losing contents");
 rooms.Tick(1);
 Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit");
 var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
-Check(restoredHouse.Floor[3]==Furnishing.Bed && restoredHouse.Floor[8]==Furnishing.Chest &&
-    RoomVisit.Valid(restoredHouse) && new Site().Floor[3]==Furnishing.None,"Layout belongs to this cottage");
-Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,8) && rooms.SleepUntilMorning(visit,3) &&
+Check(restoredHouse.Floor[18]==Furnishing.Bed && restoredHouse.Floor[79]==Furnishing.Chest &&
+    RoomVisit.Valid(restoredHouse) && new Site().Floor[18]==Furnishing.None,"Layout belongs to this cottage");
+Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,79) && rooms.SleepUntilMorning(visit,18) &&
     rooms.Day==2 && rooms.DayTick==0 && rooms.Sites[2].Complete && rooms.AtDoor(houseSite),"Working village at dawn");
-visit.Remove(3);
-Check(visit.Step(3) && rooms.Beds==2,"Removing furniture preserves housing");
+visit.Remove(18);
+Check(visit.Open(37) && rooms.Beds==2,"Removing furniture preserves housing");
 foreach(var type in Enum.GetValues<Kind>())
 {
     var building=new Site { Kind=type,Complete=true };
@@ -218,19 +221,27 @@ foreach(var type in Enum.GetValues<Kind>())
     Check(room.Place(2,Furnishing.Chest)==allowed && !room.Place(3,Furnishing.Chest) &&
         room.Place(0,Furnishing.Bed)==(type==Kind.Cottage),"Room access and furniture by building type");
 }
-for(int chestCell=0;chestCell<9;chestCell++)
+var layout=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
+Check(layout.Place(0,Furnishing.Bed,preview:true) && layout.Count==0 && layout.Open(10) &&
+    layout.House.Floor.All(item=>item==Furnishing.None),"Preview leaves no occupancy or saved furniture");
+Check(layout.Place(1,Furnishing.Chest) && !layout.Place(9,Furnishing.Chest),"Keep the corner connected");
+layout.Remove(1);
+Check(!layout.Place(8,Furnishing.Chest) && !layout.Place(72,Furnishing.Bed),"No wrapping or spilling");
+foreach(int anchor in new[]{0,2,4,6,36,38,40,42,79})
+    Check(layout.Place(anchor,Furnishing.Chest),"Allow nine reachable pieces");
+Check(!layout.Place(72,Furnishing.Chest) && layout.Anchor(80)==79,"Nine pieces maximum");
+for(int target=0;target<81;target++)
 {
-    if(chestCell==RoomVisit.Door) continue;
-    var room=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
-    Check(room.Place(chestCell,Furnishing.Chest) && room.NextStep(chestCell)==-1 && room.NextStep(9)==-1,"No route into furniture or outside");
-    for(int target=0;target<9;target++)
-    {
-        if(target==chestCell) continue;
-        for(int hops=0;hops<8 && room.Feet!=target;hops++)
-            Check(room.Step(room.NextStep(target)) && room.Feet!=chestCell,"Every step follows open floor");
-        Check(room.Feet==target && room.NextStep(target)==-1,"Every open tile reachable");
-    }
+    if(!layout.Open(target)) { Check(layout.NextStep(target)==-1,"No route through furniture"); continue; }
+    for(int hops=0;hops<81 && layout.Feet!=target;hops++)
+        Check(layout.Step(layout.NextStep(target)),"Every step follows open floor");
+    Check(layout.Feet==target && layout.NextStep(target)==-1,"Every open tile reachable");
 }
+var savedLayout=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(layout.House,options),options);
+Check(RoomVisit.Valid(savedLayout) && new RoomVisit(savedLayout).Count==9,"Nine chests restored");
+savedLayout.Floor[1]=Furnishing.Chest;
+Check(!RoomVisit.Valid(savedLayout),"Reject overlapping saved pieces");
+Check(layout.NextStep(81)==-1 && !RoomVisit.Valid(new Site {Floor=new Furnishing[9]}),"Reject out-of-range and wrong dimensions");
 Console.WriteLine("Passed five building interiors, walking, chest and sleep.");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
 ValleyTests.Run();

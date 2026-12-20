@@ -154,8 +154,10 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
 
-- **Place bed** opens the [placement grid](captures/CottageGrid.png) in a [cottage](captures/CottageFloor.png). Place up to two beds. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
-- **Place chest** works in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). Tap the chest and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every chest.
+Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Place chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
+
+- In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
+- **Place chest** works as often as space allows in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). A chest covers two squares side by side. Tap either and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every chest.
 - Tap furniture and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings

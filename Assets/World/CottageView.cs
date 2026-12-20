@@ -7,14 +7,19 @@ namespace Hills
     {
         // Keep the outside camera on the gate. This small stage is above its far plane.
         Transform interior,roomWalker;
-        readonly Transform[] furniture=new Transform[3];
+        readonly Transform[] furniture=new Transform[RoomVisit.Limit];
+        readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
+        Mesh bedMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards;
         ResidentRig roomRig;
         float stride;
 
-        public static Vector3 RoomPoint(int cell) => new Vector3(cell%3-1,0,1-cell/3)*1.5f;
+        public static Vector3 RoomPoint(int cell) => new Vector3(
+            cell%RoomVisit.Side-4,0,4-cell/RoomVisit.Side)*.5f;
+        static Vector3 CentreOfPiece(int cell,Furnishing item) =>
+            RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
         public int FloorCell(Vector2 pixel)
@@ -23,7 +28,7 @@ namespace Hills
             var p=ray.origin-interior.position;
             p-=ray.direction*(p.y/ray.direction.y);
             if(Abs(p.x)>=2.25f || Abs(p.z)>=2.25f) return -1;
-            return FloorToInt(p.x/1.5f+1.5f)+3*FloorToInt(1.5f-p.z/1.5f);
+            return FloorToInt(p.x*2+4.5f)+RoomVisit.Side*FloorToInt(4.5f-p.z*2);
         }
 
         void BuildRoom()
@@ -48,10 +53,10 @@ namespace Hills
                 wall.localPosition=wall.forward*2.25f;
                 roomWalls[i]=wall;
             }
-            furniture[0]=Draw("Chest",Keep(new BuildingModel().PersonalChest()),timber,interior).transform;
-            furniture[0].localScale=Vector3.one*1.25f;
-            var bed=Keep(new BuildingModel().RoomBed());
-            for(int i=1;i<=2;i++) furniture[i]=Draw("Bed",bed,timber,interior).transform;
+            if(!chestMesh) chestMesh=Keep(new BuildingModel().PersonalChest());
+            bedMesh=Keep(new BuildingModel().RoomBed());
+            for(int i=0;i<furniture.Length;i++)
+                furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
             roomWalker=Draw("Visitor",null,Keep(new Material(Resources.Load<Shader>("Resident"))),interior).transform;
         }
 
@@ -101,25 +106,37 @@ namespace Hills
                 roomWalker.localPosition=next;
             }
             roomRig.Pose(stride,reduced || AtRoomCell(room.Feet) ? 0 : 1,Good.None,0);
-            int bed=0;
-            Vector3 away=Vector3.right*10;
-            var floor=room.House.Floor;
-            int chest=System.Array.IndexOf(floor,Furnishing.Chest);
-            furniture[0].localPosition=chest<0 ? away : RoomPoint(chest);
-            furniture[0].gameObject.SetActive(chest>=0);
-            for(int i=0;i<9;i++)
-                if(floor[i]==Furnishing.Bed) furniture[++bed].localPosition=RoomPoint(i);
-            for(int i=1;i<=2;i++)
+            int used=0;
+            for(int cell=0;cell<RoomVisit.Cells;cell++)
             {
-                furniture[i].gameObject.SetActive(i<=bed);
-                if(i>bed) furniture[i].localPosition=away;
+                var item=room.House.Floor[cell];
+                if(item==Furnishing.None) continue;
+                var piece=furniture[used];
+                var model=item==Furnishing.Bed ? bedMesh : chestMesh;
+                var filter=piece.GetComponent<MeshFilter>();
+                if(filter.sharedMesh!=model) filter.sharedMesh=model;
+                piece.localScale=Vector3.one*(item==Furnishing.Bed ? .9f : .76f);
+                piece.localPosition=CentreOfPiece(cell,item);
+                footprints[used++]=Footprint(cell,item);
             }
+            for(int i=0;i<furniture.Length;i++) furniture[i].gameObject.SetActive(i<used);
             boards.SetVector("_Feet",roomWalker.localPosition);
-            boards.SetVector("_Chest",furniture[0].localPosition);
-            boards.SetVector("_BedA",furniture[1].localPosition);
-            boards.SetVector("_BedB",furniture[2].localPosition);
+            boards.SetVectorArray("_Pieces",footprints);
+            boards.SetInt("_Count",used);
             boards.SetVector("_Goal",goal>=0 ? RoomPoint(goal) : Vector3.right*10);
             boards.SetFloat("_Arrange",arranging ? 1 : 0);
+        }
+
+        static Vector4 Footprint(int cell,Furnishing item)
+        {
+            var centre=CentreOfPiece(cell,item);
+            return new Vector4(centre.x,centre.z,.5f,.25f*RoomVisit.Height(item));
+        }
+
+        public void PreviewPiece(int cell,Furnishing item,bool allowed)
+        {
+            boards.SetVector("_Preview",cell<0 ? Vector4.zero : Footprint(cell,item));
+            boards.SetFloat("_Allowed",allowed ? 1 : 0);
         }
 
         public bool AtRoomCell(int cell) => (roomWalker.localPosition-RoomPoint(cell)).sqrMagnitude<.0001f;
