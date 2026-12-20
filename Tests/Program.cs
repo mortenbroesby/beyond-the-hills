@@ -3,6 +3,9 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+RouteChecks.Verify();
+if (args.Contains("--routes")) { RouteChecks.Measure(); return; }
+
 {
     var t=EasyStart();
     var worker=t.Workers[0];
