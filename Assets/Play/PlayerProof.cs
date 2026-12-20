@@ -1975,6 +1975,21 @@ namespace Hills
                         return;
                     case 394:
                         StartValley();
+                        EnterRoom(town.Sites[0]);
+                        if(panel!=Panel.Room || !visit.House.HasStore) throw new Exception("Hall starter stores");
+                        Shot("VillageChest");
+                        return;
+                    case 395:
+                        RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
+                        if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Blue chest lid");
+                        UseFurniture();
+                        if(panel!=Panel.Stores) throw new Exception("Village exchange");
+                        Shot("VillageStores");
+                        return;
+                    case 396:
+                        Back();
+                        Back();
+                        StartValley();
                         TakeCharge(false);
                         if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
                         Advance(30);
@@ -1986,10 +2001,12 @@ namespace Hills
                         Advance(15);
                         EnterRoom(town.Sites[1]);
                         if(panel!=Panel.Room || world.View.enabled) throw new Exception("Room entry");
-                        Shot("CottageEmpty");
+                        if(visit.Count!=3) throw new Exception("Cottage furnishings");
+                        Shot("CottageFurnished");
                         frame=419;
                         return;
                     case 420:
+                        for(int cell=0;cell<RoomVisit.Cells;cell++) visit.Remove(cell);
                         if(!visit.Place(40,Furnishing.Chest) || !visit.Place(32,Furnishing.Chest))
                             throw new Exception("Adjacent chest layout");
                         bool overlappingPick=false;
@@ -2166,6 +2183,14 @@ namespace Hills
                             EnterRoom(door);
                             if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
                                 throw new Exception("Visit "+door.Kind);
+                            if(door.HasStore)
+                            {
+                                RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
+                                if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
+                                UseFurniture();
+                                if(panel!=Panel.Stores) throw new Exception("Store access");
+                                Back();
+                            }
                             Back();
                         }
                         Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");

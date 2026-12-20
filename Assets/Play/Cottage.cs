@@ -110,6 +110,11 @@ namespace Hills
         {
             var item=visit.House.Floor[selectedFurniture];
             if(item==Furnishing.Chest && town.CanOpenChest(visit)) Open(Panel.Chest);
+            else if(item==Furnishing.Store && town.CanOpenStores(visit))
+            {
+                ResetPack();
+                Open(Panel.Stores);
+            }
             else if(item==Furnishing.Bed) confirmSleep=true;
         }
 
@@ -148,6 +153,7 @@ namespace Hills
             bool cottage=house.Kind==Kind.Cottage;
             bool canFurnish=still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
+            bool shared=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Store;
             float y=H-72;
             if(visit.Ruin!=null)
             {
@@ -171,11 +177,12 @@ namespace Hills
             string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
                 roomHint!="" ? roomHint : placing!=Furnishing.None ?
                     (canPlacePiece ? "Tap again to adjust, or confirm below" : "Tap the grid to preview your "+placing.ToString().ToLowerInvariant()) :
+                shared ? "Village stores · Shared for work and trade" :
                 selectedFurniture>=0 ? (bed ? "Bed" : "Your private chest") : !still ? "Walking" :
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
                 house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · {house.Status}" :
                 house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/1 · {house.Status}" :
-                house.Kind==Kind.Warehouse ? $"Shared capacity · {town.BinLimit} per good" :
+                house.HasStore ? "Blue · Village stores     Red · Private chest" :
                 "Tap the floor to walk or furniture to use it";
             Label(x,y-34,364,29,hint,16,true,Cream);
             Card(x,y,364,61);
@@ -190,6 +197,10 @@ namespace Hills
                 if(Button(x+8,y+8,174,"Place "+placing.ToString().ToLowerInvariant(),true,canPlacePiece,16)) ConfirmPiece();
                 if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
                 return;
+            }
+            else if(shared)
+            {
+                if(Button(x+8,y+8,230,"Open village stores",true,still,16)) UseFurniture();
             }
             else if(selectedFurniture>=0)
             {
