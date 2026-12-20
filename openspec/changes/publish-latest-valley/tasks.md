@@ -1,0 +1,3 @@
+- [ ] 1. Check main selection, stale commits and failed lookups with offline fixtures.
+- [ ] 2. Bound the cloud backlog and guard automatic builds and publication.
+- [ ] 3. Check fallback selection, release ordering, workflow syntax and documentation.
