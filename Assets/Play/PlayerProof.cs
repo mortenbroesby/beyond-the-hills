@@ -224,6 +224,7 @@ namespace Hills
                         break;
                     case 12:
                         StartValley();
+                        world.VerifyTerrainWindow();
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
                         break;
                     case 14: Shot("Arrival"); break;
@@ -2243,4 +2244,32 @@ namespace Hills
         void ProofStep() {}
 #endif
     }
+
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+    public sealed partial class ValleyWorld
+    {
+        internal void VerifyTerrainWindow()
+        {
+            var start=Centre;
+            foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
+                                     (192,192),(-240,-240),(-216,-264),(336,336)})
+            {
+                Focus(pos.Item1,pos.Item2);
+                StreamLandscape();
+                for(int j=0;j<=n;j++)
+                for(int i=0;i<=n;i++)
+                {
+                    int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
+                    if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
+                       !channel[k].Equals(new Vector2(town.RiverX(z),town.HalfWidth(z))) ||
+                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
+                        throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
+                }
+            }
+            Focus(start.x,start.y);
+            StreamLandscape();
+            Debug.Log("VALLEY landscape overlap, reversals, diagonals and jumps passed");
+        }
+    }
+#endif
 }
