@@ -18,3 +18,7 @@ A visitor SHALL be able to invite one hero for free, guide them and return to ex
 #### Scenario: Recognise Runa after recruiting
 - **WHEN** Runa is controlled or selected on the adventure map
 - **THEN** show her own portrait from the character model and distinguish her from the village button
+
+#### Scenario: Only the hero is free at the hall
+- **WHEN** a bridge is requested with the hero waiting and every villager busy
+- **THEN** retain the plank and the hero's availability for expeditions until an ordinary builder is ready
