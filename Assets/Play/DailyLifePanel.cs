@@ -32,36 +32,16 @@ namespace Hills
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
             Label(x+4,y+302,width-8,56,news,15);
-            float slot=Personal ? (width-12)/3 : col;
-            if(Button(x,y+366,slot,town.Guidance?"Hide tips":"Show tips",size:15))
-            {
-                town.Guidance=!town.Guidance;
-                Map();
-                return;
-            }
-            if(Personal && Button(x+slot+6,y+366,slot,town.ForgeGuide?"Crop tips":"Iron tips",size:15))
-            {
-                StartLesson(!town.ForgeGuide);
-                return;
-            }
-            if(Button(x+width-slot,y+366,slot,"Build cottage",true,true,15))
+            if(Button(x,y+366,col,"Tutorials",size:16)) Open(Panel.Tutorials);
+            if(Button(x+width-col,y+366,col,"Build cottage",true,true,15))
                 RequestVillage(()=>PlaceMode(Kind.Cottage));
-        }
-
-        void StartLesson(bool iron)
-        {
-            town.ForgeGuide=iron;
-            town.Guidance=true;
-            Map();
-            Choose(PlotKind.Walk);
-            paused=false;
         }
 
         // Guide the player to a useful spot. The normal tools still confirm every order.
         void ShowPatch()
         {
             if(town.Finds.Count==0) return;
-            var f=town.Finds.Find(p=>town.Known(p.X,p.Z));
+            var f=town.Finds.Find(p=>town.Known(p.X,p.Z) && !town.AcrossRiver(p.X,p.Z));
             if(f==null) { Choose(PlotKind.Walk); Notice("Walk into the mist to discover new patches."); return; }
             Choose(PlotKind.Gather);
             world.Focus(f.X,f.Z);
@@ -75,7 +55,7 @@ namespace Hills
             var worker=town.Workers[town.Controlled];
             int x=Town.Fine(worker.X), z=Town.Fine(worker.Z);
             // Continue a nearby row only on an explicit sow preview.
-            if(!town.Guidance && town.GrainSeeds>0)
+            if(town.GrainSeeds>0)
             {
                 for(int n=town.Plots.Count-1;n>=0;n--)
                 {
@@ -104,8 +84,6 @@ namespace Hills
             Notice("Walk to open ground to start a garden.");
         }
 
-        bool FirstHarvest => Personal && !paused && town.Guidance && !town.ForgeGuide;
-
         void ValleyLesson()
         {
             if(town.HasTarget || town.Workers[town.Controlled].Task!=Work.Manual || gardenCell.HasValue) return;
@@ -121,7 +99,7 @@ namespace Hills
             bool Offer(string hint,string action)
             {
                 float width=Min(W-24,narrow ? 510 : 368), left=narrow ? (W-width)/2 : 8;
-                if(!town.ForgeGuide)
+                if(town.Tutorial==Lesson.Harvest)
                 {
                     int stage=delivered ? 5 : w.FreshGrain>0 || ripe!=null ? 4 : growing!=null ? 3 :
                         gathered && !needSeed ? 2 : town.Walked || gardenTool==PlotKind.Gather ? 1 : 0;
@@ -132,24 +110,24 @@ namespace Hills
                     float part=(width-96)/5;
                     for(int i=0;i<5;i++)
                         Box(new Rect(left+48+i*part,104,part-4,4),i<stage ? Gold : Walnut,2);
-                    if(Dismiss(new Rect(left+width-45,73,44,44))) { town.Guidance=false; return false; }
+                    if(Dismiss(new Rect(left+width-45,73,44,44))) { town.SetLesson(Lesson.Off); return false; }
                     Label(left+7,111,width-127,50,hint,15,true);
                     return Button(left+width-114,114,106,action,true,true,15);
                 }
                 Card(left,72,width,58);
                 Label(left+6,74,width-158,54,hint,15,true);
-                if(Dismiss(new Rect(left+width-45,78,44,44))) { town.Guidance=false; return false; }
+                if(Dismiss(new Rect(left+width-45,78,44,44))) { town.SetLesson(Lesson.Off); return false; }
                 return Button(left+width-151,79,104,action,true,true,15);
             }
 
-            if(town.ForgeGuide)
+            if(town.Tutorial==Lesson.Iron)
             {
                 if(gardenTool!=PlotKind.Walk) return;
                 if(w.IronTool)
                 {
                     if(Offer("Iron tool ready. See who can use it.","Skills"))
                     {
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         neighbour=town.Controlled;
                         Open(Panel.Trades);
                     }
@@ -224,7 +202,7 @@ namespace Hills
             else if(delivered)
             {
                 if(!Offer("First harvest delivered! See who you helped.","Village life")) return;
-                town.Guidance=false;
+                town.SetLesson(Lesson.Off);
                 Open(Panel.Daily);
             }
             else if(ripe!=null)

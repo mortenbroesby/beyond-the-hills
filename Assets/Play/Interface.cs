@@ -240,7 +240,7 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? 354 : 216,y=H-height-38;
+            float x=(W-328)/2,height=Personal ? 404 : 266,y=H-height-38;
             StonePanel(new Rect(x,y,328,height));
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
@@ -257,7 +257,7 @@ namespace Hills
                 ToolSlot(0,PlotKind.Walk);
                 if(Command(x+82,y,12,"Gather"))
                 {
-                    var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+                    var patch=town.Finds.Find(f=>town.Known(f.X,f.Z) && !town.AcrossRiver(f.X,f.Z));
                     if(patch==null) Choose(PlotKind.Gather);
                     else PreviewSeeds(patch);
                 }
@@ -299,6 +299,8 @@ namespace Hills
                 if(Button(x+4,y,320,"Adventure map")) { OpenAtlas(); return; }
                 y+=50;
             }
+            if(Button(x+4,y,320,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
+            y+=50;
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
             if(Button(x+63,y,202,"Village council",size:16)) Open(Panel.Council);

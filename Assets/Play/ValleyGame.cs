@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Chest, Council, Forge, Mine, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -121,6 +121,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
@@ -322,7 +323,6 @@ namespace Hills
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
-            bool sowing=FirstHarvest && town.HasTarget && town.Tool==PlotKind.Plant && !town.Plots.Exists(p=>p.Kind==PlotKind.Plant);
             int before=town.Sites.Count;
             bool asleep=!town.KeeperAwake;
             int gift=town.OfferingDay;
@@ -350,16 +350,9 @@ namespace Hills
             {
                 if(!town.HasTarget && drive==Vector2.zero)
                     FieldOutcome(order,targetsBefore,packing,resident);
-                if(!town.Guidance && delivering && !resident.PersonalGrain)
+                if(delivering && !resident.PersonalGrain)
                     FieldResult(GrainReceipt);
             }
-            if(town.Guidance && order==PlotKind.Gather && !town.HasTarget)
-            {
-                if(FirstHarvest && town.FoundSeeds && gardenTool==PlotKind.Gather) Choose(PlotKind.Walk);
-                Notice(town.Workers[town.Controlled].Status);
-            }
-            if(sowing && !town.HasTarget && gardenTool==PlotKind.Plant && town.Plots.Exists(p=>p.Kind==PlotKind.Plant))
-                Choose(PlotKind.Walk);
             if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
                 Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");

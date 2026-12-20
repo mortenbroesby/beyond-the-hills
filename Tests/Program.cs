@@ -581,7 +581,7 @@ Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"),
 agenda.TakeCharge();
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("steward"), "Explain manual rule");
 var week = EasyStart();
-Check(week.Day==1 && week.Guidance && week.Beds==0 && week.Phase=="Morning", "Open with guidance at dawn");
+Check(week.Day==1 && week.Tutorial==Lesson.Off && week.Beds==0 && week.Phase=="Morning", "Open in free play at dawn");
 week.Tick(0);
 Check(week.DayTick==0, "Pause freezes daily routines");
 week.Tick(Town.SupperTick/20f-.05f);
@@ -593,11 +593,12 @@ week.Tick(40);
 Check(week.Phase=="Night" && week.Workers.Any(w=>w.Task==Work.Sleeping), "Idle villagers retire while others finish deliveries");
 Until(week, () => week.Workers.Any(w=>w.Task==Work.Sleeping && w.SiteIndex>0));
 Check(week.Day==1, "A resident reaches the cottage before dawn");
-week.Guidance=false;
+week.SetLesson(Lesson.Village);
+week.LessonPage=2;
 var resumedWeek=JsonSerializer.Deserialize<Town>(Save(week),options);
 week.Tick(7*Town.DaySeconds-week.DayTick/20f);
 resumedWeek.Tick(7*Town.DaySeconds-resumedWeek.DayTick/20f);
-Check(Save(week)==Save(resumedWeek) && !resumedWeek.Guidance, "Save and restore nightly routines and guidance");
+Check(Save(week)==Save(resumedWeek) && resumedWeek.Tutorial==Lesson.Village && resumedWeek.LessonPage==2, "Save and restore nightly routines and guidance");
 Check(week.Day==8 && week.MealsServed==56 && week.Beds==8 && week.Controlled==week.Player &&
     week.Workers.All(w=>week.HomeOf(w)!=null && week.Mood(w)=="Happy"), "A week with Liv, everyone housed and fed");
 Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Council recognises full housing");
@@ -1613,11 +1614,27 @@ crossing.Tick(.05f);
 Check(!crossing.CanPlace(Kind.Farm,5,4),"Protect the inside corner of an in-progress diagonal");
 
 // Both openings can turn an expedition into faster construction without granting supplies.
+foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal,Difficulty.Hard})
+foreach(var map in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
+{
+    var freely=Town.NewValley(3,map,mode);
+    Check(freely.Tutorial==Lesson.Off && freely.FishFromShore(),"Free fishing from arrival");
+    freely.SetLesson(Lesson.Resident);
+    freely.LessonPage=1;
+    freely.Tick(1);
+    freely.SetLesson(Lesson.Off);
+    freely=JsonSerializer.Deserialize<Town>(Save(freely),options);
+    Check(freely.LessonPage==0 && freely.Tutorial==Lesson.Off && freely.Workers[0].Task==Work.Fishing,"Dismiss without losing cast");
+    Until(freely,()=>freely.Fish==1 && freely.Workers[0].Task==Work.Manual);
+    Check(freely.MoveTo(-4,1)=="" && !freely.FoundSeeds && freely.Day==1,"Explore without a harvest");
+}
+Console.WriteLine("Passed optional lessons, immediate fishing and exploration across all nine starts.");
+
 foreach(bool villageFirst in new[]{false,true})
 foreach(bool tips in new[]{false,true})
 {
     var valley=EasyStart();
-    valley.Guidance=tips;
+    valley.SetLesson(tips ? Lesson.Harvest : Lesson.Off);
     if(villageFirst)
     {
         valley.TakeCharge(true);
@@ -1641,7 +1658,7 @@ foreach(bool tips in new[]{false,true})
     int recipient=valley.Workers.FindIndex(w=>w.Task==Work.Idle);
     Check(valley.ExchangeTool(recipient),"Pass hammer to a neighbour");
     valley=JsonSerializer.Deserialize<Town>(Save(valley),options);
-    Check(valley.Controlled==valley.Player && valley.Guidance==tips && valley.MealsServed>=24 &&
+    Check(valley.Controlled==valley.Player && valley.Tutorial==(tips ? Lesson.Harvest : Lesson.Off) && valley.MealsServed>=24 &&
         valley.Workers[recipient].IronTool,"A fed village keeps its resident, equipment and tip preference");
     Explore(valley,-15,16);
     Check(valley.Place(Kind.Cottage,-15,15),"Build after the expedition");
