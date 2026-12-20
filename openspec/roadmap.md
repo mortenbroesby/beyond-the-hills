@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**Resident garden · M2 playtest.** [Grow two beds](changes/grow-resident-garden/tasks.md) with the lesson closed. Turn while watching the green shoots ripen. Pack one harvest and give it to the hall, then send the other straight home. Review whether the next action feels rewarding and whether the controls stay within thumb reach. The visual identity and control layout remain open.
+
 **Combined playtest · 20 December 2026.** The [direct first harvest](changes/try-resident-harvest/tasks.md) now shares the map with [quarter turns](changes/rotate-village/tasks.md). With tips closed, turn the camera, find seeds and cancel the preview. Check that the seed count stays unchanged. Confirm planting, then turn again and follow the ripe crop back to the hall. The packaged player checks the harvest at each bearing. Player review of the shortcuts and visual direction remains open.
 
 Check a milestone only after its exit test passes. Link the active OpenSpec tasks when starting each slice, then link archived evidence when it closes. Each row depends on the preceding one. The owner requested an early hall and fir trial to judge the character in context. This leaves M3 and M4 open. Plans below are sequencing guidance, never implementation authority on their own.

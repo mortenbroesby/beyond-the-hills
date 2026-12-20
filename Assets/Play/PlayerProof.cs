@@ -834,7 +834,7 @@ namespace Hills
                             passer.X=-5+(near ? 1.25f : -1.25f);
                             passer.Z=near ? .75f : -1.75f;
                             world.Refresh(0);
-                            foreach(string part in new[]{"Walk",load==Good.Grain ? "Bundle" : "Timber"})
+                            foreach(string part in new[]{"Walk","Timber"})
                             {
                                 var piece=person.Find(part);
                                 if(!piece.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden "+part);
@@ -937,7 +937,8 @@ namespace Hills
                         ConfirmSpot();
                         Steer(Vector2.right*36);
                         Advance(.1f);
-                        if(town.HasTarget || town.GrainSeeds!=supply || town.Plots.Count!=0)
+                        if(town.HasTarget || town.GrainSeeds!=supply || town.Plots.Count!=0 ||
+                            fieldResult.Length!=0 || world.HarvestReach!=0)
                             throw new Exception("Steering should cancel planting without spending");
                         SuggestPlot();
                         ConfirmSpot();
@@ -965,6 +966,133 @@ namespace Hills
                         Shot("PersonalGate"+(frame-315));
                         return;
                     case 320:
+                        StartValley();
+                        town.Guidance=false;
+                        SuggestPlot();
+                        var planted=gardenCell.Value;
+                        ConfirmSpot();
+                        Advance(6);
+                        if(town.Plots.Count!=1 || town.GrainSeeds!=3) throw new Exception("First bed");
+                        SuggestPlot();
+                        var nextBed=gardenCell.Value;
+                        if(Mathf.Abs(nextBed.x-planted.x)+Mathf.Abs(nextBed.y-planted.y)!=1 ||
+                           town.HasTarget || town.GrainSeeds!=3 || spotIssue!=null)
+                            throw new Exception("Expected a free adjacent preview after planting "+planted+" got "+nextBed);
+                        return;
+                    case 321:
+                        zoom=world.Size=1.6f;
+                        Shot("FieldNext");
+                        return;
+                    case 322:
+                        ConfirmSpot();
+                        Advance(4);
+                        if(town.Plots.Count!=2 || town.GrainSeeds!=2) throw new Exception("Two crops");
+                        var shoot=world.transform.Find("Plant/Wheat").GetComponent<MeshFilter>();
+                        if(shoot.sharedMesh.name!="Wheat shoots") throw new Exception("Missing shoot");
+                        world.CelebrateHarvest();
+                        world.Refresh(.22f);
+                        if(world.HarvestReach<.8f) throw new Exception("Missing work gesture");
+                        Shot("FieldShoot");
+                        return;
+                    case 323:
+                        world.Refresh(0,true);
+                        if(world.HarvestReach!=0) throw new Exception("Reduced motion at bed");
+                        Advance(8);
+                        PreviewCrop(town.Plots[0]);
+                        ConfirmSpot();
+                        if(town.HasTarget || spotIssue==null ||
+                           world.transform.Find("Plant/Wheat").GetComponent<MeshFilter>().sharedMesh.name!="Wheat stems")
+                            throw new Exception("Immature grain must be visible and protected");
+                        Shot("FieldGrowth");
+                        return;
+                    case 324:
+                        Advance(24);
+                        var ripeMesh=world.transform.Find("Plant/Wheat").GetComponent<MeshFilter>().sharedMesh;
+                        if(spotIssue!=null || ripeMesh.name!="Golden wheat" || ripeMesh.bounds.size.z<.1f)
+                            throw new Exception("Missing golden ears");
+                        Shot("FieldRipe");
+                        return;
+                    case 325: case 326: case 327: case 328:
+                        var heldCell=gardenCell;
+                        var heldZoom=world.Size;
+                        var wheat=world.transform.Find("Plant/Wheat");
+                        var fieldRotation=wheat.rotation;
+                        if(!CanTurnMap) throw new Exception("No turn keys during crop inspection");
+                        TurnView(1);
+                        if(wheat.rotation!=fieldRotation || gardenCell!=heldCell || !gardenCell.HasValue ||
+                           world.Size!=heldZoom || town.HasTarget)
+                            throw new Exception("Camera moved wheat, lost target or ordered work");
+                        Choose(PlotKind.Walk);
+                        var hallSurface=world.transform.Find("Hall/Timber hall").GetComponent<MeshRenderer>().sharedMaterial;
+                        if(hallSurface.GetVector("_FieldSpot").w!=0) throw new Exception("Stale field cutaway");
+                        var ears=wheat.GetComponent<MeshRenderer>().bounds;
+                        Pick(world.View.WorldToScreenPoint(ears.center+Vector3.up*ears.extents.y*.9f));
+                        if(hallSurface.GetVector("_FieldSpot").w!=1 || gardenCell!=heldCell ||
+                            gardenTool!=PlotKind.Harvest || town.HasTarget)
+                            throw new Exception("Ear pick missed at bearing "+(frame-325));
+                        Shot("FieldTurn"+(frame-325));
+                        return;
+                    case 329:
+                        var farmer=town.Workers[town.Controlled];
+                        int packBefore=farmer.FreshGrain;
+                        PreviewCrop(town.Plots[0]);
+                        ConfirmSpot(true);
+                        Advance(6);
+                        if(farmer.FreshGrain!=packBefore+1 || town.Plots.Count!=1 || town.GrainSeeds!=2)
+                            throw new Exception("Harvest to pack");
+                        Shot("FieldPack");
+                        return;
+                    case 330:
+                        var picker=town.Workers[town.Controlled];
+                        int space=picker.Pack[(int)Good.Grain];
+                        picker.Pack[(int)Good.Grain]=Town.PackSize;
+                        PreviewCrop(town.Plots[0]);
+                        ConfirmSpot(true);
+                        if(town.HasTarget || town.Plots.Count!=1) throw new Exception("Full pack accepted");
+                        picker.Pack[(int)Good.Grain]=space;
+                        PreviewCrop(town.Plots[0]);
+                        ConfirmSpot();
+                        for(int tick=0;tick<150 && town.HasTarget;tick++) Advance(.05f);
+                        if(!picker.PersonalGrain) throw new Exception("No sheaf on the journey");
+                        world.VerifyTimber(Good.Grain,town.Controlled);
+                        Shot("FieldLoad");
+                        return;
+                    case 331:
+                        Advance(8);
+                        if(!town.DeliveredGrain || town.GrainSeeds!=3 || town.Plots.Count!=0 || orders)
+                            throw new Exception("Delivery seed");
+                        GiveGrain();
+                        if(town.GrainSeeds!=4 || town.Workers[town.Controlled].FreshGrain!=0)
+                            throw new Exception("Fresh grain handoff");
+                        GiveGrain();
+                        if(town.GrainSeeds!=4) throw new Exception("Duplicate credit");
+                        town.GrainSeeds=0;
+                        SuggestPlot();
+                        ConfirmSpot();
+                        if(town.HasTarget || town.GrainSeeds!=0) throw new Exception("Sowing without seeds");
+                        Debug.Log("VALLEY paired crops, stages, reduced motion, pack and delivery passed");
+                        return;
+                    case 332:
+                        StartValley();
+                        town.Guidance=false;
+                        var returner=town.Workers[town.Controlled];
+                        returner.FreshGrain=returner.Pack[(int)Good.Grain]=1;
+                        town.MoveTo(2,3);
+                        Advance(6);
+                        GiveGrain();
+                        if(returner.FreshGrain!=1 || town.AtHall) throw new Exception("Remote gift");
+                        BringGrainHome();
+                        Advance(6);
+                        if(!town.AtHall || town.GrainSeeds!=4 || returner.FreshGrain!=1)
+                            throw new Exception("Walking must never give away grain");
+                        Shot("FieldOffer");
+                        return;
+                    case 333:
+                        GiveGrain();
+                        if(town.GrainSeeds!=5 || fieldResult!=GrainReceipt || !town.DeliveredGrain) throw new Exception("No seed returned");
+                        Shot("FieldReward");
+                        return;
+                    case 334:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

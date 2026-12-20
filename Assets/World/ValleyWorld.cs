@@ -84,7 +84,7 @@ namespace Hills
             // Keep each illustration's local foot or hub fixed to its plot.
             foreach(var part in GetComponentsInChildren<Transform>(true))
             {
-                if(part.name is not ("Paint" or "Detail" or "Wheat" or "Axle")) continue;
+                if(part.name is not ("Paint" or "Detail" or "Axle")) continue;
                 part.localPosition=delta*part.localPosition;
                 part.localRotation=next;
             }

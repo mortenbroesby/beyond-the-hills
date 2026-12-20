@@ -56,7 +56,7 @@ namespace Hills
             foreach(var actor in walkers)
             {
                 Good cargo=actor.Resident.Cargo;
-                Mesh shape=cargo==Good.Log ? log : cargo==Good.Plank ? plank : null;
+                Mesh shape=SolidLoad(cargo);
                 if(actor.Solid.enabled!=(shape!=null) || actor.Bundle.enabled!=(shape==null && cargo!=Good.None)
                     || (shape && (actor.Filter.sharedMesh!=shape || shape.bounds.size.z<=0)))
                     throw new System.Exception("Wrong load for "+actor.Resident.Name);

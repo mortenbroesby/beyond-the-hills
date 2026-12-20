@@ -36,7 +36,9 @@ Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as 
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, open your portrait or the troll menu, tap the day at the top left and choose **Show tips**. The setting is saved with the valley.
 
-**Try working without tips.** Close Liv’s lesson with **×**. Tap a wild patch or **Find seeds**, then **Gather**. **Sow** shows the shared grain seed count and suggests a square. Tap a different square to move the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel. Check the growing percentage while exploring. When **Harvest** appears, choose **Pack** or **To hall**. Tapping the crop itself also selects it. The [playtest notes](openspec/changes/try-resident-harvest/tasks.md) track what remains open.
+**Try working without tips.** Close Liv’s lesson with **×**. Tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel without spending a seed.
+
+**Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
 A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two, one loaf feeds two. At supper the hall serves up to four loaves, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 

@@ -18,6 +18,39 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
+        Mesh sheaf;
+        Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
+            cargo==Good.Grain ? sheaf : null;
+
+        Worker gardener;
+        Vector2 workOrigin,workSpot;
+        float workTime;
+        internal float HarvestReach { get; private set; }
+
+        // Called only on a completed field action. Capture the arrival position:
+        // the last interpolated step may still be visible on this frame.
+        public void CelebrateHarvest()
+        {
+            if(town.Controlled<0) return;
+            gardener=town.Workers[town.Controlled];
+            workOrigin=new Vector2(gardener.X,gardener.Z);
+            workSpot=new Vector2(Town.FineCentre(town.TargetGX),Town.FineCentre(town.TargetGZ));
+            workTime=HarvestReach=0;
+        }
+
+        void FieldGesture(float delta,bool reduced)
+        {
+            if(gardener==null) return;
+            workTime+=delta;
+            if(reduced || town.Controlled<0 || town.Workers[town.Controlled]!=gardener ||
+                town.HasTarget || workOrigin!=new Vector2(gardener.X,gardener.Z) || workTime>=.56f)
+            {
+                gardener=null;
+                HarvestReach=0;
+                return;
+            }
+            HarvestReach=SmoothStep(0,1,workTime/.22f)*SmoothStep(1,0,(workTime-.22f)/.34f);
+        }
         // Original painted head crops stay in the portrait UI.
         static readonly int[] PortraitX={134,129,127,130,109,113,124,122};
         public static Rect PortraitRegion(int i) =>
@@ -27,6 +60,7 @@ namespace Hills
         {
             log=Keep(Timber(true));
             plank=Keep(Timber(false));
+            sheaf=Keep(GrainModel.Sheaf());
             var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
             var knit=Keep(new Material(Resources.Load<Shader>("Resident")));
             foreach (var w in town.Workers)
@@ -85,6 +119,7 @@ namespace Hills
 
         void Animate(float delta,bool reduced)
         {
+            FieldGesture(delta,reduced);
             if(walkers.Count!=town.Workers.Count)
                 for(int j=walkers.Count-1;j>=0;j--)
                     if(!town.Workers.Contains(walkers[j].Resident))
@@ -148,10 +183,10 @@ namespace Hills
                 }
 
                 float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
-                bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
-                actor.Solid.enabled=timber;
-                actor.Bundle.enabled=!timber && w.Cargo!=Good.None;
-                if(timber) actor.Filter.sharedMesh=w.Cargo==Good.Log ? log : plank;
+                var load=SolidLoad(w.Cargo);
+                actor.Solid.enabled=load!=null;
+                actor.Bundle.enabled=load==null && w.Cargo!=Good.None;
+                if(load) actor.Filter.sharedMesh=load;
                 float strike=0;
                 if(chopping)
                 {
@@ -166,7 +201,12 @@ namespace Hills
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                     if(!reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 }
-                actor.Model.Pose(actor.Cycle,weight,w.Cargo,strike);
+                if(w==gardener)
+                {
+                    var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
+                    if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
+                }
+                actor.Model.Pose(actor.Cycle,weight,w.Cargo,strike,w==gardener ? HarvestReach : 0);
                 var facing=Quaternion.LookRotation(actor.Heading);
                 // The head is above the wall pivot. Keep the whole model
                 // on its assigned side of the remaining painted buildings.
@@ -174,7 +214,7 @@ namespace Hills
                 actor.Body.transform.localRotation=facing;
                 actor.Body.transform.localPosition=shift;
                 var centre=shift+facing*actor.Model.Grip;
-                if(timber)
+                if(load)
                 {
                     actor.Solid.transform.localPosition=centre;
                     actor.Solid.transform.localRotation=facing;

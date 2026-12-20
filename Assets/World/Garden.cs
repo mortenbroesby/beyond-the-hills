@@ -9,7 +9,9 @@ namespace Hills
         const int Cells=Town.GardenSide;
         const int Stride=Cells+1;
         const float Width=1f/Town.Subdivisions;
-        readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,bool ripe)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,bool)>();
+        readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,MeshFilter)>();
+        readonly Mesh[] wheat=new Mesh[3];
+        Mesh Wheat(int stage) => wheat[stage] ? wheat[stage] : (wheat[stage]=Keep(GrainModel.Crop(stage)));
         readonly HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
         readonly HashSet<Vector2Int> gardenTiles = new HashSet<Vector2Int>();
         readonly List<Vector2Int> removed = new List<Vector2Int>();
@@ -88,24 +90,19 @@ namespace Hills
             {
                 var cell=new Vector2Int(plot.GX,plot.GZ);
                 occupied.Add(cell);
-                if (!beds.TryGetValue(cell,out var bed) || bed.kind!=plot.Kind || bed.ripe!=plot.Ripe)
+                if (!beds.TryGetValue(cell,out var bed) || bed.kind!=plot.Kind)
                 {
                     if (bed.root) Destroy(bed.root.gameObject);
                     float x=Town.FineCentre(cell.x), z=Town.FineCentre(cell.y);
-                    bool odd=((cell.x+cell.y)&1)!=0;
                     bool fence=plot.Kind==PlotKind.Fence;
-                    int tile=PlotTile(plot.Kind,cell.x,cell.y);
                     var root=Root(plot.Kind.ToString(),x,z);
-                    if (plot.Kind==PlotKind.Plant && plot.Ripe)
+                    MeshFilter crop=null;
+                    if (plot.Kind==PlotKind.Plant)
                     {
-                        // Leave the binding and bundled stems for the carried sheaf.
-                        Rect grain=HarvestCell(3);
-                        grain.height*=.55f;
-                        float width=Width*(odd ? 1.13f : 1.21f);
-                        Frame(Draw("Wheat",quad,paint,root),"Harvest",grain,width,
-                            new Vector2(.5f,.05f),flip:odd,sway:.025f);
+                        crop=Draw("Wheat",Wheat(0),solidSurface,root).GetComponent<MeshFilter>();
+                        crop.transform.localRotation=Quaternion.Euler(0,90*((cell.x+cell.y)&3),0);
                     }
-                    else Detail(tile,x,z,Width*(fence ? .91f : .93f),root);
+                    else Detail(PlotTile(plot.Kind,cell.x,cell.y),x,z,Width*(fence ? .91f : .93f),root);
                     var soil=Draw("Bed",quad,shade,root);
                     soil.transform.localRotation=Quaternion.Euler(90,0,0);
                     soil.transform.localPosition=new Vector3(-Width*.5f,.01f,-Width*.5f);
@@ -113,16 +110,19 @@ namespace Hills
                     props.Clear();
                     props.SetFloat("_Bed",plot.Kind==PlotKind.Plant ? 2 : 1);
                     soil.SetPropertyBlock(props);
-                    bed=(root,plot.Kind,plot.Ripe);
+                    bed=(root,plot.Kind,crop);
                     beds[cell]=bed;
                     gardenTiles.Add(Tile(cell.x,cell.y));
                     roadChanged=true;
                 }
-                if (plot.Kind==PlotKind.Plant && !plot.Ripe)
+                if (bed.crop)
                 {
-                    var plant=bed.root.GetChild(0);
-                    float size=Lerp(.35f,.86f,plot.Growth);
-                    plant.localScale=Vector3.one*size;
+                    int stage=plot.Ripe ? 2 : plot.Growth<.35f ? 0 : 1;
+                    var mesh=Wheat(stage);
+                    if(bed.crop.sharedMesh!=mesh) bed.crop.sharedMesh=mesh;
+                    float height=stage==0 ? Lerp(.8f,1.35f,plot.Growth/.35f) :
+                        stage==1 ? Lerp(.57f,1,InverseLerp(.35f,1,plot.Growth)) : 1;
+                    bed.crop.transform.localScale=new Vector3(1,height,1);
                 }
             }
             if (beds.Count==occupied.Count) return;
@@ -141,6 +141,29 @@ namespace Hills
             roadChanged=true;
         }
 
+        // The tall ears can project outside the half-step ground diamond.
+        // Screen bounds from the current stage track growth, zoom and bearing.
+        internal Vector2Int? GrainAt(Vector2 point,Vector2Int ground,float tolerance)
+        {
+            if(beds.TryGetValue(ground,out var exact) && exact.crop) return ground;
+            Vector2Int? closest=null;
+            float best=tolerance*tolerance;
+            foreach(var pair in beds)
+            {
+                var crop=pair.Value.crop;
+                if(!crop) continue;
+                var bounds=crop.GetComponent<MeshRenderer>().bounds;
+                Vector2 bottom=View.WorldToScreenPoint(crop.transform.position);
+                Vector2 top=View.WorldToScreenPoint(bounds.center+Vector3.up*bounds.extents.y);
+                var onStem=new Vector2(bottom.x,Clamp(point.y,bottom.y,top.y));
+                float distance=(point-onStem).sqrMagnitude;
+                if(distance>=best) continue;
+                best=distance;
+                closest=pair.Key;
+            }
+            return closest;
+        }
+
         Material Guide => guide ? guide : (guide=Keep(new Material(Resources.Load<Shader>("GardenGuide"))));
 
         static int PlotTile(PlotKind kind,int gx,int gz) =>
@@ -151,6 +174,7 @@ namespace Hills
         int sampleTile;
         public void HideGarden()
         {
+            solidSurface.SetVector("_FieldSpot",Vector4.zero);
             if(gardenGrid) gardenGrid.enabled=false;
             if(sample) sample.gameObject.SetActive(false);
         }
@@ -158,27 +182,37 @@ namespace Hills
         public void ShowSpot(int gx,int gz,PlotKind kind,bool valid)
         {
             bool forest=kind==PlotKind.Fell || kind==PlotKind.Gather || kind==PlotKind.Sapling;
-            GuideArea(forest ? Town.StepArea(Town.Parent(gx),Town.Parent(gz)) : new GridFootprint(gx,gz,1,1),valid);
+            bool crop=kind==PlotKind.Harvest && beds.TryGetValue(new Vector2Int(gx,gz),out var bed) && bed.crop;
+            var centre=Ground(Town.FineCentre(gx),Town.FineCentre(gz));
+            bool inspect=crop || kind==PlotKind.Plant && valid;
+            solidSurface.SetVector("_FieldSpot",inspect ? new Vector4(centre.x,centre.y+.24f,centre.z,1) : Vector4.zero);
+            GuideArea(forest ? Town.StepArea(Town.Parent(gx),Town.Parent(gz)) :
+                new GridFootprint(gx,gz,1,1),valid,crop && !valid);
             bool show=valid && !forest && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
             if(!show)
             {
                 if(sample) sample.gameObject.SetActive(false);
                 return;
             }
-            int tile=PlotTile(kind,gx,gz);
+            int tile=kind==PlotKind.Plant ? -1 : PlotTile(kind,gx,gz);
             float x=Town.FineCentre(gx),z=Town.FineCentre(gz);
             if(!sample || tile!=sampleTile)
             {
                 if(sample) Destroy(sample.gameObject);
                 sampleTile=tile;
-                sample=Detail(tile,x,z,Width*(kind==PlotKind.Fence ? .91f : .93f));
+                if(kind==PlotKind.Plant)
+                {
+                    sample=Root("Grain preview",x,z);
+                    Draw("Wheat",Wheat(0),solidSurface,sample).transform.localScale=new Vector3(1,.8f,1);
+                }
+                else sample=Detail(tile,x,z,Width*(kind==PlotKind.Fence ? .91f : .93f));
             }
             sample.position=Ground(x,z);
             sample.gameObject.SetActive(true);
         }
 
         // Subdivide the ground mesh only so the single outline follows elevation.
-        void GuideArea(GridFootprint area,bool valid)
+        void GuideArea(GridFootprint area,bool valid,bool growing=false)
         {
             if (!gardenGrid)
             {
@@ -213,7 +247,8 @@ namespace Hills
                 gardenGrid.enabled=true;
             }
             props.Clear();
-            props.SetFloat("_Invalid",valid?0:1);
+            props.SetFloat("_Invalid",valid || growing ? 0 : 1);
+            props.SetFloat("_Growing",growing ? 1 : 0);
             gardenGrid.SetPropertyBlock(props);
         }
     }

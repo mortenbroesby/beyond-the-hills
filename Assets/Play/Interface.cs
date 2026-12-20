@@ -174,20 +174,21 @@ namespace Hills
             if(orders) { Orders(); return; }
             if(Personal && !paused && !ShowingNotice && town.Guidance) ValleyLesson();
             bool tending=Personal && gardenTool!=PlotKind.Walk;
-            if(RestingMap)
+            if(CanTurnMap)
             {
-                TurnKey(W-200,-1);
-                TurnKey(W-142,1);
+                float row=H-(tending ? 175 : 77);
+                TurnKey(W-200,row,-1);
+                TurnKey(W-142,row,1);
             }
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
             else if(WalkingMode) { WalkControls(); HarvestShortcuts(); }
         }
 
-        void TurnKey(float x,int direction)
+        void TurnKey(float x,float y,int direction)
         {
             // Share the badge row, below both lessons and away from the stick.
-            var hit=new Rect(x,H-77,56,56);
+            var hit=new Rect(x,y,56,56);
             if(Event.current.type==EventType.Repaint)
             {
                 zones.Add(hit);

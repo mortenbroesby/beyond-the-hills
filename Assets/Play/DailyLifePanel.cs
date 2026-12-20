@@ -67,11 +67,30 @@ namespace Hills
             world.Focus(f.X,f.Z);
         }
 
+        static readonly Vector2Int[] Neighbours={Vector2Int.right,Vector2Int.down,Vector2Int.left,Vector2Int.up};
+
         void SuggestPlot()
         {
             Choose(PlotKind.Plant);
             var worker=town.Workers[town.Controlled];
             int x=Town.Fine(worker.X), z=Town.Fine(worker.Z);
+            // Continue a nearby row only on an explicit sow preview.
+            if(!town.Guidance && town.GrainSeeds>0)
+            {
+                for(int n=town.Plots.Count-1;n>=0;n--)
+                {
+                    var p=town.Plots[n];
+                    if(p.Kind!=PlotKind.Plant || Max(Abs(x-p.GX),Abs(z-p.GZ))>3) continue;
+                    foreach(var offset in Neighbours)
+                    {
+                        var cell=new Vector2Int(p.GX,p.GZ)+offset;
+                        if(town.SpotIssue(cell.x,cell.y,PlotKind.Plant)!=null) continue;
+                        world.Focus(Town.FineCentre(cell.x),Town.FineCentre(cell.y));
+                        SelectSpot(cell);
+                        return;
+                    }
+                }
+            }
             // Leave room to see the soil beside the villager's boots.
             for(int ring=2;ring<=6;ring++)
                 for(int j=-ring;j<=ring;j++)

@@ -18,7 +18,7 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        (float cycle,float weight,Good cargo,float strike)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend)? previous;
         internal Vector3 Grip {get; private set;}
 
         static readonly Color Ink=Tint(0x48342c), Red=Tint(0xbe3526), Boot=Tint(0x774324),
@@ -198,22 +198,23 @@ namespace Hills
                 new Vector3(1,axis.magnitude,1));
         }
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0)
         {
-            var pose=(cycle,weight,cargo,strike);
+            var pose=(cycle,weight,cargo,strike,tend);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
             float wave=Sin(2*PI*cycle)*weight;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-strike*.035f;
-            var shift=new Vector3(.018f*wave,rise,0);
+            // Drop the hips over planted boots, then fold towards the bed.
+            var shift=new Vector3(.018f*wave,rise-.166f*tend,-.046f*tend);
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((loaded ? 7 : 0)+strike*16,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
+                Quaternion.Euler((loaded ? 7 : 0)+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
             joints[(int)Bone.Coat]=torso;
             joints[(int)Bone.Head]=Matrix4x4.Translate(torso.MultiplyPoint3x4(Vector3.up*.991f))*
-                Matrix4x4.Rotate(Quaternion.Euler(strike*12-14,wave*3,0))*Matrix4x4.Scale(Vector3.one*1.25f);
-            var handle=shift+new Vector3(0,.64f,.245f);
+                Matrix4x4.Rotate(Quaternion.Euler(strike*12-14+52*tend,wave*3,0))*Matrix4x4.Scale(Vector3.one*1.25f);
+            var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             Grip=handle*stature;
             for(int side=0;side<2;side++)
             {
@@ -236,6 +237,9 @@ namespace Hills
                 var shoulder=torso.MultiplyPoint3x4(new Vector3(s*.139f,.808f,0));
                 var hand=loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
                     : shoulder+new Vector3(s*.041f,-.351f+strike*.19f,.032f-step.x*.87f+strike*.24f);
+                if(!loaded)
+                    hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
+                        new Vector3(.084f,.166f,.337f),tend);
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.039f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);

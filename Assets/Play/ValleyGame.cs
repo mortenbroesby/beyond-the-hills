@@ -82,6 +82,7 @@ namespace Hills
             town=null;
             follow=site=-1;
             toast="";
+            fieldResult="";
             back.enabled=true;
         }
 
@@ -173,6 +174,7 @@ namespace Hills
 
         void FocusResident()
         {
+            fieldResult="";
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             zoom=PersonalZoom;
@@ -270,8 +272,11 @@ namespace Hills
             Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
-            bool delivering=Personal && !town.Guidance && town.Workers[town.Controlled].PersonalGrain;
-            bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
+            var resident=Personal ? town.Workers[town.Controlled] : null;
+            bool delivering=resident!=null && resident.PersonalGrain;
+            var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
+            int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
+            bool packing=town.PackHarvest;
             bool sowing=FirstHarvest && town.HasTarget && town.Tool==PlotKind.Plant && !town.Plots.Exists(p=>p.Kind==PlotKind.Plant);
             int before=town.Sites.Count;
             bool seedShortage=town.FarmNeedsSeed;
@@ -289,9 +294,14 @@ namespace Hills
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
-            if(delivering && !town.Workers[town.Controlled].PersonalGrain)
-                Notice("Grain delivered   ·   1 seed returned");
-            if(gathering && !town.HasTarget)
+            if(resident!=null && Personal && resident==town.Workers[town.Controlled])
+            {
+                if(!town.HasTarget && drive==Vector2.zero)
+                    FieldOutcome(order,targetsBefore,packing,resident);
+                if(!town.Guidance && delivering && !resident.PersonalGrain)
+                    FieldResult(GrainReceipt);
+            }
+            if(town.Guidance && order==PlotKind.Gather && !town.HasTarget)
             {
                 if(FirstHarvest && town.FoundSeeds && gardenTool==PlotKind.Gather) Choose(PlotKind.Walk);
                 Notice(town.Workers[town.Controlled].Status);
@@ -318,6 +328,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
                 world.Focus(next.x,next.y);
             }
+            if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             world.Refresh(paused ? 0 : dt,reduced);
         }
 
@@ -327,13 +338,19 @@ namespace Hills
         Vector2 thumb;
         Vector2 StickCentre => new Vector2(76,H-88);
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
-        bool RestingMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
-            (!Personal || gardenTool==PlotKind.Walk);
+        bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
+            (!Personal || gardenTool==PlotKind.Walk ||
+             gardenCell.HasValue && gardenTool is PlotKind.Plant or PlotKind.Harvest);
 
         void TurnView(int steps)
         {
             // A press begun before a turn must never pick the newly exposed ground.
             dragging=false;
+            if(gardenCell.HasValue && Personal)
+            {
+                var targetCell=gardenCell.Value;
+                world.Focus(Town.FineCentre(targetCell.x),Town.FineCentre(targetCell.y));
+            }
             world.Turn(steps,reduced);
         }
 
@@ -352,7 +369,7 @@ namespace Hills
         }
         void InputMap()
         {
-            if(RestingMap && !pinching && Input.touchCount<2)
+            if(CanTurnMap && !pinching && Input.touchCount<2)
             {
                 int steps=(Input.GetKeyDown(KeyCode.E) ? 1 : 0)-(Input.GetKeyDown(KeyCode.Q) ? 1 : 0);
                 if(steps!=0) TurnView(steps);
@@ -452,7 +469,7 @@ namespace Hills
             {
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
-                    if(!SelectHarvest(cell,at)) Notice(town.MoveTo(cell.x,cell.y));
+                    if(!SelectHarvest(cell,at,point)) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;
