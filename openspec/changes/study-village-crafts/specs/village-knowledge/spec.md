@@ -30,7 +30,7 @@ Study SHALL require a completed operational House of Learning and an assigned vi
 - **THEN** the scholar leaves and progress is retained until an operational school is staffed again
 
 ### Requirement: Research opens new buildings
-Build and simulation orders SHALL require Improved milling for the fisher hut and Efficient sawing for the warehouse.
+Build and simulation orders SHALL require Workshop practice for the fisher hut and Efficient sawing for the warehouse.
 
 #### Scenario: Reach a locked project
 - **WHEN** a player selects a locked project
