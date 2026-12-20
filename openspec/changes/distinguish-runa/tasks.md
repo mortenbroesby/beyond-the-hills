@@ -1,0 +1,4 @@
+- [ ] 1. Add pose and four-bearing proof for the on-foot hero.
+- [ ] 2. Build the cloak, braid and gear on the shared rig and check the portrait.
+- [ ] 3. Check both player layouts, strict validation, coverage and the visual references.
+- [ ] 4. Owner recognition check at normal phone zoom.
