@@ -343,19 +343,32 @@ namespace Hills
             BuildInput(area,Event.current);
             if(panel!=Panel.Construct) return;
             ScrollBar(area,BuildLimit,buildOffset);
-            GUI.BeginGroup(area);
+            // Clip and draw the entire catalogue in one coordinate system.
+            // Changing GUI.matrix inside a group also moves its clip origin.
+            if(Event.current.type!=EventType.Repaint) return;
+            var matrix=GUI.matrix;
+            float density=Max(1,scale);
+            Rect Pixels(Rect r) => new Rect(r.position*density,r.size*density);
+            void Caption(float left,float top,float w,float h,string text,int size,Color color)
+            {
+                font.font=lettering;
+                font.fontSize=RoundToInt(size*density);
+                font.normal.textColor=color;
+                GUI.Label(Pixels(new Rect(left,top,w,h)),text,font);
+            }
+            GUI.matrix=matrix*Matrix4x4.Scale(new Vector3(1/density,1/density,1));
+            GUI.BeginGroup(Pixels(area));
             for(int i=0;i<Projects.Length;i++)
             {
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
-                bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
+                bool hot=!Input.touchSupported && Pixels(row).Contains(Event.current.mousePosition);
                 var project=Projects[i];
                 bool locked=project.HasValue && !town.Unlocked(project.Value);
-                if(locked) LockedPanel(row,hot);
-                else Inset(row,hot?Moss:Walnut);
+                if(locked) LockedPanel(Pixels(row),hot);
+                else Inset(Pixels(row),hot?Moss:Walnut);
                 var art=new Rect(row.x+6,row.y+6,88,88);
-                if(Event.current.type==EventType.Repaint)
-                    GUI.DrawTexture(art,world.BuildChoice(project));
+                GUI.DrawTexture(Pixels(art),world.BuildChoice(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project switch {
                     Kind.Cottage=>"House two villagers",
@@ -366,29 +379,30 @@ namespace Hills
                     _=>Jobs[(int)project.Value]
                 };
                 float left=row.x+96, span=row.width-102;
-                Label(left,row.y+8,span,26,name,project==Kind.School?17:20,true,locked?Color.white:Gold);
-                Label(left,row.y+35,span,22,job,15,false,locked?MutedText:Cream);
+                Caption(left,row.y+8,span,26,name,project==Kind.School?17:20,locked?Color.white:Gold);
+                Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
-                    Label(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,true,Color.white);
+                    Caption(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,Color.white);
                     continue;
                 }
                 if(project==Kind.School && town.SchoolIndex>=0)
                 {
-                    Label(left,row.y+60,span,34,"View site",16,true,Gold);
+                    Caption(left,row.y+60,span,34,"View site",16,Gold);
                     continue;
                 }
                 int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
                 float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
-                Icon(costX,costY,30,1);
-                Label(costX+31,costY,22,30,"1",17,true);
+                Icon(costX*density,costY*density,30*density,1);
+                Caption(costX+31,costY,22,30,"1",17,Cream);
                 if(stone>0)
                 {
-                    Icon(costX+60,costY,30,2);
-                    Label(costX+91,costY,22,30,stone.ToString(),17,true);
+                    Icon((costX+60)*density,costY*density,30*density,2);
+                    Caption(costX+91,costY,22,30,stone.ToString(),17,Cream);
                 }
             }
             GUI.EndGroup();
+            GUI.matrix=matrix;
         }
 
         void DirectoryRows(float x,float y,float width,bool people)

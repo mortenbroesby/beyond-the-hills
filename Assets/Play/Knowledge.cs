@@ -95,7 +95,7 @@ namespace Hills
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
                 Study.Practice=>"Unlocks the fisher hut and two studies.",
-                Study.Milling=>"Each grain yields 2 flour instead of 1.",
+                Study.Milling=>"Mill 2 flour per grain.",
                 _=>"3 planks per log · Unlocks warehouse"
             };
             // The chapter illustration is independent of the action textures.
