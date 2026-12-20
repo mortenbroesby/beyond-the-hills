@@ -22,3 +22,7 @@ Chrome, software WebGL, fresh game, dismiss Liv’s lesson. No opening the portr
 - **Next question for players.** After one crop, can they find and plant a second square without help? Compare the current return to walking with a deliberate “Plant another” choice. Do not silently repeat an order or turn a walking tap into a planting order.
 
 Both Unity Web builds completed. The incremental export after the Home Screen template update displayed [the new controls](../../../captures/ResidentShortcuts.png) but logged repeated Unity class ID 115 errors during startup. Check a fresh export before release. The other 3D session owns integration. This trial does not authorise a public release.
+
+## Combined release check
+
+A fresh Unity 6000.3.31f1 Web export of the combined assets at `d91520f` cleared the class ID 115 errors. Chrome loaded v1.0, turned in portrait, selected a patch, cancelled with four seeds intact, turned back with Q and selected a patch with the mouse. Settings matched the loader. The headless audio device error remained. The owner requested integration into main with the trial still available for review.
