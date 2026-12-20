@@ -31,3 +31,12 @@ A resident SHALL explicitly confirm sleeping in a placed cottage bed.
 #### Scenario: First five building types
 - **WHEN** an occupied valley has completed cottages, a hall, warehouses, woodcutters and sawmills
 - **THEN** residents can visit each of those five types, use a chest there and place beds in cottages only
+
+### Requirement: Indoor chest tools
+The private chest SHALL allow a resident to unequip a tool at a placed chest under the same access conditions as storage.
+#### Scenario: Store an equipped tool
+- **WHEN** a resident chooses Unequip first inside a room with a chest
+- **THEN** the tool stays in its pack slot until explicitly stored and keeps its upgrades
+#### Scenario: No chest
+- **WHEN** a resident away from the hall has no usable chest
+- **THEN** unequipping through chest controls remains unavailable

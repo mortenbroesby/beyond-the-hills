@@ -13,3 +13,4 @@ Test overlapping targets, room and chest navigation, uncompleted sites and same-
 ## Owner choice for beds
 Cottages start unfurnished. Allow up to two usable beds, independent of automatic two-place housing. A confirmed sleep advances the ordinary village simulation to next dawn, including supper, work and home review. No free food, stat buff or economic shortcut. Cancel costs no time beyond normal play. The resident wakes inside. Beds and the chest can be repositioned without changing building costs.
 The owner selected cottages, hall, warehouses, woodcutters and sawmills. Keep other sites unchanged. Show current operations in the room header and reuse the cutaway.
+Use the same CanOpenChest check for unequipping and transfers. Keep the existing hall-only guard when no room is supplied.
