@@ -47,6 +47,15 @@ namespace Hills
             Send(EventType.MouseDrag,start-Vector2.up*130);
             Send(EventType.MouseUp,start-Vector2.up*130);
             if(panel!=Panel.Construct || buildOffset<=0) throw new Exception("Build drag selected a project");
+            var thumb=new Vector2(area.xMax-5,area.yMax-10);
+            Send(EventType.MouseDown,thumb);
+            Send(EventType.MouseDrag,new Vector2(thumb.x,0));
+            Send(EventType.MouseUp,new Vector2(thumb.x,0));
+            if(buildOffset!=0 || panel!=Panel.Construct) throw new Exception("Build scrollbar");
+            Send(EventType.MouseDown,start);
+            Send(EventType.MouseDrag,start-Vector2.up*40);
+            Send(EventType.MouseUp,start);
+            if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
             Send(EventType.ScrollWheel,first.center,100);
             var last=BuildCard(Projects.Length-1,area.width);
             if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
