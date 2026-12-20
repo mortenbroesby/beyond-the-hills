@@ -310,6 +310,56 @@ Check(placement.CanPlace(Kind.Cottage,-5,0),"Clear beside the route");
 sideStep.OffsetX=-.45f;
 Check(!placement.CanPlace(Kind.Cottage,-5,0),"Do not build over a passing villager");
 
+int FoundWith(int crew)
+{
+    var t=Town.NewValley();
+    Check(t.BinLimit==4 && t.FoundHall() && t.SetCrew(0,crew) && !t.SetCrew(0,4),"Order a bounded camp crew");
+    Until(t,()=>t.Workers.Count(w=>w.Task==Work.Processing)==crew);
+    Check(t.FreeHammers==Math.Max(0,2-crew),"Loan pool respects crew");
+    if(crew==3) Check(t.Workers.Count(w=>w.BuildTicks==360)==1,"Third helper works by hand");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    int ticks=0;
+    while(!t.HallReady && ++ticks<400) t.Tick(.05f);
+    Until(t,()=>t.FreeHammers==2);
+    Check(t.BinLimit==12 && t.Available(Good.Plank)==2 && !t.SetCrew(0,2),"One hall bill and all tools returned");
+    return ticks;
+}
+int solo=FoundWith(1), pair=FoundWith(2), trio=FoundWith(3);
+Check(solo>pair && pair>trio,"Helpers add labour");
+var team=new Town();
+Check(team.Place(Kind.Warehouse,-5,0) && team.SetCrew(1,3),"Order warehouse");
+Until(team,()=>team.Workers.Count(w=>w.Task==Work.Processing)==3);
+Check(team.SetCrew(1,1) && team.Workers.Count(w=>w.SiteIndex==1)==1,"Release helpers");
+team.Suspend(1);
+Until(team,()=>team.FreeHammers==2);
+team.Suspend(1);
+Until(team,()=>team.BinLimit==24);
+team.Stock[(int)Good.Log]=17;
+Check(team.Overflow==0 && team.Demolish(1) && team.Overflow==5 && team.Take(Good.Log,17),"Outdoor stock remains available");
+var recallCrew=new Town();
+recallCrew.Workers[0].Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
+recallCrew.Workers[0].Equipped=0;
+recallCrew.Workers[1].Slots[4]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
+recallCrew.Workers[1].Equipped=4;
+Check(recallCrew.Place(Kind.Cottage,-5,0) && recallCrew.SetCrew(1,3),"Recall fixture");
+Until(recallCrew,()=>recallCrew.Workers.Count(w=>w.BuildTicks>0)==3);
+Check(recallCrew.Workers[0].BuildTicks==80 && recallCrew.FreeHammers==0,"Personal hammer frees two loans for helpers");
+int borrower=recallCrew.Workers.FindIndex(w=>w.BorrowedHammer);
+Check(recallCrew.TakeControl(borrower) && recallCrew.Workers[borrower].Task==Work.Back,"Bring loan back before takeover");
+recallCrew.Cancel(1);
+Until(recallCrew,()=>recallCrew.Workers[borrower].Task==Work.Manual && recallCrew.FreeHammers==2 && recallCrew.Available(Good.Plank)==3);
+Check(borrower==1 && recallCrew.Workers[1].Equipped==4 && recallCrew.Workers[1].Gear==Gear.Axe &&
+    recallCrew.Workers[1].IronTool,"A loan never displaces a personal iron axe");
+var bins=new Town();
+bins.Stock[(int)Good.Plank]=5;
+bins.Stock[(int)Good.Stone]=12;
+Check(bins.Place(Kind.Quarry,5,0),"Order quarry");
+Until(bins,()=>bins.Sites[1].Status=="Store full");
+Check(bins.Place(Kind.Warehouse,-5,0),"Expand full bins");
+Until(bins,()=>bins.Available(Good.Stone)>12);
+Check(bins.BinLimit==24,"Warehouse restarts production");
+Console.WriteLine("Passed construction crews, tool returns, capacity and overflow.");
+
 var project=new Town();
 Check(project.Place(Kind.Cottage,-5,0),"Order cottage");
 Until(project,()=>project.Carried(Good.Plank)==1);
@@ -1382,6 +1432,11 @@ var parallel = new Town();
 parallel.Place(Kind.Woodcutter, -7, 0);
 parallel.Place(Kind.Sawmill, -11, 0);
 parallel.Tick(.05f);
+Check(parallel.FreeHammers==0 && parallel.Workers[0].HammerPickup==Worker.PickupDuration,"Loans at pickup");
+parallel=JsonSerializer.Deserialize<Town>(Save(parallel),options);
+parallel.Tick(Worker.PickupDuration*.05f);
+Check(parallel.Workers[0].HammerPickup==0 && parallel.Workers[0].X==0 && parallel.Workers[1].X==0,
+    "Finish pickup at camp before the usual 63 travel ticks");
 for (int i = 0; i < 63; i++)
 {
     parallel.Tick(.05f);

@@ -65,6 +65,7 @@ namespace Hills
             Card(x,y-86,370,142);
             WorkshopPicture((int)blueprint,new Rect(x+10,y-78,55,55));
             string hint=ok ? "Site selected" : "Choose open land";
+            if(blueprint==Kind.Warehouse && ok) hint="+12 per good";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
                 hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
@@ -119,14 +120,14 @@ namespace Hills
                 Card(x,y,width,80);
                 Emblem(x+10,y+12,56,7);
                 Label(x+66,y+6,width-175,28,camp.Suspended ? "Found the village" : "Village hall",18,true,Gold);
-                Label(x+66,y+33,width-175,35,camp.Suspended ? "Build the hall · 1 plank" : camp.Status,15);
+                Label(x+66,y+33,width-175,35,camp.Suspended ? "Build the hall · 1 plank" : $"{RoundToInt(100*camp.Progress)}% · {town.Crew(0)} working",15);
                 if(camp.Suspended)
                 {
                     if(Button(x+width-104,y+17,92,"Build",true,size:16)) { Centre(); town.FoundHall(); }
                 }
                 else
                 {
-                    Label(x+width-98,y+18,86,44,RoundToInt(100*camp.Progress)+"%",17,true);
+                    CrewButton(0,x+width-104,y+17,92);
                     Box(new Rect(x+69,y+68,(width-183)*camp.Progress,4),Gold,2);
                 }
                 return;

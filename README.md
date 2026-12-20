@@ -44,6 +44,16 @@ On Normal and Hard, choose **Build** in the **Found the village** card. A worker
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
+### Crews and storage
+
+[Tool pickup](captures/ToolPickup.jpg) · [Three builders](captures/HammerStrike.png) · [Goods](captures/CrewGoods.png) · [Warehouse](captures/Warehouse.jpg)
+
+Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
+
+Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
+
+Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall holds twelve. At the limit, new production of that good waits. Choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
+
 ### Map trade-offs
 
 | Valley | What helps | What to plan around |
