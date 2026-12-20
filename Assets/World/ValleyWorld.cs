@@ -132,6 +132,7 @@ namespace Hills
             Crossings();
             Gardens(delta,reduced);
             Buildings();
+            StackLogs(delta,reduced);
             HillKeeper();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);

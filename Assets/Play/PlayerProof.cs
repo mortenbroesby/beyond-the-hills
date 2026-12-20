@@ -63,6 +63,27 @@ namespace Hills
             world.Size=zoom=narrow ? size*1.52f : size;
         }
 
+        void PackMineLogs(int braces)
+        {
+            var shed=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Logs>braces);
+            if(shed==null || town.MoveTo(shed.X,shed.Z+1)!="") throw new Exception("Find stocked rack");
+            Advance(24);
+            for(int i=0;i<=braces;i++)
+                if(!town.TakeLog(shed)) throw new Exception("Take log from rack");
+            town.MoveTo(0,1);
+            Advance(24);
+            if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
+        }
+
+        void CheckRack(int count,string shot)
+        {
+            FrameWorkshop(-7,3.5f,2.4f);
+            toast="";
+            int shown=Array.FindAll(world.GetComponentsInChildren<MeshRenderer>(),r=>r.name=="Stored fir").Length;
+            if(town.Sites[1].Logs!=count || shown!=count) throw new Exception($"Rack {shot}: {shown} visible, {town.Sites[1].Logs} stored");
+            Shot(shot);
+        }
+
         void ProofStep()
         {
             try
@@ -708,7 +729,8 @@ namespace Hills
                         StartValley();
                         if(!town.Equip(Gear.Pickaxe)) throw new Exception("craft pickaxe");
                         Advance(600);
-                        if(!town.Transfer(Good.Log,true) || !town.HeadToMine()) throw new Exception("pack brace");
+                        PackMineLogs(1);
+                        if(!town.HeadToMine()) throw new Exception("pack brace");
                         Advance(24);
                         if(panel!=Panel.Mine || !town.Descend() || !town.MineOre()) throw new Exception("mine entry");
                         Advance(1);
@@ -926,7 +948,8 @@ namespace Hills
                         town.Suspend(1);
                         Map();
                         Advance(600);
-                        if(!town.Transfer(Good.Log,true) || !town.Transfer(Good.Log,true) || !town.HeadToMine())
+                        PackMineLogs(2);
+                        if(!town.HeadToMine())
                             throw new Exception("Two braces");
                         Advance(24);
                         if(!town.Descend() || !town.MineOre()) throw new Exception("Middle seam");
@@ -1903,6 +1926,46 @@ namespace Hills
                         Debug.Log("VALLEY cottage visit passed");
                         break;
                     case 427:
+                        StartValley();
+                        TakeCharge(false);
+                        if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Lodge placement");
+                        for(int tick=0;tick<2000 && town.Carried(Good.Log)==0;tick++) town.Tick(.05f);
+                        world.Refresh(0);
+                        if(town.Carried(Good.Log)!=1 || !Save() || saved==null) throw new Exception("Save incoming log");
+                        CheckRack(0,"RackEmpty");
+                        return;
+                    case 428:
+                        StartValley(saved);
+                        for(int tick=0;tick<600 && town.Sites[1].Logs==0;tick++) town.Tick(.05f);
+                        world.Refresh(.15f);
+                        CheckRack(1,"RackLanding");
+                        return;
+                    case 429:
+                        world.Refresh(.5f);
+                        CheckRack(1,"RackOne");
+                        return;
+                    case 430:
+                        for(int tick=0;tick<1800 && town.Sites[1].Logs<2;tick++) town.Tick(.05f);
+                        world.Refresh(.5f);
+                        CheckRack(2,"RackTwo");
+                        return;
+                    case 431:
+                        for(int tick=0;tick<24000 && town.Sites[1].Logs<Site.LogCapacity;tick++) town.Tick(.05f);
+                        world.Refresh(0,true);
+                        if(!Save() || saved==null) throw new Exception("Full rack save");
+                        StartValley(saved);
+                        CheckRack(Site.LogCapacity,"RackFull");
+                        return;
+                    case 432:
+                        if(!town.Place(Kind.Sawmill,-4,-1)) throw new Exception("Rack mill placement");
+                        for(int tick=0;tick<2000 && town.Sites[1].Logs==Site.LogCapacity;tick++) town.Tick(.05f);
+                        world.Refresh(0);
+                        if(!town.Workers.Exists(w=>w.Task==Work.HaulLog && w.Cargo==Good.Log) || !Save() || saved==null)
+                            throw new Exception("Sawmill pickup");
+                        CheckRack(Site.LogCapacity-1,"RackPickup");
+                        Debug.Log("VALLEY timber rack passed");
+                        return;
+                    case 433:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

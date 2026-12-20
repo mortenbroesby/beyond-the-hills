@@ -1216,7 +1216,7 @@ Check(grove.Trees.Count==0 && grove.Available(Good.Log)==0, "Forester needs seed
 grove.FirSeeds=1;
 Until(grove, () => grove.Trees.Count>0);
 Check(!grove.Trees[0].Ripe && grove.Available(Good.Log)==0, "Forester plants first");
-Until(grove, () => grove.Available(Good.Log)>=4);
+Until(grove, () => grove.Sites[1].Logs>=4);
 Console.WriteLine("Passed manual felling, custody, regrowth and autonomous forestry.");
 
 var settlement = new Town();
@@ -1379,7 +1379,7 @@ Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -345, 33), "Leave
 Check(!reach.BuildRoad(5, 3, 11, 3) && !reach.Road(5, 3), "No roads through water");
 Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
 Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));
-Until(reach, () => reach.Available(Good.Log)>0);
+Until(reach, () => reach.Sites[1].Logs>0);
 Check(reach.Place(Kind.Farm,-33,33), "Far corner");
 Until(reach, () => reach.Available(Good.Grain)>0);
 Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
@@ -1714,14 +1714,18 @@ foreach(bool tips in new[]{false,true})
         Until(valley,()=>valley.AtHall);
     }
     Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");
-    Until(valley,()=>valley.Entrance!=null && valley.Available(Good.Log)>=2);
-    Check(valley.Transfer(Good.Log,true) && valley.Transfer(Good.Log,true) && valley.HeadToMine(),"Prepare two braces");
+    Until(valley,()=>valley.Entrance!=null && valley.Sites.Any(s=>s.Kind==Kind.Woodcutter && s.Logs>=4));
+    var shed=valley.Sites.First(s=>s.Kind==Kind.Woodcutter && s.Logs>=4);
+    Check(valley.MoveTo(shed.X,shed.Z+1)=="","Reach the rack");
+    Until(valley,()=>valley.AtGate(shed));
+    Check(valley.TakeLog(shed) && valley.TakeLog(shed) && valley.TakeLog(shed) && valley.HeadToMine(),"Two braces and fuel");
     Until(valley,()=>valley.Depth==1);
     Check(valley.Descend() && valley.Descend() && valley.MineOre(),"Reach deep ore");
     valley.Tick(3);
     valley.Surface();
     Check(valley.MoveTo(0,1)=="","Head home");
-    Until(valley,()=>valley.AtHall && valley.Available(Good.Log)>0 && valley.SparePlanks>=1);
+    Until(valley,()=>valley.AtHall && valley.SparePlanks>=1);
+    Check(valley.Transfer(Good.Log,false),"Donate fuel");
     Check(valley.UnloadOre() && valley.Refine() && valley.Recycle() && valley.Equip(Gear.Hammer) &&
         valley.Upgrade() && valley.Ore==1 && valley.Iron==0,"Deep trip funds an iron hammer");
     Until(valley,()=>valley.Beds==8 && valley.Phase=="Midday" && valley.Workers.Exists(w=>w.Task==Work.Idle));

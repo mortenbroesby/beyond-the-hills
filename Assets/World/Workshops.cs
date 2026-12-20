@@ -122,7 +122,7 @@ namespace Hills
                 }
                 Block(0,1.36f,-.41f,1.32f,.11f,.17f,Trim);
             }
-            if(lodge) LogStore();
+            if(lodge) ChoppingBlock();
             if(pit) { ShapeFrame(); Derrick(); }
             if(barn)
             {
@@ -191,14 +191,14 @@ namespace Hills
             Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
         }
 
-        void LogStore()
+        internal Mesh StackedLog()
         {
-            for(int row=0;row<4;row++)
-            for(int col=0;col<6-row;col++)
-            {
-                float x=-.82f+col*.252f+row*.126f, y=.37f+row*.217f;
-                Log(new Vector3(x,y,-.33f-.085f*Roll()),new Vector3(x,y,1.08f),.123f,Weather(Bark),Weather(Heart));
-            }
+            Log(Vector3.back*.72f,Vector3.forward*.72f,.123f,Bark,Heart);
+            return Join("Stacked fir");
+        }
+
+        void ChoppingBlock()
+        {
             Block(.8f,.43f,-.12f,.32f,.073f,.64f,Stone);
             Beam(new Vector3(.78f,.42f,-.27f),new Vector3(.72f,1.34f,.18f),.056f,Pine);
             Block(.72f,1.25f,.14f,.29f,.17f,.074f,Iron);
@@ -285,29 +285,7 @@ namespace Hills
 
         internal Mesh YardStock(Good item)
         {
-            if(item==Good.Log)
-            {
-                for(int side=-1;side<=1;side+=2)
-                {
-                    float x=.263f*side;
-                    Block(x,.224f,0,.048f,.061f,.76f,Bark);
-                    for(int i=0;i<12;i++)
-                    {
-                        var r=Quaternion.Euler(i*30,0,0);
-                        var hub=new Vector3(side*.31f,.194f,0);
-                        Board(hub+r*Vector3.up*.181f,new Vector3(.048f,.034f,.099f),Iron,r);
-                        if(i%2==0) Beam(hub,hub+r*Vector3.up*.18f,.024f,Pine);
-                    }
-                }
-                Log(new Vector3(-.36f,.194f,0),new Vector3(.36f,.194f,0),.044f,Bark,Heart);
-                for(int i=-1;i<=1;i++)
-                {
-                    float x=.155f*i;
-                    Block(x,.261f,0,.15f,.046f,.64f,Pine);
-                    Log(new Vector3(x,.36f,-.35f),new Vector3(x,.36f,.35f),.074f,Bark,Heart);
-                }
-            }
-            else if(item==Good.Stone)
+            if(item==Good.Stone)
             {
                 for(int i=0;i<7;i++)
                     Board(new Vector3(i%3*.204f-.2f,.081f+i/6*.152f,i/3%2*.24f-.12f),

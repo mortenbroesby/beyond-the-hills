@@ -370,6 +370,7 @@ namespace Hills
             while (houses.Count>town.Sites.Count)
             {
                 int last=houses.Count-1;
+                houses[last].gameObject.SetActive(false);
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
                 stages.RemoveAt(last);

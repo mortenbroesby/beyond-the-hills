@@ -109,7 +109,7 @@ namespace Hills
                     site==null ? logs ? "Select Build, then Woodcutter. Tap level land and confirm Build here." :
                         "Place a sawmill on level land. A worker turns one log into two planks." :
                     !site.Complete ? "Follow the plank from the hall. Tap the site to inspect the job." :
-                    logs ? "Your woodcutter supplies logs. Check Goods to see what’s in store." :
+                    logs ? "Tap the woodcutter to check logs and set village haulers. They supply sawmills." :
                         "The sawmill supplies new planks for homes and bridges.";
                 return (logs ? 0 : 13,logs ? "A supply of logs" : "Make planks",hint,site!=null);
             }

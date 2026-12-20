@@ -563,17 +563,20 @@ namespace Hills
                     // A ripe crop can project over the chest when the camera turns.
                     if(SelectHarvest(cell,at,point)) return;
                     if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
-                    // Only intercept taps on the cottage itself. Keep open ground walkable.
+                    // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
-                    int cottage=-1;
+                    int building=-1;
                     for(int i=1;i<town.Sites.Count;i++)
                     {
                         var house=town.Sites[i];
-                        if(house.Kind!=Kind.Cottage || !house.Complete) continue;
+                        if(!house.Complete) continue;
+                        if(house.Kind!=Kind.Cottage && house.Kind!=Kind.Woodcutter &&
+                           !((house.Kind==Kind.Sawmill || house.Kind==Kind.Warehouse) &&
+                             town.Workers[town.Controlled].Count(Good.Log)>0)) continue;
                         float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
-                        if(distance<reach) { cottage=i; reach=distance; }
+                        if(distance<reach) { building=i; reach=distance; }
                     }
-                    if(cottage>=0) { SelectSite(cottage,false); return; }
+                    if(building>=0) { SelectSite(building,false); return; }
                     Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));

@@ -396,6 +396,25 @@ namespace Hills
             string activity=s.Suspended?"Suspended":s.Status;
             Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
 
+            if(Personal && s.Complete && (s.Kind==Kind.Woodcutter || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse))
+            {
+                bool rack=s.Kind==Kind.Woodcutter;
+                var resident=town.Workers[town.Controlled];
+                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
+                    $"Mill input {s.Logs}/1" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
+                Label(x,y+94,316,46,$"{storage} · Pack {resident.Count(Good.Log)} logs",17,true,Gold);
+                if(!town.AtGate(s))
+                {
+                    if(Button(x,y+150,316,"Walk to gate",true)) Notice(town.MoveTo(s.X,s.Z+1));
+                }
+                else
+                {
+                    if(Button(x,y+150,rack?154:316,rack?"Stack log":"Deliver log",true,town.CanDeliverLog(s))) town.DeliverLog(s);
+                    if(rack && Button(x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0)) town.TakeLog(s);
+                }
+                if(Button(x,y+200,316,"Close")) Deselect();
+                return;
+            }
             if(s.Complete && s.Kind==Kind.Warehouse)
             {
                 Label(x,y+94,316,46,$"Capacity · {town.BinLimit} of each good",17,true,Gold);
@@ -425,7 +444,14 @@ namespace Hills
             bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
             bool farm=s.Complete && s.Kind==Kind.Farm;
-            if(farm) FieldReport(s,x,y);
+            if(forestry)
+            {
+                Label(x,y+94,130,44,$"Logs {s.Logs}/{Site.LogCapacity}",17,true,Gold);
+                if(Button(x+130,y+94,44,"−",false,town.Haulers>0)) town.Haulers--;
+                Label(x+174,y+94,98,44,$"Haulers {town.Haulers}",16,true);
+                if(Button(x+272,y+94,44,"+",false,town.Haulers<town.Workers.Count)) town.Haulers++;
+            }
+            else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Fishery)
                 Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
