@@ -43,3 +43,24 @@ The game SHALL make changes of control explicit on touch and desktop.
 
 - **WHEN** using a phone, rotating the map, opening shortcuts or viewing a notice
 - **THEN** controls remain reachable and pressing one never also issues a map order
+
+### Requirement: Choose how to begin
+
+A fresh valley SHALL offer Resident and Village before play starts. Continue SHALL restore the saved role.
+
+#### Scenario: Resident start
+
+- **WHEN** choosing Resident
+- **THEN** Marta is controlled, Liv plans, one main action is prominent and the tool drawer offers alternatives
+
+#### Scenario: Building first
+
+- **WHEN** choosing Village or confirming the normal management switch with an appointed steward
+- **THEN** the player decides construction with Build and Road directly available and no automatic new orders
+- **WHEN** returning to Marta
+- **THEN** Liv resumes if still appointed and permanent leadership choices are respected
+
+#### Scenario: Changing one's mind
+
+- **WHEN** backing out of the role choice for a new valley
+- **THEN** any existing checkpoint remains intact

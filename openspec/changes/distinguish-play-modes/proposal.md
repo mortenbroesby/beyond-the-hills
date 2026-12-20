@@ -13,3 +13,5 @@ Test separate everyday map layouts, a named handoff, direct work and planning sh
 ## Impact
 
 Decisions 08, 11, 19, 20, 26 and 27. Unity map, existing dialogs, player checks and playtest documentation. No change to production, saves, authority or movement rules.
+
+Owner selection extends this trial to a role choice before starting. Use one primary action and a tools drawer for residents. Lead with construction and expansion in Village. Use the existing temporary stewardship handoff.

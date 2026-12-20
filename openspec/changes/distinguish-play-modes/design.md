@@ -7,3 +7,7 @@ For village play, answer “Who is planning and what needs me?” Show the plann
 ## Constraints
 
 Keep four bearings, map input exclusion, undo by cancellation, lessons and explicit release. Reuse the illustrated atlas and existing actions. Keep planning searches off the per-frame drawing path. Verify narrow and wide layouts in the actual game.
+
+## Owner direction
+
+Offer two illustrated starting roles before creating a fresh valley. Continue restores the saved role. Use existing temporary control for a Village start and a confirmed change to management. The appointed steward (Liv initially) resumes on personal play. Preserve deliberate permanent leadership changes. Give Build and Road first billing. Keep just one main resident suggestion, move alternate tools into a drawer and keep distinct delivery decisions explicit.

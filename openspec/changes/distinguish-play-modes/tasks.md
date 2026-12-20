@@ -1,5 +1,7 @@
 ## Build and review
 
+- [ ] 0. Offer both starts and restore a saved role directly. Verify temporary planning and the handoff back.
+
 - [ ] 1. Separate role identity, handoff and time controls.
 - [ ] 2. Add illustrated resident work and pack access with contextual feedback.
 - [ ] 3. Add village needs, an actionable priority and direct management controls.
