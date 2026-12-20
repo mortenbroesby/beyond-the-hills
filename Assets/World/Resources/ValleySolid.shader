@@ -51,7 +51,12 @@ Shader "Valley/Solid" {
     float detail=1-smoothstep(.35,2,length(fwidth(uv)));
     float3 c=i.dye.rgb*light*(1+(weather-.13)*detail);
     c*=.81+.19*smoothstep(0,.35,p.y);
-    if(i.dye.a<.1) c=lerp(c+.08,float3(1,.74,.36),_Lamps);
+    if(i.dye.a<.1) {
+        float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
+        float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
+        c=lerp(pane,float3(1,.74,.36),.24+.76*_Lamps);
+    }
+    else if(i.dye.a<.3) c=i.dye.rgb;
     float mist=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
     c=lerp(c,float3(.53,.69,.68),mist*(.94-.49*saturate(p.y*.4)));
     return float4(displayColor(c),1);
@@ -68,9 +73,10 @@ Shader "Valley/Solid" {
  #pragma fragment shade
  #include "Valley.cginc"
  float4 _Sun;
+ float _PivotHeight;
  float4 project(appdata_base v):SV_POSITION {
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
-    float ground=unity_ObjectToWorld._m13;
+    float ground=unity_ObjectToWorld._m13-_PivotHeight;
     world.xz+=float2(.72,.28)*(world.y-ground)*_Sun.y*1.65;
     world.y=ground+.014;
     return UnityWorldToClipPos(world);

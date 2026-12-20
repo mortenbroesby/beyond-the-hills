@@ -1,5 +1,7 @@
 # Beyond the Hills · Nordic art direction
 
+**Building study · 20 December 2026.** The owner selected warm red timber, cream trim, weathered stone and shingles. Compare the [riverside workshop](captures/Nordic-Wheel.jpg) and [inland saw shed](captures/Nordic-TreadleMill.jpg) with the stream mill below. Review their proportions and visibility from [four bearings](captures/MillBearings.gif).
+
 **3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). The owner requested a return to the warmth of the illustrated game. Review the eight residents, painted hall and firs together from all four bearings before expanding to workshops.
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
@@ -127,22 +129,22 @@ Compare the [captures](README.md#captures) with the approved target once selecte
 | First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
-| People | [Marta’s 3D trial](Assets/World/ResidentRig.cs) with [seven hybrid workers](Assets/World/Workers.cs). | Review clothing on the shared rig. Check cargo recognition and overlapping figures at the hall. |
+| People | [Eight residents on a shared rig](Assets/World/ResidentRig.cs) | Check clothing, cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
 
-### Reusing the illustrations
+### Building models and remaining illustrations
 
 Maintenance notes for the current build only.
 
-The [building stages](Assets/Resources/Frames.png) use three consecutive cells per buildable kind in reading order, wrapping at five columns. Rebuild the atlas with `swift Tools/frames.swift` on macOS. Compare [the cottage sequence](README.md#captures) with reference 02. Keep people and delivered goods separate from the timberwork.
+[Stakes, stone sill, timber frame and enclosure](Assets/World/Workshops.cs) share dimensions with the finished building. Check [the cottage sequence](README.md#captures) for a steady entrance and continuous post positions. Only workers and deliveries advance a site.
 
 The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) uses the same cottage variants as the settlement. The windmill button retains a compact painted silhouette for recognition. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
-The [riverside sheet](Assets/Resources/Riverside.png) pairs red and blue cottages with the timber crossing and granite outcrops. Keep both stone landings on the bridge path. The feet of a [traveller crossing](captures/BridgeWalk.png) should follow the deck. Carry diagonal paths through corners and leave strips of grass between separate routes.
+The [riverside sheet](Assets/Resources/Riverside.png) still supplies cottage menu icons and riverbank stones. The playable bridge, cottages and mill are solid models.
 
-The [sawmill wheel](captures/Waterwheel.gif) turns with the water between orders. The blade follows the rail only while someone cuts planks. The [illustration shader](Assets/World/Resources/Illustration.shader) uses the 537 × 470 Nordic crop before the building is fitted to the ground. Keep the hub at (91, 326) and check the bucket lip against the falling water in [portrait](captures/PortraitWheel.png). Keep oven light local to the bread and stone arch.
+The [sawmill wheel](captures/Waterwheel.gif) turns between orders. The blade and inland treadle move only during plank processing. Check for an unobstructed view of the cross-braced axle supports from the river.
 
-The [mill sheet](Assets/Resources/HarvestMill.png) separates the tower, sail assembly, wood cart and drying rack. Keep the hub on the tower axle. Turn the sails during flour production and hold them still with reduced motion. Check the [working mill](captures/Milling.png) at walking and village scale. Compare [evening windows](captures/Night.png) with daylight. Keep cottage gardens and stored goods clear of the entrance.
+The [windmill](captures/Nordic-Milling.jpg) has separate sails on a fixed hub. Turn the sails during flour production and hold them still with reduced motion. The work cart and construction supplies use the same material as the workshops.
 
 ### What the camera test showed
 
@@ -150,9 +152,9 @@ The [shared grid](Assets/Simulation/GridFootprint.cs) defines every playable foo
 
 In [portrait](captures/PortraitOpening.png), keep the badge within thumb reach. Open a two-row command panel above the bottom edge. Leave the world visible above compact [planting controls](captures/PortraitPlanting.png). Preserve corner proportions and mirror short sections of stone and timber to extend a frame. Preserve the camera bearing in either orientation.
 
-In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show only the selected square with a faint outline on the terrain. Preview the actual [decoration](captures/Decorate.png) at its final scale. Mark the controlled worker in gold and leave the bed visible below their feet.
+In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show only the selected square with a faint outline on the terrain. Preview the actual [decoration](captures/Decorate.png) at its final scale.
 
-The wider valley uses the same camera at sizes 2.4, 7.5, 16 and 24. On level ground, the two road axes pitch 30° in opposite directions from the horizontal. Outside the central meadow routes follow the contours. The [foundation mesh](Assets/World/Foundations.cs) fits two measured edges on each rectangular workshop illustration to those axes. The [farm](captures/Farm.png), [sawmill](captures/Mill.png) and [bakery](captures/Bakery.png) use independent eave measurements. Centre their measured floors over the working area and reserve space at the front for deliveries. The Mac player verifies 12 selected foundation edges and three long eaves at all four sizes. This includes the farm fence and quarry loading platform. The round windmill has no rectangular sill to calibrate. Check the [road](captures/Road.png) and [full valley](captures/Valley.png) visually as well. Measurements apply to the selected anchors, not every painted line.
+The Mac proof checks [solid foundations](Assets/World/Foundations.cs) at sizes 2.4, 7.5, 16 and 24. Turn the camera around the workshop and check its sill, gable and entrance remain fixed. Model depth determines how a carrier passes behind a wall.
 
 
 In the Unity Mac player at `3dc60ee` the [projection check](Assets/Play/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the latest captures](README.md#captures) separately for illustrated proportions and occlusion.

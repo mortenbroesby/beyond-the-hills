@@ -71,55 +71,34 @@ namespace Hills
 
         bool RouteAt(int x,int z) => town.Road(x,z);
 
+        readonly Dictionary<Good,Mesh> yardStock=new();
+
         void Outfit(Transform house,Site site)
         {
-            // Coordinates below are cells in the six-by-six parcel. The two
-            // central columns on its near edge stay open for the entrance.
-            var yard=Town.Yard(site.X,site.Z);
-            void Add(int tile,int col,int row,int span=1)
+            void Stock(Good item,int side)
             {
-                var area=new GridFootprint(yard.GX+col,yard.GZ+row,span,1);
-                if (RouteAt(Town.Parent(area.GX),Town.Parent(area.GZ))) return;
-                Detail(tile,area.CentreX,area.CentreZ,Width*(span==1 ? .94f : 1.65f),house);
-            }
-            void Equipment(int tile)
-            {
-                if(RouteAt(site.X-1,site.Z+1)) return;
-                var prop=Place("HarvestMill",tile,site.X-1,site.Z+1,.96f,0);
-                prop.SetParent(house,true);
+                if(RouteAt(site.X+side,site.Z+1)) return;
+                if(!yardStock.TryGetValue(item,out var shape))
+                {
+                    shape=Keep(new BuildingModel().YardStock(item));
+                    yardStock.Add(item,shape);
+                }
+                var stack=Draw("Stock",shape,solidSurface,house);
+                stack.transform.localPosition=new Vector3(side,0,-1);
             }
             if(!site.Complete)
             {
-                if(site.Stage<2 && site.Planks>0) Add(1,0,5,2);
-                if(site.Stage==0 && site.Stones>0) Add(2,4,5,2);
+                if(site.Stage<2 && site.Planks>0) Stock(Good.Plank,-1);
+                if(site.Stage==0 && site.Stones>0) Stock(Good.Stone,1);
                 return;
-            }
-            if(site.Kind==Kind.Hall) return;
-            if(site.Kind!=Kind.Sawmill)
-            {
-                Add(8,0,3);
-                Add(9,0,4);
             }
             switch(site.Kind)
             {
-                case Kind.Woodcutter: Equipment(2); break;
-                case Kind.Sawmill:
-                    Add(1,4,5,2);
-                    var pool=Draw("Millpond",quad,shade,house);
-                    pool.transform.localRotation=Quaternion.Euler(90,0,0);
-                    pool.transform.localScale=new Vector3(3*Width,2*Width,1);
-                    pool.transform.localPosition=new Vector3(-3.85f*Width,.02f,-1.62f*Width);
-                    props.Clear();
-                    props.SetFloat("_Pool",1);
-                    pool.SetPropertyBlock(props);
-                    Add(10,0,3);
-                    break;
-                case Kind.Quarry: Add(2,0,5,2); break;
-                case Kind.Farm:
-                    FieldRows(house,site);
-                    break;
-                case Kind.Windmill: Add(4,4,5,2); break;
-                case Kind.Bakery: Add(9,4,5); break;
+                case Kind.Woodcutter: Stock(Good.Log,-1); break;
+                case Kind.Sawmill: Stock(Good.Plank,1); break;
+                case Kind.Quarry: Stock(Good.Stone,-1); break;
+                case Kind.Farm: FieldRows(house,site); break;
+                case Kind.Windmill: Stock(Good.Grain,1); break;
             }
         }
     }

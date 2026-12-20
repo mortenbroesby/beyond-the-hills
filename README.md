@@ -6,7 +6,13 @@
 
 Grow a Nordic village from a single hall. Follow eight villagers from their first timber delivery to the bakery's first four loaves. Keep building and refine the routes as your settlement grows.
 
-![A working settlement in the Unity player](captures/Settlement.png)
+![A working settlement in the Unity player](captures/Nordic-Village.jpg)
+
+### Build a sawmill
+
+Place a sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge and the river keeper clear. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
+
+Farther inland the preview says **Foot treadle**. This workshop uses a lever to drive the saw. Both designs accept the same deliveries and make the same number of planks. Neither needs fuel. [Compare the two drives](#captures).
 
 Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the edge of a grove for a hare, a fox or a [stone troll](captures/TrollAwake.png) waking up. They are occasional visitors and leave the economy untouched. Reduce motion switches them off.
 
@@ -183,13 +189,15 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 ## Captures
 
+**Solid buildings** · [Riverside wheel](captures/Nordic-Wheel.jpg) · [All four bearings](captures/MillBearings.gif) · [Treadle saw](captures/Nordic-TreadleMill.jpg) · [Hall](captures/Nordic-Hall.jpg) · [Woodcutter](captures/Nordic-TimberLodge.jpg) · [Quarry](captures/Nordic-StoneYard.jpg) · [Farm](captures/Nordic-Farm.jpg) · [Bakery](captures/Nordic-Bakery.jpg) · [Windmill](captures/Nordic-Milling.jpg) · [Cottage](captures/FinishedCottage.png). See [building checks and remaining review](openspec/changes/model-nordic-buildings/tasks.md). Older captures below include the illustrated workshops.
+
 **3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Start as a resident and zoom out slightly to see the grove in front of the hall. The [eight residents](captures/PaintedFolk.png), hall, managed firs and bridge use 3D geometry. Workshops still use illustrated surfaces. See the [camera checks](openspec/changes/rotate-village/tasks.md) and [first harvest trial](openspec/changes/try-resident-harvest/tasks.md).
 
 **Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/model-marta/tasks.md). These are staged close-ups from the Mac player. The other seven residents now use the same rig. Earlier captures below show the pre-trial baseline.
 
 [Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)
 
-[Waterwheel in motion](captures/Waterwheel.gif) · [Portrait sawmill](captures/PortraitWheel.png) · [Timber crossing](captures/Crossing.png) · [Walking across the bridge](captures/BridgeWalk.png) · [Windmill at work](captures/Milling.png) · [Portrait crossing](captures/PortraitBridge.png)
+[Waterwheel in motion](captures/Waterwheel.gif) · [Portrait sawmill](captures/PortraitWheel.png) · [Timber crossing](captures/Crossing.png) · [Walking across the bridge](captures/BridgeWalk.png) · [Windmill at work](captures/Nordic-Milling.jpg) · [Portrait crossing](captures/PortraitBridge.png)
 
 [Village commands](captures/Council.png) · [Workshop inspection](captures/Workshop.png) · [Personal tools](captures/Tools.png) · [Settings](captures/Settings.png)
 

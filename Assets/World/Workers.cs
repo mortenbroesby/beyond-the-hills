@@ -97,26 +97,6 @@ namespace Hills
         internal static float WalkCycle(float distance,float seconds,bool stroll) =>
             Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
 
-        // Upright paintings have a single depth at the plot centre. Near a
-        // corner that can put a walker on the wrong side of an entire wall.
-        // Shift only the figure and pack along the orthographic sight line.
-        Vector3 WallDepth(Vector2 feet,Vector3 ground,float clearance)
-        {
-            Vector3 axis=View.transform.forward;
-            foreach(var site in town.Sites)
-            {
-                if(site.Kind==Kind.Hall) continue; // Real walls already test depth.
-                var body=Town.Body(site.X,site.Z);
-                float x=feet.x-body.CentreX, z=feet.y-body.CentreZ;
-                if(Abs(x)>2 || Abs(z)>1.5f) continue;
-                float depth=Vector3.Dot(ground-Ground(site.X,site.Z),axis);
-                bool front=x*Sign(axis.x) < -1.5f || z*Sign(axis.z) > 1;
-                float shift=front ? Min(0,-clearance-depth) : Max(0,clearance-depth);
-                if(shift!=0) return axis*shift;
-            }
-            return Vector3.zero;
-        }
-
         void Animate(float delta,bool reduced)
         {
             FieldGesture(delta,reduced);
@@ -206,12 +186,8 @@ namespace Hills
                 }
                 actor.Model.Pose(actor.Cycle,weight,w.Cargo,strike,w==gardener ? HarvestReach : 0);
                 var facing=Quaternion.LookRotation(actor.Heading);
-                // The head is above the wall pivot. Keep the whole model
-                // on its assigned side of the remaining painted buildings.
-                var shift=WallDepth(pos,actor.Root.position,.88f);
                 actor.Body.transform.localRotation=facing;
-                actor.Body.transform.localPosition=shift;
-                var centre=shift+facing*actor.Model.Grip;
+                var centre=facing*actor.Model.Grip;
                 if(load)
                 {
                     actor.Solid.transform.localPosition=centre;

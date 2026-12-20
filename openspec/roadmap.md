@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and all eight building types. Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
+
 **[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. Owner review of route clarity and usefulness remains open.
 
 **Two ways to play · M2 interface trial.** [Choose a role](changes/distinguish-play-modes/tasks.md), plan a workshop, then return to Marta. Check whether the player can tell who builds next, find another personal tool and switch back without losing an order. Layout review remains open.
@@ -30,6 +32,14 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 - [ ] **M5 · Prove reuse and performance** (08, 11, 20, 26). Build a second workshop and compare effort with the mill. Replay the same busy village on baseline and candidate at matched resolution, zoom and population. Record frame times, simulation cost, memory and download size on Mac and WebGL including a phone. Agree budgets with the owner before scaling.
 - [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, wildlife and folklore. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
 - [ ] **M7 · Accept the playable migration** (26–30). Recheck [release conditions](../README.md#build-and-check), controls, same-build recovery, foreign-build rejection, loading and Settings versions, portrait and landscape. Record Mac, Windows and WebGL results separately. Archive only accepted work.
+
+## Next map milestone · proposed
+
+Start with two repeatable valleys. Preserve the current meadow as a control and add a hand-built ridge with a river and two plausible routes. Let the player compare a short steep haul with a longer road along the contour. Use the same height data for feet, building pads, wheel clearance, water, cursor picking and delivery costs. Derive mill sites from bank geometry instead of a fixed river column.
+
+1. Prove a new valley can start, reach timber and produce planks. Reject isolated starts and unreachable supplies. Save and restore the map choice in the same build.
+2. Record the route, travel ticks and construction requirements for the same delivery on each route. Check the preview against the delivered load. Repeat after rotating the camera and on a phone.
+3. Once both maps pass, try a seeded generator under the same checks. Require the same seed to reproduce terrain, crossings and opening resources. Keep failing seeds as regression cases.
 
 ## Later terrain decisions
 

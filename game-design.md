@@ -582,8 +582,8 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
-| [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
-| [12 · Construction](#decision-12) | Deliver from the hall, build in three visible phases, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
+| [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. A [riverbank or inland sawmill](README.md#build-a-sawmill) previews its drive. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
+| [12 · Construction](#decision-12) | Deliver from the hall, build in three [solid phases](Assets/World/Workshops.cs), suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Pairs share cottages. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
 | [14 · Hero histories](#decision-14) | The traveller keeps their existing name, skills and equipment. Hero careers remain open. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |

@@ -56,6 +56,13 @@ namespace Hills
             };
         }
         void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        void FrameWorkshop(float x,float z,float size)
+        {
+            var axis=world.View.transform.forward;
+            world.Focus(x+axis.x*1.06f,z-axis.z*1.06f);
+            world.Size=zoom=narrow ? size*1.52f : size;
+        }
+
         void ProofStep()
         {
             try
@@ -161,9 +168,9 @@ namespace Hills
                             ConfirmTool();
                             if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                         }
-                        Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,-4,-1);
+                        Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,5,4);
                         Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
-                        Build(Kind.Bakery,5,4); Build(Kind.Windmill,5,-4);
+                        Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                         Advance(.5f);
                         if(town.Carried(Good.Plank)==0 || !Save() || saved==null) throw new Exception("save");
                         StartValley(saved);
@@ -197,45 +204,58 @@ namespace Hills
                         Advance(98);
                         zoom=8.7f; world.Focus(-2,-1);
                         break;
-                    case 44: Shot("Settlement"); break;
+                    case 38: toast=""; FrameWorkshop(-7,3.5f,3.3f); Shot("TimberLodge"); break;
+                    case 40: FrameWorkshop(-9,-5.5f,3.25f); Shot("StoneYard"); break;
+                    case 42: FrameWorkshop(0,-.5f,3.45f); Shot("NordicHall"); break;
+                    case 44:
+                        world.Size=zoom=narrow ? 16 : 9;
+                        world.Focus(-2,-1);
+                        if(!world.transform.Find("Sawmill/Waterwheel")) throw new Exception("No solid wheel beside river");
+                        Shot("Settlement");
+                        break;
                     case 45: orders=true; Shot("Council"); break;
                     case 46: Settings(); Shot("Settings"); break;
                     case 47: SelectSite(2,false); Shot("Workshop"); break;
-                    case 48: Map(); Deselect(); zoom=3.8f; world.Focus(-4,-1); break;
+                    case 48: Map(); Deselect(); zoom=3.8f; world.Focus(6,3); break;
                     case 50:
                         toast="";
-                        world.Focus(narrow?-5.05f:-4.63f,narrow?-1.45f:-1.01f);
-                        world.Size=zoom=narrow?2.45f:1.55f;
+                        world.Turn(3);
+                        FrameWorkshop(6.1f,3.5f,3.55f);
                         Shot("Wheel");
                         break;
                     case 51:
-                        var wheel=world.transform.Find("Sawmill/Paint").GetComponent<MeshRenderer>();
-                        var block=new MaterialPropertyBlock();
-                        float WheelTime()
-                        {
-                            wheel.GetPropertyBlock(block);
-                            return block.GetFloat("_WheelTime");
-                        }
-                        float beforeWheel=WheelTime();
+                        var wheel=world.transform.Find("Sawmill/Waterwheel");
+                        var beforeWheel=wheel.localRotation;
+                        float WheelAngle()=>Quaternion.Angle(beforeWheel,wheel.localRotation);
                         world.Refresh(.5f,true);
                         world.Refresh(0);
-                        if(WheelTime()!=beforeWheel) throw new Exception("Wheel moved during pause or reduced motion");
+                        if(WheelAngle()>.01f) throw new Exception("Wheel moved during pause or reduced motion");
                         world.Refresh(.75f);
-                        if(WheelTime()-beforeWheel<.74f) throw new Exception("Stationary waterwheel");
+                        if(WheelAngle()<22) throw new Exception("Stationary waterwheel");
                         town.Sites[2].Suspended=true;
                         world.Refresh(.5f);
                         town.Sites[2].Suspended=false;
-                        if(WheelTime()-beforeWheel>.76f) throw new Exception("Suspended wheel moved");
+                        if(WheelAngle()>23) throw new Exception("Suspended wheel moved");
                         Debug.Log("VALLEY waterwheel turns and holds on pause, suspension and reduced motion");
                         Shot("WheelTurning");
                         break;
-                    case 52: world.Size=zoom=3.8f; world.Focus(-4,-1); break;
+                    case 52: case 53: case 54: case 55:
+                        world.Turn(1);
+                        FrameWorkshop(6.1f,3.5f,3.55f);
+                        world.VerifyFoundations();
+                        Shot("MillBearing"+(frame-52));
+                        break;
+                    case 56:
+                        world.Turn(-3);
+                        FrameWorkshop(6.1f,3.5f,3.55f);
+                        world.VerifyMillStyles();
+                        break;
                     case 57:
                         foreach(float span in new[]{2.4f,7.5f,16f,24f}) { world.Size=span; world.VerifyFoundations(); }
                         world.Size=zoom; Shot("Mill"); break;
-                    case 58: world.Focus(0,-5); break;
+                    case 58: FrameWorkshop(0,-5.5f,3.4f); break;
                     case 59: Shot("Farm"); break;
-                    case 60: world.Focus(5,4); break;
+                    case 60: FrameWorkshop(-4,-1.5f,3.25f); break;
                     case 61: Shot("Bakery"); break;
                     case 62:
                         int elapsed=0;
@@ -244,7 +264,7 @@ namespace Hills
                             Advance(1);
                             elapsed++;
                         }
-                        var rotor=world.transform.Find("Windmill/Axle/Hub");
+                        var rotor=world.transform.Find("Windmill/Sails");
                         if(!rotor || elapsed>=160) throw new Exception("No milling");
                         var still=rotor.localRotation;
                         world.Refresh(.5f,true);
@@ -252,7 +272,7 @@ namespace Hills
                         world.Refresh(.5f);
                         if(Quaternion.Angle(still,rotor.localRotation)<18) throw new Exception("Stationary sails");
                         Debug.Log("VALLEY milling turns sails and reduced motion holds them still");
-                        world.Focus(5.85f,-4.85f); world.Size=zoom=narrow?4.8f:3.1f;
+                        FrameWorkshop(5,-4.5f,3.9f);
                         toast="";
                         Shot("Milling");
                         break;
@@ -737,8 +757,8 @@ namespace Hills
                         break;
                     case 194:
                         if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing crossing");
-                        var cottage=world.transform.Find("Cottage/Paint");
-                        if(!cottage || !cottage.GetComponent<MeshFilter>().sharedMesh.name.StartsWith("Riverside"))
+                        var cottage=world.transform.Find("Cottage/Structure");
+                        if(!cottage || cottage.GetComponent<MeshFilter>().sharedMesh.bounds.size.z<1)
                             throw new Exception("Cottage missing from settlement");
                         break;
                     case 195: Shot("Cottage"); break;
@@ -942,13 +962,14 @@ namespace Hills
                         if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Cottage site");
                         SelectSite(1,true);
                         world.Size=zoom=2.7f;
-                        if(narrow) Deselect();
-                        else world.Focus(-7.15f,-2.15f);
+                        Deselect();
+                        FrameWorkshop(-5,-.5f,3.25f);
                         break;
                     case 272: case 274: case 276: case 278:
                         int stage=(frame-270)/2;
                         for(int tick=0;tick<200 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
                         if(town.Sites[1].Stage!=stage) throw new Exception("Missing stage "+stage);
+                        world.VerifyStage(1);
                         break;
                     case 273: Shot("Foundation"); break;
                     case 275: Shot("TimberFrame"); break;
@@ -967,14 +988,17 @@ namespace Hills
                             passer.X=-5+(near ? 1.25f : -1.25f);
                             passer.Z=near ? .75f : -1.75f;
                             world.Refresh(0);
+                            if(person.Find("Walk").localPosition.sqrMagnitude>.0001f)
+                                throw new Exception("Carrier moved off path beside cottage");
                             foreach(string part in new[]{"Walk","Timber"})
                             {
                                 var piece=person.Find(part);
                                 if(!piece.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden "+part);
                                 foreach(var vertex in piece.GetComponent<MeshFilter>().sharedMesh.vertices)
                                 {
-                                    float offset=Vector3.Dot(piece.TransformPoint(vertex)-world.Ground(-5,0),world.View.transform.forward);
-                                    if(near ? offset>=0 : offset<=0) throw new Exception("Wall clipping "+part+" "+load+" "+offset);
+                                    var local=piece.TransformPoint(vertex)-world.Ground(-5,0);
+                                    if(Mathf.Abs(local.x)<.96f && Mathf.Abs(local.z-.5f)<.68f)
+                                        throw new Exception("Inside cottage "+part+" "+load+" "+local);
                                 }
                             }
                         }
@@ -1372,6 +1396,27 @@ namespace Hills
                         Debug.Log("VALLEY gate road, cancellation, restore, overlap and alternate bend passed");
                         return;
                     case 350:
+                        StartValley();
+                        TakeCharge(false);
+                        reduced=false;
+                        if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                            throw new Exception("Dry saw shed placement");
+                        for(int i=0;i<1200 && !town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Plank);i++)
+                            Advance(.05f);
+                        var lever=world.transform.Find("Sawmill/Treadle");
+                        var blade=world.transform.Find("Sawmill/Blade");
+                        if(!lever || !blade || world.transform.Find("Sawmill/Waterwheel")) throw new Exception("Dry saw drive");
+                        var rest=lever.localRotation;
+                        var stroke=blade.localPosition;
+                        world.Refresh(.12f,true);
+                        if(rest!=lever.localRotation || stroke!=blade.localPosition) throw new Exception("Moving reduced treadle");
+                        world.Refresh(.12f);
+                        if(rest==lever.localRotation || stroke==blade.localPosition) throw new Exception("Idle treadle");
+                        FrameWorkshop(-4,-1.5f,3.25f);
+                        toast="";
+                        Shot("TreadleMill");
+                        return;
+                    case 351:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
