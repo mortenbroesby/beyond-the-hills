@@ -13,3 +13,8 @@ The project SHALL distinguish historical artwork, candidate designs, approved ta
 
 - **WHEN** the owner accepts a target
 - **THEN** the art guide records its scope and decision alongside the reference
+
+#### Scenario: Partial approval
+
+- **WHEN** the owner retains the Nordic setting and weathered materials while requesting quieter vegetation
+- **THEN** the revised study SHALL preserve those decisions and leave character, menu and interface choices open for separate review
