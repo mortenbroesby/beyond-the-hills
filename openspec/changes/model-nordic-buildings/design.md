@@ -13,3 +13,5 @@ Share the hall's solid material and carpentry. Model stone courses, vertical boa
 ## Risks / Trade-offs
 
 A wheel may overlap the bridge or a walker. Check both banks, bridge approaches and all four views. Check distant roof noise and close-up door clearance. Preserve the opening timber supply. Review in the packaged player before adopting the study.
+
+Use the same sawmill recipe inland in a dry saw shed. On either bank couple the axle across the reserved strip to the river. Keep the bridge and keeper clear.

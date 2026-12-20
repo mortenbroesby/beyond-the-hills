@@ -21,3 +21,7 @@ A waterwheel SHALL run only beside flowing water.
 #### Scenario: Stop the machinery
 - **WHEN** the player pauses, suspends a mill or enables reduced motion
 - **THEN** its moving parts hold their pose without changing the existing recipes
+
+#### Scenario: Inland timber supply
+- **WHEN** a sawmill is built away from the bank or beside the bridge deck
+- **THEN** it shows a dry saw shed with a working blade and the same output, without a waterwheel
