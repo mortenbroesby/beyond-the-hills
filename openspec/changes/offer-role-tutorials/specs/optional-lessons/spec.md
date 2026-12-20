@@ -29,3 +29,7 @@ The game SHALL present the repository's player roadmap independently of tutorial
 #### Scenario: Start from an inspector
 - **WHEN** a player opens a lesson through the day report with a building or resident selected
 - **THEN** close the inspector so the lesson appears immediately without interrupting the current job
+
+#### Scenario: Read in depth
+- **WHEN** a reader scrolls from the overview into the detailed chapters on a phone or desktop
+- **THEN** the text flows past the viewport without page turns, contents links reach specific sections and the reader can return to the overview

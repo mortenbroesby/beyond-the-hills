@@ -51,6 +51,7 @@ namespace Hills
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             if(panel==Panel.Chest) { PersonalChest(); return; }
+            if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
             bool confirm=panel==Panel.DismissResident || panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
@@ -62,11 +63,11 @@ namespace Hills
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 Panel.Council=>"Village council",
-                Panel.Roadmap=>"About & roadmap",_=>panel.ToString()
+                _=>panel.ToString()
             };
             int emblem=panel switch {
                 Panel.Construct=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods=>12,Panel.Settings=>14,
-                Panel.Roadmap=>11,Panel.StartOver=>8,Panel.Remove=>10,_=>7
+                Panel.StartOver=>8,Panel.Remove=>10,_=>7
             };
             Emblem(x+6,y+5,42,emblem);
             bool settings=panel==Panel.Settings;
@@ -94,9 +95,6 @@ namespace Hills
                     break;
                 case Panel.Tutorials:
                     TutorialMenu(x,y,width);
-                    break;
-                case Panel.Roadmap:
-                    Roadmap(x,y,width);
                     break;
                 case Panel.Settings:
                     Preferences(x,y,width);
@@ -261,65 +259,6 @@ namespace Hills
             float bottom=y+(playing?378:230);
             if(Button(x,bottom,width/2-4,"About & roadmap",size:narrow?15:17)) OpenRoadmap();
             if(Button(x+width/2+4,bottom,width/2-4,playing?"Resume valley":"Back",true)) Back();
-        }
-
-        Panel roadmapOrigin;
-        string[][] roadmap;
-        float? swipeStart;
-        float nextWheelPage;
-
-        void OpenRoadmap()
-        {
-            if(roadmap==null)
-            {
-                string text=Resources.Load<TextAsset>("Roadmap").text.Replace("\r","").Trim();
-                roadmap=System.Array.ConvertAll(text.Split(new[]{"\n\n"},System.StringSplitOptions.RemoveEmptyEntries),
-                    block=>block.Split('\n'));
-                foreach(var section in roadmap)
-                    if(section.Length!=5) throw new System.FormatException("Roadmap pages need a status and two heading/paragraph pairs");
-            }
-            roadmapOrigin=panel;
-            nextWheelPage=0;
-            swipeStart=null;
-            Open(Panel.Roadmap);
-        }
-
-        void Roadmap(float x,float y,float width)
-        {
-            var e=Event.current;
-            var body=new Rect(x,y,width,374);
-            if(e.type==EventType.MouseDown && body.Contains(e.mousePosition)) swipeStart=e.mousePosition.y;
-            if(e.type==EventType.MouseUp && swipeStart.HasValue)
-            {
-                float distance=swipeStart.Value-e.mousePosition.y;
-                if(Abs(distance)>42) page=Clamp(page+(distance>0?1:-1),0,roadmap.Length-1);
-                swipeStart=null;
-            }
-            if(e.type==EventType.ScrollWheel && body.Contains(e.mousePosition) && e.delta.y!=0)
-            {
-                // Treat a trackpad's scrolling momentum as part of the same turn.
-                if(Time.unscaledTime>=nextWheelPage)
-                    page=Clamp(page+(e.delta.y>0?1:-1),0,roadmap.Length-1);
-                nextWheelPage=Time.unscaledTime+.18f;
-                e.Use();
-            }
-            var lines=roadmap[page];
-            Inset(new Rect(x+4,y+2,width-8,38),Moss);
-            Label(x,y,width,42,lines[0],18,true,Cream);
-            for(int i=0;i<2;i++)
-            {
-                float top=y+46+i*164;
-                Label(x,top,width,36,lines[1+2*i],narrow?19:22,true,Gold);
-                Label(x+10,top+36,width-20,122,lines[2+2*i],narrow?16:19);
-                if(i==0) Box(new Rect(x+24,top+160,width-48,1),Brass,0);
-            }
-            if(Button(x,y+380,width*.34f,"Previous",false,page>0)) page--;
-            Label(x+width*.34f,y+380,width*.32f,44,$"{page+1} / {roadmap.Length}");
-            if(page==roadmap.Length-1)
-            {
-                if(Button(x+width*.66f,y+380,width*.34f,"Done",true)) Back();
-            }
-            else if(Button(x+width*.66f,y+380,width*.34f,"Next",true)) page++;
         }
 
         void WorkshopPicture(int i,Rect dest,Site building=null)
