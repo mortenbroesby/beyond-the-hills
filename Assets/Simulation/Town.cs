@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge }
 
     [Serializable]
@@ -20,6 +20,7 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
+        public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=new int[2];
@@ -54,7 +55,10 @@ namespace Hills
         public Work Task;
         public Good Cargo, Product;
         public int Field, FishingSkill;
-        public bool Catch;
+        public bool Catch, BorrowedHammer;
+        public const int PickupDuration=9;
+        public int BuildTicks, HammerPickup;
+        public bool HasHammer => BorrowedHammer || Gear==Gear.Hammer;
         public bool Sunlight;
         public bool CarriesSeed, PersonalGrain;
         // The tool identifies the trade. Practice stays with the person.
@@ -72,7 +76,8 @@ namespace Hills
         internal void GoHome()
         {
             Task = Work.Back;
-            Status = Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            BuildTicks=HammerPickup=0;
+            Status = BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
             Product = Good.None;
@@ -103,6 +108,55 @@ namespace Hills
         }
 
         public int Available(Good g) => Stock[(int)g];
+        public int FreeHammers
+        {
+            get
+            {
+                int count=2;
+                foreach(var w in Workers) if(w.BorrowedHammer) count--;
+                return count;
+            }
+        }
+
+        public int Crew(int index)
+        {
+            int count=0;
+            foreach(var w in Workers)
+                if(w.SiteIndex==index && (w.Task==Work.Processing || w.Task==Work.Out)) count++;
+            return count;
+        }
+
+        public int BinLimit
+        {
+            get
+            {
+                int limit=HallReady ? 12 : 4;
+                foreach(var s in Sites) if(s.Kind==Kind.Warehouse && s.Complete) limit+=12;
+                return limit;
+            }
+        }
+        public int Overflow
+        {
+            get
+            {
+                int count=0,limit=BinLimit;
+                foreach(int n in Stock) count+=Math.Max(0,n-limit);
+                return count;
+            }
+        }
+
+        public bool SetCrew(int index,int count)
+        {
+            if(index<0 || index>=Sites.Count || Sites[index].Complete || count<1 || count>3) return false;
+            Sites[index].CrewLimit=count;
+            // Keep workers already at the wall ahead of helpers still on the road.
+            foreach(var w in Workers)
+                if(w.SiteIndex==index && w.Task==Work.Processing && --count<0) w.GoHome();
+            foreach(var w in Workers)
+                if(w.SiteIndex==index && w.Task==Work.Out && --count<0) w.GoHome();
+            return true;
+        }
+
         public bool Take(Good g, int count)
         {
             if (count < 0 || count > Available(g)) return false;
@@ -134,7 +188,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Warehouse || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
@@ -340,6 +394,11 @@ namespace Hills
         {
             Site s = Sites[index];
             if (s.Suspended) return;
+            if(s.Kind==Kind.Warehouse && s.Complete)
+            {
+                s.Status="+12 per good";
+                return;
+            }
             if (s.Kind == Kind.Cottage && s.Complete)
             {
                 s.Status = "Two beds";
@@ -348,9 +407,12 @@ namespace Hills
             Gear trade = !s.Complete ? Gear.Hammer : s.Kind==Kind.Woodcutter ? Gear.Axe : Gear.None;
             bool fishing=s.Complete && s.Kind==Kind.Fishery;
             Worker free = null;
+            int assigned=0;
+            bool staged=!s.Complete && s.Planks>0 && s.Stones>=StoneCost(s.Kind);
             foreach (Worker w in Workers)
             {
-                if (w.SiteIndex == index && w.Task != Work.Visit) return;
+                if(w.SiteIndex==index && w.Task!=Work.Visit && w.Task!=Work.Sleeping && w.Task!=Work.Rest &&
+                    (!staged || ++assigned>=s.CrewLimit)) return;
                 if (w.Task == Work.Idle && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
             }
 
@@ -376,7 +438,7 @@ namespace Hills
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;
-                    if (Available(product) >= 12)
+                    if (Available(product) >= BinLimit)
                     {
                         s.Status = "Store full";
                         return;
@@ -392,6 +454,7 @@ namespace Hills
             }
             if (free == null)
             {
+                if(assigned>0) return;
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
@@ -401,6 +464,10 @@ namespace Hills
                     s.Forester && FirSeeds <= 0 ? "Needs fir seeds" : "Needs firs";
                 return;
             }
+            // Only the last delivery stays to build. Loans leave the stockyard with workers.
+            if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
+                free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
+            if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;
@@ -495,6 +562,7 @@ namespace Hills
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
                 if (!Walk(w, 0, 1)) return;
+                w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Catch) { Fish++; w.Catch=false; }
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
@@ -543,6 +611,7 @@ namespace Hills
             }
             if (w.Task == Work.Out)
             {
+                if(w.HammerPickup>0) { w.HammerPickup--; return; }
                 if (!Walk(w, s.X, s.Z + 1)) return;
                 if (!s.Complete)
                 {
@@ -559,12 +628,16 @@ namespace Hills
                     if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
                 }
                 w.Task = Work.Processing;
-                w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : 120)
+                w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360)
                     : w.Product == Good.Biscuit ? 160 : 80;
                 w.Timer = VillageWork(w,w.Timer);
-                w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
-                if (!s.Complete)
-                    w.Timer = Math.Max(1,(int)Math.Round(w.Timer*(1-s.Progress)));
+                if (s.Complete) w.Status="Making "+w.Product;
+                else
+                {
+                    w.BuildTicks=w.Timer;
+                    w.Timer=Math.Max(1,(int)Math.Round(w.Timer*(1-s.Progress)));
+                    w.Status=w.HasHammer ? "Hammering · "+s.Kind : "By hand · slow";
+                }
                 s.Status = s.Complete ? w.Status : w.Name+" building";
                 return;
             }
@@ -572,18 +645,19 @@ namespace Hills
             {
                 if (w.Task!=Work.Processing || s.Suspended || s.Planks<1 || s.Stones<StoneCost(s.Kind)) return;
                 if (!Walk(w,s.X,s.Z+1)) return;
-                // Divide the remaining work over this builder's remaining ticks.
-                if (w.Timer>1)
-                {
-                    s.Progress += (1-s.Progress)/w.Timer;
-                    w.Timer--;
-                    return;
-                }
-                w.Learn(Gear.Hammer);
-                s.Progress = 1;
-                s.Complete = true;
+                s.Progress+=1f/w.BuildTicks;
+                w.Timer--;
+                if(s.Progress<.99999f) return;
+                s.Progress=1;
+                s.Complete=true;
                 if(s.Kind==Kind.Hall) s.Status="Headquarters";
-                w.GoHome();
+                int finished=w.SiteIndex;
+                foreach(var builder in Workers)
+                {
+                    if(builder.SiteIndex!=finished) continue;
+                    if(builder.Task==Work.Processing) builder.Learn(Gear.Hammer);
+                    if(builder.Task==Work.Processing || builder.Task==Work.Out) builder.GoHome();
+                }
                 return;
             }
             if (--w.Timer > 0) return;

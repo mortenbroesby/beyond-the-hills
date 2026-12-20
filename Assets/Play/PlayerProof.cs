@@ -1681,6 +1681,48 @@ namespace Hills
                         Debug.Log("VALLEY starting difficulty, fishing camera and founding passed");
                         return;
                     case 377:
+                        frame=389;
+                        return;
+                    case 390:
+                        difficulty=Difficulty.Normal;
+                        BeginRole(true);
+                        if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
+                        Advance(.25f);
+                        FrameWorkshop(0,1.8f,1.95f);
+                        if(!town.Workers.Exists(w=>w.HammerPickup>0)) throw new Exception("Pickup");
+                        toast="";
+                        Shot("ToolPickup");
+                        return;
+                    case 391:
+                        Advance(1.35f);
+                        if(town.FreeHammers!=0 || town.Crew(0)!=3 || !Save()) throw new Exception("Hall crew");
+                        StartValley(saved);
+                        if(town.Sites[0].CrewLimit!=3 || town.FreeHammers!=0) throw new Exception("Restore loans");
+                        paused=true;
+                        float heldFrame=town.Sites[0].Progress;
+                        Advance(3);
+                        if(town.Sites[0].Progress!=heldFrame || town.FreeHammers!=0) throw new Exception("Paused crew");
+                        paused=false;
+                        FrameWorkshop(0,1,1.8f);
+                        toast="";
+                        Shot("HammerLift");
+                        return;
+                    case 392:
+                        Advance(.3f);
+                        Shot("HammerStrike");
+                        return;
+                    case 393:
+                        Advance(4);
+                        town.Stock[(int)Good.Plank]++;
+                        if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
+                            throw new Exception("Return loans and order warehouse");
+                        Advance(18);
+                        if(town.BinLimit!=24) throw new Exception("Warehouse capacity");
+                        FrameWorkshop(-5,0,2.4f);
+                        toast="";
+                        Shot("Warehouse");
+                        return;
+                    case 394:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
