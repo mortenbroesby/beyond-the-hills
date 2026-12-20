@@ -87,7 +87,7 @@ namespace Hills
                     return (7,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
                         "At home, open Pack. Choose stone in Hall stores and take one.",w.Packed>0);
                 default:
-                    return (11,"Choose your day","Pull back to plan the village. Tap your name to return. Tools holds more tutorials.",true);
+                    return (11,"Choose your day","Zoom out and keep walking. Tap Village to plan, then tap your name to return.",true);
             }
         }
 

@@ -539,13 +539,6 @@ namespace Hills
         void Magnify(float factor)
         {
             zoom=Clamp(zoom/factor,Personal ? .75f : 2.4f,24);
-            // Separate thresholds keep a small pinch reversal from flipping the controls.
-            if(tool!=Tool.Inspect || orders || site>=0 || follow>=0 || gardenTool!=PlotKind.Walk ||
-               town.Controlled<0 || gardenCell.HasValue) return;
-            if(Personal && factor<1 && zoom>=Max(6,PersonalZoom+1.5f)) overview=true;
-            else if(overview && factor>1 && zoom<=PersonalZoom+.35f &&
-                Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))<=1.8f)
-                overview=false;
         }
         static Vector2Int Anchor(Vector2 at) =>
             new Vector2Int(Town.Parent(Town.Fine(at.x)),Town.Parent(Town.Fine(at.y)));
