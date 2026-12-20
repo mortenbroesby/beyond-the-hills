@@ -41,7 +41,7 @@ public static class ValleyCapacity
     {
         string prefix = ValleySave.Prefix;
         var save = new ValleySave { Town = town, Size = 10, Seconds = travelled ? 120 : 0 };
-        Require(save.Write(), "First write failed");
+        Require(save.Write()!=null, "First write failed");
         string first = prefix + PlayerPrefs.GetInt(prefix + "head");
         string json = PlayerPrefs.GetString(first);
         if (!travelled)
@@ -53,7 +53,7 @@ public static class ValleyCapacity
         }
 
         save.Seconds++;
-        Require(save.Write(), "Second write failed");
+        Require(save.Write()!=null, "Second write failed");
         string second = prefix + PlayerPrefs.GetInt(prefix + "head");
         Require(first != second, "Checkpoint did not rotate");
         var latest = ValleySave.Load();

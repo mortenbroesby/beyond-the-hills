@@ -93,8 +93,9 @@ namespace Hills
         {
             if(!playing) return false;
             var slot=new ValleySave { Town=town, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
-            if(!slot.Write()) { Notice("Could not save. Check local storage."); return false; }
-            saved=ValleySave.Load();
+            var checkpoint=slot.Write();
+            if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
+            saved=checkpoint;
             nextSave=age+60;
             return true;
         }
@@ -104,6 +105,8 @@ namespace Hills
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
         void Open(Panel p)
         {
+            draggingList=draggingThumb=false;
+            if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
@@ -327,6 +330,7 @@ namespace Hills
             int dayTick=town.DayTick, day=town.Day;
             Worker tracked=follow>=0 ? town.Workers[follow] : null;
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
+            bool carryingParcel=town.Contract==ContractState.Carrying;
             int route=town.Destination;
             bool returning=town.FindInTransit;
             BeginTickSample();
@@ -369,6 +373,7 @@ namespace Hills
                 if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else if(!returning && town.FindInTransit) Notice(place.Name+" found · Heading home");
             }
+            if(carryingParcel && town.Day!=day) Notice("Parcel expired · A new notice is up");
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");

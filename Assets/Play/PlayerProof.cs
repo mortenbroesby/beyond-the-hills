@@ -34,6 +34,39 @@ namespace Hills
             PlayAs();
         }
 
+        void BrowseBuildMenu()
+        {
+            var area=new Rect(0,0,narrow?320:602,BuildHeight);
+            var first=BuildCard(0,area.width);
+            for(int i=1;i<Projects.Length;i++)
+                if(BuildCard(i,area.width).size!=first.size) throw new Exception("Unequal Build cards");
+            void Send(EventType type,Vector2 point,float wheel=0) =>
+                BuildInput(area,new Event {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
+            var start=first.center+Vector2.up*220;
+            Send(EventType.MouseDown,start);
+            Send(EventType.MouseDrag,start-Vector2.up*130);
+            Send(EventType.MouseUp,start-Vector2.up*130);
+            if(panel!=Panel.Construct || buildOffset<=0) throw new Exception("Build drag selected a project");
+            var thumb=new Vector2(area.xMax-5,area.yMax-10);
+            Send(EventType.MouseDown,thumb);
+            Send(EventType.MouseDrag,new Vector2(thumb.x,0));
+            Send(EventType.MouseUp,new Vector2(thumb.x,0));
+            if(buildOffset!=0 || panel!=Panel.Construct) throw new Exception("Build scrollbar");
+            Send(EventType.MouseDown,start);
+            Send(EventType.MouseDrag,start-Vector2.up*40);
+            Send(EventType.MouseUp,start);
+            if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
+            Send(EventType.ScrollWheel,first.center,100);
+            var last=BuildCard(Projects.Length-1,area.width);
+            if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
+            Send(EventType.MouseDown,last.center);
+            Send(EventType.MouseUp,last.center);
+            if(tool!=Tool.Place || blueprint!=Kind.Warehouse) throw new Exception("Warehouse preview");
+            Map();
+            Open(Panel.Construct);
+            if(buildOffset!=0) throw new Exception("Reopen Build");
+        }
+
         void VerifyMix()
         {
             var tracks=world.GetComponents<AudioSource>();
@@ -274,6 +307,13 @@ namespace Hills
                         break;
                     case 12:
                         StartValley();
+                        world.VerifyTerrainWindow();
+                        if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
+                           DayLabel(1,"Midday")!="Day 1 · Midday" || DayLabel(1,"")!="Day 1" ||
+                           DayLabel(2,"")!="Day 2" || DayLabel(2,"Morning")!="Day 2 · Morning")
+                            throw new Exception("Stale day or phase");
+                        if(SlotNumber(1)!="1" || SlotNumber(50)!="50" || SlotNumber(51)!="51")
+                            throw new Exception("Stale slot count");
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
                         break;
                     case 14: Shot("Arrival"); break;
@@ -298,7 +338,11 @@ namespace Hills
                         Shot("Opening"); break;
                     case 16: VerifyMix(); break;
                     case 17: orders=true; Shot("Commands"); break;
-                    case 19: Open(Panel.Construct); Shot("Build"); break;
+                    case 19:
+                        Open(Panel.Construct);
+                        BrowseBuildMenu();
+                        Shot("Build");
+                        break;
                     case 20:
                         PlaceMode(Kind.Woodcutter);
                         Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
@@ -343,10 +387,14 @@ namespace Hills
                         Debug.Log("VALLEY rejected foreign build and restored current save");
                         float previous=saved.Seconds;
                         if(!Save()) throw new Exception("second checkpoint");
+                        if(saved.Seconds!=age || ReferenceEquals(saved.Town.Workers[0],town.Workers[0]))
+                            throw new Exception("Checkpoint did not detach from live workers");
                         int latest=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         PlayerPrefs.SetString(ValleySave.Prefix+latest,"{}");
                         var recovered=ValleySave.Load();
                         if(recovered==null || recovered.Seconds!=previous) throw new Exception("backup checkpoint");
+                        if(badMap.Write()!=null || ValleySave.Load()?.Seconds!=previous)
+                            throw new Exception("Rejected replacement lost the valid backup");
                         break;
                     case 29: Shot("Construction"); break;
                     case 36:
@@ -1804,10 +1852,17 @@ namespace Hills
                         toast="";
                         if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
                         Open(Panel.Construct);
+                        buildOffset=BuildLimit;
                         Shot("BridgeMenu");
                         return;
                     case 369:
-                        BridgeMode();
+                        var catalog=new Rect(0,0,narrow?320:602,BuildHeight);
+                        var crossingCard=BuildCard(8,catalog.width).center;
+                        int planksBefore=town.Available(Good.Plank);
+                        foreach(var gesture in new[]{EventType.MouseDown,EventType.MouseUp})
+                            BuildInput(catalog,new Event {type=gesture,mousePosition=crossingCard});
+                        if(tool!=Tool.Bridge || town.Available(Good.Plank)!=planksBefore) throw new Exception("Bridge preview");
+                        Debug.Log("VALLEY uniform Build cards, drag, scroll, reopen and previews passed");
                         Shot("BridgePlan");
                         return;
                     case 370:
@@ -2370,6 +2425,43 @@ namespace Hills
                         Shot("RunaTurn"+(frame-464));
                         return;
                     case 468:
+                        ReadBoard();
+                        Back();
+                        if(town.Contract!=ContractState.Open) throw new Exception("Reading signs a parcel");
+                        VisitPost();
+                        Advance(28);
+                        if(!town.AtPost || !town.GuidingHero) throw new Exception("Hero at post");
+                        ReadBoard();
+                        Shot("MerchantNotice");
+                        return;
+                    case 469:
+                        SignParcel();
+                        if(town.Contract!=ContractState.Carrying || town.Coins!=1 || !Save())
+                            throw new Exception("Signing");
+                        RequestVillage();
+                        if(!Save()) throw new Exception("Village parcel save");
+                        StartValley(saved);
+                        MeetRuna();
+                        if(!town.GuidingHero || town.Contract!=ContractState.Carrying) throw new Exception("Lost parcel");
+                        WalkParcel();
+                        Advance(28);
+                        if(!town.AtHall || town.Coins!=1 || town.HeroReputation!=0) throw new Exception("Premature delivery");
+                        toast="";
+                        Shot("HeroDelivery");
+                        return;
+                    case 470:
+                        HandInParcel();
+                        if(town.Coins!=3 || town.HeroReputation!=1 || town.Contract!=ContractState.Paid)
+                            throw new Exception("Contract reward");
+                        Shot("HeroStanding");
+                        return;
+                    case 471:
+                        StartValley(saved);
+                        if(town.Coins!=3 || town.HeroReputation!=1 || town.DeliverParcel() ||
+                            town.Contract!=ContractState.Paid) throw new Exception("Repeat reward");
+                        Debug.Log("VALLEY sealed contract, handoff and single payment passed");
+                        return;
+                    case 472:
                         difficulty=Difficulty.Easy;
                         autoBuild=false;
                         BeginValley();
@@ -2386,12 +2478,12 @@ namespace Hills
                         OpenKnowledge();
                         Shot("VillageKnowledge");
                         return;
-                    case 469:
+                    case 473:
                         Advance(27);
                         if(!town.Learned(Study.Milling) || town.Scholar!=-1) throw new Exception("Milling study");
                         Shot("MillingLearned");
                         return;
-                    case 470:
+                    case 474:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
@@ -2406,4 +2498,32 @@ namespace Hills
         void ProofStep() {}
 #endif
     }
+
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+    public sealed partial class ValleyWorld
+    {
+        internal void VerifyTerrainWindow()
+        {
+            var start=Centre;
+            foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
+                                     (192,192),(-240,-240),(-216,-264),(336,336)})
+            {
+                Focus(pos.Item1,pos.Item2);
+                StreamLandscape();
+                for(int j=0;j<=n;j++)
+                for(int i=0;i<=n;i++)
+                {
+                    int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
+                    if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
+                       !channel[k].Equals(new Vector2(town.RiverX(z),town.HalfWidth(z))) ||
+                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
+                        throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
+                }
+            }
+            Focus(start.x,start.y);
+            StreamLandscape();
+            Debug.Log("VALLEY landscape overlap, reversals, diagonals and jumps passed");
+        }
+    }
+#endif
 }

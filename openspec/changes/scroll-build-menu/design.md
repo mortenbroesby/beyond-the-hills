@@ -1,0 +1,1 @@
+Use one card layout with a name, illustration, purpose and cost for all ten choices. Use one column on narrow displays and two on wide displays. Keep the existing frame and close button outside the clipped scrolling area. Support wheel, dragging the list and dragging its scrollbar. Select on release only when the gesture stayed a tap.

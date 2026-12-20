@@ -133,26 +133,29 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidStudy() || !t.ValidJourney()) return null;
+                if(!t.ValidStudy() || !t.ValidJourney() || !t.ValidContract()) return null;
                 return save;
             }
             catch(Exception) { return null; }
         }
 
-        public bool Write()
+        // Return the independent, validated copy only after publishing the slot.
+        public ValleySave Write()
         {
             Build=CurrentBuild;
             When=DateTime.Now.ToString("dd MMM  HH:mm");
-            int slot=Read(Head)==null ? Head : 1-Head;
+            int head=Head;
+            int slot=Read(head)==null ? head : 1-head;
             try
             {
                 PlayerPrefs.SetString(Prefix+slot,JsonUtility.ToJson(this));
-                if (Read(slot)==null) return false;
+                var checkpoint=Read(slot);
+                if(checkpoint==null) return null;
                 PlayerPrefs.SetInt(Prefix+"head",slot);
                 PlayerPrefs.Save();
-                return true;
+                return checkpoint;
             }
-            catch(PlayerPrefsException) { return false; }
+            catch(PlayerPrefsException) { return null; }
         }
     }
 }
