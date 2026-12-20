@@ -43,6 +43,16 @@ namespace Hills
 
         void BrowseBuildMenu()
         {
+            int count=town.Sites.Count;
+            foreach(var project in Projects)
+            {
+                var picture=world.BuildPortrait(project);
+                if(!picture || !picture.IsCreated() || picture!=world.BuildPortrait(project))
+                    throw new Exception("Missing or uncached Build model "+project);
+            }
+            if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.Cottage,1,0) ||
+               world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,5,4) ||
+               town.Sites.Count!=count) throw new Exception("Build model variants");
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)

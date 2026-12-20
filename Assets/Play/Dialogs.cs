@@ -333,7 +333,7 @@ namespace Hills
             if(!town.HallReady)
             {
                 var camp=town.Sites[0];
-                Sprite(new Rect(x+width/2-78,y+12,156,156),workshops,new Rect(2,2,508,508));
+                GUI.DrawTexture(new Rect(x+width/2-78,y+12,156,156),world.BuildPortrait(Kind.Hall));
                 Label(x,y+176,width,40,"Village hall",24,true,Gold);
                 Label(x,y+224,width,78,"Raise the hall at camp first.\nSave the next two planks for a\nwoodcutter and sawmill.",17);
                 if(Button(x,y+325,width,camp.Suspended ? "Build at camp · 1 plank" : "View construction",true))
@@ -356,8 +356,8 @@ namespace Hills
                 Inset(row,hot?Moss:Walnut);
                 var project=Projects[i];
                 var art=new Rect(row.x+6,row.y+6,88,88);
-                if(project.HasValue) WorkshopPicture((int)project.Value,art);
-                else Emblem(art.x,art.y,art.width,1);
+                if(Event.current.type==EventType.Repaint)
+                    GUI.DrawTexture(art,world.BuildPortrait(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project switch {
                     Kind.Cottage=>"House two villagers",
