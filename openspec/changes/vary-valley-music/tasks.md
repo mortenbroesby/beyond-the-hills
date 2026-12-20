@@ -1,0 +1,3 @@
+- [ ] 1. Check menu playback, rotation, transitions, muting and nature independence in the packaged player.
+- [ ] 2. Compose an original opening theme and three village pieces. Check duration, loudness, peaks and file size.
+- [ ] 3. Connect the score to the game, confirm the opening and document browser behaviour.
