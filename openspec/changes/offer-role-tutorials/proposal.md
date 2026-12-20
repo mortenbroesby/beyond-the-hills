@@ -18,3 +18,5 @@ Decisions 01, 04, 08, 27 and 30. Role selection, controls, saved tutorial state 
 ## Player roadmap
 
 The owner wants the game introduction to explain the sandbox and its direction. Leave instructions to optional lessons. Replace How to play with a public roadmap shared by the game and repository.
+
+The owner found the four short pages too sparse. Expand the player roadmap into a continuous, detailed document, from the broad idea to individual systems and future possibilities.
