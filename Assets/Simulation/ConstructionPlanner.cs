@@ -68,7 +68,8 @@ namespace Hills
             }
             if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
 
-            var yard = planner.FindYard(choice.Project, Brisk ? Parcel+1 : Definition.Spacing+1, Sites, ClearForSteward);
+            int spacing = Brisk ? Parcel+1 : Definition.Spacing+1;
+            var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward);
             if (!yard.HasValue)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project} in {seconds}s");
@@ -223,6 +224,7 @@ namespace Hills
             // Search every cell, including touching yards. One missing cell of
             // garden is worth up to three extra steps from the supply camp.
             (int X,int Z)? best=null;
+            int preferred=kind==Kind.Cottage ? Town.Parcel+3 : spacing;
             int bestCost=int.MaxValue;
             uint tie=0;
             for(int ring=Town.Parcel; ring<34 && ring<=bestCost; ring++)
@@ -231,10 +233,10 @@ namespace Hills
                     {
                         if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
                         int shortfall=0;
-                        foreach(var site in sites)
+                        for(int i=0;i<sites.Count;i++)
                         {
+                            var site=sites[i];
                             int distance=Math.Max(Math.Abs(site.X-x),Math.Abs(site.Z-z));
-                            int preferred=kind==Kind.Cottage ? Town.Parcel+3 : spacing;
                             shortfall=Math.Max(shortfall,preferred-distance);
                         }
                         int cost=ring+3*shortfall;

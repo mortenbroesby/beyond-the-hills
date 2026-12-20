@@ -790,7 +790,10 @@ namespace Hills
                     case 142:
                         Advance(600);
                         if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
-                        town.TakeCharge();
+                        // Capture a default village after the separate Brisk check.
+                        StartValley();
+                        AdvanceFrame(720);
+                        if(town.Beds<4 || !town.Recipe) throw new Exception("Relaxed village growth");
                         Village();
                         Centre();
                         toast="";
@@ -1924,6 +1927,8 @@ namespace Hills
                         Advance(40);
                         if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
                             throw new Exception("Manual settlement must wait");
+                        if(!town.SetPlanning(true) || !town.Sites[0].Suspended)
+                            throw new Exception("Resuming should leave time for manual founding");
                         toast="";
                         Shot("NormalCamp");
                         return;
