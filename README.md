@@ -145,7 +145,7 @@ In Village, open **More** and choose **[Decorate](captures/Decorate.png)**. Choo
 
 ## Play as a villager
 
-To visit another resident, switch to **Village**, choose **People**, select a name and press **Play as**. In their **Pack**, choose **Make … my character** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Walking leaves the meadow clear. Only roads you confirm appear on the ground and the adventure map. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap **Tools** at the bottom right for personal commands. Use **Find me** to return to the villager.
+To visit another resident, switch to **Village**, choose **People**, select a name and press **Play as**. In their **Pack**, choose **Make mine** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Walking leaves the meadow clear. Only roads you confirm appear on the ground and the adventure map. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap **Tools** at the bottom right for personal commands. Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
@@ -155,7 +155,7 @@ Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell 
 
 ### Find seeds and grow a grove
 
-You start with four grain seeds and three fir seeds. Open your [pack](captures/Pack.png) or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
+You start with four grain seeds and three fir seeds. Check [Hall stores](captures/PackStores.png) in your pack or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
 Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
 
@@ -177,11 +177,15 @@ Open **Tools** as a resident or **More** in Village and choose **Village council
 
 ### Packs and tools
 
-Each villager has a [six-item pack](captures/Pack.png) and one equipped tool. Select a good at the hall to **Take one** or **Give one**. A freshly harvested log or grain returns its seed when donated. The hall reserves the planks needed for timber production. Workers keep their packs and tools while working for the village.
+Each resident keeps a [24-slot pack](captures/Pack.png) across jobs and role changes. Tap **Pack** or press **I**. The first row doubles as [six quick slots](captures/QuickSlots.png). Tap one or press **1–6** in the world. Select a tool while idle above ground to equip it. Looking at supplies keeps your tool equipped. Walking never spends an item.
 
-Open **Pack → Forge** at the hall. Crafting spends packed supplies first and draws the balance from the hall. An axe or pickaxe costs one plank and one stone. A hammer costs two planks. Return tool materials to recover them at the hall, including any iron upgrade.
+In the [backpack](captures/BackpackPhone.png), select a slot, choose **Move**, then select a destination to move, combine or swap. **Split** moves half a stack, rounded down. Logs, bread and biscuits stack to 10, planks, stone, flour and ore to 20, and grain to 50. Each tool takes one slot.
 
-Open **Pack → Skills and tools** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
+At the hall, open [Hall stores](captures/PackStores.png) on a phone or use the right pane on desktop. Select a supply to take one or up to a stack. Select a packed stack to give one or the stack. Confirm **Deposit all goods** to unload goods and ore while keeping your tools. Fresh grain and logs return seeds once. Planks reserved for timber production stay at the hall.
+
+Open **Pack → Forge** at the hall. Crafting spends packed supplies first and draws the balance from the hall. An axe or pickaxe costs one plank and one stone. A hammer costs two planks. Carry several tools and upgrade them individually. Return tool materials to recover them at the hall, including any iron upgrade.
+
+Open **Pack → Skills** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 
 At the hall, select a neighbour who is available there to [give, take or swap tools](captures/Exchange.png). Iron stays with the tool. Packs stay with their owners. Try giving a neighbour an iron hammer before ordering a cottage.
 
@@ -190,8 +194,8 @@ At the hall, select a neighbour who is available there to [give, take or swap to
 For a guided trip, tap the day and choose [**Iron tips**](captures/IronLesson.png). The prompts follow your supplies and equipment. Hide them with **×**, resume with **Show tips** or switch to **Crop tips** in the day report.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
-2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, take two logs down, mine two ore on the middle level and three at the bottom. Chip once to fill the sixth slot.
-3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. Choose **Pack → Walk to the hall** and reopen the [forge](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
+2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
+3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall** and reopen the [forge](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
 4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
 
 ### Settings and saves

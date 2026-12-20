@@ -1,0 +1,95 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        const int QuickCount=6;
+        Texture2D packArt;
+
+        static string ItemName(PackSlot item) => item.Empty ? "Empty" :
+            item.Tool!=Gear.None ? (item.Iron ? "Iron " : "")+item.Tool :
+            item.IsOre ? "Ore" : item.Good.ToString();
+
+        void ItemPicture(PackSlot item,float x,float y,float side)
+        {
+            if(item.Empty) return;
+            if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
+            else
+            {
+                int tile=item.IsOre ? 3 : (int)item.Tool-1;
+                Sprite(new Rect(x,y,side,side),packArt,new Rect(128*tile,0,128,128));
+            }
+        }
+
+        bool ItemSlot(Worker w,int index,Rect r)
+        {
+            var item=w.Slots[index];
+            bool chosen=index==w.Selected, quick=index<QuickCount;
+            Inset(r,chosen ? Moss : quick ? Pine : Walnut);
+            if(chosen)
+            {
+                Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-3),Gold,5);
+                Box(new Rect(r.x+3,r.y+3,r.width-6,r.height-7),Moss,3);
+            }
+            float size=Min(r.width,r.height)-9;
+            ItemPicture(item,r.center.x-size/2,r.center.y-size/2-1,size);
+            if(quick)
+            {
+                if(!item.Empty) Box(new Rect(r.x+2,r.y+2,15,17),Ink,4);
+                Label(r.x+(item.Empty ? 0 : 2),r.y+(item.Empty ? -1 : 1),item.Empty ? r.width : 15,
+                    item.Empty ? r.height : 18,(index+1).ToString(),item.Empty ? 17 : 13,true,chosen ? Gold : Cream);
+            }
+            if(item.Tool!=Gear.None)
+            {
+                if(item.Iron)
+                {
+                    Box(new Rect(r.xMax-20,r.y+2,18,18),Ink,5);
+                    Label(r.xMax-20,r.y+1,18,18,"Fe",13,true,Gold);
+                }
+                if(index==w.Equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),Gold,2);
+            }
+            else if(!item.Empty)
+            {
+                Box(new Rect(r.xMax-25,r.yMax-22,23,19),Ink,4);
+                Label(r.xMax-25,r.yMax-23,23,20,item.Count.ToString(),15,true,Cream);
+            }
+            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+        }
+
+        void QuickSelect(int index)
+        {
+            var w=town.Workers[town.Controlled];
+            if(!town.SelectSlot(index)) { Notice("Finish your task before switching."); return; }
+            var item=w.Slots[index];
+            Notice(item.Empty ? "Empty slot  ·  Move items here in Pack" :
+                item.Tool!=Gear.None ? ItemName(item)+" equipped" : $"{ItemName(item)}  ·  {item.Count} in this stack");
+        }
+
+        void QuickBar()
+        {
+            var w=town.Workers[town.Controlled];
+            float pitch=narrow ? 45 : 52;
+            float x=narrow ? W/2-184 : Min(W/2-156,W-572);
+            float y=H-70;
+            Card(x-5,y-5,narrow ? 378 : 322,68);
+            for(int i=0;i<QuickCount;i++)
+                if(ItemSlot(w,i,new Rect(x+i*pitch,y+2,pitch-1,54))) QuickSelect(i);
+
+            if(!narrow) Card(W-132,H-78,124,72);
+            float left=narrow ? x+271 : W-127, top=narrow ? y : H-74;
+            if(CommandSlot(left,top,15,"Pack")) Open(Panel.Pack);
+            if(CommandSlot(left+(narrow ? 49 : 58),top,7,"Tools")) orders=true;
+        }
+
+        bool CommandSlot(float x,float y,int icon,string title)
+        {
+            float width=narrow ? 48 : 56;
+            var hit=new Rect(x,y,width,narrow ? 58 : 64);
+            Icon(x+width/2-17,y+1,34,icon);
+            Label(x,y+34,width,22,title,14,true,Cream);
+            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+        }
+    }
+}

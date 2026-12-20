@@ -182,7 +182,7 @@ namespace Hills
             string reason = Obstacle(gx, gz, tool, p);
             if (reason != null) return reason;
             if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
-            if (pack && Workers[Controlled].Packed >= PackSize) return "Pack full";
+            if (pack && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
             StopFishing();
             HeadingUnderground = false;
             PackHarvest = pack;

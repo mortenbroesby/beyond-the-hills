@@ -100,7 +100,11 @@ namespace Hills
         void OnApplicationPause(bool hidden) { if(hidden && playing && !proof) Save(); }
         void OnApplicationQuit() { if(playing && !proof) Save(); }
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
-        void Open(Panel p) { orders=false; panel=p; page=0; dragging=false; }
+        void Open(Panel p)
+        {
+            if(p==Panel.Pack) ResetPack();
+            orders=false; panel=p; page=0; dragging=false;
+        }
         void Map()
         {
             Open(Panel.Map);
@@ -115,6 +119,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
@@ -275,6 +280,13 @@ namespace Hills
             }
             if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) EnterValley();
             if(panel!=Panel.Map || !playing) return;
+            if(Personal && !orders && site<0 && follow<0)
+            {
+                if(Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
+                if(WalkingMode)
+                    for(int i=0;i<QuickCount;i++)
+                        if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) QuickSelect(i);
+            }
             if(Input.GetKeyDown(KeyCode.B)) RequestVillage(()=>Open(Panel.Construct));
             if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);
             if(Input.GetKeyDown(KeyCode.R)) RequestVillage(RoadMode);
@@ -382,7 +394,7 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,H-88);
+        Vector2 StickCentre => new Vector2(76,H-(narrow ? 142 : 88));
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||

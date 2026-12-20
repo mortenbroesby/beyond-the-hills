@@ -40,7 +40,7 @@ namespace Hills
     }
 
     [Serializable]
-    public class Worker
+    public partial class Worker
     {
         public string Name, Status = "Available";
         public int Face, MissedMeals, Warnings;
@@ -61,7 +61,6 @@ namespace Hills
         public bool HasHammer => BorrowedHammer || Gear==Gear.Hammer;
         public bool Sunlight;
         public bool CarriesSeed, PersonalGrain;
-        public Gear Gear;
         // The tool identifies the trade. Practice stays with the person.
         public const int Trained = 3;
         public int[] Practice = new int[4];
@@ -70,19 +69,6 @@ namespace Hills
             Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
             Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : 5) : 0);
-        public bool IronTool;
-        public int Ore;
-        public int FreshLogs, FreshGrain;
-        public int[] Pack = new int[8];
-        public int Packed
-        {
-            get
-            {
-                int count = Ore;
-                foreach (int amount in Pack) count += amount;
-                return count;
-            }
-        }
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, Revision = -1;

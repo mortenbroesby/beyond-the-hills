@@ -1,0 +1,44 @@
+<!-- Original 4-cell inventory sheet. Export at 512 by 128 with a transparent background. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128">
+<defs>
+ <linearGradient id="oak">
+  <stop stop-color="#643017"/><stop offset=".25" stop-color="#d37526"/><stop offset=".55" stop-color="#ffd275"/><stop offset=".75" stop-color="#aa5220"/><stop offset="1" stop-color="#522611"/>
+ </linearGradient>
+ <linearGradient id="blade" x2=".22" y2="1">
+  <stop stop-color="#fff5c3"/><stop offset=".14" stop-color="#b9d1cd"/><stop offset=".4" stop-color="#68828f"/><stop offset=".74" stop-color="#35445a"/><stop offset="1" stop-color="#829398"/>
+ </linearGradient>
+ <g id="handle" stroke="#291608" stroke-width="4" stroke-linejoin="round">
+  <path fill="url(#oak)" d="M-8 -41L7 -41L6 46Q13 60 0 60Q-12 60 -7 46Z"/>
+  <path fill="#943b1f" d="M-9 30L8 27V48L-8 51Z"/>
+  <path d="M-7 34L7 31M-7 41L7 38M-7 48L7 45M-8 -17H8M-8 -11H8" stroke="#f8b349" stroke-width="3"/>
+ </g>
+</defs>
+<g stroke="#28150e" stroke-width="4" stroke-linejoin="round" fill="url(#blade)">
+ <g transform="translate(62,66) rotate(39)">
+  <use href="#handle"/>
+  <path d="M-20 -48H19Q28 -49 39 -61Q53 -39 46 -7Q25 -7 18 -25H-20Z"/>
+  <path d="M39 -58Q43 -32 36 -11L46 -7Q53 -38 39 -58" fill="#ecf8ed" stroke="none"/>
+  <path d="M-10 -48H9V-23H-10Z" fill="url(#oak)"/>
+  <circle cy="-36" r="4" fill="#ffe5a0" stroke-width="2"/>
+ </g>
+ <g transform="translate(188,67) rotate(39)">
+  <use href="#handle"/>
+  <path d="M-32 -54H18L21 -49H37V-22H22L17 -26H-32Z"/>
+  <path fill="#c4d6db" d="M-32 -51H-21V-29H-32ZM27 -49H37V-22H27Z" stroke-width="2"/>
+  <path fill="url(#oak)" d="M-10 -54H9V-25H-10Z"/>
+  <circle cy="-39" r="4" fill="#ffe5a0" stroke-width="2"/>
+ </g>
+ <g transform="translate(318,66) rotate(39)">
+  <use href="#handle"/>
+  <path d="M-56 -12Q-10 -76 56 -12Q-4 -41 -56 -12Z"/>
+  <path d="M-45 -22Q-3 -60 43 -24" stroke="#fff9cd" fill="none" stroke-width="3"/>
+  <path d="M-11 -46H11V-23H-11Z" fill="url(#oak)"/>
+  <circle cy="-34" r="4" fill="#ffe5a0" stroke-width="2"/>
+ </g>
+ <g transform="translate(384,0)">
+  <path d="M5 83L25 39L60 16L90 27L102 57L122 74L111 102L61 115L12 100Z"/>
+  <path d="M25 39L57 46L90 27L76 60L46 78L13 89ZM122 74L98 91L75 79L102 57Z" fill="#b9c9d0" stroke-width="2"/>
+  <path d="M25 39L60 16L90 27L57 46Z" fill="#eef2dc"/>
+  <path d="M58 48L51 74L31 85L37 100M87 36L83 67L62 82L58 109M89 96L111 85" fill="none" stroke="#d07842" stroke-width="7"/>
+ </g>
+</g></svg>
