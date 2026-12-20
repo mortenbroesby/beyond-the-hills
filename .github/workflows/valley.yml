@@ -25,6 +25,9 @@ jobs:
     needs: [openspec, simulation]
     if: vars.VALLEY_PUBLISHER == 'cloud'
     uses: ./.github/workflows/build-web.yml
+    secrets:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
   release:
     needs: build
     runs-on: ubuntu-24.04

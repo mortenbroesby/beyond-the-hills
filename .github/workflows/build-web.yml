@@ -2,6 +2,11 @@ name: Build WebGL
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      UNITY_EMAIL:
+        required: true
+      UNITY_PASSWORD:
+        required: true
 permissions:
   contents: read
 concurrency: unity-webgl-seat
@@ -19,7 +24,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check protected licensing configuration
+        env:
+          READY: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: test "$READY" = true
       - name: Prepare disposable editor
+        id: prepare
         run: |
           grep -Fx 'm_EditorVersion: 6000.3.31f1' ProjectSettings/ProjectVersion.txt
           mkdir game
@@ -34,7 +44,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          test -n "$UNITY_EMAIL" && test -n "$UNITY_PASSWORD" || exit 1
           docker exec -e UNITY_EMAIL -e UNITY_PASSWORD -e CLIENT editor bash -ec '
             log=$(mktemp)
             trap "rm -f $log" EXIT
@@ -65,7 +74,7 @@ jobs:
           docker exec -i -e CLIENT -e EDITOR=/opt/unity/Editor/Unity -e UNITY_EMAIL -e UNITY_PASSWORD editor \
             bash -s < Tools/return-runner-seat.sh
       - name: Dispose editor
-        if: always()
+        if: always() && steps.prepare.outcome != 'skipped'
         run: |
           docker rm -f editor
           df -BM /
