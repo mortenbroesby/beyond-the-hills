@@ -41,3 +41,10 @@ The resident map SHALL support a repeatable harvest with guidance and the portra
 - **THEN** arriving at the hall keeps the grain in the pack until the player explicitly gives one
 - **WHEN** the handoff succeeds
 - **THEN** one grain moves to the hall and one seed returns through the existing transfer rule
+
+#### Scenario: An obstructed bed
+
+- **WHEN** a resident turns the camera while inspecting a crop or previewing a grain plot
+- **THEN** the selected square stays in view, the camera preserves its zoom and no work starts
+- **WHEN** the player taps the visible ears of ripe grain above its ground diamond
+- **THEN** inspection selects the crop without issuing a harvest or a walk

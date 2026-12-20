@@ -9,3 +9,7 @@ No new currencies, repeated spending, permanent markers, input from movement alo
 ## Second pass
 
 The first player capture left the developing crop outlined red after ripening. Refresh the selected outline together with the action state, with a countdown while waiting. Packing leaves a gap between harvest and returning seed. Offer a separate walk home and give-one action only while carrying fresh personal grain. Use Town.Transfer at the hall. Preserve other destinations, especially when another crop is ready.
+
+## Third pass
+
+The reverse gate capture shows a selected plot underneath the roof. Let players turn during soil and crop inspection and centre the selected target as they turn. Move the camera keys up beside the portrait. Project the stem from the actual mesh for touch selection at all bearings. Prefer an exact bed underfoot. A touch can open an inspection but only a separate confirmation orders work.
