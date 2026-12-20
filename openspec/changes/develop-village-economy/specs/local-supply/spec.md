@@ -20,3 +20,22 @@ Advanced recipes SHALL expose competing uses and respect protected necessities.
 #### Scenario: Last logs
 - **WHEN** charcoal and furniture compete with protected fuel and construction inputs
 - **THEN** the protected amount stays available, the blocked recipe names the shortage and ordinary recipes remain selectable.
+
+### Requirement: Kiln and blacksmith
+Metalworking SHALL unlock the pair together after Workshop practice. Building and operation SHALL use real sites, inputs and workers. A player SHALL retain the basic hall forge.
+
+#### Scenario: Make iron with half the timber
+- **WHEN** a player orders one kiln batch with one hall log and then two smith batches with four deposited ore
+- **THEN** two charcoal reach the hall before use, two iron arrive after smithing, and the same two iron would cost two logs at the hall.
+
+#### Scenario: No automatic fuel use
+- **WHEN** the worker pool is busy or two orders compete for one input
+- **THEN** no unstaffed job advances, each delivered load has one owner and a waiting order can be cancelled without a charge.
+
+#### Scenario: Interrupted delivery
+- **WHEN** an active worker is recalled or a site is suspended or demolished before the batch completes
+- **THEN** the inputs return once without output, and a completed batch on its way home delivers only its output even after restore.
+
+#### Scenario: Find the new workshops
+- **WHEN** a player selects a locked card, learns Metalworking and constructs each site
+- **THEN** the card explains the prerequisite, distinct models progress through construction and each inspector shows shared inputs, output and the batch action.

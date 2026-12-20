@@ -10,7 +10,7 @@ OUTPUT = ROOT / "Assets/Simulation/ProductionCatalog.g.cs"
 # The planner, harvests and special deliveries depend on these roles.
 PRODUCTS = dict(Hall="None", Woodcutter="Log", Sawmill="Plank", Quarry="Stone",
                 Farm="Grain", Windmill="Flour", Bakery="Bread", Cottage="None",
-                Fishery="None", Warehouse="None", School="None")
+                Fishery="None", Warehouse="None", School="None", Kiln="None", Blacksmith="None")
 INPUTS = dict(Plank="Log", Stone="None", Flour="Grain", Bread="Flour", Biscuit="Bread")
 
 
@@ -70,7 +70,7 @@ def generate(data):
             raise ValueError(f"{key} must supply {product}")
         name = label(row, key, "name", 20)
         job = label(row, key, "job", 30)
-        stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery") else 0)
+        stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery", "Kiln", "Blacksmith") else 0)
         sites.append(f"            Kind.{key} => ({name}, {job}, {stone}, Good.{product}),")
     for key, ingredient in INPUTS.items():
         row = recipes[key]

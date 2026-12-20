@@ -144,6 +144,7 @@ namespace Hills
                 return;
             }
             if (!scheduler.TryStaff(index, out var free, out int assigned)) return;
+            if(s.Complete && Furnace(s.Kind)) { StaffFurnace(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Fishery) { StaffHut(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free); return; }
             Good product = Good.None, load = Good.None;

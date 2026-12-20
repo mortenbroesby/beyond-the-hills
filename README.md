@@ -102,12 +102,13 @@ Select the finished school, open **Village knowledge** and assign a free village
 
 | Study | Staffed time at 1× | What changes |
 | --- | --- | --- |
-| Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing and handcarts |
+| Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing, handcarts and metalworking |
 | Improved milling | 48 seconds | Each grain yields two flour at the windmill |
 | Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
 | Handcarts | 48 seconds | After practice, haulers can move two logs at once |
 | Fish smoking | 48 seconds | After milling, prepare three portions from two fish and one hall log |
 | Tree nursery | 48 seconds | After sawing, foresters tend up to six firs across the village |
+| [Metalworking](captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
 
 While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or a nursery during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
@@ -314,6 +315,16 @@ An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The 
 Open **Pack → Skills** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 
 At the hall, select a neighbour who is available there to [give, take or swap tools](captures/Exchange.png). Iron stays with the tool. Packs stay with their owners. Try giving a neighbour an iron hammer before ordering a cottage.
+
+### Charcoal and iron
+
+If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and one log. For a steady supply, research **Workshop practice → Practical skills → Metalworking**. Choose **View both workshops** and [build the pair](captures/MetalBuild.png) for one plank and one stone apiece.
+
+1. Select the [charcoal kiln](captures/CharcoalKiln.png) and choose **Fire kiln**. A worker brings one log from the hall, fires the kiln and carries two charcoal back.
+2. Unload ore at the hall. Select the [blacksmith](captures/Blacksmith.png) and choose [Smelt iron](captures/IronOrder.png). A worker takes two ore and one charcoal to the forge and returns one iron to the hall.
+3. Order another smelt with the remaining charcoal. Four ore now cost **one log for two iron**, half the timber of the hall route. Allow time for the work and both trips.
+
+Each order runs once. Cancel a waiting order or suspend a working shop to send its worker home with the unspent materials.
 
 ### Mine and refine
 

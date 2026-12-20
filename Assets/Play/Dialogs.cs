@@ -244,6 +244,11 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest,Site building=null,bool locked=false)
         {
+            if(Town.Furnace((Kind)i))
+            {
+                if(Event.current.type==EventType.Repaint) GUI.DrawTexture(dest,world.BuildChoice((Kind)i));
+                return;
+            }
             if(i==(int)Kind.School)
             {
                 if(!schoolArt) schoolArt=Resources.Load<Texture2D>("School");
@@ -277,7 +282,7 @@ namespace Hills
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.School,null,Kind.Fishery,Kind.Warehouse
+            Kind.Bakery,Kind.Cottage,Kind.School,Kind.Kiln,Kind.Blacksmith,null,Kind.Fishery,Kind.Warehouse
         };
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
         float buildOffset;
