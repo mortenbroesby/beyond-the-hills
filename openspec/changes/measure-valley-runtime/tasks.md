@@ -9,3 +9,5 @@
 - [ ] 7. Isolate HUD input in profile builds after review and retain normal controls in the ordinary build.
 
 - [ ] 8. Separate measurement logic, check stripped ordinary assembly and repeat packaged measurements.
+
+- [ ] 9. Verify allocation controls with Unity GC frame measurements after the native thread counter returned all zeros.
