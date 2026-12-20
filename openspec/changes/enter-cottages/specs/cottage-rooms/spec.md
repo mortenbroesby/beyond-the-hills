@@ -30,3 +30,7 @@ The interior SHALL show the active resident and furniture in the same space with
 #### Scenario: Keep outside play intact
 - **WHEN** the resident spends time inside then exits
 - **THEN** the selected simulation speed and exterior camera bearing are preserved, control resumes at the same entrance and tutorial, harvest and chest interactions remain available
+
+#### Scenario: Room boundary
+- **WHEN** a resident enters or rotates the room
+- **THEN** the house is surrounded by solid black outside its cutaway and tapping beyond the floor cannot move the resident, place furniture or command the village
