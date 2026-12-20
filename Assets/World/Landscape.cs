@@ -261,7 +261,9 @@ namespace Hills
             // Positive is explored. The border is always beyond the falloff.
             for(int i=0;i<distance.Length;i++)
                 distance[i]=town.Known(originX+i%SightSide-SightSide/2,originZ+i/SightSide-SightSide/2) ? Horizon : -Horizon;
+            BeginWoodlandSample();
             Woodland();
+            EndWoodlandSample();
             Sweep(1);
             Sweep(-1);
             for(int i=0;i<sight.Length;i++)
