@@ -53,13 +53,13 @@ namespace Hills
             if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
-            bool confirm=panel==Panel.DismissResident || panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
+            bool confirm=panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
             float height=confirm ? 208 : panel==Panel.Settings && !playing ? 354 : 492;
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 Panel.Council=>"Village council",
@@ -78,11 +78,6 @@ namespace Hills
             x+=5; width-=10; y+=58;
             switch(panel)
             {
-                case Panel.DismissResident:
-                    Label(x,y,width,72,$"{town.Workers[town.Controlled].Name} will return to work. You’ll decide what to build.",18);
-                    if(Button(x,y+86,width/2-4,"Keep playing")) Back();
-                    else if(Button(x+width/2+4,y+86,width/2-4,"Manage village",true,true,16)) ConfirmDismissal();
-                    break;
                 case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
@@ -170,14 +165,9 @@ namespace Hills
             }
             if(leader>=0)
             {
-                if(Button(x,y+190,width,town.Temporary?"Resume stewardship":"Take control for now",true))
-                {
-                    if(town.Temporary) { town.Appoint(leader); Map(); Deselect(); }
-                    else RequestVillage(()=>TakeCharge(true));
-                    return;
-                }
-                Label(x,y+233,width,38,town.Temporary?"Resume planning immediately.":"Ends when you play as a villager.",15);
-                if(Button(x,y+279,width,"Take control permanently")) { RequestVillage(()=>TakeCharge(false)); return; }
+                if(Button(x,y+190,width,town.Planning?"Pause new orders":"Resume automatic building",true))
+                    town.SetPlanning(!town.Planning);
+                Label(x,y+242,width,60,"Existing projects continue. You can always order buildings yourself.",16);
             }
             if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({town.PlanningInterval/20}s)",size:16))
             {
@@ -232,7 +222,7 @@ namespace Hills
         {
             void Toggle(string name,string key,ref bool value,int i)
             {
-                var row=new Rect(x,y+i*52,width,49);
+                var row=new Rect(x,y+i*44,width,44);
                 bool hover=!Input.touchSupported && row.Contains(Event.current.mousePosition);
                 Label(x,row.y,width-96,48,name,18,true,hover?Gold:Cream);
                 float left=row.xMax-90;
@@ -241,14 +231,20 @@ namespace Hills
                 Box(new Rect(left+(value?52:5),row.y+10,29,27),value?Gold:Cream,13);
                 if(GUI.Button(row,GUIContent.none,GUIStyle.none))
                 {
-                    value=!value; PlayerPrefs.SetInt(key,value?1:0); PlayerPrefs.Save();
+                    value=!value;
+                    if(key==null) return;
+                    PlayerPrefs.SetInt(key,value?1:0); PlayerPrefs.Save();
                 }
             }
             Toggle("Music","music",ref music,0);
             Toggle("Nature sounds","nature",ref nature,1);
             Toggle("Reduce motion","less-motion",ref reduced,2);
             Toggle("Reverse wheel zoom","reverse",ref reverse,3);
-            Box(new Rect(x+6,y+210,width-12,1),Brass,0);
+            bool enabled=playing ? town.Planning : autoBuild;
+            Toggle("Automatic building",null,ref enabled,4);
+            if(!playing) autoBuild=enabled;
+            else if(enabled!=town.Planning && !town.SetPlanning(enabled)) Notice("Choose a steward in Council.");
+            Box(new Rect(x+6,y+223,width-12,1),Brass,0);
             if(playing)
             {
                 if(Button(x,y+230,width/2-4,"Save now") && Save()) Notice("Valley saved");

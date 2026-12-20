@@ -10,6 +10,7 @@ namespace Hills
         public string Build;
         static string CurrentBuild => Application.version + "/" + Application.buildGUID;
         public Town Town;
+        public bool Overview;
         public float X, Z, Size, Seconds;
         public string When;
         public static string Prefix = "hills1.";
@@ -47,8 +48,8 @@ namespace Hills
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
                     t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 ||
                     t.MiningTicks<0 || (t.Depth==0 && t.MiningTicks!=0) ||
-                    t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && (t.Steward<0 || t.Controlled>=0)) ||
-                    t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
+                    t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && t.Steward<0) ||
+                    t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Independent && t.Controlled<0) || t.GardenSeeds<0 || t.GardenSeeds>t.GrainSeeds ||
                     t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(!Enum.IsDefined(typeof(Difficulty),t.Mode) || t.Sites[0].X!=0 || t.Sites[0].Z!=0 ||

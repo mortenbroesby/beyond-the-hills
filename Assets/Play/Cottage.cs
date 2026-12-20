@@ -16,6 +16,7 @@ namespace Hills
         void EnterRoom(Site house)
         {
             if(!town.AtDoor(house)) return;
+            town.Hold();
             visit=new RoomVisit(house);
             placing=Furnishing.None;
             selectedFurniture=-1;

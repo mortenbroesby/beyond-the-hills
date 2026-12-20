@@ -4,7 +4,7 @@
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
-Spend a day fishing as a resident or plan a Nordic village. Switch roles in the same valley and watch what happens to the supplies you bring home.
+Spend a day fishing as a resident or plan a Nordic village. Zoom between the two and watch what happens to the supplies you bring home.
 
 **About & roadmap** on the first title screen and in Settings opens [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](captures/PortraitRoadmap.png).
 
@@ -24,17 +24,17 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [choose difficulty and role](captures/ChooseRole.png). [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png) and choose **Start village**. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
 ### Free play and tutorials
 
-**Free play** is selected when you choose a role. Start as a resident and walk into the mist, tap **Fish** or gather seeds on your first day. In Village, plan at your own pace. Difficulty still determines supplies, buildings and supper.
+You start looking over the village with building tools ready. Tap **Marta** to join her immediately. You can spend the day fishing, exploring or planning. The village clock keeps running.
 
-For a guided start, select **Tutorial** before choosing your role. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
+For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
-- [Life as a resident](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and changing roles.
+- [Life as a resident](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and pulling back to plan.
 - [Run the village](captures/VillageLesson.png) covers the camp or hall, logs, planks, bridges and supper.
-- To start again, open **Tools → Tutorials** as a resident or **More → Tutorials** in Village. Both roles can also tap the day and choose **Tutorials**. Switch roles to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
+- To start again, open **Tools → Tutorials** as a resident or **More → Tutorials** in Village. You can also tap the day and choose **Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
 
 ### Difficulty
 
@@ -44,7 +44,7 @@ For a guided start, select **Tutorial** before choosing your role. The valley ke
 | [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
 | [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
 
-In Village on Normal and Hard, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. Liv orders the hall as play begins. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
+On Normal and Hard, Liv orders the hall at the start. If you turned **Automatic building** off, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
@@ -71,10 +71,10 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Tap **Fish** to walk to a nearby fishing spot. Direct actions work with lessons on or off. [**Tools**](captures/ResidentDrawer.png) holds other jobs and **Pack** shows what you carry.
-- **Village** puts [construction first](captures/VillagePlan.png). You decide what to build. Liv waits until you return to personal play. Check free planks, stone, bread and beds compared with population. Tap a stock for details. **Plan site** opens a preview. **Inspect** takes you to the current job.
+- **Up close**, [watch Marta work](captures/ResidentWork.png). **Hold** stops her garden routine. Walk with the stick or tap a path. She waits after a direct order until you choose **Carry on gardening**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Both cost one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
+- **Pull back** for [construction](captures/VillagePlan.png) or tap **Village**. Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Plan site** to preview a workshop or **Inspect** for the current job.
 
-Use **Village → Manage village** to return a resident to ordinary work. **Keep playing** preserves their selection. **Play as Marta** brings you back and resumes the appointed steward. Pan, zoom and quarter turns keep your role. Tap the day for the daily report. The line under the day shows how far through it you are.
+Pinch or scroll in near the current resident, or tap their name to follow them. Zooming keeps the job, load and clock intact. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
 Open **Build**, select a workshop and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
@@ -138,7 +138,7 @@ For a five-step first harvest, choose **Tools → Tutorials → First harvest** 
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → Tutorials → First harvest**. The setting is saved with the valley.
 
-**Try working in [free play](captures/FreeResident.png).** Tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel without spending a seed.
+**Try working in [free play](captures/FreeResident.png).** Choose **Hold** to garden by hand. If Marta has already found seed, use **Sow** directly. Otherwise tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant** starts the walk and costs one seed on arrival. Steer away before arrival to cancel without spending a seed.
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
@@ -172,11 +172,11 @@ In Village, open **More** and choose **[Decorate](captures/Decorate.png)**. Choo
 
 ## Play as a villager
 
-To visit another resident, switch to **Village**, choose **People**, select a name and press **Play as**. In their **Pack**, choose **Make mine** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Walking leaves the meadow clear. Only roads you confirm appear on the ground and the adventure map. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap **Tools** at the bottom right for personal commands. Use **Find me** to return to the villager.
+To visit another resident, tap them in the overview or select them in **People**. Watch their current job or press **Guide** to take them out of the roster. In their **Pack**, choose **Make mine** to make them your permanent choice. The top bar returns to the resident you are guiding. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Walking leaves the meadow clear. Only roads you confirm appear on the ground and the adventure map. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap **Tools** at the bottom right for personal commands. Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Only confirming **Manage village** returns your villager to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** when you want the resident to tend their crops again. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
@@ -202,13 +202,13 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 ### Leave someone in charge
 
-Liv starts as steward and still works ordinary jobs. A Village start puts new orders on hold until you choose a resident or resume stewardship in Council. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
+Liv starts as steward and still works ordinary jobs. Guiding Liv leaves her appointment intact. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
 
 In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
-Open **Tools** as a resident or **More** in Village and choose **Village council**. **Take control for now** pauses new orders until you play as a villager or resume stewardship. **Take control permanently** leaves you in charge until you [appoint a steward](captures/Appoint.png) under **People**. Existing construction continues. Cancelling or demolishing during active delegation ends it. Playing as the steward also ends their appointment.
+Open **Settings → Automatic building** or use **Village council → Pause new orders**. Existing construction continues. Planning stays off until you resume it or [appoint a steward](captures/Appoint.png) under **People**. Cancelling or demolishing during active delegation ends it.
 
 ### Packs and tools
 
@@ -309,13 +309,13 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-Three authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 
 ### Browser verification
 
-On an iPhone, fully close the Home Screen app. Enable portrait rotation lock and launch from the icon. Check the bottom edge of the loader, title and playable valley before rotating. The picture should reach behind the Home indicator, with text and controls inside the safe area. Recheck after returning from another app. A full-size canvas can still be clipped by a short page, so check the visible pixels on the device. See the [iPhone viewport measurements](https://livingsparks10.github.io/ios-pwa-status-bar-gap/) behind the installed app’s root sizing. Unlock rotation. Rotate with the menu open. Check that the troll, pause button, thumbstick and Settings remain visible and respond to taps. At 390 × 844 in portrait, use Decorate to preview and move one stone before confirming. Select a villager, steer with the boot, tap to walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Pinch out to the widest view and back. Check that the same villager still walks on command. Choose Village, cancel, then choose Village again and confirm Dismiss. Place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
+On an iPhone, fully close the Home Screen app. Enable portrait rotation lock and launch from the icon. Check the bottom edge of the loader, title and playable valley before rotating. The picture should reach behind the Home indicator, with text and controls inside the safe area. Recheck after returning from another app. A full-size canvas can still be clipped by a short page, so check the visible pixels on the device. See the [iPhone viewport measurements](https://livingsparks10.github.io/ios-pwa-status-bar-gap/) behind the installed app’s root sizing. Unlock rotation. Rotate with the menu open. Check that the troll, pause button, thumbstick and Settings remain visible and respond to taps. At 390 × 844 in portrait, use Decorate to preview and move one stone before confirming. Select a villager, steer with the boot, tap to walk and plant grain. Add flowers and a fence. When the grain turns gold, harvest it and check that the hall receives it. Pinch out to the widest view and back. Check that the same villager still walks on command. Tap Village during a delivery. Return by name and check the same load and steward. Place a workshop, save, reload and rotate. Check the command panel in both orientations. Listen with both layers on, each layer alone and both off.
 
 At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the title, reload and continue. Check Buildings for the site. Order the five remaining workshops and run at 6×. Enable biscuits after four loaves reach the hall. Zoom in and out and lay a road. Check the hall, settlement and the far bank on an iPhone before drawing conclusions about device performance.
 
