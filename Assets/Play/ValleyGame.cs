@@ -578,9 +578,7 @@ namespace Hills
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
                     Deselect();
-                    // A ripe crop can project over the chest when the camera turns.
                     if(SelectHarvest(cell,at,point)) return;
-                    if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
                     if(PickSecret(point)) return;
                     // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
