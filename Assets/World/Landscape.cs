@@ -213,20 +213,8 @@ namespace Hills
 
         void Bridge()
         {
-            // The deck runs from (122,1106) to (524,812) in the painting.
-            // Match that span to the 30° travel axis. Draw below passing feet.
             var root=Root("Bridge",8,0);
-            var deck=Draw("Timber crossing",quad,lowPaint,root);
-            const float span=3.12f;
-            float width=span/Sqrt(2)*623/402;
-            float height=span/Sqrt(6)*623/294;
-            Frame(deck,"Riverside",new Rect(2,629,623,623),width,Vector2.zero);
-            deck.transform.localScale=new Vector3(width,height,1);
-            deck.transform.localPosition=Vector3.up*.105f-
-                View.transform.rotation*new Vector3(width*321/623,height*293/623,0);
-            // Give the deck a small depth bias away from the viewer, so that
-            // walkers at the far end of the crossing stay in front too.
-            deck.transform.localPosition+=View.transform.forward*1.17f;
+            Draw("Timber crossing",Keep(BridgeModel.Build()),solidSurface,root);
         }
 
         public static int CottageStyle(int x,int z) => (x+z)&1;

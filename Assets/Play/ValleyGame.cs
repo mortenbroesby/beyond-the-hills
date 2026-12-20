@@ -161,6 +161,16 @@ namespace Hills
             Notice("Tap ground to walk. Tap your portrait for tools.");
         }
 
+        // Leave headroom for the resident at every bearing.
+        Vector2 Headroom
+        {
+            get
+            {
+                var forward=world.View.transform.forward;
+                return new Vector2(Sign(forward.x),-Sign(forward.z))*.55f;
+            }
+        }
+
         void FocusResident()
         {
             gardenTool=PlotKind.Walk;
@@ -169,7 +179,7 @@ namespace Hills
             paused=false;
             speed=1;
             var w=town.Workers[town.Controlled];
-            world.Focus(w.X+.55f,w.Z-.55f);
+            world.Focus(w.X+Headroom.x,w.Z+Headroom.y);
         }
 
         void TakeCharge(bool temporary)
@@ -302,7 +312,7 @@ namespace Hills
             if(walking && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
-                var next=Vector2.Lerp(world.Centre,world.Feet(walker)+new Vector2(.55f,-.55f),blend);
+                var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
                 world.Focus(next.x,next.y);
             }
             world.Refresh(paused ? 0 : dt,reduced);
@@ -314,6 +324,15 @@ namespace Hills
         Vector2 thumb;
         Vector2 StickCentre => new Vector2(76,H-88);
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
+        bool RestingMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
+            (!Personal || gardenTool==PlotKind.Walk);
+
+        void TurnView(int steps)
+        {
+            // A press begun before a turn must never pick the newly exposed ground.
+            dragging=false;
+            world.Turn(steps,reduced);
+        }
 
         Vector2 stickInput;
         // Project the requested bearing onto the level ground plane. A screen
@@ -330,6 +349,11 @@ namespace Hills
         }
         void InputMap()
         {
+            if(RestingMap && !pinching && Input.touchCount<2)
+            {
+                int steps=(Input.GetKeyDown(KeyCode.E) ? 1 : 0)-(Input.GetKeyDown(KeyCode.Q) ? 1 : 0);
+                if(steps!=0) TurnView(steps);
+            }
             if(WalkingMode && Input.touchCount==0)
             {
                 int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;

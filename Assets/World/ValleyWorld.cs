@@ -54,7 +54,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Frames","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Frames","Workshops","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             // Clone after the discovery mask is bound. Only workshops pay for
@@ -73,6 +73,24 @@ namespace Hills
             Centre = new Vector2(Clamp(x,-Town.Radius,Town.Radius), Clamp(z,-Town.Radius,Town.Radius));
             View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
+        int bearing;
+        public void Turn(int steps,bool reduced=false)
+        {
+            bearing=(bearing+steps%4+4)%4;
+            var next=Quaternion.Euler(0,90*bearing,0)*Quaternion.LookRotation(new Vector3(1,-1,1));
+            var delta=next*Quaternion.Inverse(View.transform.rotation);
+            View.transform.rotation=next;
+            Focus(Centre.x,Centre.y);
+            // Keep each illustration's local foot or hub fixed to its plot.
+            foreach(var part in GetComponentsInChildren<Transform>(true))
+            {
+                if(part.name is not ("Paint" or "Detail" or "Wheat" or "Axle")) continue;
+                part.localPosition=delta*part.localPosition;
+                part.localRotation=next;
+            }
+            Refresh(0,reduced);
+        }
+
         public void Pan(Vector2 pixelDelta)
         {
             var next = GroundAt(new Vector2(View.pixelWidth, View.pixelHeight) * .5f - pixelDelta);

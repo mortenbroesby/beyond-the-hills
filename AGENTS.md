@@ -4,7 +4,7 @@
 
 1. Read the opening and contents of [game-design.md](game-design.md), the authority for design intent. Follow the relevant numbered questions, their dependencies and worked examples. Distinguish decisions from proposals, later ambitions and open tuning.
 2. Check the [implementation index](game-design.md#implementation-index) against [README.md](README.md), the current working tree, relevant code and tests. The index is dated evidence. The code determines what runs today.
-3. For visual, camera, interaction or asset work read [art-direction.md](art-direction.md) and its [reference status](art-direction.md#reference-order). The five Nordic illustrations are historical. Compare actual player captures with owner-approved 3D targets when available. Preserve the fjord menu, ivory title, aurora and fixed isometry. Require owner selection before adopting a new visual identity.
+3. For visual, camera, interaction or asset work read [art-direction.md](art-direction.md) and its [reference status](art-direction.md#reference-order). The five Nordic illustrations are historical. Compare actual player captures with owner-approved 3D targets when available. Preserve the fjord menu, ivory title, aurora and four bearings at a fixed isometric tilt. Require owner selection before adopting a new visual identity.
 4. Distinguish the [target interaction](art-direction.md#first-interaction) from [current behaviour](game-design.md#play-today). Preserve the economy and controls unless a task explicitly changes them. Present evidence and a plan for owner review before substantial rendering changes.
 
 ## Mandatory OpenSpec workflow

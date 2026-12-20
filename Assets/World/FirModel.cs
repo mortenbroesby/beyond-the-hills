@@ -50,56 +50,66 @@ namespace Hills
                 Face(a+1,b,b+1);
             }
 
-            // Folded sprays with dark hanging edges and lighter new growth.
-            // Three pairs of side shoots break up the outline of each bough.
+            // Blue-green mature needles in the shade, lime and gold at the ends.
+            // Vary the spring flush across the three shared woodland forms.
+            float warmth=(uint)seed%3*.5f;
+            var shade=Color.Lerp(new Color(.065f,.24f,.235f),new Color(.14f,.29f,.19f),warmth);
+            var sun=Color.Lerp(new Color(.19f,.475f,.35f),new Color(.47f,.54f,.195f),warmth);
+            var bud=Color.Lerp(new Color(.47f,.68f,.36f),new Color(.825f,.76f,.26f),warmth);
+
+            // A folded, forked spray. The two shorter shoots hang either side of
+            // the central leader. Keep the same six triangles per spray.
             void Spray(Vector3 start,Vector3 run,float width,Color green)
             {
                 var side=Vector3.Cross(up,run).normalized*width;
-                var ridge=start+run*.48f+up*(width*.52f);
-                var edge=ridge-up*(width*.95f);
-                int root=Point(start,green*.64f);
-                int top=Point(ridge,green);
-                int left=Point(edge-side,green*.68f);
-                int right=Point(edge+side,green*.73f);
-                int tip=Point(start+run,green*1.14f);
+                var ridge=start+run*.44f+up*(width*.48f);
+                var edge=ridge-up*(width*.86f);
+                var fresh=Color.Lerp(green,bud,Range(.25f,.96f));
+                int root=Point(start,shade*.74f);
+                int top=Point(ridge,green*1.13f);
+                int left=Point(edge-side,green*.72f);
+                int right=Point(edge+side,green*.8f);
+                int tip=Point(start+run,fresh);
+                int leftTip=Point(start+run*Range(.66f,.84f)-side*1.14f-up*(width*.55f),fresh*.84f);
+                int rightTip=Point(start+run*Range(.66f,.84f)+side*1.14f-up*(width*.55f),fresh*.91f);
                 Face(root,left,top);
                 Face(root,top,right);
-                Face(top,left,tip);
-                Face(top,tip,right);
-                Face(root,right,left);
-                Face(left,right,tip);
+                Face(top,left,leftTip);
+                Face(top,leftTip,tip);
+                Face(top,tip,rightTip);
+                Face(top,rightTip,right);
             }
 
-            var shade=new Color(.235f,.285f,.175f);
-            var sun=new Color(.405f,.445f,.235f);
             float bearing=Range(0,2*PI);
-            float spread=Range(.82f,1.04f);
-            float skirt=Range(.79f,1.02f);
-            var needles=Color.Lerp(new Color(.82f,.95f,1.15f),new Color(1.05f,1.08f,.96f),Range(0,1));
+            float spread=Range(.91f,1.04f);
+            float skirt=Range(.8f,.94f);
+            float taper=Range(.94f,1.36f);
             for(int level=0;level<10;level++)
             {
                 int count=9-level/2;
                 float t=level/9f;
-                float radius=spread*.68f*(1-.82f*Pow(t,1.25f));
-                bearing+=2.4f;
+                float radius=spread*.68f*(1-.82f*Pow(t,taper));
+                // Alternate sweeping lower branches with shorter shaded tiers.
+                if(level%2==1) radius*=.84f;
+                bearing+=Range(2.1f,2.7f);
                 for(int i=0;i<count;i++)
                 {
                     var axis=Radial(bearing+i*2*PI/count+Range(-.13f,.13f));
                     var across=Vector3.Cross(up,axis);
                     var start=Stem(Lerp(skirt,2.25f,t)+Range(-.05f,.05f));
-                    float length=radius*Range(.87f,1.04f);
-                    var run=axis*length-up*length*Range(.38f,.58f);
-                    var green=needles*Color.Lerp(shade,sun,.18f+.53f*t)*Range(.86f,1.16f);
-                    float width=.21f*length+.018f;
+                    float length=radius*Range(.78f,1.08f);
+                    var run=length*(axis+across*Range(-.16f,.16f)-up*Range(.29f,.55f));
+                    var green=Color.Lerp(shade,sun,.31f+.5f*t)*Range(.84f,1.18f);
+                    float width=.19f*length+.016f;
                     Spray(start,run,width,green);
                     for(int pair=0;pair<(level<7 ? 3 : 2);pair++)
                     for(int sign=-1;sign<=1;sign+=2)
                     {
                         float at=.17f+.215f*pair+Range(-.04f,.04f);
                         var fork=start+run*at+up*(width*Sin(PI*at)*.42f);
-                        var shoot=run*(.42f-.06f*pair)+across*(sign*width*Range(1.05f,1.64f))
-                            -up*(width*Range(.7f,1.13f));
-                        Spray(fork,shoot,width*.51f,green*Range(.92f,1.14f));
+                        var shoot=run*(.45f-.06f*pair)+across*(sign*width*Range(1.04f,1.78f))
+                            -up*(width*Range(.66f,1.24f));
+                        Spray(fork,shoot,width*.48f,green*Range(.92f,1.14f));
                     }
                 }
             }

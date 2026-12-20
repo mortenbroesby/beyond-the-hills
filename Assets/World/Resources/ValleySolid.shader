@@ -12,17 +12,21 @@ Shader "Valley/Solid" {
  sampler2D _Survey;
  float4 _Survey_TexelSize;
  float _Lamps;
+ float4 _Resident;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
     float3 localPos:TEXCOORD0;
     float3 normal:TEXCOORD1;
     float2 root:TEXCOORD2;
+    float3 offset:TEXCOORD3;
  };
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     o.localPos=v.vertex.xyz;
+    float3 relative=mul(unity_ObjectToWorld,v.vertex).xyz-_Resident.xyz;
+    o.offset=mul((float3x3)UNITY_MATRIX_V,relative);
     o.normal=UnityObjectToWorldNormal(v.normal);
     o.dye=v.color;
     float2 base=mul(unity_ObjectToWorld,float4(0,0,0,1)).xz;
@@ -30,6 +34,13 @@ Shader "Valley/Solid" {
     return o;
  }
  float4 frag(Output i):SV_Target {
+    // Only thin foreground surfaces. Shared screen samples keep overlapping
+    // layers of shingles and branches from filling the opening back in.
+    if(_Resident.w>.5 && i.offset.z>.12) {
+        float radius=length(i.offset.xy*float2(1.38,1));
+        float pattern=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
+        clip(smoothstep(.57,.91,radius)-pattern);
+    }
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
     float2 grain=float2(p.x+p.z,p.y);

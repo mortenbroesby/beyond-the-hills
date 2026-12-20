@@ -298,6 +298,28 @@ namespace Hills
                     case 96:
                         // The touch stick uses GUI coordinates, positive down.
                         var walker=town.Workers[town.Controlled];
+                        var known=(bool[])town.Discovered.Clone();
+                        var orbitCentre=world.Centre;
+                        var originalView=world.View.transform.rotation;
+                        float initialSize=world.Size;
+                        for(int turn=0;turn<4;turn++)
+                        {
+                            world.Turn(1);
+                            if(!System.Linq.Enumerable.SequenceEqual(known,town.Discovered) || town.HasTarget ||
+                                walker.Task!=Work.Manual) throw new Exception("Turn changed exploration or work");
+                            var camera=world.View;
+                            var forward=camera.transform.forward;
+                            var target=orbitCentre+new Vector2(.42f,-.21f);
+                            var projected=camera.WorldToScreenPoint(world.Ground(target.x,target.y));
+                            Steer(new Vector2(0,-36));
+                            if(Vector2.Distance(world.GroundAt(projected),target)>.002f ||
+                                world.Centre!=orbitCentre || world.Size!=initialSize || walker!=town.Workers[town.Controlled] ||
+                                Mathf.Abs(forward.y+1/Mathf.Sqrt(3))>.0001f || Mathf.Abs(camera.transform.right.y)>.0001f ||
+                                Mathf.Abs(Mathf.Abs(forward.x)-Mathf.Abs(forward.z))>.0001f ||
+                                Vector2.Dot(stickInput,new Vector2(forward.x,-forward.z).normalized)<.999f)
+                                throw new Exception("Camera or steering at turn "+turn);
+                        }
+                        if(world.View.transform.rotation!=originalView) throw new Exception("Orbit did not close");
                         Steer(new Vector2(0,-36));
                         Advance(.5f);
                         if(walker.X<=2.6f || walker.Z>=2.4f) throw new Exception("stick up");
@@ -626,18 +648,14 @@ namespace Hills
                         if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
                             ValleyWorld.WalkCycle(0,.05f,false)!=0 || ValleyWorld.WalkCycle(.25f,0,false)!=0)
                             throw new Exception("Walking cadence");
-                        var gait=new ValleyWorld.WalkingRig();
-                        var across=ValleyWorld.WalkingRig.ProjectStep(new Vector2(1,1));
-                        var away=ValleyWorld.WalkingRig.ProjectStep(new Vector2(1,-1));
-                        if(Mathf.Abs(across.x-1)>.001f || across.y!=0 || away.x!=0 || away.y<=0)
-                            throw new Exception("Steps misaligned with isometric travel");
-                        float landing=gait.Pose(0,1,false,0,false,across,0).y;
-                        float compressed=gait.Pose(.09f,1,false,0,false,across,0).y;
-                        float passing=gait.Pose(.32f,1,false,0,false,across,0).y;
-                        float carrying=gait.Pose(.09f,1,false,0,true,across,0).y;
-                        float stopping=gait.Pose(.32f,.5f,false,0,false,across,1).y;
-                        if(stopping>=0 || gait.Pose(0,0,false,0,false,across,0)!=Vector3.zero)
-                            throw new Exception("Missing planted stop");
+                        var gait=new ResidentRig(0,"Marta");
+                        float HeightAt(float cycle,Good cargo=Good.None)
+                        {
+                            gait.Pose(cycle,1,cargo,0);
+                            return gait.Grip.y;
+                        }
+                        float landing=HeightAt(0), compressed=HeightAt(.09f), passing=HeightAt(.32f);
+                        float carrying=HeightAt(.09f,Good.Log);
                         if(compressed>=landing-.005f || passing<=landing || carrying>=compressed)
                             throw new Exception($"Missing weight transfer {landing} {compressed} {passing} {carrying}");
                         Debug.Log($"VALLEY weight transfer {landing} {compressed} {passing} {carrying}");
@@ -650,7 +668,7 @@ namespace Hills
                             if(left.y<0 || right.y<0 || (left.y>0 && right.y>0))
                                 throw new Exception("Walking needs a supporting foot");
                             // A side-on boot must retain depth through the stride.
-                            gait.Pose(phase,1,true,2,false,across,0);
+                            gait.Pose(phase,1,Good.None,0);
                             float minDepth=float.MaxValue,maxDepth=float.MinValue;
                             foreach(var point in gait.Skin.vertices)
                             {
@@ -857,7 +875,7 @@ namespace Hills
                         if(Vector3.Dot(model.forward,direction)<.999f) throw new Exception("Resident facing "+bearing+" "+model.forward+" expected "+direction);
                         var carried=model.parent.Find("Timber");
                         if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||
-                            Vector3.Distance(model.InverseTransformPoint(carried.position),new Vector3(0,.64f,.245f))>.045f))
+                            Vector3.Distance(model.InverseTransformPoint(carried.position),new Vector3(0,.64f,.245f)*.95f)>.045f))
                             throw new Exception("Timber lost grip");
                         Shot("Marta"+sampleIndex);
                         return;
@@ -876,6 +894,30 @@ namespace Hills
                         Shot(frame==297 ? "HallGate" : frame==298 ? "HallBehind" : "HallSide");
                         return;
                     case 300:
+                        StartValley();
+                        Village();
+                        Deselect();
+                        toast="";
+                        return;
+                    case 301: case 302: case 303: case 304:
+                    case 305: case 306: case 307: case 308:
+                        bool crossing=frame>=305;
+                        world.Focus(crossing ? 8 : 0,0);
+                        zoom=world.Size=crossing ? 3 : 3.9f;
+                        world.Turn(1);
+                        foreach(var resident in town.Workers)
+                        {
+                            var skin=world.transform.Find(resident.Name).Find("Walk").GetComponent<MeshFilter>().sharedMesh;
+                            if(skin.name!=resident.Name || skin.bounds.size.z<.2f) throw new Exception("Flat "+resident.Name);
+                        }
+                        Shot((crossing ? "BridgeTurn" : "VillageTurn")+(frame%4));
+                        return;
+                    case 309:
+                        StartValley();
+                        world.Turn(2);
+                        Shot("ReverseGate");
+                        return;
+                    case 310:
                         Debug.Log("VALLEY solid hall depth, Marta eight directions and rotating timber passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;

@@ -2,7 +2,7 @@
 
 ### Requirement: Illustrated identity on solid geometry
 
-The opening scene SHALL keep the fixed isometric camera and use warm painted architecture, richly coloured firs and recognisable solid villagers.
+The opening scene SHALL keep the fixed isometric tilt and use warm painted architecture, richly coloured firs and recognisable solid villagers.
 
 #### Scenario: Opening
 

@@ -1,6 +1,6 @@
 # Beyond the Hills · Nordic art direction
 
-**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). The prototype now includes Marta, the hall and firs. Hold further character conversion until review.
+**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). The owner requested a return to the warmth of the illustrated game. Review the eight residents, painted hall and firs together from all four bearings before expanding to workshops.
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
@@ -10,7 +10,9 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
-**Owner direction · 20 December 2026.** A more naturalistic Scandinavian landscape with detailed materials and softer colours. Aim for silvery birch, weathered timber, restrained iron red, mossy granite and cool shallow water. Keep the highest contrast around the worker, the cargo and the threshold. Compare a freshly cut plank against wet bark in the same light. At a distance simplify small detail before increasing saturation.
+**Current trial · 20 December 2026.** Use the [illustrated cast](captures/Folk.png) for palette, character and warmth. Preserve the quieter paths and Nordic materials below. Give the hall carved cream trim, warm windows and a finished rear gable. Group the spruce boughs into lush, readable tiers. Use distinct hair, clothing and silhouettes on a shared solid rig. Compare the [new cast](captures/PaintedFolk.png) and the [opposite view](captures/VillageTurn2.png). The owner selected this direction for testing. Final acceptance, interface and menu remain open.
+
+**Earlier owner direction · 20 December 2026.** A more naturalistic Scandinavian landscape with detailed materials and softer colours. Aim for silvery birch, weathered timber, restrained iron red, mossy granite and cool shallow water. Keep the highest contrast around the worker, the cargo and the threshold. Compare a freshly cut plank against wet bark in the same light. At a distance simplify small detail before increasing saturation.
 
 **Owner review · 20 December 2026.** Keep the Nordic setting and the [stream mill’s materials](art/references/3d/stream-mill.png). Simplify its busy ground and foliage. Reserve visible grain and sharp edges for surfaces that explain the work. Group canopy shapes at the edge of a clearing. Leave continuous stretches of quiet meadow beside a light packed-earth path. Check that the carrier, cut end and destination remain distinct on a phone.
 
@@ -34,7 +36,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 Existing decisions continue to govern the playable interface during review. A pictured action does not add a simulation command. Record each choice separately before implementation.
 
-1. **Production constraints.** Keep the [fixed camera](#projection), working routes and legible loads. Existing menu, loading and personal control decisions stand.
+1. **Production constraints.** Keep the [fixed tilt](#projection), working routes and legible loads. Existing menu, loading and personal control decisions stand.
 2. **Candidate direction.** Review a close resident and district together. Judge the distinction between log and plank, recognisable adults, believable hands, readable entrances, quiet ground and clear walking routes. Record owner decisions here before commissioning variants.
 3. **Runtime evidence.** [Player captures](README.md#captures) show what exists. They are the comparison baseline.
 4. **Historical only.** The [original brief and studies 01–05](art/references/nordic/) document the illustrated build. Their proportions, palettes, layout and sprite production instructions no longer define the 3D target. Keep reference material outside Unity.
@@ -79,7 +81,7 @@ Match [the eight villagers at the hall](captures/Folk.png) to their [People port
 
 ## Projection
 
-The title vista may have a horizon and painterly perspective. **Gameplay is strictly isometric.** Use a fixed orthographic camera with no perspective convergence. Start with 45° yaw and approximately 35.264° downward elevation. The acceptance test is symmetric projection of equal ground axes, not a match to a painted roof or a particular editor field.
+The title vista may have a horizon and painterly perspective. **Gameplay is strictly isometric.** Use an orthographic camera with four bearings 90° apart and no perspective convergence. Start with 45° yaw and approximately 35.264° downward elevation. The acceptance test is symmetric projection of equal ground axes, not a match to a painted roof or a particular editor field.
 
 1. On a flat patch project an origin, a unit step along X and a unit step along Z. The screen vectors must have equal length and mirror one another at approximately 30° to horizontal. World up projects vertically. Complete a unit square and check that its diamond has equal edges. Test far, middle and near zoom.
 2. Use a hidden grid for footprints, door thresholds, roof ridges, timber stacks and construction phases. Keep one ground pivot per placement. The plot, masonry, frame and finished bakery must occupy the same footprint and meet the same gate. Preserve organic roads, river bends and real elevation. The flat-axis test does not require every trail to run diagonally.

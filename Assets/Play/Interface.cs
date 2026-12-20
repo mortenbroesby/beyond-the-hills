@@ -18,7 +18,7 @@ namespace Hills
         void LoadArt()
         {
             LoadCarving();
-            folk=new[]{Resources.Load<Texture2D>(ValleyWorld.FolkSheet(0)),Resources.Load<Texture2D>(ValleyWorld.FolkSheet(4))};
+            folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
             fjord=Resources.Load<Texture2D>("Fjord");
             harvest=Resources.Load<Texture2D>("Harvest");
             nordic=Resources.Load<Texture2D>("Nordic");
@@ -34,9 +34,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
-            Rect region=ValleyWorld.FolkFrame(index,false,out _);
-            region.x+=48;
-            region.height=region.width=154;
+            Rect region=ValleyWorld.PortraitRegion(index);
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
         }
         void Icon(float x,float y,float size,int tile) =>
@@ -176,9 +174,36 @@ namespace Hills
             if(orders) { Orders(); return; }
             if(Personal && !paused && !ShowingNotice && town.Guidance) ValleyLesson();
             bool tending=Personal && gardenTool!=PlotKind.Walk;
+            if(RestingMap)
+            {
+                TurnKey(W-200,-1);
+                TurnKey(W-142,1);
+            }
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
             else if(WalkingMode) WalkControls();
+        }
+
+        void TurnKey(float x,int direction)
+        {
+            // Share the badge row, below both lessons and away from the stick.
+            var hit=new Rect(x,H-77,56,56);
+            if(Event.current.type==EventType.Repaint)
+            {
+                zones.Add(hit);
+                var c=hit.center;
+                var fill=!Input.touchSupported && hit.Contains(Event.current.mousePosition) ? Moss : Pine;
+                Box(new Rect(c.x-24,c.y-24,48,48),Ink,24);
+                Box(new Rect(c.x-22,c.y-22,44,44),Brass,22);
+                Box(new Rect(c.x-20,c.y-20,40,40),fill,20);
+                // Draw a mirrored quarter-turn arrow without relying on font glyphs.
+                Box(new Rect(c.x-12,c.y-12,24,24),Cream,12);
+                Box(new Rect(c.x-9,c.y-9,18,18),fill,9);
+                Box(new Rect(direction>0 ? c.x : c.x-13,c.y-13,13,16),fill,0);
+                for(int i=0;i<5;i++)
+                    Box(new Rect(c.x+direction*i-1,c.y-16+i,2,11-2*i),Cream,0);
+            }
+            if(GUI.Button(hit,GUIContent.none,GUIStyle.none)) TurnView(direction);
         }
 
         void WalkControls()

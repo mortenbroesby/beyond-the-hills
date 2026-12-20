@@ -382,11 +382,13 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 ### 26 · What changes as I zoom?
 
-**Fixed isometric camera (B, originally provisional)**
+**Four bearings at a fixed isometric tilt (B, amended)**
 
-Zoom smoothly at a fixed, strictly isometric gameplay angle. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Keep control at every zoom level. Return the villager to automatic work only after the player confirms dismissal. Revisit zoom limits and rendering after testing engine and asset constraints.
+Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Keep control at every zoom level. Return the villager to automatic work only after the player confirms dismissal. Revisit zoom limits and rendering after testing engine and asset constraints.
 
-Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the portrait still offers personal tools. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. A stable bearing helps the player keep a mental map while attention moves between scales. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the portrait still offers personal tools. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+
+**Camera amendment · 20 December 2026.** A single bearing protected orientation across scales. It hid the reverse faces of new models and made it hard to inspect work behind the hall. The owner selected “Rotate in 90° steps around the village while keeping the isometric tilt.” Keep the original opening view and [screen-relative personal control](#decision-27). [Four-view checks](openspec/changes/rotate-village/tasks.md) cover the change.
 
 **Personal play amendment · 19 December 2026.** The first demo deferred direct control to focus on settlement management. The owner’s request to play as an inhabitant and subdivide building tiles brings a small part of that experience forward. Personal actions share the same supplies and clock. The exact subdivision count is tuning.
 
@@ -561,7 +563,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+Camera and cast review covers the [quarter-turn build](openspec/changes/rotate-village/tasks.md) based on `2882c69`. Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
@@ -590,7 +592,7 @@ Personal controls reviewed against `18ef768` with the selection marker removed i
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
-| [26 · Camera](#decision-26) | Orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
+| [26 · Camera](#decision-26) | Quarter turns, orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
 | [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. Personal tools still open through the portrait and lesson shortcuts. Site and goods inspection remain available. The direct action trial remains proposed. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, Relaxed (35 seconds) or Brisk (5 seconds) daytime planning intervals, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |

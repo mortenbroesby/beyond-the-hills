@@ -14,10 +14,11 @@ namespace Hills
         readonly List<int> triangles=new List<int>();
         readonly System.Random random=new System.Random(184);
         static Color Dye(int hex) => new Color32((byte)(hex>>16),(byte)(hex>>8),(byte)hex,255);
-        static readonly Color Red=Dye(0x9c4333),Trim=Dye(0xe9dcc1),Pine=Dye(0xa57b53),
+        static readonly Color Red=Dye(0xc03f27),Trim=Dye(0xffedcb),Pine=Dye(0xc98140),
+            Gold=Dye(0xffbf55),Blue=Dye(0x20539d),
             Tar=Dye(0x48362c),Iron=Dye(0x33302c),Stone=Dye(0x867c6d);
         // Alpha marks panes so the shared daylight clock can warm them.
-        static readonly Color Glass=new Color(.27f,.32f,.31f,0);
+        static readonly Color Glass=new Color(.98f,.58f,.17f,0);
         float Roll() => (float)random.NextDouble();
         Color Weather(Color c) => Color.Lerp(c*.81f,c*1.12f,Roll());
 
@@ -62,58 +63,112 @@ namespace Hills
         void Walls()
         {
             Block(0,.79f,.50f,2.68f,1.58f,1.69f,Tar);
+            WallPair(-1);
+            WallPair(1);
+        }
+
+        // Each gable and its neighbouring long wall share the same details.
+        // Measure offsets from the middle of the occupied rows, not the gate.
+        void WallPair(int end)
+        {
             for(int row=0;row<2;row++)
             {
                 for(int i=0;i<10;i++)
-                    Block((i-4.5f)*.274f,row*.12f+.06f,-.35f,.267f,.114f,.11f+Roll()*.03f,Weather(Stone));
+                    Block((i-4.5f)*.274f,row*.12f+.06f,.5f+end*.85f,.267f,.114f,.11f+Roll()*.03f,Weather(Stone));
                 for(int i=0;i<6;i++)
-                    Block(-1.34f,row*.12f+.06f,.5f+(i-2.5f)*.29f,.11f+Roll()*.03f,.114f,.28f,Weather(Stone));
+                    Block(end*1.34f,row*.12f+.06f,.5f+(i-2.5f)*.29f,.11f+Roll()*.03f,.114f,.28f,Weather(Stone));
             }
             for(int i=-12;i<=12;i++)
             {
                 float x=i*.108f;
                 float top=2.49f-.68f*Abs(x);
-                Block(x,(top+.24f)/2,-.36f,.107f,top-.24f,.05f,Weather(Red));
-                Block(x-.05f,(top+.24f)/2,-.393f,.013f,top-.24f,.017f,Weather(Red));
+                Block(x,(top+.24f)/2,.5f+end*.86f,.107f,top-.24f,.05f,Weather(Red));
+                Block(x-.05f,(top+.24f)/2,.5f+end*.893f,.013f,top-.24f,.017f,Weather(Red));
             }
             for(int i=0;i<16;i++)
             {
                 float z=.50f+(i-7.5f)*.108f;
-                Block(-1.351f,.91f,z,.055f,1.35f,.105f,Weather(Red));
-                Block(-1.385f,.91f,z-.05f,.02f,1.35f,.013f,Weather(Red));
+                Block(end*1.351f,.91f,z,.055f,1.35f,.105f,Weather(Red));
+                Block(end*1.385f,.91f,z-.05f,.02f,1.35f,.013f,Weather(Red));
             }
             for(int side=-1;side<=1;side+=2)
             {
-                Block(1.34f*side,.925f,-.375f,.116f,1.41f,.12f,Trim);
-                Window(new Vector3(.85f*side,.875f,-.407f),0,1);
-                Window(new Vector3(-1.40f,.875f,.50f+.414f*side),90,.93f);
+                Block(1.34f*side,.925f,.5f+end*.875f,.116f,1.41f,.12f,Trim);
+                if(end<0) Pennant(.91f*side);
+                else Window(new Vector3(.74f*side,.875f,1.407f),180,1);
+                Window(new Vector3(end*1.40f,.875f,.50f+.414f*side),-end*90,.93f);
             }
-            Block(-1.35f,.925f,1.34f,.13f,1.41f,.116f,Trim);
-            Block(0,1.54f,-.405f,2.75f,.068f,.067f,Pine);
+            Block(0,1.54f,.5f+end*.905f,2.75f,.079f,.067f,Trim);
+            Block(0,1.49f,.5f+end*.914f,2.65f,.033f,.06f,Gold);
             for(int side=-1;side<=1;side+=2)
             {
-                Board(new Vector3(side*.82f,1.754f,-.411f),new Vector3(.054f,.55f,.054f),
-                    Weather(Pine),Quaternion.Euler(0,0,side*40));
+                for(int i=0;i<4;i++)
+                {
+                    float x=.36f+i*.182f;
+                    Board(new Vector3(side*x,2.26f-.68f*x,.5f+end*.925f),new Vector3(.096f,.096f,.05f),
+                        i%2==0 ? Trim : Gold,Quaternion.Euler(0,0,45));
+                }
             }
-            Window(new Vector3(0,1.93f,-.415f),0,.76f);
+            Window(new Vector3(0,1.93f,.5f+end*.915f),end<0 ? 0 : 180,.76f);
+        }
+
+        void Pennant(float x)
+        {
+            // Split the cloth at the crest to give each tail a true V cut.
+            Block(x,1.365f,-.465f,.61f,.048f,.07f,Pine);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(x+side*.3f,1.365f,-.465f,.056f,.077f,.09f,Gold);
+                Block(x+side*.115f,.973f,-.47f,.23f,.74f,.042f,side<0 ? Blue : Dye(0x2466af));
+                Block(x+side*.224f,.885f,-.494f,.028f,.916f,.023f,Gold);
+                int n=vertices.Count;
+                vertices.Add(new Vector3(x,.605f,-.49f));
+                vertices.Add(new Vector3(x+side*.23f,.605f,-.49f));
+                vertices.Add(new Vector3(x+side*.23f,.421f,-.49f));
+                for(int i=0;i<3;i++) colours.Add(Blue);
+                triangles.Add(n); triangles.Add(n+(side>0 ? 1 : 2)); triangles.Add(n+(side>0 ? 2 : 1));
+                Board(new Vector3(x+side*.114f,.513f,-.497f),new Vector3(.30f,.032f,.024f),
+                    Gold,Quaternion.Euler(0,0,-side*39));
+            }
+            // An eight-point embroidered star and a brass centre.
+            for(int i=0;i<4;i++)
+                Board(new Vector3(x,.949f,-.503f),new Vector3(i%2==0 ? .345f : .261f,.036f,.02f),
+                    Trim,Quaternion.Euler(0,0,45*i));
+            Board(new Vector3(x,.949f,-.52f),new Vector3(.091f,.091f,.024f),Gold,Quaternion.Euler(0,0,45));
         }
 
         void Entry()
         {
-            Block(0,.746f,-.41f,.81f,1.21f,.09f,Tar);
-            for(int i=0;i<8;i++)
-                Block((i-3.5f)*.083f,.753f,-.463f,.08f,1.12f,.025f,Weather(Pine));
+            // A dark recess, lit rails and a hanging light between open doors.
+            Block(0,.753f,-.41f,.84f,1.22f,.054f,Dye(0x381c0d));
+            for(int i=0;i<3;i++)
+                Block(0,.285f+i*.15f,-.445f,.72f,.052f,.025f,Weather(Pine));
+            Block(0,1.195f,-.448f,.029f,.275f,.025f,Iron);
+            Block(0,1.044f,-.465f,.255f,.047f,.057f,Gold);
+            for(int i=-1;i<=1;i++) Block(.098f*i,1.116f,-.467f,.042f,.10f,.04f,Glass);
             for(int side=-1;side<=1;side+=2)
             {
-                Block(.385f*side,.774f,-.474f,.084f,1.24f,.116f,Trim);
-                Block(.074f*side,.745f,-.503f,.026f,.111f,.046f,Iron);
+                Block(.468f*side,.80f,-.474f,.11f,1.26f,.116f,Trim);
+                Block(.468f*side,.301f,-.48f,.147f,.157f,.148f,Stone);
+                Board(new Vector3(.315f*side,1.245f,-.485f),new Vector3(.33f,.081f,.097f),
+                    Trim,Quaternion.Euler(0,0,-side*43));
+                var turn=Quaternion.Euler(0,-side*49,0);
+                void Door(float x,float y,float z,float w,float h,float d,Color c) =>
+                    Board(new Vector3(.39f*side,y,-.485f)+turn*new Vector3(-side*x,0,z),new Vector3(w,h,d),c,turn);
+                for(int i=0;i<4;i++)
+                    Door(.035f+.07f*i,.671f,0,.068f,.907f,.043f,Weather(Pine));
                 for(int row=0;row<2;row++)
-                    Block(.255f*side,.41f+row*.68f,-.49f,.17f,.035f,.023f,Iron);
-                Block(.50f*side,1.18f,-.48f,.075f,.125f,.09f,Glass);
-                Block(.50f*side,1.26f,-.48f,.105f,.041f,.12f,Iron);
+                {
+                    Door(.14f,.34f+row*.635f,-.029f,.28f,.043f,.027f,Tar);
+                    Door(.22f,.34f+row*.635f,-.053f,.035f,.035f,.028f,Gold);
+                }
+                Door(.236f,.646f,-.043f,.038f,.108f,.044f,Iron);
             }
-            Block(0,1.39f,-.47f,.97f,.105f,.18f,Trim);
-            Block(0,1.466f,-.49f,1.07f,.065f,.26f,Tar);
+            Block(0,1.39f,-.47f,1.07f,.105f,.18f,Trim);
+            Block(0,1.466f,-.49f,1.15f,.065f,.26f,Tar);
+            for(int i=-2;i<=2;i++)
+                Board(new Vector3(.18f*i,1.393f,-.565f),new Vector3(.063f,.063f,.02f),
+                    Red,Quaternion.Euler(0,0,45));
             Block(0,.085f,-.51f,.98f,.17f,.225f,Stone);
             Block(0,.042f,-.686f,1.08f,.084f,.16f,Weather(Stone));
         }
@@ -134,15 +189,25 @@ namespace Hills
                     for(int i=0;i<14 && start<1.53f;i++)
                     {
                         float width=Min(1.545f-start,i==0 && row%2==1 ? .085f : .166f+Roll()*.032f);
-                        Color slate=Color.Lerp(Dye(0x64584b),Dye(0x8c8274),Roll());
-                        if(Roll()<.14f) slate=Color.Lerp(slate,Dye(0x727340),.72f);
+                        Color slate=Color.Lerp(Dye(0x694839),Dye(0xb39472),Roll());
+                        float moss=PerlinNoise(row*.31f+side*7,start*1.6f+12);
+                        if(moss+.19f*Roll()>.62f)
+                            slate=Color.Lerp(Dye(0x647429),Dye(0xa5ad39),Roll());
                         Tile(.094f+.169f*row,.071f+Roll()*.013f,start+width*.5f,
                             .160f,.045f,width-.009f,slate);
                         start+=width;
                     }
                 }
-                Tile(.94f,.027f,-.571f,1.93f,.104f,.081f,Trim);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    Tile(.94f,.027f,.5f+end*1.071f,1.93f,.104f,.081f,Trim);
+                    Tile(.94f,.087f,.5f+end*1.072f,1.93f,.023f,.086f,Gold);
+                    for(int i=0;i<10;i++)
+                        Tile(.119f+.183f*i,.026f,.5f+end*1.119f,.061f,.047f,.023f,Red);
+                }
                 Tile(1.846f,-.03f,.5f,.087f,.127f,2.18f,Weather(Pine));
+                for(int i=0;i<9;i++)
+                    Tile(1.787f,-.132f,-.45f+i*.231f,.157f,.103f,.072f,Trim);
             }
             Block(0,2.584f,.5f,.148f,.104f,2.235f,Weather(Pine));
             for(int i=0;i<7;i++)

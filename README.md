@@ -12,6 +12,8 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 ## First valley
 
+On the 3D development branch, tap the curved arrows beside the portrait or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. Remaining painted workshops still show a single façade.
+
 In this development build, **Play** starts you as [Marta](captures/Arrival.png). Liv plans homes and workshops while you explore. Your portrait identifies who you control. Tap it for tools. Try [finding wild seeds](#find-seeds-and-grow-a-grove) or [craft a pickaxe](#mine-and-refine) at the hall. Pinch or scroll to [see more of the valley](captures/PersonalWide.png) while keeping control. To switch to management, tap your portrait, choose **Village**, then [**Dismiss**](captures/Dismiss.png). **Keep playing** cancels the switch.
 
 Tap the sleeping troll for [village commands](captures/Commands.png). To plan the whole opening yourself, [take control](#leave-someone-in-charge). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 69 × 69 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.

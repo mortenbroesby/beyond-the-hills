@@ -40,10 +40,6 @@ Shader "Valley/Meadow" {
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
-    // Leave the opening clearing quiet beneath the carriers.
-    float clearing=1-smoothstep(4,11,length(p)+patches);
-    float3 sage=lerp(float3(.36,.405,.235),float3(.64,.62,.365),patches);
-    land=lerp(land,sage*light*i.light,.75*clearing);
     // The four neighbouring walking nodes bound a complete section of path.
     // Evaluate both diagonals across that square, including the two corners
     // whose nearest node isn't on the path. Only actual links can join.
@@ -76,6 +72,10 @@ Shader "Valley/Meadow" {
     float verge=dist-radius+.078*(grit-.5)+.07*bend.y;
     float cover=(1-smoothstep(-.075,.064,verge))*saturate(wear*1.6);
     float shoulder=(1-smoothstep(-.025,.18,verge))*wear;
+    // Let the painted clover show through the clearing. Soften contrast only
+    // where traffic has pressed the grass down beside a worn route.
+    float3 dryGrass=lerp(float3(.38,.425,.17),float3(.68,.62,.275),patches);
+    land=lerp(land,dryGrass*light*i.light,.48*shoulder);
     land=lerp(land,land*float3(1.16,.83,.58),shoulder*.81);
     float2 cobble=(p+.06*bend)*float2(8,9);
     cobble.x+=floor(cobble.y)*.5;
