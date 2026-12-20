@@ -13,9 +13,12 @@
 <style>
 *{box-sizing:border-box}
 html,body{overflow:hidden;overscroll-behavior:none;height:100%;margin:0;background:#061528;color:#fff6da;font:17px Georgia,serif}
+/* On a portrait Home Screen launch iOS can clip the page one status bar
+   short. Size both roots to the large viewport before the first paint. */
+@media (display-mode: standalone), (display-mode: fullscreen){
+ html,body{height:100vh}
+}
 main,output,#safe{position:fixed;inset:0}
-main,output{height:var(--screen-height,auto)}
-output section{margin-bottom:var(--screen-gap,0px)}
 canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;outline:none}
 #safe{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 10vw calc(env(safe-area-inset-bottom) + 4vh);background:linear-gradient(transparent 62%,#020f21eb 95%),var(--sky) center/cover #061528;text-shadow:0 2px 6px #000;transition:opacity .45s}
@@ -62,26 +65,6 @@ const statusText=splash.querySelector("small");
 const progress=splash.querySelector("#fill");
 const surface=document.querySelector("canvas");
 const safe=document.querySelector("#safe");
-// A Home Screen launch can report a viewport one status bar short.
-// Extend only the artwork. Keep #safe and the loading text in the visible area.
-if(navigator.standalone){
- const fitScreen=()=>{
-  const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
-  const portrait=width<height;
-  const short=Math.min(screen.width,screen.height),long=Math.max(screen.width,screen.height);
-  const gap=(portrait?long:short)-height;
-  const fullWidth=Math.abs(width-(portrait?short:long))<=1;
-  // Exclude split windows and keyboard-sized gaps. Use an absolute height
-  // so a fixed container that already covers the screen never grows twice.
-  const fits=fullWidth && gap>=0 && gap<=80;
-  const style=document.documentElement.style;
-  style.setProperty("--screen-height",fits ? (height+gap)+"px" : "auto");
-  style.setProperty("--screen-gap",fits ? gap+"px" : "0px");
- };
- window.addEventListener("resize",fitScreen);
- window.addEventListener("pageshow",fitScreen);
- fitScreen();
-}
 // Fractions remain correct when Unity caps the device pixel ratio.
 function updateInsets(){
  const box=safe.getBoundingClientRect(),w=surface.clientWidth,h=surface.clientHeight;
