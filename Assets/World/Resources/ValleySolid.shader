@@ -12,7 +12,6 @@ Shader "Valley/Solid" {
  sampler2D _Survey;
  float4 _Survey_TexelSize;
  float _Lamps, _Hall;
- float4 _Resident, _FieldSpot;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -36,26 +35,7 @@ Shader "Valley/Solid" {
     return o;
  }
  float4 frag(Output i):SV_Target {
-    // Only thin foreground surfaces. Shared screen samples keep overlapping
-    // layers of shingles and branches from filling the opening back in.
-    // Below the waist, compare the hall along the ground. A vertical depth
-    // slice through the doorstep otherwise leaves a wedge under the boots.
-    float pattern=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
-    if(_Hall>.5 && _FieldSpot.w>.5 && i.bed.z-min(0,i.bed.y)*.70710678>.03) {
-        float distanceToBed=length(i.bed.xy*float2(1,.9));
-        clip(smoothstep(.43,.68,distanceToBed)-pattern);
-    }
-    float depth=i.offset.z-_Hall*min(0,i.offset.y)*.70710678;
-    if(_Resident.w>.5 && depth>.12) {
-        // Open a wider sight line below the waist so the boots have visible
-        // ground on both sides. Fade back to the wall below the path.
-        float2 aperture=i.offset.xy;
-        float below=_Hall*smoothstep(0,.58,-aperture.y);
-        aperture.y*=1-.39*below;
-        aperture.x*=1.38-.47*below;
-        float radius=length(aperture);
-        clip(smoothstep(.57,.91,radius)-pattern);
-    }
+    openView(i.position.xy,i.offset,i.bed,_Hall);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
     float2 grain=float2(p.x+p.z,p.y);

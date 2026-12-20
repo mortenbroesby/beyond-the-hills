@@ -244,6 +244,9 @@ namespace Hills
             var root=Root("Fir",x,z);
             int hash=Abs(RoundToInt(x*73+z*131));
             var branches=Draw("Boughs",firs[hash%firs.Length],solidSurface,root);
+            props.Clear();
+            props.SetFloat("_Canopy",1);
+            branches.SetPropertyBlock(props);
             branches.transform.localScale=new Vector3(1,.9f+.038f*(hash%7),1);
             branches.transform.localRotation=Quaternion.Euler(0,hash%360,0);
             Shadow(root,.83f);

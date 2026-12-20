@@ -14,7 +14,7 @@
 - [x] 3.4 Verify live ripening and a separate one-grain handoff from the map.
 - [x] 3.5 Check turning with an active target and picking a projected wheat head at all bearings.
 - [x] 3.6 Compare reverse selection and cancellation around the hall, with young and ripe targets.
-- [ ] 3.7 Compare the birch obstruction on touch before and after the foliage pass. Verify the packaged player and WebGL.
+- [x] 3.7 Compare the birch obstruction on touch before and after the foliage pass. Verify the packaged player and WebGL.
 - [ ] 3.3 Review feel, visual direction and next action with the owner before adoption.
 
 ## Evidence · Decisions 08, 11, 20, 26 and 27
@@ -28,3 +28,7 @@ The original [pair](../../../captures/ResidentPair.png) blended into the grass. 
 - Clean Unity export via `ValleyBuild.Web`, served over LAN. Chrome on macOS with Playwright, tips off. At 390×844, touch steering interrupted a confirmed walk with six seeds intact. [Sow next](../../../captures/GardenNext.png) previewed a second square with five left. Two plants left four. Turning during inspection, closing and reopening kept the crop intact. [To hall](../../../captures/GardenCarry.png) returned the balance to five.
 - At 1000×660, mouse and Q/E also retained the target. Watched green shoots become [ripe](../../../captures/GardenRipe.png) without reselecting. Packed one and walked home. [Arrival](../../../captures/GardenOffer.png) kept four seeds and the grain. [Giving one](../../../captures/GardenGift.png) produced the receipt and five seeds. Both runs showed v1.0 at load, menu and Settings, with no browser errors.
 - Open review asks whether a second bed is tempting and whether players can distinguish keeping grain from sending it home. Physical phones, Windows and listening tests remain unverified.
+
+## Foreground retest
+
+Compare the same touch turn [before](../../../captures/GardenBirchBefore.png) and [after](../../../captures/GardenBirchAfter.png). Marta’s cap and shoulders are visible through the near branches. Closing the menu removed the bed outline while keeping Marta visible. With the crop selected again, resized the viewport to [844×390 and turned](../../../captures/GardenLandscape.png), then returned to [390×844](../../../captures/GardenPortrait.png). The countdown continued on the same square. The smaller landscape controls need a physical thumb test. Rebuilt Mac and clean WebGL players. Mac reported `VALLEY PASS` again.

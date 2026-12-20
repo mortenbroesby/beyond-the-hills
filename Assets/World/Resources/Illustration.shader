@@ -19,7 +19,7 @@ Shader "Valley/Illustration" {
  float4 _Survey_TexelSize;
  float4 _Rect, _Windows;
  float _Sway, _Tone, _Fade, _Lamps;
- struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 root:TEXCOORD1; };
+ struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 root:TEXCOORD1; float3 world:TEXCOORD2; };
  v2f vert(appdata_base v) {
     v2f o;
     float phase=unity_ObjectToWorld._m03+unity_ObjectToWorld._m23;
@@ -30,6 +30,7 @@ Shader "Valley/Illustration" {
         v.vertex.y+=_Sway*.38*v.texcoord.y*(v.texcoord.x-.5)*bend;
     }
     o.pos=UnityObjectToClipPos(v.vertex);
+    o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.uv=v.texcoord.xy;
     float2 base=mul(unity_ObjectToWorld,float4(.5,.055,0,1)).xz;
     o.root=base*float2(1,-1)*_Survey_TexelSize.xy+.5;
@@ -78,6 +79,9 @@ Shader "Valley/Illustration" {
  float4 frag(v2f i):SV_Target {
     float4 sampleColor=tex2D(_MainTex,_Rect.xy+_Rect.zw*i.uv);
     clip(sampleColor.a-.46);
+    if(_Canopy>.5)
+        openView(i.pos.xy,mul((float3x3)UNITY_MATRIX_V,i.world-_Resident.xyz),
+            mul((float3x3)UNITY_MATRIX_V,i.world-_FieldSpot.xyz),0);
     float3 c=palette(sampleColor.rgb);
     #if defined(MILLWORK)
     float2 p=float2(i.uv.x,1-i.uv.y)*float2(537,470);

@@ -21,3 +21,28 @@ float3 palette(float3 c) {
     return LinearToGammaSpace(c);
     #endif
 }
+
+float4 _Resident, _FieldSpot;
+float _Canopy;
+void openView(float2 pixel,float3 resident,float3 bed,float hall) {
+    // Only thin foreground surfaces. Shared screen samples keep overlapping
+    // layers of shingles and branches from filling the opening back in.
+    // Below the waist, compare the hall along the ground. A vertical depth
+    // slice through the doorstep otherwise leaves a wedge under the boots.
+    float pattern=frac(52.982*frac(dot(floor(pixel),float2(.06711,.00584))));
+    if((hall>.5 || _Canopy>.5) && _FieldSpot.w>.5 && bed.z-min(0,bed.y)*.70710678>.03) {
+        float distanceToBed=length(bed.xy*float2(1,.9));
+        clip(smoothstep(.43,.68,distanceToBed)-pattern);
+    }
+    float depth=resident.z-hall*min(0,resident.y)*.70710678;
+    if(_Resident.w>.5 && depth>.12) {
+        // Open a wider sight line below the waist so the boots have visible
+        // ground on both sides. Fade back to the wall below the path.
+        float2 aperture=resident.xy;
+        float below=hall*smoothstep(0,.58,-aperture.y);
+        aperture.y*=1-.39*below;
+        aperture.x*=1.38-.47*below;
+        float radius=length(aperture);
+        clip(smoothstep(.57,.91,radius)-pattern);
+    }
+}

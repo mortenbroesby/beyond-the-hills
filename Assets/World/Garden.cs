@@ -172,9 +172,15 @@ namespace Hills
 
         Transform sample;
         int sampleTile;
+        void FieldOpening(Vector4 spot)
+        {
+            solidSurface.SetVector("_FieldSpot",spot);
+            paint.SetVector("_FieldSpot",spot);
+        }
+
         public void HideGarden()
         {
-            solidSurface.SetVector("_FieldSpot",Vector4.zero);
+            FieldOpening(Vector4.zero);
             if(gardenGrid) gardenGrid.enabled=false;
             if(sample) sample.gameObject.SetActive(false);
         }
@@ -185,7 +191,7 @@ namespace Hills
             bool crop=kind==PlotKind.Harvest && beds.TryGetValue(new Vector2Int(gx,gz),out var bed) && bed.crop;
             var centre=Ground(Town.FineCentre(gx),Town.FineCentre(gz));
             bool inspect=crop || kind==PlotKind.Plant && valid;
-            solidSurface.SetVector("_FieldSpot",inspect ? new Vector4(centre.x,centre.y+.24f,centre.z,1) : Vector4.zero);
+            FieldOpening(inspect ? new Vector4(centre.x,centre.y+.24f,centre.z,1) : Vector4.zero);
             GuideArea(forest ? Town.StepArea(Town.Parent(gx),Town.Parent(gz)) :
                 new GridFootprint(gx,gz,1,1),valid,crop && !valid);
             bool show=valid && !forest && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;

@@ -226,6 +226,7 @@ namespace Hills
                 }
             }
             solidSurface.SetVector("_Resident",focus);
+            paint.SetVector("_Resident",focus);
         }
     }
 }

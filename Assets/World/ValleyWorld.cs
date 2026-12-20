@@ -159,6 +159,7 @@ namespace Hills
             props.SetTexture("_MainTex", tex);
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
             props.SetFloat("_Sway",sway);
+            if(sheet=="Nordic" && sway>0) props.SetFloat("_Canopy",1);
             props.SetFloat("_Tone",tone);
             // Window centres in the painted atlas cells, before foundation fitting.
             if(sheet=="Riverside" && pixels.y<627)
