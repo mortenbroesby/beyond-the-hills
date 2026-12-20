@@ -57,6 +57,11 @@ namespace Hills
         {
             if(confirmSleep) return;
             int cell=world.FloorCell(point);
+            if(placing==Furnishing.None && visit.Anchor(cell)<0)
+            {
+                int hit=world.FurnitureCell(visit,point);
+                if(hit>=0) cell=hit;
+            }
             if(cell<0) return;
             roomHint="";
             if(placing!=Furnishing.None)

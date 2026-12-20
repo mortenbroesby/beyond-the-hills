@@ -1939,6 +1939,9 @@ namespace Hills
                         world.TurnRoom(1);
                         for(int tile=0;tile<RoomVisit.Cells;tile++)
                             if(world.FloorCell(world.RoomPixel(tile))!=tile) throw new Exception("Room projection");
+                        RoomTap(world.ChestLidPixel(79));
+                        if(selectedFurniture!=79) throw new Exception("Chest lid picking");
+                        selectedFurniture=-1;
                         Shot("CottageTurn"+(frame-421));
                         return;
                     case 426:

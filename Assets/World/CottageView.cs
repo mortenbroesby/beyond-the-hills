@@ -22,6 +22,32 @@ namespace Hills
             RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
+        // A lid may project beyond its floor cells, especially against a cutaway wall.
+        public int FurnitureCell(RoomVisit room,Vector2 pixel)
+        {
+            var ray=inside.ScreenPointToRay(pixel);
+            int hit=-1;
+            float closest=float.PositiveInfinity;
+            for(int cell=0;cell<RoomVisit.Cells;cell++)
+            {
+                var item=room.House.Floor[cell];
+                if(item==Furnishing.None) continue;
+                var bounds=(item==Furnishing.Bed ? bedMesh : chestMesh).bounds;
+                float scale=PieceScale(item);
+                bounds.center=interior.position+CentreOfPiece(cell,item)+bounds.center*scale;
+                bounds.size*=scale;
+                if(!bounds.IntersectRay(ray,out float distance) || distance>=closest) continue;
+                hit=cell;
+                closest=distance;
+            }
+            return hit;
+        }
+
+        static float PieceScale(Furnishing item) => item==Furnishing.Bed ? .9f : .76f;
+
+        public Vector2 ChestLidPixel(int cell) => inside.WorldToScreenPoint(interior.position+
+            CentreOfPiece(cell,Furnishing.Chest)+Vector3.up*(chestMesh.bounds.max.y*PieceScale(Furnishing.Chest)));
+
         public int FloorCell(Vector2 pixel)
         {
             var ray=inside.ScreenPointToRay(pixel);
@@ -115,7 +141,7 @@ namespace Hills
                 var model=item==Furnishing.Bed ? bedMesh : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
-                piece.localScale=Vector3.one*(item==Furnishing.Bed ? .9f : .76f);
+                piece.localScale=Vector3.one*PieceScale(item);
                 piece.localPosition=CentreOfPiece(cell,item);
                 footprints[used++]=Footprint(cell,item);
             }
