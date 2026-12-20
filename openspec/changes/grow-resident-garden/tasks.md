@@ -12,3 +12,4 @@
 - [ ] 3.1 Inspect packaged captures and revise the trial.
 - [ ] 3.2 Complete a tips-off harvest with portrait touch and mouse in WebGL. Check version and controls.
 - [ ] 3.3 Review feel, visual direction and next action with the owner before adoption.
+- [ ] 3.4 Verify live ripening and a separate one-grain handoff from the map.

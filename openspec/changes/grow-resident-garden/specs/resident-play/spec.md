@@ -29,3 +29,15 @@ The resident map SHALL support a repeatable harvest with guidance and the portra
 
 - **WHEN** playing with touch or mouse at each bearing
 - **THEN** turning preserves the planted beds, the menu leaves the movement and camera controls clear and walking alone never orders work
+
+#### Scenario: Ripening under inspection
+
+- **WHEN** a growing crop remains selected until it ripens
+- **THEN** the time remaining, outline and harvest choices update together without another tap
+
+#### Scenario: Giving packed grain from the map
+
+- **WHEN** a resident with freshly packed grain chooses to walk home
+- **THEN** arriving at the hall keeps the grain in the pack until the player explicitly gives one
+- **WHEN** the handoff succeeds
+- **THEN** one grain moves to the hall and one seed returns through the existing transfer rule
