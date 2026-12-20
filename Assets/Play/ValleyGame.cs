@@ -104,6 +104,8 @@ namespace Hills
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
         void Open(Panel p)
         {
+            draggingList=draggingThumb=false;
+            if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();

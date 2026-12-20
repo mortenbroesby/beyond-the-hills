@@ -285,6 +285,37 @@ namespace Hills
             Sprite(dest,legacy?nordic:workshops,sample);
         }
 
+        // A bridge uses a river crossing preview instead of a building yard.
+        static readonly Kind?[] Projects={
+            Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
+            Kind.Bakery,Kind.Cottage,Kind.Fishery,null,Kind.Warehouse
+        };
+        const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
+        float buildOffset;
+        int BuildColumns => narrow ? 1 : 2;
+        float BuildLimit => Max(0,CeilToInt((float)Projects.Length/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
+
+        Rect BuildCard(int index,float width)
+        {
+            float span=(width-22+CardGap)/BuildColumns;
+            return new Rect(index%BuildColumns*span,index/BuildColumns*(CardHeight+CardGap)-Round(buildOffset),
+                span-CardGap,CardHeight);
+        }
+
+        void BuildInput(Rect area,Event e)
+        {
+            var point=e.mousePosition-area.position;
+            if(!ScrollInput(area,BuildLimit,ref buildOffset,e)) return;
+            for(int i=0;i<Projects.Length;i++)
+            {
+                var card=BuildCard(i,area.width);
+                if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
+                if(Projects[i] is Kind kind) PlaceMode(kind);
+                else BridgeMode();
+                return;
+            }
+        }
+
         void WorkshopMenu(float x,float y,float width)
         {
             if(!town.HallReady)
@@ -300,36 +331,43 @@ namespace Hills
                 }
                 return;
             }
-            float w=width/2-4;
-            for(int i=1;i<=6;i++)
+            var area=new Rect(x,y,width,BuildHeight);
+            BuildInput(area,Event.current);
+            if(panel!=Panel.Construct) return;
+            ScrollBar(area,BuildLimit,buildOffset);
+            GUI.BeginGroup(area);
+            for(int i=0;i<Projects.Length;i++)
             {
-                var k=(Kind)i;
-                float dx=x+(i-1)%2*(w+8),dy=y+(i-1)/2*108;
-                var row=new Rect(dx,dy,w,104);
+                var row=BuildCard(i,width);
+                if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
                 Inset(row,hot?Moss:Walnut);
-                bool needsStone=Town.StoneCost(k)>0;
-                float side=narrow?58:96;
-                WorkshopPicture(i,new Rect(dx+5,dy+4,side,side));
-                float left=narrow?dx:dx+109, textWidth=narrow?w:w-111;
-                Label(left,dy+(narrow?57:8),textWidth,26,k.ToString(),narrow?17:21,true,Gold);
-                Label(left,dy+(narrow?79:39),textWidth,22,Jobs[i],narrow?13:15);
-                float costX=narrow?dx+85:left+textWidth/2-(needsStone?57:25);
-                float costY=dy+(narrow?(needsStone?6:20):74);
+                var project=Projects[i];
+                var art=new Rect(row.x+6,row.y+6,88,88);
+                if(project.HasValue) WorkshopPicture((int)project.Value,art);
+                else Emblem(art.x,art.y,art.width,1);
+                string name=project==Kind.Fishery ? "Fisher hut" : project?.ToString() ?? "Bridge";
+                string job=project switch {
+                    Kind.Cottage=>"House two villagers",
+                    Kind.Fishery=>"Catch fish by the river",
+                    Kind.Warehouse=>"Store extra supplies",
+                    null=>"Cross the river",
+                    _=>Jobs[(int)project.Value]
+                };
+                float left=row.x+96, span=row.width-102;
+                Label(left,row.y+8,span,26,name,20,true,Gold);
+                Label(left,row.y+35,span,22,job,15);
+                int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
+                float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
                 Icon(costX,costY,30,1);
                 Label(costX+31,costY,22,30,"1",17,true);
-                if(needsStone)
+                if(stone>0)
                 {
-                    if(narrow) costY+=31; else costX+=60;
-                    Icon(costX,costY,30,2);
-                    Label(costX+31,costY,22,30,"2",17,true);
+                    Icon(costX+60,costY,30,2);
+                    Label(costX+91,costY,22,30,stone.ToString(),17,true);
                 }
-                if(GUI.Button(row,GUIContent.none,GUIStyle.none)) { PlaceMode(k); return; }
             }
-            if(Button(x,y+326,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
-            if(Button(x+w+8,y+326,w,"Fisher hut · 1 plank",size:16)) PlaceMode(Kind.Fishery);
-            if(Button(x,y+377,w,"Bridge · 1 plank",size:16)) BridgeMode();
-            if(Button(x+w+8,y+377,w,"Warehouse · 1 plank",size:14)) PlaceMode(Kind.Warehouse);
+            GUI.EndGroup();
         }
 
         void DirectoryRows(float x,float y,float width,bool people)
