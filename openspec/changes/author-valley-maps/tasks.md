@@ -13,3 +13,9 @@
 - On 9e54608 with this change, .NET 8.0.428 Release passed including all 12 starts, three steward seeds per map, crossing, resource and lesson checks. The Unity 6000.3.31f1 Mac build via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed after removing the stale Guidance assignment.
 - Packaged `-valleyProof` logged VALLEY PASS at 1280 × 720 and 390 × 844. Both runs exercised both roles and four bearings per map, same-build restore, unknown map and foreign-build rejection, chest and tutorial checks. [First page](../../../captures/ChooseValley.png) · [Second page in portrait](../../../captures/MoreValleys.png) · [Inlet settlement](../../../captures/TerrainInlet.png). The proof sets the page and choice directly. Physical taps, Web player builds and owner acceptance remain unverified.
 - `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --check origin/main` passed. Next review question — does the low coast feel sufficiently distinct from the original meadow?
+
+## Combined verification with #28, #30 and #31
+
+- Kept the cottage and chest checks, both the valley catalog and delegated growth tests, and the continuous guide. [Choosing a home](../../../captures/PortraitToday.png) now describes all four valleys.
+- Across all twelve starts, `dotnet run --project Tests -c Release` passed 40 groups. Catalog generation check, cumulative coverage and 35 strict OpenSpec validations passed.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` and `-valleyProof` logged `VALLEY PASS 46.74998` at 1280 × 720 and 390 × 844 on the integrated game at `e55587c`. Checked the updated portrait guide and Willow Inlet picker. Physical phone testing remains open.
