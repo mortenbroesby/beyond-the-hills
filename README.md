@@ -76,7 +76,7 @@ A workshop or home needs [nine level squares](captures/SlopePreview.png) includi
 
 Pinch or scroll in near the current resident, or tap their name to follow them. Zooming keeps the job, load and clock intact. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
-Open **Build**, select a workshop and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
+Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [Cottage, Fisher hut, Bridge and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). Select a building and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
 The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
@@ -337,7 +337,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Village commands](captures/Council.png) · [Workshop inspection](captures/Workshop.png) · [Personal tools](captures/Tools.png) · [Settings](captures/Settings.png)
 
-[Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Workshop menu](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
+[Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Build menu on a phone](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
 
 [Title](captures/Title.png) · [Phone title](captures/PortraitTitle.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 

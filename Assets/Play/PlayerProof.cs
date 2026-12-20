@@ -34,6 +34,39 @@ namespace Hills
             PlayAs();
         }
 
+        void BrowseBuildMenu()
+        {
+            var area=new Rect(0,0,narrow?320:602,BuildHeight);
+            var first=BuildCard(0,area.width);
+            for(int i=1;i<Projects.Length;i++)
+                if(BuildCard(i,area.width).size!=first.size) throw new Exception("Unequal Build cards");
+            void Send(EventType type,Vector2 point,float wheel=0) =>
+                BuildInput(area,new Event {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
+            var start=first.center+Vector2.up*220;
+            Send(EventType.MouseDown,start);
+            Send(EventType.MouseDrag,start-Vector2.up*130);
+            Send(EventType.MouseUp,start-Vector2.up*130);
+            if(panel!=Panel.Construct || buildOffset<=0) throw new Exception("Build drag selected a project");
+            var thumb=new Vector2(area.xMax-5,area.yMax-10);
+            Send(EventType.MouseDown,thumb);
+            Send(EventType.MouseDrag,new Vector2(thumb.x,0));
+            Send(EventType.MouseUp,new Vector2(thumb.x,0));
+            if(buildOffset!=0 || panel!=Panel.Construct) throw new Exception("Build scrollbar");
+            Send(EventType.MouseDown,start);
+            Send(EventType.MouseDrag,start-Vector2.up*40);
+            Send(EventType.MouseUp,start);
+            if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
+            Send(EventType.ScrollWheel,first.center,100);
+            var last=BuildCard(Projects.Length-1,area.width);
+            if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
+            Send(EventType.MouseDown,last.center);
+            Send(EventType.MouseUp,last.center);
+            if(tool!=Tool.Place || blueprint!=Kind.Warehouse) throw new Exception("Warehouse preview");
+            Map();
+            Open(Panel.Construct);
+            if(buildOffset!=0) throw new Exception("Reopen Build");
+        }
+
         void VerifyMix()
         {
             var tracks=world.GetComponents<AudioSource>();
@@ -305,7 +338,11 @@ namespace Hills
                         Shot("Opening"); break;
                     case 16: VerifyMix(); break;
                     case 17: orders=true; Shot("Commands"); break;
-                    case 19: Open(Panel.Construct); Shot("Build"); break;
+                    case 19:
+                        Open(Panel.Construct);
+                        BrowseBuildMenu();
+                        Shot("Build");
+                        break;
                     case 20:
                         PlaceMode(Kind.Woodcutter);
                         Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
@@ -1815,10 +1852,17 @@ namespace Hills
                         toast="";
                         if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
                         Open(Panel.Construct);
+                        buildOffset=BuildLimit;
                         Shot("BridgeMenu");
                         return;
                     case 369:
-                        BridgeMode();
+                        var catalog=new Rect(0,0,narrow?320:602,BuildHeight);
+                        var crossingCard=BuildCard(8,catalog.width).center;
+                        int planksBefore=town.Available(Good.Plank);
+                        foreach(var gesture in new[]{EventType.MouseDown,EventType.MouseUp})
+                            BuildInput(catalog,new Event {type=gesture,mousePosition=crossingCard});
+                        if(tool!=Tool.Bridge || town.Available(Good.Plank)!=planksBefore) throw new Exception("Bridge preview");
+                        Debug.Log("VALLEY uniform Build cards, drag, scroll, reopen and previews passed");
                         Shot("BridgePlan");
                         return;
                     case 370:
