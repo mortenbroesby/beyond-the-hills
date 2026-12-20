@@ -11,3 +11,4 @@
 - [ ] 3.2 Implement walkable sites, cabin interior and pack rewards with full-pack rejection.
 - [ ] 3.3 Verify all three journeys with real player controls and checkpoint restore.
 - [ ] 3.4 Inspect the abandoned cabin on Pine Steps and Stone Crown.
+- [ ] 3.5 Inspect an open chest and revisit both exhausted sites.

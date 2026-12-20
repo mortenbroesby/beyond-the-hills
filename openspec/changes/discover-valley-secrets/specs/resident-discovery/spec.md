@@ -43,3 +43,6 @@ Every valley SHALL contain one runestone, one abandoned cabin and one outdoor tr
 #### Scenario: Hillside cabin
 - **WHEN** a seeded cabin falls on a hillside
 - **THEN** its foundation reaches the downhill ground and the resident can still reach its door
+#### Scenario: An empty cache is still a landmark
+- **WHEN** a resident takes a parcel or returns to the cabin after a search
+- **THEN** the empty chest appears open so the blocked floor square remains understandable

@@ -19,3 +19,4 @@ Reuse the cutaway and chest mesh for an abandoned cabin. It is a landmark, grant
 
 ## Hillside approach
 A terrain sweep found no flat 3×3 patches in the Pine Steps search bands. Prefer a low-relief patch and extend the abandoned cottage foundation down to the ground. Keep its threshold above the highest sampled point and provide front steps where needed. No terrain reshaping or changes to building permissions.
+Show a raised lid on exhausted caches. Keep their footprints visible and read their recorded outcome on a return visit.
