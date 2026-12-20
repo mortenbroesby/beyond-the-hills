@@ -97,10 +97,8 @@ namespace Hills
         {
             if(!reduced) clock += delta;
             foreach (var mat in materials)
-            {
                 mat.SetFloat("_Clock",clock);
-                mat.SetFloat("_Mist",0);
-            }
+            Discovery();
             Roads();
             Gardens();
             Buildings();

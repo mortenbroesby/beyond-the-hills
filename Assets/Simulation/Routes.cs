@@ -5,7 +5,28 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int Radius = 24, Width = 2*Radius+1, Cells = Width * Width;
+        public const int Radius = 34, Width = 2*Radius+1, Cells = Width * Width;
+        // Shared memory of the valley. Only arrival, never issuing a route or
+        // moving the camera, uncovers ground. Include water in the sight radius.
+        public bool[] Discovered = new bool[Cells];
+        public int DiscoveryRevision;
+        public bool Known(int x,int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && Discovered[Cell(x,z)];
+
+        void Reveal(int x,int z,int range)
+        {
+            bool changed=false;
+            for(int j=Math.Max(-Radius,z-range);j<=Math.Min(Radius,z+range);j++)
+                for(int i=Math.Max(-Radius,x-range);i<=Math.Min(Radius,x+range);i++)
+                {
+                    if((i-x)*(i-x)+(j-z)*(j-z)>range*range) continue;
+                    int cell=Cell(i,j);
+                    if(Discovered[cell]) continue;
+                    Discovered[cell]=true;
+                    changed=true;
+                }
+            if(changed) DiscoveryRevision++;
+        }
+
         public bool[] Roads = new bool[Cells];
         public int[] Traffic = new int[Cells];
         public int MapRevision;
@@ -57,10 +78,10 @@ namespace Hills
         {
             int run=Math.Abs(to-from);
             if(run==Width+1 || run==Width-1) return stroll ? 21 : 13; // A diagonal covers √2 tiles.
-            if (stroll) return Roads[to] ? 12 : 15;
+            if (stroll) return Roads[to] ? 11 : 15;
             return Roads[to] ? 4 : 9;
         }
-        int Route(int start, int end, List<int> path)
+        int Route(int start, int end, List<int> path, bool stroll=false)
         {
             path?.Clear();
             int[] distances = new int[Cells], previous = new int[Cells];
@@ -98,7 +119,7 @@ namespace Hills
                     int dx=CellX(next)-CellX(cell);
                     if(dx!=0 && Math.Abs(direction)!=1 &&
                         (distances[cell+dx]<0 || distances[next-dx]<0)) continue;
-                    int distance = distances[cell] + Cost(cell,next);
+                    int distance = distances[cell] + Cost(cell,next,stroll);
                     if (distance >= distances[next]) continue;
                     previous[next] = cell;
                     distances[next] = distance;
@@ -117,18 +138,19 @@ namespace Hills
 
         bool Walk(Worker w, int x, int z)
         {
+            bool stroll = w.Task==Work.Visit || w.Task==Work.StrollHome;
             if (w.Steps == 0)
             {
                 if (w.X == x && w.Z == z) return true;
                 if (w.Revision != MapRevision || w.Cursor >= w.Path.Count)
                 {
                     w.Cursor = 0;
-                    if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path) < 0) return false;
+                    if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path,stroll) < 0) return false;
                     w.Revision = MapRevision;
                 }
                 int from=Cell((int)w.X,(int)w.Z);
                 Link(from,w.Path[w.Cursor]);
-                w.Steps = Cost(from,w.Path[w.Cursor],w.Task==Work.Visit || w.Task==Work.StrollHome);
+                w.Steps = Cost(from,w.Path[w.Cursor],stroll);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;
@@ -136,6 +158,7 @@ namespace Hills
             if (--w.Steps > 0) return false;
             w.X = CellX(next);
             w.Z = CellZ(next);
+            Reveal(CellX(next),CellZ(next),7);
             w.Cursor++;
             if(Traffic[next]++ < 6) TrailRevision++;
             return w.X == x && w.Z == z;

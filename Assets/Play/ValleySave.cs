@@ -47,7 +47,7 @@ namespace Hills
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
                     t.PlanningTicks<0 || t.PlanningTicks>=Town.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
-                if(t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
+                if(t.Discovered?.Length!=Town.Cells || !t.Known(0,0) || t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 for(int i=1;i<=3;i++)
                     if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
                 if(t.Depth>0 || t.HeadingUnderground)
@@ -65,7 +65,7 @@ namespace Hills
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 foreach(var w in t.Workers)
                     if(!Enum.IsDefined(typeof(Work),w.Task) ||
-                        (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>=200)) ||
+                        (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||

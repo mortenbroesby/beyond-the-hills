@@ -12,13 +12,11 @@ Shader "Valley/Patch" {
  float _Pool, _Bed, _Fade;
  sampler2D _MainTex;
  float4 _Cast, _Rect;
- struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float x:TEXCOORD1; };
+ struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
  v2f vert(appdata_base v){
     v2f o;
-    float4 p=mul(unity_ObjectToWorld,v.vertex);
     o.pos=UnityObjectToClipPos(v.vertex);
     o.uv=v.texcoord.xy*2-1;
-    o.x=p.x;
     return o;
  }
  float4 frag(v2f i):SV_Target {
@@ -55,7 +53,7 @@ Shader "Valley/Patch" {
         float contact=.60*(1-smoothstep(.03,r,length(p*float2(1,1.14))));
         return float4(displayColor(float3(.075,.12,.17)),contact+sun*(1-contact));
     }
-    float alpha=.52*(1-smoothstep(.12,1,length(i.uv)))*(1-_Mist*smoothstep(8.4,10,i.x));
+    float alpha=.52*(1-smoothstep(.12,1,length(i.uv)));
     return float4(displayColor(float3(.10,.15,.09)),alpha*(1-_Fade));
  }
  ENDCG

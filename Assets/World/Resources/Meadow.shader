@@ -8,6 +8,7 @@ Shader "Valley/Meadow" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
+ float4 _Routes_TexelSize;
  sampler2D _MainTex, _Routes, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; };
  v2f vert(appdata_full v){
@@ -41,7 +42,7 @@ Shader "Valley/Meadow" {
     // incident edges used by real journeys, including both ends of each bend.
     float2 cell=floor(p+.5);
     float2 local=p-cell;
-    float3 road=tex2D(_Routes,(cell+32.5)/64).rgb;
+    float3 road=tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).rgb;
     float links=round(road.b*255);
     float4 exits=fmod(floor(links/float4(1,2,4,8)),2);
     float dx=local.x-clamp(local.x,-.5*exits.y,.5*exits.x);
@@ -79,7 +80,7 @@ Shader "Valley/Meadow" {
     water+=.19*(1-smoothstep(0,.06,abs(bank)));
     land=lerp(land,float3(.51,.50,.29)*(.8+.34*grit),1-smoothstep(0,.15,bank));
     land=lerp(water,land,smoothstep(-.05,.035,bank));
-    return float4(displayColor(mist(land,i.world*float2(1,-1))),1);
+    return float4(displayColor(land),1);
  }
  ENDCG
  }

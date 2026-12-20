@@ -58,7 +58,8 @@ namespace Hills
         void ShowPatch()
         {
             if(town.Finds.Count==0) return;
-            var f=town.Finds[0];
+            var f=town.Finds.Find(p=>town.Known(p.X,p.Z));
+            if(f==null) { Choose(PlotKind.Walk); Notice("Walk into the mist to discover new patches."); return; }
             Choose(PlotKind.Gather);
             world.Focus(f.X,f.Z);
         }

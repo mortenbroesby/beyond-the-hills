@@ -33,6 +33,7 @@ namespace Hills
         {
             void Mark(int x,int z,string text)
             {
+                if(!town.Known(x,z)) return;
                 var p=world.View.WorldToScreenPoint(world.Ground(x,z));
                 float left=p.x/scale-29, top=H-p.y/scale-24;
                 if(left<0 || left+58>W || top<0 || top+24>H-98) return;
@@ -51,6 +52,7 @@ namespace Hills
             float best=32*scale;
             void Snap(int x,int z)
             {
+                if(!town.Known(x,z)) return;
                 Vector2 pixel=world.View.WorldToScreenPoint(world.Ground(x,z));
                 float distance=Vector2.Distance(pixel+Vector2.up*12*scale,point);
                 if(distance>=best) return;
