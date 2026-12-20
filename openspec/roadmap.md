@@ -12,6 +12,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Enter a cottage](changes/enter-cottages/tasks.md)** · Check the black surround, four cutaway views, walking and furniture placement. Verify the same gate on exit and the existing beds in Village.
+
 [Resident implementation roadmap](resident-roadmap.md) · Personal storage, crafting and the first week. Next up are [permanent shops and mines](changes/sustain-valley-resources/design.md) on every map, with blank building interiors in parallel.
 
 **[Resident backpacks](changes/equip-resident-backpacks/tasks.md)** · Try the six quick slots, split a stack and switch tools on a phone. Check density and balance before acceptance.

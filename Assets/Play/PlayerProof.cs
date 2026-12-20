@@ -1522,7 +1522,7 @@ namespace Hills
                         return;
                     case 410:
                         StartValley();
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         var owner=town.Workers[0];
                         town.Iron=1;
                         town.Stock[(int)Good.Plank]=6;
@@ -1842,6 +1842,62 @@ namespace Hills
                         Shot("Warehouse");
                         return;
                     case 394:
+                        StartValley();
+                        TakeCharge(false);
+                        if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
+                        Advance(30);
+                        if(!town.Sites[1].Complete || !town.TakeControl(0)) throw new Exception("Room construction");
+                        FrameWorkshop(-5,0,3.25f);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-5,0)+world.View.transform.up*1.15f));
+                        if(site!=1 || panel!=Panel.Map) throw new Exception("Cottage selection");
+                        town.MoveTo(-5,1);
+                        Advance(15);
+                        EnterCottage(town.Sites[1]);
+                        if(panel!=Panel.Cottage || world.View.enabled) throw new Exception("Room entry");
+                        Shot("CottageEmpty");
+                        frame=419;
+                        return;
+                    case 420:
+                        RoomTap(world.RoomPixel(4));
+                        Advance(.4f);
+                        Advance(.05f);
+                        placingStool=true;
+                        RoomTap(Vector2.zero);
+                        RoomTap(world.RoomPixel(CottageVisit.Door));
+                        if(!placingStool || visit.House.Stool!=-1 || visit.Feet!=4) throw new Exception("Room bounds");
+                        Advance(.05f);
+                        Shot("CottageGrid");
+                        return;
+                    case 421:
+                        RoomTap(world.RoomPixel(3));
+                        int enteredAt=town.DayTick;
+                        RoomTap(world.RoomPixel(0));
+                        for(int tick=0;tick<12;tick++) Advance(.1f);
+                        if(placingStool || visit.House.Stool!=3 || visit.Feet!=0 || !world.AtRoomCell(0) ||
+                           enteredAt==town.DayTick || !town.AtDoor(visit.House) || !Save())
+                            throw new Exception("Room furnishing, clock and walking");
+                        Shot("CottageFloor");
+                        return;
+                    case 422: case 423: case 424: case 425:
+                        world.TurnRoom(1);
+                        for(int tile=0;tile<9;tile++)
+                            if(world.FloorCell(world.RoomPixel(tile))!=tile) throw new Exception("Room projection");
+                        Shot("CottageTurn"+(frame-421));
+                        return;
+                    case 426:
+                        StartValley(saved);
+                        EnterCottage(town.Sites[1]);
+                        if(panel!=Panel.Cottage || visit.House.Stool!=3) throw new Exception("Room restore");
+                        visit.Remove();
+                        var outsideRotation=world.View.transform.rotation;
+                        world.TurnRoom(1);
+                        RoomTap(world.RoomPixel(CottageVisit.Door));
+                        if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
+                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Stool!=-1)
+                            throw new Exception("Room exit");
+                        Debug.Log("VALLEY cottage visit passed");
+                        break;
+                    case 427:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

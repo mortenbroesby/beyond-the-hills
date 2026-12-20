@@ -2,10 +2,62 @@ using System;
 
 namespace Hills
 {
+    // Only the furnishing persists. The walker remains at the gate in world space.
+    public sealed class CottageVisit
+    {
+        public const int Door=7;
+        public readonly Site House;
+        public int Feet { get; private set; } = Door;
+        public CottageVisit(Site house) { House=house; }
+        public bool CanStep(int cell) => cell>=0 && cell<9 && cell!=House.Stool &&
+            Math.Abs(cell%3-Feet%3)+Math.Abs(cell/3-Feet/3)==1;
+        // Walk from the destination back to the visitor, one open neighbour at a time.
+        public int NextStep(int destination)
+        {
+            if(destination<0 || destination>=9 || destination==Feet || destination==House.Stool) return -1;
+            var queue=new int[9];
+            queue[0]=destination;
+            int count=1, seen=1<<destination;
+            for(int i=0;i<count;i++)
+            {
+                int cell=queue[i];
+                if(CanStep(cell)) return cell;
+                for(int n=0;n<9;n++)
+                {
+                    if((seen & (1<<n))!=0 || n==House.Stool ||
+                       Math.Abs(cell%3-n%3)+Math.Abs(cell/3-n/3)!=1) continue;
+                    queue[count++]=n;
+                    seen|=1<<n;
+                }
+            }
+            return -1;
+        }
+        public bool Step(int cell)
+        {
+            if(!CanStep(cell)) return false;
+            Feet=cell;
+            return true;
+        }
+        public bool Place(int cell)
+        {
+            if(cell<0 || cell>=9 || cell==Door || cell==Feet || House.Stool!=-1) return false;
+            House.Stool=cell;
+            return true;
+        }
+        public void Remove() => House.Stool=-1;
+    }
     public enum Lesson { Off, Resident, Village, Harvest, Iron }
 
     public partial class Town
     {
+        public bool AtDoor(Site house)
+        {
+            if(Controlled<0 || HasTarget || Depth!=0 || house.Kind!=Kind.Cottage ||
+                !house.Complete || !Sites.Contains(house)) return false;
+            var w=Workers[Controlled];
+            return w.Task==Work.Manual && w.Steps==0 && w.X==house.X && w.Z==house.Z+1;
+        }
+
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
         public int Day = 1, DayTick, MealsServed, LastSupper;
         public bool PackedSupper;
