@@ -1,0 +1,15 @@
+## ADDED Requirements
+
+### Requirement: Owner review of visual targets
+
+The project SHALL distinguish historical artwork, candidate designs, approved targets and actual player captures.
+
+#### Scenario: Pending decision
+
+- **WHEN** a concept has no recorded owner approval
+- **THEN** it remains a proposal and cannot authorise production conversion
+
+#### Scenario: Adoption
+
+- **WHEN** the owner accepts a target
+- **THEN** the art guide records its scope and decision alongside the reference
