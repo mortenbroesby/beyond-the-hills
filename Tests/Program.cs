@@ -651,12 +651,21 @@ foreach(var region in Enum.GetValues<Valley>())
             !expedition.CanRoad(arch.X,arch.Z) && !expedition.CanPlace(Kind.Cottage,arch.X,arch.Z),"Protect the ruin");
         var checkpoint=Save(expedition);
         Town RevisitArch()=>JsonSerializer.Deserialize<Town>(checkpoint,options);
+        var steered=RevisitArch();
+        steered.Tick(.05f,0,1);
+        steered.Tick(.05f);
+        Check(steered.Workers[steered.Adventurer].Z>arch.Z+1 && steered.AtSecret(Secret.Ruins),
+            "Free steering can stop off centre at the arch");
+        for(int stride=0;stride<30 && steered.AtSecret(Secret.Ruins);stride++) steered.Tick(.05f,0,1);
+        Check(Town.Parent(Town.Fine(steered.Workers[steered.Adventurer].Z))==arch.Z+2 &&
+            !steered.ExploreRuins(true),"Adjacent terrain cannot claim the ruin");
         var ordinary=RevisitArch();
         Check(ordinary.TakeControl(local),"Hand off the trail");
         Explore(ordinary,arch.X,arch.Z+1);
         Check(ordinary.AtSecret(Secret.Ruins) && !ordinary.ExploreRuins(true) && !ordinary.ExploreRuins(false),
             "Only Runa can open the vault");
         var safe=RevisitArch();
+        safe.Tick(.05f,0,1);
         var heroPack=safe.Workers[safe.Adventurer];
         Array.Fill(heroPack.Slots,new PackSlot {Good=Good.Log,Count=1});
         Check(!safe.ExploreRuins(false) && safe.Ruin==RuinOutcome.Open,"Full pack keeps the offer");

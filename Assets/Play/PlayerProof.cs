@@ -2542,6 +2542,8 @@ namespace Hills
                         ScoutSecret(Secret.Ruins);
                         return;
                     case 480:
+                        town.Tick(.05f,0,1);
+                        if(!town.AtSecret(Secret.Ruins)) throw new Exception("Free steering at arch");
                         ReadRumour(3);
                         investigating=true;
                         Back();

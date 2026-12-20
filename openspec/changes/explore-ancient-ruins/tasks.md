@@ -11,4 +11,6 @@
 - `openspec validate --all --strict`, `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed. [PR #57](https://github.com/mortenbroesby/beyond-the-hills/pull/57) tracks integration.
 - The vault is a choice at the arch. The compass stays in the hero record and does not occupy a slot. Browser and physical phone play remain open. Is a 12-tile sight radius worth risking the supplies?
 
-- [ ] 6. Reproduce fractional steering at the arch, verify the whole approach tile and reject an adjacent tile.
+- [x] 6. Reproduce fractional steering at the arch, verify the whole approach tile and reject an adjacent tile.
+
+Review follow-up in PR #57 reproduced a missed entrance after one steering tick. The Release test now accepts a fractional position on the approach, permits the bread choice there and rejects the adjacent tile. All 48 groups passed before integrating village studies.

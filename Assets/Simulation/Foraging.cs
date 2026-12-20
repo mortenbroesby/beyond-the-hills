@@ -114,8 +114,13 @@ namespace Hills
             if(!CanArrangePack) return false;
             var clue=SecretAt(kind);
             var w=Workers[Controlled];
-            return Known(clue.X,clue.Z) && (kind is Secret.Cabin or Secret.Ruins ?
-                w.X==clue.X && w.Z==clue.Z+1 : Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f);
+            if(!Known(clue.X,clue.Z)) return false;
+            return kind switch
+            {
+                Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
+                Secret.Cabin => w.X==clue.X && w.Z==clue.Z+1,
+                _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f
+            };
         }
 
         public RoomVisit EnterRuin() => AtSecret(Secret.Cabin) ? new RoomVisit(this) : null;
