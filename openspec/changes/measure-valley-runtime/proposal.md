@@ -13,3 +13,7 @@ Editor build commands, conditional probes in play and world code, local analysis
 ## Development build startup
 
 Move world material-property allocation into Init to unblock profiling and verify normal packaged startup.
+
+## Isolate instrumentation
+
+Keep measurements and profiling startup outside gameplay code. Preserve sample boundaries and verify ordinary player compilation.

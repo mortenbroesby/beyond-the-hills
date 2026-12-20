@@ -7,3 +7,5 @@
 - [ ] 6. Repeat on the integrated gameplay revision with crossing discovery and scoped Mac allocation evidence.
 
 - [ ] 7. Isolate HUD input in profile builds after review and retain normal controls in the ordinary build.
+
+- [ ] 8. Separate measurement logic, check stripped ordinary assembly and repeat packaged measurements.

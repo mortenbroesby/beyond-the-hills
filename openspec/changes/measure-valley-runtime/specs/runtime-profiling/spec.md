@@ -30,3 +30,7 @@ Reports SHALL distinguish measured samples from unavailable data.
 #### Scenario: Profile input isolation
 - **WHEN** a pointer or keyboard event reaches a profiling build
 - **THEN** the HUD remains visible without accepting gameplay or preference changes
+
+#### Scenario: Compile ordinary player
+- **WHEN** profiling is disabled
+- **THEN** the game loop, HUD and landscape have no timing calls or sample state in the compiled player
