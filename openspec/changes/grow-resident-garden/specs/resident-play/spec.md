@@ -1,0 +1,31 @@
+## ADDED Requirements
+
+### Requirement: Repeatable visible planting
+
+The resident map SHALL support a repeatable harvest with guidance and the portrait panel closed.
+
+#### Scenario: Approaching and planting
+
+- **WHEN** a resident previews a square, cancels or steers away before arrival
+- **THEN** the square is legible while selected and no success or spend occurs on cancellation
+- **WHEN** planting succeeds
+- **THEN** a shoot appears, the seed supply decreases by one and the player can preview an available neighbour without spending again
+
+#### Scenario: Inspect and reap
+
+- **WHEN** a selected crop grows
+- **THEN** the solid shoots develop into golden ears at maturity, progress is readable and harvest destinations require ripe grain and available capacity
+- **WHEN** a player confirms a destination
+- **THEN** the resident carries a solid sheaf to the hall or packs the harvest, with feedback matching actual goods and returned seeds
+
+#### Scenario: Visible work
+
+- **WHEN** gathering, planting or reaping succeeds with motion enabled
+- **THEN** the resident briefly reaches towards the work without blocking movement or changing the clock
+- **WHEN** reduced motion is enabled or the player resumes walking
+- **THEN** the flourish yields immediately
+
+#### Scenario: Four views and small screens
+
+- **WHEN** playing with touch or mouse at each bearing
+- **THEN** turning preserves the planted beds, the menu leaves the movement and camera controls clear and walking alone never orders work

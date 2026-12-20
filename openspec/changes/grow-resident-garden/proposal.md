@@ -1,0 +1,15 @@
+## Why
+
+With tips closed, [two crops](../../../captures/ResidentPair.png) almost disappear in the grass. Planting ends with a return to walking. The player has to rediscover an adjacent plot and guess which crop is growing. Bring the warmth of the original illustrations into a small repeatable task in the rotating village.
+
+## What Changes
+
+Try a contextual harvest menu, clear soil outline, an explicit adjacent planting preview, real growth and delivery feedback. Model the growing crop and carried sheaf. Test the first journey with touch and mouse and revise it from player captures.
+
+## Capabilities
+
+- resident-play
+
+## Impact
+
+Decisions 08, 11, 20, 26 and 27. Keep existing stocks, trades, clock, maps, tips and saved simulation. This is a reviewable playtest.
