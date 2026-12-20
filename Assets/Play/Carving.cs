@@ -162,6 +162,16 @@ namespace Hills
             if(Event.current.type!=EventType.Repaint) return;
             // The knowledge tree uses an ivory plaque with dark lettering.
             if(fill==Cream) { Box(r,Cream,4); return; }
+            // Information panels need quiet edges at any aspect ratio. Scaling
+            // a button to their height puts the bevel underneath the text.
+            if(r.height>=90)
+            {
+                bool hot=fill==Moss;
+                Box(r,hot ? Gold : new Color32(88,111,135,255),5);
+                Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),
+                    hot ? new Color32(53,80,106,255) : new Color32(37,52,71,255),4);
+                return;
+            }
             float v=2+100*Finish(fill);
             if(r.width<136 || r.height>64)
             {

@@ -352,13 +352,7 @@ namespace Hills
                 var project=Projects[i];
                 bool locked=project.HasValue && !town.Unlocked(project.Value);
                 if(locked) LockedPanel(row,hot);
-                else
-                {
-                    // Keep the illustration and bill clear of the heavier action trim.
-                    Box(row,hot ? Gold : new Color32(88,111,135,255),5);
-                    Box(new Rect(row.x+1,row.y+1,row.width-2,row.height-2),
-                        hot ? new Color32(53,80,106,255) : new Color32(37,52,71,255),4);
-                }
+                else Inset(row,hot?Moss:Walnut);
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 if(Event.current.type==EventType.Repaint)
                     GUI.DrawTexture(art,world.BuildChoice(project));
