@@ -8,7 +8,7 @@ Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-
 
 ## Playable order
 
-A1 now includes seeded placement and the first cabin search from A2 and A3. A4 tests one scouting artifact. A8 opens a paid courier route. A9 uses that reputation to unlock an untimed search. The remaining work is proposed. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
+A1 now includes seeded placement and the first cabin search from A2 and A3. A4 tests one scouting artifact. A8 opens a paid courier route. A9 uses that reputation to unlock an untimed search. [Ancient ruins](changes/explore-ancient-ruins/tasks.md) add an outdoor A3 choice and a personal compass under A4. A branching interior remains open. The remaining work is proposed. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
 
 | Step | Player experience | Evidence to close |
 | --- | --- | --- |
