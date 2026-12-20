@@ -38,7 +38,7 @@ namespace Hills
             }
             Mix(rowan,music ? 1 : 0);
             Mix(birches,nature ? 1 : 0);
-            float distance = Mathf.Abs(Centre.x-8);
+            float distance = Mathf.Max(0,Mathf.Abs(Centre.x-town.RiverX(Mathf.RoundToInt(Centre.y)))-town.HalfWidth(Mathf.RoundToInt(Centre.y)));
             float reach = Mathf.Clamp(Size,3,9);
             Mix(brook,nature ? Mathf.SmoothStep(.74f,0,distance/reach) : 0);
 

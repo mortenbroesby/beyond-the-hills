@@ -64,7 +64,7 @@ namespace Hills
             {
                 bool started=roadStart.HasValue;
                 Label(x+57,y-86,300,30,started ? "Choose your destination" : "Where should the road start?",18,true,Gold);
-                Label(x+10,y-53,350,48,started ? "Tap open ground or a building to use its gate." :
+                Label(x+10,y-53,350,48,started ? "Tap open ground or a building’s gate.\nBranch off a road without closing a loop." :
                     "Connect gates to speed up deliveries.\nVillagers can still walk across grass.",16);
                 if(Button(x+8,y+3,210,started ? "New start" : "Start at hall gate",true))
                 {

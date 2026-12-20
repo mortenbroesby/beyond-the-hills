@@ -14,6 +14,7 @@ Shader "Valley/Illustration" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
+ float4 _Origin;
  sampler2D _MainTex, _Survey;
  float4 _Survey_TexelSize;
  float4 _Rect;
@@ -32,7 +33,7 @@ Shader "Valley/Illustration" {
     o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.uv=v.texcoord.xy;
     float2 base=mul(unity_ObjectToWorld,float4(.5,.055,0,1)).xz;
-    o.root=base*float2(1,-1)*_Survey_TexelSize.xy+.5;
+    o.root=(base*float2(1,-1)-_Origin.xy)*_Survey_TexelSize.xy+.5;
     return o;
  }
  float4 frag(v2f i):SV_Target {

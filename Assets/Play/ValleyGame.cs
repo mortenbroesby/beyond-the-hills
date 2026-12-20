@@ -325,9 +325,9 @@ namespace Hills
             if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
                 Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");
-            if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a river keeper. Visit from the hall.");
+            if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a hill keeper. Visit from the hall.");
             if(!Personal && gift!=town.OfferingDay)
-                Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground beyond the bridge is open.");
+                Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground in the hills is open.");
             if(route>=0 && !Personal)
             {
                 var place=Town.Places[route];
@@ -384,7 +384,9 @@ namespace Hills
         {
             thumb=Vector2.ClampMagnitude(delta,36);
             float strength=InverseLerp(6,36,thumb.magnitude);
-            if(strength==0 || paused || town.Workers[town.Controlled].Task!=Work.Manual) return;
+            if(strength==0 || paused) return;
+            town.StopFishing();
+            if(town.Workers[town.Controlled].Task!=Work.Manual) return;
             var view=world.View.transform;
             var ray=view.right*thumb.x-view.up*thumb.y;
             var level=ray-view.forward*(ray.y/view.forward.y);

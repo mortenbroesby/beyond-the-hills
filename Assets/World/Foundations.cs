@@ -11,10 +11,11 @@ namespace Hills
 
         // The two outer strips of the river reserve are dry banks. The axle
         // reaches across one of them, leaving both bridge approaches open.
-        public static int MillBank(int x,int z)
+        public int MillBank(int x,int z)
         {
-            int dx=Town.CrossingX-x;
-            if(Abs(dx)!=Town.Parcel/2+2 || z==0 || z==1 || z==KeeperZ || z==KeeperZ+1) return 0;
+            int dx=town.RiverX(z)-x;
+            if(Abs(dx)!=Town.Parcel/2+2+town.HalfWidth(z) || z==town.CrossingZ || z==town.CrossingZ+1 ||
+               town.RiverX(z)!=town.RiverX(z-1) || town.HalfWidth(z)!=town.HalfWidth(z-1)) return 0;
             return dx>0 ? 1 : -1;
         }
 
@@ -27,7 +28,7 @@ namespace Hills
             var key=(kind,stage,style);
             if(!structures.TryGetValue(key,out var model))
             {
-                model=Keep(new BuildingModel().SiteModel(kind,stage,style));
+                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage,style));
                 structures.Add(key,model);
             }
             var root=Root(kind.ToString(),x,z);
@@ -76,7 +77,7 @@ namespace Hills
                 var wheel=mill.Find("Waterwheel");
                 if(cell.y==4)
                 {
-                    if(!wheel || Abs(wheel.position.x-Town.CrossingX)>.6f ||
+                    if(!wheel || Abs(wheel.position.x-town.RiverX(cell.y))>.6f ||
                        wheel.GetComponent<MeshRenderer>().bounds.min.y>0)
                         throw new System.Exception("Wheel misses river "+cell);
                 }

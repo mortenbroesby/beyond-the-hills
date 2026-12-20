@@ -8,10 +8,10 @@ namespace Hills
         public int OfferingDay;
         public bool LastGiftSun;
         public bool Sunlit => LastGiftSun && OfferingDay==Day;
-        public const int CrossingX=8;
+        public const int KeeperX=0, KeeperZ=-11;
         public bool OfferingUnderway => Workers.Exists(w=>w.Task==Work.Offering);
         public bool CanBless => Sites.Exists(s=>s.Kind==Kind.Farm && s.Sown && !s.Suspended);
-        public bool CanScout => !Known(CrossingX+14,0) || !Known(CrossingX,-14) || !Known(CrossingX,14);
+        public bool CanScout => !Known(KeeperX,KeeperZ-14) || !Known(KeeperX+14,KeeperZ) || !Known(KeeperX-14,KeeperZ);
 
         public bool OfferBread(bool sunlight)
         {
@@ -28,8 +28,8 @@ namespace Hills
 
         void VisitKeeper(Worker w)
         {
-            if(!Walk(w,CrossingX,0)) return;
-            // Another worker may have finished the crop or revealed the bank en route.
+            if(!Walk(w,KeeperX,KeeperZ)) return;
+            // Another worker may have finished the crop or explored the hills en route.
             if(w.Sunlight ? CanBless : CanScout)
             {
                 if(w.Sunlight)
@@ -39,7 +39,7 @@ namespace Hills
                             for(int i=0;i<farm.Beds.Length;i++)
                                 if(farm.Beds[i]>Site.NeedsCare) farm.Beds[i]=Site.Ripe;
                 }
-                else Reveal(CrossingX,0,14);
+                else Reveal(KeeperX,KeeperZ,14);
                 OfferingDay=Day;
                 LastGiftSun=w.Sunlight;
                 w.Cargo=Good.None;

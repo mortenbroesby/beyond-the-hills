@@ -50,8 +50,8 @@ namespace Hills
 
         public static bool InParcel(int x, int z, int centreX, int centreZ) => Yard(centreX, centreZ).Overlaps(StepArea(x, z));
         // Banks stay free of permanent occupation, but walkers can reach the bridge.
-        static bool RiverStrip(int x) => x >= 7 && x <= 9;
-        public static bool Bank(int x, int z) => RiverStrip(x) && z != 0;
+        bool RiverStrip(int x,int z) => Math.Abs(x-RiverX(z))<=HalfWidth(z)+1;
+        public bool Bank(int x, int z) => RiverStrip(x,z) && z != CrossingZ;
 
         bool PlotIn(GridFootprint area)
         {
@@ -76,7 +76,7 @@ namespace Hills
             if (SiteIn(area, true) || PlotIn(area)) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
-                    if (RiverStrip(x) || Road(x, z)) return true;
+                    if (RiverStrip(x,z) || Road(x, z)) return true;
             return false;
         }
 
@@ -84,6 +84,6 @@ namespace Hills
             !SiteIn(StepArea(x, z), false) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
-            Inside(x, z) && !RiverStrip(x) && !Road(x, z) && !SiteIn(StepArea(x, z), true);
+            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !SiteIn(StepArea(x, z), true);
     }
 }

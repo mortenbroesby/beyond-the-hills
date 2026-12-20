@@ -85,7 +85,7 @@ namespace Hills
             if (w.Task == Work.Recover) return true;
             if (Travelling(w)) { RecallHero(); return true; }
             w.GoHome();
-            if (w.Cargo == Good.None) BeginManual(w);
+            if (w.Cargo == Good.None && !w.Catch) BeginManual(w);
             return true;
         }
 
@@ -100,7 +100,7 @@ namespace Hills
         {
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
-            if (w.Task == Work.Manual) w.GoHome();
+            if (w.Task == Work.Manual || w.Task==Work.Fishing) w.GoHome();
             ChopTicks = 0;
             Surface();
             PackHarvest = false;
@@ -182,6 +182,7 @@ namespace Hills
             if (reason != null) return reason;
             if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
             if (pack && Workers[Controlled].Packed >= PackSize) return "Pack full";
+            StopFishing();
             HeadingUnderground = false;
             PackHarvest = pack;
             ChopTicks = 0;

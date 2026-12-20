@@ -2,7 +2,7 @@
 
 ### Requirement: Explicit road network
 
-Roads SHALL consist of deliberate cardinal connections separate from worn footpaths.
+Roads SHALL consist of deliberate cardinal connections with at most one simple paved route between any two points.
 
 #### Scenario: Overlap or obstruction
 
@@ -11,7 +11,7 @@ Roads SHALL consist of deliberate cardinal connections separate from worn footpa
 
 #### Scenario: Junctions and nearby tracks
 
-- **WHEN** new edges meet an existing end, branch or cross at a point
+- **WHEN** new edges meet an existing end, branch or cross at a point without closing a loop
 - **THEN** the connections are accepted and persist after same-build restoration
 - **WHEN** workers walk between adjacent parallel roads or across a diagonal trail
 - **THEN** the gap is neither paved nor accelerated solely because its endpoints are paved
@@ -52,3 +52,15 @@ Village road planning SHALL show the route, trip benefit and a separate confirma
 - **THEN** the preview allows confirmation without reselecting endpoints
 - **WHEN** a fir is planted back on that route
 - **THEN** the preview blocks confirmation again
+
+#### Scenario: Another way between the same gates
+
+- **WHEN** a different bend, reversed connection, series of short placements or intermediate crossing would close a paved loop
+- **THEN** explain the existing connection, disable confirmation and reject the whole order without changing state
+- **WHEN** restoring a checkpoint containing a reciprocal paved loop
+- **THEN** reject the checkpoint
+
+#### Scenario: Clear ground
+
+- **WHEN** residents or carriers walk repeatedly across the meadow, diagonally or beside an existing road
+- **THEN** only explicitly confirmed roads appear on the ground and chart and movement still reveals the valley

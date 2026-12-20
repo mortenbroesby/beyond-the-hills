@@ -9,6 +9,7 @@ Shader "Valley/Solid" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
+ float4 _Origin;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
  float _Lamps, _Hall;
@@ -31,7 +32,7 @@ Shader "Valley/Solid" {
     o.normal=UnityObjectToWorldNormal(v.normal);
     o.dye=v.color;
     float2 base=mul(unity_ObjectToWorld,float4(0,0,0,1)).xz;
-    o.root=base*float2(1,-1)*_Survey_TexelSize.xy+.5;
+    o.root=(base*float2(1,-1)-_Origin.xy)*_Survey_TexelSize.xy+.5;
     return o;
  }
  float4 frag(Output i):SV_Target {
@@ -72,6 +73,7 @@ Shader "Valley/Solid" {
  #pragma vertex project
  #pragma fragment shade
  #include "Valley.cginc"
+ float4 _Origin;
  float4 _Sun;
  float _PivotHeight;
  float4 project(appdata_base v):SV_POSITION {

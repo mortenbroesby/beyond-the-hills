@@ -4,6 +4,28 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
+    internal sealed partial class BuildingModel
+    {
+        internal Mesh FishingRod()
+        {
+            var tip=new Vector3(.13f,.64f,.87f);
+            Beam(new Vector3(.17f,-.13f,-.09f),tip,.026f,Heart);
+            Beam(tip,new Vector3(.13f,-.58f,.87f),.009f,Trim);
+            Block(.13f,-.57f,.87f,.055f,.09f,.055f,Red);
+            return Join("Rod and float");
+        }
+
+        internal Mesh Trout()
+        {
+            var silver=Dye(0xbdd7cd);
+            Log(new Vector3(-.18f,-.07f,.03f),new Vector3(.14f,-.07f,.03f),.075f,silver,Slate);
+            for(int side=-1;side<=1;side+=2)
+                Beam(new Vector3(.12f,-.07f,.03f),new Vector3(.23f,-.07f+side*.06f,.03f),.044f,Slate);
+            Block(-.14f,-.05f,.102f,.024f,.024f,.012f,Iron);
+            return Join("Trout");
+        }
+    }
+
     public sealed partial class ValleyWorld
     {
         sealed class Walker
@@ -18,7 +40,7 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh sheaf;
+        Mesh sheaf,rod,trout;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Grain ? sheaf : null;
 
@@ -60,6 +82,8 @@ namespace Hills
         {
             log=Keep(Timber(true));
             plank=Keep(Timber(false));
+            rod=Keep(new BuildingModel().FishingRod());
+            trout=Keep(new BuildingModel().Trout());
             sheaf=Keep(GrainModel.Sheaf());
             var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
             var knit=Keep(new Material(Resources.Load<Shader>("Resident")));
@@ -151,7 +175,7 @@ namespace Hills
                     if(firTiles.ContainsKey(tile)) pos-=new Vector2(.45f,.45f)*reach;
                     else if(gardenTiles.Contains(tile)) pos+=new Vector2(.51f,-.51f)*reach;
                 }
-                float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
+                float bridge=Abs(pos.y-town.CrossingZ)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.CrossingX))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
                 if(town.Controlled==i)
@@ -161,7 +185,9 @@ namespace Hills
                 }
 
                 float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
-                var load=SolidLoad(w.Cargo);
+                bool casting=w.Task==Work.Fishing && w.X==w.PickupX && w.Z==w.PickupZ;
+                if(casting) actor.Heading=Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+                var load=casting ? rod : w.Catch ? trout : SolidLoad(w.Cargo);
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -184,7 +210,7 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,w.Cargo,strike,w==gardener ? HarvestReach : 0);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch ? Good.Log : w.Cargo,strike,w==gardener ? HarvestReach : 0);
                 var facing=Quaternion.LookRotation(actor.Heading);
                 actor.Body.transform.localRotation=facing;
                 var centre=facing*actor.Model.Grip;

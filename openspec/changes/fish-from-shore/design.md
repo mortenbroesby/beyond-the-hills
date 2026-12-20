@@ -1,0 +1,3 @@
+# A choice of suppers
+
+Decisions 08, 11, 19, 20, 22, 24 and 27. The explicit fishing exception leaves mills and foraging independent of water. Request fishing separately from walking. Stand on a dry bank for a timed cast. Bring a catch back before it counts. A fish feeds one villager. Serve fish first and use bread for the remainder. Keep the introductory packed meal. Limit automated stock to the current population. Learn by catching fish. Practice shortens casts and prioritises experienced fishers when assigning a free worker. No forced roster or automatic hut construction. The hut uses a level yard near a known bank. No boats yet.

@@ -28,7 +28,7 @@ static void Explore(Town valley, int x, int z)
 }
 
 var scout = new Town();
-Check(Town.Width==69 && Town.Inside(34,34) && !Town.Inside(35,0), "Expanded bounds");
+Check(Town.Width==690 && scout.Inside(-345,-345) && scout.Inside(344,344) && !scout.Inside(345,0) && !scout.Inside(0,-346), "Expanded bounds");
 Check(scout.Known(0,0) && !scout.Known(-30,20) && !scout.CanPlace(Kind.Farm,-30,20) &&
     !scout.BuildRoad(-5,0,-30,0) && !scout.Road(-5,0) &&
     !scout.Decorate(Town.Fine(-30),Town.Fine(20),PlotKind.Flowers), "Unknown ground rejects development");
@@ -66,12 +66,64 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+{
+    var t=new Town();
+    t.TakeControl(0);
+    Check(t.FishFromShore() && !t.FishFromShore(),"One explicit cast");
+    Until(t,()=>t.Workers[0].Timer<100);
+    Check(t.StopFishing() && t.Workers[0].FishingSkill==0 && t.Fish==0,"Cancel before catch");
+    Check(t.FishFromShore(),"Try again");
+    Until(t,()=>t.Workers[0].Catch);
+    Check(t.Fish==0 && t.Workers[0].FishingSkill==1,"Catch in hand");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Until(t,()=>t.Workers[0].Task==Work.Manual);
+    Check(t.Fish==1 && !t.Workers[0].Catch,"Deliver once and retain control");
+    t.ReleaseControl();
+    Check(!t.Place(Kind.Fishery,-7,4) && t.Place(Kind.Fishery,5,4),"Build beside the bank");
+    Until(t,()=>t.Workers.Any(w=>w.Task==Work.Fishing));
+    t.Suspend(1);
+    t.Tick(18);
+    Check(t.Fish==1,"Suspending cancels cast");
+    t.Suspend(1);
+    t.Tick(.05f);
+    Check(t.Workers[0].Task==Work.Fishing,"Practice earns the job when free");
+    Until(t,()=>t.Fish==t.Workers.Count);
+    Check(!t.Workers.Any(w=>w.Task==Work.Fishing),"Stop at enough for supper");
+    t.Fish=2;
+    t.Stock[(int)Good.Bread]=4;
+    t.DayTick=Town.SupperTick-1;
+    t.Tick(.05f);
+    Check(t.LastSupper==t.Workers.Count && t.Fish==0 && t.Available(Good.Bread)==4-(t.Workers.Count-1)/2,"Mixed supper saves bread");
+    Console.WriteLine("Passed bank fishing, practice, interruption, recovery and mixed supper.");
+}
 foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
 {
     var t=Town.NewValley(3,land);
-    Check(t.Map==land && t.LevelYard(0,0) && t.Rise(8,0)==0 && t.Rise(7,0)==0,"Stable hall and crossing");
+    Check(t.Map==land && t.LevelYard(0,0) && t.Rise(t.CrossingX,t.CrossingZ)==0,"Stable hall and crossing");
     Check(t.Available(Good.Log)==(land==Valley.Pine ? 3 : 0) &&
         t.Available(Good.Stone)==(land==Valley.Crown ? 4 : 2),"Opening trade-off");
+    Check(Save(t).Length<300000,"Leave room for a second save");
+    Check(t.Finds.All(f=>t.GardenGround(f.X,f.Z)), "Reachable patches");
+    Check(Enumerable.Range(-12,25).Any(x=>Enumerable.Range(-12,25).Any(z=>t.CanPlace(Kind.Fishery,x,z))),"A starting fishery fits "+land);
+    Check(t.FishFromShore(),"Opening cast "+land);
+    Until(t,()=>t.Fish==1);
+    Check(t.Workers[t.Controlled].Task==Work.Manual,"Fishing returns control");
+    t=Town.NewValley(3,land);
+    for(int row=-Town.Radius;row<Town.MaxCoord;row++)
+    {
+        int x=t.RiverX(row);
+        Check(t.Water(x,row) && t.Inside(x,row)==(row==t.CrossingZ),"Bridge only");
+        Check(Math.Abs(x-t.RiverX(row+1))<=t.HalfWidth(row)+t.HalfWidth(row+1),"Connected channel");
+    }
+    Check(t.TravelTime(-345,-345,344,344)>200,"No overflow on a distant journey");
+    var far=new Town {Map=land};
+    far.TakeControl(0);
+    Check(far.MoveTo(-116,83)=="","Distant walk");
+    far.Tick(8);
+    far=JsonSerializer.Deserialize<Town>(Save(far),options);
+    Until(far,()=>!far.HasTarget);
+    Check(far.Known(-116,83) && far.Workers[0].X==-116 && far.BuildRoad(-116,83,-115,83),"Remote discovery and paving");
+    Check(JsonSerializer.Deserialize<Town>(Save(far),options).Road(-116,83),"Remote restore");
     t.TakeCharge();
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
@@ -235,7 +287,7 @@ Check(pilot.X<7.5f && pilot.Z==3,"No steering through water");
 stick.MoveTo(7,0);
 Until(stick,()=>!stick.HasTarget);
 stick.Tick(2,1,0);
-Check(pilot.X>10 && stick.Worn(8,0)>0 && stick.Known(17,0),"Walk over the bridge, leave tracks and reveal mist");
+Check(pilot.X>10 && !stick.Road(8,0) && stick.Known(17,0),"Walk over the bridge, reveal mist without paving");
 stick.ReleaseControl();
 Until(stick,()=>pilot.Task!=Work.Back);
 Check(stick.Controlled<0,"Dismiss off-grid and return to work");
@@ -266,7 +318,7 @@ Check(moodTown.Workers.Count==8,"Three full dawns to intervene");
 Check(moodTown.Workers[2].Warnings==3 && moodTown.Happiness(moodTown.Workers[2])==0,"Warn after each cold, hungry night");
 var rescued=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
 rescued.Stock[(int)Good.Bread]=4;
-foreach(int x in new[]{-10,-5,5,10}) rescued.Sites.Add(new Site {Kind=Kind.Cottage,X=x,Complete=true});
+foreach(int x in new[]{-10,-5,5,11}) rescued.Sites.Add(new Site {Kind=Kind.Cottage,X=x,Complete=true});
 rescued.Tick(Town.DaySeconds);
 Check(rescued.Workers.Count==8 && rescued.Workers.All(w=>w.Warnings==0 && rescued.Happiness(w)==100),"Supper and housing avert departure");
 moodTown.TakeControl(7);
@@ -675,14 +727,14 @@ foreach(var resident in busyVillage.Workers) resident.Task=Work.Back;
 Check(!busyVillage.OfferBread(false) && busyVillage.Available(Good.Bread)==1,"No free carrier, no charge");
 villageFarm.Stock[(int)Good.Bread]=2;
 Check(villageFarm.OfferBread(false) && !villageFarm.OfferBread(false) && villageFarm.Available(Good.Bread)==1 &&
-    !villageFarm.Known(20,0),"Bread travels before sight");
+    !villageFarm.Known(0,-24),"Bread travels before sight");
 var interrupted=JsonSerializer.Deserialize<Town>(Save(villageFarm),options);
 int envoy=interrupted.Workers.FindIndex(w=>w.Task==Work.Offering);
 Check(interrupted.TakeControl(envoy),"Interrupt envoy");
 Until(interrupted,()=>interrupted.Available(Good.Bread)==2);
-Check(!interrupted.Known(20,0) && interrupted.OfferingDay==0,"Interrupted offering returns the loaf");
+Check(!interrupted.Known(0,-24) && interrupted.OfferingDay==0,"Interrupted offering returns the loaf");
 var crossingGift=JsonSerializer.Deserialize<Town>(Save(villageFarm),options);
-Until(crossingGift,()=>crossingGift.Known(20,0));
+Until(crossingGift,()=>crossingGift.Known(0,-24));
 Check(crossingGift.OfferingDay==1 && !crossingGift.OfferBread(false),"Only once per day");
 crossingGift.Tick(Town.DaySeconds-crossingGift.DayTick/20f+1);
 crossingGift.Stock[(int)Good.Bread]=1;
@@ -727,7 +779,7 @@ while (wilds.Finds.Count>0)
     Check(wilds.Tend(Town.Fine(patch.X),Town.Fine(patch.Z),PlotKind.Gather)=="", "Reach seed patch");
     Until(wilds, () => !wilds.HasTarget);
     Check(wilds.GrainSeeds==grain+patch.GrainSeeds && wilds.FirSeeds==cones+patch.FirSeeds, "One reward per patch");
-    if (patch.X>8) Check(patch.FirSeeds>wild.FirSeeds, "Extra fir seeds across the bridge");
+    Check(patch.FirSeeds==wild.FirSeeds, "Equal yields on either bank");
     wilds = JsonSerializer.Deserialize<Town>(Save(wilds),options);
     Check(wilds.FindAt(patch.X,patch.Z)==null, "Patch depletion survives a checkpoint");
 }
@@ -851,6 +903,22 @@ Check(town.Sites.All(s => s.Complete), "All workshops constructed");
 Check(town.Recipe, "Four loaves unlock biscuits");
 town.BakeBiscuits = true;
 Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
+var fork = new Town();
+Check(fork.BuildRoad(0,1,3,3),"First elbow");
+string oneWay=Save(fork);
+Check(fork.PlanRoad(0,1,3,3,true).Issue=="Already connected by road" &&
+    !fork.BuildRoad(0,1,3,3,true) && !fork.BuildRoad(3,3,0,1) && Save(fork)==oneWay,
+    "A different elbow still connects the same points");
+var gates=new Town();
+Check(gates.Place(Kind.Woodcutter,5,0) && gates.BuildRoad(0,1,5,1) &&
+    gates.BuildRoad(0,1,0,3) && gates.BuildRoad(5,1,5,3),"Gates and two outward branches");
+string openBranches=Save(gates);
+Check(!gates.BuildRoad(0,3,5,3) && !gates.BuildRoad(-1,3,6,3) && Save(gates)==openBranches,
+    "No staged second gate route even when both crossings are internal");
+var corrupt=new Town();
+Check(corrupt.BuildRoad(0,3,5,3),"Independent stretch");
+for(int i=0;i<corrupt.Roads.Length;i++) corrupt.Roads[i]|=gates.Roads[i];
+Check(!corrupt.ValidRoads(),"Reject a reciprocal loop on restore");
 var road = new Town();
 string beforeRoad=Save(road);
 var proposal=road.PlanRoad(0,1,6,1);
@@ -869,7 +937,7 @@ Check(road.BuildRoad(3,0,3,2) && road.RoadEdges(3,1)==15 && road.RoadEdges(3,2)=
 var restoredRoad=JsonSerializer.Deserialize<Town>(Save(road),options);
 Check(restoredRoad.ValidRoads() && restoredRoad.RoadEdges(3,1)==15 && !restoredRoad.BuildRoad(3,2,3,1),
     "Restored connections still protect against paving twice");
-restoredRoad.Roads[Array.IndexOf(restoredRoad.Roads,15)]=0;
+restoredRoad.Roads[Array.FindIndex(restoredRoad.Roads,v=>v!=0)]=0;
 Check(!restoredRoad.ValidRoads(),"Reject a one-sided road in a checkpoint");
 var elbow=new Town();
 var blockedBend=elbow.PlanRoad(-2,0,2,2);
@@ -902,7 +970,7 @@ int Arrival(bool shortcut)
         Check(t.Available(Good.Plank) + t.Carried(Good.Plank) + t.Sites[1].Planks == 3, "Plank on the road");
         if (t.Sites[1].Planks == 1)
         {
-            Check(t.Worn(5, 1) > 0, "Path records traffic");
+            Check(t.Road(5,1)==shortcut, "Delivery preserves the chosen surface");
             return tick;
         }
     }
@@ -943,7 +1011,7 @@ Explore(reach,20,-14);
 Explore(reach,-33,33);
 reach.ReleaseControl();
 Check(reach.Place(Kind.Woodcutter, 20, -14), "Build a logging camp across the river");
-Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -34, 33), "Leave river and border clear");
+Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -345, 33), "Leave river and border clear");
 Check(!reach.BuildRoad(5, 3, 11, 3) && !reach.Road(5, 3), "No roads through water");
 Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
 Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));
@@ -1049,7 +1117,7 @@ var decor = new Town();
 Check(decor.Place(Kind.Farm, -7, -4) && decor.BuildRoad(4, 1, 5, 1), "Prepare decoration boundaries");
 decor.Tick(1);
 string beforeDecor = Save(decor);
-foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-69,0) })
+foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-691,0) })
     Check(decor.DecorationIssue(cell.Item1, cell.Item2, PlotKind.Flowers) != null &&
           !decor.Decorate(cell.Item1, cell.Item2, PlotKind.Flowers), "Reject buildings, yards, roads, bridge, banks and off-map cells");
 foreach (PlotKind invalid in new[] { PlotKind.Plant, PlotKind.Harvest, PlotKind.Walk, PlotKind.Clear, (PlotKind)99 })
@@ -1216,7 +1284,7 @@ var walk = new Town();
 walk.TakeControl(0);
 walk.MoveTo(4, 1);
 Until(walk, () => !walk.HasTarget);
-Check(walk.Worn(4, 1)>0 && !walk.Occupied(Town.StepArea(4, 1)), "Walking must not clear scenery");
+Check(!walk.Road(4,1) && !walk.Occupied(Town.StepArea(4, 1)), "Walking must not clear scenery");
 foreach (int dx in new[]{-1,1})
 foreach (int dz in new[]{-1,1})
 {
@@ -1229,13 +1297,13 @@ foreach (int dz in new[]{-1,1})
     walk.MoveTo(4,1);
     Until(walk,()=>!walk.HasTarget);
 }
-Check((walk.Edges(4,1)&240)==240,"Four distinct diagonal trails");
+Check(Array.TrueForAll(walk.Roads, bits=>bits==0),"Diagonal walks never draw roads");
 Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(1,1,2,0)>.65f,"No corner cuts at bridge or hall");
 var hauling=new Town();
 Check(hauling.Place(Kind.Woodcutter,4,4),"Order a diagonal delivery");
 Until(hauling,()=>hauling.Workers.Any(w=>w.X%1!=0 && w.Z%1!=0));
 Until(hauling,()=>hauling.Sites[1].Complete);
-Console.WriteLine("Passed eight-way travel, trail persistence, corner clearance and automatic diagonal deliveries.");
+Console.WriteLine("Passed eight-way travel, clear ground, corner clearance and automatic diagonal deliveries.");
 var crossing=new Town();
 crossing.TakeControl(0);
 crossing.MoveTo(3,4);

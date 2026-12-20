@@ -1,0 +1,84 @@
+using System;
+
+namespace Hills
+{
+    public partial class Town
+    {
+        public int Fish;
+
+        public bool FishingSpot(int x,int z) => Known(x,z) && z!=CrossingZ &&
+            Math.Abs(x-RiverX(z))==HalfWidth(z)+1;
+
+        // The dry reserve is kept clear of structures. Prefer the same bank
+        // so a nearby hut never needs a detour across the bridge.
+        bool Shore(int x,int z,int range,out int px,out int pz)
+        {
+            px=pz=0;
+            int best=range*range+1, side=x<RiverX(z) ? -1 : 1;
+            for(int j=z-range;j<=z+range;j++)
+            {
+                int i=RiverX(j)+side*(HalfWidth(j)+1);
+                int distance=(i-x)*(i-x)+(j-z)*(j-z);
+                if(distance>=best || !FishingSpot(i,j)) continue;
+                best=distance;
+                px=i;
+                pz=j;
+            }
+            return best<=range*range;
+        }
+
+        public bool FishFromShore()
+        {
+            if(Controlled<0 || Depth>0) return false;
+            var w=Workers[Controlled];
+            if(w.Task!=Work.Manual || !Shore(Parent(Fine(w.X)),Parent(Fine(w.Z)),14,out int x,out int z)) return false;
+            HasTarget=HeadingUnderground=PackHarvest=false;
+            ChopTicks=0;
+            Tool=PlotKind.Walk;
+            StartCast(w,-1,x,z);
+            return true;
+        }
+
+        public bool StopFishing()
+        {
+            if(Controlled<0 || Workers[Controlled].Task!=Work.Fishing) return false;
+            var w=Workers[Controlled];
+            w.Timer=0;
+            BeginManual(w);
+            return true;
+        }
+
+        void StaffHut(Site hut,int index,Worker fisher)
+        {
+            int supply=Fish;
+            foreach(var w in Workers) if(w.Catch || w.Task==Work.Fishing) supply++;
+            if(supply>=Workers.Count) { hut.Status="Supper covered"; return; }
+            if(fisher==null) { hut.Status="Needs a fisherman"; return; }
+            if(!Shore(hut.X,hut.Z,6,out int x,out int z)) { hut.Status="Explore the shore"; return; }
+            StartCast(fisher,index,x,z);
+            hut.Status="Fisherman · "+fisher.Name;
+        }
+
+        void StartCast(Worker w,int index,int x,int z)
+        {
+            w.PickupX=x;
+            w.PickupZ=z;
+            w.SiteIndex=index;
+            w.Task=Work.Fishing;
+            w.Revision=-1;
+            int ticks=160-20*w.FishingSkill;
+            w.Timer=index<0 ? ticks : VillageWork(w,ticks);
+            w.Status="Walking to the bank";
+        }
+
+        void Cast(Worker w)
+        {
+            if(!Walk(w,w.PickupX,w.PickupZ)) return;
+            if(w.Timer%20==0) w.Status=$"Fishing · {w.Timer/20}s";
+            if(--w.Timer>0) return;
+            w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
+            w.Catch=true;
+            w.GoHome();
+        }
+    }
+}

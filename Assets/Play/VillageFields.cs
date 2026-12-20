@@ -9,7 +9,7 @@ namespace Hills
         {
             SelectSite(0,false);
             atKeeper=true;
-            FrameWork(Town.CrossingX,ValleyWorld.KeeperZ);
+            FrameWork(Town.KeeperX,Town.KeeperZ);
         }
 
         void FrameWork(int x,int z)
@@ -34,13 +34,13 @@ namespace Hills
             string reason=waiting ? "A villager is bringing the loaf." : asleep ? (town.Sunlit ? "Sunlight ripens tended grain until dawn." : "The keeper sleeps until dawn.") :
                 bread==0 ? "Bake a loaf to make an offering." : !town.Workers.Exists(w=>w.Task==Work.Idle) ?
                 "Waiting for a free carrier." : "";
-            Label(x,y+5,261,40,"The river keeper",23,true,Gold);
+            Label(x,y+5,261,40,"The hill keeper",23,true,Gold);
             Label(x,y+46,316,38,$"Hall · {bread} bread    Supper · {town.SupperCost}",17,true);
-            Label(x,y+84,316,56,reason!="" ? reason : "Sunlight ripens tended grain until dawn. Far sight lifts mist beyond the bridge.",16);
+            Label(x,y+84,316,56,reason!="" ? reason : "Sunlight ripens tended grain until dawn. Far sight lifts mist in the hills.",16);
             bool ready=reason=="";
             if(Button(x,y+150,316,town.CanBless ? "Sunlight  ·  1 bread" : "Sunlight needs a sown bed",false,ready && town.CanBless))
                 SendLoaf(true);
-            if(Button(x,y+200,316,town.CanScout ? "Far sight  ·  1 bread" : "Far bank revealed",true,ready && town.CanScout))
+            if(Button(x,y+200,316,town.CanScout ? "Far sight  ·  1 bread" : "Hills revealed",true,ready && town.CanScout))
                 SendLoaf(false);
         }
 
@@ -48,15 +48,15 @@ namespace Hills
         {
             if(!town.OfferBread(sun)) return;
             Deselect();
-            // Frame the crossing and the land the carrier is about to reveal.
+            // Frame the hills and the land the carrier is about to reveal.
             // Set the view once, so dragging away still works during the trip.
             if(!sun)
             {
-                world.Focus(Town.CrossingX+6,0);
+                world.Focus(Town.KeeperX,Town.KeeperZ-6);
                 zoom=narrow ? 16 : 9;
             }
             else zoom=8;
-            Notice("A loaf is on its way to the bridge.");
+            Notice("A loaf is on its way to the keeper.");
         }
     }
 }

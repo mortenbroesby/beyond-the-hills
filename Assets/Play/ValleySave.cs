@@ -36,7 +36,7 @@ namespace Hills
                 if(save==null || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
-                    t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
+                    t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
                     t.LastDiners<0 || t.LastDiners>8 || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
@@ -49,7 +49,7 @@ namespace Hills
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
                     t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
-                if(t.Discovered?.Length!=Town.Cells || !t.Known(0,0) || !t.ValidRoads() || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
+                if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidRoads()) return null;
                 for(int i=1;i<=3;i++)
                     if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
                 if(t.Depth>0 || t.HeadingUnderground)
@@ -60,17 +60,22 @@ namespace Hills
                         (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return null;
                 }
                 foreach(var tree in t.Trees)
-                    if(tree==null || tree.Kind!=PlotKind.Sapling || !Town.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
+                    if(tree==null || tree.Kind!=PlotKind.Sapling || !t.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
                 foreach(var find in t.Finds)
-                    if(find==null || !Town.Inside(find.X,find.Z)) return null;
+                    if(find==null || !t.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(!t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                    if(s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
+                        !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 int faces=0;
                 foreach(var w in t.Workers)
                 {
                     if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     faces|=1<<w.Face;
-                    if(!Enum.IsDefined(typeof(Work),w.Task) ||
+                    if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
+                        (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||
+                        (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
+                            (w.SiteIndex==-1 ? t.Controlled<0 || t.Workers[t.Controlled]!=w :
+                                w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
                         (w.Task==Work.Offering && (w.Cargo!=Good.Bread || !t.KeeperAwake)) ||
                         ((w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) &&
                             (w.Field<0 || w.Field>1 || w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Farm)) ||

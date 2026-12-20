@@ -229,7 +229,7 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? 304 : 216,y=H-height-38;
+            float x=(W-328)/2,height=Personal ? 354 : 216,y=H-height-38;
             StonePanel(new Rect(x,y,328,height));
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
@@ -267,6 +267,16 @@ namespace Hills
                     Choose(PlotKind.Walk);
                 }
                 y+=210;
+                var fisher=town.Workers[town.Controlled];
+                bool casting=fisher.Task==Work.Fishing;
+                if(Button(x+4,y,320,casting ? "Cancel fishing" : $"Fish from shore  ·  Skill {fisher.FishingSkill}/3",size:16))
+                {
+                    if(casting) town.StopFishing();
+                    else if(town.FishFromShore()) Choose(PlotKind.Walk);
+                    else Notice(fisher.Task==Work.Manual ? "Explore closer to a riverbank" : "Finish delivery first");
+                    orders=false;
+                }
+                y+=50;
             }
             else
             {
@@ -312,7 +322,8 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":""),worker.Status);
+                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":""),
+                    worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
@@ -342,7 +353,7 @@ namespace Hills
                 Heading("Village hall",town.Workers.Count+" villagers");
                 if(town.KeeperAwake)
                 {
-                    if(Button(x,y+95,316,"Visit the river keeper")) MeetKeeper();
+                    if(Button(x,y+95,316,"Visit the hill keeper")) MeetKeeper();
                 }
                 else Detail(15,"Village stores");
                 if(Button(x,y+150,152,"Inventory")) Open(Panel.Goods);
@@ -367,6 +378,8 @@ namespace Hills
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
             bool farm=s.Complete && s.Kind==Kind.Farm;
             if(farm) FieldReport(s,x,y);
+            else if(s.Complete && s.Kind==Kind.Fishery)
+                Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
