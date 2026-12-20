@@ -128,9 +128,9 @@ There is one paid delivery per day. At dawn an unfinished parcel expires without
 
 ### Find the missing surveyor
 
-After three deliveries, return to the trading post as Runa. Choose **Search → Accept search**. There’s no deadline. You can still take a parcel, but its dawn deadline keeps running.
+After three deliveries, return to the trading post as Runa. Choose [**Search → Accept search**](captures/SurveyOffer.png). There’s no deadline. You can still take a parcel, but its dawn deadline keeps running.
 
-Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Trading post → Search**. At the lost cabin, choose **Enter cabin** and **Show the surveyor the way home**. You can do this even if you already emptied the chest. The surveyor’s chart reveals land beyond the cabin once per valley. Revisit **Trading post → Chart** to read the outcome.
+Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Trading post → Search**. At the [lost cabin](captures/SurveyShelter.png), choose **Enter cabin** and **Show the surveyor the way home**. You can do this even if you already emptied the chest. The surveyor’s chart reveals land beyond the cabin once per valley. Revisit **Trading post → Chart** to read the outcome.
 
 ### Paths beyond the bridge
 
