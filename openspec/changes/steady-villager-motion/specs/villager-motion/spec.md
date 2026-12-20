@@ -17,3 +17,10 @@ The game SHALL preserve visible position during resident selection.
 #### Scenario: Take over at the hall
 - **WHEN** the player takes control of a waiting resident
 - **THEN** the resident remains in place and the camera follows visible feet without snapping to the gate at normal motion settings
+
+### Requirement: Momentum
+Walkers SHALL visibly accelerate, brake and turn through a reversal while preserving immediate input and deterministic work timing.
+
+#### Scenario: Reverse the stick
+- **WHEN** a resident walking at speed receives the opposite direction
+- **THEN** their visible stride slows before travelling back and their body turns over multiple frames

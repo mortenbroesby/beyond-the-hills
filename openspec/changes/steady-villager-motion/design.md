@@ -9,3 +9,7 @@ Owner amendment · Treat roads as decoration. Remove surface bonuses from all ro
 ## Risks
 
 Check arrival estimates, crowded gates, worker deliveries, saved motion and manual panning. Removing the bonus may change optimal routes.
+
+## Owner amendment · momentum
+
+Ease visible movement and bound rotation for residents and workers, including exact reversals. Keep orders responsive. Keep the camera and character on the same visual sample. Do not change simulation deadlines or move stationary neighbours for a passing body.
