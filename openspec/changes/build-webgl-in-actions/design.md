@@ -5,3 +5,5 @@ Use a digest-pinned WebGL editor matching ProjectVersion. Measure disk before an
 Separate unprivileged tests from a main-only licensed build using a restricted GitHub environment. Keep secrets out of PRs, logs, artifacts and publishing jobs. Confirm entitlement and obtain owner consent before storing credentials. Run ValleyBuild.Web, forwarding the existing valley workflow number as VALLEY_RELEASE inside the container. Package the explicit web assets on Linux with version.json and cache keys. Fail on mismatches and smoke-test actual WebGL in portrait and landscape.
 
 Keep the Mac queue authoritative during trials. Only switch after proof, draining pending work and stopping the installed agent before enabling a single ordered cloud publisher. Keep valley.yml numbering, release ZIP, Pages and public URL. Verify the live SHA before advancing. On failure stop the cloud publisher before restarting the Mac at the last verified release. Do not publish a stale rerun over a newer release.
+
+Before license setup, rehearse packaging and smoke tests with a checksum-pinned published player in a separate unprivileged job. Use short-lived browser evidence only.

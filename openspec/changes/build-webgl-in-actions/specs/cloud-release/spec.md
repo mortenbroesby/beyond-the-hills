@@ -22,3 +22,8 @@ The project SHALL build and publish tested main pushes on standard hosted runner
 - **THEN** release the tested ZIP once in order and verify the tag, loader, menu, Settings and public version agree
 - **WHEN** a build fails or an older run retries
 - **THEN** preserve the newer working deployment and support a single-publisher rollback
+
+#### Scenario: Independent rehearsal
+
+- **WHEN** a pinned existing release is replayed without editor credentials
+- **THEN** Linux packaging rejects mismatched versions or missing assets and a browser loads the repacked game in both layouts with screenshots, without claiming a new build
