@@ -46,7 +46,7 @@ namespace Hills
         public int Carried(Good g)
         {
             int count = 0;
-            foreach (Worker w in workers) if (w.Cargo == g) count++;
+            foreach (Worker w in workers) if (w.Cargo == g) count+=w.LoadCount;
             return count;
         }
 

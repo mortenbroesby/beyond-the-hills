@@ -226,7 +226,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Villagers-Fish+1)/2;
+        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish+1)/2;
         public int Beds
         {
             get
@@ -394,6 +394,9 @@ namespace Hills
                 int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
                 int portions=PackedSupper ? 0 : Math.Min(Fish,Villagers);
                 Fish-=portions;
+                int smoked=PackedSupper ? 0 : Math.Min(SmokedFish,Villagers-portions);
+                SmokedFish-=smoked;
+                portions+=smoked;
                 Take(Good.Bread, loaves);
                 Today.Supper+=loaves;
                 LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);
