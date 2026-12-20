@@ -28,3 +28,12 @@ The interface SHALL keep orange primary actions and avoid brown faces and dotted
 #### Scenario: Secondary choice
 - **WHEN** a player opens the menu, Build, pack, tools or research
 - **THEN** the quieter slate surfaces have no end studs, the amber action remains distinct and locked projects retain their grey art and explanations
+
+### Requirement: Readable detail at larger scales
+The game SHALL keep the approved amber and slate treatment sharp and consistent across menu sizes.
+#### Scenario: Village knowledge
+- **WHEN** a study opens on a wide screen or phone
+- **THEN** the detail area uses a dedicated panel, clear portrait or school, visible progress and readable action without enlarged button corners
+#### Scenario: High density display
+- **WHEN** a player views controls at high resolution
+- **THEN** labels and artwork retain fine edges without changing the controls or the layout scale
