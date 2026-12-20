@@ -79,9 +79,12 @@ namespace Hills
 
         void PlanConstruction()
         {
-            if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
+            if (Steward < 0 || Temporary || DayTick >= NightTick) return;
+            // Found the camp on the first live tick, after the player has chosen
+            // a role. The workshop clock then runs while the crew builds the hall.
+            if (!HallReady && Sites[0].Suspended) { FoundHall(); return; }
+            if (++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
-            if(!HallReady) { FoundHall(); return; }
             var order = NextOrder();
             if (order.Ready && Place(order.Project,order.X,order.Z)) PlanningRound++;
         }
@@ -93,8 +96,12 @@ namespace Hills
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
-            if(!HallReady) return (Kind.Hall,0,0,0,Sites[0].Suspended,
-                Sites[0].Suspended ? $"Hall · 1 plank in {(PlanningInterval-PlanningTicks+19)/20}s" : Sites[0].Status);
+            if(!HallReady)
+            {
+                if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
+                bool ready=CanSpendPlank(Kind.Hall);
+                return (Kind.Hall,0,0,0,ready,ready ? "Build the hall now · 1 plank" : "Hall needs one spare plank.");
+            }
             int facts=0, pending=0;
             for(int i=1;i<Sites.Count;i++)
             {

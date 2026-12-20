@@ -92,8 +92,78 @@ town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+var rooms = new Town();
+Check(rooms.Place(Kind.Cottage,-5,0),"Cottage order");
+var houseSite=rooms.Sites[1];
+rooms.TakeControl(0);
+Check(!rooms.AtDoor(houseSite),"No entry during construction");
+houseSite.Complete=true;
+Check(!rooms.AtDoor(houseSite),"No entry from hall");
+Explore(rooms,-5,1);
+Check(rooms.AtDoor(houseSite) && rooms.Beds==2,"Walk to the door");
+var visit=new CottageVisit(houseSite);
+Check(!visit.Step(0) && !visit.Place(7) && !visit.Place(-1) && visit.Step(4) && !visit.Place(4),"Reserve door and feet");
+Check(visit.Place(3) && !visit.Place(5) && !visit.Step(3),"One solid stool");
+rooms.Tick(1);
+Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit");
+var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
+Check(restoredHouse.Stool==3 && new Site().Stool==-1,"Layout belongs to the cottage");
+visit.Remove();
+Check(visit.Step(3) && rooms.AtDoor(houseSite) && rooms.Beds==2,"Clear floor, safe exit");
+for(int stool=0;stool<9;stool++)
+{
+    if(stool==CottageVisit.Door) continue;
+    var room=new CottageVisit(new Site());
+    Check(room.Place(stool) && room.NextStep(stool)==-1 && room.NextStep(9)==-1,"No route into furniture or outside");
+    for(int target=0;target<9;target++)
+    {
+        if(target==stool) continue;
+        for(int hops=0;hops<8 && room.Feet!=target;hops++)
+            Check(room.Step(room.NextStep(target)) && room.Feet!=stool,"Every step follows open floor");
+        Check(room.Feet==target && room.NextStep(target)==-1,"Every open tile reachable");
+    }
+}
+Console.WriteLine("Passed cottage routes around every stool position.");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
 ValleyTests.Run();
+foreach(var mode in Enum.GetValues<Difficulty>())
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var growing=Town.NewValley(3,land,mode);
+    growing.Tick(5);
+    Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
+        growing.Available(Good.Plank)==2 && growing.Workers.Any(w=>w.SiteIndex==0)),
+        $"Steward commissions a staffed hall within five seconds on {land} {mode}");
+    growing.Tick(25);
+    Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first relaxed workshop");
+    var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
+    managed.TakeCharge(true);
+    managed.Tick(40);
+    Check(managed.Sites.Count==1 && !managed.NextOrder().Ready,"Manual planning freezes orders");
+    managed=JsonSerializer.Deserialize<Town>(Save(managed),options);
+    Check(managed.TakeControl(managed.Player) && managed.NextOrder().Ready,"Resume the steward");
+    managed.Tick(6);
+    Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
+    growing.Tick(30);
+    Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion in the first minute");
+    growing.Tick(4*Town.DaySeconds);
+    Check(growing.Workers.Count==8 && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
+        growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
+}
+var appointed=Town.NewValley();
+appointed.TakeCharge();
+appointed.Tick(45);
+Check(appointed.Sites[0].Suspended && appointed.Appoint(2) && appointed.NextOrder().Ready,
+    "A new steward can take over a manual camp");
+appointed.Tick(.05f);
+Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall on the next live tick");
+appointed.Tick(28);
+appointed.TakeCharge(true);
+Check(appointed.Appoint(2),"Council resumes the same steward");
+appointed.Tick(7);
+Check(appointed.Sites.Count==2,"Council resume also keeps elapsed planning time");
+Console.WriteLine("Passed delegated founding, handoff and growth across maps and difficulties.");
+
 foreach(var land in Enum.GetValues<Valley>())
 {
     var easy=EasyStart(2,land);
