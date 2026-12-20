@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -78,6 +78,7 @@ namespace Hills
 
         void ClearScene()
         {
+            if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
             town=null;
@@ -125,6 +126,7 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
+            if(panel==Panel.Cottage) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
@@ -276,8 +278,9 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine)
+            if(panel==Panel.Mine || panel==Panel.Cottage)
             {
+                if(panel==Panel.Cottage) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 Advance(Min(.25f,Time.unscaledDeltaTime));
                 return;
@@ -390,6 +393,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             world.Refresh(paused ? 0 : dt,reduced);
+            if(panel==Panel.Cottage) AdvanceRoom(dt);
         }
 
         Vector2 press,last;
@@ -464,7 +468,7 @@ namespace Hills
             if(touch && finger.phase==TouchPhase.Canceled) { dragging=steering=false; return; }
             bool down=touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0);
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
-            if(touch && WalkingMode)
+            if(touch && WalkingMode && site<0)
             {
                 var delta=HudPoint(point)-StickCentre;
                 if(down && delta.magnitude<61) { steering=true; dragging=false; }
@@ -555,9 +559,21 @@ namespace Hills
             {
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
+                    Deselect();
                     // A ripe crop can project over the chest when the camera turns.
                     if(SelectHarvest(cell,at,point)) return;
                     if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
+                    // Only intercept taps on the cottage itself. Keep open ground walkable.
+                    float reach=Screen.height/(2*world.Size);
+                    int cottage=-1;
+                    for(int i=1;i<town.Sites.Count;i++)
+                    {
+                        var house=town.Sites[i];
+                        if(house.Kind!=Kind.Cottage || !house.Complete) continue;
+                        float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
+                        if(distance<reach) { cottage=i; reach=distance; }
+                    }
+                    if(cottage>=0) { SelectSite(cottage,false); return; }
                     Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));

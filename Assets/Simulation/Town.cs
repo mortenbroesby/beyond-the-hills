@@ -20,6 +20,7 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
+        public int Stool=-1;
         public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;
