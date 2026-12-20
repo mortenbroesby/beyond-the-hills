@@ -3,7 +3,7 @@
 - [x] 1.1 Model the hall, clear the approach and use actual depth.
 - [x] 1.2 Model shared firs and integrate them with growth, harvesting and nearby woodland.
 - [x] 1.3 Verify geometry, route clearance, forestry, simulation and packaged Mac captures.
-- [ ] 1.4 Build WebGL, check portrait and landscape, share the live scene.
+- [x] 1.4 Build WebGL, check portrait and landscape, share the live scene.
 - [ ] 1.5 Review the combined scene with the owner before broader conversion.
 
 ## Mac evidence · 20 December 2026
@@ -18,3 +18,7 @@ Renderer 355f7a9. Decisions 08, 11, 22 and 26. The [starting hall](../../../Asse
 ## Owner review
 
 Compare the [quieter crossing](../../../art/references/3d/quiet-crossing.png) with the combined scene. Judge whether the doorway, residents, timber and trunks fit one scale. The silhouettes are more angular than the reference. Foliage can cover hands during chopping. The solid hall completely hides a resident directly behind it. The review does not imply approval of the remaining cast, workshop catalogue, water simulation or interface.
+
+## WebGL evidence · 20 December 2026
+
+`ValleyBuild.Web` passed. Chrome with software WebGL showed v1.0 on both loaders, 390 × 844 and 844 × 390. Tapped Play in portrait, [zoomed out](../../../captures/HallPortrait.png), changed to 980 × 590 and [walked Marta past the hall](../../../captures/HallWalk.png). First harvest advanced to 1/5. Headless Chrome reported an AudioContext device or renderer error. Web audio, physical phone performance and Windows remain unverified.
