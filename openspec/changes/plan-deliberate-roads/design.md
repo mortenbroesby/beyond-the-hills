@@ -15,3 +15,7 @@ Unpaved carries stay legal under decision 02. An empty road can still be a poor 
 Workers approach a worksite at (X, Z + 1). Let the player start from the hall gate directly, or select a building footprint as an endpoint to use its gate. Only the endpoint snaps. Intermediate buildings still block the line. Leave side access strips selectable. Compare each endpoint trip before confirmation. Use an outline for every cell on the terrain and a broken outline on an invalid proposal.
 
 Cache map, discovery and forestry revisions with each preview. Use a separate forestry counter so cutting a fir does not force workers to recalculate walking routes.
+
+## One route per pair (20 December 2026)
+
+Maintain a forest of paved connections. Check the entire proposed network for cycles during preview, confirmation and checkpoint validation, including a route that touches the same tree twice midway. This also protects gates built later. Joining separate networks and extending a branch remain legal. This supersedes unrestricted crossings. Use the same road bits for meadow and chart. Remove the obsolete walking trail mask and saved wear data. Preserve movement, discovery, delivery timing, gate selection, forestry invalidation and road occupancy. No road removal tool in this change.

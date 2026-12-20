@@ -6,7 +6,11 @@
 - [x] 4. Exercise planning, rejection, restoration and preview clearing in player proof, touch and mouse. Check combined settlement behaviour and update the manual.
 - [x] 4.1 Verify the hall shortcut and a workplace gate as route endpoints.
 - [x] 4.2 Verify an open preview refreshes on felling and replanting.
-- [ ] 5. Owner playtest of route clarity and the value of the shortcut.
+- [x] 5. Owner review of version 36 found layered paths and duplicate connections.
+- [ ] 6. Reproduce alternate routes and test direct, staged, intermediate, reversed and restored loops.
+- [ ] 7. Enforce a single route and remove automatic tracks from the meadow, chart and checkpoint.
+- [ ] 8. Verify delivery, walking, branches and rejection in simulation and player. Update decision 02 and onboarding.
+- [ ] 9. Owner review of the corrected road network.
 
 ## Evidence
 
