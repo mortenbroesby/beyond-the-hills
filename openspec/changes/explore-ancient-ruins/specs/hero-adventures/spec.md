@@ -26,3 +26,7 @@ The valley SHALL contain one reachable hidden ruin with a voluntary, single-use 
 #### Scenario: Restore the ruin
 - **WHEN** the game restores a same-build checkpoint
 - **THEN** preserve location, odds outcome and claim status and reject impossible outcomes
+
+#### Scenario: Steer onto the entrance
+- **WHEN** Runa stops anywhere on the ruin approach tile after free steering
+- **THEN** allow inspection and the same explicit reward choices as a tapped route while rejecting adjacent tiles

@@ -10,3 +10,5 @@
 - Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `ValleyBuild.Mac` and `-valleyProof` logged “VALLEY four ruin bearings, choice and compass recovery passed” and “VALLEY PASS” at 844×390 and 390×844. The proof reached the [arch](../../../captures/TrailRuins.png) after the surveyor, picked it at all four bearings, left the [choice](../../../captures/RuinChoice.png), restored, won the seeded roll and restored the [pack](../../../captures/CompassPack.png). No courier prerequisite.
 - `openspec validate --all --strict`, `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed. [PR #57](https://github.com/mortenbroesby/beyond-the-hills/pull/57) tracks integration.
 - The vault is a choice at the arch. The compass stays in the hero record and does not occupy a slot. Browser and physical phone play remain open. Is a 12-tile sight radius worth risking the supplies?
+
+- [ ] 6. Reproduce fractional steering at the arch, verify the whole approach tile and reject an adjacent tile.
