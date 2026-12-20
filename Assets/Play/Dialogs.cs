@@ -126,7 +126,7 @@ namespace Hills
                             else if(!town.Demolish(site)) Notice("Cannot demolish this workshop yet.");
                             Deselect(); Map();
                         }
-                        else Open(Panel.Roles);
+                        else Open(Panel.Maps);
                     }
                     break;
                 case Panel.Goods:

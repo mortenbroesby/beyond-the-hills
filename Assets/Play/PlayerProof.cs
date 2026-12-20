@@ -1254,10 +1254,13 @@ namespace Hills
                         ClearScene();
                         saved=null;
                         EnterValley();
-                        if(panel!=Panel.Roles || playing) throw new Exception("Fresh role choice");
+                        if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
+                        Open(Panel.Roles);
                         Shot("ChooseRole");
                         return;
                     case 335:
+                        Back();
+                        if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
                         Back();
                         if(panel!=Panel.Title || playing) throw new Exception("Role choice back");
                         BeginRole(true);
@@ -1440,7 +1443,48 @@ namespace Hills
                         world.Size=zoom=narrow ? 3.9f : .985f;
                         Shot("VillageCast");
                         return;
-                    case 352:
+                    case 359:
+                        ClearScene();
+                        Open(Panel.Maps);
+                        Shot("ChooseValley");
+                        return;
+                    case 360: case 361: case 362:
+                        chosenValley=(Valley)(frame-360);
+                        BeginRole(false);
+                        if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
+                        BeginRole(true);
+                        if(Personal || town.Map!=chosenValley || !Save()) throw new Exception("Village map");
+                        ClearScene();
+                        EnterValley();
+                        if(town.Map!=chosenValley || Personal) throw new Exception("Map restore");
+                        world.Size=zoom=narrow ? 14 : 9;
+                        for(int mapTurn=0;mapTurn<4;mapTurn++)
+                        {
+                            TurnView(1);
+                            foreach(var xy in new[]{new Vector2(4.3f,1.1f),new Vector2(-4.3f,-5.2f),new Vector2(8,0)})
+                            {
+                                var pixel=world.View.WorldToScreenPoint(world.Ground(xy.x,xy.y));
+                                if(Vector2.Distance(world.GroundAt(pixel),xy)>.01f) throw new Exception("Terrain projection "+chosenValley);
+                            }
+                        }
+                        toast="";
+                        Shot("Terrain"+chosenValley);
+                        return;
+                    case 363:
+                        PlaceMode(Kind.Farm);
+                        target=new Vector2Int(5,0);
+                        if(town.CanPlace(Kind.Farm,5,0)) throw new Exception("Slope accepted");
+                        Shot("SlopePreview");
+                        return;
+                    case 364:
+                        RoadMode();
+                        RoadPoint(new Vector2Int(6,1));
+                        RoadPoint(new Vector2Int(1,1));
+                        if(roadPlan.Issue!=null || roadPlan.Before<=2.25f) throw new Exception("Climb omitted");
+                        Shot("UphillRoad");
+                        Debug.Log("VALLEY terrain, restore, projection and climbing passed");
+                        return;
+                    case 365:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

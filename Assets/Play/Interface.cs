@@ -119,7 +119,8 @@ namespace Hills
             {
                 if(panel==Panel.Map) Hud();
             }
-            if(panel==Panel.Roles) RoleChoice();
+            if(panel==Panel.Maps) ChooseValley();
+            else if(panel==Panel.Roles) RoleChoice();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && (panel==Panel.Map || panel==Panel.Settings))
             {

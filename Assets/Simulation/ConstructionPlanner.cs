@@ -137,12 +137,14 @@ namespace Hills
             int stones = StoneCost(kind);
             if (Available(Good.Stone)<stones)
                 return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
-            for(int ring=5;ring<Radius;ring+=5)
+            // The Crown shelf has room for workshops four steps apart.
+            int spacing=Map==Valley.Crown ? 4 : 5;
+            for(int ring=spacing;ring<Radius;ring+=spacing)
             {
                 int bx=0,bz=0;
                 long best=long.MaxValue;
-                for(int z=-ring;z<=ring;z+=5)
-                    for(int x=-ring;x<=ring;x+=5)
+                for(int z=-ring;z<=ring;z+=spacing)
+                    for(int x=-ring;x<=ring;x+=spacing)
                     {
                         if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
                         // Vary the setback and lane on each order. Keep the

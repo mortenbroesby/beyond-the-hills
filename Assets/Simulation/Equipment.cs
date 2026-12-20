@@ -9,9 +9,11 @@ namespace Hills
         public int Player;
         public bool Temporary;
 
-        public static Town NewValley(int seed=0)
+        public static Town NewValley(int seed=0,Valley map=Valley.Meadow)
         {
-            var valley = new Town { LayoutSeed=seed, PackedSupper=true };
+            var valley = new Town { Map=map, LayoutSeed=seed, PackedSupper=true };
+            if(map==Valley.Pine) valley.Stock[(int)Good.Log]+=3;
+            if(map==Valley.Crown) valley.Stock[(int)Good.Stone]+=2;
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
             valley.Appoint(1);

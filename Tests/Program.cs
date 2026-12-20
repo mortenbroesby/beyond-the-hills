@@ -66,6 +66,45 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
+{
+    var t=Town.NewValley(3,land);
+    Check(t.Map==land && t.LevelYard(0,0) && t.Rise(8,0)==0 && t.Rise(7,0)==0,"Stable hall and crossing");
+    Check(t.Available(Good.Log)==(land==Valley.Pine ? 3 : 0) &&
+        t.Available(Good.Stone)==(land==Valley.Crown ? 4 : 2),"Opening trade-off");
+    t.TakeCharge();
+    foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
+    var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(resumedMap.Map==land && resumedMap.Stock.SequenceEqual(t.Stock),"Resume chosen map");
+    if(land==Valley.Meadow)
+        Check(t.CanPlace(Kind.Farm,5,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
+    else
+    {
+        bool pine=land==Valley.Pine;
+        int x=pine ? 0 : 5, z=pine ? -5 : 0;
+        Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==3,"Reject unlevel yard before spending");
+        int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
+        var roadPlan=t.PlanRoad(a,b,c,d);
+        Check(roadPlan.Issue==null && roadPlan.Before>5*.45f && roadPlan.After<roadPlan.Before &&
+            t.BuildRoad(a,b,c,d) && t.TravelTime(a,b,c,d)==roadPlan.After &&
+            t.TravelTime(c,d,a,b)<roadPlan.After,"Uphill forecast and return");
+        var hillWalker=t.Workers[0];
+        hillWalker.X=a; hillWalker.Z=b; hillWalker.Task=Work.Idle;
+        Check(t.TakeControl(0) && t.MoveTo(c,d)=="","Cross a ramp");
+        int ticks=0;
+        while(t.HasTarget && ticks<200) { t.Tick(.05f); ticks++; }
+        Check(hillWalker.X==c && hillWalker.Z==d && ticks==Math.Round(roadPlan.After*20),"Forecast matches real steps");
+    }
+    foreach(int seed in new[]{0,3,7})
+    {
+        var governed=Town.NewValley(seed,land);
+        governed.Tick(600);
+        Check(governed.Recipe && governed.Beds>=2 && governed.Sites.All(s=>governed.LevelYard(s.X,s.Z)),
+            $"Steward bread and level yards on {land} seed {seed} · {governed.NextOrder()}");
+    }
+    Console.WriteLine("Passed terrain opening, routes and independent bread on "+land);
+}
+
 {
     var t=new Town();
     Check(!t.Known(-17,5) && t.SendHero(0,0) && !t.Known(-17,5),"Scout before building");

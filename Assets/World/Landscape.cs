@@ -27,18 +27,20 @@ namespace Hills
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
         // and moisture meet at irregular edges, with no tile boundaries.
-        static Color Habitat(float x,float z)
+        Color Habitat(float x,float z)
         {
             float warp=10*(PerlinNoise(21+x*.078f,35+z*.078f)-.5f);
             float wet=SmoothStep(1,0,InverseLerp(1.35f,5.3f,Abs(x-8)+warp*.28f));
             float spruce=SmoothStep(0,1,InverseLerp(3,14,z-x*.52f+warp))*(1-wet);
             float birch=SmoothStep(0,1,InverseLerp(3,14,-z+x*.38f-warp))*(1-wet);
+            if(town.Map==Valley.Pine) spruce=Max(spruce,.8f*(1-wet)*Clamp01((Abs(z)-3)/3));
+            if(town.Map==Valley.Crown && x<7) birch=Max(birch,.7f*(1-wet));
             return new Color(spruce,birch,wet,1);
         }
 
         void Landscape()
         {
-            const int n=240;
+            const int n=180;
             var vertices = new Vector3[(n+1)*(n+1)];
             var habitats=new Color32[vertices.Length];
             var indices = new int[n*n*6];
@@ -46,7 +48,7 @@ namespace Hills
                 for (int i=0; i<=n; i++)
                 {
                     int k=j*(n+1)+i;
-                    vertices[k]=Ground(i*.75f-90,j*.75f-90);
+                    vertices[k]=Ground(i-90,j-90);
                     habitats[k]=Habitat(vertices[k].x,-vertices[k].z);
                     if (i==n || j==n) continue;
                     int t=(j*n+i)*6;
@@ -94,7 +96,7 @@ namespace Hills
 
         void Woodland()
         {
-            var random=new System.Random(391);
+            var random=new System.Random(391+71*(int)town.Map);
             var used=new HashSet<Vector2Int>();
             float Roll() => (float)random.NextDouble();
             int extent=50*Town.Subdivisions;

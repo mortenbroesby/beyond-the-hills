@@ -12,3 +12,7 @@
 - New building proportions raise the roof and eaves together. [Compare the mill](../../../captures/MillBearings.gif) and [cottage](../../../captures/FinishedCottage.png). The doors, foundations, water level and occupied parcels are unchanged.
 - The [web template](../../../Assets/WebGLTemplates/Valley/index.html) permits up to 2.25× pixel density. The initial viewport limits supersampling to about 2.4 million pixels, with a floor of native CSS resolution. Physical phone performance and owner review are still open. Check the sense of scale between people and their doorways.
 - `ValleyBuild.Web` succeeded. Chrome touch emulation with device pixel ratio 3 gave a canvas of 878 × 1899 at 390 × 844. Entered as Marta, dismissed guidance and switched to Village. At 980 × 642 both Foot treadle and Waterwheel appeared on valid sites. Confirmed the riverside order, observed Marta bringing a plank and checked the [completed mill](../../../captures/RiverWorkshopWeb.jpg). The preview build showed v1.0 during portrait and landscape loading, on the title and in Settings. No Safari or physical-device test.
+
+## Three-valley integration
+
+Merged the map selector and terrain from ff4660d. The slope warning takes priority over the mill label. On level sites the site determines the mechanism and leaves production unchanged. Proof frames 350–351 check the mill and cast before terrain frames 359–365. All 27 simulation groups passed with `dotnet run --project Tests -c Release`, including independent bread production in all three valleys.

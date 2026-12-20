@@ -35,13 +35,13 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 - [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, wildlife and folklore. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
 - [ ] **M7 · Accept the playable migration** (26–30). Recheck [release conditions](../README.md#build-and-check), controls, same-build recovery, foreign-build rejection, loading and Settings versions, portrait and landscape. Record Mac, Windows and WebGL results separately. Archive only accepted work.
 
-## Next map milestone · proposed
+## Valley terrain and next map experiments
 
-Start with two repeatable valleys. Preserve the current meadow as a control and add a hand-built ridge with a river and two plausible routes. Let the player compare a short steep haul with a longer road along the contour. Use the same height data for feet, building pads, wheel clearance, water, cursor picking and delivery costs. Derive mill sites from bank geometry instead of a fixed river column.
+[Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown share a river and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
 
-1. Prove a new valley can start, reach timber and produce planks. Reject isolated starts and unreachable supplies. Save and restore the map choice in the same build.
-2. Record the route, travel ticks and construction requirements for the same delivery on each route. Check the preview against the delivered load. Repeat after rotating the camera and on a phone.
-3. Once both maps pass, try a seeded generator under the same checks. Require the same seed to reproduce terrain, crossings and opening resources. Keep failing seeds as regression cases.
+For new river layouts, derive wheel clearance from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
+
+A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
 
 ## Later terrain decisions
 
