@@ -187,7 +187,11 @@ def render(name, data, target):
     data[-len(ramp):] *= ramp[::-1]
     data *= 10**((target-meter.integrated_loudness(data))/20)
     path = ROOT/(name+'.ogg')
-    sf.write(path,data,RATE,subtype='VORBIS',compression_level=.58)
+    # A single large Vorbis write can exhaust the encoder stack on macOS.
+    channels = data.shape[1] if data.ndim == 2 else 1
+    with sf.SoundFile(path, 'w', RATE, channels, subtype='VORBIS', compression_level=.58) as stream:
+        for i in range(0,len(data),8192):
+            stream.write(data[i:i+8192])
     x, rate = sf.read(path)
     assert rate == RATE and len(x)==len(data)
     db = lambda a: 20*np.log10(max(1e-10,np.max(np.abs(a))))
@@ -196,7 +200,121 @@ def render(name, data, target):
           f'ends {db(x[[0,-1]]):.1f} dBFS, seam {db(x[-1]-x[0]):.1f} dBFS')
 
 
+def chime(f, seconds):
+    # Felt mallet on a wooden bar, with the upper partials dying away first.
+    t = times(seconds)
+    return sum(a*np.sin(2*pi*f*k*t)*np.exp(-d*t)
+               for k,a,d in [(1,1,2.4),(2,.21,4),(3.96,.14,8),(9.08,.04,21)]
+               )*(1-np.exp(-250*t))*np.minimum(1,(seconds-t)/.16)
+
+
+def suite(name, pulse, harmony, lines):
+    # A bar is one word. Dashes sustain the previous note, dots leave space.
+    notes = dict(zip('abcdefghijklm', [55,57,59,61,62,64,66,67,69,71,73,74,76]))
+    chords = {
+        'D': (38,45,54,57,64), 'G': (43,50,55,59,62),
+        'A': (45,52,57,61,64), 'B': (35,42,50,54,57),
+        'E': (40,47,52,55,59), 'F': (42,49,54,57,61),
+        'S': (45,52,57,62,64)
+    }
+    bars = lines.split()
+    beats = len(bars[0])
+    track = np.zeros((round(len(bars)*beats*pulse*RATE),2))
+
+    def voice(at, pitch, length, gain, pan, instrument=pluck):
+        f = 440*2**((pitch-69)/12)
+        add(track, at+rng.normal(0,.006), instrument(f,length)*gain*rng.uniform(.94,1.05), pan)
+
+    def bow(f, duration):
+        return wind_note(f,duration,True)
+
+    for bar, (key, phrase) in enumerate(zip(harmony,bars,strict=True)):
+        assert len(phrase)==beats, (name,bar,phrase)
+        chord = chords[key]
+        start = bar*beats*pulse
+        arc = .78+.22*np.sin(pi*(bar%8)/8)
+        # Each piece has its own metre, accompaniment and change of soloist.
+        if name=='FjordLights':
+            voice(start,chord[0],pulse*7.7,.20*arc,-.14,bow)
+            voice(start+.08,chord[1],pulse*7.2,.087,.23,bow)
+            for i,n in enumerate([2,3,4] if bar%4!=3 else [2]):
+                voice(start+i*.13,chord[n],2.65,.32,-.36)
+            if bar%2==0:
+                voice(start+5*pulse,chord[3]+12,2.7,.12,.43,chime)
+            lead = chime if bar<4 or bar>=20 else wind_note
+        elif name=='Loom':
+            voice(start,chord[0],1.6,.7,-.12)
+            for beat in (2,4):
+                if beat==4 and bar%4==3:
+                    continue
+                for n in (2,3):
+                    voice(start+beat*pulse+.021*n,chord[n],.85,.21,-.37)
+            if 8<=bar<24:
+                voice(start,chord[1],pulse*5.5,.11,.21,bow)
+            lead = wind_note if 8<=bar<16 or bar>=24 else pluck
+        elif name=='Tide':
+            for j,n in enumerate(([0,1,3,2,4,1,2,3],[0,2,1,4,3,2,1,2])[bar%2]):
+                if bar%4==3 and j>=5:
+                    break
+                voice(start+j*pulse,chord[n],1.9,.54 if j==0 else .22,-.38+n*.09)
+            if 4<=bar<28:
+                voice(start,chord[0],pulse*7.6,.12,-.16,bow)
+            lead = bow if 8<=bar<24 else chime
+        else:
+            voice(start,chord[0],2.6,.57,-.15)
+            voice(start+pulse,chord[1],2.4,.33,.32)
+            if bar%4!=3:
+                voice(start+pulse*3,chord[2],2.5,.18,-.34,chime)
+            if 4<=bar<20:
+                voice(start+.09,chord[3],pulse*5.45,.087,-.29,bow)
+            lead = pluck if bar<8 or bar>=16 else wind_note
+        for beat, note in enumerate(phrase):
+            if note in '.-':
+                continue
+            span = 1
+            while beat+span<beats and phrase[beat+span]=='-':
+                span += 1
+            length = pulse*span
+            if lead in (pluck,chime):
+                length = max(length+1.1,1.8)
+            gain = .52 if lead==pluck else .26 if lead==chime else .22
+            voice(start+beat*pulse,notes[note],length,gain*arc,.17,lead)
+    return room(track)
+
+
+def new_music():
+    global rng
+    rng = np.random.default_rng(7463)
+    # Lights on the Fjord. Suspended fifths under a slow, rising whistle.
+    render('FjordLights',suite('FjordLights',.37,'DGBSDEGA' 'BGDEGASD' 'GDBEGASD', """
+        e---..g- h----.e- c---f-g- f-----.. i---g-e- f---h-j- i-h-e--- f-----..
+        g---i-j- l----.j- i---g--- f---e-c- e---h--- i---k--- l---i-f- e-----..
+        h---j-i- g----.e- c---e-g- f---c--- a---c-e- d---f-i- e---f--- e-----..
+    """),-23)
+    # The Weaver's Waltz. A bouncing bass with a plucked answer to the flute.
+    render('Loom',suite('Loom',.29,'DGDAEGAD' 'BFGDEGSA' 'GDBAEFGA' 'DGDAEGAD', """
+        e-g-ig h-e-c- b-egig f---.. c-f-hf e-c-a- b-d-f- e---..
+        g-ij-i g-f-b- c-eh-j i---g- f-h-jh e-h-j- i-fe-- d---..
+        h-j-lj i-g-e- c-eg-j i-f-d- f-h-jh g-ib-- c-eh-e f---..
+        i-g-e- h-j-h- g-ige- f---b- c-ef-h j-he-c d-fi-f e---..
+    """),-22)
+    # Turning Tide. A bowed melody in four over alternating broken chords.
+    render('Tide',suite('Tide',.255,'BEGDFGSA' 'BGDAEGFB' 'GEDABGSA' 'BEGDGASD', """
+        c---..e- f---c--- e---h--- g-----.. b---g-i- j---h-e- f---e--- d-----..
+        g----.i- j---l-j- i---g-e- f-----.. h---f-e- c---e-h- g---f--- c-----..
+        j---i-h- f----.h- i---l--- k---i--- j---g-f- e---c--- b---e--- f-----..
+        c---e-g- h---f--- e---h-j- i-----.. h---e--- d---b--- e---f--- e-----..
+    """),-22)
+    # Hearth Embers. A spare, low duet with room for the evening birds.
+    render('Embers',suite('Embers',.45,'GEBDGESD' 'EBGDFGEA' 'BGADEGSD', """
+        c--e-- f---.. g-e-c- b---.. a--c-e f---.. b--e-f e---..
+        f--h-- g---e- h-j-h- i---.. g-f-b- c--e-- f---c- b---..
+        c--g-e h---.. f--d-- e---b- c--f-- e-c-a- b--f-- e---..
+    """),-22)
+
+
 if __name__ == '__main__':
     render('Rowan',song(),-22)
     render('Birches',woodland(),-34)
     render('Brook',brook(),-33)
+    new_music()
