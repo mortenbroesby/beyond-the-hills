@@ -189,7 +189,7 @@ namespace Hills
         {
             if (!AtHall || other<0 || other>=Workers.Count || other==Controlled) return false;
             Worker a=Workers[Controlled], b=Workers[other];
-            return b.Task==Work.Idle && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
+            return (b.Task==Work.Idle || b.Task==Work.Standby) && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
                 (a.Gear!=b.Gear || a.IronTool!=b.IronTool) && ToolSlot(a)>=0 && ToolSlot(b)>=0;
         }
 

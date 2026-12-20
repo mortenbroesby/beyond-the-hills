@@ -98,7 +98,11 @@ namespace Hills
         {
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
-            if (w.Task == Work.Manual || w.Task==Work.Fishing) w.GoHome();
+            if (w.Task == Work.Manual || w.Task==Work.Fishing)
+            {
+                w.GoHome();
+                if(w.Adventurer && w.Cargo==Good.None && !w.Catch) w.StandBy();
+            }
             ChopTicks = 0;
             Surface();
             PackHarvest = false;

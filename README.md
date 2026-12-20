@@ -110,9 +110,17 @@ A new valley rolls the positions, clue order and supplies. A parcel contains bre
 
 One lantern exists per valley. You can store it in your personal chest or exchange it with another resident at the hall. Only the resident you control can use its scouting bonus. If the owner leaves the settlement, return to the cabin to recover it.
 
+### Trade timber and recruit Runa
+
+Open **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+
+**Try a logging village.** Turn automatic building off if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
+
+**Invite Runa & play** is free. [Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
+
 ### Paths beyond the bridge
 
-Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers. If the destination lies on the other bank, build a bridge first. **Send hero** commits the provision. One person leaves the workforce for the round trip. You can close the map and build while they travel.
+Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
 
 | Destination | Pack | What arrives home |
 | --- | --- | --- |
@@ -333,7 +341,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

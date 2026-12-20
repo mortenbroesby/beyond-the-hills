@@ -444,6 +444,70 @@ Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and r
         hall.ScoutRange(friend)==7 && hall.ScoutRange(lampOwner)==7,"A neighbour cannot scout remotely");
 }
 Console.WriteLine("Passed cabin lantern, scouting, storage and handoff.");
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var t=Town.NewValley(17,land,Difficulty.Hard);
+    Check(!t.AcrossRiver(t.PostX,Town.PostZ) && !t.AtPost && !t.InviteHero() &&
+        !t.Trade(Good.Log,false),"Visit before dealing");
+    Explore(t,t.PostX,Town.PostZ+1);
+    t.Workers[t.Controlled].X+=.18f;
+    Check(t.AtPost,"Allow manual steering within the post entrance");
+    t.Workers[t.Controlled].X=t.PostX;
+    Check(t.AtPost && t.Coins==0 && !t.Trade(Good.Stone,true),"Arrive without free money");
+    t.Stock[(int)Good.Log]=2;
+    int seeds=t.FirSeeds;
+    t.Stock[(int)Good.Stone]=0;
+    Check(t.Trade(Good.Log,false) && t.Trade(Good.Log,false) && !t.Trade(Good.Log,false) &&
+        t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
+        t.FirSeeds==seeds,"Logging village buys stone without mining");
+    t.Sites[0].Complete=true;
+    t.Stock[(int)Good.Plank]=3;
+    Check(t.Trade(Good.Plank,false) && !t.Trade(Good.Plank,false) && t.Coins==2,"Protect founding planks");
+    t.Stock[(int)Good.Stone]=t.BinLimit;
+    Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
+    Check(!t.CanPlace(Kind.Cottage,t.PostX,Town.PostZ),"Keep the public entrance clear");
+    foreach(var item in Enum.GetValues<Good>())
+    {
+        if(item==Good.None) continue;
+        Check(Town.Price(item,true)>Town.Price(item,false) && Town.Price(item,false)>0,
+            "Every offer has a spread");
+    }
+    int people=t.Workers.Count, supper=t.SupperCost, original=t.Controlled;
+    Check(t.InviteHero() && !t.InviteHero() && t.Workers.Count==people+1 && t.Villagers==people &&
+        t.SupperCost==supper && t.Coins==2 && !t.Appoint(t.Adventurer),"One free guest with separate board");
+    Check(t.TakeControl(t.Adventurer) && t.AtPost,"Take the hero directly");
+    t.Workers[t.Controlled].Add(Good.Bread);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.Coins==2 && t.Controlled==t.Adventurer && !t.InviteHero() &&
+        t.Workers[original].Count(Good.Bread)==0 && t.Workers[t.Controlled].Count(Good.Bread)==1,"Restore distinct hero");
+    Explore(t,0,1);
+    t.TakeControl(original);
+    var guest=t.Workers[t.Adventurer];
+    t.Tick(1);
+    Check(guest.Task==Work.Standby && !t.IsHauler(guest) && t.HomeOf(guest)==null,"Wait outside workforce");
+    if(t.AcrossRiver(Town.Places[0].X,Town.Places[0].Z)) t.Bridges.Add(t.CrossingZ);
+    Check(t.SendHero(t.Adventurer,0) && t.ValidJourney(),"Delegate a trip to the hero");
+    Until(t,()=>t.Hero==null);
+    Check(guest.Task==Work.Standby && t.Slate==2,"Return from adventure");
+    Check(t.TakeControl(t.Adventurer) && !t.AtPost && !t.Trade(Good.Stone,false) &&
+        t.Coins==2 && t.TakeControl(original),"Scout cannot trade remotely after a journey");
+    t.Tick(Town.DaySeconds);
+    Check(t.LastDiners==people && guest.MissedMeals==0 && guest.Task==Work.Standby,"Independent supper");
+}
+{
+    var logging=new Town();
+    logging.Stock[(int)Good.Stone]=0;
+    Check(logging.TakeControl(0) && logging.Place(Kind.Woodcutter,-7,4) &&
+        logging.Place(Kind.Sawmill,-4,-1),"Start an independent timber economy");
+    Explore(logging,logging.PostX,Town.PostZ+1);
+    Until(logging,()=>logging.SparePlanks>=3 && logging.FirSeeds>0 && logging.Sites[2].Complete);
+    Check(logging.Trade(Good.Plank,false) && logging.Trade(Good.Plank,false) &&
+        logging.Trade(Good.Stone,true) && logging.Trade(Good.Stone,true) &&
+        logging.Place(Kind.Windmill,5,0),"Pay for a windmill with village timber");
+    Until(logging,()=>logging.Sites[3].Complete);
+    Check(logging.Coins==0 && !logging.Sites.Exists(s=>s.Kind==Kind.Quarry),"Complete without mining");
+}
+Console.WriteLine("Passed independent post, logging trade, hero recruitment, travel and lodging.");
 ValleyTests.Run();
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())

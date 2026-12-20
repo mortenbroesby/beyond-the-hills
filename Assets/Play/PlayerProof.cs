@@ -2254,6 +2254,56 @@ namespace Hills
                         ScoutSecret(Secret.Cabin);
                         return;
                     case 457:
+                        StartValley();
+                        town.SetPlanning(false);
+                        Village();
+                        ShowPost();
+                        VisitPost();
+                        Advance(28);
+                        if(!town.AtPost) throw new Exception("Post walk");
+                        FrameWorkshop(town.PostX,Town.PostZ+.12f,2.7f);
+                        for(int turnPost=0;turnPost<4;turnPost++)
+                        {
+                            world.Turn(1);
+                            Pick(world.PostPixel);
+                            if(panel!=Panel.Post) throw new Exception("Post pick "+turnPost);
+                            Back();
+                        }
+                        toast="";
+                        Shot("TradingPost");
+                        frame=459;
+                        return;
+                    case 460:
+                        ShowPost();
+                        town.Stock[(int)Good.Log]=3;
+                        town.Stock[(int)Good.Stone]=0;
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Stone,true);
+                        if(Purse!="1 coin" || town.Available(Good.Stone)!=1) throw new Exception("Timber trade");
+                        Shot("PostPrices");
+                        return;
+                    case 461:
+                        MeetRuna();
+                        if(!Personal || town.Adventurer<0 || town.Controlled!=town.Adventurer) throw new Exception("Runa");
+                        StartValley(saved);
+                        if(town.Coins!=1 || town.Adventurer<0 || town.Controlled!=town.Adventurer ||
+                            !world.HeroPortrait || town.InviteHero() || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
+                        Advance(28);
+                        if(!town.AtHall) throw new Exception("Guest walk");
+                        toast="";
+                        Shot("Runa");
+                        return;
+                    case 462:
+                        RequestVillage();
+                        OpenAtlas();
+                        if(candidateFace!=Worker.HeroFace || town.Workers[town.Adventurer].Task!=Work.Standby || !Save())
+                            throw new Exception("Guest release");
+                        Shot("HeroOrders");
+                        return;
+                    case 463:
+                        Debug.Log("VALLEY trading post, coins, hero and lodging passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

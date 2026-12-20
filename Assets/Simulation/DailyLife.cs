@@ -167,7 +167,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Workers.Count-Fish+1)/2;
+        public int SupperCost => Math.Max(0,Villagers-Fish+1)/2;
         public int Beds
         {
             get
@@ -181,7 +181,7 @@ namespace Hills
         public Site HomeOf(Worker w)
         {
             int resident = Workers.IndexOf(w);
-            if (resident < 0) return null;
+            if (resident < 0 || w.Adventurer) return null;
             foreach (Site s in Sites)
             {
                 if (s.Kind != Kind.Cottage || !s.Complete) continue;
@@ -194,8 +194,8 @@ namespace Hills
         public const int WarningLimit=3;
         public string LastDeparture="";
         public int DepartureDay, LastDiners;
-        public int Happiness(Worker w) => (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
-        public string Mood(Worker w) => Happiness(w)==100 ? "Happy" :
+        public int Happiness(Worker w) => w.Adventurer ? 100 : (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
+        public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
         int VillageWork(Worker w,int ticks) => Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
 
@@ -208,7 +208,7 @@ namespace Hills
             for(int i=0;i<Workers.Count;i++)
             {
                 Worker w=Workers[i];
-                if(Happiness(w)==100 || i==Controlled || i==Player || Workers.Count<=2)
+                if(Happiness(w)==100 || i==Controlled || i==Player || Villagers<=2)
                 {
                     w.Warnings=0;
                     continue;
@@ -229,7 +229,7 @@ namespace Hills
             if(Controlled>leaving) Controlled--;
             if(Steward==leaving)
             {
-                Steward=Workers.FindIndex(w=>!Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
+                Steward=Workers.FindIndex(w=>!w.Adventurer && !Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
                 if(Steward<0) Temporary=false;
             }
             else if(Steward>leaving) Steward--;
@@ -327,16 +327,16 @@ namespace Hills
             }
             if (DayTick == SupperTick)
             {
-                LastDiners=Workers.Count;
+                LastDiners=Villagers;
                 int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
-                int portions=PackedSupper ? 0 : Math.Min(Fish,Workers.Count);
+                int portions=PackedSupper ? 0 : Math.Min(Fish,Villagers);
                 Fish-=portions;
                 Take(Good.Bread, loaves);
-                LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, portions+loaves*2);
+                LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.
-                var diners = new System.Collections.Generic.List<Worker>(Workers);
+                var diners = Workers.GetRange(0,Villagers);
                 diners.Sort((a,b) => b.MissedMeals.CompareTo(a.MissedMeals));
                 for (int i=0; i<diners.Count; i++)
                     diners[i].MissedMeals = i < LastSupper ? 0 : diners[i].MissedMeals+1;
@@ -352,7 +352,7 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if (w.Task != Work.Idle || (i+Day)%Workers.Count < 2) continue;
+                if (w.Task != Work.Idle || (i+Day)%Villagers < 2) continue;
                 Site home = HomeOf(w);
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;

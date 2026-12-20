@@ -35,6 +35,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
+            if(index==Worker.HeroFace) { GUI.DrawTexture(new Rect(x,y,size,size),world.HeroPortrait); return; }
             Rect region=ValleyWorld.PortraitRegion(index);
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
         }
@@ -287,7 +288,8 @@ namespace Hills
                 y+=210;
                 var fisher=town.Workers[town.Controlled];
                 bool casting=fisher.Task==Work.Fishing;
-                if(Button(x+4,y,320,casting ? "Cancel fishing" : $"Fish from shore  ·  Skill {fisher.FishingSkill}/3",size:16))
+                if(Button(x+168,y,156,"Trading post",true,size:16)) { ShowPost(); return; }
+                if(Button(x+4,y,156,casting ? "Cancel fishing" : $"Fish  ·  Skill {fisher.FishingSkill}/3",size:16))
                 {
                     if(casting) town.StopFishing();
                     else if(town.FishFromShore()) Choose(PlotKind.Walk);
@@ -303,7 +305,8 @@ namespace Hills
                 if(Command(x+164,y,7,"Home")) Centre();
                 if(Command(x+246,y,2,"Daily life")) Open(Panel.Daily);
                 y+=70;
-                if(Button(x+4,y,320,"Adventure map")) { OpenAtlas(); return; }
+                if(Button(x+4,y,156,"Adventure map",size:16)) { OpenAtlas(); return; }
+                if(Button(x+168,y,156,"Trading post",true,size:16)) { ShowPost(); return; }
                 y+=50;
             }
             if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
@@ -343,13 +346,14 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
-                if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
+                if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
+                else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(Button(x,y+150,316,"Guide "+worker.Name,true)) { PlayAs(); return; }
-                if(Town.Travelling(worker))
+                if(worker.Adventurer || Town.Travelling(worker))
                 {
                     if(Button(x,y+200,316,"Adventure map")) OpenAtlas();
                     return;
@@ -396,7 +400,7 @@ namespace Hills
             {
                 if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
-                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Workers.Count+" villagers");
+                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
                 if(!town.HallReady)
                 {
                     if(s.Suspended)
