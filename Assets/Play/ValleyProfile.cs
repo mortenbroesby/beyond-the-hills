@@ -60,7 +60,7 @@ namespace Hills
         void StartProfile()
         {
             proof=true;
-            ValleySave.Prefix="profile.";
+            ValleySave.Prefix=CheckpointTrial.Phase==null ? "profile." : "checkpoint-trial.";
             Application.runInBackground=true;
             music=nature=true;
             reduced=false;
@@ -247,6 +247,14 @@ namespace Hills
 
         IEnumerator Start()
         {
+            if (CheckpointTrial.Phase is string phase)
+            {
+                CheckpointTrial.Run(phase);
+#if !UNITY_WEBGL
+                Application.Quit();
+#endif
+                yield break;
+            }
             Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
             yield return Restart(-1);
 #if UNITY_STANDALONE_OSX
