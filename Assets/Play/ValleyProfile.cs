@@ -15,9 +15,14 @@ namespace Hills
         partial void BeginStreamSample();
         partial void BeginDiscoverySample();
         partial void EndDiscoverySample();
+        partial void BeginWoodlandSample();
+        partial void EndWoodlandSample();
 
 #if VALLEY_PROFILE
-        double streamStart, discoveryStart;
+        double streamStart, discoveryStart, woodlandStart;
+        internal double WoodlandTime { get; private set; }
+        partial void BeginWoodlandSample() => woodlandStart=Time.realtimeSinceStartupAsDouble;
+        partial void EndWoodlandSample() => WoodlandTime=Time.realtimeSinceStartupAsDouble-woodlandStart;
         int previousX, previousZ;
         internal bool Streamed { get; private set; }
         internal double StreamTime { get; private set; }
@@ -34,6 +39,7 @@ namespace Hills
             double end=Time.realtimeSinceStartupAsDouble;
             Streamed=originX!=previousX || originZ!=previousZ;
             StreamTime=end-streamStart;
+            WoodlandTime=0;
             discoveryStart=Time.realtimeSinceStartupAsDouble;
         }
         partial void EndDiscoverySample() => DiscoveryTime=Time.realtimeSinceStartupAsDouble-discoveryStart;
@@ -71,6 +77,7 @@ namespace Hills
         const int Capacity=90000;
         readonly double[] frames=new double[Capacity], ticks=new double[Capacity],
             refresh=new double[Capacity], streams=new double[64], discovery=new double[64],
+            woodland=new double[64], fog=new double[64],
             crossingFrames=new double[64], allocations=new double[Capacity];
 
         static void Report(string name,double[] data,int count,double scale=1000000)
@@ -109,6 +116,8 @@ namespace Hills
                 {
                     streams[crossed]=world.StreamTime;
                     discovery[crossed]=world.DiscoveryTime;
+                    woodland[crossed]=world.WoodlandTime;
+                    fog[crossed]=world.DiscoveryTime-world.WoodlandTime;
                     crossingFrames[crossed++]=frames[n];
                 }
                 n++;
@@ -121,6 +130,8 @@ namespace Hills
             {
                 Report(phase+".stream",streams,crossed);
                 Report(phase+".discovery",discovery,crossed);
+                Report(phase+".woodland",woodland,crossed);
+                Report(phase+".fog",fog,crossed);
                 Report(phase+".crossing",crossingFrames,crossed);
             }
             Report(phase+".gc",allocations,observed ? n : 0,1);

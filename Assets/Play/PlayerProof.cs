@@ -595,6 +595,7 @@ namespace Hills
                         Advance(25);
                         if(!town.Known(18,-6) || !Save() || !saved.Town.Known(18,-6) || saved.Town.Known(-17,10))
                             throw new Exception("Discovery checkpoint");
+                        world.VerifyDiscovery();
                         town.MoveTo(-17,11);
                         Advance(38);
                         town.ReleaseControl();
@@ -1860,6 +1861,7 @@ namespace Hills
                         var centre=world.GroundAt(new Vector2(Screen.width,Screen.height)*.5f);
                         if(!town.Road(-116,83) || Vector2.Distance(centre,new Vector2(-116,83))>.01f)
                             throw new Exception("Distant centre "+centre);
+                        world.VerifyDiscovery();
                         Debug.Log("VALLEY distant restore, fishing and hut passed");
                         toast="";
                         Shot("DistantRidge");
@@ -2644,14 +2646,63 @@ namespace Hills
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
     public sealed partial class ValleyWorld
     {
+        // Independent, uncropped reference for both sides of the fog frontier.
+        internal void VerifyDiscovery()
+        {
+            var pixels=knowledge.GetPixels32();
+            var full=new float[pixels.Length];
+            int count=0;
+            for(int i=0;i<full.Length;i++)
+            {
+                int dx=i%SightSide-SightSide/2, dz=i/SightSide-SightSide/2;
+                int x=originX+dx, z=originZ+dz;
+                bool known=town.Known(x,z);
+                full[i]=known ? Horizon : -Horizon;
+                if(!known || Math.Abs(dx)>n/2 || Math.Abs(dz)>n/2) continue;
+                if(!planted.Contains(new Vector2Int(x,z))) throw new Exception($"Missing tile {x},{z}");
+                count++;
+            }
+            if(count!=planted.Count) throw new Exception("Stale woodland tile");
+            var occupied=new System.Collections.Generic.HashSet<Vector2Int>();
+            foreach(var grove in groves)
+            {
+                var cell=new Vector2Int(Town.Parent(grove.area.GX),Town.Parent(grove.area.GZ));
+                if(!planted.Contains(cell) || !occupied.Add(cell)) throw new Exception($"Invalid grove {cell}");
+            }
+
+            for(int step=1;step>=-1;step-=2)
+            for(int k=SightSide+1;k<full.Length-SightSide-1;k++)
+            {
+                int i=step==1 ? k : full.Length-1-k;
+                if(i%SightSide==0 || i%SightSide==SightSide-1) continue;
+                int row=i-step*SightSide;
+                float sign=Mathf.Sign(full[i]);
+                float Edge(int j,float cost) => sign*full[j]<0 ? cost*.5f : sign*full[j]+cost;
+                float straight=Math.Min(Edge(i-step,1),Edge(row,1));
+                float corner=Math.Min(Edge(row-1,1.414f),Edge(row+1,1.414f));
+                full[i]=sign*Math.Min(Math.Abs(full[i]),Math.Min(straight,corner));
+            }
+            for(int i=0;i<full.Length;i++)
+            {
+                byte red=(byte)Mathf.RoundToInt(127.5f*(1+full[i]/Horizon));
+                if(!pixels[i].Equals(new Color32(red,0,0,255)))
+                    throw new Exception($"Fog differs at {originX},{originZ} pixel {i}");
+            }
+        }
+
         internal void VerifyTerrainWindow()
         {
             var start=Centre;
+            var known=(int[])town.Discovered.Clone();
+            var original=groves.ConvertAll(g=>(g.area,g.tree,g.root.position));
             foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
+                                     (96,0),(120,0),(-120,0),(0,120),(0,-120),(120,120),
                                      (192,192),(-240,-240),(-216,-264),(336,336)})
             {
                 Focus(pos.Item1,pos.Item2);
                 StreamLandscape();
+                Discovery();
+                VerifyDiscovery();
                 for(int j=0;j<=n;j++)
                 for(int i=0;i<=n;i++)
                 {
@@ -2664,6 +2715,12 @@ namespace Hills
             }
             Focus(start.x,start.y);
             StreamLandscape();
+            Discovery();
+            VerifyDiscovery();
+            if(!System.Linq.Enumerable.SequenceEqual(known,town.Discovered) ||
+               !System.Linq.Enumerable.SequenceEqual(original,groves.ConvertAll(g=>(g.area,g.tree,g.root.position))))
+                throw new Exception("Camera changed discovery or seeded decoration");
+            Debug.Log("VALLEY full fog, planted tiles and woodland return passed");
             Debug.Log("VALLEY landscape overlap, reversals, diagonals and jumps passed");
         }
     }
