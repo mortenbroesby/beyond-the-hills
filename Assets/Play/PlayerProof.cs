@@ -2570,15 +2570,45 @@ namespace Hills
                         return;
                     case 479:
                         Debug.Log("VALLEY Trusted courier search and chart recovery passed");
+                        Back();
+                        ScoutSecret(Secret.Ruins);
                         return;
                     case 480:
+                        town.Tick(.05f,0,1);
+                        if(!town.AtSecret(Secret.Ruins)) throw new Exception("Free steering at arch");
+                        ReadRumour(3);
+                        investigating=true;
+                        Back();
+                        if(town.Ruin!=RuinOutcome.Open || !Save()) throw new Exception("Leave ruins");
+                        StartValley(saved);
+                        ReadRumour(3);
+                        if(investigating || !town.AtSecret(Secret.Ruins)) throw new Exception("Return to arch");
+                        investigating=true;
+                        Shot("RuinChoice");
+                        return;
+                    case 481:
+                        ResolveRuins(true);
+                        if(!town.HasCompass || town.ExploreRuins(false)) throw new Exception("Compass wager");
+                        Shot("RuinCompass");
+                        return;
+                    case 482:
+                        StartValley(saved);
+                        if(!town.HasCompass || town.ScoutRange(town.Workers[town.Controlled])!=12 ||
+                            town.ExploreRuins(true)) throw new Exception("Restored compass");
+                        Open(Panel.Pack);
+                        Shot("CompassPack");
+                        return;
+                    case 483:
+                        Debug.Log("VALLEY four ruin bearings, choice and compass recovery passed");
+                        return;
+                    case 484:
                         difficulty=Difficulty.Easy;
                         autoBuild=false;
                         BeginValley();
                         OpenKnowledge();
                         Shot("LockedStudies");
                         return;
-                    case 481:
+                    case 485:
                         if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
                             town.StartStudy(Study.Practice)) throw new Exception("School required");
                         Map();
@@ -2598,13 +2628,13 @@ namespace Hills
                         toast="";
                         Shot("LearningHouse");
                         return;
-                    case 482: case 483: case 484: case 485:
+                    case 486: case 487: case 488: case 489:
                         Deselect();
                         world.Turn(1);
                         FrameWorkshop(-5,0,2.7f);
-                        Shot("SchoolTurn"+(frame-482));
+                        Shot("SchoolTurn"+(frame-486));
                         return;
-                    case 486:
+                    case 490:
                         Advance(27);
                         if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
                             throw new Exception("Workshop practice");
@@ -2615,7 +2645,7 @@ namespace Hills
                         OpenKnowledge();
                         Shot("VillageKnowledge");
                         return;
-                    case 487:
+                    case 491:
                         Advance(40);
                         if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
                             || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
@@ -2623,7 +2653,7 @@ namespace Hills
                             throw new Exception("Lit empty school");
                         Shot("MillingLearned");
                         return;
-                    case 488:
+                    case 492:
                         Open(Panel.Construct);
                         buildOffset=BuildLimit;
                         if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
@@ -2631,7 +2661,7 @@ namespace Hills
                             throw new Exception("Only learned projects return to colour");
                         Shot("StudyUnlock");
                         return;
-                    case 489:
+                    case 493:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
