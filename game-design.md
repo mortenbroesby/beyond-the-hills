@@ -56,7 +56,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose **Village** to plan construction yourself. The hall starts with three planks and two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
+1. Choose [River Meadow](README.md#first-valley) and **Village** to plan construction yourself. The hall starts with three planks and two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper by the bridge. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -192,9 +192,11 @@ The pleasure of recognising a porter after a long absence depends on continuity.
 
 **A continuous world (E)**
 
-Generate a persistent landscape from a seed and populate it with handcrafted encounters and storylines. Distant settlements stay active and connected. Use a single authored valley to tune the first demo.
+Generate a persistent landscape from a seed and populate it with handcrafted encounters and storylines. Distant settlements stay active and connected. Use three authored terrain starts to tune the village, each with a predictable opening and different room for growth.
 
 Distance should create a planning problem. Leave a stocked settlement working, travel upriver, then check whether the expected goods arrived. If they did not, look for a real interruption such as a blocked [connection](#decision-24). The camera must never be the reason production stopped. A known layout in [the first valley](#the-mill-beyond-the-bridge) makes it easier to tell a design problem from a difficult seed.
+
+**Starting maps amendment · 20 December 2026.** The first demo used one valley to isolate economy problems. The owner requested three maps with trade-offs and levels of terrain. Keep River Meadow as the baseline. Pine Steps and Stone Crown introduce a narrower floor or a high hall in return for starting supplies. This makes [placement](#decision-11) and [slope](#decision-21) part of the opening without requiring procedural generation. See the [map trial](openspec/changes/choose-valley-terrain/design.md).
 
 <a id="decision-10"></a>
 
@@ -531,7 +533,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Marta under personal control, Liv as steward, eight villagers in total, three planks, two stone and one packed supper. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | Eight villagers, three planks, two stone and one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop or two-bed cottage. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
@@ -547,7 +549,7 @@ The old short scenario is superseded. The roughly 30-minute session is the targe
 - Ask an uncoached player to [follow a loaf](#who-can-use-a-load) during a road change and try each crossing. Can they retreat, recover and continue without accepting guidance?
 - After the return, ask what changed, where the party can now go and why someone might still choose bread. If the answer is only “the quest is complete”, revisit the reward.
 
-Use a single authored valley, shared resources and one fixed resource setup here. Defer world generation, household simulation, wages, full seasons, scarcity settings, advanced construction, other cultures, generational play and personal progression.
+Use River Meadow and its standard supplies for this comparison. Defer world generation, household simulation, wages, full seasons, scarcity settings, advanced construction, other cultures, generational play and personal progression.
 
 ## The far bank in winter
 
@@ -580,7 +582,7 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 | [06 · Low fantasy](#decision-06) | A [river keeper](README.md#the-first-sheaf) trades one loaf at the bridge for far sight or sunlight. One keeper gift per day. A separate grove blessing improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
-| [09 · World](#decision-09) | One meadow with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
+| [09 · World](#decision-09) | Three [starting maps](README.md#first-valley) with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Deliver from the hall, build in three visible phases, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
@@ -592,7 +594,7 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 | [18 · Needs](#decision-18) | After a packed first supper, bread feeds two per loaf. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
 | [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, [two managed grain beds](Assets/Simulation/VillageFields.cs), bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
-| [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
+| [21 · Terrain](#decision-21) | [Height](Assets/Simulation/Terrain.cs) sets level yards and uphill travel costs. A climb costs five extra ticks per rise on grass or two on paving. Earthworks remain open. [Routes](Assets/Simulation/Routes.cs) |
 | [22 · Resources](#decision-22) | [Solid managed firs](Assets/World/FirModel.cs), renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |

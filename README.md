@@ -14,7 +14,15 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. Remaining painted workshops still show a single façade.
 
-Choose **Play** and [pick a starting role](captures/ChooseRole.png). **Continue** takes you straight back to the same valley and role.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [pick a starting role](captures/ChooseRole.png). **Maps** returns to the choices. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+
+| Valley | What helps | What to plan around |
+| --- | --- | --- |
+| [River Meadow](captures/TerrainMeadow.png) | Open fields and short, level hauls | Standard supplies. Secure more stone for the second workshop that needs it. |
+| [Pine Steps](captures/TerrainPine.png) | Three logs ready for the sawmill | Keep the central strip for busy workshops or build on the shelves above it. |
+| [Stone Crown](captures/TerrainCrown.png) | Two extra stone cover the windmill and bakery together with your starting two | The hall sits above the river. Pave uphill from the bridge to speed the return. |
+
+A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. The crossing and all three expedition destinations are shared by the maps.
 
 - **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Follow the first harvest or close it with **×** for one suggested action. [**Tools**](captures/ResidentDrawer.png) holds other jobs and **Pack** shows what you carry.
 - **Village** puts [construction first](captures/VillagePlan.png). You decide what to build. Liv waits until you return to personal play. Check free planks, stone, bread and beds compared with population. Tap a stock for details. **Plan site** opens a preview. **Inspect** takes you to the current job.
@@ -25,11 +33,11 @@ Open **Build**, select a workshop and tap the meadow. The [site preview](capture
 
 The [mist](captures/Habitats.png) marks unexplored land. It fades into black [beyond the explored paths](captures/PortraitValley.png). Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
-1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need more stone than you start with. Workers choose jobs, move one load at a time and return products to the hall.
+1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need four stone in total. Workers choose jobs, move one load at a time and return products to the hall.
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
-**Try a shortcut.** Watch where carriers wear a path in the grass. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) compares the fastest trip each way before and after paving. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Roads can meet and cross at a junction. To extend one, start at its end. Workers can still deliver across grass.
+**Try a shortcut.** Watch where carriers wear a path in the grass. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) compares the fastest trip in the selected direction before and after paving. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Roads can meet and cross at a junction. To extend one, start at its end. Workers can still deliver across grass.
 
 ### Paths beyond the bridge
 
@@ -209,7 +217,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-One fixed valley, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Three authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

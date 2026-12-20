@@ -101,24 +101,30 @@ namespace Hills
         public Vector2 GroundAt(Vector2 pixelPos)
         {
             var ray = View.ScreenPointToRay(pixelPos);
-            float h = 0;
-            Vector3 p = default;
-            for (int i=0; i<6; i++)
+            // Bisect the ray over the height range. Iteration by projecting
+            // vertically can oscillate on ramps facing the camera.
+            float low=0, high=4;
+            Vector3 p=default;
+            for(int i=0;i<15;i++)
             {
-                p = ray.GetPoint((h-ray.origin.y)/ray.direction.y);
-                h = Height(p.x,-p.z);
+                float h=(low+high)*.5f;
+                p=ray.GetPoint((h-ray.origin.y)/ray.direction.y);
+                if(h<Height(p.x,-p.z)) low=h;
+                else high=h;
             }
             return new Vector2(p.x,-p.z);
         }
 
         public Vector3 Ground(float x, float z) => new Vector3(x,Height(x,z),-z);
-        static float Height(float x,float z)
+
+        // Match the exact diagonal and two triangles of each landscape square.
+        float Height(float x,float z)
         {
-            float edge = Max(Abs(z)-11, Abs(x)-12);
-            float hills = PerlinNoise(31+x*.105f,42+z*.105f);
-            return Clamp01(edge*.28f)*(.28f * (hills-.5f) + .065f*Sin(.54f*x+.36f*z)) * Clamp01(Abs(x-8)-1)
-                + SmoothStep(0,2.1f,edge*.065f)*hills*Clamp01(Abs(x-8)-1)
-                + SmoothStep(0,.84f,(x-10)*.18f);
+            int a=FloorToInt(x), b=FloorToInt(z);
+            float u=x-a, v=z-b;
+            int left=town.Rise(a,b+1), right=town.Rise(a+1,b);
+            return .4f*(u+v<=1 ? (1-u-v)*town.Rise(a,b)+u*right+v*left
+                : (u+v-1)*town.Rise(a+1,b+1)+(1-u)*left+(1-v)*right);
         }
 
         public void Refresh(float delta,bool reduced=false)

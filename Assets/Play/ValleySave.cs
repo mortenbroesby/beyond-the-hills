@@ -33,7 +33,7 @@ namespace Hills
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save==null || save.Build!=CurrentBuild || t==null || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
@@ -64,7 +64,7 @@ namespace Hills
                 foreach(var find in t.Finds)
                     if(find==null || !Town.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                    if(!t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 int faces=0;
                 foreach(var w in t.Workers)
                 {

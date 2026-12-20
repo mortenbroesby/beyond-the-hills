@@ -63,7 +63,10 @@ namespace Hills
         {
             Card(x,y-86,370,142);
             WorkshopPicture((int)blueprint,new Rect(x+10,y-78,55,55));
-            Label(x+66,y-80,294,29,blueprint+(ok ? "  ·  Site selected" : "  ·  Choose open land"),17,true,Gold);
+            bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
+                !town.LevelYard(target.Value.x,target.Value.y);
+            Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :
+                blueprint+(ok ? "  ·  Site selected" : "  ·  Choose open land"),17,true,Gold);
             int stone=Town.StoneCost(blueprint);
             void Supply(float left,Good good,int need,string name)
             {

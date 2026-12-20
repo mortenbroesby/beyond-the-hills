@@ -7,14 +7,14 @@ namespace Hills
     {
         void EnterValley()
         {
-            if(saved==null) Open(Panel.Roles);
+            if(saved==null) Open(Panel.Maps);
             else StartValley(saved);
         }
 
         void BeginRole(bool village)
         {
             bool replace=saved!=null;
-            StartValley();
+            StartValley(terrain:chosenValley);
             if(village)
             {
                 ManageVillage();
@@ -30,7 +30,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             Label(x,y,width,40,"How will you begin?",25,true,Gold);
-            Label(x,y+40,width,32,"One valley. Switch roles as you play.",16);
+            Label(x,y+40,width,32,ValleyName(chosenValley)+"  ·  Switch roles as you play.",16);
             float span=narrow ? width-12 : width/2-12;
             bool Choice(bool village)
             {
@@ -53,7 +53,7 @@ namespace Hills
             }
             if(Choice(false)) { BeginRole(false); return; }
             if(Choice(true)) { BeginRole(true); return; }
-            if(Button(W/2-66,y+height-49,132,"Back",size:16)) Back();
+            if(Button(W/2-66,y+height-49,132,"Maps",size:16)) Back();
         }
 
         void RoleHeader()

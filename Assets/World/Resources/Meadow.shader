@@ -10,12 +10,13 @@ Shader "Valley/Meadow" {
  #include "Valley.cginc"
  float4 _Routes_TexelSize;
  sampler2D _MainTex, _Routes, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
+    o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
@@ -40,6 +41,10 @@ Shader "Valley/Meadow" {
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
+    // Weathered granite breaks through on the sloping edges of a shelf.
+    float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
+    float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
+    land=lerp(land,float3(.60,.54,.43)*ledge*i.light,rock*.85);
     // The four neighbouring walking nodes bound a complete section of path.
     // Evaluate both diagonals across that square, including the two corners
     // whose nearest node isn't on the path. Only actual links can join.

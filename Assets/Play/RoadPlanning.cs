@@ -86,7 +86,9 @@ namespace Hills
             {
                 float gain=roadPlan.Before-roadPlan.After;
                 Label(x+8,y-57,224,24,$"Trip  {roadPlan.Before:0.##}s  to  {roadPlan.After:0.##}s",16,true);
-                Label(x+8,y-33,354,28,gain>0 ? $"Save {gain:0.##}s each way" : "Already as fast by another route",16,true,Gold);
+                int rise=town.Rise(b.x,b.y)-town.Rise(a.x,a.y);
+                string grade=rise>0 ? "Uphill" : rise<0 ? "Downhill" : "This way";
+                Label(x+8,y-33,354,28,gain>0 ? $"{grade}  ·  Save {gain:0.##}s" : "Already as fast by another route",16,true,Gold);
             }
             else Label(x+8,y-42,354,37,roadPlan.Issue,16,true,Cream);
             if(Button(x+8,y+3,bend ? 132 : 224,"Lay road",true,valid,17)) { LayRoad(); return; }
