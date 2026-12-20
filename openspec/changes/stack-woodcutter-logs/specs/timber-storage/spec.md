@@ -25,3 +25,6 @@ Haulers SHALL supply sawmills directly from racks on demand and residents SHALL 
 #### Scenario: Idle logistics
 - **WHEN** no mill needs input or the village sets haulers to zero
 - **THEN** no new collection trips start and timber stays at the shed
+#### Scenario: Reading the first delivery
+- **WHEN** a single log is stacked and the player inspects the shed
+- **THEN** the log is near the middle of the rack and Village identifies its hauling crew

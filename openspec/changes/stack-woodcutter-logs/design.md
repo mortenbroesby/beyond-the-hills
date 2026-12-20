@@ -9,3 +9,6 @@ Cutters deposit before collection. Owner decision: keep all logs on the rack. On
 
 ## Risks / Trade-offs
 Extra walking may delay production. Test sustained output, full capacity, interruptions, pickups and recovery.
+
+## Player review
+The first captures show that the left post obscures the first log. Fill each supported row from the centre out. Frame the timber inspector beside the shed in landscape and below in portrait. Use a stable village hauling roster, shown by name, while leaving a worker available for cutting and milling. A village with only one available worker must still be able to run the chain sequentially.
