@@ -1,0 +1,35 @@
+name: WebGL capacity
+on:
+  push:
+    branches: [codex/cloud-webgl]
+    paths: [.github/workflows/webgl-capacity.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      # unityci/editor:ubuntu-6000.3.31f1-webgl-4.0.0
+      IMAGE: unityci/editor@sha256:83c0b0887751fdc77d0b17fb6fd8806ce2828622e589ba4b020c653fca81da0c
+    steps:
+      - name: Measure hosted storage and inspect the WebGL toolchain
+        run: |
+          set -euo pipefail
+          df -BM /
+          free -m
+          nproc
+          # These SDKs are unnecessary on this disposable WebGL-only runner.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -BM /
+          time docker pull -q "$IMAGE"
+          docker image inspect --format 'Image bytes {{.Size}}' "$IMAGE"
+          docker run --rm --network none --entrypoint bash "$IMAGE" -ec '
+            cd /opt/unity/Editor
+            test -x Unity
+            ls -ld Unity Data/PlaybackEngines/WebGLSupport
+            find Data/PlaybackEngines/WebGLSupport -name emcc -print -quit | grep emcc
+          '
+      - name: Remaining disk
+        if: always()
+        run: df -BM /
