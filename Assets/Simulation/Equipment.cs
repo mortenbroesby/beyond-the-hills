@@ -29,8 +29,8 @@ namespace Hills
             var valley = new Town { Map=map, Mode=mode, LayoutSeed=seed, PackedSupper=mode!=Difficulty.Hard };
             if(mode==Difficulty.Easy) valley.Bridges.Add(valley.CrossingZ);
             else valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
-            if(map==Valley.Pine) valley.Stock[(int)Good.Log]+=3;
-            if(map==Valley.Crown) valley.Stock[(int)Good.Stone]+=2;
+            valley.Stock[(int)Good.Log]+=valley.Definition.Logs;
+            valley.Stock[(int)Good.Stone]+=valley.Definition.Stone;
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
             valley.Appoint(1);

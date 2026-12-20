@@ -11,6 +11,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: python3 Tools/valleys.py --check
       - run: python3 Tools/check-openspec.py "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

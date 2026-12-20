@@ -33,8 +33,8 @@ namespace Hills
             float wet=SmoothStep(1,0,InverseLerp(1.35f,5.3f,BankDistance(x,z)+warp*.28f));
             float spruce=SmoothStep(0,1,InverseLerp(3,14,z-x*.52f+warp))*(1-wet);
             float birch=SmoothStep(0,1,InverseLerp(3,14,-z+x*.38f-warp))*(1-wet);
-            if(town.Map==Valley.Pine) spruce=Max(spruce,.8f*(1-wet)*Clamp01((Abs(z)-3)/3));
-            if(town.Map==Valley.Crown && x<7) birch=Max(birch,.7f*(1-wet));
+            if(town.Definition.Shape==Relief.Terraces) spruce=Max(spruce,.8f*(1-wet)*Clamp01((Abs(z)-3)/3));
+            if(town.Definition.Shape==Relief.Highland && x<7) birch=Max(birch,.7f*(1-wet));
             return new Color(spruce,birch,wet,1);
         }
 

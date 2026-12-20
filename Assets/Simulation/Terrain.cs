@@ -2,14 +2,50 @@ using static System.Math;
 
 namespace Hills
 {
-    public enum Valley { Meadow, Pine, Crown }
+    public enum Relief { Plain, Terraces, Highland }
+
+    public sealed partial class ValleyDefinition
+    {
+        public static int Count => catalog.Length;
+        public static ValleyDefinition For(Valley map) => catalog[(int)map];
+
+        public readonly Relief Shape;
+        public readonly string Name, Benefit, Cost;
+        public readonly int? Coast;
+        public readonly int CrossingX, CrossingZ, Straight, Spacing, Logs, Stone;
+        readonly double amplitude, frequency, ripple, rippleFrequency;
+
+        ValleyDefinition(Relief shape, string name, string benefit, string cost, int? coast,
+            int x, int z, int straight, double amplitude, double frequency, double ripple,
+            double rippleFrequency, int spacing, int logs, int stone)
+        {
+            Shape=shape;
+            Name=name;
+            Benefit=benefit;
+            Cost=cost;
+            Coast=coast;
+            CrossingX=x;
+            CrossingZ=z;
+            Straight=straight;
+            this.amplitude=amplitude;
+            this.frequency=frequency;
+            this.ripple=ripple;
+            this.rippleFrequency=rippleFrequency;
+            Spacing=spacing;
+            Logs=logs;
+            Stone=stone;
+        }
+
+        public int Bend(int u) => (int)Round(amplitude*Sin(u*frequency)+ripple*Sin(u*rippleFrequency));
+    }
 
     public partial class Town
     {
         public Valley Map;
 
-        public int CrossingX => Map==Valley.Pine ? -9 : Map==Valley.Crown ? 10 : 8;
-        public int CrossingZ => Map==Valley.Pine ? -5 : Map==Valley.Crown ? 6 : 0;
+        public ValleyDefinition Definition => ValleyDefinition.For(Map);
+        public int CrossingX => Definition.CrossingX;
+        public int CrossingZ => Definition.CrossingZ;
         public int RiverX(int z) => Land.Stream[Row(z)];
         public int HalfWidth(int z) => Land.Widths[Row(z)];
         public int SeaDistance(int x,int z) => z-Land.Coast[Row(x)];
@@ -23,21 +59,19 @@ namespace Hills
             public readonly int[] Coast=new int[Width], Stream=new int[Width], Widths=new int[Width];
             public readonly byte[] Heights=new byte[Cells];
 
-            public Profile(Town t)
+            public Profile(ValleyDefinition t)
             {
-                bool pine=t.Map==Valley.Pine, crown=t.Map==Valley.Crown;
+                bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
                 for(int i=0;i<Width;i++)
                 {
                     int x=i-Radius;
-                    Coast[i]=crown ? -24+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
+                    Coast[i]=t.Coast.HasValue ? t.Coast.Value+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
                 }
                 for(int j=0;j<Width;j++)
                 {
                     int z=j-Radius, d=z-t.CrossingZ;
-                    int u=Sign(d)*Max(0,Abs(d)-(pine ? 16 : crown ? 10 : 15));
-                    double bend=pine ? 18*Sin(u*.031)+3*Sin(u*.097)
-                        : crown ? 15*Sin(u*.041)+2*Sin(u*.084) : 11*Sin(u*.057)+4*Sin(u*.071);
-                    Stream[j]=t.CrossingX+(int)Round(bend);
+                    int u=Sign(d)*Max(0,Abs(d)-t.Straight);
+                    Stream[j]=t.CrossingX+t.Bend(u);
                     Widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
                     for(int i=0;i<Width;i++)
                     {
@@ -68,8 +102,8 @@ namespace Hills
             }
         }
 
-        static readonly Profile[] Profiles=new Profile[3];
-        Profile Land => Profiles[(int)Map] ??= new Profile(this);
+        static readonly Profile[] Profiles=new Profile[ValleyDefinition.Count];
+        Profile Land => Profiles[(int)Map] ??= new Profile(Definition);
         public int Rise(int x,int z) => Land.Heights[Row(x)+Row(z)*Width];
 
         public bool LevelYard(int x,int z)

@@ -1506,7 +1506,29 @@ namespace Hills
                         if(!Personal || town.Workers[town.Controlled]!=equipped || equipped.Gear!=Gear.Pickaxe || equipped.Selected!=5)
                             throw new Exception("Gear during handoff");
                         Debug.Log("VALLEY pack slots, upgraded tools, split, deposit, restore and role switch passed");
-                        frame=358;
+                        return;
+                    case 356:
+                        ClearScene();
+                        mapPage=1;
+                        Open(Panel.Maps);
+                        Shot("MoreValleys");
+                        return;
+                    case 357:
+                        chosenValley=Valley.Inlet;
+                        Open(Panel.Roles);
+                        Back();
+                        if(panel!=Panel.Maps || mapPage!=1) throw new Exception("Lost map page");
+                        BeginRole(false);
+                        if(!Personal || town.Map!=Valley.Inlet) throw new Exception("Inlet resident");
+                        return;
+                    case 358:
+                        BeginRole(true);
+                        if(Personal || !Save()) throw new Exception("Inlet village");
+                        ClearScene();
+                        EnterValley();
+                        if(town.Map!=Valley.Inlet || Personal) throw new Exception("Inlet restore");
+                        Shot("TerrainInlet");
+                        mapPage=0;
                         return;
                     case 359:
                         ClearScene();

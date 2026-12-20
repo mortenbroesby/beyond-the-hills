@@ -68,6 +68,7 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+ValleyTests.Run();
 foreach(var land in Enum.GetValues<Valley>())
 {
     var easy=EasyStart(2,land);
@@ -91,10 +92,10 @@ foreach(var land in Enum.GetValues<Valley>())
     hardVillage.TakeCharge(true);
     Check(hardVillage.FoundHall(),"Begin Hard settlement");
     Until(hardVillage,()=>hardVillage.HallReady);
-    var supperYards=land switch
+    var supperYards=easy.Definition.Shape switch
     {
-        Valley.Meadow => new[]{(0,-3),(3,0),(3,-3)},
-        Valley.Pine => new[]{(3,0),(-3,-1),(-6,0)},
+        Relief.Plain => new[]{(0,-3),(3,0),(3,-3)},
+        Relief.Terraces => new[]{(3,0),(-3,-1),(-6,0)},
         _ => new[]{(0,-3),(-3,-1),(-1,-6)}
     };
     int supperSite=0;
@@ -185,12 +186,16 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     Check(coast.MoveTo(-12,-29)!="" && !coast.BuildRoad(-12,-28,-12,-30),"No sea path");
     Console.WriteLine("Passed working mill clearance, builder interruption and sea fishing.");
 }
-foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
+foreach(var land in Enum.GetValues<Valley>())
 {
     var t=EasyStart(3,land);
     Check(t.Map==land && t.LevelYard(0,0) && t.Rise(t.CrossingX,t.CrossingZ)==0,"Stable hall and crossing");
-    Check(t.Available(Good.Log)==(land==Valley.Pine ? 3 : 0) &&
-        t.Available(Good.Stone)==(land==Valley.Crown ? 4 : 2),"Opening trade-off");
+    Check(t.Available(Good.Log)==t.Definition.Logs &&
+        t.Available(Good.Stone)==2+t.Definition.Stone,"Opening trade-off");
+    var spent=EasyStart(3,land);
+    spent.Stock[(int)Good.Stone]--;
+    var continued=JsonSerializer.Deserialize<Town>(Save(spent),options);
+    Check(continued.Map==land && continued.Stock.SequenceEqual(spent.Stock),"No bonus on restore");
     Check(Save(t).Length<300000,"Leave room for a second save");
     Check(t.Finds.All(f=>t.GardenGround(f.X,f.Z)), "Reachable patches");
     Check(Enumerable.Range(-12,25).Any(x=>Enumerable.Range(-12,25).Any(z=>t.CanPlace(Kind.Fishery,x,z))),"A starting fishery fits "+land);
@@ -206,7 +211,7 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     }
     Check(t.BuildBridge(t.CrossingZ),"First bridge on "+land);
     Until(t,()=>t.Bridges.Count==1);
-    Check(t.TravelTime(-345,land==Valley.Crown ? -15 : -345,344,344)>200,"No overflow on a distant journey");
+    Check(t.TravelTime(-345,t.Definition.Coast.HasValue ? -15 : -345,344,344)>200,"No overflow on a distant journey");
     var far=new Town {Map=land};
     far.Bridges.Add(far.CrossingZ);
     far.TakeControl(0);
@@ -220,11 +225,11 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && resumedMap.Stock.SequenceEqual(t.Stock),"Resume chosen map");
-    if(land==Valley.Meadow)
+    if(t.Definition.Shape==Relief.Plain)
         Check(t.CanPlace(Kind.Farm,5,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     else
     {
-        bool pine=land==Valley.Pine;
+        bool pine=t.Definition.Shape==Relief.Terraces;
         int x=pine ? 0 : 5, z=pine ? -5 : 0;
         Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==2,"Reject unlevel yard before spending");
         int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
