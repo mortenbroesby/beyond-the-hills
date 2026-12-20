@@ -13,6 +13,8 @@ Open review question for the owner: do the painted workshops and carved frame fe
 
 ## Staffed research amendment
 
-- [ ] 5. Test and implement construction, travel, occupation, interruptions, saves and both placement gates.
-- [ ] 6. Model a schoolhouse, show occupancy, connect Build, inspector and Knowledge.
+- [x] 5. Test and implement construction, travel, occupation, interruptions, saves and both placement gates.
+- [x] 6. Model a schoolhouse, show occupancy, connect Build, inspector and Knowledge.
 - [ ] 7. Check both player layouts, build and review a browser preview and record evidence.
+
+The Release suite now passes 48 checks, including a real unseeded Hard opening on all four maps. With no starting meals and no bridge the crew founds the hall, opens the woodcutter, sawmill and school, staffs Workshop practice and builds two fisher huts in time for all eight villagers to eat. Tests also cover denied orders, arrival, suspended work, demolition, duplicate schools, retained progress and recovery. Focused older scenes that isolate fishery or warehouse behaviour explicitly seed their prerequisite.

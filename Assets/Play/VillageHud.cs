@@ -72,7 +72,7 @@ namespace Hills
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :
-                blueprint+"  ·  "+hint,17,true,Gold);
+                BuildingName(blueprint)+"  ·  "+hint,blueprint==Kind.School?15:17,true,Gold);
             int stone=Town.StoneCost(blueprint);
             void Supply(float left,Good good,int need,string name)
             {

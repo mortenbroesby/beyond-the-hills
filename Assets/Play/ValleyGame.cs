@@ -336,7 +336,12 @@ namespace Hills
             BeginTickSample();
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
             EndTickSample();
-            if(studying && town.Learned(town.Topic)) Notice("Study complete · "+StudyName(town.Topic));
+            if(studying && town.Learned(town.Topic))
+                Notice(town.Topic switch {
+                    Study.Practice=>"Fisher hut unlocked · Find it in Build",
+                    Study.Sawing=>"Warehouse unlocked · Find it in Build",
+                    _=>"Milling improved · Two flour per grain"
+                });
             if(construction.HallCompleted)
                 Notice(town.Planning
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."

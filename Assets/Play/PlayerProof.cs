@@ -34,6 +34,13 @@ namespace Hills
             PlayAs();
         }
 
+        // Older isolated fishing, hauling and room scenes start after research.
+        void SeedStudy(Study branch)
+        {
+            town.StudyProgress[(int)Study.Practice]=town.StudyCost(Study.Practice);
+            town.StudyProgress[(int)branch]=town.StudyCost(branch);
+        }
+
         void BrowseBuildMenu()
         {
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
@@ -61,7 +68,8 @@ namespace Hills
             if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
             Send(EventType.MouseDown,last.center);
             Send(EventType.MouseUp,last.center);
-            if(tool!=Tool.Place || blueprint!=Kind.Warehouse) throw new Exception("Warehouse preview");
+            if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
+                throw new Exception("Locked warehouse must explain its prerequisite");
             Map();
             Open(Panel.Construct);
             if(buildOffset!=0) throw new Exception("Reopen Build");
@@ -1818,6 +1826,7 @@ namespace Hills
                         Advance(17);
                         if(town.Fish!=1 || !Personal) throw new Exception("Lost catch");
                         TakeCharge(false);
+                        SeedStudy(Study.Practice);
                         if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher hut placement");
                         for(int i=0;i<800 && town.Fish<2;i++) Advance(.05f);
                         if(town.Fish<2 || !world.transform.Find("Fishery/Structure")) throw new Exception("Missing fisherman");
@@ -2045,6 +2054,7 @@ namespace Hills
                     case 393:
                         Advance(4);
                         town.Stock[(int)Good.Plank]++;
+                        SeedStudy(Study.Sawing);
                         if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                             throw new Exception("Return loans and order warehouse");
                         Advance(18);
@@ -2251,6 +2261,7 @@ namespace Hills
                         return;
                     case 436:
                         Back();
+                        SeedStudy(Study.Sawing);
                         if(!town.Place(Kind.Warehouse,5,0)) throw new Exception("Room warehouse site");
                         Advance(40);
                         foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
@@ -2466,24 +2477,56 @@ namespace Hills
                         autoBuild=false;
                         BeginValley();
                         OpenKnowledge();
-                        if(panel!=Panel.Knowledge || town.StartStudy(Study.Milling) || !town.StartStudy(Study.Practice))
-                            throw new Exception("Study prerequisites");
-                        Advance(21);
-                        if(!town.Learned(Study.Practice) || !town.StartStudy(Study.Milling))
+                        if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
+                            town.StartStudy(Study.Practice)) throw new Exception("School required");
+                        Map();
+                        Advance(25);
+                        if(!town.StartStudy(Study.Practice)) throw new Exception("Assign scholar");
+                        Advance(.1f);
+                        if(town.ScholarPresent || town.StudyTicks(Study.Practice)!=0)
+                            throw new Exception("Study in transit");
+                        for(int i=0;i<300 && !town.ScholarPresent;i++) Advance(.05f);
+                        if(!town.ScholarPresent) throw new Exception("Scholar arrival");
+                        Advance(.2f);
+                        if(!world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                            throw new Exception("Unlit occupied school");
+                        world.Turn(-1,true);
+                        SelectSite(town.SchoolIndex,true);
+                        FrameWorkshop(-5,0,3.3f);
+                        toast="";
+                        Shot("LearningHouse");
+                        return;
+                    case 473: case 474: case 475: case 476:
+                        Deselect();
+                        world.Turn(1);
+                        FrameWorkshop(-5,0,2.7f);
+                        Shot("SchoolTurn"+(frame-473));
+                        return;
+                    case 477:
+                        Advance(27);
+                        if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
                             throw new Exception("Workshop practice");
-                        Advance(14);
-                        if(!Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
+                        Advance(16);
+                        if(!town.ScholarPresent || !Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
                             saved.Town.StudyTicks(Study.Milling)!=town.StudyTicks(Study.Milling))
                             throw new Exception("Scholar checkpoint");
                         OpenKnowledge();
                         Shot("VillageKnowledge");
                         return;
-                    case 473:
-                        Advance(27);
-                        if(!town.Learned(Study.Milling) || town.Scholar!=-1) throw new Exception("Milling study");
+                    case 478:
+                        Advance(40);
+                        if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
+                            || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
+                        if(world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                            throw new Exception("Lit empty school");
                         Shot("MillingLearned");
                         return;
-                    case 474:
+                    case 479:
+                        Open(Panel.Construct);
+                        buildOffset=BuildLimit;
+                        Shot("StudyUnlock");
+                        return;
+                    case 480:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

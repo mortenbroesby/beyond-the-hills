@@ -5,7 +5,13 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D meadow;
+        Texture2D meadow,schoolArt;
+        static string BuildingName(Kind kind) => kind switch
+        {
+            Kind.School=>"House of Learning",
+            Kind.Fishery=>"Fisher hut",
+            _=>kind.ToString()
+        };
         Study inspected;
 
         void OpenKnowledge()
@@ -41,8 +47,8 @@ namespace Hills
             }
             Path(new Rect(x+w*.5f-3,y+h*.34f,6,h*.18f+3));
             Path(new Rect(x+w*.255f-3,fork-3,w*.49f+6,6));
-            foreach(float side in new[]{.255f,.745f})
-                Path(new Rect(x+w*side-3,fork-2,6,h*.20f));
+            Path(new Rect(x+w*.255f-3,fork-2,6,h*.20f));
+            Path(new Rect(x+w*.745f-3,fork-2,6,h*.20f));
 
             void Node(Study study,Kind building,float center,float bottom)
             {
@@ -58,12 +64,12 @@ namespace Hills
                 {
                     float top=plaque.y-27;
                     Inset(new Rect(center+9,top,64,26),done?Moss:active?Gold:Walnut);
-                    Label(center+9,top,64,24,done?"Learned":active?"Studying":"Locked",13,true,active?Ink:Cream);
+                    Label(center+9,top,64,24,done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active?Ink:Cream);
                 }
                 if(GUI.Button(new Rect(plaque.x,plaque.y-size+6,span,size+26),GUIContent.none,GUIStyle.none))
                     inspected=study;
             }
-            Node(Study.Practice,Kind.Hall,x+w*.5f,y+h*.46f);
+            Node(Study.Practice,Kind.School,x+w*.5f,y+h*.46f);
             Node(Study.Milling,Kind.Windmill,x+w*.255f,y+h*.94f);
             Node(Study.Sawing,Kind.Sawmill,x+w*.745f,y+h*.94f);
             StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
@@ -77,24 +83,29 @@ namespace Hills
             bool locked=inspected!=Study.Practice && !town.Learned(Study.Practice);
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
-                Study.Practice=>"Opens milling and sawing studies.",
+                Study.Practice=>"Unlocks the fisher hut and two studies.",
                 Study.Milling=>"Each grain yields 2 flour instead of 1.",
-                _=>"Each log yields 3 planks instead of 2."
+                _=>"3 planks per log · Unlocks warehouse"
             };
             Inset(new Rect(x,y,width,height),Pine);
             if(!narrow)
             {
                 if(scholar>=0) Portrait(scholar,x+width/2-53,y+26,106);
-                else WorkshopPicture((int)Kind.Hall,new Rect(x+width/2-53,y+26,106,106));
+                else WorkshopPicture((int)Kind.School,new Rect(x+width/2-53,y+26,106,106));
                 y+=152;
             }
             float gap=narrow?0:14;
             Label(x,y+5,width,30,StudyName(inspected),22,true,Gold);
-            Label(x,y+35+gap,width,25,benefit,16);
+            Label(x,y+35+gap,width,25,benefit,15);
             y+=62+2*gap;
-            string status=!town.HallReady?"Build the hall to begin":locked?"Learn Workshop practice first":
-                done?"Learned":scholar<0?"Needs one free villager":
-                town.Workers[scholar].Name+" · "+StudyName(town.Topic);
+            int school=town.SchoolIndex;
+            Site house=school<0 ? null : town.Sites[school];
+            bool ready=house!=null && house.Complete && !house.Suspended;
+            string status=done?"Learned":locked?"Learn Workshop practice first":
+                !town.HallReady?"Build the hall to begin":house==null?"Needs a House of Learning":
+                house.Suspended?"School suspended":!house.Complete?"School under construction":
+                scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
+                (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
             if(narrow && scholar>=0 && !done && !locked) Portrait(scholar,x+12,y,36);
             Label(x+20,y,width-40,34,status,16);
             y+=38+gap;
@@ -103,14 +114,29 @@ namespace Hills
             Label(x,y+9,width,22,done?"Study complete":
                 (paused?"Time paused · ":"")+CeilToInt((cost-work)/20f)+" s of study left",15);
             y+=35+gap;
-            string action=done?"Back to village":locked?"View Workshop practice":active?"Pause and release":
-                scholar>=0?"Switch study":work>0?"Resume study":"Assign a villager";
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
-            bool enabled=done || locked || (town.HallReady && available);
-            if(!enabled) action=town.HallReady?"Waiting for a villager":"Hall required";
-            if(!Button(x+12,y,width-24,action,!active,enabled,17)) return;
-            if(done) Map();
+            Kind? reward=inspected switch {
+                Study.Practice=>Kind.Fishery,
+                Study.Sawing=>Kind.Warehouse,
+                _=>(Kind?)null
+            };
+            string action;
+            if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
+            else if(locked) action="View Workshop practice";
+            else if(!town.HallReady) action="Found the village";
+            else if(house==null) action="Build House of Learning · 1 plank";
+            else if(!ready) action="View school";
+            else if(active) action="Pause and release";
+            else if(scholar>=0) action="Switch study";
+            else if(!available) action="Waiting for a villager";
+            else action=work>0?"Resume study":"Assign a villager";
+            if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
+            if(done && reward.HasValue) PlaceMode(reward.Value);
+            else if(done) Map();
             else if(locked) inspected=Study.Practice;
+            else if(!town.HallReady) Open(Panel.Construct);
+            else if(house==null) PlaceMode(Kind.School);
+            else if(!ready) SelectSite(school,true);
             else if(active) town.PauseStudy();
             else town.StartStudy(inspected);
         }

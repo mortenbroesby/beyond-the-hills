@@ -54,6 +54,12 @@ static void Explore(Town valley, int x, int z)
     Check(valley.Known(x,z),"Arrival discovers the destination");
 }
 
+static void SeedResearch(Town t, Study branch)
+{
+    t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
+    t.StudyProgress[(int)branch]=t.StudyCost(branch);
+}
+
 static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewValley(seed,map,Difficulty.Easy);
 
 var scout = new Town();
@@ -124,6 +130,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     t.MoveTo(mill.X,mill.Z+1);
     Until(t,()=>t.AtGate(mill));
     Check(t.DeliverLog(mill) && !t.DeliverLog(mill) && w.Count(Good.Log)==1 && t.FirSeeds==seeds+2,"One mill input");
+    SeedResearch(t,Study.Sawing);
     Check(t.Place(Kind.Warehouse,5,0),"Warehouse site");
     var warehouse=t.Sites[3];
     warehouse.Complete=true;
@@ -179,11 +186,28 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
 {
     var t=new Town();
     Check(!Town.NewValley().StartStudy(Study.Practice) && !t.StartStudy(Study.Milling),"Study requires hall and prerequisite");
+    Check(!t.StartStudy(Study.Practice) && t.SchoolIndex<0 && !t.ScholarPresent &&
+        !t.Place(Kind.Fishery,5,4) && !t.Place(Kind.Warehouse,-5,0),"School missing and projects locked");
+    t.Sites.Add(new Site {Kind=Kind.Warehouse});
+    Check(!t.ValidStudy(),"Reject checkpoint with unlearned building");
+    t.Sites.RemoveAt(1);
+    Check(t.Place(Kind.School,0,-5) && t.SchoolIndex==1 && !t.Place(Kind.School,5,0) &&
+        !t.StartStudy(Study.Practice),"Only one school and no study during construction");
+    Until(t,()=>t.Sites[1].Complete);
+    Check(t.Available(Good.Plank)==2 && t.Available(Good.Stone)==2,"School costs one plank");
     foreach(var person in t.Workers) person.Task=Work.Back;
     Check(!t.StartStudy(Study.Practice),"Busy workers cannot study");
     t.Workers[2].Task=Work.Idle;
     Check(t.StartStudy(Study.Practice) && t.Scholar==2,"Reserve the available scholar");
     t.Tick(.05f);
+    Check(!t.ScholarPresent && t.StudyTicks(Study.Practice)==0 && t.ValidStudy(),"No study en route");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Until(t,()=>t.ScholarPresent);
+    Until(t,()=>t.StudyTicks(Study.Practice)>0);
+    t.Suspend(1);
+    Check(t.Scholar<0 && !t.StartStudy(Study.Practice) && t.ValidStudy(),"Suspension releases the scholar");
+    t.Suspend(1);
+    Check(t.StartStudy(Study.Practice),"Restaff reopened school");
     Check(t.StudyTicks(Study.Practice)==1 && !t.StartStudy(Study.Sawing),"Advance only chosen topic");
     t.PauseStudy();
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
@@ -194,15 +218,25 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     Check(t.ValidStudy() && t.Scholar>=0,"Restore staffed study");
     Until(t,()=>t.Learned(Study.Practice));
     Check(t.Scholar<0 && !t.StartStudy(Study.Practice) && t.StartStudy(Study.Milling),"Release and unlock");
+    Check(t.CanPlace(Kind.Fishery,5,4) && !t.CanPlace(Kind.Warehouse,-5,0),"Practice opens only the fisher hut");
     int scholar=t.Scholar;
-    t.Tick(.05f);
+    Until(t,()=>t.StudyTicks(Study.Milling)>0);
     Check(t.StartStudy(Study.Sawing) && t.Scholar==scholar && t.StudyTicks(Study.Milling)==1,"Switch without losing work");
     Check(t.TakeControl(scholar) && t.Scholar<0,"Direct control releases scholar");
     t.ReleaseControl();
     Check(t.StartStudy(Study.Sawing),"Resume sawing");
     Until(t,()=>t.Learned(Study.Sawing));
+    Check(t.CanPlace(Kind.Warehouse,-5,0),"Timber branch opens warehouse");
     Check(t.StudyTicks(Study.Milling)==1 && t.StartStudy(Study.Milling),"Independent branches");
+    Until(t,()=>t.ScholarPresent);
+    Check(t.Demolish(1) && t.Scholar<0 && t.SchoolIndex<0 && t.ValidStudy() &&
+        !t.StartStudy(Study.Milling) && t.StudyTicks(Study.Milling)>0,"Demolition releases scholar and retains work");
+    Until(t,()=>t.Available(Good.Plank)==3);
+    Check(t.Place(Kind.School,0,-5),"Rebuild school");
+    Until(t,()=>t.Sites[1].Complete);
+    Check(t.StartStudy(Study.Milling),"Resume at new school");
     Until(t,()=>t.Learned(Study.Milling));
+
     var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=2 };
     var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-5,Z=2 };
     t.Sites.Add(saw);
@@ -210,7 +244,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     saw.Stores[(int)Good.Log]=1;
     mill.Stores[(int)Good.Grain]=1;
     t.MillGifts=1;
-    Until(t,()=>t.Available(Good.Plank)==7 && t.Available(Good.Flour)==2);
+    Until(t,()=>t.Available(Good.Plank)==6 && t.Available(Good.Flour)==2);
     Check(t.MillGifts==0 && t.ValidStudy() && t.Scholar<0,"Workshop bonuses stack with the mill gift");
     t.Workers[0].Task=Work.Studying;
     Check(!t.ValidStudy(),"Reject staffing completed topic");
@@ -265,6 +299,7 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
     Check(t.CanOpenStores(hallRoom) && !hallRoom.Place(40,Furnishing.Store),"Fixed store cannot be stolen or copied");
     Check(t.Transfer(Good.Plank,true,true,hallRoom) && t.Available(Good.Plank)==2 &&
         !t.Transfer(Good.Plank,true,false,hallRoom),"Village chest protects timber");
+    SeedResearch(t,Study.Sawing);
     Check(t.Transfer(Good.Plank,false,false,hallRoom) && t.Place(Kind.Warehouse,-5,0),"Return timber and order warehouse");
     Until(t,()=>t.Sites[1].Complete);
     var depot=new RoomVisit(t.Sites[1]);
@@ -672,16 +707,22 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(hardVillage,()=>hardVillage.HallReady);
     var supperYards=easy.Definition.Shape switch
     {
-        Relief.Plain => new[]{(0,-3),(3,0),(3,-3)},
-        Relief.Terraces => new[]{(3,0),(-3,-1),(-6,0)},
-        _ => new[]{(0,-3),(-3,-1),(-1,-6)}
+        Relief.Plain => new[]{(0,-3),(3,0),(-3,0),(3,-3),(3,3)},
+        Relief.Terraces => new[]{(3,0),(-3,-1),(0,7),(-5,2),(-6,-1)},
+        _ => new[]{(-3,0),(2,4),(-6,0),(1,-3),(-1,-6)}
     };
     int supperSite=0;
-    foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Fishery})
+    foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.School,Kind.Fishery,Kind.Fishery})
     {
+        if(kind==Kind.Fishery && !hardVillage.Learned(Study.Practice))
+        {
+            Until(hardVillage,()=>hardVillage.StartStudy(Study.Practice));
+            Until(hardVillage,()=>hardVillage.Learned(Study.Practice));
+        }
         var (x,z)=supperYards[supperSite++];
         Check(hardVillage.Place(kind,x,z),"Hard village opening · "+land+" "+kind);
     }
+    Check(hardVillage.Day==1 && hardVillage.DayTick<Town.SupperTick,"Before first supper");
     Until(hardVillage,()=>hardVillage.DayTick==Town.SupperTick);
     Check(hardVillage.LastSupper==8 && hardVillage.Bridges.Count==0,"Hard fishing supper on "+land);
 
@@ -708,6 +749,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     Until(t,()=>t.Workers[0].Task==Work.Manual);
     Check(t.Fish==1 && !t.Workers[0].Catch,"Deliver once and retain control");
     t.ReleaseControl();
+    SeedResearch(t,Study.Practice);
     Check(!t.Place(Kind.Fishery,-7,4) && t.Place(Kind.Fishery,5,4),"Build beside the bank");
     Until(t,()=>t.Workers.Any(w=>w.Task==Work.Fishing));
     t.Suspend(1);
@@ -782,6 +824,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(continued.Map==land && continued.Stock.SequenceEqual(spent.Stock),"No bonus on restore");
     Check(Save(t).Length<300000,"Leave room for a second save");
     Check(t.Finds.All(f=>t.GardenGround(f.X,f.Z)), "Reachable patches");
+    SeedResearch(t,Study.Practice);
     Check(Enumerable.Range(-12,25).Any(x=>Enumerable.Range(-12,25).Any(z=>t.CanPlace(Kind.Fishery,x,z))),"A starting fishery fits "+land);
     Check(t.FishFromShore(),"Opening cast "+land);
     Until(t,()=>t.Fish==1);
@@ -916,6 +959,7 @@ int FoundWith(int crew)
 int solo=FoundWith(1), pair=FoundWith(2), trio=FoundWith(3);
 Check(solo>pair && pair>trio,"Helpers add labour");
 var team=new Town();
+SeedResearch(team,Study.Sawing);
 Check(team.Place(Kind.Warehouse,-5,0) && team.SetCrew(1,3),"Order warehouse");
 Until(team,()=>team.Workers.Count(w=>w.Task==Work.Processing)==3);
 Check(team.SetCrew(1,1) && team.Workers.Count(w=>w.SiteIndex==1)==1,"Release helpers");
@@ -946,6 +990,7 @@ bins.Stock[(int)Good.Plank]=5;
 bins.Stock[(int)Good.Stone]=12;
 Check(bins.Place(Kind.Quarry,5,0),"Order quarry");
 Until(bins,()=>bins.Sites[1].Status=="Store full");
+SeedResearch(bins,Study.Sawing);
 Check(bins.Place(Kind.Warehouse,-5,0),"Expand full bins");
 Until(bins,()=>bins.Available(Good.Stone)>12);
 Check(bins.BinLimit==24,"Warehouse restarts production");

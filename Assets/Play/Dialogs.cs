@@ -264,6 +264,12 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest,Site building=null)
         {
+            if(i==(int)Kind.School)
+            {
+                if(!schoolArt) schoolArt=Resources.Load<Texture2D>("School");
+                GUI.DrawTexture(dest,schoolArt,ScaleMode.ScaleToFit);
+                return;
+            }
             if(i==(int)Kind.Warehouse)
             {
                 Emblem(dest.x,dest.y,dest.width,12);
@@ -289,7 +295,7 @@ namespace Hills
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.Fishery,null,Kind.Warehouse
+            Kind.Bakery,Kind.Cottage,Kind.School,null,Kind.Fishery,Kind.Warehouse
         };
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
         float buildOffset;
@@ -311,7 +317,12 @@ namespace Hills
             {
                 var card=BuildCard(i,area.width);
                 if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(Projects[i] is Kind kind) PlaceMode(kind);
+                if(Projects[i] is Kind kind)
+                {
+                    if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
+                    else if(kind==Kind.School && town.SchoolIndex>=0) SelectSite(town.SchoolIndex,true);
+                    else PlaceMode(kind);
+                }
                 else BridgeMode();
                 return;
             }
@@ -347,17 +358,28 @@ namespace Hills
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 if(project.HasValue) WorkshopPicture((int)project.Value,art);
                 else Emblem(art.x,art.y,art.width,1);
-                string name=project==Kind.Fishery ? "Fisher hut" : project?.ToString() ?? "Bridge";
+                string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project switch {
                     Kind.Cottage=>"House two villagers",
                     Kind.Fishery=>"Catch fish by the river",
+                    Kind.School=>"Study with one villager",
                     Kind.Warehouse=>"Store extra supplies",
                     null=>"Cross the river",
                     _=>Jobs[(int)project.Value]
                 };
                 float left=row.x+96, span=row.width-102;
-                Label(left,row.y+8,span,26,name,20,true,Gold);
+                Label(left,row.y+8,span,26,name,project==Kind.School?17:20,true,Gold);
                 Label(left,row.y+35,span,22,job,15);
+                if(project.HasValue && !town.Unlocked(project.Value))
+                {
+                    Label(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,true,Gold);
+                    continue;
+                }
+                if(project==Kind.School && town.SchoolIndex>=0)
+                {
+                    Label(left,row.y+60,span,34,"View site",16,true,Gold);
+                    continue;
+                }
                 int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
                 float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
                 Icon(costX,costY,30,1);
@@ -383,7 +405,7 @@ namespace Hills
                 Inset(row,hot?Moss:Walnut);
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
                 else WorkshopPicture((int)town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
-                string name=people?town.Workers[i].Name:$"{town.Sites[i].Kind} {i+1}";
+                string name=people?town.Workers[i].Name:BuildingName(town.Sites[i].Kind)+" "+(i+1);
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
                 if(people && i==town.Steward) status=town.Temporary?"Steward on break":"Steward";
