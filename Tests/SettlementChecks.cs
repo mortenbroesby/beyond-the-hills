@@ -46,7 +46,12 @@ static class SettlementChecks
         var town = Town.NewValley();
         Quiet(town.Tick(0));
         Quiet(town.Tick(.025f));
-        var order = town.Tick(.025f);
+        Quiet(town.Tick(.025f));
+        Check(town.Sites[0].Suspended && town.NextOrder().Detail.Contains("42s"), "Founding needs a quiet opening");
+        Quiet(town.Tick(34.85f));
+        town = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(town, Fields), Fields);
+        Quiet(town.Tick(.05f));
+        var order = town.Tick(.05f);
         Check(order.HallOrdered && !order.HallCompleted, "Steward founding order");
         Quiet(town.Tick(.05f));
         var finish = town.Tick(30);
@@ -92,7 +97,7 @@ static class SettlementChecks
             var preview = b.NextOrder();
             b.Tick(0);
             Check(preview == b.NextOrder() && before == JsonSerializer.Serialize(b, Fields), "Preview changed camp");
-            b.Tick(.05f);
+            b.Tick(35);
             Check(preview.Ready && preview.Project == Kind.Hall && !b.Sites[0].Suspended, "Founding differs from preview");
         }
 

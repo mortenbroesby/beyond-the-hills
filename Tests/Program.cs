@@ -635,10 +635,17 @@ foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())
 {
     var growing=Town.NewValley(3,land,mode);
+    if(mode!=Difficulty.Easy)
+    {
+        growing.Tick(34);
+        Check(growing.Sites[0].Suspended && growing.Available(Good.Plank)==3 &&
+            growing.Workers.All(w=>w.SiteIndex!=0),"Leave the supply camp and all three planks alone");
+        growing.Tick(1);
+    }
     growing.Tick(5);
     Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
         growing.Available(Good.Plank)==2 && growing.Workers.Any(w=>w.SiteIndex==0)),
-        $"Steward commissions a staffed hall within five seconds on {land} {mode}");
+        $"Steward commissions a staffed hall at the first review on {land} {mode}");
     growing.Tick(25);
     Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first relaxed workshop");
     var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
@@ -650,8 +657,12 @@ foreach(var land in Enum.GetValues<Valley>())
     managed.Tick(6);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
     growing.Tick(30);
-    Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion in the first minute");
+    Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion follows the initial review");
     growing.Tick(4*Town.DaySeconds);
+    foreach(var cottage in growing.Sites.Where(s=>s.Kind==Kind.Cottage))
+        Check(growing.Sites.All(s=>s==cottage ||
+            Math.Max(Math.Abs(s.X-cottage.X),Math.Abs(s.Z-cottage.Z))>=Town.Parcel+3),
+            $"Keep three open cells around automatic cottages on {land} {mode}");
     Check(growing.Workers.Count==8 && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
         growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
 }
@@ -660,8 +671,8 @@ appointed.TakeCharge();
 appointed.Tick(45);
 Check(appointed.Sites[0].Suspended && appointed.Appoint(2) && appointed.NextOrder().Ready,
     "A new steward can take over a manual camp");
-appointed.Tick(.05f);
-Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall on the next live tick");
+appointed.Tick(35);
+Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall after a full planning interval");
 appointed.Tick(28);
 appointed.TakeCharge(true);
 Check(appointed.Appoint(2),"Council resumes the same steward");
