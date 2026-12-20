@@ -32,7 +32,7 @@ namespace Hills
                 Text(r.y,text,primary?23:19,primary&&!hot?Gold:Cream);
                 return GUI.Button(r,GUIContent.none,GUIStyle.none);
             }
-            if(Entry(12,saved==null?"Play":"Continue",true)) { StartValley(saved); return; }
+            if(Entry(12,saved==null?"Play":"Continue",true)) { EnterValley(); return; }
             if(Entry(66,saved==null?"How to play":"New valley"))
             { returnPanel=Panel.Title; Open(saved==null ? Panel.Guide : Panel.StartOver); }
             if(Entry(120,"Settings")) Settings();
@@ -53,7 +53,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Village mode",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build a workshop",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
                 Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
@@ -73,9 +73,9 @@ namespace Hills
             switch(panel)
             {
                 case Panel.DismissResident:
-                    Label(x,y,width,72,$"Dismiss {town.Workers[town.Controlled].Name} from your control? They’ll return to village work.",18);
+                    Label(x,y,width,72,$"{town.Workers[town.Controlled].Name} will return to work. You’ll decide what to build.",18);
                     if(Button(x,y+86,width/2-4,"Keep playing")) Back();
-                    else if(Button(x+width/2+4,y+86,width/2-4,"Dismiss",true)) ConfirmDismissal();
+                    else if(Button(x+width/2+4,y+86,width/2-4,"Manage village",true,true,16)) ConfirmDismissal();
                     break;
                 case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
@@ -94,10 +94,10 @@ namespace Hills
                     string[] lines={
                         "Build a woodcutter and sawmill for planks. Add a quarry for stone. Leave room around the hall.",
                         "A farm grows grain. A windmill grinds it. A bakery makes bread. Select a building to prioritise or suspend it.",
-                        "Tap the troll and choose Decorate. Tap open ground to preview, then Place. Clear removes a decoration.",
+                        "In Village, open More and choose Decorate. Tap open ground to preview, then Place. Clear removes a decoration.",
                         "Bring four loaves to the hall to unlock biscuits. Select the bakery to switch recipes. Each biscuit uses two loaves.",
-                        "Choose Play as under People. Gather wild seeds, plant grain or fell firs. Tap your portrait, then Village to dismiss.",
-                        "Drag to pan. Pinch or scroll to zoom. Tap the troll badge for tools. Home returns to the hall. Space pauses."
+                        "Choose Play as under People. Gather wild seeds, plant grain or fell firs. Choose Village to switch back.",
+                        "Drag to pan. Pinch or scroll to zoom. Open Tools to choose your work. Home returns to the hall. Space pauses."
                     };
                     int[] images={0,13,5,12,5,3};
                     for(int i=0;i<lines.Length;i++)
@@ -126,7 +126,7 @@ namespace Hills
                             else if(!town.Demolish(site)) Notice("Cannot demolish this workshop yet.");
                             Deselect(); Map();
                         }
-                        else { StartValley(); Save(); }
+                        else Open(Panel.Roles);
                     }
                     break;
                 case Panel.Goods:

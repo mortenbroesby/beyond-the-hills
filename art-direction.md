@@ -102,16 +102,16 @@ Keep a controlled resident’s silhouette clear at every zoom. Use the portrait 
 
 **Main menu amendment · 20 December 2026.** The owner retired the bright morning landscape and oversized green logo. Use the [fjord at dusk](Assets/Resources/Fjord.png) in both orientations. Preserve the warm windows against the cool lake. Set the title in quiet ivory type like the loader. Leave the picture edge to edge, with the controls inside the safe area. Check [portrait](captures/PortraitTitle.png) separately. Keep the sleeping troll in the loading scene and village badge.
 
-**Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
+**Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Let players choose their role after Play. Keep personal work and construction visually distinct. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
 **Valley.** Keep the map quiet during the visual transition.
 
 | State | What to show |
 | --- | --- |
-| [Rest](captures/PortraitOpening.png) | One sleeping troll. No minimap, goal banner or stock strip. |
-| [Commands](captures/Council.png) | Group the portrait, relevant status and illustrated actions. Expose time and settings here. Keep Resume reachable during pause. |
+| [Village](captures/VillagePlan.png) | Lead with Build and Road. Show planks, stone, bread and beds and a route to the current job. |
+| [Role selection](captures/ChooseRole.png) | Use the resident portrait and hall illustration to explain who decides construction. Keep time and settings on the map in either role. |
 | [Inspection](captures/Workshop.png) | Selected subject, job, progress and relevant actions. For construction, show installed materials. |
-| [Personal play](captures/Tools.png) | The villager portrait or active tool replaces the troll. Preview one square at a time. |
+| [Resident](captures/ResidentWork.png) | Keep the portrait visible and one action prominent. Stow other tools in a drawer. Preview one square at a time. |
 | Inventory | Keep goods in transit separate from free stock at the hall. Show building costs during planning. |
 
 **Tip guidance.** “Select a workshop to inspect it. Choose Prioritise to give it first call on the next available worker.” Selecting alone must leave the order untouched. Keep placement explicit. Distinguish pausing work from removing a site. Preserve access to logging through the woodcutter, follow, centre and reset. Protect progress on reset and quit, including keyboard and window close paths.

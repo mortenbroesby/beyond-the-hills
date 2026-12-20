@@ -12,11 +12,16 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 ## First valley
 
-Tap the curved arrows beside the portrait or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. Remaining painted workshops still show a single façade.
+Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. Remaining painted workshops still show a single façade.
 
-In this development build, **Play** starts you as [Marta](captures/Arrival.png). Liv plans homes and workshops while you explore. Your portrait identifies who you control. Tap it for tools. Try [finding wild seeds](#find-seeds-and-grow-a-grove) or [craft a pickaxe](#mine-and-refine) at the hall. Pinch or scroll to [see more of the valley](captures/PersonalWide.png) while keeping control. To switch to management, tap your portrait, choose **Village**, then [**Dismiss**](captures/Dismiss.png). **Keep playing** cancels the switch.
+Choose **Play** and [pick a starting role](captures/ChooseRole.png). **Continue** takes you straight back to the same valley and role.
 
-Tap the sleeping troll for [village commands](captures/Commands.png). To plan the whole opening yourself, [take control](#leave-someone-in-charge). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 69 × 69 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
+- **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Follow the first harvest or close it with **×** for one suggested action. **Tools** holds other jobs and **Pack** shows what you carry.
+- **Village** puts [construction first](captures/VillagePlan.png). You decide what to build. Liv waits until you return to personal play. Check free planks, stone, bread and beds compared with population. Tap a stock for details. **Plan site** opens a preview. **Inspect** takes you to the current job.
+
+Use **Village → Manage village** to return a resident to ordinary work. **Keep playing** preserves their selection. **Play as Marta** brings you back and resumes the appointed steward. Pan, zoom and quarter turns keep your role. Tap the day for the daily report.
+
+Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 69 × 69 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
 
 The [mist](captures/Habitats.png) marks unexplored land. It fades into black [beyond the explored paths](captures/PortraitValley.png). Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
@@ -30,11 +35,11 @@ Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as 
 
 1. Drag the stick, use WASD or tap a path to [take your first steps](captures/FirstSteps.png).
 2. Choose **[Show patch](captures/Lesson.png)**. Tap **Seeds** in the meadow and confirm **Gather**.
-3. Choose **[Find soil](captures/FirstSoil.png)**. Tap **Plant** to spend one grain seed, or pick another spot. The stick returns while the crop grows. Check **Council** to see what Liv plans next.
+3. Choose **[Find soil](captures/FirstSoil.png)**. Tap **Plant** to spend one grain seed, or pick another spot. The stick returns while the crop grows. Use **View crop** to check growth.
 4. When the grain turns gold, **Show crop** selects it for harvest. Choose **To hall** to deliver it or **Pack** to carry it yourself.
 5. If you packed the grain, **Go home** and give it to the hall to release its seed. Open **Village life** to see who needs food and shelter.
 
-These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, open your portrait or the troll menu, tap the day at the top left and choose **Show tips**. The setting is saved with the valley.
+These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, tap the day and choose **Show tips**. The setting is saved with the valley.
 
 **Try working without tips.** Close Liv’s lesson with **×**. Tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel without spending a seed.
 
@@ -58,15 +63,15 @@ From the fourth unhappy dawn, at most one idle or sleeping villager [leaves](cap
 
 ### Decorate the village
 
-Tap the sleeping troll and choose **[Decorate](captures/Decorate.png)**. Choose **Flowers**, **Fence** or **Stone**. Tap open ground to preview one square. Tap elsewhere to adjust, then press **Place**. **Clear** in this menu removes only decorations. **Done** returns to the village. No villager or supplies are needed.
+In Village, open **More** and choose **[Decorate](captures/Decorate.png)**. Choose **Flowers**, **Fence** or **Stone**. Tap open ground to preview one square. Tap elsewhere to adjust, then press **Place**. **Clear** in this menu removes only decorations. **Done** returns to the village. No villager or supplies are needed.
 
 ## Play as a villager
 
-To visit another resident, dismiss your current character and choose **People**, select a name and press **Play as**. In their **Pack**, choose **Make … my character** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Footsteps leave trails without removing trees or flowers. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap their portrait or active tool at the bottom right for [personal commands](captures/Tools.png). Use **Find me** to return to the villager.
+To visit another resident, dismiss your current character and choose **People**, select a name and press **Play as**. In their **Pack**, choose **Make … my character** to make them your permanent choice. The village menu always offers a shortcut back to your character. Tap ground to walk there. You and the other villagers can walk in eight directions, including straight across the screen. Footsteps leave trails without removing trees or flowers. A gold marker shows the destination. On touchscreens, hold the boot at the lower left and slide it toward the direction you want to walk. Release to finish the current step. Drag elsewhere to look around. Tap **Tools** at the bottom right for personal commands. Use **Find me** to return to the villager.
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Plant**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Only confirming **Dismiss** returns your villager to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Only confirming **Manage village** returns your villager to automatic jobs. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
@@ -74,7 +79,7 @@ Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell 
 
 You start with four grain seeds and three fir seeds. Open your [pack](captures/Pack.png) or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
-Choose **[Gather](captures/WildSeeds.png)** and pan left of the hall to find a patch marked **Seeds**. Tap the marker and confirm. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
+Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
 
 Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
@@ -82,13 +87,13 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 ### Leave someone in charge
 
-Liv starts as steward and still works ordinary jobs. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
+Liv starts as steward and still works ordinary jobs. A Village start puts new orders on hold until you choose a resident or resume stewardship in Council. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
 
 In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Switching keeps the fraction already elapsed. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
-Open the [portrait menu](captures/Steward.png) or troll menu and tap **Liv governs** for the [village council](captures/Leadership.png). **Take control for now** pauses new orders until you play as a villager or resume stewardship. **Take control permanently** leaves you in charge until you [appoint a steward](captures/Appoint.png) under **People**. Existing construction continues. Cancelling or demolishing during active delegation ends it. Playing as the steward also ends their appointment.
+Open **Tools** as a resident or **More** in Village and choose **Village council**. **Take control for now** pauses new orders until you play as a villager or resume stewardship. **Take control permanently** leaves you in charge until you [appoint a steward](captures/Appoint.png) under **People**. Existing construction continues. Cancelling or demolishing during active delegation ends it. Playing as the steward also ends their appointment.
 
 ### Packs and tools
 
@@ -102,7 +107,7 @@ At the hall, select a neighbour who is available there to [give, take or swap to
 
 ### Mine and refine
 
-For a guided trip, tap your portrait, open the day report and choose [**Iron tips**](captures/IronLesson.png). The prompts follow your supplies and equipment. Hide them with **×**, resume with **Show tips** or switch to **Crop tips** in the day report.
+For a guided trip, tap the day and choose [**Iron tips**](captures/IronLesson.png). The prompts follow your supplies and equipment. Hide them with **×**, resume with **Show tips** or switch to **Crop tips** in the day report.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
 2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, take two logs down, mine two ore on the middle level and three at the bottom. Chip once to fill the sixth slot.
@@ -113,7 +118,7 @@ For a guided trip, tap your portrait, open the day report and choose [**Iron tip
 
 For a bug report, include the version shown on the web loading screen, at the bottom of the [main menu](captures/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
 
-Use the troll’s **Goods** command or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. The resting view keeps those counts hidden.
+Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.
 
 [Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. The original score *Rowan at the Ford* begins when you enter the valley. Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
 

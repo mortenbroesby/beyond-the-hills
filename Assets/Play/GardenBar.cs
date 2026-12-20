@@ -182,63 +182,36 @@ namespace Hills
                 return;
             }
             Plot crop=null;
-            int count=0;
             foreach(var bed in town.Plots)
-            {
-                if(bed.Kind!=PlotKind.Plant) continue;
-                count++;
-                if(crop==null || bed.Growth>crop.Growth) crop=bed;
-            }
-            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+                if(bed.Kind==PlotKind.Plant && (crop==null || bed.Growth>crop.Growth)) crop=bed;
             bool seeds=town.GrainSeeds>0;
-            bool report=age<resultUntil && fieldResult.Length>0;
-            if(worker.FreshGrain>0)
-            {
-                Card(x,y-58,232,58);
-                Icon(x+9,y-47,35,3);
-                if(town.AtHall)
-                {
-                    if(Button(x+48,y-51,176,"Give hall 1 grain",true,true,16)) GiveGrain();
-                }
-                else if(Button(x+48,y-51,176,$"Go home  ·  {worker.FreshGrain} grain",false,true,16))
-                    BringGrainHome();
-            }
-            if(crop==null && patch==null && !seeds && !report) return;
-
-            Card(x,y,232,92);
+            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+            bool gather=patch!=null && (!seeds || !town.FoundSeeds && crop==null);
             bool ripe=crop!=null && crop.Ripe;
-            string title=report ? fieldResult : crop==null ? "Grain seeds  ·  "+town.GrainSeeds :
-                ripe ? "Ready to harvest" : $"Growing  ·  {Mathf.CeilToInt((1-crop.Growth)*30)}s";
-            if(ripe) Icon(x+10,y+6,30,3);
-            else Emblem(x+10,y+6,30,5);
-            Label(x+39,y+4,186,32,title,15,true,report || ripe ? Gold : Cream);
-            if(crop!=null)
+            bool packed=worker.FreshGrain>0;
+            bool inspect=ripe || crop!=null && !seeds && !gather;
+            bool report=age<resultUntil && fieldResult.Length>0;
+            string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
+                ripe ? "Ready to harvest" : crop!=null ? $"Growing  ·  {Mathf.CeilToInt((1-crop.Growth)*30)}s" :
+                seeds || gather ? $"Grain seeds  ·  {town.GrainSeeds}" : "Explore for wild seeds";
+            string action=packed ? town.AtHall ? "Give hall 1 grain" : "Go home" :
+                inspect ? ripe ? "Harvest" : "View crop" : gather ? "Find seeds" :
+                seeds ? (crop==null ? "Sow" : "Sow next") + $"  ·  {town.GrainSeeds}" : "Open pack";
+            Card(x,y,232,96);
+            if(packed || ripe) Icon(x+10,y+6,32,3);
+            else Emblem(x+10,y+6,32,gather ? 12 : 5);
+            Label(x+40,y+5,184,32,title,15,true,report || ripe ? Gold : Cream);
+            if(crop!=null && !packed)
             {
                 Box(new Rect(x+12,y+36,208,4),Ink,2);
                 Box(new Rect(x+12,y+36,208*crop.Growth,4),ripe ? Gold : new Color32(167,201,97,255),2);
             }
-            bool locate=patch!=null && crop==null;
-            bool moreSeeds=patch!=null && !seeds && crop!=null;
-            if(locate || crop!=null)
-            {
-                string action=locate ? "Find seeds" : ripe ? "Harvest" : count==1 ? "View crop" : $"Crops  ·  {count}";
-                if(Button(x+8,y+42,106,action,ripe,true,16,44))
-                {
-                    if(locate) PreviewSeeds(patch);
-                    else PreviewCrop(crop);
-                }
-            }
-            if(moreSeeds)
-            {
-                if(Button(x+118,y+42,106,"Find seeds",false,true,16,44)) PreviewSeeds(patch);
-            }
-            else
-            {
-                string sow=!seeds ? "No seeds" : crop==null ? (report ? $"Sow  ·  {town.GrainSeeds}" : "Sow") : $"Sow next  ·  {town.GrainSeeds}";
-                bool alone=crop==null && !locate;
-                if(Button(x+(alone ? 8 : 118),y+42,alone ? 216 : 106,sow,seeds && !ripe,seeds,15,44))
-                    SuggestPlot();
-            }
+            if(!Button(x+9,y+43,214,action,true,true,18,45)) return;
+            if(packed) { if(town.AtHall) GiveGrain(); else BringGrainHome(); }
+            else if(inspect) PreviewCrop(crop);
+            else if(gather) PreviewSeeds(patch);
+            else if(seeds) SuggestPlot();
+            else Open(Panel.Pack);
         }
 
         void PreviewSeeds(WildFind patch)

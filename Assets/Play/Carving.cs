@@ -124,28 +124,18 @@ namespace Hills
             Box(new Rect(r.x+3,r.y+3,r.width-6,1),new Color(1,.93f,.65f,.4f),0);
         }
 
-        bool Badge(float x,float y)
-        {
-            var r=new Rect(x,y,62,62);
-            if(Event.current.type==EventType.Repaint) zones.Add(r);
-            bool hot=r.Contains(Event.current.mousePosition) && !Input.touchSupported;
-            Box(new Rect(x+2,y+5,58,58),new Color(0,0,0,.4f),29);
-            Box(new Rect(x+2,y+2,58,58),Ink,29);
-            Box(new Rect(x+4,y+4,54,54),hot?Cream:Brass,27);
-            Box(new Rect(x+6,y+6,50,50),Pine,25);
-            if(Personal && gardenTool==PlotKind.Walk) Portrait(town.Controlled,x+7,y+6,49);
-            else Emblem(x+6,y+5,50,Personal ? GardenIcons[(int)gardenTool] : 15);
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
-        }
-
-        bool Command(float x,float y,int tile,string title,bool selected=false)
+        bool Command(float x,float y,int tile,string title,PlotKind? work=null)
         {
             Rect r=new Rect(x,y,80,68);
             bool hover=r.Contains(Event.current.mousePosition) && !Input.touchSupported;
-            Inset(new Rect(x+3,y+1,74,66),selected?Moss:hover?Pine:Walnut);
+            Inset(new Rect(x+3,y+1,74,66),work==gardenTool?Moss:hover?Pine:Walnut);
             float size=hover ? 44 : 39;
-            Emblem(r.center.x-size*.5f,y+24-size*.5f,size,tile);
-            Label(x,y+43,r.width,22,title,15,true,selected ? Gold : Cream);
+            float left=r.center.x-size*.5f,top=y+24-size*.5f;
+            if(work==PlotKind.Sapling) Sprite(new Rect(left,top,size,size),nordic,ValleyWorld.Nordic[5]);
+            else if(work==PlotKind.Fell) Icon(left,top,size,0);
+            else if(work==PlotKind.Stone) Icon(left,top,size,10);
+            else Emblem(left,top,size,tile);
+            Label(x,y+43,r.width,22,title,15,true,work==gardenTool ? Gold : Cream);
             return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
     }

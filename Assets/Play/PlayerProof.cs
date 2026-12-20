@@ -1093,6 +1093,73 @@ namespace Hills
                         Shot("FieldReward");
                         return;
                     case 334:
+                        ClearScene();
+                        saved=null;
+                        EnterValley();
+                        if(panel!=Panel.Roles || playing) throw new Exception("Fresh role choice");
+                        Shot("ChooseRole");
+                        return;
+                    case 335:
+                        Back();
+                        if(panel!=Panel.Title || playing) throw new Exception("Role choice back");
+                        BeginRole(true);
+                        Advance(40);
+                        if(Personal || !town.Temporary || town.Sites.Count!=1 || PrioritySite()!=-1 ||
+                           SuggestedWorkshop()!=Kind.Woodcutter) throw new Exception("Manual opening");
+                        Shot("VillagePlan");
+                        return;
+                    case 336:
+                        if(!Save()) throw new Exception("Village checkpoint");
+                        ClearScene();
+                        EnterValley();
+                        if(Personal || !town.Temporary || panel!=Panel.Map) throw new Exception("Restore village");
+                        if(!town.Place(Kind.Cottage,-5,0) || PrioritySite()!=1) throw new Exception("Show construction");
+                        town.Suspend(1);
+                        Advance(.1f);
+                        Shot("VillagePaused");
+                        return;
+                    case 337:
+                        SelectSite(PrioritySite(),true);
+                        if(site!=1 || !town.Sites[1].Suspended) throw new Exception("Inspection changed work");
+                        Deselect();
+                        follow=town.Player;
+                        PlayAs();
+                        if(!Personal || town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
+                            throw new Exception("Resume steward");
+                        BeginRole(false);
+                        if(!Personal || town.Controlled!=0 || town.Steward!=1) throw new Exception("Resident opening");
+                        Shot("ResidentGuide");
+                        return;
+                    case 338:
+                        town.Guidance=false;
+                        SuggestPlot();
+                        var retained=gardenCell;
+                        RequestVillage();
+                        Back();
+                        if(!Personal || !retained.HasValue || gardenCell!=retained || town.Temporary)
+                            throw new Exception("Handoff cancellation lost the preview");
+                        Choose(PlotKind.Walk);
+                        Shot("ResidentWork");
+                        return;
+                    case 339:
+                        RequestVillage();
+                        ConfirmDismissal();
+                        if(Personal || !town.Temporary || gardenCell.HasValue) throw new Exception("Manual village handoff");
+                        Debug.Log("VALLEY role choice, manual planning, inspection, restore and handoff passed");
+                        return;
+                    case 340:
+                        town.Stock[(int)Good.Stone]=0;
+                        PlaceMode(Kind.Windmill);
+                        target=new Vector2Int(-5,0);
+                        Shot("VillageCost");
+                        return;
+                    case 341:
+                        Back();
+                        if(tool!=Tool.Inspect || target.HasValue || town.Sites.Count!=1 || town.Available(Good.Stone)!=0)
+                            throw new Exception("Preview committed a site or changed stock");
+                        Debug.Log("VALLEY material preview cancellation passed");
+                        return;
+                    case 342:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
