@@ -66,7 +66,7 @@ namespace Hills
         public int ReadyCount;
         public const int LogCapacity=18;
         public int Logs => Stores[(int)Good.Log];
-        public int[] Stores = new int[8];
+        public int[] Stores = new int[ProductionCatalog.GoodSlots];
     }
 
     [Serializable]
@@ -135,7 +135,7 @@ namespace Hills
         public List<Site> Sites = new List<Site>();
         public List<Worker> Workers = new List<Worker>();
         public List<Recovery> Recoveries = new List<Recovery>();
-        public int[] Stock = new int[8];
+        public int[] Stock = new int[ProductionCatalog.GoodSlots];
         public int Priority;
         public int Haulers=1;
         public bool Recipe, BakeBiscuits;
@@ -368,25 +368,6 @@ namespace Hills
             return changes;
         }
 
-        static Good Output(Kind kind) => kind switch
-        {
-            Kind.Woodcutter => Good.Log,
-            Kind.Quarry => Good.Stone,
-            Kind.Sawmill => Good.Plank,
-            Kind.Windmill => Good.Flour,
-            Kind.Bakery => Good.Bread,
-            _ => Good.None
-        };
-
-        static Good Input(Good product) => product switch
-        {
-            Good.Plank => Good.Log,
-            Good.Flour => Good.Grain,
-            Good.Bread => Good.Flour,
-            Good.Biscuit => Good.Bread,
-            _ => Good.None
-        };
-
         public int HaulerLimit => Math.Max(1,WorkingPopulation-1);
 
         public bool IsHauler(Worker worker)
@@ -404,7 +385,7 @@ namespace Hills
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
-        public int MillCapacity => Learned(Study.Handcarts) ? 2 : 1;
+        public int MillCapacity => ProductionCatalog.Batch(Good.Plank).Amount+(Learned(Study.Handcarts) ? 1 : 0);
 
         public bool CanDeliverLog(Site s)
         {
@@ -641,17 +622,18 @@ namespace Hills
                     if (w.Cargo == Good.Stone) s.Stones++;
                     w.Cargo = Good.None;
                     if (s.Stones < StoneCost(s.Kind)) { w.GoHome(); return; }
+                    w.Timer = w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360);
                 }
                 else
                 {
                     if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
                     w.Cargo = Good.None;
                     if (s.Ready != Good.None) { Collect(w, s); return; }
-                    if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
+                    var recipe = ProductionCatalog.Batch(w.Product);
+                    if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
+                    w.Timer = recipe.Ticks;
                 }
                 w.Task = Work.Processing;
-                w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360)
-                    : w.Product == Good.Biscuit ? 160 : 80;
                 w.Timer = VillageWork(w,w.Timer);
                 if (s.Complete) w.Status="Making "+w.Product;
                 else
@@ -688,14 +670,14 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            Good input = Input(w.Product);
-            if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
+            var batch = ProductionCatalog.Batch(w.Product);
+            if (batch.Input != Good.None) s.Stores[(int)batch.Input] -= batch.Amount;
             s.Ready = w.Product;
-            s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            s.ReadyCount = batch.Yield;
             if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
                 (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
             if(w.Product==Good.Bread) Today.Baked+=s.ReadyCount;
-            if(w.Product==Good.Biscuit) Today.Biscuits+=2;
+            if(w.Product==Good.Biscuit) Today.Biscuits+=batch.Amount;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }

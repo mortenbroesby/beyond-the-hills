@@ -1,0 +1,31 @@
+{
+  "goods": {
+    "Log":     {"stack": 10, "buy": 2, "sell": 1},
+    "Plank":   {"stack": 20, "buy": 4, "sell": 2},
+    "Stone":   {"stack": 20, "buy": 2, "sell": 1},
+    "Grain":   {"stack": 50, "buy": 2, "sell": 1},
+    "Flour":   {"stack": 20, "buy": 4, "sell": 2},
+    "Bread":   {"stack": 10, "buy": 5, "sell": 3},
+    "Biscuit": {"stack": 10, "buy": 7, "sell": 4}
+  },
+  "buildings": {
+    "Hall":       {"name": "Hall", "job": "Village stores", "stone": 0, "product": "None"},
+    "Woodcutter": {"name": "Woodcutter", "job": "Cut logs", "stone": 0, "product": "Log"},
+    "Sawmill":    {"name": "Sawmill", "job": "Saw logs into planks", "stone": 0, "product": "Plank"},
+    "Quarry":     {"name": "Quarry", "job": "Gather stone", "stone": 0, "product": "Stone"},
+    "Farm":       {"name": "Farm", "job": "Grow grain", "stone": 0, "product": "Grain"},
+    "Windmill":   {"name": "Windmill", "job": "Mill grain into flour", "stone": 2, "product": "Flour"},
+    "Bakery":     {"name": "Bakery", "job": "Bake flour into bread", "stone": 2, "product": "Bread"},
+    "Cottage":    {"name": "Cottage", "job": "House two villagers", "stone": 0, "product": "None"},
+    "Fishery":    {"name": "Fisher hut", "job": "Catch fish by the river", "stone": 0, "product": "None"},
+    "Warehouse":  {"name": "Warehouse", "job": "Store extra supplies", "stone": 0, "product": "None"},
+    "School":     {"name": "House of Learning", "job": "Study with one villager", "stone": 0, "product": "None"}
+  },
+  "recipes": {
+    "Plank":   {"input": "Log",   "amount": 1, "yield": 2, "ticks": 80},
+    "Stone":   {"input": "None",  "amount": 0, "yield": 1, "ticks": 80},
+    "Flour":   {"input": "Grain", "amount": 1, "yield": 1, "ticks": 80},
+    "Bread":   {"input": "Flour", "amount": 1, "yield": 2, "ticks": 80},
+    "Biscuit": {"input": "Bread", "amount": 2, "yield": 1, "ticks": 160}
+  }
+}

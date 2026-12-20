@@ -344,12 +344,12 @@ namespace Hills
             EndTickSample();
             if(studying && town.Learned(currentStudy))
                 Notice(currentStudy switch {
-                    Study.Practice=>"Fisher hut unlocked · Find it in Build",
-                    Study.Sawing=>"Warehouse unlocked · Find it in Build",
+                    Study.Practice=>BuildingName(Kind.Fishery)+" unlocked · Find it in Build",
+                    Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
                     Study.Smoking=>"Fish smoking · Ready at the fisher hut",
                     Study.Nursery=>"Nursery ready · Foresters tend six firs",
                     Study.Handcarts=>"Handcarts ready · Two logs per trip",
-                    _=>"Milling improved · Two flour per grain"
+                    _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
             if(construction.HallCompleted)
                 Notice(town.Planning

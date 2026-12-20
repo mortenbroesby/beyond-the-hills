@@ -37,7 +37,7 @@ namespace Hills
                 if(save==null || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
-                    t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Stock?.Length!=8 ||
+                    t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Stock?.Length!=ProductionCatalog.GoodSlots ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
@@ -79,7 +79,7 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s==null || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
-                        !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                        !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
                 if(t.Haulers<0 || t.Haulers>8 || t.FreeHammers<0) return null;
                 for(int i=0;i<t.Sites.Count;i++)

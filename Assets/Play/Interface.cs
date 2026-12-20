@@ -188,7 +188,6 @@ namespace Hills
         }
 
         bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
-        static readonly string[] Jobs={"Village stores","Cut logs","Saw logs into planks","Gather stone","Grow grain","Mill grain into flour","Bake flour into bread"};
         void Hud()
         {
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
@@ -482,7 +481,7 @@ namespace Hills
             if(s.Kind==Kind.School && s.Complete)
             {
                 int scholar=town.Scholar;
-                Heading("House of Learning",s.Suspended?"Suspended":scholar<0?"No scholar assigned":
+                Heading(BuildingName(s.Kind),s.Suspended?"Suspended":scholar<0?"No scholar assigned":
                     town.Workers[scholar].Name+(town.ScholarPresent?" · Studying":" · On the way"),18);
                 Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
                 if(Button(x,y+150,316,"Village knowledge",true)) OpenKnowledge();
@@ -490,7 +489,7 @@ namespace Hills
                 if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
                 return;
             }
-            Heading(s.Kind==Kind.School?"House of Learning":BuildingName(s.Kind)+" "+(site+1),
+            Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School?18:22);
 
             if(s.Complete && s.Kind==Kind.Warehouse)
@@ -532,7 +531,7 @@ namespace Hills
             else if(s.Complete)
             {
                 bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
-                Detail(biscuits ? 6 : id-1,biscuits ? "Bake bread into biscuits" : Jobs[id]);
+                Detail(biscuits ? 6 : id-1,biscuits ? "Bake bread into biscuits" : ProductionCatalog.Building(s.Kind).Job);
             }
             else
             {

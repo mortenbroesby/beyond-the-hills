@@ -10,13 +10,7 @@ namespace Hills
         public bool Iron, IsOre;
         public int Count, Fresh; // Harvested pieces that still carry a seed.
         public bool Empty => Count == 0;
-        public int Limit => Tool != Gear.None ? 1 : IsOre ? 20 : Good switch
-        {
-            Good.Log or Good.Bread or Good.Biscuit => 10,
-            Good.Plank or Good.Stone or Good.Flour => 20,
-            Good.Grain => 50,
-            _ => 0
-        };
+        public int Limit => Tool != Gear.None ? 1 : IsOre ? 20 : ProductionCatalog.Item(Good).Stack;
 
         internal bool Valid()
         {

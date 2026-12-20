@@ -98,7 +98,7 @@ namespace Hills
             for(int i=1;i<Sites.Count && free>0;i++)
             {
                 var mill=Sites[i];
-                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>0 || mill.Ready!=Good.None) continue;
+                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None) continue;
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
@@ -159,7 +159,7 @@ namespace Hills
             }
             else
             {
-                product = Output(s.Kind);
+                product = ProductionCatalog.Building(s.Kind).Product;
                 bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits;
                 if (s.Ready != Good.None) product = s.Ready;
                 else
@@ -172,8 +172,8 @@ namespace Hills
                         s.Status = "Store full";
                         return;
                     }
-                    Good input = Input(product);
-                    if (s.Stores[(int)input] < (product == Good.Biscuit ? 2 : 1)) load = input;
+                    var batch = ProductionCatalog.Batch(product);
+                    if (s.Stores[(int)batch.Input] < batch.Amount) load = batch.Input;
                 }
             }
             if (load != Good.None && Available(load) == 0)

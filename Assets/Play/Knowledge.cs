@@ -12,12 +12,21 @@ namespace Hills
             Box(r,focus?Color.white:new Color32(112,117,118,255),5);
             Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color32(47,51,53,255),4);
         }
-        static string BuildingName(Kind kind) => kind switch
+        static string BuildingName(Kind kind) => ProductionCatalog.Building(kind).Name;
+        // Build study labels once. Both studies add one unit to the base yield.
+        static readonly string MillingRate = StudyRate(Good.Flour);
+        static readonly string SawingRate = StudyRate(Good.Plank);
+
+        static string StudyRate(Good product, bool announcement=false)
         {
-            Kind.School=>"House of Learning",
-            Kind.Fishery=>"Fisher hut",
-            _=>kind.ToString()
-        };
+            var batch=ProductionCatalog.Batch(product);
+            string input=product==Good.Flour ? "grain" : batch.Amount==1 ? "log" : "logs";
+            if(batch.Amount>1) input=batch.Amount+" "+input;
+            string output=product==Good.Flour ? "flour" : "planks";
+            string count=announcement && batch.Yield==1 ? "Two" : (batch.Yield+1).ToString();
+            return $"{count} {output} per {input}";
+        }
+
         Study inspected;
 
         Panel smokingOrigin;
@@ -39,7 +48,7 @@ namespace Hills
             Inlay(x+6,y+48,width-12);
             Label(x,y+56,width,32,"2 fish + 1 log make 3 portions",17,true);
             int logs=town.Available(Good.Log);
-            Label(x,y+92,width,30,$"In the hall · {town.Fish} fish · {logs} logs",16);
+            Label(x,y+92,width,30,$"Hall stock · Fish {town.Fish} · Logs {logs}",16);
             Label(x,y+122,width,32,$"{town.SmokedFish} smoked portions stored",17,true,Gold);
             string tip=town.Fish<2 ? "Bring two fresh fish to the hall." :
                 logs<1 ? "Deliver a log to the hall or buy one at the trading post." :
@@ -162,8 +171,8 @@ namespace Hills
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
                 Study.Practice=>"Opens fishing huts and three studies.",
-                Study.Milling=>"Mill 2 flour per grain.",
-                Study.Sawing=>"3 planks per log · Unlocks warehouse",
+                Study.Milling=>"Mill "+MillingRate+".",
+                Study.Sawing=>SawingRate+" · Unlocks warehouse",
                 Study.Smoking=>"2 fish + 1 log make 3 supper portions.",
                 Study.Nursery=>"Foresters tend up to 6 firs.",
                 _=>"Haul 2 logs from rack to mill."
@@ -186,7 +195,7 @@ namespace Hills
             Site house=school<0 ? null : town.Sites[school];
             bool ready=house!=null && house.Complete && !house.Suspended;
             string status=done?"Learned":locked?"Learn "+StudyName(required)+" first":
-                !town.HallReady?"Build the hall to begin":house==null?"Needs a House of Learning":
+                !town.HallReady?"Build the hall to begin":house==null?"Needs a "+BuildingName(Kind.School):
                 house.Suspended?"School suspended":!house.Complete?"School under construction":
                 scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
                 (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
@@ -216,7 +225,7 @@ namespace Hills
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
-            else if(house==null) action="Build House of Learning · 1 plank";
+            else if(house==null) action="Build "+BuildingName(Kind.School)+" · 1 plank";
             else if(!ready) action="View school";
             else if(active) action="Pause and release";
             else if(scholar>=0) action="Switch study";
