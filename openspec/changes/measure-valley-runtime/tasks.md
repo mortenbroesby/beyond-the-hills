@@ -11,3 +11,5 @@
 - [ ] 8. Separate measurement logic, check stripped ordinary assembly and repeat packaged measurements.
 
 - [ ] 9. Verify allocation controls with Unity GC frame measurements after the native thread counter returned all zeros.
+
+- [ ] 10. Reject browser errors and verify a clean Web profile export.

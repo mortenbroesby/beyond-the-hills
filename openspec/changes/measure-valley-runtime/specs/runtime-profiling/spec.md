@@ -34,3 +34,7 @@ Reports SHALL distinguish measured samples from unavailable data.
 #### Scenario: Compile ordinary player
 - **WHEN** profiling is disabled
 - **THEN** the game loop, HUD and landscape have no timing calls or sample state in the compiled player
+
+#### Scenario: Browser reports export errors
+- **WHEN** a profiling page logs a console error
+- **THEN** the browser driver rejects the run even if player messages would otherwise complete

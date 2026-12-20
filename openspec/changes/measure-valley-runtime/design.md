@@ -15,3 +15,7 @@ The first version put 15 conditional blocks in game and rendering files, causing
 ## Allocation amendment
 
 The native thread byte API returned zero across the entire run, including 20 serializations. Remove those scopes. Instead keep the working Unity GC frame recorder active in a native control trial after the main timings. Compare a frozen settlement with HUD drawing suppressed, HUD only, and Advance only. Measure total bytes on save frames. Report these as whole-frame observations including runtime overhead, never as exact function allocations. Retain the same timing and memory workload on Web.
+
+## Web export validity
+
+After switching from Mac, Unity reported successful incremental Web export but Chrome logged serialization layout and class 115 errors. Reject console errors and start the profiling Web export with a clean build cache. Keep ordinary exports unchanged.
