@@ -6,9 +6,9 @@
 - [ ] 3. Prove a nonpublishing build, Linux packaging and browser checks.
 - [ ] 4. Cut over once, verify live release and rollback instructions.
 
-- [ ] 2a. Verify the isolated runner login and seat return before considering cutover.
+- [x] 2a. Verify the isolated runner login and seat return before considering cutover.
 - [ ] 4a. Verify stale-run refusal, idempotent retry, restricted publishing permissions and the Mac fallback switch.
-- [ ] 2b. Test file and entitlement cleanup paths, fail closed without return confirmation.
+- [x] 2b. Test file and entitlement cleanup paths, fail closed without return confirmation.
 ## Evidence
 
 - [First image pull](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50637608907) took 110 seconds. The image reported 15,486,224,878 bytes. After removing unused SDKs and pulling, 89,603 MiB remained. Capacity varies by runner.
@@ -17,3 +17,5 @@
 
 - [First hosted export](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50647795059) built WebGL in 208.8 seconds and left 70,711 MiB free. File-only license return exited 28. No package or deployment ran. The Mac license remained active. An empty main-restricted environment was verified before authorized account setup.
 - Rehearsed file return, entitlement return, fallback after exit 28, rejection of silent success, stale tag refusal and retry of a released ZIP using local stub commands. Confirm the corrected return on the real runner before cutover. The local actionlint version flags GitHub's documented queue property. Validate in Actions.
+- [Second trial](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50648874178) built in 197.8 seconds and confirmed entitlement return. Moving the root-owned directory failed on Linux.
+- [ ] 3a. Copy the container output as the runner user and confirm ZIP and browser checks.
