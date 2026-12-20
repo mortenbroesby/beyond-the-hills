@@ -1,0 +1,20 @@
+## ADDED Requirements
+
+### Requirement: Repeatable profiling
+Dedicated builds SHALL exercise the same settlement and isolate their saves.
+
+#### Scenario: Player run
+- **WHEN** a profiling build starts
+- **THEN** it measures five idle minutes, crosses 24-cell landscape boundaries, saves with private keys and restarts the settlement ten times
+- **AND** ordinary builds retain normal startup and save behavior
+
+### Requirement: Auditable results
+Reports SHALL distinguish measured samples from unavailable data.
+
+#### Scenario: Compare players
+- **WHEN** both logs complete
+- **THEN** report sample counts, p95 and worst frame, simulation and save times, allocation availability, memory after restarts, platform limitations and ranked investigations
+
+#### Scenario: Interrupted run
+- **WHEN** an input is missing a phase or the end marker
+- **THEN** analysis fails instead of publishing a partial baseline
