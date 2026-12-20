@@ -9,7 +9,7 @@ namespace Hills
         bool proof;
 #if UNITY_STANDALONE_OSX
         string folder;
-        int frame, wheelFrame;
+        int frame, wheelFrame, firFrame, fallFrame, firStage;
         ValleySave beforeGift;
         readonly float[] soundSamples=new float[1024];
         float peak;
@@ -70,6 +70,44 @@ namespace Hills
                     if(wheelFrame==40) { Application.Quit(); return; }
                     Shot($"Waterwheel{wheelFrame++:D2}");
                     Advance(.05f);
+                    return;
+                }
+                if(frame==157 && town.Trees.Count==3)
+                {
+                    if(++firFrame>240) throw new Exception("Fir cut timeout");
+                    Advance(.05f);
+                    world.Focus(-3,3);
+                    zoom=world.Size=2.35f;
+                    if(town.Trees.Count==3 && world.transform.Find("Falling fir")) throw new Exception("Early fall");
+                    if(Environment.GetEnvironmentVariable("VALLEY_FIR_FRAMES")=="1") Shot($"FirCut{firFrame:D2}");
+                    return;
+                }
+                if(frame==158 && fallFrame<25)
+                {
+                    Advance(.05f);
+                    world.Focus(-3,3);
+                    fallFrame++;
+                    if(fallFrame==11)
+                    {
+                        var crown=world.transform.Find("Falling fir/Boughs");
+                        if(Mathf.Abs(Vector3.Dot(crown.up,world.View.transform.right))<.15f)
+                            throw new Exception("Starting fir fell along the sightline");
+                        var pose=crown.rotation;
+                        world.Refresh(0);
+                        if(Vector3.Angle(crown.up,Vector3.up)<35 || pose!=crown.rotation)
+                            throw new Exception("Fir did not tip or hold on pause");
+                    }
+                    if(Environment.GetEnvironmentVariable("VALLEY_FIR_FRAMES")=="1") Shot($"FirCut{++firFrame:D2}");
+                    else if(fallFrame==11) Shot("FirFall");
+                    return;
+                }
+                if(frame==159 && firStage<4)
+                {
+                    if(firStage>0) Advance(15);
+                    world.Focus(-3,3);
+                    zoom=world.Size=2.35f;
+                    world.VerifyGrove(town.Trees[2],firStage);
+                    Shot("FirGrowth"+firStage++);
                     return;
                 }
                 switch(++frame)
@@ -543,13 +581,17 @@ namespace Hills
                         StartValley(saved);
                         Choose(PlotKind.Fell);
                         break;
-                    case 157: Shot("Chopping"); break;
+                    case 157:
+                        reduced=false;
+                        Shot("Chopping");
+                        break;
                     case 158:
-                        for(int i=0;i<240 && town.Workers[town.Controlled].Cargo!=Good.Log;i++) Advance(.05f);
                         world.VerifyTimber(Good.Log,town.Controlled);
+                        if(!world.transform.Find("Falling fir")) throw new Exception("Missing fall on final axe strike");
                         Shot("TimberLog");
                         break;
                     case 159:
+                        if(world.transform.Find("Falling fir")) throw new Exception("Lingering fall");
                         Advance(12);
                         world.VerifyTimber(Good.None,town.Controlled);
                         Debug.Log("VALLEY solid plank restore, log pickup and handoff");
@@ -561,13 +603,24 @@ namespace Hills
                         Advance(10);
                         if(town.Trees.Count!=3 || town.Trees[2].Ripe || town.FirSeeds!=4) throw new Exception("replant");
                         world.VerifyGrove();
-                        Advance(45);
-                        world.VerifyGrove();
+                        break;
+                    case 160:
                         if(!town.Trees[2].Ripe) throw new Exception("regrowth");
                         Debug.Log("VALLEY gathered, restored mid-chop, delivered log and regrew fir");
                         break;
                     case 161: Open(Panel.Goods); Shot("Seeds"); break;
+                    case 162:
+                        StartValley();
+                        TakeCharge(false);
+                        reduced=false;
+                        if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Woodcutter placement");
+                        for(int i=0;i<1200 && town.Trees.Count==3;i++) Advance(.05f);
+                        if(!world.transform.Find("Falling fir")) throw new Exception("Woodcutter fall");
+                        world.Refresh(0,true);
+                        return;
                     case 163:
+                        if(world.transform.Find("Falling fir")) throw new Exception("Reduced motion fall");
+                        Debug.Log("VALLEY resident and woodcutter falls, pause, reduced motion and four fir stages passed");
                         StartValley();
                         Open(Panel.Pack);
                         break;

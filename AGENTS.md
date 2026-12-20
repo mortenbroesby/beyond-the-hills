@@ -1,5 +1,14 @@
 # Working on Beyond the Hills
 
+## Required session delivery
+
+Every session that produces useful repository changes must finish with its work in an open pull request or on remote `main`. This includes code, tests, assets, OpenSpec, documentation and agent instructions. Read-only sessions need no empty commit or PR.
+
+1. Check the starting branch and working tree. Coordinate with other sessions. The integrating agent owns delivery of delegated work. Preserve unrelated edits.
+2. Run the relevant checks, review the diff, commit all session changes and push. Open or update a PR against `main` by default. Use a draft PR for valuable unfinished work and record remaining checks, blockers and the next step. Merge or push directly to `main` only when authorized.
+3. Before ending, check `git status --short` in each worktree used for delivery. Verify that no session changes remain uncommitted and that the open PR contains the latest pushed commit or remote `main` contains the delivered changes. Report the PR link or main commit and check results. A stash, local commit or pushed branch alone is insufficient.
+4. Only an explicit decision with the user permits leaving work uncommitted or outside a PR or `main`. If blocked, try safe recovery, preserve the work and ask for that decision before stopping. Record the agreed exception, location, outstanding changes and next step. Silence is never approval.
+
 ## Reading order
 
 1. Read the opening and contents of [game-design.md](game-design.md), the authority for design intent. Follow the relevant numbered questions, their dependencies and worked examples. Distinguish decisions from proposals, later ambitions and open tuning.

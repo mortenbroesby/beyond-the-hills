@@ -108,7 +108,9 @@ You start with four grain seeds and three fir seeds. Open your [pack](captures/P
 
 Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
 
-Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
+Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. On the [last strike](captures/FirCut.gif) the trunk tips over and wood chips scatter. Reduced motion skips the fall and chips. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
+
+A planted fir grows through [four stages](captures/FirGrowth.gif). The seedling becomes a sapling after 15 seconds of valley time, a young fir at 30 seconds and a mature fir at 45 seconds. Only mature firs can be cut.
 
 The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
