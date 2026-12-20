@@ -14,7 +14,7 @@ namespace Hills
         float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
-        Material paint, shade, terrain;
+        Material paint, lowPaint, shade, terrain;
         Material[] materials;
         Mesh quad;
         Transform preview;
@@ -40,13 +40,16 @@ namespace Hills
             View.nearClipPlane = .1f;
             View.farClipPlane = 220;
             View.clearFlags = CameraClearFlags.SolidColor;
-            View.backgroundColor = new Color(.71f,.82f,.81f);
+            View.backgroundColor = Color.black;
             Size = 7.5f;
             Focus(0,0);
             paint = Keep(new Material(Resources.Load<Shader>("Illustration")));
             shade = Keep(new Material(Resources.Load<Shader>("Patch")));
             terrain = Keep(new Material(Resources.Load<Shader>("Meadow")));
-            materials = new[] {terrain,paint,shade};
+            // Shadows, reeds and stones sit under the mist. Upright paintings
+            // keep their silhouettes and take their haze from the ground anchor.
+            lowPaint=Keep(new Material(paint) {renderQueue=2015});
+            materials = new[] {terrain,paint,shade,lowPaint};
             quad = Keep(new Mesh { name = "Illustration" });
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
@@ -168,7 +171,7 @@ namespace Hills
             bool flip=sheet=="Workshops" && tile==2 || tree && Repeat(x*31+z*13,2)>1;
             var pivot=Eaves.ContainsKey((sheet,tile)) ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
             if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
-            Frame(Draw("Paint",Foundation(sheet,tile,rect),paint,root),sheet,rect,width,
+            Frame(Draw("Paint",Foundation(sheet,tile,rect),rock ? lowPaint : paint,root),sheet,rect,width,
                 pivot,flip:flip,
                 sway:tree ? .012f : 0,cast:cast,tone:tone);
             if (rock && radius>0) Shadow(root,radius);

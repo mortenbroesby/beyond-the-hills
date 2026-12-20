@@ -1,7 +1,7 @@
 Shader "Valley/Mist" {
  Properties { _MainTex("Discovered land",2D)="black"{} }
  SubShader {
- Tags { "Queue"="Overlay" }
+ Tags { "Queue"="Geometry+20" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass {
  CGPROGRAM
@@ -10,6 +10,7 @@ Shader "Valley/Mist" {
  #include "Valley.cginc"
  sampler2D _MainTex;
  float4 _MainTex_TexelSize;
+ float _Evening;
  struct v2f { float4 pos:SV_POSITION; float2 land:TEXCOORD0; };
  v2f vert(appdata_base v) {
     v2f o;
@@ -18,19 +19,24 @@ Shader "Valley/Mist" {
     return o;
  }
  float4 frag(v2f i):SV_Target {
-    // Render on the same hills as the terrain but over trees, water and shadows.
+    // Between ground shadows and upright artwork. Never let a gust expose
+    // hidden terrain. The brighter vapour sits against a quiet pine horizon.
     float2 uv=i.land*_MainTex_TexelSize.xy+.5;
-    float known=tex2D(_MainTex,uv).r;
-    float2 d=_MainTex_TexelSize.xy*1.35;
-    float rim=(tex2D(_MainTex,uv+d).r+tex2D(_MainTex,uv-d).r+
-               tex2D(_MainTex,uv+float2(d.x,-d.y)).r+tex2D(_MainTex,uv+float2(-d.x,d.y)).r)*.25;
-    clip(1-known*rim-.001);
-    float2 wind=i.land*float2(.14,.21)+_Clock*float2(.012,-.018);
-    float bank=valleyNoise(wind);
-    float cloud=.56*bank+.3*valleyNoise(wind*2.7+bank)+.14*valleyNoise(wind*7);
-    float alpha=1-smoothstep(.53,1.0,known*.45+rim*.55+(cloud-.5)*.16);
-    float3 colour=lerp(float3(.19,.30,.32),float3(.56,.68,.67),cloud);
-    colour+=.18*rim;
+    float depth=(tex2D(_MainTex,uv).r-.5)*20;
+    if(_Evening>0) return float4(displayColor(float3(.035,.055,.19)),.32*_Evening*smoothstep(-8,-3.5,depth));
+    clip(4.5-depth);
+    if(depth<=-8) return float4(0,0,0,1);
+    float2 wind=i.land*float2(.18,.26)+_Clock*float2(.014,-.021);
+    float mass=valleyNoise(wind);
+    float curl=valleyNoise(wind*2.7+mass+float2(0,.035*_Clock));
+    float lace=valleyNoise(wind*6.6+curl);
+    float cloud=.56*mass+.32*curl+.12*lace;
+    float edge=depth+(cloud-.5)*min(4,abs(depth)*1.6);
+    float alpha=1-smoothstep(0,2.9,edge);
+    float light=smoothstep(-8.5,.4,edge);
+    float3 pine=float3(.031,.094,.108)+float3(.037,.058,.068)*mass;
+    float3 pearl=lerp(float3(.29,.49,.53),float3(.84,.9,.82),cloud);
+    float3 colour=lerp(pine,pearl,light*light)*smoothstep(-8,-3.5,depth);
     return float4(displayColor(colour),alpha);
  }
  ENDCG

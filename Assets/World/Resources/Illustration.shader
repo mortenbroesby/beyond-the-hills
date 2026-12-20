@@ -1,5 +1,6 @@
 Shader "Valley/Illustration" {
  Properties {
+    [HideInInspector] _Survey("Discovery",2D)="white"{}
     _MainTex("Atlas",2D)="white"{}
     [HideInInspector] _DstBlend("Destination blend",Float)=0
     [HideInInspector] _Fade("Fade",Float)=0
@@ -12,16 +13,19 @@ Shader "Valley/Illustration" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- sampler2D _MainTex;
+ sampler2D _MainTex, _Survey;
+ float4 _Survey_TexelSize;
  float4 _Rect;
  float _Sway, _Tone, _Fade;
- struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+ struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 root:TEXCOORD1; };
  v2f vert(appdata_base v) {
     v2f o;
     float phase=unity_ObjectToWorld._m03+unity_ObjectToWorld._m23;
     v.vertex.x += _Sway*v.texcoord.y*sin(phase+_Clock*1.6);
     o.pos=UnityObjectToClipPos(v.vertex);
     o.uv=v.texcoord.xy;
+    float2 base=mul(unity_ObjectToWorld,float4(.5,.055,0,1)).xz;
+    o.root=base*float2(1,-1)*_Survey_TexelSize.xy+.5;
     return o;
  }
  float4 frag(v2f i):SV_Target {
@@ -33,6 +37,9 @@ Shader "Valley/Illustration" {
     float foliage=saturate((c.g-c.b)*4);
     c+=_Tone*foliage*float3(.27,.088,-.12);
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
+    // Carry a little ground mist up the silhouette, anchored at the trunk.
+    float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
+    c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));
     return float4(displayColor(c),1)*(1-_Fade);
  }
  ENDCG

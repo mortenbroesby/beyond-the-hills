@@ -16,7 +16,7 @@ namespace Hills
         {
             var root=Root("Yard detail",x,z);
             if(parent) root.SetParent(parent,true);
-            Frame(Draw("Detail",quad,paint,root),"Harvest",HarvestCell(tile),width,
+            Frame(Draw("Detail",quad,parent ? paint : lowPaint,root),"Harvest",HarvestCell(tile),width,
                 new Vector2(.5f,.14f),sway:tile==8 || tile==9 || tile==11 ? .033f : 0);
             if(width>.52f) Shadow(root,width*.38f);
             return root;

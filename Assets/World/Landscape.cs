@@ -10,9 +10,13 @@ namespace Hills
         // A blank texel border keeps clamp sampling outside the map empty.
         const int MapSide=Town.Width+2;
         readonly Color32[] mask = new Color32[MapSide*MapSide];
-        readonly Color32[] sight = new Color32[MapSide*MapSide];
+        // Ten steps of falloff beyond the playable edge, even at the last tile.
+        const int Horizon=10, SightSide=Town.Width+2*Horizon;
+        readonly Color32[] sight = new Color32[SightSide*SightSide];
+        readonly float[] distance = new float[SightSide*SightSide];
         Texture2D knowledge;
         Material fog;
+        MeshRenderer dusk;
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
@@ -55,11 +59,15 @@ namespace Hills
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
             Draw("Meadow and stream",mesh,terrain);
-            knowledge=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true)
+            knowledge=Keep(new Texture2D(SightSide,SightSide,TextureFormat.RGBA32,false,true)
                 {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear});
             fog=Keep(new Material(Resources.Load<Shader>("Mist")));
             fog.mainTexture=knowledge;
+            paint.SetTexture("_Survey",knowledge);
             Draw("Unexplored valley",mesh,fog);
+            // Tint the rendered valley after its upright paintings, before the HUD.
+            var evening=Keep(new Material(fog) {renderQueue=3990});
+            dusk=Draw("Evening light",mesh,evening);
             Bridge();
             Woodland();
         }
@@ -101,8 +109,9 @@ namespace Hills
                 float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
                 int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
                 width*=1+habitat.r*.12f;
+                if(Abs(x)>Town.Radius+.5f || Abs(z)>Town.Radius+.5f) continue;
                 var tree=Place("Nordic",species,x,z,width,width*.36f);
-                if(Abs(x)<=Town.Radius+6 && Abs(z)<=Town.Radius+6) groves.Add((tree,area,true));
+                groves.Add((tree,area,true));
             }
             Flowers(random,used);
         }
@@ -111,7 +120,7 @@ namespace Hills
         {
             foreach(var (root,area,tree) in groves)
             {
-                bool show=!town.Occupied(area);
+                bool show=town.Known(RoundToInt(area.CentreX),RoundToInt(area.CentreZ)) && !town.Occupied(area);
                 // The camera looks along (+x,-z). Check the ground behind the
                 // trunk too, so a crown cannot cover a path, yard or garden.
                 if(tree)
@@ -150,15 +159,40 @@ namespace Hills
 
         void Discovery()
         {
+            float shade=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
+            dusk.enabled=shade>0;
+            if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",shade);
             fog.SetFloat("_Clock",clock);
             if(seenRevision==town.DiscoveryRevision) return;
             seenRevision=town.DiscoveryRevision;
-            for(int z=0;z<Town.Width;z++)
-                for(int x=0;x<Town.Width;x++)
-                    sight[x+1+(z+1)*MapSide]=town.Discovered[x+z*Town.Width] ?
-                        new Color32(255,255,255,255) : default;
+            roadChanged=true;
+
+            // Two chamfer sweeps measure distance to the frontier on both sides.
+            // Positive is explored. The border is always beyond the falloff.
+            for(int i=0;i<distance.Length;i++)
+                distance[i]=town.Known(i%SightSide-SightSide/2,i/SightSide-SightSide/2) ? Horizon : -Horizon;
+            Sweep(1);
+            Sweep(-1);
+            for(int i=0;i<sight.Length;i++)
+                sight[i]=new Color32((byte)RoundToInt(127.5f*(1+distance[i]/Horizon)),0,0,255);
             knowledge.SetPixels32(sight);
             knowledge.Apply(false);
+        }
+
+        void Sweep(int step)
+        {
+            int from=SightSide+1;
+            for(int n=from;n<distance.Length-from;n++)
+            {
+                int i=step>0 ? n : distance.Length-1-n;
+                if(i%SightSide==0 || i%SightSide==SightSide-1) continue;
+                float sign=Sign(distance[i]);
+                int row=i-step*SightSide;
+                float Across(int j,float cost) => sign*distance[j]<0 ? cost*.5f : sign*distance[j]+cost;
+                float straight=Min(Across(i-step,1),Across(row,1));
+                float corner=Min(Across(row-1,1.414f),Across(row+1,1.414f));
+                distance[i]=sign*Min(Abs(distance[i]),Min(straight,corner));
+            }
         }
 
         void Bridge()
