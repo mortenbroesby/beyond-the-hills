@@ -77,3 +77,12 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - `dotnet run --project Tests -c Release` passed 52 groups including prerequisite validation, follow-up after interruption, unavailable cooking inputs, packed supper, stored portions, planting limits, two mills competing for the last two logs and interrupted cart loads. The merged production catalog passed `python3 Tools/production.py --check` and all four `python3 -B Tools/test_production.py` tests.
 - Packaged Unity 6000.3.31f1 Mac `-valleyProof` at 1280×720 and 390×844 exercised school, recipe, save and cart delivery scenes. See [skills](../../../captures/PracticalStudies.png), [portrait](../../../captures/PracticalPhone.png), [day report after research](../../../captures/MealsAfterStudy.png), [recipe](../../../captures/SmokeFish.png) and [loaded cart](../../../captures/Handcart.png).
 - The current routes use the same paths for small carts and porters. The nursery and smoking techniques use existing workplaces. The full buildings, coastal discovery, wheel-specific terrain restrictions and autonomous research remain open. No WebGL or physical phone test here. Next, compare player choices between the three branches without hints.
+
+## Five workplaces · milestone three
+
+- [x] H. Record all five choices, dependencies and the fuel comparison in [the plan](design.md#five-workplaces).
+- [ ] I. Test and deliver the paired unlock, catalog entries, staffed batches, conservation, interruptions, restore and hall parity.
+- [ ] J. Build distinct staged kiln and smithy models, locked cards, study and contextual controls. Verify in portrait and landscape and update the guide.
+- [ ] K. Prototype a nursery bed, seedling delivery and forester handoff against direct sowing.
+- [ ] L. Route one carpenter furnishing order to a home and recover an interrupted delivery.
+- [ ] M. Furnish a tavern, reserve supper before service and track one off-duty visit.
