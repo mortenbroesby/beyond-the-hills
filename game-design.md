@@ -52,13 +52,13 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Free play](README.md#free-play-and-tutorials) is the default in both roles. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
+[Free play](README.md#free-play-and-tutorials) begins in the village overview. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose [River Meadow](README.md#first-valley) and **Village** to plan construction yourself. On Normal, build the hall with one of your three planks. The camp also holds two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
+1. Choose [River Meadow](README.md#first-valley) and **Start village**. On Normal, Liv orders the hall using one of three planks. To place orders yourself, turn off **Automatic building** before starting. Tap **Marta** to follow her seed hunt, then pull back to see the builders.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper in the northern hills. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -114,7 +114,9 @@ The first path tells you where people have already decided to go. The first expe
 
 Hard uses the same camp and workers. As a tuning trial, remove the first packed supper so one [food decision](#decision-18) matters on day one. Keep work speeds, resource yields and hunger consequences unchanged. Check [both roles](openspec/changes/choose-starting-difficulty/tasks.md) before settling the tuning.
 
-The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
+Open on village tools after map and difficulty. Offer personal play from the first moment. The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
+
+**One valley amendment · 20 December 2026.** Choosing a role made both paths visible but delayed building. Start above the village and let the player choose a person in the world. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
 <a id="decision-02"></a>
 
@@ -188,9 +190,11 @@ A town should look different because of whom it welcomed. Two valleys might star
 
 **Persistent inhabitants (E)**
 
-Give each settler a name, appearance, home, profession, experience, personality and routine. Let deeper stories emerge around particular people through relationships, accomplishments and reputations.
+Give each settler a name, appearance, home, profession, experience, personality and routine. Let deeper stories emerge around particular people through relationships, accomplishments and reputations. The resident you follow can make progress while watched or while you plan. Begin with a garden, then test how preferences could distinguish neighbours.
 
 The pleasure of recognising a porter after a long absence depends on continuity. Follow a woodcutter who leaves the forest for a different trade. When timber demand returns, her old experience should still mean something. A change of clothes can show a new job without erasing the person. [Employment](#decision-19) decides who takes the work. [Personal play](#one-world-at-two-scales) should deepen the same history.
+
+**One valley amendment · 20 December 2026.** Direct control made movement predictable but left the selected person waiting. Give the active resident a seed-to-harvest routine with an explicit hold. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
 <a id="decision-09"></a>
 
@@ -312,9 +316,11 @@ A stopped workshop can be short of hands, tools, inputs or a way out. Looking at
 
 **Fully automatic employment (A)**
 
-Available workers collect the tools needed for open jobs and change professions as demand shifts. They retain experience. Players influence the workforce by building workshops and supplying tools. Individual job assignment stays automatic.
+Available workers collect the tools needed for open jobs and change professions as demand shifts. They retain experience. Players influence the workforce by building workshops and supplying tools. Individual job assignment stays automatic. Let the steward plan by default at both scales. A player can disable automatic building before the first order or later in Settings. Existing jobs continue.
 
 Choose to expand a sawmill and make the right tools available. Watch for someone to collect one and start work. Then reduce demand and see where that person goes. The player's problem is creating useful opportunities and removing shortages. There is no routine roster to edit. [Site priority](#decision-12) names a destination, [distribution](#decision-17) directs a load and [hero orders](#decision-03) are an explicit exception to ordinary labour autonomy.
+
+**One valley amendment · 20 December 2026.** Taking over planning protected a manual layout but interrupted growth on every visit. Keep automatic orders independent of the view and respect explicit pauses. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
 <a id="decision-20"></a>
 
@@ -398,9 +404,9 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 **Four bearings at a fixed isometric tilt (B, amended)**
 
-Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Keep control at every zoom level. Return the villager to automatic work only after the player confirms dismissal. Revisit zoom limits and rendering after testing engine and asset constraints.
+Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Choose an existing villager to work at garden scale. Pulling back reveals planning. Closing in near the current resident reveals personal controls. Keep the person, job, cargo, clock and steward through both changes. A placement preview keeps its own tools.
 
-Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the portrait still offers personal tools. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the name shortcut returns to the same person. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
 
 **Camera amendment · 20 December 2026.** A single bearing protected orientation across scales. It hid the reverse faces of new models and made it hard to inspect work behind the hall. The owner selected “Rotate in 90° steps around the village while keeping the isometric tilt.” Keep the original opening view and [screen-relative personal control](#decision-27). [Four-view checks](openspec/changes/rotate-village/tasks.md) cover the change.
 
@@ -410,13 +416,15 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 **Control amendment · 19 December 2026.** Pulling back originally provided a shortcut to village commands. It also released a villager when the player was simply looking around on a phone. The owner requested manual dismissal during the phone zoom review. Zoom and pan now preserve control. The portrait menu’s Village command asks for confirmation, as do actions that require village management under [decision 27](#decision-27).
 
+**One valley amendment · 20 December 2026.** Confirmation prevented accidental dismissal on phones. Preserve the job itself and remove the dismissal step when changing scale. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
+
 <a id="decision-27"></a>
 
 ### 27 · How do I know what is happening without opening a panel?
 
 **Refreshed nostalgic interface (C with D)**
 
-Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays.
+Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays. Let players watch a resident, request a tended bed or move directly. Show intent and an explicit way to hand back control after steering.
 
 **Resident inventory trial · 20 December 2026.** The owner requested 20–30 slots so residents could carry supplies and change tools. The previous six-item limit kept transfers simple but forced frequent trips home. Try [six quick slots](captures/QuickSlots.png) over the existing contextual controls and a [24-slot pack](README.md#packs-and-tools). Keep personal ownership under [16](#decision-16). Slot density and stack limits await playtesting. Clothing is deferred.
 
@@ -434,7 +442,7 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 | --- | --- | --- |
 | A path beside a fir | Tap the path to walk or steer past the tree | Crossing a square never cuts a tree. Felling requires an explicit order on that tree. |
 | A wild seed patch | Select it and press **Gather** | Walk into reach before collecting. Steering away cancels the approach. |
-| Clear soil with grain selected | Preview one square and press **Plant · 1 seed**. Keep the seed choice for the next square. | Ordinary ground taps still walk outside planting. Recheck the square and stock on arrival. A failed or cancelled order costs nothing. |
+| Clear soil with grain selected | Preview one square and press **Plant** for one seed or **Tend here** for the harvest too. | Ordinary ground taps still walk outside planting. Recheck the square and stock on arrival. A failed or cancelled order costs nothing. |
 | Growing grain | Inspect growth. Offer **Harvest** once ripe. | A second tap cannot remove an immature plant. |
 | Ripe grain | Choose **Pack** or **To hall** at the crop | Show where the load goes. One crop yields one load, even if another worker arrives. |
 | A workshop | Inspect the building, then open its orders if desired | Keep production and staffing under the same village rules. |
@@ -444,6 +452,8 @@ If there is no useful action, leave the space empty. If a target is blocked, exp
 **Trial to run.** With guidance off, walk through a busy yard, gather seeds, plant two adjacent squares, interrupt one approach, harvest and deliver to the hall without opening the full command panel. Repeat with a mouse. Check the seed count, cargo destination, target visibility under a thumb and absence of accidental orders. Compare against the current [guided route](README.md#find-seeds-and-grow-a-grove).
 
 **Visual amendment · 19 December 2026.** The old medieval ornament aimed to keep information compact and the village visible. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) replaces that styling and the subsequent contemporary direction with a [Nordic interface](art-direction.md#first-interaction). Retain legibility and direct control over site priority. In the target interaction, selecting a plot only inspects it. An explicit action changes the order. The proposed Suspend label describes the existing retention of installed material.
+
+**One valley amendment · 20 December 2026.** Separate roles simplified the two sets of tools but added a handoff. Reveal them by scale, with a shortcut each way and a visible choice to resume gardening. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
 <a id="decision-28"></a>
 
@@ -471,9 +481,11 @@ Sketch a road from the quay toward the market. Pull the endpoint back and watch 
 
 **An interconnected sandbox (D with C guidance)**
 
-Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes.
+Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes. Start in the overview with free play. Both lessons remain optional in the valley.
 
 The meaningful ending is another decision. After the party returns, let the player spend the next morning on village needs or prepare a longer trip. Can they explain why either choice is attractive? Test [both starting orders](#the-mill-beyond-the-bridge) with guidance dismissed. The half hour is a target for understanding the connection between home and expedition, never a clock that ends the settlement.
+**One valley amendment · 20 December 2026.** The opening lesson choice helped newcomers but delayed exploration. Offer guidance in play and allow a full day at either scale. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
+
 
 ## Reading the valley
 
@@ -575,9 +587,9 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-**Proposal for review.** [One valley, two scales](valley-epic.md#one-valley-two-scales) explores how to follow a self-directed resident and plan the village without a role switch. The numbered decisions and current controls remain in effect.
+The [first trial](openspec/changes/guide-one-valley/tasks.md) of [One valley, two scales](valley-epic.md#one-valley-two-scales) builds on `5c411b8`. Distinct personal interests and longer plans remain open.
 
-An existing worker can leave the automatic roster to move and tend a garden. Tap a destination for an eight-way route or hold the touch stick for continuous movement at any bearing. Stick displacement controls speed. Steering takes over from a tap, stops on release and follows the camera axes at every zoom. The next routed order rejoins the grid from the saved position. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Walking leaves the ground and its details intact. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. The [walking rig](Assets/World/WalkingRig.cs) alternates support and swing with a continuous cycle of about 1.6 steps per second on visits and up to 1.9 on errands. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Confirming **Manage village** returns the worker to the hall to resume automatic work.
+An existing worker can leave the automatic roster to move and tend a garden. Tap a destination for an eight-way route or hold the touch stick for continuous movement at any bearing. Stick displacement controls speed. Steering takes over from a tap, stops on release and follows the camera axes at every zoom. The next routed order rejoins the grid from the saved position. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Walking leaves the ground and its details intact. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. The [walking rig](Assets/World/WalkingRig.cs) alternates support and swing with a continuous cycle of about 1.6 steps per second on visits and up to 1.9 on errands. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Switching views leaves the current order intact.
 
 Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 
@@ -597,36 +609,36 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and a choice of Marta or village control. [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and a village overview with [resident access](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
-| [05 · Discovery](#decision-05) | Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
+| [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin and coffer on the near bank. Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | A [hill keeper](README.md#the-first-sheaf) trades one loaf in the hills for far sight or sunlight. One keeper gift per day. A separate grove blessing improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
-| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three tool trades plus [fishing](README.md#fishing-for-supper). [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
+| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, [garden initiative](Assets/Simulation/ResidentRoutine.cs), personal control, jobs, cargo and practice in three tool trades plus [fishing](README.md#fishing-for-supper). [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | Four [starting maps](README.md#first-valley) from the [valley catalog](Maps/README.md), including a [highland coast](captures/Coast.png), with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. A [riverbank or inland sawmill](README.md#build-a-sawmill) previews its drive. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Deliver from camp or hall, borrow tools, request up to three workers and build in three [solid phases](Assets/World/Workshops.cs), suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
-| [13 · Population](#decision-13) | Pairs share cottages. [Room visits](Assets/Play/Cottage.cs) support five building types, private chests and confirmed sleep in cottage beds. Even an empty cottage houses two. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
+| [13 · Population](#decision-13) | Pairs share cottages. [Room visits](Assets/Play/Cottage.cs) support five building types, [nine pieces on a 9×9 grid](README.md#go-inside), chests sharing one private inventory per resident and confirmed sleep in cottage beds. Even an empty cottage houses two. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
 | [14 · Hero histories](#decision-14) | The traveller keeps their existing name, skills and equipment. Hero careers remain open. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
 | [16 · Ownership](#decision-16) | Shared stores, [personal stacks and tools](Assets/Simulation/Backpack.cs) exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Fish feeds one and bread feeds two per loaf. Hard skips the packed first supper. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
-| [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward can plan at both scales and explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, [two managed grain beds](Assets/Simulation/VillageFields.cs), bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | [Height](Assets/Simulation/Terrain.cs) sets level yards and uphill travel costs. A climb costs five extra ticks per rise on grass or two on paving. [Bridges](Assets/Simulation/Bridges.cs) require a plank and a worker. Earthworks remain open. [Routes](Assets/Simulation/Routes.cs) |
 | [22 · Resources](#decision-22) | [Solid managed firs](Assets/World/FirModel.cs), renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
-| [26 · Camera](#decision-26) | Quarter turns, orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) adds Tools and a contextual action for residents, a construction dock and live stocks for Village. Site and goods inspection remain available. With tips off, the [garden trial](openspec/changes/grow-resident-garden/tasks.md) offers gathering, sowing, inspection, packing and delivery on the map. Control layout remains open. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [26 · Camera](#decision-26) | Quarter turns, orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Zoom](Assets/Play/ValleyGame.cs) changes available tools. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
+| [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. The [two scales trial](openspec/changes/guide-one-valley/tasks.md) adds Tools and a contextual action for residents, a construction dock and live stocks for Village. Site and goods inspection remain available. With tips off, the [garden trial](openspec/changes/grow-resident-garden/tasks.md) offers gathering, sowing, inspection, packing and delivery on the map. Control layout remains open. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, Relaxed (35 seconds) or Brisk (5 seconds) daytime planning intervals, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
-| [30 · Sandbox](#decision-30) | Free play by default. [Optional role lessons](Assets/Play/Tutorials.cs) support skipping, dismissal and return. Residents can also follow the first harvest or iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
+| [30 · Sandbox](#decision-30) | Free play opens above the village. [Optional role lessons](Assets/Play/Tutorials.cs) support skipping, dismissal and return. Residents can also follow the first harvest or iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
 
 ## Open questions
 

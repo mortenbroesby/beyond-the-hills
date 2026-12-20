@@ -100,14 +100,14 @@ Keep a controlled resident’s silhouette clear at every zoom. Use the portrait 
 
 **Main menu amendment · 20 December 2026.** The owner retired the bright morning landscape and oversized green logo. Use the [fjord at dusk](Assets/Resources/Fjord.png) in both orientations. Preserve the warm windows against the cool lake. Set the title in quiet ivory type like the loader. Leave the picture edge to edge, with the controls inside the safe area. Check [portrait](captures/PortraitTitle.png) separately. Keep the sleeping troll in the loading scene and village badge.
 
-**Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Let players choose their role after Play. Keep personal work and construction visually distinct. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
+**Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Open with village tools and offer a named shortcut to the current resident. Keep personal work and construction visually distinct. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
 **Valley.** Keep the map quiet during the visual transition.
 
 | State | What to show |
 | --- | --- |
 | [Village](captures/VillagePlan.png) | Lead with Build and Road. Show planks, stone, bread and beds and a route to the current job. |
-| [Role selection](captures/ChooseRole.png) | Use the resident portrait and hall illustration to explain who decides construction. Keep time and settings on the map in either role. |
+| [Start village](captures/ValleySetup.png) | Show difficulty and automatic building together. Keep time and settings on the map at both scales. |
 | [Inspection](captures/Workshop.png) | Selected subject, job, progress and relevant actions. For construction, show installed materials. |
 | [Resident](captures/ResidentWork.png) | Keep the portrait visible and one action prominent. Stow other tools in a drawer. Preview one square at a time. |
 | Inventory | Keep goods in transit separate from free stock at the hall. Show building costs during planning. |

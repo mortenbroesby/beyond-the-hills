@@ -124,7 +124,7 @@ namespace Hills
             }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
-            else if(panel==Panel.Roles) RoleChoice();
+            else if(panel==Panel.Setup) ValleySetup();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && (panel==Panel.Map || panel==Panel.Settings))
             {
@@ -306,7 +306,8 @@ namespace Hills
                 if(Button(x+4,y,320,"Adventure map")) { OpenAtlas(); return; }
                 y+=50;
             }
-            if(Button(x+4,y,320,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
+            if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
+            if(Button(x+(Personal?168:4),y,Personal?156:320,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
             y+=50;
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
@@ -347,18 +348,18 @@ namespace Hills
                 if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
-                if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
+                if(Button(x,y+150,316,"Guide "+worker.Name,true)) { PlayAs(); return; }
                 if(Town.Travelling(worker))
                 {
                     if(Button(x,y+200,316,"Adventure map")) OpenAtlas();
                     return;
                 }
                 bool steward=town.Steward==follow;
-                if(Button(x,y+200,201,steward?"Take over":"Appoint steward",size:17))
+                if(Button(x,y+200,201,steward?"Council":"Appoint steward",size:17))
                 {
                     if(steward) { Open(Panel.Council); return; }
-                    town.Appoint(follow);
-                    Notice(worker.Name+" will build from timber to bread. Open commands to take over.");
+                    if(!town.Appoint(follow)) { Notice("Choose another resident."); return; }
+                    Notice(worker.Name+" will plan new buildings. Review orders in Council.");
                 }
                 if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
                 return;

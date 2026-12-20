@@ -167,6 +167,19 @@ namespace Hills
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
+            if(worker.Task==Work.Manual && !town.HeadingUnderground && (town.Independent || !town.HasTarget))
+            {
+                bool onRoute=town.HasTarget;
+                float top=onRoute ? y+34 : y-59;
+                Card(x,top,232,54);
+                if(town.Independent)
+                {
+                    Label(x+5,top+3,148,48,town.GardenIntent,15,true,Gold);
+                    if(Button(x+158,top+5,68,"Hold",size:15)) town.Hold();
+                }
+                else if(Button(x+6,top+5,220,"Carry on gardening",size:16)) town.CarryOn();
+                if(onRoute) return;
+            }
             if(worker.Task!=Work.Manual || town.HasTarget)
             {
                 if(town.Tool==PlotKind.Walk && worker.Task==Work.Manual) return;
@@ -178,6 +191,16 @@ namespace Hills
                         _=>worker.Status
                     } : worker.Status;
                 Label(x+6,y+39,220,48,task,16,true,Cream);
+                return;
+            }
+            for(int i=0;i<3;i++)
+            {
+                var place=town.Lead(i);
+                if(!town.AtSecret(place.Kind) || town.ClaimedSecret(place.Kind)) continue;
+                Card(x,y,232,96);
+                Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
+                if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
+                    place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
                 return;
             }
             Plot crop=null;
@@ -301,6 +324,17 @@ namespace Hills
                 if(Button(x+3,y+31,95,"To hall",true,ready)) ConfirmSpot();
                 bool room=town.Workers[town.Controlled].Room(gardenTool==PlotKind.Fell ? Good.Log : Good.Grain)>0;
                 if(Button(x+102,y+31,97,room?"Pack":"Pack full",false,ready && room)) ConfirmSpot(true);
+            }
+            else if(Personal && gardenTool==PlotKind.Plant)
+            {
+                if(Button(x+3,y+31,95,"Plant",true,ready)) ConfirmSpot();
+                if(Button(x+102,y+31,97,"Tend here",false,ready,15))
+                {
+                    var c=gardenCell.Value;
+                    string result=town.GuidePlant(c.x,c.y);
+                    if(result=="") Choose(PlotKind.Walk);
+                    else Notice(result);
+                }
             }
             else if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
             if(Button(x+205,y+31,120,ready && Personal ? "Cancel" : "Done"))

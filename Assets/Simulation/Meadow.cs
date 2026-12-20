@@ -11,7 +11,7 @@ namespace Hills
         public int GX, GZ;
         public PlotKind Kind;
         public float Growth;
-        public bool Ripe;
+        public bool Ripe, Tended;
         public int Age;
     }
 
@@ -77,8 +77,6 @@ namespace Hills
             if (index < 0 || index >= Workers.Count) return false;
             if (Controlled == index) return true;
             ReleaseControl();
-            Temporary = false;
-            if (index == Steward) TakeCharge();
             Controlled = index;
             Worker w = Workers[index];
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
@@ -104,6 +102,7 @@ namespace Hills
             ChopTicks = 0;
             Surface();
             PackHarvest = false;
+            Independent = false;
             Controlled = -1;
             HasTarget = false;
         }
@@ -183,6 +182,7 @@ namespace Hills
             if (reason != null) return reason;
             if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
             if (pack && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
+            Independent = false;
             StopFishing();
             HeadingUnderground = false;
             PackHarvest = pack;
@@ -203,6 +203,7 @@ namespace Hills
             if (Depth > 0) { StepMine(w); return; }
             if(steerX!=0 || steerZ!=0)
             {
+                Independent=false;
                 HasTarget=HeadingUnderground=PackHarvest=false;
                 ChopTicks=0;
                 Tool=PlotKind.Walk;
@@ -252,6 +253,7 @@ namespace Hills
             else if (Tool == PlotKind.Harvest)
             {
                 Plots.Remove(p);
+                w.GardenHarvest = p.Tended && !PackHarvest;
                 w.PersonalGrain = !PackHarvest;
                 w.Cargo = Good.Grain;
                 w.CarriesSeed = true;
@@ -264,8 +266,13 @@ namespace Hills
             }
             else
             {
-                if (Tool == PlotKind.Plant) GrainSeeds--;
-                Plots.Add(new Plot { GX = TargetGX, GZ = TargetGZ, Kind = Tool });
+                if (Tool == PlotKind.Plant)
+                {
+                    GrainSeeds--;
+                    if (Independent && GardenSeeds > 0) GardenSeeds--;
+                    GardenSeeds = System.Math.Min(GardenSeeds,GrainSeeds);
+                }
+                Plots.Add(new Plot { GX = TargetGX, GZ = TargetGZ, Kind = Tool, Tended = Independent && Tool == PlotKind.Plant });
                 w.Status = Tool == PlotKind.Plant ? "Grain planted" : "Placed " + Tool;
             }
         }

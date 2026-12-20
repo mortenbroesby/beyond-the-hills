@@ -27,7 +27,7 @@ namespace Hills
 
         void PlanConstruction(ref ConstructionChanges changes)
         {
-            if (Steward < 0 || Temporary || DayTick >= NightTick) return;
+            if (!Planning || DayTick >= NightTick) return;
             // Found the camp on the first live tick, after the player has chosen
             // a role. The workshop clock then runs while the crew builds the hall.
             if (!HallReady && Sites[0].Suspended)
@@ -50,7 +50,7 @@ namespace Hills
         public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
         {
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
-            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
+            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused. Resume in Settings or Council.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
             if(!HallReady)
             {

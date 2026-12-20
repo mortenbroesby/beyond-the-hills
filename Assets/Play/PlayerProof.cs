@@ -17,6 +17,23 @@ namespace Hills
         readonly float[] soundSamples=new float[1024];
         float peak;
         bool playerError;
+        void TakeCharge(bool temporary)
+        {
+            town.TakeCharge(temporary);
+            Map();
+            Deselect();
+            Village();
+        }
+
+        void StartGuidedProof()
+        {
+            autoBuild=true;
+            BeginValley();
+            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village-first opening");
+            follow=town.Player;
+            PlayAs();
+        }
+
         void VerifyMix()
         {
             var tracks=world.GetComponents<AudioSource>();
@@ -76,6 +93,27 @@ namespace Hills
             town.MoveTo(0,1);
             Advance(24);
             if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
+        }
+
+        void ScoutSecret(Secret kind)
+        {
+            int index=0;
+            while(town.Lead(index).Kind!=kind) index++;
+            ReadRumour(index);
+            var clue=CurrentClue;
+            FollowLead();
+            Advance(42);
+            if(!town.AtSecret(kind) || town.ClaimedSecret(kind)) throw new Exception("Discovery walk "+kind);
+            FrameWorkshop(clue.X,clue.Z+.12f,2.7f);
+            for(int i=0;i<4;i++)
+            {
+                world.Turn(1);
+                Pick(world.SecretPixel(clue));
+                if(panel!=Panel.Rumour || CurrentClue.Kind!=kind) throw new Exception("Pick "+kind+" bearing "+i);
+                Back();
+            }
+            toast="";
+            Shot("Trail"+kind+(town.Map==Valley.Meadow ? "" : town.Map.ToString()));
         }
 
         void CheckRack(int count,string shot)
@@ -527,13 +565,16 @@ namespace Hills
                         break;
                     case 97:
                         Magnify(.01f);
-                        if(zoom!=24 || !WalkingMode || town.Controlled!=0) throw new Exception("Zoom out lost control");
+                        if(zoom!=24 || Personal || town.Controlled!=0) throw new Exception("Zoom out lost control");
                         world.Size=zoom;
                         toast="";
                         Shot("PersonalWide");
                         break;
                     case 98:
+                        world.Focus(town.Workers[0].X,town.Workers[0].Z);
                         Magnify(100);
+                        if(!Personal) throw new Exception("Close zoom");
+                        Magnify(4);
                         if(zoom!=.75f || town.Controlled!=0) throw new Exception("Zoom in lost control");
                         zoom=world.Size=PersonalZoom;
                         Back();
@@ -582,17 +623,14 @@ namespace Hills
                         if(town.Plots.Count!=35 || town.Available(Good.Grain)!=1) throw new Exception("harvest");
                         var selectedTool=gardenTool;
                         Magnify(.1f);
-                        if(!Personal || gardenTool!=selectedTool) throw new Exception("Zoom changed tool");
+                        if(Personal || gardenTool!=selectedTool || town.Controlled!=0) throw new Exception("Pullback after harvest");
                         RequestVillage(RoadMode);
-                        Back();
-                        if(!Personal || tool!=Tool.Inspect || gardenTool!=selectedTool) throw new Exception("Cancelled dismissal");
-                        RequestVillage();
+                        if(Personal || tool!=Tool.Road || town.Controlled!=0) throw new Exception("Direct road access");
+                        Map();
                         break;
-                    case 122: Shot("Dismiss"); break;
+                    case 122: Shot("PullBack"); break;
                     case 123:
-                        ConfirmDismissal();
-                        if(town.Controlled!=-1) throw new Exception("return to management");
-                        Debug.Log("VALLEY personal zoom, 36 plots, save, harvest and confirmed dismissal passed");
+                        Debug.Log("VALLEY zoom, 36 plots, save, harvest and direct planning passed");
                         StartValley();
                         TakeCharge(false);
                         DecorateMode();
@@ -724,6 +762,8 @@ namespace Hills
                         if(!town.Temporary || town.Sites.Count!=1 || Personal) throw new Exception("temporary takeover");
                         follow=town.Player;
                         PlayAs();
+                        if(town.Planning) throw new Exception("Focus resumed planning");
+                        town.SetPlanning(true);
                         Advance(36);
                         if(town.Sites.Count!=2 || town.Temporary) throw new Exception("resume planning");
                         TakeCharge(false);
@@ -1318,17 +1358,18 @@ namespace Hills
                         saved=null;
                         EnterValley();
                         if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
-                        Open(Panel.Roles);
+                        Open(Panel.Setup);
                         if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
-                        Shot("ChooseRole");
+                        Shot("ValleySetup");
                         return;
                     case 335:
                         difficulty=Difficulty.Easy;
                         Back();
                         if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
                         Back();
-                        if(panel!=Panel.Title || playing) throw new Exception("Role choice back");
-                        BeginRole(true);
+                        if(panel!=Panel.Title || playing) throw new Exception("Setup back");
+                        autoBuild=false;
+                        BeginValley();
                         Advance(40);
                         if(Personal || !town.Temporary || town.Sites.Count!=1 || PrioritySite()!=-1 ||
                            SuggestedWorkshop()!=Kind.Woodcutter) throw new Exception("Manual opening");
@@ -1350,29 +1391,35 @@ namespace Hills
                         Deselect();
                         follow=town.Player;
                         PlayAs();
-                        if(!Personal || town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
-                            throw new Exception("Resume steward");
-                        BeginRole(false);
+                        if(!Personal || !town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
+                            throw new Exception("Focus changed the planner");
+                        StartGuidedProof();
                         if(!Personal || town.Controlled!=0 || town.Steward!=1) throw new Exception("Resident opening");
                         Shot("ResidentGuide");
                         return;
                     case 338:
                         SuggestPlot();
                         var retained=gardenCell;
-                        RequestVillage();
-                        Back();
-                        if(!Personal || !retained.HasValue || gardenCell!=retained || town.Temporary)
-                            throw new Exception("Handoff cancellation lost the preview");
+                        Magnify(.1f);
+                        if(!Personal || !retained.HasValue || gardenCell!=retained) throw new Exception("Lost the preview");
                         Choose(PlotKind.Walk);
+                        FocusResident();
+                        Advance(1);
                         Shot("ResidentWork");
                         return;
                     case 339:
+                        Magnify(.1f);
+                        if(Personal || !town.Planning || !town.Independent || !town.HasTarget) throw new Exception("Lost gathering");
+                        Advance(60);
+                        if(!town.DeliveredGrain || town.Sites.Count<2) throw new Exception("Garden while building");
+                        follow=town.Steward;
+                        PlayAs();
+                        if(!Personal || !town.Planning || town.Controlled!=town.Steward || !Save()) throw new Exception("Guide steward");
                         RequestVillage();
-                        ConfirmDismissal();
-                        if(Personal || !town.Temporary || gardenCell.HasValue) throw new Exception("Manual village handoff");
-                        Debug.Log("VALLEY role choice, manual planning, inspection, restore and handoff passed");
+                        Debug.Log("VALLEY village opening, manual planning, inspection, restore and garden passed");
                         return;
                     case 340:
+                        BeginValley();
                         town.Stock[(int)Good.Stone]=0;
                         PlaceMode(Kind.Windmill);
                         target=new Vector2Int(-5,0);
@@ -1411,7 +1458,7 @@ namespace Hills
                         Debug.Log("VALLEY hero-first opening, pause and delivery passed");
                         return;
                     case 345:
-                        BeginRole(true);
+                        BeginValley();
                         if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
                         world.Size=zoom=5.5f;
                         world.Focus(2.5f,1);
@@ -1541,7 +1588,7 @@ namespace Hills
                         int oldSeeds=town.GrainSeeds;
                         if(!town.DepositAll() || equipped.Packed!=3 || town.GrainSeeds!=oldSeeds+16 || town.DepositAll())
                             throw new Exception("Bulk deposit and tool custody");
-                        ManageVillage();
+                        RequestVillage();
                         follow=town.Player;
                         PlayAs();
                         if(!Personal || town.Workers[town.Controlled]!=equipped || equipped.Gear!=Gear.Pickaxe || equipped.Selected!=5)
@@ -1611,7 +1658,7 @@ namespace Hills
                         return;
                     case 357:
                         chosenValley=Valley.Inlet;
-                        Open(Panel.Roles);
+                        Open(Panel.Setup);
                         Back();
                         if(panel!=Panel.Maps || mapPage!=1) throw new Exception("Lost map page");
                         return;
@@ -1623,9 +1670,9 @@ namespace Hills
                         return;
                     case 358: case 360: case 361: case 362:
                         chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
-                        BeginRole(false);
+                        StartGuidedProof();
                         if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
-                        BeginRole(true);
+                        BeginValley();
                         if(Personal || town.Map!=chosenValley || !Save()) throw new Exception("Village map");
                         ClearScene();
                         EnterValley();
@@ -1743,7 +1790,8 @@ namespace Hills
                     case 373:
                         chosenValley=Valley.Meadow;
                         difficulty=Difficulty.Normal;
-                        BeginRole(true);
+                        autoBuild=false;
+                        BeginValley();
                         Advance(40);
                         if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
                             throw new Exception("Manual settlement must wait");
@@ -1765,11 +1813,23 @@ namespace Hills
                         if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Founding recovery");
                         difficulty=Difficulty.Hard;
-                        BeginRole(false);
+                        StartGuidedProof();
                         if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
                         for(int i=0;i<110;i++) Advance(.05f);
                         if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                             throw new Exception("Camera left the fisherman");
+                        paused=true;
+                        speed=3;
+                        for(int turn=0;turn<4;turn++)
+                        {
+                            Magnify(.2f);
+                            if(Personal || !town.Planning || town.Workers[0].Task!=Work.Fishing) throw new Exception("Fishing pullback");
+                            TurnView(1);
+                            Magnify(zoom/PersonalZoom);
+                            if(!Personal || !paused || speed!=3) throw new Exception("Zoom changed clock or focus");
+                        }
+                        paused=false;
+                        speed=1;
                         if(town.Sites[0].Progress<=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Hall crew did not get started while fishing");
                         toast="";
@@ -1780,7 +1840,7 @@ namespace Hills
                         if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                             throw new Exception("Hard steward opening");
                         difficulty=Difficulty.Easy;
-                        BeginRole(true);
+                        BeginValley();
                         if(!town.HallReady || town.Bridges.Count!=1 || !town.PackedSupper || !Save())
                             throw new Exception("Easy settlement");
                         toast="";
@@ -1790,12 +1850,11 @@ namespace Hills
                     case 377:
                         ClearScene();
                         difficulty=Difficulty.Normal;
-                        teachRole=false;
-                        Open(Panel.Roles);
+                        Open(Panel.Setup);
                         Shot("FreeChoice");
                         return;
                     case 378:
-                        BeginRole(false);
+                        StartGuidedProof();
                         if(town.Tutorial!=Lesson.Off || town.HallReady) throw new Exception("Free play default");
                         toast="";
                         Shot("FreeResident");
@@ -1826,8 +1885,9 @@ namespace Hills
                         Shot("Tutorials");
                         return;
                     case 381:
-                        teachRole=true;
-                        BeginRole(true);
+                        autoBuild=false;
+                        BeginValley();
+                        StartTutorial(Lesson.Village);
                         if(town.Tutorial!=Lesson.Village || !town.Sites[0].Suspended) throw new Exception("Village tutorial start");
                         Shot("VillageLesson");
                         return;
@@ -1839,8 +1899,8 @@ namespace Hills
                         Advance(40);
                         if(town.Tutorial!=Lesson.Off || town.HallReady || !town.Sites[0].Suspended ||
                             town.Available(Good.Plank)!=3) throw new Exception("Lesson ordered work");
-                        teachRole=true;
-                        BeginRole(false);
+                        StartGuidedProof();
+                        StartTutorial(Lesson.Resident);
                         if(town.Tutorial!=Lesson.Resident) throw new Exception("Resident opt-in");
                         Shot("ResidentWalk");
                         return;
@@ -1849,9 +1909,9 @@ namespace Hills
                         frame=389;
                         return;
                     case 390:
-                        teachRole=false;
                         difficulty=Difficulty.Normal;
-                        BeginRole(true);
+                        autoBuild=false;
+                        BeginValley();
                         if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
                         Advance(.25f);
                         FrameWorkshop(0,1.8f,1.95f);
@@ -1905,42 +1965,54 @@ namespace Hills
                         frame=419;
                         return;
                     case 420:
-                        RoomTap(world.RoomPixel(4));
+                        RoomTap(world.RoomPixel(67));
                         Advance(.4f);
                         Advance(.05f);
                         placing=Furnishing.Bed;
                         RoomTap(Vector2.zero);
                         RoomTap(world.RoomPixel(RoomVisit.Door));
-                        if(placing!=Furnishing.Bed || !visit.Open(7) || visit.Feet!=4) throw new Exception("Room bounds");
+                        if(placing!=Furnishing.Bed || !visit.Open(RoomVisit.Door) || visit.Feet!=67 || canPlacePiece) throw new Exception("Room bounds");
+                        Advance(.05f);
+                        RoomTap(world.RoomPixel(18));
+                        if(!canPlacePiece || visit.Count!=0) throw new Exception("Preview changed floor");
                         Advance(.05f);
                         Shot("CottageGrid");
                         return;
                     case 421:
-                        RoomTap(world.RoomPixel(3));
+                        ConfirmPiece();
                         placing=Furnishing.Bed;
-                        RoomTap(world.RoomPixel(2));
+                        RoomTap(world.RoomPixel(6));
+                        ConfirmPiece();
                         placing=Furnishing.Chest;
-                        RoomTap(world.RoomPixel(8));
+                        RoomTap(world.RoomPixel(79));
+                        ConfirmPiece();
+                        placing=Furnishing.Chest;
+                        RoomTap(world.RoomPixel(72));
+                        ConfirmPiece();
+                        if(visit.Count!=4) throw new Exception("Multiple chests");
                         int enteredAt=town.DayTick;
                         RoomTap(world.RoomPixel(0));
-                        for(int tick=0;tick<12;tick++) Advance(.1f);
-                        if(placing!=Furnishing.None || visit.House.Floor[3]!=Furnishing.Bed || visit.Feet!=0 || !world.AtRoomCell(0) ||
+                        for(int tick=0;tick<32;tick++) Advance(.1f);
+                        if(placing!=Furnishing.None || visit.House.Floor[18]!=Furnishing.Bed || visit.Feet!=0 || !world.AtRoomCell(0) ||
                            enteredAt==town.DayTick || !town.AtDoor(visit.House) || !Save())
                             throw new Exception("Room furnishing, clock and walking");
                         Shot("CottageFloor");
                         return;
                     case 422: case 423: case 424: case 425:
                         world.TurnRoom(1);
-                        for(int tile=0;tile<9;tile++)
+                        for(int tile=0;tile<RoomVisit.Cells;tile++)
                             if(world.FloorCell(world.RoomPixel(tile))!=tile) throw new Exception("Room projection");
+                        RoomTap(world.ChestLidPixel(79));
+                        if(selectedFurniture!=79) throw new Exception("Chest lid picking");
+                        selectedFurniture=-1;
                         Shot("CottageTurn"+(frame-421));
                         return;
                     case 426:
                         StartValley(saved);
                         EnterRoom(town.Sites[1]);
-                        if(panel!=Panel.Room || visit.House.Floor[3]!=Furnishing.Bed || visit.House.Floor[8]!=Furnishing.Chest)
+                        if(panel!=Panel.Room || visit.House.Floor[18]!=Furnishing.Bed || visit.House.Floor[79]!=Furnishing.Chest)
                             throw new Exception("Room restore");
-                        RoomTap(world.RoomPixel(3));
+                        RoomTap(world.RoomPixel(37));
                         UseFurniture();
                         Back();
                         if(confirmSleep || town.Day!=1 || panel!=Panel.Room) throw new Exception("Cancel sleep");
@@ -1951,7 +2023,7 @@ namespace Hills
                     case 440:
                         WakeAtDawn();
                         if(town.Day!=2 || town.DayTick!=0 || !town.AtDoor(visit.House)) throw new Exception("Sleep to dawn");
-                        RoomTap(world.RoomPixel(8));
+                        RoomTap(world.RoomPixel(80));
                         UseFurniture();
                         var visitor=town.Workers[town.Controlled];
                         if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
@@ -1961,12 +2033,12 @@ namespace Hills
                     case 441:
                         Back();
                         if(panel!=Panel.Room || !town.TransferChest(false,0,true,visit)) throw new Exception("Return from chest");
-                        visit.Remove(3);
+                        visit.Remove(37);
                         var outsideRotation=world.View.transform.rotation;
                         world.TurnRoom(1);
                         RoomTap(world.RoomPixel(RoomVisit.Door));
                         if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
-                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[3]!=Furnishing.None)
+                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[18]!=Furnishing.None)
                             throw new Exception("Room exit");
                         Debug.Log("VALLEY cottage visit passed");
                         frame=426;
@@ -2017,7 +2089,9 @@ namespace Hills
                         return;
                     case 434:
                         Deselect();
-                        town.TakeControl(0);
+                        SelectWorker(0);
+                        PlayAs();
+                        town.Hold();
                         Advance(14);
                         FrameRack(town.Sites[1]);
                         Pick(world.View.WorldToScreenPoint(world.Ground(-7,4)+world.View.transform.up*1.15f));
@@ -2033,6 +2107,7 @@ namespace Hills
                         if(panel!=Panel.Room || visit.House.Kind!=Kind.Woodcutter) throw new Exception("Shed visit");
                         placing=Furnishing.Chest;
                         RoomTap(world.RoomPixel(1));
+                        ConfirmPiece();
                         Advance(.05f);
                         Shot("InsideWoodcutter");
                         return;
@@ -2055,6 +2130,70 @@ namespace Hills
                         Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
                         break;
                     case 437:
+                        chosenValley=Valley.Meadow;
+                        difficulty=Difficulty.Easy;
+                        StartGuidedProof();
+                        ReadRumour();
+                        if(town.Known(CurrentClue.X,CurrentClue.Z)) throw new Exception("Early reveal");
+                        Shot("Rumour");
+                        return;
+                    case 438:
+                        ScoutSecret(Secret.Rune);
+                        if(town.Independent || !town.Planning) throw new Exception("Rumour should override gardening only");
+                        return;
+                    case 439:
+                        ReadRumour(rumour);
+                        Shot("RuneChoice");
+                        frame=449;
+                        return;
+                    case 450:
+                        int seen=town.DiscoveryRevision;
+                        FinishFind(Secret.Rune,RuneGift.Sight);
+                        if(town.DiscoveryRevision==seen || saved?.Town.Rune!=RuneGift.Sight)
+                            throw new Exception("Rune discovery");
+                        StartValley(saved);
+                        ScoutSecret(Secret.Chest);
+                        return;
+                    case 451:
+                        ReadRumour(rumour);
+                        var prize=CurrentClue;
+                        int inPack=town.Workers[town.Controlled].Count(prize.Loot);
+                        FinishFind(Secret.Chest);
+                        if(town.Workers[town.Controlled].Count(prize.Loot)!=inPack+prize.Amount || !saved.Town.TreasureTaken)
+                            throw new Exception("Outdoor chest");
+                        Pick(world.SecretPixel(prize));
+                        if(panel!=Panel.Rumour || !town.ClaimedSecret(CurrentClue.Kind)) throw new Exception("Revisit coffer");
+                        Back();
+                        Shot("EmptyCoffer");
+                        return;
+                    case 452:
+                        ScoutSecret(Secret.Cabin);
+                        frame=457;
+                        return;
+                    case 458:
+                        OpenRoom(town.EnterRuin());
+                        if(visit?.Ruin!=town || town.CabinSearched) throw new Exception("Cabin entry");
+                        frame=452;
+                        Shot("LostCabin");
+                        return;
+                    case 453:
+                        FinishFind(Secret.Cabin);
+                        Advance(.05f);
+                        Shot("CabinFind");
+                        return;
+                    case 454:
+                        Back();
+                        StartValley(saved);
+                        if(!town.CabinSearched || !town.TreasureTaken || town.Rune!=RuneGift.Sight ||
+                            !town.AtSecret(Secret.Cabin) || town.SearchSecret(Secret.Cabin,town.EnterRuin()))
+                            throw new Exception("Discovery restore");
+                        Debug.Log("VALLEY three discoveries, four bearings and single rewards passed");
+                        break;
+                    case 455: case 456:
+                        StartValley(null,frame==455 ? Valley.Pine : Valley.Crown);
+                        ScoutSecret(Secret.Cabin);
+                        return;
+                    case 457:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

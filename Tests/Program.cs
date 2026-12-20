@@ -176,6 +176,46 @@ town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+{
+    var t=EasyStart();
+    t.SetPlanning(false);
+    t.Finds.Clear();
+    Check(t.Tend(Town.Fine(4),Town.Fine(4),PlotKind.Plant)=="","Plant by hand");
+    t.Tick(10);
+    t.CarryOn();
+    t.Tick(40);
+    Check(t.Plots.Count==1 && t.Plots[0].Ripe && !t.DeliveredGrain && t.GrainSeeds==3,"Leave hand planting and starting seeds alone");
+    Check(t.GuidePlant(Town.Fine(5),Town.Fine(4))=="","Guide a second planting");
+    t.Tick(50);
+    Check(t.DeliveredGrain && t.Plots[0].Ripe && !t.Plots[0].Tended,"Only harvest the guided bed");
+    t.Hold();
+    t.Tick(30);
+    Check(!t.HasTarget && !t.Independent,"Hold stops the routine");
+}
+foreach (Valley map in Enum.GetValues<Valley>())
+foreach (Difficulty mode in Enum.GetValues<Difficulty>())
+{
+    var t=Town.NewValley(3,map,mode);
+    t.CarryOn();
+    var patch=t.Finds[0];
+    t.Tick(12);
+    Check(!t.Finds.Contains(patch) && t.Plots.Any(p=>p.Tended) && t.GrainSeeds==3+patch.GrainSeeds,"Gather then spend a real seed");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    t.Tick(Town.DaySeconds-12);
+    Check(t.DeliveredGrain && t.Sites.Count>1 && t.Independent && t.Day==2,$"Garden and construction progress together on {map} {mode}");
+    // A ripe bed at dawn can already have put a load in the resident's hands.
+    Until(t,()=>t.Workers[t.Controlled].Task==Work.Manual);
+    t.Tick(.2f,1,0);
+    t.Tick(5);
+    Check(!t.Independent && !t.HasTarget,$"Direct steering holds on {map} {mode}");
+    t.SetPlanning(false);
+    Check(t.TakeControl(t.Steward) && !t.Planning && t.Controlled==t.Steward,"Guide the steward independently");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(!t.Planning && !t.Independent && t.SetPlanning(true),"Restore both choices");
+}
+
+Console.WriteLine("Passed independent gardening, hand planting, steering and planning across all starts.");
+
 var rooms = new Town();
 Check(rooms.Place(Kind.Cottage,-5,0),"Cottage order");
 var houseSite=rooms.Sites[1];
@@ -186,10 +226,13 @@ Check(!rooms.AtDoor(houseSite),"No entry from hall");
 Explore(rooms,-5,1);
 Check(rooms.AtDoor(houseSite) && rooms.Beds==2,"Walk to the door");
 var visit=new RoomVisit(houseSite);
-Check(!visit.Step(0) && !visit.Place(7,Furnishing.Bed) && !visit.Place(-1,Furnishing.Chest) &&
-    visit.Step(4) && !visit.Place(4,Furnishing.Bed),"Reserve door and feet");
-Check(visit.Place(3,Furnishing.Bed) && !visit.Step(3) && !visit.Place(1,Furnishing.Bed),"Do not isolate corner");
-Check(visit.Place(2,Furnishing.Bed) && !visit.Place(0,Furnishing.Bed) && visit.Place(8,Furnishing.Chest),"Only two beds");
+Check(houseSite.Floor.Length==81 && !visit.Step(0) && !visit.Place(75,Furnishing.Chest) &&
+    !visit.Place(-1,Furnishing.Chest) && visit.Step(67) && !visit.Place(66,Furnishing.Chest),"Reserve door and feet");
+Check(visit.Place(18,Furnishing.Bed) && !visit.Open(37) && !visit.Place(36,Furnishing.Chest) &&
+    visit.Place(6,Furnishing.Bed) && !visit.Place(3,Furnishing.Bed) && visit.Place(79,Furnishing.Chest),"Bed footprints and limits");
+Check(visit.Place(72,Furnishing.Chest) && visit.Anchor(73)==72,"Pick a second chest");
+visit.Remove(73);
+Check(visit.Open(72) && visit.Anchor(80)==79,"Remove only the selected piece");
 var roomGuest=rooms.Workers[0];
 Check(roomGuest.Add(Good.Log,2,true) && !rooms.TransferChest(true,0,true) &&
     rooms.TransferChest(true,0,true,visit) && roomGuest.Chest[0].Fresh==2,"Private room storage at gate only");
@@ -198,18 +241,18 @@ roomGuest.Equipped=1;
 Check(!rooms.Unequip() && !rooms.TransferChest(true,1,true,visit) && rooms.Unequip(visit) &&
     roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && roomGuest.Chest[1].Iron,
     "Unequip at a placed chest, then store the upgraded tool explicitly");
-visit.Remove(8);
-Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(8,Furnishing.Chest) &&
+visit.Remove(79);
+Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(79,Furnishing.Chest) &&
     rooms.TransferChest(false,0,true,visit) && roomGuest.Count(Good.Log)==2,"Reposition without losing contents");
 rooms.Tick(1);
 Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit");
 var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
-Check(restoredHouse.Floor[3]==Furnishing.Bed && restoredHouse.Floor[8]==Furnishing.Chest &&
-    RoomVisit.Valid(restoredHouse) && new Site().Floor[3]==Furnishing.None,"Layout belongs to this cottage");
-Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,8) && rooms.SleepUntilMorning(visit,3) &&
+Check(restoredHouse.Floor[18]==Furnishing.Bed && restoredHouse.Floor[79]==Furnishing.Chest &&
+    RoomVisit.Valid(restoredHouse) && new Site().Floor[18]==Furnishing.None,"Layout belongs to this cottage");
+Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,79) && rooms.SleepUntilMorning(visit,18) &&
     rooms.Day==2 && rooms.DayTick==0 && rooms.Sites[2].Complete && rooms.AtDoor(houseSite),"Working village at dawn");
-visit.Remove(3);
-Check(visit.Step(3) && rooms.Beds==2,"Removing furniture preserves housing");
+visit.Remove(18);
+Check(visit.Open(37) && rooms.Beds==2,"Removing furniture preserves housing");
 foreach(var type in Enum.GetValues<Kind>())
 {
     var building=new Site { Kind=type,Complete=true };
@@ -218,21 +261,100 @@ foreach(var type in Enum.GetValues<Kind>())
     Check(room.Place(2,Furnishing.Chest)==allowed && !room.Place(3,Furnishing.Chest) &&
         room.Place(0,Furnishing.Bed)==(type==Kind.Cottage),"Room access and furniture by building type");
 }
-for(int chestCell=0;chestCell<9;chestCell++)
+var layout=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
+Check(layout.Place(0,Furnishing.Bed,preview:true) && layout.Count==0 && layout.Open(10) &&
+    layout.House.Floor.All(item=>item==Furnishing.None),"Preview leaves no occupancy or saved furniture");
+Check(layout.Place(1,Furnishing.Chest) && !layout.Place(9,Furnishing.Chest),"Keep the corner connected");
+layout.Remove(1);
+Check(!layout.Place(8,Furnishing.Chest) && !layout.Place(72,Furnishing.Bed),"No wrapping or spilling");
+foreach(int anchor in new[]{0,2,4,6,36,38,40,42,79})
+    Check(layout.Place(anchor,Furnishing.Chest),"Allow nine reachable pieces");
+Check(!layout.Place(72,Furnishing.Chest) && layout.Anchor(80)==79,"Nine pieces maximum");
+for(int target=0;target<81;target++)
 {
-    if(chestCell==RoomVisit.Door) continue;
-    var room=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
-    Check(room.Place(chestCell,Furnishing.Chest) && room.NextStep(chestCell)==-1 && room.NextStep(9)==-1,"No route into furniture or outside");
-    for(int target=0;target<9;target++)
-    {
-        if(target==chestCell) continue;
-        for(int hops=0;hops<8 && room.Feet!=target;hops++)
-            Check(room.Step(room.NextStep(target)) && room.Feet!=chestCell,"Every step follows open floor");
-        Check(room.Feet==target && room.NextStep(target)==-1,"Every open tile reachable");
-    }
+    if(!layout.Open(target)) { Check(layout.NextStep(target)==-1,"No route through furniture"); continue; }
+    for(int hops=0;hops<81 && layout.Feet!=target;hops++)
+        Check(layout.Step(layout.NextStep(target)),"Every step follows open floor");
+    Check(layout.Feet==target && layout.NextStep(target)==-1,"Every open tile reachable");
 }
+var savedLayout=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(layout.House,options),options);
+Check(RoomVisit.Valid(savedLayout) && new RoomVisit(savedLayout).Count==9,"Nine chests restored");
+savedLayout.Floor[1]=Furnishing.Chest;
+Check(!RoomVisit.Valid(savedLayout),"Reject overlapping saved pieces");
+Check(layout.NextStep(81)==-1 && !RoomVisit.Valid(new Site {Floor=new Furnishing[9]}),"Reject out-of-range and wrong dimensions");
 Console.WriteLine("Passed five building interiors, walking, chest and sleep.");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var locations=new System.Collections.Generic.HashSet<(int,int)>();
+    var firstLeads=new System.Collections.Generic.HashSet<Secret>();
+    var loot=new System.Collections.Generic.HashSet<Good>();
+    foreach(int seed in new[]{0,1,7,9,25,91,486,int.MaxValue})
+    {
+        var trail=Town.NewValley(seed,land,Difficulty.Hard);
+        firstLeads.Add(trail.Lead(0).Kind);
+        var order=new System.Collections.Generic.HashSet<Secret>();
+        for(int i=0;i<3;i++)
+        {
+            var clue=trail.Lead(i);
+            Check(order.Add(clue.Kind) && !trail.Known(clue.X,clue.Z) && !trail.AcrossRiver(clue.X,clue.Z)
+                && trail.TravelTime(0,1,clue.X,clue.Z+1)>=0,"Three unique reachable secrets");
+            if(clue.Kind!=Secret.Rune) loot.Add(clue.Loot);
+        }
+        int x=trail.RuneX,z=trail.RuneZ;
+        locations.Add((x,z));
+        Check(!trail.Known(x,z) && !trail.AcrossRiver(x,z) && !trail.Bank(x,z) &&
+            !trail.ChooseRune(RuneGift.Cache) && !trail.ChooseRune(RuneGift.Sight),"Hidden on the home bank");
+        Check(trail.MoveTo(x,z+1)=="" && !trail.Known(x,z),"Orders do not scout or collect");
+        Until(trail,()=>trail.AtRune);
+        Check(trail.Known(x,z) && trail.Rune==RuneGift.None && !trail.CanRoad(x,z) &&
+            !trail.GardenGround(x,z) && !trail.CanPlace(Kind.Cottage,x,z),"Discover by walking and protect the carving");
+        if(seed!=0) continue;
+        var scoutCopy=JsonSerializer.Deserialize<Town>(Save(trail),options);
+        int revision=scoutCopy.DiscoveryRevision;
+        Check(scoutCopy.ChooseRune(RuneGift.Sight) && scoutCopy.DiscoveryRevision>revision &&
+            scoutCopy.Workers[scoutCopy.Controlled].Count(Good.Stone)==0 && !scoutCopy.ChooseRune(RuneGift.Cache),"Sight only");
+        var walker=trail.Workers[trail.Controlled];
+        int stones=trail.Available(Good.Stone);
+        Array.Fill(walker.Slots,new PackSlot {Good=Good.Log,Count=1});
+        Check(!trail.ChooseRune(RuneGift.Cache) && trail.Rune==RuneGift.None,"Full pack leaves the discovery intact");
+        walker.Slots[0]=default;
+        Check(trail.ChooseRune(RuneGift.Cache) && walker.Count(Good.Stone)==1 &&
+            trail.Available(Good.Stone)==stones && !trail.ChooseRune(RuneGift.Sight),"One stone, no free sight");
+        var revisit=JsonSerializer.Deserialize<Town>(Save(trail),options);
+        Check(revisit.Rune==RuneGift.Cache && revisit.AtRune && !revisit.ChooseRune(RuneGift.Cache),"No repeat after restore");
+        foreach(var kind in new[]{Secret.Cabin,Secret.Chest})
+        {
+            var secret=revisit.SecretAt(kind);
+            Check(!revisit.SearchSecret(kind,null),"No remote treasure");
+            Explore(revisit,secret.X,secret.Z+1);
+            var roomSearch=kind==Secret.Cabin ? revisit.EnterRuin() : null;
+            if(kind==Secret.Cabin) Check(roomSearch!=null && !revisit.SearchSecret(kind,null) &&
+                !roomSearch.Place(0,Furnishing.Bed),"Enter a ruin without claiming it");
+            if(roomSearch!=null)
+            {
+                int cache=Array.IndexOf(roomSearch.House.Floor,Furnishing.Chest);
+                roomSearch.Remove(cache);
+                Check(cache>=0 && !roomSearch.Open(cache+1) && !revisit.CanOpenChest(roomSearch),
+                    "The cabin cache reserves its whole footprint and stays separate from personal chests");
+            }
+            var seeker=revisit.Workers[revisit.Controlled];
+            Array.Fill(seeker.Slots,new PackSlot {Good=Good.Log,Count=1});
+            Check(!revisit.SearchSecret(kind,roomSearch) && !revisit.ClaimedSecret(kind),"No loss when full");
+            seeker.Slots[0]=default;
+            Check(revisit.SearchSecret(kind,roomSearch) && seeker.Count(secret.Loot)==secret.Amount &&
+                !revisit.SearchSecret(kind,roomSearch),"One parcel per landmark");
+            revisit=JsonSerializer.Deserialize<Town>(Save(revisit),options);
+            Check(revisit.SecretAt(kind).Equals(secret) && revisit.ClaimedSecret(kind),"Same cache after restore");
+        }
+        revisit.TakeControl(1);
+        Explore(revisit,x,z+1);
+        Check(revisit.AtRune && !revisit.ChooseRune(RuneGift.Sight),"Outcome belongs to the valley");
+    }
+    Check(locations.Count>=3 && firstLeads.Count>1 && loot.Count>1,"Layout seed changes the trail");
+}
+Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and recovery.");
 ValleyTests.Run();
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())
@@ -249,7 +371,7 @@ foreach(var land in Enum.GetValues<Valley>())
     managed.Tick(40);
     Check(managed.Sites.Count==1 && !managed.NextOrder().Ready,"Manual planning freezes orders");
     managed=JsonSerializer.Deserialize<Town>(Save(managed),options);
-    Check(managed.TakeControl(managed.Player) && managed.NextOrder().Ready,"Resume the steward");
+    Check(managed.TakeControl(managed.Player) && !managed.NextOrder().Ready && managed.SetPlanning(true) && managed.NextOrder().Ready,"Resume the steward");
     managed.Tick(6);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
     growing.Tick(30);
@@ -823,8 +945,9 @@ home = JsonSerializer.Deserialize<Town>(Save(home), options);
 home.Tick(20);
 Check(home.Sites.Count==1 && home.Temporary && home.Steward==1 && home.Controlled==-1, "Temporary city control persists");
 home.TakeControl(home.Player);
+Check(home.Temporary && home.SetPlanning(true),"Manual planning survives resident focus");
 Until(home, () => home.Sites.Count>1);
-Check(!home.Temporary && home.Steward==1, "Return to personal play resumes planning");
+Check(!home.Temporary && home.Steward==1, "Resume planning by choice");
 home.TakeCharge();
 home.TakeControl(home.Player);
 home.Tick(60);
@@ -1344,7 +1467,7 @@ var takeover = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 takeover.TakeCharge();
 takeover.Tick(100);
 Check(takeover.Sites.Count == 2 && takeover.Sites[1].Complete, "Keep ordered work after takeover");
-Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == -1, "Playing the steward ends delegation");
+Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == 1, "Playing the steward preserves delegation");
 var veto = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 veto.Cancel(1);
 veto.Tick(100);
@@ -1823,7 +1946,7 @@ foreach(bool tips in new[]{false,true})
         valley.TakeCharge(true);
         Check(valley.Place(Kind.Woodcutter,-5,-5),"Manual first order");
         valley.Tick(1);
-        Check(valley.TakeControl(valley.Player),"Return to the founding villager");
+        Check(valley.TakeControl(valley.Player) && valley.SetPlanning(true),"Return to the founding villager and resume planning");
         Until(valley,()=>valley.AtHall);
     }
     Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");

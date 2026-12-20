@@ -20,7 +20,7 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
-        public Furnishing[] Floor=new Furnishing[9];
+        public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
         public int CrewLimit=1;
@@ -77,7 +77,7 @@ namespace Hills
         public int BuildTicks, HammerPickup;
         public bool HasHammer => BorrowedHammer || Gear==Gear.Hammer;
         public bool Sunlight;
-        public bool CarriesSeed, PersonalGrain;
+        public bool CarriesSeed, PersonalGrain, GardenHarvest;
         // The tool identifies the trade. Practice stays with the person.
         public const int Trained = 3;
         public int[] Practice = new int[4];
@@ -218,6 +218,16 @@ namespace Hills
 
         public int Steward = -1;
         public int PlanningTicks;
+        public bool Planning => Steward >= 0 && !Temporary;
+
+        public bool SetPlanning(bool enabled)
+        {
+            if (enabled && Steward < 0)
+                return Appoint(Workers.FindIndex(w => !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
+            Temporary = !enabled && Steward >= 0;
+            return true;
+        }
+
         public bool Appoint(int index)
         {
             if (index < 0 || index >= Workers.Count || index == Controlled || Travelling(Workers[index])) return false;
@@ -273,7 +283,7 @@ namespace Hills
 
         void RemoveSite(int site)
         {
-            if (!Temporary && Steward >= 0) TakeCharge(); // Preserve a direct veto.
+            if (Planning) { Steward = -1; PlanningTicks = 0; } // Veto new orders without recalling the resident.
             Site s = Sites[site];
             foreach (Worker w in Workers)
             {
@@ -600,6 +610,7 @@ namespace Hills
         {
             if (w.Task == Work.Manual)
             {
+                if (steerX == 0 && steerZ == 0) TendGarden(w);
                 StepControl(w,steerX,steerZ);
                 return;
             }
@@ -639,6 +650,7 @@ namespace Hills
                     if (w.Cargo == Good.Grain)
                     {
                         GrainSeeds++;
+                        if (w.GardenHarvest) { GardenSeeds++; w.GardenHarvest = false; }
                         if (!w.PersonalGrain) KeeperAwake=true;
                     }
                     if (w.PersonalGrain) { DeliveredGrain = true; w.PersonalGrain = false; }

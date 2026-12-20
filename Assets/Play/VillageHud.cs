@@ -134,7 +134,7 @@ namespace Hills
             }
             int index=PrioritySite();
             Site work=index>0 ? town.Sites[index] : null;
-            bool delegated=town.Steward>=0 && !town.Temporary;
+            bool delegated=town.Planning;
             string planner=delegated ? town.Workers[town.Steward].Name+" plans" : "You plan";
             Kind kind=work!=null ? work.Kind : delegated ? Kind.Hall : SuggestedWorkshop();
             string title,detail,action;
