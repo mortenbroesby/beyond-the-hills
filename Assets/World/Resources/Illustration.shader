@@ -15,8 +15,8 @@ Shader "Valley/Illustration" {
  #include "Valley.cginc"
  sampler2D _MainTex, _Survey;
  float4 _Survey_TexelSize;
- float4 _Rect;
- float _Sway, _Tone, _Fade;
+ float4 _Rect, _Windows;
+ float _Sway, _Tone, _Fade, _Lamps;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 root:TEXCOORD1; };
  v2f vert(appdata_base v) {
     v2f o;
@@ -37,6 +37,13 @@ Shader "Valley/Illustration" {
     float foliage=saturate((c.g-c.b)*4);
     c+=_Tone*foliage*float3(.27,.088,-.12);
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
+    if(_Windows.x>0 && _Lamps>0) {
+        float2 wall=_Windows.xy;
+        float2 gable=_Windows.zw;
+        float r=min(length((i.uv-wall)*float2(1,.74)),length((i.uv-gable)*float2(1,.74)));
+        float warmth=smoothstep(.22,.54,c.r-c.b);
+        c+=_Lamps*float3(.73,.5,.13)*((1-smoothstep(.025,.055,r))*warmth+.25*(1-smoothstep(.02,.15,r)));
+    }
     // Carry a little ground mist up the silhouette, anchored at the trunk.
     float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
     c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));

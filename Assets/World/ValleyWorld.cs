@@ -54,7 +54,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             Figures();
@@ -105,6 +105,7 @@ namespace Hills
             Roads();
             Gardens();
             Buildings();
+            TurnSails(reduced ? 0 : delta);
             Animate(delta,reduced);
             VillagerMarker();
             Wildlife(reduced);
@@ -135,6 +136,14 @@ namespace Hills
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
             props.SetFloat("_Sway",sway);
             props.SetFloat("_Tone",tone);
+            // Window centres in the painted atlas cells, before foundation fitting.
+            if(sheet=="Riverside" && pixels.y<627)
+                props.SetVector("_Windows",pixels.x<627 ? new Vector4(.38f,.47f,.645f,.455f) :
+                    new Vector4(.305f,.508f,.49f,.452f));
+            if(sheet=="Workshops" && pixels.x<512 && pixels.y<512)
+                props.SetVector("_Windows",new Vector4(.26f,.37f,.59f,.39f));
+            if(sheet=="Nordic" && pixels==Nordic[2])
+                props.SetVector("_Windows",new Vector4(.17f,.37f,.31f,.33f));
             r.SetPropertyBlock(props);
             if (cast)
             {
@@ -161,15 +170,17 @@ namespace Hills
         Transform Place(string sheet,int tile,float x,float z,float width,float radius)
         {
             var root = Root(sheet,x,z);
-            int cell = sheet=="Yard" ? 627 : 512, columns = sheet=="Yard" ? 2 : 3;
+            bool square=sheet=="Yard" || sheet=="Riverside" || sheet=="HarvestMill";
+            int cell = square ? 627 : 512, columns = square ? 2 : 3;
             var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
             bool tree = sheet=="Nordic" && tile>=4;
-            bool rock=sheet=="Yard" && tile==3;
+            bool rock=square && tile==3;
             var cast=rock ? null : SunShadow(root,width);
             float tone=tree ? PerlinNoise(61+x*.47f,35+z*.47f)*2-1 : 0;
             // Run the long side of the farm fence down the long parcel axis.
-            bool flip=sheet=="Workshops" && tile==2 || tree && Repeat(x*31+z*13,2)>1;
-            var pivot=Eaves.ContainsKey((sheet,tile)) ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
+            bool flip=sheet=="Workshops" && tile==2 || (tree || rock) && Repeat(x*31+z*13,2)>1;
+            bool surveyed=Eaves.ContainsKey((sheet,tile)) || (sheet=="Riverside" && tile<2);
+            var pivot=surveyed ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
             if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
             Frame(Draw("Paint",Foundation(sheet,tile,rect),rock ? lowPaint : paint,root),sheet,rect,width,
                 pivot,flip:flip,

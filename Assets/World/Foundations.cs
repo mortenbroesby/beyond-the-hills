@@ -8,6 +8,8 @@ namespace Hills
         // Surveyed points on each illustration, left → near corner → right,
         // in top-left pixel coordinates of a 1050 x 700 atlas preview.
         static readonly Dictionary<(string,int),Vector2[]> Baselines=new Dictionary<(string,int),Vector2[]> {
+            [("Riverside",0)]=Edge(30,384,252,503,505,385),
+            [("Riverside",1)]=Edge(552,391,777,507,1025,386),
             [("Nordic",0)]=Edge(55,256,145,294,274,232),
             [("Nordic",1)]=Edge(383,247,513,310,692,220),
             [("Nordic",2)]=Edge(745,271,843,314,993,255),

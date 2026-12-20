@@ -34,52 +34,77 @@ Shader "Valley/Meadow" {
     grass=lerp(grass,grass*float3(1.22,1.02,.84)+float3(.10,.024,.01),zone.g);
     grass=lerp(grass,clover*float3(.55,.95,1.42)+float3(.018,.035,.10),zone.b);
     float light=valleyNoise(p*.51)*.24 +valleyNoise(p*.14+_Clock*.025)*.23 +.74;
-    float3 land=grass*float3(1,.94,1.13)*light*i.light;
+    // Sparse straw catches the light on open ground between the clover patches.
+    float straw=smoothstep(.57,.84,patches)*smoothstep(.72,.93,grit);
+    float3 land=(grass*float3(1,.94,1.13)+straw*float3(.12,.085,.023))*light*i.light;
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
-    // Keep distinct parallel routes separate. The blue channel records the eight
-    // incident edges used by real journeys, including both ends of each bend.
-    float2 cell=floor(p+.5);
-    float2 local=p-cell;
-    float3 road=tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).rgb;
-    float links=round(road.b*255);
-    float4 exits=fmod(floor(links/float4(1,2,4,8)),2);
-    float dx=local.x-clamp(local.x,-.5*exits.y,.5*exits.x);
-    float dz=local.y-clamp(local.y,-.5*exits.w,.5*exits.z);
-    float dist=length(float2(dx,local.y));
-    dist=min(dist,length(float2(local.x,dz)));
-    float4 diagonal=fmod(floor(links/float4(16,32,64,128)),2);
-    float along=clamp(.5*(local.x+local.y),-.5*diagonal.y,.5*diagonal.x);
-    float across=clamp(.5*(local.y-local.x),-.5*diagonal.w,.5*diagonal.z);
-    dist=min(dist,length(local-along));
-    dist=min(dist,length(local-float2(-across,across)));
+    // The four neighbouring walking nodes bound a complete section of path.
+    // Evaluate both diagonals across that square, including the two corners
+    // whose nearest node isn't on the path. Only actual links can join.
+    float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
+    float2 track=p+.105*bend;
+    float2 cell=floor(track), q=track-cell;
+    float2 stepUV=_Routes_TexelSize.xy;
+    float2 at=cell*stepUV+.5;
+    float3 a=tex2D(_Routes,at).rgb;
+    float3 b=tex2D(_Routes,at+float2(stepUV.x,0)).rgb;
+    float3 c=tex2D(_Routes,at+float2(0,stepUV.y)).rgb;
+    float3 d=tex2D(_Routes,at+stepUV).rgb;
+    float2 road=0;
+    float dist=2;
+    // Use the nearest incident edge and blend the traffic at its ends.
+    #define EDGE(A,B,BIT,DIST,T) if(fmod(floor(round(A.b*255)/BIT),2)>.5 && (DIST)<dist) { dist=(DIST); road=lerp(A.rg,B.rg,T); }
+    EDGE(a,b,1,q.y,q.x)
+    EDGE(c,d,1,1-q.y,q.x)
+    EDGE(a,c,4,q.x,q.y)
+    EDGE(b,d,4,1-q.x,q.y)
+    EDGE(a,d,16,abs(q.x-q.y)*.7071,(q.x+q.y)*.5)
+    EDGE(c,b,128,abs(q.x+q.y-1)*.7071,(q.x+1-q.y)*.5)
+    #undef EDGE
+    float2 corner=step(.5,q);
+    float2 node=lerp(lerp(a.rg,b.rg,corner.x),lerp(c.rg,d.rg,corner.x),corner.y);
+    float end=length(q-corner);
+    if(end<dist) { dist=end; road=node; }
     float wear=road.r;
-    float wander=.095*(valleyNoise(p*1.6)-.5)+.095*(grit-.5);
-    float radius=lerp(.115,.30,wear)+.062*road.g;
-    float verge=dist-radius+wander;
-    float coverage=(1-smoothstep(-.105,.075,verge))*saturate(wear*1.5);
-    float shoulder=(1-smoothstep(0,.21,verge))*wear;
-    land=lerp(land,land*float3(1.48,.93,.72),shoulder*.74);
-    float2 cobble=p*float2(7,8);
+    float radius=lerp(.08,.207,wear)+.064*road.g;
+    float verge=dist-radius+.078*(grit-.5)+.07*bend.y;
+    float cover=(1-smoothstep(-.075,.064,verge))*saturate(wear*1.6);
+    float shoulder=(1-smoothstep(-.025,.18,verge))*wear;
+    land=lerp(land,land*float3(1.16,.83,.58),shoulder*.81);
+    float2 cobble=(p+.06*bend)*float2(8,9);
     cobble.x+=floor(cobble.y)*.5;
     float2 border=abs(frac(cobble)-.5);
     float joint=smoothstep(.35,.52,max(border.x,border.y));
     float stone=hash2(floor(cobble));
-    float3 sand=float3(.99,.80,.57)*(.80+.16*grit+.19*stone-.13*joint);
-    sand=lerp(sand,sand*float3(1.,1.04,1.14),road.g);
-    land=lerp(land,sand,coverage*lerp(.82,1.,road.g));
+    float3 sand=float3(.94,.743,.49)*(.71+.23*grit+.18*stone+.12*patches-.09*joint);
+    float rut=1-smoothstep(.005,.04,abs(dist-.117));
+    sand*=1-.14*rut*wear;
+    sand=lerp(sand,float3(.86,.74,.57)*(.80+.32*stone-.22*joint),road.g*.8);
+    land=lerp(land,sand*light,cover*lerp(.86,1.,road.g));
+
+    // Exposed shingle, shallow jade margins and a colder fast channel.
     float river=abs(p.x-8+.18*sin(p.y*.82)+.12*sin(p.y*1.7));
-    float width=1.02+.14*cos(p.y*.98);
-    float bank=river-width+grit*.085;
-    float wave=sin(p.y*24+_Clock*3+sin(p.x*11+_Clock)+valleyNoise(p*4)*2);
-    float swirl=valleyNoise(p*float2(6,3)+float2(0,-_Clock*1.3));
-    float3 water=lerp(float3(.095,.28,.44),float3(.30,.72,.77),river*.58+.13*wave+.39*swirl);
-    water+=float3(.47,.55,.52)*smoothstep(.63,.91,swirl)*smoothstep(.43,1.,river);
-    water+=float3(.45,.55,.49)*smoothstep(.88,.985,wave)*smoothstep(.48,.75,valleyNoise(p*float2(3,8)+_Clock*.3));
-    water+=.19*(1-smoothstep(0,.06,abs(bank)));
-    land=lerp(land,float3(.51,.50,.29)*(.8+.34*grit),1-smoothstep(0,.15,bank));
-    land=lerp(water,land,smoothstep(-.05,.035,bank));
+    float width=1.02+.14*cos(p.y*.98)+.18*(valleyNoise(p*1.35)-.5);
+    float bank=river-width+.14*bend.x+.05*(grit-.5);
+    if(bank<.44) {
+        float2 flow=float2(p.x*3.4,(p.y-_Clock*.53)*1.8);
+        float eddy=valleyNoise(flow);
+        float ripple=valleyNoise(float2(p.x*7,p.y*11-_Clock*2.9)+eddy*2);
+        float glint=smoothstep(.67,.89,ripple);
+        float3 water=lerp(float3(.092,.30,.36),float3(.18,.53,.52),
+            smoothstep(-1.04,-.05,bank+.35*(eddy-.5)));
+        water+=float3(.04,.085,.12)*eddy+.072*(ripple-.5);
+        water+=float3(.44,.55,.54)*glint*(.08+.57*eddy);
+        float foam=(1-smoothstep(.015,.23,abs(bank+.12)))*smoothstep(.24,.79,ripple+.25*eddy);
+        water+=float3(.32,.33,.31)*foam;
+        float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
+        land=lerp(land,gravel,1-smoothstep(.03,.24+.19*bend.y,bank));
+        land=lerp(water,land,smoothstep(-.05,.035,bank));
+        float shade=1-smoothstep(.58,.98,abs(p.y-.21));
+        land*=1-.48*shade;
+    }
     return float4(displayColor(land),1);
  }
  ENDCG

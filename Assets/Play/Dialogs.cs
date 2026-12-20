@@ -319,9 +319,14 @@ namespace Hills
             if(Button(playing?x+width/2+4:x,y+(playing?378:230),playing?width/2-4:width,playing?"Resume valley":"Back",true)) Back();
         }
 
-        void WorkshopPicture(int i,Rect dest)
+        void WorkshopPicture(int i,Rect dest,Site building=null)
         {
-            if(i==(int)Kind.Cottage) i=(int)Kind.Farm;
+            if(i==(int)Kind.Cottage)
+            {
+                int style=building==null ? 0 : ValleyWorld.CottageStyle(building.X,building.Z);
+                Sprite(dest,riverside,new Rect(style*627+2,2,623,623));
+                return;
+            }
             bool legacy=i==1 || i==2 || i==6;
             int tile=i==0?0:i==6?2:legacy?i-1:i-2;
             Rect sample=legacy ? ValleyWorld.Nordic[tile] : new Rect(tile%3*512+2,tile/3*512+2,508,508);
@@ -371,7 +376,7 @@ namespace Hills
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
                 Inset(row,hot?Moss:Walnut);
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
-                else WorkshopPicture((int)town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5));
+                else WorkshopPicture((int)town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
                 string name=people?town.Workers[i].Name:$"{town.Sites[i].Kind} {i+1}";
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;

@@ -99,7 +99,11 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 
 ### Reusing the illustrations
 
-The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) samples the same workshop images the player places. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) uses the same cottage variants as the settlement. The windmill button retains a compact painted silhouette for recognition. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+
+The [riverside sheet](Assets/Resources/Riverside.png) pairs red and blue cottages with the timber crossing and granite outcrops. Keep both stone landings on the bridge path. The feet of a [traveller crossing](captures/BridgeWalk.png) should follow the deck. Carry diagonal paths through corners and leave strips of grass between separate routes.
+
+The [mill sheet](Assets/Resources/HarvestMill.png) separates the tower, sail assembly, wood cart and drying rack. Keep the hub on the tower axle. Turn the sails during flour production and hold them still with reduced motion. Check the [working mill](captures/Milling.png) at walking and village scale. Compare [evening windows](captures/Night.png) with daylight. Keep cottage gardens and stored goods clear of the entrance.
 
 ### What the camera test showed
 
