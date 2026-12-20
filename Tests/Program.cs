@@ -705,6 +705,68 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(!t.ValidContract(),"Reject impossible reputation");
 }
 Console.WriteLine("Passed daily hero notices, handoff, payment, expiration and reputation.");
+foreach(var region in Enum.GetValues<Valley>())
+{
+    var rolls=new System.Collections.Generic.HashSet<RuinOutcome>();
+    var sitesFound=new System.Collections.Generic.HashSet<(int,int)>();
+    for(int ruinSeed=0;ruinSeed<8;ruinSeed++)
+    {
+        var expedition=EasyStart(ruinSeed,region);
+        var arch=expedition.SecretAt(Secret.Ruins);
+        sitesFound.Add((arch.X,arch.Z));
+        Check(!expedition.Known(arch.X,arch.Z) && !expedition.AcrossRiver(arch.X,arch.Z) &&
+            expedition.TravelTime(0,1,arch.X,arch.Z+1)>=0,"Hidden reachable arch");
+        if(rolls.Count==2) continue;
+        int local=expedition.Controlled;
+        Explore(expedition,expedition.PostX,Town.PostZ+1);
+        Check(expedition.InviteHero() && expedition.TakeControl(expedition.Adventurer) &&
+            !expedition.ExploreRuins(true),"No remote claim");
+        Explore(expedition,arch.X,arch.Z+1);
+        Check(expedition.AtSecret(Secret.Ruins) && !expedition.GardenGround(arch.X,arch.Z) &&
+            !expedition.CanRoad(arch.X,arch.Z) && !expedition.CanPlace(Kind.Cottage,arch.X,arch.Z),"Protect the ruin");
+        var checkpoint=Save(expedition);
+        Town RevisitArch()=>JsonSerializer.Deserialize<Town>(checkpoint,options);
+        var steered=RevisitArch();
+        steered.Tick(.05f,0,1);
+        steered.Tick(.05f);
+        Check(steered.Workers[steered.Adventurer].Z>arch.Z+1 && steered.AtSecret(Secret.Ruins),
+            "Free steering can stop off centre at the arch");
+        for(int stride=0;stride<30 && steered.AtSecret(Secret.Ruins);stride++) steered.Tick(.05f,0,1);
+        Check(Town.Parent(Town.Fine(steered.Workers[steered.Adventurer].Z))==arch.Z+2 &&
+            !steered.ExploreRuins(true),"Adjacent terrain cannot claim the ruin");
+        var ordinary=RevisitArch();
+        Check(ordinary.TakeControl(local),"Hand off the trail");
+        Explore(ordinary,arch.X,arch.Z+1);
+        Check(ordinary.AtSecret(Secret.Ruins) && !ordinary.ExploreRuins(true) && !ordinary.ExploreRuins(false),
+            "Only Runa can open the vault");
+        var safe=RevisitArch();
+        safe.Tick(.05f,0,1);
+        var heroPack=safe.Workers[safe.Adventurer];
+        Array.Fill(heroPack.Slots,new PackSlot {Good=Good.Log,Count=1});
+        Check(!safe.ExploreRuins(false) && safe.Ruin==RuinOutcome.Open,"Full pack keeps the offer");
+        heroPack.Slots[0]=default;
+        Check(safe.ExploreRuins(false) && heroPack.Count(Good.Bread)==2 && !safe.ExploreRuins(true) &&
+            safe.Ruin==RuinOutcome.Bread && safe.ValidRuin(),"Take supplies once");
+        var again=RevisitArch();
+        Check(again.SecretAt(Secret.Ruins).Equals(arch) && again.ExploreRuins(true) &&
+            expedition.ExploreRuins(true) && expedition.Ruin==again.Ruin &&
+            !expedition.ExploreRuins(false),"No reroll or double claim");
+        expedition=JsonSerializer.Deserialize<Town>(Save(expedition),options);
+        var ruinScout=expedition.Workers[expedition.Adventurer];
+        rolls.Add(expedition.Ruin);
+        Check(expedition.ValidRuin() && !expedition.ExploreRuins(true) && ruinScout.Count(Good.Bread)==0 &&
+            expedition.ScoutRange(ruinScout)==(expedition.Ruin==RuinOutcome.Compass ? 12 : 7),"Bound compass or empty vault");
+        ruinScout.Slots[0]=new PackSlot {Tool=Gear.Lantern,Count=1};
+        ruinScout.Equipped=0;
+        Check(expedition.ScoutRange(ruinScout)==(expedition.HasCompass ? 12 : 10),"No stacked scouting");
+        Check(expedition.TakeControl(local) && expedition.ScoutRange(ruinScout)==7 &&
+            expedition.ScoutRange(expedition.Workers[local])==7,"No shared sight");
+        expedition.Ruin=expedition.Ruin==RuinOutcome.Compass ? RuinOutcome.Empty : RuinOutcome.Compass;
+        Check(!expedition.ValidRuin(),"Reject altered gamble");
+    }
+    Check(rolls.Count==2 && sitesFound.Count>1,"Both outcomes and varied locations");
+}
+Console.WriteLine("Passed seeded ruins, exclusive loot, compass sight and recovery.");
 ValleyTests.Run();
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())

@@ -14,7 +14,8 @@ namespace Hills
         public bool Known(int x,int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
         public int ScoutRange(Worker w) =>
-            Controlled>=0 && Workers[Controlled]==w && w.Gear==Gear.Lantern ? 10 : 7;
+            Controlled<0 || Workers[Controlled]!=w ? 7 :
+            w.Adventurer && HasCompass ? 12 : w.Gear==Gear.Lantern ? 10 : 7;
 
         void Reveal(int x,int z,int range)
         {
@@ -230,7 +231,7 @@ namespace Hills
             }
             foreach(var site in Sites) Block(Body(site.X,site.Z));
             Block(Body(PostX,PostZ));
-            for(int i=0;i<3;i++) Block(Lead(i).Body);
+            for(int i=0;i<LeadCount;i++) Block(Lead(i).Body);
             if(Blocked(start) || Blocked(end) || (Bridges.Count==0 &&
                 (CellX(start)-RiverX(CellZ(start)))*(CellX(end)-RiverX(CellZ(end)))<0)) return -1;
             stamp[start]=search;
@@ -314,7 +315,7 @@ namespace Hills
             }
             foreach(var site in Sites) Slide(Body(site.X,site.Z));
             Slide(Body(PostX,PostZ));
-            for(int i=0;i<3;i++) Slide(Lead(i).Body);
+            for(int i=0;i<LeadCount;i++) Slide(Lead(i).Body);
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
             bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);
             if(a!=x && !Open(a,z)) { a=x; nextX=w.X; }
