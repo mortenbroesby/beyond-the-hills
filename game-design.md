@@ -487,7 +487,7 @@ This is a desktop-first hobby project with commercial potential. Windows and mac
 | --- | --- |
 | Original hypothesis | Try Godot 4 with C#, hybrid 2.5D and a fixed orthographic view. Establish whether a shared scene can carry a legible load across zoom levels. |
 | [Retired Canvas study](prototype.md) | A scripted trip tested presentation. Its painted slope and time-derived inventory could not validate changing terrain or orders. The visual treatment was rejected. |
-| [Current stack](README.md#build-and-check) | Unity with an [orthographic camera](Assets/World/ValleyWorld.cs), [illustrated workers](Assets/World/Workers.cs), [terrain](Assets/World/Landscape.cs) and an independent [C# simulation](Assets/Simulation). |
+| [Current stack](README.md#build-and-check) | Unity with an [orthographic camera](Assets/World/ValleyWorld.cs), [mixed resident rendering](Assets/World/Workers.cs), [terrain](Assets/World/Landscape.cs) and an independent [C# simulation](Assets/Simulation). |
 
 The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-direction.md#what-the-camera-test-showed) in each target build. Keep inventory, assignments and transfers independent of the window. Render their consequences from the same state that the tests inspect. A picture of a pile cannot settle a dispute about inventory. Keep reusable, original source sheets, seeds, import settings and placement inputs. Automate regeneration and alignment where practical. The owner judges the in-game composition. See [asset inputs](Assets/Resources) and [verification conditions](README.md#captures).
 
@@ -572,7 +572,7 @@ Personal controls reviewed against `18ef768` with the selection marker removed i
 | [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. The expedition proposal is deferred. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
-| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. No relationships. [Town](Assets/Simulation/Town.cs) |
+| [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |

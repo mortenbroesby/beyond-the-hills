@@ -63,6 +63,10 @@ Combine heritage knits and embroidery with familiar work jackets, dungarees, rol
 
 **Marta** is the first test. Compare the current red cap, patterned sweater and blue work dungarees with the proposed work clothes. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
 
+### Marta prototype
+
+The first playable trial uses an original, articulated mesh built in C#. The kerchief, braid and knit pattern test recognition. The geometry is still stylised, especially the face, sleeves and hands. Compare the [heading study](captures/MartaBearings.gif) against the proposed adult proportions above. Check the hands through a turn, the boot contact and whether the resident stands out too much from the other seven. The current portrait is unchanged.
+
 ### Current cast
 
 Historical hybrid implementation only. Do not reproduce this sheet pipeline for new 3D residents.
@@ -117,7 +121,7 @@ Compare the [captures](README.md#captures) with the approved target once selecte
 | First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
-| People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Review clothing on the shared rig. Check cargo recognition and overlapping figures at the hall. |
+| People | [Marta’s 3D trial](Assets/World/ResidentRig.cs) with [seven hybrid workers](Assets/World/Workers.cs). | Review clothing on the shared rig. Check cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
 
 ### Reusing the illustrations

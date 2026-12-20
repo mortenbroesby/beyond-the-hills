@@ -143,6 +143,8 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 ## Captures
 
+**Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/model-marta/tasks.md). These are staged close-ups from the Mac player. The rest of the cast still uses illustrated bodies. Earlier captures below show the pre-trial baseline.
+
 [Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)
 
 [Waterwheel in motion](captures/Waterwheel.gif) · [Portrait sawmill](captures/PortraitWheel.png) · [Timber crossing](captures/Crossing.png) · [Walking across the bridge](captures/BridgeWalk.png) · [Windmill at work](captures/Milling.png) · [Portrait crossing](captures/PortraitBridge.png)
