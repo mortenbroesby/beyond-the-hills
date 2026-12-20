@@ -58,7 +58,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 1. Choose **Village** to plan construction yourself. The hall starts with three planks and two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
-3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
+3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper by the bridge. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
@@ -483,7 +483,7 @@ Frame an active neighbourhood with a market, workshops and the selected bakery. 
 
 Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
 
-**Compare today.** The [road test](Tests/Program.cs) compares actual plank arrival times with and without a shortcut. [Traffic](Assets/Simulation/Routes.cs) records use. Dedicated road crews remain a design goal.
+**Compare today.** The [preview](captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 36 ticks on grass and 16 on stone after the decision. A faster trip helps when delivery is the bottleneck. A sawmill waiting for logs can still stand idle. [Traffic](Assets/Simulation/Routes.cs) wears a dirt path. Only deliberate paving speeds up routed trips along that stretch. Parallel lanes need a connecting segment to speed up travel between them. Dedicated road crews remain a design goal.
 
 ## Engineering direction
 
@@ -573,7 +573,7 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 | Decision | Current implementation and limits |
 | --- | --- |
 | [01 · Opening](#decision-01) | Marta under personal control, Liv as steward, eight villagers in total. [Opening](Assets/Simulation/Equipment.cs) |
-| [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
+| [02 · Paths](#decision-02) | Free walking, worn paths, timed road previews and paved junctions. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
 | [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |

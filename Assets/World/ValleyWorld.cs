@@ -235,8 +235,51 @@ namespace Hills
             return shadow;
         }
 
+        MeshRenderer roadGuide;
+        Mesh roadMesh;
+
+        public void ShowRoad(Town.RoadPlan plan)
+        {
+            HidePreview();
+            int count=plan.Cells.Count;
+            if(count==0) return;
+            if(!roadGuide)
+            {
+                roadMesh=Keep(new Mesh {name="Proposed road"});
+                roadGuide=Draw("Proposed road",roadMesh,Guide);
+            }
+            // One projected step per square. Wider ends identify the two
+            // chosen gates even when the middle of the road is obstructed.
+            var vertices=new Vector3[4*count];
+            var uv=new Vector2[vertices.Length];
+            var triangles=new int[6*count];
+            for(int i=0;i<count;i++)
+            {
+                var cell=plan.Cells[i];
+                float r=i==0 || i==count-1 ? .48f : .385f;
+                int v=4*i,t=6*i;
+                for(int j=0;j<4;j++)
+                {
+                    float dx=j%2,dz=j/2;
+                    uv[v+j]=new Vector2(dx,dz);
+                    vertices[v+j]=Ground(cell.X+(2*dx-1)*r,cell.Z+(2*dz-1)*r);
+                }
+                triangles[t]=v; triangles[t+1]=v+1; triangles[t+2]=v+2;
+                triangles[t+3]=v+1; triangles[t+4]=v+3; triangles[t+5]=v+2;
+            }
+            roadMesh.Clear();
+            roadMesh.vertices=vertices;
+            roadMesh.uv=uv;
+            roadMesh.triangles=triangles;
+            props.Clear();
+            props.SetFloat("_Invalid",plan.Issue==null ? 0 : 1);
+            roadGuide.SetPropertyBlock(props);
+            roadGuide.enabled=true;
+        }
+
         public void HidePreview()
         {
+            if(roadGuide) roadGuide.enabled=false;
             if(preview) preview.gameObject.SetActive(false);
             HideGarden();
         }

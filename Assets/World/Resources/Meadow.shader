@@ -52,10 +52,11 @@ Shader "Valley/Meadow" {
     float3 b=tex2D(_Routes,at+float2(stepUV.x,0)).rgb;
     float3 c=tex2D(_Routes,at+float2(0,stepUV.y)).rgb;
     float3 d=tex2D(_Routes,at+stepUV).rgb;
-    float2 road=0;
-    float dist=2;
-    // Use the nearest incident edge and blend the traffic at its ends.
-    #define EDGE(A,B,BIT,DIST,T) if(fmod(floor(round(A.b*255)/BIT),2)>.5 && (DIST)<dist) { dist=(DIST); road=lerp(A.rg,B.rg,T); }
+    float wear=0, dist=2;
+    // Traffic wears dirt. A rush of diagonal traffic must never create
+    // stone between adjacent paved lanes or cut across a built junction.
+    #define LINK(A,BIT) (fmod(floor(round(A*255)/BIT),2)>.5)
+    #define EDGE(A,B,BIT,DIST,T) if(LINK(A.b,BIT) && (DIST)<dist) { dist=(DIST); wear=lerp(A.r,B.r,T); }
     EDGE(a,b,1,q.y,q.x)
     EDGE(c,d,1,1-q.y,q.x)
     EDGE(a,c,4,q.x,q.y)
@@ -66,9 +67,14 @@ Shader "Valley/Meadow" {
     float2 corner=step(.5,q);
     float2 node=lerp(lerp(a.rg,b.rg,corner.x),lerp(c.rg,d.rg,corner.x),corner.y);
     float end=length(q-corner);
-    if(end<dist) { dist=end; road=node; }
-    float wear=road.r;
-    float radius=lerp(.08,.207,wear)+.064*road.g;
+    if(end<dist) { dist=end; wear=node.r; }
+    float paving=node.g>0 ? end : 2;
+    if(LINK(a.g,1)) paving=min(paving,q.y);
+    if(LINK(c.g,1)) paving=min(paving,1-q.y);
+    if(LINK(a.g,4)) paving=min(paving,q.x);
+    if(LINK(b.g,4)) paving=min(paving,1-q.x);
+    #undef LINK
+    float radius=lerp(.08,.207,wear);
     float verge=dist-radius+.078*(grit-.5)+.07*bend.y;
     float cover=(1-smoothstep(-.075,.064,verge))*saturate(wear*1.6);
     float shoulder=(1-smoothstep(-.025,.18,verge))*wear;
@@ -85,8 +91,11 @@ Shader "Valley/Meadow" {
     float3 sand=float3(.94,.743,.49)*(.71+.23*grit+.18*stone+.12*patches-.09*joint);
     float rut=1-smoothstep(.005,.04,abs(dist-.117));
     sand*=1-.14*rut*wear;
-    sand=lerp(sand,float3(.86,.74,.57)*(.80+.32*stone-.22*joint),road.g*.8);
-    land=lerp(land,sand*light,cover*lerp(.86,1.,road.g));
+    land=lerp(land,sand*light,cover*.86);
+    float laid=1-smoothstep(.285,.33,paving+.035*(grit-.5));
+    float kerb=smoothstep(.2,.25,paving);
+    float3 flags=lerp(float3(.88,.77,.61),float3(.58,.47,.35),kerb);
+    land=lerp(land,flags*(.86+.25*stone-.22*joint)*light,laid);
 
     // Exposed shingle, shallow jade margins and a colder fast channel.
     float river=abs(p.x-8+.18*sin(p.y*.82)+.12*sin(p.y*1.7));

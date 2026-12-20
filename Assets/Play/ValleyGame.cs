@@ -107,6 +107,8 @@ namespace Hills
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
             roadStart=target=null;
+            roadPlan=null;
+            alternateBend=false;
             world.HidePreview();
         }
 
@@ -460,12 +462,21 @@ namespace Hills
                 var spot=SpotAt(point,at);
                 world.ShowSpot(spot.x,spot.y,gardenTool,Issue(spot)==null);
             }
-            if(tool==Tool.Place || tool==Tool.Road)
+            if(tool==Tool.Road)
+            {
+                if(roadPlan!=null && (plannedMap!=town.MapRevision || plannedDiscovery!=town.DiscoveryRevision))
+                    RefreshRoad();
+                if(!roadStart.HasValue && !hud && !Input.touchSupported)
+                {
+                    var hovered=RoadGate(Anchor(world.GroundAt(point)));
+                    world.Preview(hovered.x,hovered.y,Kind.Hall,town.CanRoad(hovered.x,hovered.y));
+                }
+            }
+            if(tool==Tool.Place)
             {
                 var cell=target ?? Anchor(world.GroundAt(point));
-                bool valid=tool==Tool.Place ? town.CanPlace(blueprint,cell.x,cell.y) : town.CanRoad(cell.x,cell.y);
-                if(Input.touchSupported && !target.HasValue && !roadStart.HasValue) world.HidePreview();
-                else world.Preview(cell.x,cell.y,tool==Tool.Place ? blueprint : Kind.Hall,valid);
+                if(Input.touchSupported && !target.HasValue) world.HidePreview();
+                else world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y));
             }
         }
 
@@ -480,6 +491,7 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(!town.Known(cell.x,cell.y) && !(Personal && gardenTool==PlotKind.Walk))
             {
                 Notice("Walk here as a villager to lift the mist.");
@@ -498,13 +510,6 @@ namespace Hills
             {
                 target=cell;
                 if(!town.CanPlace(blueprint,cell.x,cell.y)) Notice("Choose a clear yard away from gardens, buildings and water.");
-                return;
-            }
-            if(tool==Tool.Road)
-            {
-                if(!town.CanRoad(cell.x,cell.y)) { Notice("Choose open ground, a gate or the bridge."); return; }
-                if(!roadStart.HasValue) roadStart=cell;
-                else target=cell;
                 return;
             }
             float px=Screen.height/(2*world.Size);
@@ -538,17 +543,6 @@ namespace Hills
             if(!target.HasValue) return;
             var p=target.Value;
             if(tool==Tool.Place && town.Place(blueprint,p.x,p.y)) SelectSite(town.Sites.Count-1,false);
-            else if(tool==Tool.Road && roadStart.HasValue)
-            {
-                var start=roadStart.Value;
-                float before=town.TravelTime(start.x,start.y,p.x,p.y);
-                if(town.BuildRoad(start.x,start.y,p.x,p.y))
-                {
-                    Notice($"Road laid   •   Travel {before:0.0}s to {town.TravelTime(start.x,start.y,p.x,p.y):0.0}s");
-                    Map();
-                }
-                else { Notice("Avoid buildings and gardens. Cross at the bridge."); roadStart=target=null; }
-            }
         }
     }
 }

@@ -27,7 +27,8 @@ namespace Hills
             if(changed) DiscoveryRevision++;
         }
 
-        public bool[] Roads = new bool[Cells];
+        // Four reciprocal cardinal bits. Foot traffic never creates pavement.
+        public int[] Roads = new int[Cells];
         public int[] Traffic = new int[Cells];
         public int MapRevision;
 
@@ -38,7 +39,7 @@ namespace Hills
         static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
         static int CellX(int cell) => cell % Width - Radius;
         static int CellZ(int cell) => cell / Width - Radius;
-        public int Edges(int x,int z) => Inside(x,z) ? Links[Cell(x,z)] : 0;
+        public int Edges(int x,int z) => Inside(x,z) ? Links[Cell(x,z)] | Roads[Cell(x,z)] : 0;
 
         void Link(int from,int to)
         {
@@ -48,23 +49,83 @@ namespace Hills
             Links[to]|=1<<(bit^1);
         }
 
-        public bool Road(int x, int z) => Inside(x, z) && Roads[Cell(x, z)];
+        public int RoadEdges(int x,int z) => Inside(x,z) ? Roads[Cell(x,z)] : 0;
+        public bool Road(int x,int z) => RoadEdges(x,z)!=0;
         public int Worn(int x, int z) => Inside(x, z) ? Traffic[Cell(x, z)] : 0;
 
-        public bool BuildRoad(int x1, int z1, int x2, int z2)
+        public bool ValidRoads()
         {
-            if (!Inside(x1, z1) || !Inside(x2, z2)) return false;
-            var cells = new List<int>();
-            while (true)
+            if(Roads?.Length!=Cells) return false;
+            for(int i=0;i<Cells;i++)
             {
-                if (!CanRoad(x1, z1)) return false;
-                cells.Add(Cell(x1, z1));
-                if (x1 != x2) x1 += Math.Sign(x2 - x1);
-                else if (z1 != z2) z1 += Math.Sign(z2 - z1);
-                else break;
+                if(Roads[i]==0) continue;
+                if((Roads[i]&~15)!=0 || !Inside(CellX(i),CellZ(i))) return false;
+                for(int bit=0;bit<4;bit++)
+                {
+                    if((Roads[i]&(1<<bit))==0) continue;
+                    int next=i+Directions[bit];
+                    if(next<0 || next>=Cells || Math.Abs(CellX(next)-CellX(i))>1 ||
+                        (Roads[next]&(1<<(bit^1)))==0) return false;
+                }
             }
-            foreach (int cell in cells) Roads[cell] = true;
-            for(int i=1;i<cells.Count;i++) Link(cells[i-1],cells[i]);
+            return true;
+        }
+
+        public sealed class RoadPlan
+        {
+            public readonly List<(int X,int Z)> Cells = new List<(int,int)>();
+            public string Issue;
+            public float Before, After;
+        }
+
+        RoadPlan TraceRoad(int x,int z,int endX,int endZ,bool alternate,out int[] proposed)
+        {
+            var plan=new RoadPlan();
+            proposed=null;
+            if(x< -Radius || x>Radius || z< -Radius || z>Radius ||
+                endX< -Radius || endX>Radius || endZ< -Radius || endZ>Radius)
+            {
+                plan.Issue="Choose points inside the valley";
+                return plan;
+            }
+            proposed=(int[])Roads.Clone();
+            // Trace through failures so the entire proposed bend remains visible.
+            while(true)
+            {
+                plan.Cells.Add((x,z));
+                if(!CanRoad(x,z))
+                    plan.Issue ??= !Known(x,z) ? "Explore the route first" :
+                        Bank(x,z) ? "Cross the river at the bridge" : "Avoid buildings, trees and plots";
+                if(x==endX && z==endZ) break;
+                int from=Cell(x,z);
+                if(x!=endX && (!alternate || z==endZ)) x+=Math.Sign(endX-x);
+                else z+=Math.Sign(endZ-z);
+                int to=Cell(x,z);
+                int bit=Array.IndexOf(Directions,to-from);
+                if((Roads[from]&(1<<bit))!=0) plan.Issue ??= "Road overlaps an existing stretch";
+                proposed[from]|=1<<bit;
+                proposed[to]|=1<<(bit^1);
+            }
+            if(plan.Cells.Count==1) plan.Issue="Choose a different endpoint";
+            return plan;
+        }
+
+        public RoadPlan PlanRoad(int x1,int z1,int x2,int z2,bool alternate=false)
+        {
+            var plan=TraceRoad(x1,z1,x2,z2,alternate,out var proposed);
+            if(plan.Issue==null)
+            {
+                plan.Before=TravelTime(x1,z1,x2,z2);
+                plan.After=Route(Cell(x1,z1),Cell(x2,z2),null,false,proposed)/20f;
+            }
+            return plan;
+        }
+
+        public bool BuildRoad(int x1,int z1,int x2,int z2,bool alternate=false)
+        {
+            var plan=TraceRoad(x1,z1,x2,z2,alternate,out var proposed);
+            if(plan.Issue!=null) return false;
+            Roads=proposed;
             TrailRevision++;
             MapRevision++;
             return true;
@@ -74,15 +135,18 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        int Cost(int from,int to,bool stroll=false)
+        static int Cost(int from,int to,bool stroll,int[] roads)
         {
             int run=Math.Abs(to-from);
             if(run==Width+1 || run==Width-1) return stroll ? 21 : 13; // A diagonal covers √2 tiles.
-            if (stroll) return Roads[to] ? 11 : 15;
-            return Roads[to] ? 4 : 9;
+            int bit=run==1 ? 0 : 2;
+            if(to<from) bit++;
+            bool paved=(roads[from]&(1<<bit))!=0;
+            return stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
         }
-        int Route(int start, int end, List<int> path, bool stroll=false)
+        int Route(int start, int end, List<int> path, bool stroll=false,int[] roads=null)
         {
+            roads ??= Roads;
             path?.Clear();
             int[] distances = new int[Cells], previous = new int[Cells];
             Array.Fill(distances, int.MaxValue);
@@ -119,7 +183,7 @@ namespace Hills
                     int dx=CellX(next)-CellX(cell);
                     if(dx!=0 && Math.Abs(direction)!=1 &&
                         (distances[cell+dx]<0 || distances[next-dx]<0)) continue;
-                    int distance = distances[cell] + Cost(cell,next,stroll);
+                    int distance = distances[cell] + Cost(cell,next,stroll,roads);
                     if (distance >= distances[next]) continue;
                     previous[next] = cell;
                     distances[next] = distance;
@@ -197,7 +261,7 @@ namespace Hills
                 }
                 int from=Cell(cx,cz);
                 Link(from,w.Path[w.Cursor]);
-                w.Steps = Cost(from,w.Path[w.Cursor],stroll);
+                w.Steps = Cost(from,w.Path[w.Cursor],stroll,Roads);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

@@ -706,7 +706,8 @@ Explore(dawn,fresh.X,fresh.Z);
 dawn.Finds.Clear();
 dawn.Day--;
 dawn.DayTick=Town.DaySeconds*20-1;
-Check(dawn.BuildRoad(fresh.X,fresh.Z,fresh.X,fresh.Z),"Road through previous clearing");
+Check(new[]{(1,0),(-1,0),(0,1),(0,-1)}.Any(d =>
+    dawn.BuildRoad(fresh.X,fresh.Z,fresh.X+d.Item1,fresh.Z+d.Item2)),"Road through previous clearing");
 dawn.Tick(.05f);
 Check(dawn.Finds.Count==1 && dawn.FindAt(fresh.X,fresh.Z)==null,"Dawn skips a new road");
 wilds.Tick(Town.DaySeconds);
@@ -806,9 +807,34 @@ Check(town.Recipe, "Four loaves unlock biscuits");
 town.BakeBiscuits = true;
 Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
 var road = new Town();
-float slow = road.TravelTime(0, 1, 6, 1);
-Check(road.BuildRoad(0, 1, 6, 1) && road.Road(4, 1) && road.TravelTime(0, 1, 6, 1) < slow, "Road cost");
-Check(!road.BuildRoad(1, 0, -1, 0) && !road.Road(1, 0), "Invalid road rollback");
+string beforeRoad=Save(road);
+var proposal=road.PlanRoad(0,1,6,1);
+Check(proposal.Issue==null && proposal.Cells.Count==7 && proposal.Before==2.7f && proposal.After==1.2f &&
+    Save(road)==beforeRoad,"Preview compares the same trip without marking land");
+Check(road.BuildRoad(0,1,6,1) && road.Road(4,1) && road.TravelTime(0,1,6,1)==proposal.After &&
+    road.TravelTime(6,1,0,1)==proposal.After,"Road cost in both directions");
+string afterRoad=Save(road);
+Check(!road.BuildRoad(6,1,0,1), "Reverse duplicate paving");
+Check(!road.BuildRoad(0,1,6,1) && !road.BuildRoad(4,2,4,2) && !road.BuildRoad(-2,1,2,1) &&
+    !road.BuildRoad(1,0,-1,0) && Save(road)==afterRoad,"Duplicate, point, partial and blocked roads roll back entirely");
+Check(road.BuildRoad(2,2,6,2) && road.TravelTime(4,1,4,2)==.45f && road.TravelTime(4,1,5,2)==.65f,
+    "Parallel lanes give no pavement bonus across an unbuilt gap or diagonal");
+Check(road.BuildRoad(3,0,3,2) && road.RoadEdges(3,1)==15 && road.RoadEdges(3,2)==11 &&
+    road.BuildRoad(0,1,-1,1),"Crossings, T junctions and extensions");
+var restoredRoad=JsonSerializer.Deserialize<Town>(Save(road),options);
+Check(restoredRoad.ValidRoads() && restoredRoad.RoadEdges(3,1)==15 && !restoredRoad.BuildRoad(3,2,3,1),
+    "Restored connections still protect against paving twice");
+restoredRoad.Roads[Array.IndexOf(restoredRoad.Roads,15)]=0;
+Check(!restoredRoad.ValidRoads(),"Reject a one-sided road in a checkpoint");
+var elbow=new Town();
+var blockedBend=elbow.PlanRoad(-2,0,2,2);
+var clearBend=elbow.PlanRoad(-2,0,2,2,true);
+Check(blockedBend.Issue!=null && blockedBend.Cells.Count==7 && blockedBend.Cells[4]==(2,0) &&
+    clearBend.Issue==null && clearBend.Cells[2]==(-2,2) && elbow.BuildRoad(-2,0,2,2,true) &&
+    elbow.TravelTime(-2,0,2,2)==clearBend.After,"Alternate bend avoids the hall");
+var staleRoad=new Town();
+Check(staleRoad.PlanRoad(2,2,5,2).Issue==null && staleRoad.Place(Kind.Farm,4,2) &&
+    !staleRoad.BuildRoad(2,2,5,2) && !staleRoad.Road(2,2),"Recheck occupancy at commit");
 foreach (int target in new[] { 1, 2 })
 {
     var t = new Town();
@@ -837,7 +863,9 @@ int Arrival(bool shortcut)
     }
     throw new Exception("Plank did not arrive");
 }
-Check(Arrival(true) < Arrival(false), "Road must shorten a real delivery");
+int pavedTicks=Arrival(true)+1, meadowTicks=Arrival(false)+1;
+Check(pavedTicks < meadowTicks, "Road must shorten a real delivery");
+Console.WriteLine($"Passed road planning and plank arrival after the choice ({meadowTicks} ticks over grass, {pavedTicks} paved).");
 
 var salvaged = new Town();
 salvaged.Place(Kind.Bakery, -8, -4);

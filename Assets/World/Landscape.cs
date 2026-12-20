@@ -152,8 +152,8 @@ namespace Hills
                 for (int x=-Town.Radius;x<=Town.Radius;x++)
                 {
                     int k=x+MapSide/2+(z+MapSide/2)*MapSide;
-                    byte built=(byte)(town.Road(x,z) ? 255 : 0);
-                    byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
+                    byte built=(byte)town.RoadEdges(x,z);
+                    byte wear=(byte)Min(210,town.Worn(x,z)*37);
                     byte links=(byte)town.Edges(x,z);
                     if (mask[k].r==wear && mask[k].g==built && mask[k].b==links) continue;
                     if (mask[k].g!=built) roadChanged=true;
