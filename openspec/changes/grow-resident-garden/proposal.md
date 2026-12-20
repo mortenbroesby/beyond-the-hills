@@ -13,3 +13,5 @@ Try a contextual harvest menu, clear soil outline, an explicit adjacent planting
 ## Impact
 
 Decisions 08, 11, 20, 26 and 27. Keep existing stocks, trades, clock, maps, tips and saved simulation. This is a reviewable playtest.
+
+The [reverse phone view](../../../captures/GardenBirchBefore.png) also needs a clear line of sight through painted branches when working beside a tree.

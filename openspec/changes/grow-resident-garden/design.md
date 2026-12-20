@@ -17,3 +17,7 @@ The reverse gate capture shows a selected plot underneath the roof. Let players 
 ## Fourth pass
 
 The new turn controls let players see the reverse side during inspection. In the packaged reverse view the bed still projects onto tiles. Reuse the hall cutaway only for the selected crop or valid sowing preview. Leave the rest of the roof and the resident opening alone. Reserve broken red outlines for invalid choices and distinguish waiting with a green rim.
+
+## Foliage pass
+
+Use the existing foreground cutaway around the resident and the selected bed on trees. Limit the painted layer to swaying trees. Keep the rest of each canopy, background trees and unselected fields intact. Check the same portrait turn before and after.

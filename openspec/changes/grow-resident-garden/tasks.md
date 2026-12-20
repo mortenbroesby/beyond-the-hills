@@ -14,6 +14,7 @@
 - [x] 3.4 Verify live ripening and a separate one-grain handoff from the map.
 - [x] 3.5 Check turning with an active target and picking a projected wheat head at all bearings.
 - [x] 3.6 Compare reverse selection and cancellation around the hall, with young and ripe targets.
+- [ ] 3.7 Compare the birch obstruction on touch before and after the foliage pass. Verify the packaged player and WebGL.
 - [ ] 3.3 Review feel, visual direction and next action with the owner before adoption.
 
 ## Evidence · Decisions 08, 11, 20, 26 and 27

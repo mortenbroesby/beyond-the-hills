@@ -55,3 +55,10 @@ The resident map SHALL support a repeatable harvest with guidance and the portra
 - **THEN** the foreground opens at the bed and its outline indicates growing, ready or invalid state
 - **WHEN** the player cancels the selection
 - **THEN** the crop opening closes and personal visibility remains unchanged
+
+#### Scenario: Working under branches
+
+- **WHEN** a foreground tree covers the controlled resident or the selected garden square after a turn
+- **THEN** its branches open locally around the obscured subject and remain visible elsewhere
+- **WHEN** inspection ends
+- **THEN** the extra crop opening closes without changing any tree or crop in the simulation
