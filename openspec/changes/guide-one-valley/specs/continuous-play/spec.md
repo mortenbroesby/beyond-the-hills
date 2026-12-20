@@ -4,7 +4,7 @@
 A new valley SHALL open with building controls and active planning by default.
 
 #### Scenario: Move between views
-- **WHEN** a player follows a resident and pulls back to build
+- **WHEN** a player follows a resident and chooses Village to build
 - **THEN** the village tools appear without prompting for dismissal, the current job survives and the steward remains appointed
 
 #### Scenario: Plan by hand
