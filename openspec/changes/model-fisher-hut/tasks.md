@@ -1,0 +1,3 @@
+- [ ] 1. Supply FisherHutModel.Build() and the staged overload.
+- [ ] 2. Verify mesh bounds, stage progression and standalone views.
+- [ ] 3. Owner review of silhouette and materials.
