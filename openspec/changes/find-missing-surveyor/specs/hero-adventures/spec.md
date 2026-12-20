@@ -18,3 +18,7 @@ The post SHALL offer a single optional search to Runa after three deliveries wit
 #### Scenario: Invalid checkpoint
 - **WHEN** a checkpoint has an undefined search state or a search without the required standing
 - **THEN** reject it
+
+#### Scenario: Touch the trail controls
+- **WHEN** a player taps the trail or active parcel shortcut on the map or the help action inside the cabin
+- **THEN** the tap cannot also issue a walking order to the terrain or floor underneath
