@@ -5,13 +5,14 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D tools,frameArt,stone;
+        Texture2D tools,frameArt,stone,carved;
         Font lettering;
         static readonly Color Ink=new Color32(32,20,16,255), Brass=new Color32(170,116,49,255);
 
         void LoadCarving()
         {
             stone=Resources.Load<Texture2D>("Stone");
+            carved=Resources.Load<Texture2D>("Carved");
             tools=Resources.Load<Texture2D>("Toolbar");
             frameArt=Resources.Load<Texture2D>("Frame");
             lettering=Resources.Load<Font>("BreeSerif-Regular");
@@ -42,6 +43,29 @@ namespace Hills
                 y+=2*step;
             }
             StoneRow(outer,y,top,stone.height-top);
+            // Keep the frame visible. Feather all four edges into the surround.
+            Sprite(inside,carved,new Rect(0,504,1024,516));
+        }
+
+        // A painted headboard. Keep the two leaf sprays away from long titles.
+        void Lintel(float x,float y,float width)
+        {
+            if(Event.current.type!=EventType.Repaint) return;
+            float w=Min(width-100,426),left=x+(width-w)*.5f;
+            float end=Clamp((w-178)*.5f,22,82);
+            Sprite(new Rect(left+end-1,y,w-2*end+2,48),carved,new Rect(142,402,396,96));
+            Sprite(new Rect(left,y,end,48),carved,new Rect(2,402,142,96));
+            Sprite(new Rect(left+w-end,y,end,48),carved,new Rect(536,402,142,96));
+        }
+
+        // Recessed brass fillet with a small lozenge cut from a nail head.
+        void Inlay(float x,float y,float width)
+        {
+            if(Event.current.type!=EventType.Repaint) return;
+            float mid=x+width*.5f;
+            Box(new Rect(x,y-1,width,3),Ink,0);
+            Box(new Rect(x,y,width,1),Brass,0);
+            Sprite(new Rect(mid-6,y-6,12,12),carved,new Rect(308,37,23,23));
         }
 
         void StoneRow(Rect outer,float y,float v,float span)
@@ -104,24 +128,38 @@ namespace Hills
             Sprite(new Rect(x,y,side,side),tools,crop);
         }
 
+        // Tools/carve-controls.py lays out spruce, moss, brass, walnut and shadow.
+        static int Finish(Color fill) => fill==Pine ? 0 : fill==Moss ? 1 : fill==Gold ? 2 : fill==Walnut ? 3 : 4;
+
+        void Well(Rect r,Color fill,int index)
+        {
+            if(Event.current.type!=EventType.Repaint) return;
+            Sprite(r,carved,new Rect(688+112*(index%3),2+100*Finish(fill),100,96));
+        }
+
         void Inset(Rect r,Color fill)
         {
-            Box(r,Ink,5);
-            Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-3),Brass,4);
-            Box(new Rect(r.x+2,r.y+2,r.width-4,r.height-5),fill,3);
-            if(Event.current.type==EventType.Repaint)
+            if(Event.current.type!=EventType.Repaint) return;
+            float v=2+100*Finish(fill);
+            // Short labels need the full face. Longer boards retain their end
+            // nails at a constant size even on full-width action bars.
+            if(r.width<136 || r.height>64)
             {
-                // Grain cut from the same timber as the frame, at a constant pitch.
-                var old=GUI.color;
-                GUI.color=new Color(1,1,1,fill==Gold?.11f:.21f);
-                for(float left=r.x+4;left<r.xMax-4;left+=136)
-                {
-                    float span=Min(136,r.xMax-4-left);
-                    Sprite(new Rect(left,r.y+3,span,r.height-7),frameArt,new Rect(190,190,span*6,(r.height-7)*6));
-                }
-                GUI.color=old;
+                bool square=r.width<r.height*1.5f;
+                Sprite(r,carved,new Rect(square ? 2 : 106,v,square ? 100 : 190,96));
+                return;
             }
-            Box(new Rect(r.x+3,r.y+3,r.width-6,1),new Color(1,.93f,.65f,.4f),0);
+            if(r.width<=r.height*5)
+            {
+                Sprite(r,carved,new Rect(300,v,384,96));
+                return;
+            }
+            float cap=Min(12,r.height*.3f);
+            // Overlap two logical pixels so fractional HUD scaling cannot
+            // leave a hairline between the carved ends and the centre.
+            Sprite(new Rect(r.x+cap-2,r.y,r.width-2*cap+4,r.height),carved,new Rect(328,v,328,96));
+            Sprite(new Rect(r.x,r.y,cap,r.height),carved,new Rect(300,v,32,96));
+            Sprite(new Rect(r.xMax-cap,r.y,cap,r.height),carved,new Rect(652,v,32,96));
         }
 
         bool Command(float x,float y,int tile,string title,PlotKind? work=null)

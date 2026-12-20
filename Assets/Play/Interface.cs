@@ -114,7 +114,7 @@ namespace Hills
             var r=new Rect(x,y,w,h);
             bool hot=enabled && r.Contains(Event.current.mousePosition);
             Inset(r,!enabled?Walnut:active?Gold:hot?Moss:Pine);
-            Label(x,y,w,h,s,size,true,!enabled ? Brass : active ? Ink : Cream);
+            Label(x,y,w,h,s,size,true,!enabled ? new Color32(194,157,113,255) : active ? Ink : Cream);
             return enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         void OnGUI()

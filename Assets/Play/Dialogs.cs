@@ -69,15 +69,16 @@ namespace Hills
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods=>12,Panel.Settings=>14,
+                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods=>12,Panel.Settings=>14,
                 Panel.StartOver=>8,Panel.Remove=>10,_=>7
             };
+            if(panel!=Panel.Settings) Lintel(x,y+1,width);
             Emblem(x+6,y+5,42,emblem);
             bool settings=panel==Panel.Settings;
             Label(x+48,y,width-96,settings?31:52,title,narrow?22:27,true,Gold);
             if(settings) Label(x+48,y+29,width-96,21,VersionLabel,15,true);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
-            Box(new Rect(x+6,y+52,width-12,1),Brass,0);
+            Inlay(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)
             {
