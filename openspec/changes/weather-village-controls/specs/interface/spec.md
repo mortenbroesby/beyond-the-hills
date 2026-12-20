@@ -22,3 +22,9 @@ The Build list SHALL keep the existing equal entries, information and scroll con
 #### Scenario: Choosing construction
 - **WHEN** a player opens Build or scrolls to the bridge and warehouse
 - **THEN** the illustrations, names and costs sit on quiet surfaces without thick carved borders and taps still open a preview
+
+### Requirement: Restrained secondary surfaces
+The interface SHALL keep orange primary actions and avoid brown faces and dotted green controls.
+#### Scenario: Secondary choice
+- **WHEN** a player opens the menu, Build, pack, tools or research
+- **THEN** the quieter slate surfaces have no end studs, the amber action remains distinct and locked projects retain their grey art and explanations
