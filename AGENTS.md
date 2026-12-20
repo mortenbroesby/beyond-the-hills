@@ -21,6 +21,8 @@ Keep the simulation independent of Unity and testable without a window. Extend t
 
 Use the [build and verification instructions](README.md#build-and-check) for relevant changes. Report decision IDs, commands, results, visual evidence where applicable, and untested platforms. For documentation alone check claims, navigation and scope. Update affected status and evidence links. For a design change follow [the amendment process](game-design.md#amending-a-decision).
 
+Keep the game version visible throughout web loading, on the main menu and in Settings. Use the same build version in all three places. Check the loading screen in portrait and landscape.
+
 ## Reusable handoff
 
 > Read AGENTS.md and the game manual in game-design.md. Identify the decisions relevant to this task, check the current playable behaviour, and explain what the player should see before choosing an implementation.

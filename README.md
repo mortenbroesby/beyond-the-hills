@@ -101,7 +101,7 @@ For a guided trip, tap your portrait, open the day report and choose [**Iron tip
 
 ### Settings and saves
 
-For a bug report, include the version shown at the bottom of the [main menu](captures/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
+For a bug report, include the version shown on the web loading screen, at the bottom of the [main menu](captures/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
 
 Use the troll’s **Goods** command or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. The resting view keeps those counts hidden.
 
