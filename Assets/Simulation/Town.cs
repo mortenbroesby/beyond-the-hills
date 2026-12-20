@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering }
 
     [Serializable]
     public class Recovery
@@ -21,7 +21,10 @@ namespace Hills
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
         public bool Forester = true;
-        public bool Sown;
+        public const int NeedsCare=120, Ripe=240;
+        public int[] Beds=new int[2];
+        public bool SowFirst;
+        public bool Sown => Beds[0]>0 || Beds[1]>0;
         public string Status = "Awaiting supplies";
         // Delivered stock is separate from the fraction of labour already fitted.
         public float Progress;
@@ -50,6 +53,8 @@ namespace Hills
         internal bool HasPreviousFoot;
         public Work Task;
         public Good Cargo, Product;
+        public int Field;
+        public bool Sunlight;
         public bool CarriesSeed, PersonalGrain;
         public Gear Gear;
         // The tool identifies the trade. Practice stays with the person.
@@ -240,6 +245,7 @@ namespace Hills
                 if (w.SiteIndex == site) w.GoHome();
                 else if (w.SiteIndex > site) w.SiteIndex--;
             }
+            if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
             // Salvage staged timber and stone at the former gate, one carry per item.
             for (int i = 0; i < s.Planks + s.Stones; i++)
                 Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = i < s.Planks ? Good.Plank : Good.Stone });
@@ -263,6 +269,7 @@ namespace Hills
                 Fraction--;
                 DailyLife();
                 GrowPlots();
+                GrowFields();
                 PlanConstruction();
                 foreach (Worker w in Workers)
                 {
@@ -323,7 +330,6 @@ namespace Hills
             Kind.Woodcutter => Good.Log,
             Kind.Quarry => Good.Stone,
             Kind.Sawmill => Good.Plank,
-            Kind.Farm => Good.Grain,
             Kind.Windmill => Good.Flour,
             Kind.Bakery => Good.Bread,
             _ => Good.None
@@ -355,6 +361,7 @@ namespace Hills
                 if (w.Task == Work.Idle && (free == null || w.Suitability(trade)>free.Suitability(trade))) free = w;
             }
 
+            if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free); return; }
             Good product = Good.None, load = Good.None;
             if (!s.Complete)
             {
@@ -392,11 +399,6 @@ namespace Hills
             if (free == null)
             {
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
-                return;
-            }
-            if (product == Good.Grain && !s.Sown && GrainSeeds <= 0)
-            {
-                s.Status = "Needs grain seeds";
                 return;
             }
             if (product == Good.Log && !ForestJob(s, free))
@@ -501,7 +503,11 @@ namespace Hills
                 // salvaged log must never replenish seed a second time.
                 if (w.CarriesSeed)
                 {
-                    if (w.Cargo == Good.Grain) GrainSeeds++;
+                    if (w.Cargo == Good.Grain)
+                    {
+                        GrainSeeds++;
+                        if (!w.PersonalGrain) KeeperAwake=true;
+                    }
                     if (w.PersonalGrain) { DeliveredGrain = true; w.PersonalGrain = false; }
                     if (w.Cargo == Good.Log) FirSeeds++;
                     w.CarriesSeed = false;
@@ -516,7 +522,9 @@ namespace Hills
                 return;
             }
 
+            if(w.Task==Work.Offering) { VisitKeeper(w); return; }
             Site s = Sites[w.SiteIndex];
+            if(w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) { WorkField(w,s); return; }
             if (w.Task == Work.Chop || w.Task == Work.Replant)
             {
                 int x = w.PickupX, z = w.PickupZ;
@@ -549,12 +557,6 @@ namespace Hills
                     if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
                     w.Cargo = Good.None;
                     if (s.Ready != Good.None) { Collect(w, s); return; }
-                    if (w.Product == Good.Grain && !s.Sown)
-                    {
-                        if (GrainSeeds <= 0) { w.GoHome(); return; }
-                        GrainSeeds--;
-                        s.Sown = true;
-                    }
                     if (w.Product == Good.Biscuit && s.Stores[(int)Good.Bread] < 2) { w.GoHome(); return; }
                 }
                 w.Task = Work.Processing;
@@ -594,11 +596,6 @@ namespace Hills
 
         static void Collect(Worker w, Site s)
         {
-            if (s.Sown && w.Product == Good.Grain)
-            {
-                s.Sown = false;
-                w.CarriesSeed = true;
-            }
             if (--s.ReadyCount == 0) s.Ready = Good.None;
             w.Cargo = w.Product;
             w.GoHome();

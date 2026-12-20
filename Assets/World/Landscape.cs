@@ -358,6 +358,8 @@ namespace Hills
                 if (RouteAt(x+1,z+1)) key|=128;
                 if (!site.Complete && site.Planks>0) key|=256;
                 if (!site.Complete && site.Stones>0) key|=512;
+                if(site.Kind==Kind.Farm && site.Complete)
+                    key|=(FieldStage(site.Beds[0])<<10) | (FieldStage(site.Beds[1])<<13);
                 if (i<houses.Count)
                 {
                     if (stages[i]==key && houses[i].position==Ground(x,z)) continue;

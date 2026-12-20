@@ -10,6 +10,7 @@ namespace Hills
 #if UNITY_STANDALONE_OSX
         string folder;
         int frame, wheelFrame;
+        ValleySave beforeGift;
         readonly float[] soundSamples=new float[1024];
         float peak;
         bool playerError;
@@ -225,6 +226,55 @@ namespace Hills
                         if(town.Available(Good.Biscuit)<1) throw new Exception("bakery");
                         if(!town.BuildRoad(0,1,5,1)) throw new Exception("road");
                         Centre(); toast="";
+                        break;
+                    case 64:
+                        if(!town.KeeperAwake || Personal) throw new Exception("No keeper after harvest");
+                        SelectSite(4,true);
+                        toast="";
+                        Shot("VillageFields");
+                        break;
+                    case 65:
+                        Deselect();
+                        world.Focus(Town.CrossingX,ValleyWorld.KeeperZ);
+                        for(int turn=0;turn<4;turn++)
+                        {
+                            world.Turn(1);
+                            Pick(world.KeeperPoint);
+                            if(!atKeeper) throw new Exception("Keeper bearing "+turn);
+                            Deselect();
+                        }
+                        MeetKeeper();
+                        Shot("RiverKeeper");
+                        break;
+                    case 66:
+                        int bread=town.Available(Good.Bread);
+                        if(!Save()) throw new Exception("Field checkpoint");
+                        beforeGift=saved;
+                        for(int i=0;i<200 && !town.OfferingUnderway;i++)
+                        {
+                            SendLoaf(false);
+                            Advance(.05f);
+                        }
+                        if(!town.OfferingUnderway || town.Available(Good.Bread)!=bread-1 || !Save())
+                            throw new Exception("Missing offering");
+                        StartValley(saved);
+                        zoom=narrow ? 16 : 9;
+                        Advance(14);
+                        if(!town.Known(20,0) || town.OfferingDay==0) throw new Exception("No far sight after restore");
+                        foreach(int east in new[]{Town.CrossingX,20})
+                        {
+                            var v=world.View.WorldToViewportPoint(world.Ground(east,0));
+                            if(v.x<=0 || v.x>=1 || v.y<=0 || v.y>=1) throw new Exception("Far sight camera");
+                        }
+                        toast="";
+                        Shot("FarSight");
+                        break;
+                    case 67:
+                        StartValley(beforeGift);
+                        beforeGift=null;
+                        Centre();
+                        toast="";
+                        Debug.Log("VALLEY village field, four keeper bearings and restored offering passed");
                         break;
                     case 74: Shot("Road"); break;
                     case 76:
@@ -771,7 +821,13 @@ namespace Hills
                         break;
                     case 261: Shot("Practice"); break;
                     case 262:
-                        neighbour=town.Workers.FindIndex(w=>w.Task==Work.Idle);
+                        // Tending and harvest trips can take the last free neighbour.
+                        for(int tick=0;tick<600 && !town.CanExchangeTool(neighbour);tick++)
+                        {
+                            int candidate=town.Workers.FindIndex(w=>w.Task==Work.Idle);
+                            if(town.CanExchangeTool(candidate)) { neighbour=candidate; break; }
+                            Advance(.05f);
+                        }
                         if(!town.CanExchangeTool(neighbour)) throw new Exception("Available neighbour");
                         break;
                     case 264: Shot("Exchange"); break;

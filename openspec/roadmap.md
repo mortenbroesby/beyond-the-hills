@@ -10,6 +10,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **Two ways to play · M2 interface trial.** [Choose a role](changes/distinguish-play-modes/tasks.md), plan a workshop, then return to Marta. Check whether the player can tell who builds next, find another personal tool and switch back without losing an order. Layout review remains open.
 
+**[Settlement fields and river keeper](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Bring bread to the bridge and compare a new building frontier with a faster harvest. Review at both scales.
+
 **Resident garden · M2 playtest.** [Grow two beds](changes/grow-resident-garden/tasks.md) with the lesson closed. Turn while watching the green shoots ripen. Pack one harvest and give it to the hall, then send the other straight home. Review whether the next action feels rewarding and whether the controls stay within thumb reach. The visual identity and control layout remain open.
 
 **Combined playtest · 20 December 2026.** The [direct first harvest](changes/try-resident-harvest/tasks.md) now shares the map with [quarter turns](changes/rotate-village/tasks.md). With tips closed, turn the camera, find seeds and cancel the preview. Check that the seed count stays unchanged. Confirm planting, then turn again and follow the ripe crop back to the hall. The packaged player checks the harvest at each bearing. Player review of the shortcuts and visual direction remains open.
