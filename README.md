@@ -282,7 +282,7 @@ At 844 × 390 in landscape, use touch to place a woodcutter. Save, return to the
 
 ## Publishing
 
-Each push to main runs [OpenSpec and simulation checks](.github/workflows/valley.yml). The repository variable `VALLEY_PUBLISHER` selects the publisher. Keep only one running.
+Each push to main runs [OpenSpec and simulation checks](.github/workflows/valley.yml). The repository variable `VALLEY_PUBLISHER` selects the publisher. Keep only one running. [Cloud publishing took over at Valley 46](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50651540763).
 
 **Cloud** · When set to `cloud`, the existing push run number identifies the version. The [build](.github/workflows/build-web.yml) uses the pinned Unity WebGL image with the main-only `unity-build` environment. Only licensing steps use its Unity email and password. A confirmed seat return and desktop and portrait Chrome checks precede ZIP upload. Separate jobs create the release and deploy it to Pages. Compare [Pages](https://mortenbroesby.github.io/beyond-the-hills/version.json) and the [game](https://beyond-the-hills.vercel.app/version.json). Manual Build WebGL runs are isolated trials without publication. If seat return fails, check Unity account activations before retrying. Keep the environment restricted to main and review changes to workflows, editor scripts and dependencies.
 

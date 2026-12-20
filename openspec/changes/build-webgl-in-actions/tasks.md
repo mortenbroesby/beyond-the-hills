@@ -7,9 +7,9 @@
 - [x] 2b. Test file and entitlement cleanup paths, fail closed without return confirmation.
 - [x] 3. Prove a nonpublishing build, Linux packaging and browser checks.
 - [x] 3a. Copy the container output as the runner user and confirm ZIP and browser checks.
-- [ ] 4. Cut over once, verify live release and rollback instructions.
-- [ ] 4a. Verify stale-run refusal, idempotent retry, restricted publishing permissions and the Mac fallback switch.
-- [ ] 4b. Verify named environment secret forwarding during an automatic push.
+- [x] 4. Cut over once, verify live release and rollback instructions.
+- [x] 4a. Verify stale-run refusal, idempotent retry, restricted publishing permissions and the Mac fallback switch.
+- [x] 4b. Verify named environment secret forwarding during an automatic push.
 
 ## Evidence
 
@@ -23,3 +23,5 @@
 - The owner requested a cutoff. Stopped the idle Mac agent after uploading 43 and moved its plist outside LaunchAgents before setting VALLEY_PUBLISHER to cloud. Release 45 includes all gameplay from 44. Only the build workflow and this spec changed between them. Leave 44 unpublished and preserve the original push numbers.
 - [Final Mac deployment](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50650622124) succeeded on retry after Pages initially reported zero artifacts. Both domains served dff16e46. Against the actual releases API the order guard rejected 42 and accepted 45. Verified main-only environment branch policy, Mac license active and LaunchAgent unloaded.
 - [Run 45](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50649748291/attempts/2) passed both checks but the reusable job received empty values. It stopped before activation or publication. Carry forward the gameplay on the next push.
+- [Automatic push 46](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50651540763) passed in 7m38s on 30a4c1cc, including OpenSpec, simulation, protected activation, export (156.1s), confirmed return and browser checks. Free disk after disposal was 70,698 MiB. The [release ZIP](https://github.com/mortenbroesby/beyond-the-hills/releases/tag/valley-46-30a4c1cc) was 71,000,144 bytes. Separate release and Pages jobs published without the Mac. Both domains matched the released index and version. Replayed Tools/smoke-web.cjs against the public URL and visually checked all six loading, menu and Settings captures at 1000 × 660 and 390 × 844. Both showed v1.0.46. Phone testing used Chrome emulation.
+- Mac mode passed checks with cloud jobs skipped on the first attempt of 45. Reviewed the rollback procedure in README. A live rollback was unnecessary. The Mac marker predates cutover, so set it to the last verified live number before restarting.
