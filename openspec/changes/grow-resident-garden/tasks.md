@@ -14,3 +14,4 @@
 - [ ] 3.3 Review feel, visual direction and next action with the owner before adoption.
 - [ ] 3.4 Verify live ripening and a separate one-grain handoff from the map.
 - [ ] 3.5 Check turning with an active target and picking a projected wheat head at all bearings.
+- [ ] 3.6 Compare reverse selection and cancellation around the hall, with young and ripe targets.

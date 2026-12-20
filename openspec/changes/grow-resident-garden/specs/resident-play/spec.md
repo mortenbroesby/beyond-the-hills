@@ -48,3 +48,10 @@ The resident map SHALL support a repeatable harvest with guidance and the portra
 - **THEN** the selected square stays in view, the camera preserves its zoom and no work starts
 - **WHEN** the player taps the visible ears of ripe grain above its ground diamond
 - **THEN** inspection selects the crop without issuing a harvest or a walk
+
+#### Scenario: Reverse view through the hall
+
+- **WHEN** a selected crop would project onto the foreground hall roof
+- **THEN** the foreground opens at the bed and its outline indicates growing, ready or invalid state
+- **WHEN** the player cancels the selection
+- **THEN** the crop opening closes and personal visibility remains unchanged

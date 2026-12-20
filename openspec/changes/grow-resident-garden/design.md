@@ -13,3 +13,7 @@ The first player capture left the developing crop outlined red after ripening. R
 ## Third pass
 
 The reverse gate capture shows a selected plot underneath the roof. Let players turn during soil and crop inspection and centre the selected target as they turn. Move the camera keys up beside the portrait. Project the stem from the actual mesh for touch selection at all bearings. Prefer an exact bed underfoot. A touch can open an inspection but only a separate confirmation orders work.
+
+## Fourth pass
+
+The new turn controls let players see the reverse side during inspection. In the packaged reverse view the bed still projects onto tiles. Reuse the hall cutaway only for the selected crop or valid sowing preview. Leave the rest of the roof and the resident opening alone. Reserve broken red outlines for invalid choices and distinguish waiting with a green rim.
