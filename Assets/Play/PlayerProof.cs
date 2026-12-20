@@ -2425,6 +2425,41 @@ namespace Hills
                         Shot("RunaTurn"+(frame-464));
                         return;
                     case 468:
+                        ReadBoard();
+                        Back();
+                        if(town.Contract!=ContractState.Open) throw new Exception("Reading signs a parcel");
+                        VisitPost();
+                        Advance(28);
+                        if(!town.AtPost || !town.GuidingHero) throw new Exception("Hero at post");
+                        ReadBoard();
+                        Shot("MerchantNotice");
+                        return;
+                    case 469:
+                        SignParcel();
+                        if(town.Contract!=ContractState.Carrying || town.Coins!=1 || !Save())
+                            throw new Exception("Signing");
+                        RequestVillage();
+                        if(!Save()) throw new Exception("Village parcel save");
+                        StartValley(saved);
+                        MeetRuna();
+                        if(!town.GuidingHero || town.Contract!=ContractState.Carrying) throw new Exception("Lost parcel");
+                        WalkParcel();
+                        Advance(28);
+                        if(!town.AtHall || town.Coins!=1 || town.HeroReputation!=0) throw new Exception("Premature delivery");
+                        toast="";
+                        Shot("HeroDelivery");
+                        return;
+                    case 470:
+                        HandInParcel();
+                        if(town.Coins!=3 || town.HeroReputation!=1 || town.Contract!=ContractState.Paid)
+                            throw new Exception("Contract reward");
+                        Shot("HeroStanding");
+                        return;
+                    case 471:
+                        StartValley(saved);
+                        if(town.Coins!=3 || town.HeroReputation!=1 || town.DeliverParcel() ||
+                            town.Contract!=ContractState.Paid) throw new Exception("Repeat reward");
+                        Debug.Log("VALLEY sealed contract, handoff and single payment passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

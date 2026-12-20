@@ -329,6 +329,7 @@ namespace Hills
             int dayTick=town.DayTick, day=town.Day;
             Worker tracked=follow>=0 ? town.Workers[follow] : null;
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
+            bool carryingParcel=town.Contract==ContractState.Carrying;
             int route=town.Destination;
             bool returning=town.FindInTransit;
             BeginTickSample();
@@ -370,6 +371,7 @@ namespace Hills
                 if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else if(!returning && town.FindInTransit) Notice(place.Name+" found · Heading home");
             }
+            if(carryingParcel && town.Day!=day) Notice("Parcel expired · A new notice is up");
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");

@@ -117,6 +117,9 @@ Choose Trading post in More or Tools. Visit the striped awning to meet Runa. She
 
 The post trades directly with village stores. Sell a spare plank for two coins, then spend those coins on one stone. Try building a windmill with planks from your own sawmill and stone bought at the post.
 
+### A sealed parcel
+Once the hall is ready, guide Runa to the post and open Contracts. Accepting costs nothing. Tap Hall delivery for directions or walk to the hall yourself. Choose Deliver parcel at the door before dawn to earn two village coins and one reputation. A new merchant posts a request each morning.
+
 ### Sending someone away
 The adventure map offers short journeys today. Send Runa or spare a village worker. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
 
