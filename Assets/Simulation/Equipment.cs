@@ -58,9 +58,6 @@ namespace Hills
         public bool AtHall => Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
             Parent(Fine(Workers[Controlled].X)) == 0 && Parent(Fine(Workers[Controlled].Z)) == 1 && !HasTarget && Workers[Controlled].Steps==0;
 
-        public int SparePlanks => !HallReady ? 0 : Math.Max(0, Available(Good.Plank) -
-            (Secured(Kind.Woodcutter) ? 0 : 1) - (Secured(Kind.Sawmill) ? 0 : 1));
-
         int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
 
         public bool CanTransfer(Good good,bool toPack)

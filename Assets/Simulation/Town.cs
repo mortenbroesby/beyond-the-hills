@@ -108,7 +108,15 @@ namespace Hills
             SpaceWorkers(true);
         }
 
+        HallSupply Supply => new HallSupply(Stock, Sites, Workers, Recoveries);
         public int Available(Good g) => Stock[(int)g];
+        public int Carried(Good g) => Supply.Carried(g);
+        public int Reserved(Good g) => Supply.Reserved(g);
+        public int BinLimit => Supply.BinLimit;
+        public int Overflow => Supply.Overflow;
+        public int SparePlanks => Supply.SparePlanks;
+        bool CanSpendPlank(Kind kind) => Supply.CanSpendPlank(kind);
+
         public int FreeHammers
         {
             get
@@ -125,25 +133,6 @@ namespace Hills
             foreach(var w in Workers)
                 if(w.SiteIndex==index && (w.Task==Work.Processing || w.Task==Work.Out)) count++;
             return count;
-        }
-
-        public int BinLimit
-        {
-            get
-            {
-                int limit=HallReady ? 12 : 4;
-                foreach(var s in Sites) if(s.Kind==Kind.Warehouse && s.Complete) limit+=12;
-                return limit;
-            }
-        }
-        public int Overflow
-        {
-            get
-            {
-                int count=0,limit=BinLimit;
-                foreach(int n in Stock) count+=Math.Max(0,n-limit);
-                return count;
-            }
         }
 
         public bool SetCrew(int index,int count)
@@ -163,26 +152,6 @@ namespace Hills
             if (count < 0 || count > Available(g)) return false;
             Stock[(int)g] -= count;
             return true;
-        }
-
-        public int Carried(Good g)
-        {
-            int count = 0;
-            foreach (Worker w in Workers) if (w.Cargo == g) count++;
-            return count;
-        }
-
-        public int Reserved(Good g)
-        {
-            int count = 0;
-            foreach (Site site in Sites)
-            {
-                count += site.Stores[(int)g];
-                if (site.Ready == g) count += site.ReadyCount;
-            }
-            foreach (Recovery r in Recoveries) if (r.Good == g) count++;
-            foreach (Worker w in Workers) if (w.Task == Work.Recover && w.Product == g) count++;
-            return count;
         }
 
         public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
@@ -352,27 +321,6 @@ namespace Hills
                     if (i != Priority) Assign(i);
                 StartVisit();
             }
-        }
-
-        bool Secured(Kind kind)
-        {
-            for (int i = 1; i < Sites.Count; i++)
-            {
-                Site s = Sites[i];
-                if (s.Kind != kind) continue;
-                if (s.Complete || (!s.Suspended && s.Planks > 0)) return true;
-                foreach (Worker w in Workers)
-                    if (w.SiteIndex == i && w.Cargo == Good.Plank) return true;
-            }
-            return false;
-        }
-
-        bool CanSpendPlank(Kind kind)
-        {
-            int floor = 0;
-            if (kind != Kind.Woodcutter && !Secured(Kind.Woodcutter)) floor++;
-            if (kind != Kind.Sawmill && !Secured(Kind.Sawmill)) floor++;
-            return Available(Good.Plank) > floor;
         }
 
         static Good Output(Kind kind) => kind switch
