@@ -1,0 +1,4 @@
+- [ ] 1. Add isolated crossing counters and capture the current packaged workload.
+- [ ] 2. Compare fog and planted tiles with independent full scans, including jumps, new exploration and restore.
+- [ ] 3. Reduce discovery and woodland work without changing visible output or simulation.
+- [ ] 4. Repeat profiling, verify ordinary players and document results and limitations. Validate cumulative scope.
