@@ -22,12 +22,12 @@ namespace Hills
         public bool FindInTransit;
         public static bool Travelling(Worker w) => w.Task==Work.Explore || w.Task==Work.Homeward;
         public Worker Hero => Workers.Find(Travelling);
-        public bool Eligible(Worker w) => w.Task==Work.Idle && w.Cargo==Good.None &&
+        public bool Eligible(Worker w) => (w.Task==Work.Idle || w.Task==Work.Standby) && w.Cargo==Good.None &&
             (Steward<0 || Workers[Steward]!=w);
 
         public string BlockedJourney(int id)
         {
-            if(Destination!=-1) return "A hero is away";
+            if(Destination!=-1) return "A scout is away";
             if(id==0 && Slate==0 || id==2 && IronSeams==0) return "Deposit exhausted";
             if(id==1 && MillGifts>0) return "Blessed mill loads left · "+MillGifts;
             if(AcrossRiver(Places[id].X,Places[id].Z)) return "Build a bridge first";

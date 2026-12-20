@@ -60,7 +60,7 @@ namespace Hills
         {
             int supply=Fish;
             foreach(var w in Workers) if(w.Catch || w.Task==Work.Fishing) supply++;
-            if(supply>=Workers.Count) { hut.Status="Supper covered"; return; }
+            if(supply>=Villagers) { hut.Status="Supper covered"; return; }
             if(fisher==null) { hut.Status="Needs a fisherman"; return; }
             if(!Shore(hut.X,hut.Z,6,out int x,out int z)) { hut.Status="Explore the shore"; return; }
             StartCast(fisher,index,x,z);

@@ -60,7 +60,7 @@ namespace Hills
             }
 
             var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
-            var choice = planner.Choose(Sites, Beds, Workers.Count, Day);
+            var choice = planner.Choose(Sites, Beds, Villagers, Day);
             if (choice.Site >= 0)
             {
                 var site = Sites[choice.Site];

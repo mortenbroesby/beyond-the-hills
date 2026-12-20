@@ -112,8 +112,13 @@ Open Tools and choose Rumours, or walk into the mist on your own. The three lead
 
 One carving offers a choice between a loose stone and a view beyond the mist. A coffer in the woods and a chest inside a deserted cabin hold supplies for your pack. Leave room or come back later. Once a resident takes a find, it is gone for everyone.
 
+### A visitor at the trading post
+Choose Trading post in More or Tools. Visit the striped awning to meet Runa. She can join for free and keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
+
+The post trades directly with village stores. Sell a spare plank for two coins, then spend those coins on one stone. Try building a windmill with planks from your own sawmill and stone bought at the post.
+
 ### Sending someone away
-The adventure map offers short journeys today. A traveller is also a pair of hands missing from the village. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
+The adventure map offers short journeys today. Send Runa or spare a village worker. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
 
 Slate ridge costs no provisions and offers one stone on each of three trips. That first stone might let you finish a workshop before you can spare a plank for a quarry.
 
@@ -125,11 +130,11 @@ Iron tor takes a biscuit and brings home two ore, enough for a single smelt. The
 A checkpoint can bring you back to the same valley within this build. A new release starts fresh. If you’re experimenting with a long journey, allow time to see the traveller come home before switching builds.
 
 # Planned work
-## Trade and a public mine
+## Personal trade and a public mine
 ### Starting again without a tool
 The next resident milestone asks a simple question. If you have no pickaxe, no money and nothing to spare in the hall, can you earn your way back into a trade?
 
-The plan is to give every valley an independent shop and a public mine. A resident could sell a harvest, buy a replacement tool and work for ore even after the rich seams have run dry. Shops, prices and renewable mining are outside the current game.
+The trading post uses village coins. Personal sales, replacement tools and a public mine for work after the rich seams run dry are future possibilities.
 
 ### A week as one person
 We want the choices you make on the first morning to matter several days later. One test will be whether a resident can prepare for a journey, discover something useful and come home to see how the village changes because of it. Another will be whether a village planner can reach the same improvement by other means.

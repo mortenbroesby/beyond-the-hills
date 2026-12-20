@@ -49,7 +49,7 @@ namespace Hills
                 bool housing=good==Good.None;
                 if(housing) WorkshopPicture((int)Kind.Cottage,new Rect(left+4,y+15,32,32));
                 else Icon(left+4,y+15,32,(int)good-1);
-                string value=housing ? $"{town.Beds}/{town.Workers.Count}" : town.Available(good).ToString();
+                string value=housing ? $"{town.Beds}/{town.Villagers}" : town.Available(good).ToString();
                 Label(left+34,y+10,slot-34,18,title,14,true,Cream);
                 Label(left+34,y+27,slot-34,24,value,18,true,Gold);
                 if(GUI.Button(hit,GUIContent.none,GUIStyle.none)) Open(housing ? Panel.Daily : Panel.Goods);
@@ -109,7 +109,7 @@ namespace Hills
             if(!town.Sites.Exists(s=>s.Kind==Kind.Farm)) return Kind.Farm;
             if(!town.Sites.Exists(s=>s.Kind==Kind.Windmill)) return Kind.Windmill;
             if(!town.Sites.Exists(s=>s.Kind==Kind.Bakery)) return Kind.Bakery;
-            return town.Beds<town.Workers.Count ? Kind.Cottage : Kind.Hall;
+            return town.Beds<town.Villagers ? Kind.Cottage : Kind.Hall;
         }
 
         void VillageProject(float x,float y,float width)

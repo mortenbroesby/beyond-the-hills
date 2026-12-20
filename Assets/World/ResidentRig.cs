@@ -32,7 +32,8 @@ namespace Hills
             (0xa37645,0x536178,0xe3dbc9,0xd3a282,.96f), // Nils
             (0x426746,0x8e492f,0xa57748,0xd79c73,.94f), // Ida
             (0xb7ab7b,0x4e5360,0x863f22,0xc08866,1.06f), // Oskar
-            (0x305749,0x59483c,0x65311e,0xd89777,.97f) // Freja
+            (0x305749,0x59483c,0x65311e,0xd89777,.97f), // Freja
+            (0x923c32,0x354858,0x462e25,0xc98e66,1.02f) // Runa
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 

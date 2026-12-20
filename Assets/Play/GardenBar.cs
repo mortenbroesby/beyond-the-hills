@@ -167,7 +167,14 @@ namespace Hills
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
-            if(worker.Task==Work.Manual && !town.HeadingUnderground && (town.Independent || !town.HasTarget))
+            if(town.AtPost)
+            {
+                Card(x,y,232,96);
+                Label(x+5,y+5,222,31,"Trading post · "+Purse,17,true,Gold);
+                if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade",true)) ShowPost();
+                return;
+            }
+            if(!worker.Adventurer && worker.Task==Work.Manual && !town.HeadingUnderground && (town.Independent || !town.HasTarget))
             {
                 bool onRoute=town.HasTarget;
                 float top=onRoute ? y+34 : y-59;
