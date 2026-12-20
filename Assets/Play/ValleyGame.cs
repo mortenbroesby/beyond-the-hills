@@ -93,8 +93,9 @@ namespace Hills
         {
             if(!playing) return false;
             var slot=new ValleySave { Town=town, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
-            if(!slot.Write()) { Notice("Could not save. Check local storage."); return false; }
-            saved=ValleySave.Load();
+            var checkpoint=slot.Write();
+            if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
+            saved=checkpoint;
             nextSave=age+60;
             return true;
         }

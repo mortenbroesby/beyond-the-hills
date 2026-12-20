@@ -298,6 +298,13 @@ namespace Hills
                         break;
                     case 12:
                         StartValley();
+                        world.VerifyTerrainWindow();
+                        if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
+                           DayLabel(1,"Midday")!="Day 1 · Midday" || DayLabel(1,"")!="Day 1" ||
+                           DayLabel(2,"")!="Day 2" || DayLabel(2,"Morning")!="Day 2 · Morning")
+                            throw new Exception("Stale day or phase");
+                        if(SlotNumber(1)!="1" || SlotNumber(50)!="50" || SlotNumber(51)!="51")
+                            throw new Exception("Stale slot count");
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
                         break;
                     case 14: Shot("Arrival"); break;
@@ -371,10 +378,14 @@ namespace Hills
                         Debug.Log("VALLEY rejected foreign build and restored current save");
                         float previous=saved.Seconds;
                         if(!Save()) throw new Exception("second checkpoint");
+                        if(saved.Seconds!=age || ReferenceEquals(saved.Town.Workers[0],town.Workers[0]))
+                            throw new Exception("Checkpoint did not detach from live workers");
                         int latest=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         PlayerPrefs.SetString(ValleySave.Prefix+latest,"{}");
                         var recovered=ValleySave.Load();
                         if(recovered==null || recovered.Seconds!=previous) throw new Exception("backup checkpoint");
+                        if(badMap.Write()!=null || ValleySave.Load()?.Seconds!=previous)
+                            throw new Exception("Rejected replacement lost the valid backup");
                         break;
                     case 29: Shot("Construction"); break;
                     case 36:
@@ -2419,4 +2430,32 @@ namespace Hills
         void ProofStep() {}
 #endif
     }
+
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+    public sealed partial class ValleyWorld
+    {
+        internal void VerifyTerrainWindow()
+        {
+            var start=Centre;
+            foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
+                                     (192,192),(-240,-240),(-216,-264),(336,336)})
+            {
+                Focus(pos.Item1,pos.Item2);
+                StreamLandscape();
+                for(int j=0;j<=n;j++)
+                for(int i=0;i<=n;i++)
+                {
+                    int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
+                    if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
+                       !channel[k].Equals(new Vector2(town.RiverX(z),town.HalfWidth(z))) ||
+                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
+                        throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
+                }
+            }
+            Focus(start.x,start.y);
+            StreamLandscape();
+            Debug.Log("VALLEY landscape overlap, reversals, diagonals and jumps passed");
+        }
+    }
+#endif
 }

@@ -56,6 +56,19 @@ namespace Hills
             if(Button(x+110,y+304,width-122,"Start village",true)) BeginValley();
         }
 
+        int shownDay;
+        string shownPhase, dayLabel;
+        string DayLabel(int day,string phase)
+        {
+            if(day!=shownDay || phase!=shownPhase)
+            {
+                shownDay=day;
+                shownPhase=phase;
+                dayLabel=phase=="" ? $"Day {day}" : $"Day {day} · {phase}";
+            }
+            return dayLabel;
+        }
+
         void RoleHeader()
         {
             float x=8, end=W-8;
@@ -70,7 +83,7 @@ namespace Hills
             if(resident) Portrait(town.Controlled,x+6,13,44);
             else Emblem(x+6,15,42,7);
             Label(x+48,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
-            Label(x+48,33,labelWidth,21,"Day "+town.Day+(narrow ? "" : " · "+town.Phase),14);
+            Label(x+48,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
             Box(new Rect(x+53,55,labelWidth-12,3),Ink,1);
             Box(new Rect(x+53,55,(labelWidth-12)*town.DayTick/(Town.DaySeconds*20f),3),Gold,1);
             if(GUI.Button(new Rect(x+4,13,labelWidth+43,46),GUIContent.none,GUIStyle.none)) Open(Panel.Daily);
@@ -84,7 +97,7 @@ namespace Hills
             if(paused) Label(end-139,15,44,44,"Play",15,true,Gold);
             else for(int i=0;i<2;i++) Box(new Rect(end-124+i*9,26,5,21),Cream,1);
             if(GUI.Button(new Rect(end-139,15,44,44),GUIContent.none,GUIStyle.none)) paused=!paused;
-            if(Tab(end-95,15,44,speed+"x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
+            if(Tab(end-95,15,44,speed==1 ? "1x" : speed==3 ? "3x" : "6x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
             Emblem(end-45,20,33,14);
             if(GUI.Button(new Rect(end-51,15,44,44),GUIContent.none,GUIStyle.none)) Settings();
         }

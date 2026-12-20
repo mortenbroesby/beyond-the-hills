@@ -57,21 +57,43 @@ namespace Hills
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
             if(x==originX && z==originZ) return;
-            originX=x;
-            originZ=z;
-            for(int j=0;j<=n;j++)
+            const int side=n+1;
+            // Each retained sample comes from (i+dx,j+dz) in the old window.
+            // Copy rows toward the vacated edge so no unread row is overwritten.
+            int dx=originX==int.MinValue ? side : x-originX;
+            int dz=originZ==int.MinValue ? side : z-originZ;
+            int width=Max(0,side-Abs(dx)), left=Max(0,-dx);
+            for(int r=0;r<side;r++)
             {
+                int j=dz<0 ? n-r : r, oldRow=j+dz;
                 int row=z+j-n/2;
                 var section=new Vector2(town.RiverX(row),town.HalfWidth(row));
-                for(int i=0;i<=n;i++)
+                if(width>0 && oldRow>=0 && oldRow<side)
                 {
-                    int k=j*(n+1)+i, col=x+i-n/2;
-                    vertices[k]=Ground(col,row);
-                    habitats[k]=Habitat(col,row);
-                    channel[k]=section;
-                    coast[k]=new Vector2(town.SeaDistance(col,row),0);
+                    int dst=j*side+left, src=oldRow*side+left+dx;
+                    System.Array.Copy(vertices,src,vertices,dst,width);
+                    System.Array.Copy(habitats,src,habitats,dst,width);
+                    System.Array.Copy(channel,src,channel,dst,width);
+                    System.Array.Copy(coast,src,coast,dst,width);
+                    Sample(0,left);
+                    Sample(left+width,side);
+                }
+                else Sample(0,side);
+
+                void Sample(int first,int end)
+                {
+                    for(int i=first;i<end;i++)
+                    {
+                        int k=j*side+i, col=x+i-n/2;
+                        vertices[k]=Ground(col,row);
+                        habitats[k]=Habitat(col,row);
+                        channel[k]=section;
+                        coast[k]=new Vector2(town.SeaDistance(col,row),0);
+                    }
                 }
             }
+            originX=x;
+            originZ=z;
             relief.vertices=vertices;
             relief.colors32=habitats;
             relief.uv=channel;
