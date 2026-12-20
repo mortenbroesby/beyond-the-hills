@@ -2471,8 +2471,74 @@ namespace Hills
                         if(town.Coins!=3 || town.HeroReputation!=1 || town.DeliverParcel() ||
                             town.Contract!=ContractState.Paid) throw new Exception("Repeat reward");
                         Debug.Log("VALLEY sealed contract, handoff and single payment passed");
+                        break;
+                    case 472: case 473:
+                        VisitPost();
+                        Advance(28);
+                        // Include supper and overnight work in the checkpoint.
+                        Advance((Town.DaySeconds-town.DayTick/20f+.05f)/speed);
+                        ReadBoard();
+                        SignParcel();
+                        WalkParcel();
+                        Advance(28);
+                        HandInParcel();
+                        if(town.HeroReputation!=frame-470) throw new Exception("Earn trusted standing");
+                        break;
+                    case 474:
+                        VisitPost();
+                        Advance(28);
+                        ReadTrail();
+                        Back();
+                        if(town.Survey!=SurveyState.Unheard || !town.AtPost) throw new Exception("Defer search");
+                        ReadTrail();
+                        toast="";
+                        Shot("SurveyOffer");
                         return;
-                    case 472:
+                    case 475:
+                        AcceptTrail();
+                        Back();
+                        RequestVillage();
+                        if(!Save()) throw new Exception("Search checkpoint");
+                        StartValley(saved);
+                        MeetRuna();
+                        if(town.Survey!=SurveyState.Searching) throw new Exception("Search restore");
+                        return;
+                    case 476:
+                        if(!OverInterface(new Vector2(Screen.width-128*scale,214*scale)))
+                            throw new Exception("Trail shortcut must block terrain taps");
+                        ReadTrail();
+                        FollowSurveyor();
+                        Advance(45);
+                        if(!town.AtSecret(Secret.Cabin) || town.Survey!=SurveyState.Searching)
+                            throw new Exception("Resume search");
+                        OpenRoom(town.EnterRuin());
+                        if(!world.SurveyorVisible) throw new Exception("Missing visitor");
+                        Shot("SurveyShelter");
+                        return;
+                    case 477:
+                        if(!OverInterface(new Vector2(Screen.width/2f,136*scale)))
+                            throw new Exception("Cabin action must block floor taps");
+                        HelpSurveyor();
+                        world.RoomFrame(visit,-1,false,.05f,reduced);
+                        if(world.SurveyorVisible) throw new Exception("Surveyor stayed behind");
+                        if(town.Survey!=SurveyState.Charted || town.CabinSearched || town.Coins!=7)
+                            throw new Exception("Rescue without touching chest");
+                        Shot("SurveyRescue");
+                        return;
+                    case 478:
+                        Back();
+                        StartValley(saved);
+                        var shelter=town.SecretAt(Secret.Cabin);
+                        if(town.Survey!=SurveyState.Charted || town.HelpSurveyor(town.EnterRuin()) ||
+                            !town.Known(shelter.X+Math.Sign(shelter.X)*18,shelter.Z))
+                            throw new Exception("Chart recovery");
+                        ReadTrail();
+                        Shot("SurveyChart");
+                        return;
+                    case 479:
+                        Debug.Log("VALLEY Trusted courier search and chart recovery passed");
+                        return;
+                    case 480:
                         difficulty=Difficulty.Easy;
                         autoBuild=false;
                         BeginValley();
@@ -2496,13 +2562,13 @@ namespace Hills
                         toast="";
                         Shot("LearningHouse");
                         return;
-                    case 473: case 474: case 475: case 476:
+                    case 481: case 482: case 483: case 484:
                         Deselect();
                         world.Turn(1);
                         FrameWorkshop(-5,0,2.7f);
-                        Shot("SchoolTurn"+(frame-473));
+                        Shot("SchoolTurn"+(frame-481));
                         return;
-                    case 477:
+                    case 485:
                         Advance(27);
                         if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
                             throw new Exception("Workshop practice");
@@ -2513,7 +2579,7 @@ namespace Hills
                         OpenKnowledge();
                         Shot("VillageKnowledge");
                         return;
-                    case 478:
+                    case 486:
                         Advance(40);
                         if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
                             || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
@@ -2521,12 +2587,12 @@ namespace Hills
                             throw new Exception("Lit empty school");
                         Shot("MillingLearned");
                         return;
-                    case 479:
+                    case 487:
                         Open(Panel.Construct);
                         buildOffset=BuildLimit;
                         Shot("StudyUnlock");
                         return;
-                    case 480:
+                    case 488:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

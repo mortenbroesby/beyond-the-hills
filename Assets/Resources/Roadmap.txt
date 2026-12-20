@@ -120,6 +120,9 @@ The post trades directly with village stores. Sell a spare plank for two coins, 
 ### A sealed parcel
 Once the hall is ready, guide Runa to the post and open Contracts. Accepting costs nothing. Tap Hall delivery for directions or walk to the hall yourself. Choose Deliver parcel at the door before dawn to earn two village coins and one reputation. A new merchant posts a request each morning.
 
+### The missing surveyor
+After three deliveries, return as Runa to the trading post. Open Search, accept the lead and choose Walk to cabin. Inside, show the surveyor the way home to reveal land beyond the cabin. This search has no deadline. Any parcel you carry is still due at dawn.
+
 ### Sending someone away
 The adventure map offers short journeys today. Send Runa or spare a village worker. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
 
