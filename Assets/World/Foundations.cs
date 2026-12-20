@@ -14,7 +14,6 @@ namespace Hills
             [("Nordic",1)]=Edge(383,247,513,310,692,220),
             [("Nordic",2)]=Edge(745,271,843,314,993,255),
             [("Nordic",3)]=Edge(28,595,173,670,330,588),
-            [("Workshops",0)]=Edge(29,266,119,300,311,244),
             [("Workshops",1)]=Edge(558,258,607,279,687,251),
             [("Workshops",2)]=Edge(707,235,925,337,1044,283)
         };
@@ -102,6 +101,12 @@ namespace Hills
             int checkedFaces=0,checkedRoofs=0;
             foreach(var house in houses)
             {
+                if(house.name=="Hall")
+                {
+                    if(house.Find("Timber hall").GetComponent<MeshFilter>().sharedMesh!=hall ||
+                        hall.bounds.size.y<2 || hall.bounds.size.z<2) throw new System.Exception("Flat hall");
+                    continue;
+                }
                 var filter=house.Find("Paint").GetComponent<MeshFilter>();
                 if(filter.sharedMesh==quad) continue;
                 var vertices=filter.sharedMesh.vertices;
@@ -122,7 +127,7 @@ namespace Hills
                     checkedFaces++;
                 }
             }
-            if(checkedFaces!=12 || checkedRoofs!=3) throw new System.Exception("Missing workshop faces");
+            if(checkedFaces!=10 || checkedRoofs!=3) throw new System.Exception("Missing workshop faces");
             Debug.Log($"VALLEY foundations {checkedFaces} faces and {checkedRoofs} eaves at {Size}");
         }
     }

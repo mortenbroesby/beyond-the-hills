@@ -146,8 +146,6 @@ namespace Hills
             if(sheet=="Riverside" && pixels.y<627)
                 props.SetVector("_Windows",pixels.x<627 ? new Vector4(.38f,.47f,.645f,.455f) :
                     new Vector4(.305f,.508f,.49f,.452f));
-            if(sheet=="Workshops" && pixels.x<512 && pixels.y<512)
-                props.SetVector("_Windows",new Vector4(.26f,.37f,.59f,.39f));
             if(sheet=="Nordic" && pixels==Nordic[2])
                 props.SetVector("_Windows",new Vector4(.17f,.37f,.31f,.33f));
             r.SetPropertyBlock(props);

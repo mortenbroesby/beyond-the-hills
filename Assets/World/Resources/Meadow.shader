@@ -40,6 +40,10 @@ Shader "Valley/Meadow" {
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
+    // Leave the opening clearing quiet beneath the carriers.
+    float clearing=1-smoothstep(4,11,length(p)+patches);
+    float3 sage=lerp(float3(.36,.405,.235),float3(.64,.62,.365),patches);
+    land=lerp(land,sage*light*i.light,.75*clearing);
     // The four neighbouring walking nodes bound a complete section of path.
     // Evaluate both diagonals across that square, including the two corners
     // whose nearest node isn't on the path. Only actual links can join.

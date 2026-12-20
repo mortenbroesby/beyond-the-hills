@@ -7,6 +7,9 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Texture2D paths;
+        Material solidSurface;
+        Mesh hall;
+        readonly Mesh[] firs=new Mesh[3];
         // A blank texel border keeps clamp sampling outside the map empty.
         const int MapSide=Town.Width+2;
         readonly Color32[] mask = new Color32[MapSide*MapSide];
@@ -64,6 +67,10 @@ namespace Hills
             fog=Keep(new Material(Resources.Load<Shader>("Mist")));
             fog.mainTexture=knowledge;
             paint.SetTexture("_Survey",knowledge);
+            solidSurface=Keep(new Material(Resources.Load<Shader>("ValleySolid")));
+            solidSurface.SetTexture("_Survey",knowledge);
+            hall=Keep(new HallModel().Build());
+            for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             // Tint the rendered valley after its upright paintings, before the HUD.
             var evening=Keep(new Material(fog) {renderQueue=3990});
@@ -110,7 +117,8 @@ namespace Hills
                 int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
                 width*=1+habitat.r*.12f;
                 if(Abs(x)>Town.Radius+.5f || Abs(z)>Town.Radius+.5f) continue;
-                var tree=Place("Nordic",species,x,z,width,width*.36f);
+                var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
+                    Place("Nordic",species,x,z,width,width*.36f);
                 groves.Add((tree,area,true));
             }
             Flowers(random,used);
@@ -163,10 +171,13 @@ namespace Hills
             dusk.enabled=night>0;
             if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",night);
             paint.SetFloat("_Lamps",night);
+            solidSurface.SetFloat("_Lamps",night);
             ovenPaint.SetFloat("_Lamps",night);
             // The sun is highest around noon. Keep the contact shade at night.
             float low=Abs(Clamp01(town.DayTick/(float)Town.SupperTick)*2-1);
-            shade.SetVector("_Sun",new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0));
+            var sun=new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0);
+            shade.SetVector("_Sun",sun);
+            solidSurface.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",clock);
             if(seenRevision==town.DiscoveryRevision) return;
             seenRevision=town.DiscoveryRevision;
@@ -240,12 +251,33 @@ namespace Hills
             return root;
         }
 
+        Transform Fir(float x,float z,float scale)
+        {
+            var root=Root("Fir",x,z);
+            int hash=Abs(RoundToInt(x*73+z*131));
+            var branches=Draw("Boughs",firs[hash%firs.Length],solidSurface,root);
+            branches.transform.localScale=new Vector3(1,.9f+.038f*(hash%7),1);
+            branches.transform.localRotation=Quaternion.Euler(0,hash%360,0);
+            Shadow(root,.83f);
+            root.localScale=Vector3.one*scale;
+            return root;
+        }
+
+        Transform Hall(int x,int z)
+        {
+            var root=Root("Hall",x,z);
+            Draw("Timber hall",hall,solidSurface,root);
+            var contact=Shadow(root,2.38f);
+            contact.transform.localPosition+=new Vector3(.24f,0,.68f);
+            return root;
+        }
+
         Transform FinishedBuilding(Kind kind,int x,int z)
         {
             float width=BuildingWidth(kind);
             float radius=width*.38f;
             return kind switch {
-                Kind.Hall => Place("Workshops",0,x,z,width,radius),
+                Kind.Hall => Hall(x,z),
                 Kind.Woodcutter => Place("Nordic",0,x,z,width,radius),
                 Kind.Sawmill => Place("Nordic",1,x,z,width,radius),
                 Kind.Quarry => Place("Workshops",1,x,z,width,radius),

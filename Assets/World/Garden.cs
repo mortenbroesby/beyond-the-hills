@@ -23,6 +23,24 @@ namespace Hills
 
         readonly Dictionary<Vector2Int,Transform> woodland = new Dictionary<Vector2Int,Transform>();
 
+        internal void VerifyGrove()
+        {
+            int shown=0;
+            foreach(var root in woodland.Values)
+                if(root.name=="Fir") shown++;
+            if(shown!=town.Trees.Count) throw new System.Exception("Stale fir");
+            foreach(var tree in town.Trees)
+            {
+                var cell=Tile(tree.GX,tree.GZ);
+                var root=woodland[cell];
+                var shape=root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh;
+                if(System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f ||
+                    root.position!=Ground(cell.x,cell.y) ||
+                    !Approximately(root.localScale.y,Lerp(.25f,1,tree.Growth)))
+                    throw new System.Exception("Fir shape or growth "+cell);
+            }
+        }
+
         void WoodlandPlots()
         {
             occupied.Clear();
@@ -32,7 +50,7 @@ namespace Hills
                 occupied.Add(cell);
                 if(!woodland.TryGetValue(cell,out var root))
                 {
-                    root=Place("Nordic",5,cell.x,cell.y,1.22f,0);
+                    root=Fir(cell.x,cell.y,1);
                     woodland.Add(cell,root);
                     roadChanged=true;
                 }

@@ -53,13 +53,13 @@ namespace Hills
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
                     plume.enabled = true;
-                    // Flue positions measured on the hall and bakery atlas cells.
+                    // Only the bakery still needs a measured atlas position.
                     float width = BuildingWidth(site.Kind);
-                    var flue = hall ? new Vector3(-.106f,.8f,-.015f) : new Vector3(.255f,.66f,-.015f);
+                    var flue = hall ? HallModel.Flue : View.transform.rotation*new Vector3(.255f,.66f,-.015f)*width;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
                     plume.transform.position = Ground(site.X,site.Z)
-                        + View.transform.rotation * ((flue-Vector3.right*.0896f)*width);
+                        + flue - View.transform.right*(.0896f*width);
                 }
             }
             for (int i=count; i<chimneys.Count; i++) chimneys[i].enabled=false;

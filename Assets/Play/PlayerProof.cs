@@ -261,7 +261,16 @@ namespace Hills
                     case 91:
                         Map(); zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
                         break;
-                    case 93: Shot("Folk"); break;
+                    case 92:
+                        world.VerifyGrove();
+                        world.Focus(-.41f,.30f);
+                        world.Size=zoom=3.55f;
+                        Shot("HallGrove");
+                        break;
+                    case 93:
+                        world.Focus(-.6f,1.55f);
+                        world.Size=zoom=narrow?5.8f:2.55f;
+                        Shot("Folk"); break;
                     case 94:
                         StartValley();
                         TakeCharge(false);
@@ -449,12 +458,15 @@ namespace Hills
                         world.VerifyTimber(Good.None,town.Controlled);
                         Debug.Log("VALLEY solid plank restore, log pickup and handoff");
                         if(town.Trees.Count!=2 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
+                        world.VerifyGrove();
                         Choose(PlotKind.Sapling);
                         Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
                         ConfirmSpot();
                         Advance(10);
                         if(town.Trees.Count!=3 || town.Trees[2].Ripe || town.FirSeeds!=4) throw new Exception("replant");
+                        world.VerifyGrove();
                         Advance(45);
+                        world.VerifyGrove();
                         if(!town.Trees[2].Ripe) throw new Exception("regrowth");
                         Debug.Log("VALLEY gathered, restored mid-chop, delivered log and regrew fir");
                         break;
@@ -849,8 +861,22 @@ namespace Hills
                             throw new Exception("Timber lost grip");
                         Shot("Marta"+sampleIndex);
                         return;
-                    case 297:
-                        Debug.Log("VALLEY Marta eight directions and rotating timber passed");
+                    case 297: case 298: case 299:
+                        // Reuse the staged carrier to exercise both sides of the solid hall.
+                        var carrier=town.Workers[0];
+                        carrier.HasPreviousFoot=false;
+                        carrier.X=frame==299 ? -2 : 0;
+                        carrier.Z=frame==297 ? 1 : -2;
+                        world.Focus(0,0);
+                        zoom=world.Size=2.95f;
+                        world.Refresh(0);
+                        var figure=world.transform.Find(carrier.Name);
+                        if(figure.Find("Walk").localPosition.sqrMagnitude>.0001f)
+                            throw new Exception("Painted wall adjustment at solid hall");
+                        Shot(frame==297 ? "HallGate" : frame==298 ? "HallBehind" : "HallSide");
+                        return;
+                    case 300:
+                        Debug.Log("VALLEY solid hall depth, Marta eight directions and rotating timber passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

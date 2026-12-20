@@ -94,6 +94,7 @@ namespace Hills
                 if(site.Stage==0 && site.Stones>0) Add(2,4,5,2);
                 return;
             }
+            if(site.Kind==Kind.Hall) return;
             if(site.Kind!=Kind.Sawmill)
             {
                 Add(8,0,3);
@@ -101,11 +102,6 @@ namespace Hills
             }
             switch(site.Kind)
             {
-                case Kind.Hall:
-                    Add(12,0,1,2);
-                    Add(15,4,5,2);
-                    Add(13,0,2);
-                    break;
                 case Kind.Woodcutter: Equipment(2); break;
                 case Kind.Sawmill:
                     Add(1,4,5,2);

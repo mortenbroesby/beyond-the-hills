@@ -89,6 +89,7 @@ namespace Hills
             Vector3 axis=View.transform.forward;
             foreach(var site in town.Sites)
             {
+                if(site.Kind==Kind.Hall) continue; // Real walls already test depth.
                 var body=Town.Body(site.X,site.Z);
                 float x=feet.x-body.CentreX, z=feet.y-body.CentreZ;
                 if(Abs(x)>2 || Abs(z)>1.5f) continue;
