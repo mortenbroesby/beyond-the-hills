@@ -1,4 +1,4 @@
 - [x] 1. Establish settlement load, route repetition and baseline replay. Compare BlueRaja on identical inputs.
 - [x] 2. Extract navigation ownership and verify routes and allocation.
-- [ ] 3. Separate dispatch and worker selection, checking priorities, ties, limits and recovery.
+- [x] 3. Separate dispatch and worker selection, checking priorities, ties, limits and recovery.
 - [ ] 4. Replay, compare performance, verify packaged players and validate cumulative scope.
