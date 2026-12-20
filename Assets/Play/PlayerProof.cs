@@ -294,10 +294,14 @@ namespace Hills
                         Debug.Log("VALLEY rejected foreign build and restored current save");
                         float previous=saved.Seconds;
                         if(!Save()) throw new Exception("second checkpoint");
+                        if(saved.Seconds!=age || ReferenceEquals(saved.Town.Workers[0],town.Workers[0]))
+                            throw new Exception("Checkpoint did not detach from live workers");
                         int latest=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         PlayerPrefs.SetString(ValleySave.Prefix+latest,"{}");
                         var recovered=ValleySave.Load();
                         if(recovered==null || recovered.Seconds!=previous) throw new Exception("backup checkpoint");
+                        if(badMap.Write()!=null || ValleySave.Load()?.Seconds!=previous)
+                            throw new Exception("Rejected replacement lost the valid backup");
                         break;
                     case 29: Shot("Construction"); break;
                     case 36:
