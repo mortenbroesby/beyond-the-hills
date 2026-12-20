@@ -40,3 +40,6 @@ Every valley SHALL contain one runestone, one abandoned cabin and one outdoor tr
 #### Scenario: Retry safely
 - **WHEN** the pack is full, the player declines, changes resident or reloads
 - **THEN** no unclaimed parcel is consumed or rerolled and exhausted sites cannot pay twice
+#### Scenario: Hillside cabin
+- **WHEN** a seeded cabin falls on a hillside
+- **THEN** its foundation reaches the downhill ground and the resident can still reach its door
