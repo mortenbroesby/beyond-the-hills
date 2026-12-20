@@ -17,3 +17,5 @@ Avoid shimmer at district zoom. Bound resident geometry and check the same walki
 ## Owner correction
 
 The first close-up retained exaggerated features. Use the adult proportions, fitted kerchief, braid, wool yoke, work trousers and boots in the [resident study](../../../art/references/3d/resident-and-screens.png). Replace the enlarged head and bright dot eyes across all eight characters. Keep the existing names, cargo contacts and personal controls. Compare at the same camera setting with the rejected trial.
+
+The full-body silhouette is the primary acceptance check. Show all eight at matched scale. Narrow shoulders, waist, sleeves and legs, place the hip slightly higher and preserve the original boot and load contacts.
