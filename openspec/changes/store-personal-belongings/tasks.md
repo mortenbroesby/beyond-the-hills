@@ -4,7 +4,7 @@
 - [x] 2. Test two residents, limited room, stack freshness, unequipping, ore, loans, job cargo and blocked transfers. Implement private storage in the simulation.
 - [x] 3. Prove role changes, camp completion, permanent departure, corrupt data rejection, same-build restore and foreign-build rejection.
 - [x] 4. Connect entrance and Pack, show exact transfer amounts and test cancellation without changing stock or orders.
-- [ ] 5. Replay the first harvest with hints off, all four bearings and both starting roles on desktop and phone. Attach captures, PR and build. Review capacity before R3.
+- [ ] 5. Replay the first harvest with hints off, all four bearings and both starting roles on desktop and phone. Attach captures, PR and build. Review capacity before placeable storage.
 
 ## Evidence for [PR #21](https://github.com/mortenbroesby/beyond-the-hills/pull/21)
 

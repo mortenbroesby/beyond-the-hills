@@ -8,7 +8,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
-[Resident implementation roadmap](resident-roadmap.md) · Personal storage, crafting and the first week.
+[Resident implementation roadmap](resident-roadmap.md) · Personal storage, crafting and the first week. Next up are [permanent shops and mines](changes/sustain-valley-resources/design.md) on every map, with blank building interiors in parallel.
 
 **[Resident backpacks](changes/equip-resident-backpacks/tasks.md)** · Try the six quick slots, split a stack and switch tools on a phone. Check density and balance before acceptance.
 
