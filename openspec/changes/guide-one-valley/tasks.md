@@ -1,0 +1,4 @@
+- [ ] 1. Check initiative, stewardship, handoffs, costs, manual override and save behaviour in simulation.
+- [ ] 2. Open in village view, connect zoom and selection, expose planning and guidance, replace the role fork and dismissal.
+- [ ] 3. Check both player layouts, optional lessons, construction, manual harvest and same-build recovery. Update the manual and player roadmap.
+- [ ] 4. Review the handback and camera feel on a physical phone with the owner.
