@@ -1,4 +1,12 @@
 ## Delivery
 - [x] 1. Test fine paths, placement, limits, storage and restore.
-- [ ] 2. Implement footprint validation, picking, preview and multiple chests.
-- [ ] 3. Check both player orientations and four bearings, update evidence and guide.
+- [x] 2. Implement footprint validation, picking, preview and multiple chests.
+- [x] 3. Check both player orientations and four bearings, update evidence and guide.
+
+## Verification
+- Integrated discovery PR #40 at `8e77eb9`. The lost cabin keeps its fixed cache. It cannot grant access to personal storage.
+- `dotnet run --project Tests -c Release` passed 42 groups, including preview rollback, nine pieces, blocked access, overlap, full-footprint removal and private inventory.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` passed at 390×844 and 844×390. Verified all 81 floor targets and chest lid selection across four bearings, sleep, indoor storage, same-build restore, foreign-build rejection and single-use discoveries.
+- [Placement](../../../captures/CottageGrid.png) · [Two beds and two chests](../../../captures/CottageFloor.png) · [Reverse view](../../../captures/CottageReverse.png) · [Woodcutter](../../../captures/InsideWoodcutter.png)
+- `openspec validate --all --strict` passed 41 items. `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed.
+- Physical phone testing remains open, especially the precision of tapping adjacent squares.
