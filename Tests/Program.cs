@@ -560,10 +560,40 @@ foreach(var land in Enum.GetValues<Valley>())
         Explore(t,t.PostX,Town.PostZ+1);
         t.DayTick=Town.DaySeconds*20-1;
         t.Tick(.05f);
-        Check(t.AcceptParcel(t.Day),"Third posting");
+        Check(!t.StartSearch() && t.AcceptParcel(t.Day),"Third posting before search unlock");
     }
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(t.HeroStanding=="Trusted courier" && t.ValidContract(),"Restore third-delivery title");
+    Check(!t.StartSearch(),"Must hear the lead at the post");
+    Explore(t,t.PostX,Town.PostZ+1);
+    Check(t.TakeControl(resident) && !t.StartSearch() && t.TakeControl(t.Adventurer),"Only Runa accepts");
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(t.AcceptParcel(t.Day) && t.StartSearch() && !t.StartSearch(),"Daily route and search coexist");
+    Check(t.TakeControl(resident),"Interrupt the trail");
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidContract() && t.Survey==SurveyState.Searching && t.Contract==ContractState.Open &&
+        t.TakeControl(t.Adventurer),"Dawn and handoff preserve only the search");
+    var shelter=t.SecretAt(Secret.Cabin);
+    Explore(t,shelter.X,shelter.Z+1);
+    int frontier=shelter.X+Math.Sign(shelter.X)*18;
+    var ruin=t.EnterRuin();
+    t.CabinSearched=true;
+    Check(ruin!=null && !t.HelpSurveyor(null) && !t.HelpSurveyor(new RoomVisit(t.Sites[0])) &&
+        !t.Known(frontier,shelter.Z),"Arrival or wrong room gives no reward");
+    Check(t.HelpSurveyor(ruin) && !t.HelpSurveyor(ruin) && t.Coins==6 && t.HeroReputation==3 &&
+        t.CabinSearched && t.LanternCount()==0 && t.Workers[t.Adventurer].Count(Good.Log)==Town.PackSize,
+        "One chart even with a full pack and empty chest");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidContract() && t.Survey==SurveyState.Charted && t.Known(frontier,shelter.Z) &&
+        !t.HelpSurveyor(t.EnterRuin()),"Keep chart after restore");
+    t.Survey=(SurveyState)99;
+    Check(!t.ValidContract(),"Reject undefined survey state");
+    t.Survey=SurveyState.Searching;
+    t.HeroReputation=0;
+    Check(!t.ValidContract(),"Reject unearned search");
     t.HeroReputation=t.Day+1;
     Check(!t.ValidContract(),"Reject impossible reputation");
 }

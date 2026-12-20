@@ -1,5 +1,5 @@
-- [ ] 1. Exercise gating, travel, interruption, recovery and one-time chart on every valley.
-- [ ] 2. Implement search state, eligibility, checkpoint checks and chart discovery.
+- [x] 1. Exercise gating, travel, interruption, recovery and one-time chart on every valley.
+- [x] 2. Implement search state, eligibility, checkpoint checks and chart discovery.
 - [ ] 3. Connect the post, interrupted directions and cabin action. Prove the journey on both Mac layouts.
 - [ ] 4. Update A9, evidence and player instructions. Check cumulative coverage and strict validation.
 - [ ] 5. Assess discovery, reward usefulness and readability on a physical phone with the owner.

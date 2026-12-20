@@ -2460,6 +2460,62 @@ namespace Hills
                         if(town.Coins!=3 || town.HeroReputation!=1 || town.DeliverParcel() ||
                             town.Contract!=ContractState.Paid) throw new Exception("Repeat reward");
                         Debug.Log("VALLEY sealed contract, handoff and single payment passed");
+                        break;
+                    case 472: case 473:
+                        VisitPost();
+                        Advance(28);
+                        // Include supper and overnight work in the checkpoint.
+                        Advance((Town.DaySeconds-town.DayTick/20f+.05f)/speed);
+                        ReadBoard();
+                        SignParcel();
+                        WalkParcel();
+                        Advance(28);
+                        HandInParcel();
+                        if(town.HeroReputation!=frame-470) throw new Exception("Earn trusted standing");
+                        break;
+                    case 474:
+                        VisitPost();
+                        Advance(28);
+                        ReadTrail();
+                        Back();
+                        if(town.Survey!=SurveyState.Unheard || !town.AtPost) throw new Exception("Defer search");
+                        ReadTrail();
+                        toast="";
+                        Shot("SurveyOffer");
+                        return;
+                    case 475:
+                        AcceptTrail();
+                        Back();
+                        RequestVillage();
+                        if(!Save()) throw new Exception("Search checkpoint");
+                        StartValley(saved);
+                        MeetRuna();
+                        ReadTrail();
+                        FollowSurveyor();
+                        Advance(45);
+                        if(!town.AtSecret(Secret.Cabin) || town.Survey!=SurveyState.Searching)
+                            throw new Exception("Resume search");
+                        OpenRoom(town.EnterRuin());
+                        Shot("SurveyShelter");
+                        return;
+                    case 476:
+                        HelpSurveyor();
+                        if(town.Survey!=SurveyState.Charted || town.CabinSearched || town.Coins!=7)
+                            throw new Exception("Rescue without touching chest");
+                        Shot("SurveyRescue");
+                        return;
+                    case 477:
+                        Back();
+                        StartValley(saved);
+                        var shelter=town.SecretAt(Secret.Cabin);
+                        if(town.Survey!=SurveyState.Charted || town.HelpSurveyor(town.EnterRuin()) ||
+                            !town.Known(shelter.X+Math.Sign(shelter.X)*18,shelter.Z))
+                            throw new Exception("Chart recovery");
+                        ReadTrail();
+                        Shot("SurveyChart");
+                        return;
+                    case 478:
+                        Debug.Log("VALLEY Trusted courier search and chart recovery passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
