@@ -243,7 +243,7 @@ namespace Hills
             bool inspect=ripe || crop!=null && !seeds && !gather;
             bool report=age<resultUntil && fieldResult.Length>0;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
-                ripe ? "Ready to harvest" : crop!=null ? $"Growing  ·  {Mathf.CeilToInt((1-crop.Growth)*30)}s" :
+                ripe ? "Ready to harvest" : crop!=null ? $"Growing  ·  {Mathf.CeilToInt((1-crop.Growth)*30/Town.ClockRate)}s" :
                 seeds || gather ? $"Grain seeds  ·  {town.GrainSeeds}" : "Explore for wild seeds";
             string action=packed ? town.AtHall ? "Give hall 1 grain" : "Go home" :
                 inspect ? ripe ? "Harvest" : "View crop" : gather ? "Find seeds" :
@@ -320,7 +320,7 @@ namespace Hills
             string detail=spotIssue ?? (ready?"Tap another spot to move": "Tap the ground to choose a spot");
             var grain=SelectedGrain();
             if(grain!=null && !grain.Ripe)
-                detail=$"Growing  ·  {Mathf.CeilToInt((1-grain.Growth)*30)}s until harvest";
+                detail=$"Growing  ·  {Mathf.CeilToInt((1-grain.Growth)*30/Town.ClockRate)}s until harvest";
             if(Personal && ready)
             {
                 if(gardenTool==PlotKind.Plant)

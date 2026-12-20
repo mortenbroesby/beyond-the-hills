@@ -22,7 +22,7 @@ Willow Inlet has flat coastal fields and the usual starting supplies. Follow the
 ### What difficulty changes
 Easy gives you a hall, a finished bridge and the first supper. It’s a good place to watch how people move between the two banks.
 
-Normal starts with a supply camp, three planks and supper for the first night. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
+Normal starts with a supply camp, three planks and supper for the first night. At the default pace Liv waits 42 seconds before ordering the hall. You can start sooner or pause automatic building. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
 
 Hard starts at camp too, but the first meal is up to you. Fishing is possible before the hall goes up. That makes a day on the river a practical alternative to rushing through the whole chain from grain to bread.
 
@@ -33,7 +33,7 @@ As a resident you can walk into the mist, gather wild seeds, plant a grove, fish
 Leave Marta to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Carry on gardening gives her the next choice. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
-Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. Her council plan shows the yard she has in mind and what she’s waiting for. Looking at a proposal reserves no supplies.
+Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. Her council plan shows the yard she has in mind and what she’s waiting for. Looking at a proposal reserves no supplies.
 
 Automatic building starts on. Turn it off before starting a village or later in Settings to order every building yourself. Existing jobs continue. You can guide Liv herself without changing who plans the village.
 
@@ -76,7 +76,7 @@ A bridge takes a spare plank and a worker from the hall. The village protects th
 
 ## Supper and shelter
 ### A catch today or bread tomorrow?
-A fish feeds one person. A first cast takes eight seconds. With practice the same resident can get that down to five. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
+A fish feeds one person. At 1× a first cast takes 9.6 seconds. Practice brings that down to six. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
 
 The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
 

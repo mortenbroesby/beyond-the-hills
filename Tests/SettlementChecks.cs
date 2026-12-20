@@ -26,9 +26,16 @@ static class SettlementChecks
         sites.Add(new Site { Kind = Kind.Cottage });
         var choice = planner.Choose(sites, 0, 8, 1);
         Check(choice.Ready && choice.Project == Kind.Woodcutter, "Blocked cottage needs supplier");
-        Check(planner.FindYard(choice.Project, 5, (_, x, z) => x == 5 && z == 0) == (5, 0),
+        Check(planner.FindYard(choice.Project, 5, sites, (_, x, z) => x == 5 && z == 0) == (5, 0),
             "Only legal anchor missed");
-        Check(planner.FindYard(choice.Project, 5, (_, _, _) => false) == null, "No legal yard");
+        Check(planner.FindYard(choice.Project, 5, sites, (_, _, _) => false) == null, "No legal yard");
+        foreach (var project in new[]{Kind.Cottage,Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,Kind.Bakery})
+        {
+            Check(planner.FindYard(project, 5, sites, (_, x, z) => z==0 && (x==3 || x==6)) == (6,0),
+                $"Prefer a garden for {project}");
+            Check(planner.FindYard(project, 5, sites, (_, x, z) => z==0 && x==3) == (3,0),
+                $"Never reject the only legal adjacent yard for {project}");
+        }
         sites[1].Suspended = true;
         var paused = planner.Choose(sites, 0, 8, 1);
         Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
@@ -46,7 +53,12 @@ static class SettlementChecks
         var town = Town.NewValley();
         Quiet(town.Tick(0));
         Quiet(town.Tick(.025f));
-        var order = town.Tick(.025f);
+        Quiet(town.Tick(.025f));
+        Check(town.Sites[0].Suspended && town.NextOrder().Detail.Contains("42s"), "Founding needs a quiet opening");
+        Quiet(town.Tick(34.85f));
+        town = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(town, Fields), Fields);
+        Quiet(town.Tick(.05f));
+        var order = town.Tick(.05f);
         Check(order.HallOrdered && !order.HallCompleted, "Steward founding order");
         Quiet(town.Tick(.05f));
         var finish = town.Tick(30);
@@ -92,7 +104,7 @@ static class SettlementChecks
             var preview = b.NextOrder();
             b.Tick(0);
             Check(preview == b.NextOrder() && before == JsonSerializer.Serialize(b, Fields), "Preview changed camp");
-            b.Tick(.05f);
+            b.Tick(35);
             Check(preview.Ready && preview.Project == Kind.Hall && !b.Sites[0].Suspended, "Founding differs from preview");
         }
 

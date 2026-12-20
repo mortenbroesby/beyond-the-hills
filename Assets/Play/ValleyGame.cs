@@ -278,7 +278,7 @@ namespace Hills
             {
                 if(panel==Panel.Room) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
-                Advance(Min(.25f,Time.unscaledDeltaTime));
+                AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
                 return;
             }
             if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) EnterValley();
@@ -299,7 +299,7 @@ namespace Hills
             if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
             if(panel!=Panel.Map) return;
             InputMap();
-            Advance(Min(.25f,Time.unscaledDeltaTime));
+            AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
         }
 
         // Keep fades responsive while a panel has paused the simulation.
@@ -310,7 +310,10 @@ namespace Hills
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
 
-        void Advance(float dt)
+        void AdvanceFrame(float elapsed) => Advance(elapsed*Town.ClockRate, elapsed);
+
+        // Scripted proofs advance in valley seconds. Camera follow uses wall time.
+        void Advance(float dt,float? elapsed=null)
         {
             float seconds=paused ? 0 : dt*speed;
             bool had=town.Recipe;
@@ -382,7 +385,7 @@ namespace Hills
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
-            float blend=reduced ? 1 : 1-Exp(-dt*12);
+            float blend=reduced ? 1 : 1-Exp(-(elapsed??dt)*12);
             world.Size=Lerp(world.Size,zoom,blend);
             if(follow>=0)
             {

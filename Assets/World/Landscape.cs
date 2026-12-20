@@ -190,7 +190,9 @@ namespace Hills
             var habitat=Habitat(x,z);
             density=Lerp(density,.93f,habitat.r*.68f);
             density*=1-.4f*habitat.b;
-            if(Abs(x)<10 && Abs(z)<9) density*=.36f;
+            // Keep the centre open, then blend into the existing forest.
+            // Harvestable firs are separate plots and remain at the camp.
+            density*=SmoothStep(0,1,InverseLerp(7,15,Sqrt(x*x+z*z)));
             if(Roll()>.48f*density || town.Rise(col,row)>30)
             {
                 if(Roll()<.21f)

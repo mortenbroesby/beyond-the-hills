@@ -44,7 +44,7 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 | [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
 | [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
 
-On Normal and Hard, Liv orders the hall at the start. If you turned **Automatic building** off, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
+On Normal and Hard you have [42 seconds at 1×](captures/PortraitCamp.png) to look around before Liv orders the hall. Choose **Build** in **Found the village** to start sooner, or turn off **Automatic building** to stay at camp as long as you like. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, the first workshop or cottage order comes about 1 minute 24 seconds into the day on Normal and Hard, or after 42 seconds on Easy.
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
@@ -54,7 +54,7 @@ On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order 
 
 Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
-Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
+Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. Travel and tool pickup take extra time.
 
 Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall’s six starter chests hold twelve of each. Each additional [public chest](#go-inside) adds two. At the limit, new production of that good waits. After Efficient sawing, choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
 
@@ -92,11 +92,11 @@ After founding the hall, open **Build → House of Learning** or **More → Know
 
 Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [map](captures/Knowledge.png) or [phone layout](captures/KnowledgePhone.png) to see who is studying and how much time remains.
 
-| Study | Staffed time | What changes |
+| Study | Staffed time at 1× | What changes |
 | --- | --- | --- |
-| Workshop practice | 20 seconds | Opens the fisher hut and both branches |
-| Improved milling | 40 seconds | Each grain yields two flour at the windmill |
-| Efficient sawing | 40 seconds | Opens the warehouse and gives three planks per log at the sawmill |
+| Workshop practice | 24 seconds | Opens the fisher hut and both branches |
+| Improved milling | 48 seconds | Each grain yields two flour at the windmill |
+| Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
 
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing a study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
@@ -170,7 +170,7 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Fishing for supper
 
-- **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
+- **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
 Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
@@ -204,7 +204,7 @@ These tips follow your actual actions. Dismiss them with **×** at any time. To 
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
-A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
@@ -246,19 +246,19 @@ To visit another resident, tap them in the overview or select them in **People**
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** when you want the resident to tend their crops again. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 36 seconds at 1×. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** when you want the resident to tend their crops again. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
 ### Find seeds and grow a grove
 
-You start with four grain seeds and three fir seeds. Check [Hall stores](captures/PackStores.png) in your pack or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
+You start with four grain seeds and three fir seeds. Check [Hall stores](captures/PackStores.png) in your pack or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 54 seconds at 1× to mature.
 
 Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
 
 Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. On the [last strike](captures/FirCut.gif) the trunk tips over and wood chips scatter. Reduced motion skips the fall and chips. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
-A planted fir grows through [four stages](captures/FirGrowth.gif). The seedling becomes a sapling after 15 seconds of valley time, a young fir at 30 seconds and a mature fir at 45 seconds. Only mature firs can be cut.
+A planted fir grows through [four stages](captures/FirGrowth.gif). The seedling becomes a sapling after 18 seconds at 1×, a young fir at 36 seconds and a mature fir at 54 seconds. Only mature firs can be cut.
 
 ### Follow a log
 
@@ -272,9 +272,9 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 ### Leave someone in charge
 
-Liv starts as steward and still works ordinary jobs. Guiding Liv leaves her appointment intact. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
+Liv starts as steward and still works ordinary jobs. Guiding Liv leaves her appointment intact. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and favours open ground between buildings. She weighs the extra walking against the space a garden would gain. When land is tight she can build right next door, and so can you. Looking at her plan or restoring a save keeps the same roll.
 
-In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
+In the council, tap **Expansion** to switch between **Relaxed** (default, 42 seconds between planning checks at 1×) and **Brisk** (6 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
@@ -305,9 +305,9 @@ At the hall, select a neighbour who is available there to [give, take or swap to
 For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
-2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
+2. A first haul takes 3.6 seconds at 1×. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
 3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall**. On arrival, open [Craft → Metalwork](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
-4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
+4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.8 seconds at 1×, an axe fells in one strike instead of two, and a hammer cuts construction work from 4.8 seconds to 3.6. Deliveries still take time.
 
 ### Settings and saves
 

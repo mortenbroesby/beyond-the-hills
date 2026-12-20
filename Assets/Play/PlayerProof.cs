@@ -790,7 +790,10 @@ namespace Hills
                     case 142:
                         Advance(600);
                         if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
-                        town.TakeCharge();
+                        // Capture a default village after the separate Brisk check.
+                        StartValley();
+                        AdvanceFrame(720);
+                        if(town.Beds<4 || !town.Recipe) throw new Exception("Relaxed village growth");
                         Village();
                         Centre();
                         toast="";
@@ -1930,6 +1933,8 @@ namespace Hills
                         Advance(40);
                         if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
                             throw new Exception("Manual settlement must wait");
+                        if(!town.SetPlanning(true) || !town.Sites[0].Suspended)
+                            throw new Exception("Resuming should leave time for manual founding");
                         toast="";
                         Shot("NormalCamp");
                         return;
@@ -1950,7 +1955,7 @@ namespace Hills
                         difficulty=Difficulty.Hard;
                         StartGuidedProof();
                         if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
-                        for(int i=0;i<110;i++) Advance(.05f);
+                        for(int i=0;i<110;i++) AdvanceFrame(.06f);
                         if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                             throw new Exception("Camera left the fisherman");
                         paused=true;
@@ -1965,13 +1970,15 @@ namespace Hills
                         }
                         paused=false;
                         speed=1;
-                        if(town.Sites[0].Progress<=0 || town.Available(Good.Plank)!=2)
-                            throw new Exception("Hall crew did not get started while fishing");
+                        if(!town.Sites[0].Suspended || town.Available(Good.Plank)!=3 || System.Math.Abs(town.DayTick+town.Fraction-110)>.001f)
+                            throw new Exception("Opening cast should precede founding at the slower pace");
                         toast="";
                         Shot("HardFishing");
                         return;
                     case 376:
-                        Advance(42);
+                        AdvanceFrame(36);
+                        if(town.Sites[0].Suspended || town.HallReady) throw new Exception("Delayed hall order");
+                        AdvanceFrame(48);
                         if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                             throw new Exception("Hard steward opening");
                         difficulty=Difficulty.Easy;
@@ -2002,8 +2009,8 @@ namespace Hills
                         StartTutorial(Lesson.Resident);
                         if(site>=0 || follow>=0 || panel!=Panel.Map) throw new Exception("Inspector hid lesson");
                         TurnLesson(1);
-                        if(town.Workers[0].Task!=Work.Fishing || town.Sites[0].Suspended || !Save())
-                            throw new Exception("Fishing and delegated founding must coexist");
+                        if(town.Workers[0].Task!=Work.Fishing || !town.Sites[0].Suspended || !Save())
+                            throw new Exception("Fishing should start before delegated founding");
                         StartValley(saved);
                         if(town.LessonPage!=1 || town.Tutorial!=Lesson.Resident) throw new Exception("Tutorial page restore");
                         toast="";
