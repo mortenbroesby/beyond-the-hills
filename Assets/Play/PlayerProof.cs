@@ -596,6 +596,21 @@ namespace Hills
                         if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
                             ValleyWorld.WalkCycle(0,.05f,false)!=0 || ValleyWorld.WalkCycle(.25f,0,false)!=0)
                             throw new Exception("Walking cadence");
+                        var gait=new ValleyWorld.WalkingRig();
+                        var across=ValleyWorld.WalkingRig.ProjectStep(new Vector2(1,1));
+                        var away=ValleyWorld.WalkingRig.ProjectStep(new Vector2(1,-1));
+                        if(Mathf.Abs(across.x-1)>.001f || across.y!=0 || away.x!=0 || away.y<=0)
+                            throw new Exception("Steps misaligned with isometric travel");
+                        float landing=gait.Pose(0,1,false,0,false,across,0).y;
+                        float compressed=gait.Pose(.09f,1,false,0,false,across,0).y;
+                        float passing=gait.Pose(.32f,1,false,0,false,across,0).y;
+                        float carrying=gait.Pose(.09f,1,false,0,true,across,0).y;
+                        float stopping=gait.Pose(.32f,.5f,false,0,false,across,1).y;
+                        if(stopping>=0 || gait.Pose(0,0,false,0,false,across,0)!=Vector3.zero)
+                            throw new Exception("Missing planted stop");
+                        if(compressed>=landing-.005f || passing<=landing || carrying>=compressed)
+                            throw new Exception($"Missing weight transfer {landing} {compressed} {passing} {carrying}");
+                        Debug.Log($"VALLEY weight transfer {landing} {compressed} {passing} {carrying}");
                         var poses=new System.Collections.Generic.HashSet<Vector2>();
                         for(int sample=0;sample<32;sample++)
                         {
@@ -604,8 +619,20 @@ namespace Hills
                             var right=ValleyWorld.WalkingRig.Foot((phase+.5f)%1);
                             if(left.y<0 || right.y<0 || (left.y>0 && right.y>0))
                                 throw new Exception("Walking needs a supporting foot");
+                            // A side-on boot must retain depth through the stride.
+                            gait.Pose(phase,1,true,2,false,across,0);
+                            float minDepth=float.MaxValue,maxDepth=float.MinValue;
+                            foreach(var point in gait.Skin.vertices)
+                            {
+                                if(point.y>.1f) continue;
+                                minDepth=Mathf.Min(minDepth,point.z);
+                                maxDepth=Mathf.Max(maxDepth,point.z);
+                            }
+                            if(maxDepth-minDepth<.008f)
+                                throw new Exception("Missing boot volume at "+phase);
                             poses.Add(left);
                         }
+                        Destroy(gait.Skin);
                         if(poses.Count!=32) throw new Exception("Repeated walking pose");
                         Debug.Log($"VALLEY interpolated visitor and stationary frame passed, steps/s {stroll} strolling, {road} on road");
                         break;
