@@ -56,7 +56,12 @@ A project can have up to three builders. The carrier who brings the last load co
 Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. Better tools shorten the work at the site, but a long walk to the hall still takes just as long.
 
 ### When production stops
-The camp has space for four of each listed good. The hall holds twelve of each. When a store fills, production of that good can wait even with an idle worker and raw materials nearby. A warehouse adds another twelve spaces per good for one plank.
+The camp has space for four of each listed good. The hall holds twelve of each. When a store fills, production of that good can wait even with an idle worker and raw materials nearby. After Efficient sawing, a warehouse adds twelve spaces per good for one plank.
+
+### House of Learning
+Build a House of Learning for one plank. Open Village knowledge at the school and assign a villager. The tower lights up when your scholar arrives. Study stops when they leave. You can switch studies without losing work.
+
+Workshop practice opens the fisher hut and two more studies. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
 
 ## Roads, rivers and crossings
 ### A shortcut you can see
@@ -71,7 +76,7 @@ A bridge takes a spare plank and a worker from the hall. The village protects th
 
 ## Supper and shelter
 ### A catch today or bread tomorrow?
-A fish feeds one person. A first cast takes eight seconds. With practice the same resident can get that down to five. A fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
+A fish feeds one person. A first cast takes eight seconds. With practice the same resident can get that down to five. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
 
 The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
 

@@ -15,8 +15,10 @@ Open review question for the owner: do the painted workshops and carved frame fe
 
 - [x] 5. Test and implement construction, travel, occupation, interruptions, saves and both placement gates.
 - [x] 6. Model a schoolhouse, show occupancy, connect Build, inspector and Knowledge.
-- [ ] 7. Check both player layouts, build and review a browser preview and record evidence.
+- [x] 7. Check both player layouts, build and review a browser preview and record evidence.
 
 The Release suite now passes 48 checks, including a real unseeded Hard opening on all four maps. With no starting meals and no bridge the crew founds the hall, opens the woodcutter, sawmill and school, staffs Workshop practice and builds two fisher huts in time for all eight villagers to eat. Tests also cover denied orders, arrival, suspended work, demolition, duplicate schools, retained progress and recovery. Focused older scenes that isolate fishery or warehouse behaviour explicitly seed their prerequisite.
 
 Unity 6000.3.31f1 `ValleyBuild.Mac` at 7e03aff passed `-valleyProof` at 390 × 844 and 844 × 390 (VALLEY PASS 110.45). Cases 472–480 build the school, verify the walk, lit and unlit lantern, study checkpoint and separate unlocks. Inspected four bearings and corrected a clipped inspector heading. See [occupied school](../../../captures/LearningHouse.png), [Build before research](../../../captures/PortraitBuildEnd.png) and [active map](../../../captures/KnowledgePhone.png). The earlier 40cf262 hall trial is superseded.
+
+WebGL at 7e03aff loaded on the tunnel in Chrome phone emulation. The first test tapped an invalid yard and placement stayed blocked. A second run on the local copy placed a school on clear ground, observed delivery of the plank and reached the unstaffed school. The Mac player verifies arrival and unlocks. Final colour states are covered by [show-built-models](../show-built-models/tasks.md).
