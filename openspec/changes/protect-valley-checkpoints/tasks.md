@@ -1,0 +1,4 @@
+- [ ] 1. Measure real and stress pairs and reproduce damaged marker recovery in isolation.
+- [ ] 2. Harden storage and validation, compare capacity alternatives and test failed writes.
+- [ ] 3. Verify both checkpoints across packaged Mac and Web restarts, including fallback and build isolation.
+- [ ] 4. Run checks and record limits, instructions and follow-up evidence.
