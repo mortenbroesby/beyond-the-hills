@@ -66,6 +66,58 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var placement=new Town();
+var sideStep=placement.Workers[0];
+sideStep.X=-3;
+sideStep.Z=0;
+sideStep.OffsetX=sideStep.OffsetZ=0;
+Check(placement.CanPlace(Kind.Cottage,-5,0),"Clear beside the route");
+sideStep.OffsetX=-.45f;
+Check(!placement.CanPlace(Kind.Cottage,-5,0),"Do not build over a passing villager");
+
+var project=new Town();
+Check(project.Place(Kind.Cottage,-5,0),"Order cottage");
+Until(project,()=>project.Carried(Good.Plank)==1);
+var carrier=project.Workers.Single(w=>w.Cargo==Good.Plank);
+Check(carrier.X==0 && carrier.Z==1 && project.Available(Good.Plank)==2,"Load at hall");
+Until(project,()=>carrier.Task==Work.Processing);
+var plot=project.Sites[1];
+Check(plot.Planks==1 && plot.Progress==0,"Delivery alone cannot raise a house");
+project.Tick(2.5f);
+Check(plot.Stage==2 && plot.Progress>0.33f && plot.Progress<0.66f,"Frame after on-site work");
+float fitted=plot.Progress;
+carrier.X++;
+project.Tick(.05f);
+Check(plot.Progress==fitted,"An absent builder makes no progress");
+project.Suspend(1);
+project.Tick(8);
+project=JsonSerializer.Deserialize<Town>(Save(project),options);
+plot=project.Sites[1];
+Check(plot.Progress==fitted && plot.Planks==1,"Suspension and restore retain fitted work");
+var replacement=project.Workers[5];
+replacement.Gear=Gear.Hammer;
+project.Suspend(1);
+Until(project,()=>replacement.Task==Work.Processing);
+Check(plot.Progress==fitted,"Returning to site preserves frame");
+project.Tick(1.3f);
+Check(plot.Stage==3 && plot.Progress>0.66f && !plot.Complete,"Roof before completion");
+project.Tick(1.5f);
+Check(plot.Complete && project.Available(Good.Plank)==2,"Finish remaining work without another plank");
+
+var masonry=new Town();
+masonry.Stock[(int)Good.Stone]=1;
+Check(masonry.Place(Kind.Bakery,5,4),"Order a bakery with insufficient stone");
+Until(masonry,()=>masonry.Sites[1].Stones==1);
+masonry.Tick(10);
+Check(masonry.Sites[1].Stage==0 && masonry.Sites[1].Planks==1,"Missing stone holds the plot");
+masonry.Stock[(int)Good.Stone]++;
+Until(masonry,()=>masonry.Carried(Good.Stone)==1);
+Check(masonry.Sites[1].Stage==0 && masonry.Sites[1].Stones==1,"Stone in transit cannot count");
+Until(masonry,()=>masonry.Sites[1].Stage==1);
+Check(masonry.Sites[1].Stones==2 && masonry.Workers.Any(w=>w.Task==Work.Processing &&
+    w.SiteIndex==1 && w.X==5 && w.Z==5),"Last delivery starts foundation work at the gate");
+Console.WriteLine("Passed hall dispatch, material shortages, three stages, interruption and builder handoff.");
+
 var stick=Town.NewValley();
 var pilot=stick.Workers[0];
 stick.MoveTo(6,1);
@@ -78,7 +130,7 @@ Check(pilot.X==stopped && stick.AtHall,"Release brakes without snapping or losin
 stick.Tick(.5f,0,.4f);
 Check(pilot.Z>1.3f && pilot.Z<1.6f,"Partial tilt walks more slowly");
 stick.Tick(.5f,0,-1);
-Check(pilot.Z>=.5f && pilot.Z<1,"Stop against the hall");
+Check(pilot.Z>=.69f && pilot.FootZ>=.69f && pilot.Z<1,"Stop against the hall");
 stick.Tick(1,1,-1);
 Check(pilot.X>1.5f,"Slide along a blocked wall");
 stick=JsonSerializer.Deserialize<Town>(Save(stick),options);
@@ -955,7 +1007,7 @@ for(int tick=0; tick<7*20*Town.DaySeconds; tick++)
         for(int j=0; j<i; j++)
             if(steps.Workers[j].Task!=Work.Sleeping)
                 Check(FootGap(w,steps.Workers[j])>=.3f, "Keep space between walkers in the first week");
-        Check(!steps.Sites.Any(s=>Town.Body(s.X,s.Z).Contains(Town.Fine(w.FootX),Town.Fine(w.FootZ))), "Keep visible feet outside buildings");
+        Check(!steps.Sites.Any(s=>Math.Abs(w.FootX-s.X)<1.69f && Math.Abs(w.FootZ-s.Z+.5f)<1.19f), "Keep a boot width clear of walls");
     }
 }
 Check(peakStep<=.28f, "No gate jumps");

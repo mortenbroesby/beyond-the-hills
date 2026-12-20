@@ -23,7 +23,12 @@ namespace Hills
         public bool Forester = true;
         public bool Sown;
         public string Status = "Awaiting supplies";
+        // Delivered stock is separate from the fraction of labour already fitted.
         public float Progress;
+        public int Stage => Complete ? 4 : Progress<=0 ? 0 : Progress<1f/3 ? 1 : Progress<2f/3 ? 2 : 3;
+        public string Phase => Stage switch {
+            1 => "Foundation", 2 => "Timber frame", 3 => "Enclosure", _ => ""
+        };
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
         public Good Ready;
         public int ReadyCount;
@@ -152,7 +157,7 @@ namespace Hills
             foreach (Worker w in Workers)
             {
                 if (w.Task == Work.Recover && body.Overlaps(StepArea(w.PickupX, w.PickupZ))) return false;
-                if (body.Contains(Fine(w.X), Fine(w.Z))) return false;
+                if (body.CrowdsWall(w.X,w.Z) || body.CrowdsWall(w.FootX,w.FootZ)) return false;
                 if (w.Steps > 0)
                 {
                     int next=w.Path[w.Cursor],nx=CellX(next),nz=CellZ(next);
@@ -386,7 +391,7 @@ namespace Hills
             }
             if (free == null)
             {
-                s.Status = "Waiting for carrier";
+                s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
             if (product == Good.Grain && !s.Sown && GrainSeeds <= 0)
@@ -408,7 +413,7 @@ namespace Hills
             free.Revision = -1;
             if (product == Good.Log) return;
             free.Status = load == Good.None ? "Walking to " + s.Kind : "Delivering " + load;
-            s.Status = free.Name + " en route";
+            s.Status = !s.Complete && load!=Good.None ? free.Name+" bringing "+load : free.Name+" en route";
         }
 
         // A shed shares the managed grove with the player. Reserve the destination
@@ -537,7 +542,6 @@ namespace Hills
                     if (w.Cargo == Good.Plank) s.Planks++;
                     if (w.Cargo == Good.Stone) s.Stones++;
                     w.Cargo = Good.None;
-                    s.Progress = (s.Planks + s.Stones) / (float)(2 + StoneCost(s.Kind));
                     if (s.Stones < StoneCost(s.Kind)) { w.GoHome(); return; }
                 }
                 else
@@ -558,18 +562,29 @@ namespace Hills
                     : w.Product == Good.Biscuit ? 160 : 80;
                 w.Timer = VillageWork(w,w.Timer);
                 w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
-                s.Status = w.Status;
+                if (!s.Complete)
+                    w.Timer = Math.Max(1,(int)Math.Round(w.Timer*(1-s.Progress)));
+                s.Status = s.Complete ? w.Status : w.Name+" building";
                 return;
             }
-            if (--w.Timer > 0) return;
             if (!s.Complete)
             {
+                if (w.Task!=Work.Processing || s.Suspended || s.Planks<1 || s.Stones<StoneCost(s.Kind)) return;
+                if (!Walk(w,s.X,s.Z+1)) return;
+                // Divide the remaining work over this builder's remaining ticks.
+                if (w.Timer>1)
+                {
+                    s.Progress += (1-s.Progress)/w.Timer;
+                    w.Timer--;
+                    return;
+                }
                 w.Learn(Gear.Hammer);
                 s.Progress = 1;
                 s.Complete = true;
                 w.GoHome();
                 return;
             }
+            if (--w.Timer > 0) return;
             Good input = Input(w.Product);
             if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
             s.Ready = w.Product;

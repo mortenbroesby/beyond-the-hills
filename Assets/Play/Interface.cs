@@ -364,7 +364,8 @@ namespace Hills
             }
 
             WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
-            Heading(s.Kind+" "+(site+1),s.Suspended?"Suspended":s.Status);
+            string activity=s.Suspended?"Suspended":s.Status;
+            Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
 
             if(s.Complete && s.Kind==Kind.Cottage)
             {

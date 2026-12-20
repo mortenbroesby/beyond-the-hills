@@ -90,8 +90,8 @@ namespace Hills
             }
             if(!site.Complete)
             {
-                if(site.Planks>0) Add(1,0,5,2);
-                if(site.Stones>0) Add(2,4,5,2);
+                if(site.Stage<2 && site.Planks>0) Add(1,0,5,2);
+                if(site.Stage==0 && site.Stones>0) Add(2,4,5,2);
                 return;
             }
             if(site.Kind!=Kind.Sawmill)

@@ -227,6 +227,19 @@ namespace Hills
             Kind.Bakery => .79f, Kind.Cottage => .62f, _ => .8f
         });
 
+        Transform Construction(Site site,float width)
+        {
+            int tile=3*((int)site.Kind-1)+site.Stage-1;
+            var root=Root("Construction",site.X,site.Z);
+            var cell=new Rect(tile%5*400,tile/5*400,400,400);
+            // Tools/frames.swift centres each deck at (200,274). Leave the near
+            // half step clear for the builder, as in FloorPivot.
+            float apron=.5f/Sqrt(2)/width;
+            Frame(Draw("Paint",quad,paint,root),"Frames",cell,width,
+                new Vector2(.5f+apron,.315f-apron/Sqrt(3)),cast:SunShadow(root,width));
+            return root;
+        }
+
         Transform FinishedBuilding(Kind kind,int x,int z)
         {
             float width=BuildingWidth(kind);
@@ -310,15 +323,15 @@ namespace Hills
             for (int i=0;i<town.Sites.Count;i++)
             {
                 var site=town.Sites[i];
-                int stage=site.Complete ? 3 : site.Progress>=.55f ? 2 : site.Progress>0 ? 1 : 0;
+                int stage=site.Stage;
                 int x=site.X,z=site.Z;
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
-                int key=stage+4*(int)site.Kind;
-                if (RouteAt(x-1,z+1)) key|=32;
-                if (RouteAt(x+1,z+1)) key|=64;
-                if (!site.Complete && site.Planks>0) key|=128;
-                if (!site.Complete && site.Stones>0) key|=256;
+                int key=stage+8*(int)site.Kind;
+                if (RouteAt(x-1,z+1)) key|=64;
+                if (RouteAt(x+1,z+1)) key|=128;
+                if (!site.Complete && site.Planks>0) key|=256;
+                if (!site.Complete && site.Stones>0) key|=512;
                 if (i<houses.Count)
                 {
                     if (stages[i]==key && houses[i].position==Ground(x,z)) continue;
@@ -331,9 +344,8 @@ namespace Hills
                 float radius=width*.38f;
                 houses[i]=stage switch {
                     0 => Place("Yard",0,x,z,width,radius),
-                    1 => Place("Yard",1,x,z,width,radius),
-                    2 => Place("Nordic",3,x,z,width,radius),
-                    _ => FinishedBuilding(site.Kind,x,z)
+                    4 => FinishedBuilding(site.Kind,x,z),
+                    _ => Construction(site,width)
                 };
                 houses[i].name=site.Kind.ToString();
                 Outfit(houses[i],site);

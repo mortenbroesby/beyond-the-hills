@@ -36,6 +36,8 @@ A day lasts four minutes at normal speed. Open the [day report](captures/Week.pn
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
+**Watch a house go up.** Select the site to see who is bringing supplies from the hall. The last carrier stays to build. The percentage measures work at the gate. Watch the floor go down, the timber frame rise and the roof take shape. Suspend the project and the builder walks away. The next builder picks up where they left off. Cancel it and villagers recover the materials.
+
 Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
 
 ### Happiness and warnings
@@ -138,6 +140,8 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 Serve the web export over HTTP. On a trusted network, run `python3 -m http.server 8874 --bind 0.0.0.0 --directory Builds/Web` and open the Mac's LAN address on port 8874. Check both phone orientations. The WebGL player shares the Mac game's C# and art. There is no native iOS package or cloud sync.
 
 ## Captures
+
+[Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)
 
 [Waterwheel in motion](captures/Waterwheel.gif) · [Portrait sawmill](captures/PortraitWheel.png) · [Timber crossing](captures/Crossing.png) · [Walking across the bridge](captures/BridgeWalk.png) · [Windmill at work](captures/Milling.png) · [Portrait crossing](captures/PortraitBridge.png)
 

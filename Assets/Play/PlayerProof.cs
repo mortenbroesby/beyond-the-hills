@@ -45,9 +45,14 @@ namespace Hills
                 if(type==LogType.Exception || type==LogType.Error || type==LogType.Assert) playerError=true;
             };
             Application.runInBackground=true;
-            ValleySave.Prefix="proof.";
-            PlayerPrefs.DeleteKey("proof.0");
-            PlayerPrefs.DeleteKey("proof.1");
+            // Concurrent packaged builds share the same macOS preferences.
+            ValleySave.Prefix="proof."+Guid.NewGuid().ToString("N")+".";
+            Application.quitting += () =>
+            {
+                foreach(string suffix in new[]{"0","1","head"})
+                    PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
+                PlayerPrefs.Save();
+            };
         }
         void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
         void ProofStep()
@@ -728,6 +733,43 @@ namespace Hills
                     case 270: Shot("Departure"); break;
                     case 271:
                         Debug.Log("VALLEY hardship, warnings and departure restore passed");
+                        StartValley();
+                        TakeCharge(false);
+                        toast="";
+                        if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Cottage site");
+                        SelectSite(1,true);
+                        world.Size=zoom=2.7f;
+                        if(narrow) Deselect();
+                        else world.Focus(-7.15f,-2.15f);
+                        break;
+                    case 272: case 274: case 276: case 278:
+                        int stage=(frame-270)/2;
+                        for(int tick=0;tick<200 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
+                        if(town.Sites[1].Stage!=stage) throw new Exception("Missing stage "+stage);
+                        break;
+                    case 273: Shot("Foundation"); break;
+                    case 275: Shot("TimberFrame"); break;
+                    case 277: Shot("Enclosure"); break;
+                    case 279: Shot("FinishedCottage"); break;
+                    case 280:
+                        // Check the whole figure and load on either side of the cottage.
+                        var passer=town.Workers[0];
+                        passer.Cargo=Good.Plank;
+                        var person=world.transform.Find(passer.Name);
+                        foreach(bool near in new[]{true,false})
+                        {
+                            passer.HasPreviousFoot=false;
+                            passer.OffsetX=passer.OffsetZ=0;
+                            passer.X=-5+(near ? 1.25f : -1.25f);
+                            passer.Z=near ? .75f : -1.75f;
+                            world.Refresh(0);
+                            foreach(string part in new[]{"Walk","Bundle"})
+                            {
+                                float offset=Vector3.Dot(person.Find(part).position-world.Ground(-5,0),world.View.transform.forward);
+                                if(near ? offset>=0 : offset<=0) throw new Exception("Wall clipping "+part);
+                            }
+                        }
+                        Debug.Log("VALLEY cottage stages and wall depth passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }

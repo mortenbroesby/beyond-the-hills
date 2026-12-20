@@ -74,6 +74,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 **Try a garden.** [Decorate the village](README.md#decorate-the-village) from the troll menu. [Play as a villager](README.md#play-as-a-villager) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
+**Watch construction.** The hall sends one load at a time. A plot stays marked until all its supplies arrive and a villager starts work at the gate. The [foundation, timber frame and enclosure](README.md#captures) show thirds of the labour. The last carrier can do the building. A replacement brings their own tools and experience to the remaining work.
+
 **Try competing orders.** In a fresh valley, pause with **Space** and place a farm and a bakery. Prioritise one before resuming. Only one starting plank is free for those two sites. Switching priority after dispatch affects future assignments. To recall the load, suspend its destination. Resume keeps staged supplies. Cancelling an unfinished site removes it and workers collect its staged supplies at the former gate.
 
 [Current quantities](#two-sets-of-numbers) · [Controls](Assets/Play/ValleyGame.cs) · [Production and roads](Tests/Program.cs)
@@ -559,7 +561,7 @@ Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-e
 | [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
-| [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
+| [12 · Construction](#decision-12) | Deliver from the hall, build in three visible phases, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Pairs share cottages. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |

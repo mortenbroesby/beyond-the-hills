@@ -20,6 +20,12 @@ namespace Hills
             Height = height;
         }
 
+        // Leave room for both boots, including when passing along a wall.
+        public float ClearX => .5f*Width/Town.Subdivisions+.2f;
+        public float ClearZ => .5f*Height/Town.Subdivisions+.2f;
+        public bool CrowdsWall(float x,float z) =>
+            Math.Abs(x-CentreX)<ClearX && Math.Abs(z-CentreZ)<ClearZ;
+
         public bool Contains(int gx, int gz) => GX <= gx && gx <= MaxGX && GZ <= gz && gz <= MaxGZ;
         public bool Overlaps(GridFootprint other) =>
             GX <= other.MaxGX && other.GX <= MaxGX && GZ <= other.MaxGZ && other.GZ <= MaxGZ;

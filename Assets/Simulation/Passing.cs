@@ -38,9 +38,9 @@ namespace Hills
                 foreach (Site s in Sites)
                 {
                     var body = Body(s.X,s.Z);
-                    if (!body.Contains(Fine(w.FootX),Fine(w.FootZ))) continue;
+                    if (!body.CrowdsWall(w.FootX,w.FootZ)) continue;
                     float x = w.FootX-body.CentreX, z = w.FootZ-body.CentreZ;
-                    float width = .5f*body.Width/Subdivisions, depth = .5f*body.Height/Subdivisions;
+                    float width = body.ClearX, depth = body.ClearZ;
                     if (width-Math.Abs(x)<depth-Math.Abs(z))
                         w.OffsetX += (x<0 ? -width-.01f : width+.01f)-x;
                     else w.OffsetZ += (z<0 ? -depth-.01f : depth+.01f)-z;

@@ -99,6 +99,8 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 
 ### Reusing the illustrations
 
+The [building stages](Assets/Resources/Frames.png) use three consecutive cells per buildable kind in reading order, wrapping at five columns. Rebuild the atlas with `swift Tools/frames.swift` on macOS. Compare [the cottage sequence](README.md#captures) with reference 02. Keep people and delivered goods separate from the timberwork.
+
 The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) uses the same cottage variants as the settlement. The windmill button retains a compact painted silhouette for recognition. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
 The [riverside sheet](Assets/Resources/Riverside.png) pairs red and blue cottages with the timber crossing and granite outcrops. Keep both stone landings on the bridge path. The feet of a [traveller crossing](captures/BridgeWalk.png) should follow the deck. Carry diagonal paths through corners and leave strips of grass between separate routes.

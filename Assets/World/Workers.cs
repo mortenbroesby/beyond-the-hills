@@ -69,6 +69,26 @@ namespace Hills
         internal static float WalkCycle(float distance,float seconds,bool stroll) =>
             Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
 
+        // Upright paintings have a single depth at the plot centre. Near a
+        // corner that can put a walker on the wrong side of an entire wall.
+        // Shift only the figure and pack along the orthographic sight line.
+        Vector3 WallDepth(Vector2 feet,Vector3 ground)
+        {
+            Vector3 axis=View.transform.forward;
+            foreach(var site in town.Sites)
+            {
+                var body=Town.Body(site.X,site.Z);
+                float x=feet.x-body.CentreX, z=feet.y-body.CentreZ;
+                if(Abs(x)>2 || Abs(z)>1.5f) continue;
+                float depth=Vector3.Dot(ground-Ground(site.X,site.Z),axis);
+                // The camera looks towards increasing X and decreasing map Z.
+                bool front=x < -1.5f || z > 1;
+                float shift=front ? Min(0,-.10f-depth) : Max(0,.10f-depth);
+                if(shift!=0) return axis*shift;
+            }
+            return Vector3.zero;
+        }
+
         void Animate(float delta,bool reduced)
         {
             if(walkers.Count!=town.Workers.Count)
@@ -108,6 +128,9 @@ namespace Hills
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
+                bool building=w.Task==Work.Processing && w.SiteIndex>0 &&
+                    !town.Sites[w.SiteIndex].Complete;
+                if(building) actor.Rear=true;
                 if (chopping)
                 {
                     // Stand beside the trunk, facing it, instead of behind its crown.
@@ -134,6 +157,12 @@ namespace Hills
                     actor.Rear,w.Face,w.Cargo!=Good.None);
                 float height=Heights[w.Face];
                 Frame(actor.Body,FolkSheet(w.Face),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
+                if(building && !reduced)
+                {
+                    float strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
+                    actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,
+                        (actor.Flip ? 1 : -1)*strike*8);
+                }
                 if (chopping && !reduced)
                 {
                     // Wind up slowly and strike quickly around the boot pivot.
@@ -146,6 +175,8 @@ namespace Hills
                 // shoulders while the shadow and the camera stay on the ground.
                 float sway=reduced || chopping ? 0 : 1.1f*weight*Sin(actor.Cycle*2*PI);
                 if(sway!=0) actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
+                Vector3 depthShift=WallDepth(pos,actor.Root.position);
+                actor.Body.transform.position+=depthShift;
                 actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
                 {
@@ -156,6 +187,7 @@ namespace Hills
                     pack.transform.localPosition+=View.transform.rotation*new Vector3(
                         (actor.Flip ? -1 : 1)*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
                     if(sway!=0) pack.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
+                    pack.transform.position+=depthShift;
                 }
             }
         }

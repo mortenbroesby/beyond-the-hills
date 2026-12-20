@@ -143,6 +143,13 @@ namespace Hills
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
             float divisor=(Road(x,z) ? 4 : 9)*Math.Max(1,MathF.Sqrt(dx*dx+dz*dz));
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
+            // Slide along the outside of a wall before crossing a cell boundary.
+            foreach(var site in Sites)
+            {
+                var body=Body(site.X,site.Z);
+                if(body.CrowdsWall(nextX,w.Z)) nextX=w.X;
+                if(body.CrowdsWall(nextX,nextZ)) nextZ=w.Z;
+            }
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
             bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);
             if(a!=x && !Open(a,z)) { a=x; nextX=w.X; }

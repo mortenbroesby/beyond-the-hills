@@ -54,7 +54,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Frames","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             // Clone after the discovery mask is bound. Only workshops pay for
