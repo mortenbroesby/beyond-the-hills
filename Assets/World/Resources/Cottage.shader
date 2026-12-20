@@ -8,7 +8,8 @@ Shader "Valley/Cottage" {
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; };
  float _Arrange;
- float4 _Feet, _Chest, _BedA, _BedB, _Goal;
+ float4 _Feet, _Goal, _Pieces[9], _Preview;
+ float _Count, _Allowed;
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
@@ -38,19 +39,25 @@ Shader "Valley/Cottage" {
         float2 beam=1-smoothstep(float2(.64,.42),float2(.75,.53),abs(pane));
         beam*=smoothstep(.0,.068,abs(float2(abs(pane.x)-.24,pane.y)));
         c+=beam.x*beam.y*float3(.19,.15,.07);
-        float2 a=f-_Feet.xz,b=f-_Chest.xz;
-        float2 d=(f-_BedA.xz)*float2(1,.7),e=(f-_BedB.xz)*float2(1,.7);
-        c*=1-.42*exp(-dot(a,a)*9)-.38*exp(-dot(b,b)*7)-.38*exp(-min(dot(d,d),dot(e,e))*5);
-        float2 local=abs(frac(f/1.5+.5)-.5)*1.5;
-        float edge=max(local.x,local.y);
+        float2 a=f-_Feet.xz;
+        c*=1-.42*exp(-dot(a,a)*9);
+        float2 tile=round(f*2)*.5;
+        bool locked=length(tile-_Feet.xz)<.1 || length(tile-float2(0,-2))<.1;
+        for(int k=0;k<9;k++) {
+            if(k>=_Count) break;
+            float4 piece=_Pieces[k];
+            float2 d=(f-piece.xy)/piece.zw;
+            c*=1-.38*exp(-dot(d,d)*1.3);
+            locked=locked || all(abs(tile-piece.xy)<piece.zw);
+        }
         if(_Arrange>.5) {
-            float2 tile=round(f/1.5);
-            bool locked=length(tile-_Feet.xz/1.5)<.2 || length(tile-float2(0,-1))<.2 ||
-                length(tile-_Chest.xz/1.5)<.2 || length(tile-_BedA.xz/1.5)<.2 || length(tile-_BedB.xz/1.5)<.2;
-            float3 tone=locked?float3(.36,.14,.08):float3(.81,1,.65);
-            c=lerp(c,tone,.14+.72*smoothstep(.71,.74,edge));
-            if(!locked && min(local.x,local.y)<.018 && edge<.118) c=tone;
-        } else if(abs(length(f-_Goal.xz)-.26)<.024) c=float3(1,.92,.6);
+            float2 local=abs(f-tile);
+            float edge=max(local.x,local.y);
+            float3 tone=locked?float3(.42,.12,.04):float3(.84,1,.71);
+            bool preview=all(abs(tile-_Preview.xy)<_Preview.zw);
+            if(preview) tone=_Allowed>.5 ? float3(.4,1,.31) : float3(1,.17,.05);
+            c=lerp(c,tone,(preview ? .52 : .09)+.42*smoothstep(.22,.248,edge));
+        } else if(abs(length(f-_Goal.xz)-.16)<.024) c=float3(1,.92,.6);
     }
     #endif
     return float4(displayColor(saturate(c)),1);

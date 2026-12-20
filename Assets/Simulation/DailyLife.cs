@@ -7,65 +7,99 @@ namespace Hills
     // Only the furnishing persists. The walker remains at the gate in world space.
     public sealed class RoomVisit
     {
-        public const int Door=7;
+        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
-        public RoomVisit(Site house) { House=house; }
         public readonly Town Ruin;
         internal RoomVisit(Town town)
         {
             Ruin=town;
-            House=new Site { Kind=Kind.Cottage };
-            House.Floor[1]=Furnishing.Chest;
+            House=new Site { Kind=Kind.Cottage, Complete=true };
+            House.Floor[12]=Furnishing.Chest;
+            IndexFloor();
         }
-        public bool Open(int cell) => cell>=0 && cell<9 && House.Floor[cell]==Furnishing.None;
-        public static bool Valid(Site house)
+
+        public int Count { get; private set; }
+        // Floor saves only the first square. Each covered cell points back to its piece.
+        readonly int[] anchors=new int[Cells], queue=new int[Cells], parent=new int[Cells];
+        public RoomVisit(Site house) { House=house; IndexFloor(); }
+        public static int Height(Furnishing item) => item==Furnishing.Bed ? 3 : 1;
+        public int Anchor(int cell) => cell>=0 && cell<Cells ? anchors[cell] : -1;
+        public bool Open(int cell) => cell>=0 && cell<Cells && anchors[cell]<0;
+
+        bool IndexFloor()
         {
-            var floor=house.Floor;
-            if(floor?.Length!=9 || floor[Door]!=Furnishing.None) return false;
-            int beds=0,chests=0;
-            foreach(var item in floor)
+            Array.Fill(anchors,-1);
+            Count=0;
+            int beds=0;
+            for(int i=0;i<Cells;i++)
             {
+                var item=House.Floor[i];
                 if(item==Furnishing.None) continue;
-                if(!house.Enterable) return false;
-                if(item==Furnishing.Chest) { if(++chests>1) return false; }
-                else if(item!=Furnishing.Bed || house.Kind!=Kind.Cottage || ++beds>2) return false;
-            }
-            if(beds+chests==0) return true;
-            var room=new RoomVisit(house);
-            for(int i=0;i<9;i++)
-            {
-                if(room.Open(i))
+                if(!House.Enterable || ++Count>Limit || i%Side==Side-1 || i/Side+Height(item)>Side) return false;
+                if(item==Furnishing.Bed)
                 {
-                    if(i!=Door && room.NextStep(i)<0) return false;
+                    if(House.Kind!=Kind.Cottage || ++beds>2) return false;
                 }
-                else if(!(i%3>0 && room.Open(i-1)) && !(i%3<2 && room.Open(i+1)) &&
-                    !room.Open(i-3) && !room.Open(i+3)) return false;
+                else if(item!=Furnishing.Chest) return false;
+                for(int row=0;row<Height(item);row++)
+                for(int col=0;col<2;col++)
+                {
+                    int cell=i+row*Side+col;
+                    if(cell==Door || anchors[cell]>=0) return false;
+                    anchors[cell]=i;
+                }
             }
             return true;
         }
-        public bool CanStep(int cell) => Open(cell) &&
-            Math.Abs(cell%3-Feet%3)+Math.Abs(cell/3-Feet/3)==1;
-        // Walk from the destination back to the visitor, one open neighbour at a time.
-        public int NextStep(int destination)
+
+        // Record reachable floor and the furniture it borders in one flood fill.
+        void Explore(int start)
         {
-            if(!Open(destination) || destination==Feet) return -1;
-            var queue=new int[9];
-            queue[0]=destination;
-            int count=1, seen=1<<destination;
+            Array.Fill(parent,-1);
+            int count=1;
+            queue[0]=parent[start]=start;
             for(int i=0;i<count;i++)
             {
                 int cell=queue[i];
-                if(CanStep(cell)) return cell;
-                for(int n=0;n<9;n++)
+                if(cell%Side>0) Visit(cell-1);
+                if(cell%Side<Side-1) Visit(cell+1);
+                if(cell>=Side) Visit(cell-Side);
+                if(cell<Cells-Side) Visit(cell+Side);
+
+                void Visit(int next)
                 {
-                    if((seen & (1<<n))!=0 || !Open(n) ||
-                       Math.Abs(cell%3-n%3)+Math.Abs(cell/3-n/3)!=1) continue;
-                    queue[count++]=n;
-                    seen|=1<<n;
+                    int anchor=anchors[next];
+                    if(anchor>=0) { parent[anchor]=cell; return; }
+                    if(parent[next]>=0) return;
+                    parent[next]=cell;
+                    queue[count++]=next;
                 }
             }
-            return -1;
+        }
+
+        bool Accessible()
+        {
+            Explore(Door);
+            for(int i=0;i<Cells;i++)
+                if(parent[Open(i) ? i : anchors[i]]<0) return false;
+            return true;
+        }
+
+        public static bool Valid(Site house)
+        {
+            if(house.Floor?.Length!=Cells) return false;
+            if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
+            var room=new RoomVisit(house);
+            return room.IndexFloor() && room.Accessible();
+        }
+        public bool CanStep(int cell) => Open(cell) &&
+            Math.Abs(cell%Side-Feet%Side)+Math.Abs(cell/Side-Feet/Side)==1;
+        public int NextStep(int destination)
+        {
+            if(!Open(destination) || destination==Feet) return -1;
+            Explore(destination);
+            return parent[Feet];
         }
         public bool Step(int cell)
         {
@@ -73,17 +107,24 @@ namespace Hills
             Feet=cell;
             return true;
         }
-        public bool Place(int cell,Furnishing item)
+        public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(Ruin!=null || !Open(cell) || cell==Door || cell==Feet || item==Furnishing.None) return false;
+            if(Ruin!=null || !Open(cell) || item==Furnishing.None) return false;
             House.Floor[cell]=item;
-            if(Valid(House)) return true;
-            House.Floor[cell]=Furnishing.None;
-            return false;
+            bool allowed=IndexFloor() && Open(Feet) && Accessible();
+            if(preview || !allowed)
+            {
+                House.Floor[cell]=Furnishing.None;
+                IndexFloor();
+            }
+            return allowed;
         }
         public void Remove(int cell)
         {
-            if(Ruin==null && cell>=0 && cell<9) House.Floor[cell]=Furnishing.None;
+            int anchor=Anchor(cell);
+            if(Ruin!=null || anchor<0) return;
+            House.Floor[anchor]=Furnishing.None;
+            IndexFloor();
         }
     }
     public enum Lesson { Off, Resident, Village, Harvest, Iron }
@@ -95,7 +136,7 @@ namespace Hills
         public bool SleepUntilMorning(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || room.House.Kind!=Kind.Cottage ||
-                cell<0 || cell>=9 || room.House.Floor[cell]!=Furnishing.Bed) return false;
+                cell<0 || cell>=RoomVisit.Cells || room.House.Floor[cell]!=Furnishing.Bed) return false;
             int day=Day;
             while(Day==day) Tick(.05f);
             return true;
