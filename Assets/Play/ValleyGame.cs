@@ -301,7 +301,9 @@ namespace Hills
         // Keep fades responsive while a panel has paused the simulation.
         void LateUpdate()
         {
-            if (playing) world.UpdateAtmosphere(Min(.1f,Time.unscaledDeltaTime),reduced,music,nature);
+            float dt=Min(.1f,Time.unscaledDeltaTime);
+            UpdateMusic(dt,playing,music);
+            if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
 
         void Advance(float dt)
