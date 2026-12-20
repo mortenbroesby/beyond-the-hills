@@ -98,7 +98,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker carries one job load at a time. [Personal packs](README.md#packs-and-tools) hold 24 ordered slots for stacks and individual tools. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. Packed goods become available for communal use when given to the hall.
+**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker carries one job load at a time. [Personal packs](README.md#packs-and-tools) hold 24 ordered slots for stacks and individual tools. At the entrance each resident has 24 additional [private chest slots](README.md#packs-and-tools). Crafting uses the pack first and eligible hall supplies second. The player must retrieve private ingredients before use. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. Packed goods become available for communal use when given to the hall.
 
 ## Getting started and exploring
 
