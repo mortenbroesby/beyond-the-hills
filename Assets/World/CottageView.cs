@@ -11,6 +11,7 @@ namespace Hills
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards;
+        MeshFilter roomChest;
         ResidentRig roomRig;
         float stride;
 
@@ -48,7 +49,8 @@ namespace Hills
                 wall.localPosition=wall.forward*2.25f;
                 roomWalls[i]=wall;
             }
-            furniture[0]=Draw("Chest",Keep(new BuildingModel().PersonalChest()),timber,interior).transform;
+            furniture[0]=Draw("Chest",chestMesh,timber,interior).transform;
+            roomChest=furniture[0].GetComponent<MeshFilter>();
             furniture[0].localScale=Vector3.one*1.25f;
             var bed=Keep(new BuildingModel().RoomBed());
             for(int i=1;i<=2;i++) furniture[i]=Draw("Bed",bed,timber,interior).transform;
@@ -105,6 +107,8 @@ namespace Hills
             Vector3 away=Vector3.right*10;
             var floor=room.House.Floor;
             int chest=System.Array.IndexOf(floor,Furnishing.Chest);
+            var chestShape=room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
+            if(roomChest.sharedMesh!=chestShape) roomChest.sharedMesh=chestShape;
             furniture[0].localPosition=chest<0 ? away : RoomPoint(chest);
             furniture[0].gameObject.SetActive(chest>=0);
             for(int i=0;i<9;i++)

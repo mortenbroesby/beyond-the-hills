@@ -32,3 +32,21 @@ Marta spots light in an old sluice. A carved mark leads to a flooded mill. She c
 - Does the first mystery lead to a different construction or travel choice? Record the route and decision alongside the visuals.
 
 Combat, parties, new currencies, permanent stat changes and additional settlements remain separate decisions. Keep ordinary working life visible between rare encounters.
+
+## What the first three finds teach us
+
+| Find | Decision for the resident | What changes for the village | What to watch |
+| --- | --- | --- | --- |
+| Pine stone | Reveal a patch of land or lift one loose stone | Everyone sees the new terrain. A stone belongs to its finder until donated. | Can a player explain the choice before committing? |
+| Red coffer | Take the supplies now or revisit with space | A single finite parcel enters the economy. The open lid marks an exhausted find. | Do players understand why a full pack prevents taking it? |
+| Lost cabin | Step inside, inspect the contents and decide whether to search | The cabin stays a landmark. It adds no beds or construction rights. | Can someone distinguish this chest from their own private storage? |
+
+The first landmarks stay on the starting bank to test discovery before bridge construction. The layout seed sets their positions and order. The two parcels each hold one loaf, one stone, one plank or three grain. The rune reveals a circle of radius ten, centred nine steps farther from the river. Revisit an outcome after changing residents and check the same valley remembers it after a checkpoint.
+
+## Decisions for later changes
+
+1. **Clues.** Compare an optional guided walk with a clue that only hints at direction. Keep direct access for players who prefer it until phone trials show that bearings and landmarks are enough.
+2. **Rewards.** Before adding an artifact, choose who owns it, how it fits into an existing slot and where the bonus ends. Start with one visible effect. Require a clear inventory state when the carrier changes.
+3. **Risk.** Try a reversible cost such as a longer walk or a requested loaf before injury or combat. Show the village consequence before confirming. Refusal should leave an intelligible way back.
+4. **Returning.** Distinguish finite loot, a repeatable service and a repair project in the world and on the chart. The first three finds are finite. A new day does not refill them.
+5. **Wider geography.** Test spacing on a ridge, coast and forest, then add a second group beyond a crossing. Reserve the actual footprint and entrance. Check roads, camera rotation, free walking, approach from the far bank and save size before increasing density.

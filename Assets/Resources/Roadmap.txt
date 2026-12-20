@@ -107,6 +107,11 @@ A deeper trip brings more ore per swing, but all quarries draw on the same limit
 Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron axe can fell a fir in one strike. An iron pickaxe shortens the next haul. The best use for the first piece depends on where your village is waiting.
 
 ## Beyond the familiar paths
+### A rumour on foot
+Open Tools and choose Rumours, or walk into the mist on your own. The three leads change order and location with the valley. You can turn back without claiming a find.
+
+One carving offers a choice between a loose stone and a view beyond the mist. A coffer in the woods and a chest inside a deserted cabin hold supplies for your pack. Leave room or come back later. Once a resident takes a find, it is gone for everyone.
+
 ### Sending someone away
 The adventure map offers short journeys today. A traveller is also a pair of hands missing from the village. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
 
