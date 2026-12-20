@@ -4,4 +4,4 @@ Keep the manual authoritative for design intent. Use active changes for incremen
 
 ## Risks
 
-Archive moves must remain valid. Accept complete archived changes too. Run the same check locally to diagnose failures. Repair a broken check in its own documented change.
+Archive after delivery in a documentation-only change. Archived tasks cannot authorise new code. Run the same check locally to diagnose failures. Repair a broken check in its own documented change.

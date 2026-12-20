@@ -6,4 +6,4 @@
 
 Local checks exercised a missing change, absent artifacts, complete coverage and Markdown alone. The workflow runs on PRs and main pushes. Required status checks in GitHub rulesets are a separate repository setting.
 
-- [ ] 1.4 Require substantive task edits, restrict exemptions and gate the existing release queue.
+- [x] 1.4 Require substantive task edits, restrict exemptions and gate the existing release queue.

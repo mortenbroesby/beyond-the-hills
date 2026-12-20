@@ -5,6 +5,8 @@ on:
 permissions:
   contents: read
 jobs:
+  openspec:
+    uses: ./.github/workflows/openspec.yml
   simulation:
     runs-on: ubuntu-latest
     timeout-minutes: 10
