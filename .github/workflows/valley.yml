@@ -2,6 +2,9 @@ name: Valley release queue
 on:
   push:
     branches: [main]
+concurrency:
+  group: valley-main
+  queue: max
 permissions:
   contents: read
 jobs:
@@ -18,3 +21,36 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet run --project Tests -c Release
+  build:
+    needs: [openspec, simulation]
+    if: vars.VALLEY_PUBLISHER == 'cloud'
+    uses: ./.github/workflows/build-web.yml
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: valley-player
+      - id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash Tools/publish-web.sh
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
