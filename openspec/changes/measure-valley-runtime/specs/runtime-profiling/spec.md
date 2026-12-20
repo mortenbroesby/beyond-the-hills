@@ -22,3 +22,7 @@ Reports SHALL distinguish measured samples from unavailable data.
 #### Scenario: Initialize a world
 - **WHEN** a development or ordinary player enters a valley
 - **THEN** the world creates material properties during initialization and loads its figures without a constructor exception
+
+#### Scenario: Investigate crossing and allocation costs
+- **WHEN** the current settlement crosses a boundary and draws the map
+- **THEN** report discovery time separately from mesh work and distinguish native player managed allocations in HUD, advance and save calls

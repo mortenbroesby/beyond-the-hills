@@ -4,3 +4,4 @@
 - [ ] 4. Document reproduction, measured evidence, caveats and priorities. Validate cumulative coverage.
 
 - [ ] 5. Correct material property initialization and verify startup in development and ordinary players.
+- [ ] 6. Repeat on the integrated gameplay revision with crossing discovery and scoped Mac allocation evidence.
