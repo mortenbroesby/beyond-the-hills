@@ -114,7 +114,6 @@ namespace Hills
             Buildings();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);
-            VillagerMarker();
             Wildlife(reduced);
         }
 

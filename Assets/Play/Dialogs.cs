@@ -10,29 +10,38 @@ namespace Hills
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
 
-        void Landing(float centre)
+        void Landing()
         {
-            float x=centre-124,y=H-258;
-            StonePanel(new Rect(x-10,y,268,217));
-            bool Entry(float dy,int emblem,string text,bool primary=false)
+            // Leave the lit windows in the middle of the painting clear.
+            float centre=narrow ? W/2 : Max(166,W*.19f);
+            float titleY=narrow ? H*.16f : H*.38f;
+            float y=narrow ? H-258 : titleY+80;
+            void Text(float top,string text,int size,Color tint)
             {
-                var r=new Rect(x,y+dy,248,primary?52:46);
+                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f));
+                Label(centre-166,top,332,48,text,size,true,tint);
+            }
+            Text(titleY,"Beyond the Hills",narrow?30:34,Cream);
+            Box(new Rect(centre-57,titleY+52,114,1),new Color(.97f,.78f,.48f,.65f),0);
+            bool Entry(float dy,string text,bool primary=false)
+            {
+                var r=new Rect(centre-108,y+dy,216,48);
                 bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
-                Inset(r,primary ? (hot?Cream:Gold) : (hot?Moss:Pine));
-                Emblem(x+9,r.center.y-19,38,emblem);
-                Label(x+32,r.y,190,r.height,text,primary?25:20,true,primary?Ink:Cream);
+                if(primary || hot) Box(r,hot?Cream:Gold,5);
+                Box(new Rect(r.x+1,r.y+1,r.width-2,46),new Color(.025f,.105f,.115f,primary||hot?1:.86f),4);
+                Text(r.y,text,primary?23:19,primary&&!hot?Gold:Cream);
                 return GUI.Button(r,GUIContent.none,GUIStyle.none);
             }
-            if(Entry(10,7,saved==null?"Play":"Continue",true)) { StartValley(saved); return; }
-            if(Entry(68,saved==null?11:8,saved==null?"How to play":"New valley"))
+            if(Entry(12,saved==null?"Play":"Continue",true)) { StartValley(saved); return; }
+            if(Entry(66,saved==null?"How to play":"New valley"))
             { returnPanel=Panel.Title; Open(saved==null ? Panel.Guide : Panel.StartOver); }
-            if(Entry(119,14,"Settings")) Settings();
+            if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
-            Label(x,y+168,174,42,"Saved in this browser",15,true);
+            Text(y+174,"Saved in this browser   ·   "+VersionLabel,15,Cream);
 #else
-            if(Button(x+12,y+167,145,"Quit",false,true,17)) { returnPanel=Panel.Title; Open(Panel.Quit); }
+            if(Entry(174,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
+            Text(y+216,VersionLabel,15,Cream);
 #endif
-            Label(x+174,y+168,74,42,VersionLabel,15,true,Gold);
         }
 
         void Dialog()

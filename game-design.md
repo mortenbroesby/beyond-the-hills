@@ -408,6 +408,23 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 
 **Interaction amendment · 19 December 2026.** The earlier stock strip and proposed minimap put information within reach but competed with watching the valley. The owner asked to hide resources until needed, remove the map and give the expanded panels the character of a classic strategy game with Scandinavian materials. Keep one badge visible at rest. Select a subject directly or open the [command panel](captures/Commands.png). Keep stock in Goods, hall inspection and construction planning. Navigation uses pan, zoom and Home.
 
+**Personal controls amendment · 20 December 2026.** The owner asked to remove the floating jewel used to locate the selected resident and to make everyday actions available outside the full menu. The portrait and camera follow identify who is under control. Leave the space over their head clear. Keep the badge for planning and infrequent commands. Give routine work a direct route from the world so the player can keep watching the resident and the thing they are working on. This extends [08](#decision-08), [11](#decision-11) and [26](#decision-26) without changing jobs, ownership or movement.
+
+**Proposed phone trial.** The exact control arrangement is open. Try one thumb-sized action beside the portrait. Name the verb and show its target. A tap on an object selects it. With the stick, suggest a nearby object in front of the resident. Keep an explicit selection stable when someone passes. Offer a small choice only when the outcome differs. Keep the same verbs available with mouse and keyboard.
+
+| What Marta sees | What the player can do | What stays protected |
+| --- | --- | --- |
+| A path beside a fir | Tap the path to walk or steer past the tree | Crossing a square never cuts a tree. Felling requires an explicit order on that tree. |
+| A wild seed patch | Select it and press **Gather** | Walk into reach before collecting. Steering away cancels the approach. |
+| Clear soil with grain selected | Preview one square and press **Plant · 1 seed**. Keep the seed choice for the next square. | Ordinary ground taps still walk outside planting. Recheck the square and stock on arrival. A failed or cancelled order costs nothing. |
+| Growing grain | Inspect growth. Offer **Harvest** once ripe. | A second tap cannot remove an immature plant. |
+| Ripe grain | Choose **Pack** or **To hall** at the crop | Show where the load goes. One crop yields one load, even if another worker arrives. |
+| A workshop | Inspect the building, then open its orders if desired | Keep production and staffing under the same village rules. |
+
+If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. If combat is introduced later, reserve an explicit attack for a valid hostile target. Keep it away from friendly residents and ordinary chores.
+
+**Trial to run.** With guidance off, walk through a busy yard, gather seeds, plant two adjacent squares, interrupt one approach, harvest and deliver to the hall without opening the full command panel. Repeat with a mouse. Check the seed count, cargo destination, target visibility under a thumb and absence of accidental orders. Compare against the current [guided route](README.md#find-seeds-and-grow-a-grove).
+
 **Visual amendment · 19 December 2026.** The old medieval ornament aimed to keep information compact and the village visible. The [approved brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) replaces that styling and the subsequent contemporary direction with a [Nordic interface](art-direction.md#first-interaction). Retain legibility and direct control over site priority. In the target interaction, selecting a plot only inspects it. An explicit action changes the order. The proposed Suspend label describes the existing retention of installed material.
 
 <a id="decision-28"></a>
@@ -546,7 +563,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
@@ -576,7 +593,7 @@ Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-e
 | [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. Personal tools still open through the portrait and lesson shortcuts. Site and goods inspection remain available. The direct action trial remains proposed. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, Relaxed (35 seconds) or Brisk (5 seconds) daytime planning intervals, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
 | [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a five-step first harvest and iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |

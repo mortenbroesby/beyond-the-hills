@@ -4,12 +4,18 @@
 
 1. Read the opening and contents of [game-design.md](game-design.md), the authority for design intent. Follow the relevant numbered questions, their dependencies and worked examples. Distinguish decisions from proposals, later ambitions and open tuning.
 2. Check the [implementation index](game-design.md#implementation-index) against [README.md](README.md), the current working tree, relevant code and tests. The index is dated evidence. The code determines what runs today.
-3. For visual, camera, interaction or asset work, read [art-direction.md](art-direction.md) and inspect the [five ranked local references](art-direction.md#reference-order). This is the visual authority. Use 01 for the sleeping troll title, 02 for strict isometric gameplay and 03 for wardrobe. Treat 04 and 05 as layout studies only. Compare against [actual captures](README.md#captures). The earlier styles and [Session 01](prototype.md) are historical.
+3. For visual, camera, interaction or asset work, read [art-direction.md](art-direction.md) and inspect the [five ranked local references](art-direction.md#reference-order). This is the visual authority. Follow the revised [fjord menu and aurora](art-direction.md#first-interaction). Keep the main title as restrained ivory text like the web loader. The large green logo and old title landscape in 01 are retired. Use 02 for strict isometric gameplay and 03 for wardrobe. Treat 04 and 05 as layout studies only. Compare against [actual captures](README.md#captures). The earlier styles and [Session 01](prototype.md) are historical.
 4. Distinguish the [target interaction](art-direction.md#first-interaction) from [current behaviour](game-design.md#play-today). Preserve the economy and controls unless a task explicitly changes them. Present evidence and a plan for owner review before substantial rendering changes.
 
 ## Before choosing an implementation
 
 State the requested outcome, relevant decision IDs and what the player should see or be able to change. Trace the existing behaviour and identify an observable check. A missing future feature is a scope gap. If two rules genuinely conflict, explain the conflict and preserve the agreed intent until the owner resolves it. Follow the assigned task only.
+
+## Playing a resident
+
+Follow [decision 27](game-design.md#decision-27) for personal controls. Keep the resident free of floating jewels, arrows and persistent selection marks. The portrait identifies the resident. Indicate the object of an action only while it matters.
+
+Design ordinary work so players can do it from the world with the main menu closed. Keep walking safe. Never infer consent to cut, spend, clear or fight from movement. Check the first harvest with hints off in phone portrait and with a mouse. The proposed buttons in the manuscript still need a playtest before adoption. Combat remains deferred.
 
 ## Compatibility
 

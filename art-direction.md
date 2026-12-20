@@ -14,7 +14,7 @@ The [original brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) and
 
 | Reference | What to take from it | Where its authority ends |
 | --- | --- | --- |
-| [01 · Green Troll Menu](art/references/nordic/01-Green-Troll-Menu.png) | Title lettering, sleeping troll, leaf details, welcoming landscape and main actions | The logo is embedded in the painting. No production logo file is supplied. Use 03 for villagers. |
+| [01 · Green Troll Menu](art/references/nordic/01-Green-Troll-Menu.png) | Sleeping troll identity for the village badge | The title treatment and background are retired. Follow the [fjord menu](#first-interaction). |
 | [02 · Isometric Settlement](art/references/nordic/02-Isometric-Settlement.png) | Primary gameplay view. District composition, aligned footprints, scale relationships, transport and HUD | Derive angles from the camera. The painted population, quantities and buildings imply no new game state. |
 | [03 · Valley Folk](art/references/nordic/03-Valley-Folk.png) | Silhouette, work clothes, expression, age and personality | Translate the portrait detail to the gameplay distance and camera. |
 | [04 · Settings Layout](art/references/nordic/04-Settings-Layout.png) | Supporting sketch for spacing, grouping, hierarchy and a clear way back | Replace the orange accent. The example tabs and switches are not a feature list. |
@@ -50,7 +50,7 @@ Combine heritage knits and embroidery with familiar work jackets, dungarees, rol
 
 Give adults distinct ages, smaller eyes and sturdy working proportions. Keep the warmth in the fabrics and expressions. For wildlife, use field-guide proportions and alert, understated gestures.
 
-Match [the eight villagers at the hall](captures/Folk.png) to their [People portraits](captures/People.png). [Sheet A](Assets/Resources/VillagersA.png) contains Marta in a red cap, Liv with a silver bun and embroidered dress, Erik in a blue work jacket and flat cap, and Signe in a green coat with natural curls. [Sheet B](Assets/Resources/VillagersB.png) contains Nils in spectacles and ochre knitwear, Ida with a blonde ponytail and floral hem, Oskar with a copper beard and leather apron, and Freja in a red scarf and rust jacket. Keep the roster order stable. Each row has three poses facing down-right and three facing up-right. Use the middle pose in each view as the neutral stance for the [walking rig](Assets/World/WalkingRig.cs). Alternate heel lift, knee swing and contact, keeping at least one foot in support. Let arms counter the leg swing and limit that movement when carrying goods. Mirror for leftward travel. Draw goods separately so the courier keeps the same clothes throughout a delivery.
+Match [the eight villagers at the hall](captures/Folk.png) to their [People portraits](captures/People.png). [Sheet A](Assets/Resources/VillagersA.png) contains Marta in a red cap, Liv with a silver bun and embroidered dress, Erik in a blue work jacket and flat cap, and Signe in a green coat with natural curls. [Sheet B](Assets/Resources/VillagersB.png) contains Nils in spectacles and ochre knitwear, Ida with a blonde ponytail and floral hem, Oskar with a copper beard and leather apron, and Freja in a red scarf and rust jacket. Keep the roster order stable. Each row has three poses facing down-right and three facing up-right. Use the middle pose in each view as the neutral stance for the [walking rig](Assets/World/WalkingRig.cs). Keep the painted face and upper body. Model each thigh, shin, cuff and boot in 3D and sample its fabric and leather from the same resident’s sheet. Turn the legs along the projected route. After heel contact the hips settle over the supporting boot, then rise as the other knee passes. Let the trailing heel lift while the toe still supports the foot. A porter bends a little deeper under a load. Check the [morning walk](captures/CasualWalk.gif) for weight transfer and the [group](captures/Folk.png) for boots under long hems. Let arms counter the leg swing and limit that movement when carrying goods. Mirror for leftward travel. Draw goods separately so the courier keeps the same clothes throughout a delivery.
 
 ## Projection
 
@@ -63,11 +63,13 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 ## First interaction
 
-![Title concept 01. A sleeping moss-haired troll rests on the green wordmark beside an illustrated valley](art/references/nordic/01-Green-Troll-Menu.png)
+Keep a controlled resident’s silhouette clear at every zoom. Use the portrait and camera follow for identity. Place temporary feedback on the seed patch, crop or single square being acted on. See [personal controls and the proposed phone trial](game-design.md#decision-27).
 
-**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame.
+![Main menu at dusk beside the fjord](captures/Title.png)
 
-**Title.** In portrait, move into morning light. Fill the entire display with the landscape and keep interactive elements inside the safe area. Let the troll’s hands rest on the green lettering. Keep its mossy hair, small leaves and sleeping expression legible when the window shrinks. Preserve a quiet ivory area behind the mark, the sweep of the river and the distant sleeping hill. Produce separate logo and backdrop assets. Use Unity controls for **Play**, **Settings** and **Quit**. Play enters the real existing valley. Only show Continue if it can resume real saved state.
+**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame. Let the northern lights shift very slightly in the sky. Keep the horizon still. Respect the device’s reduced-motion preference.
+
+**Main menu amendment · 20 December 2026.** The owner retired the bright morning landscape and oversized green logo. Use the [fjord at dusk](Assets/Resources/Fjord.png) in both orientations. Preserve the warm windows against the cool lake. Set the title in quiet ivory type like the loader. Leave the picture edge to edge, with the controls inside the safe area. Check [portrait](captures/PortraitTitle.png) separately. Keep the sleeping troll in the loading scene and village badge.
 
 **Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
@@ -91,7 +93,7 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
-| First impression | [Separate logo and vista](Assets/Resources) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
+| First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
 | People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |

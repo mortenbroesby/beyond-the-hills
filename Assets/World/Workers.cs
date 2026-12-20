@@ -13,7 +13,8 @@ namespace Hills
             public MeshRenderer Body,Bundle,Shadow;
             public Vector2 Previous;
             public WalkingRig Rig;
-            public float Cycle=.25f, Weight;
+            public float Cycle, Weight;
+            public Vector3 Forward;
             public bool Rear,Flip;
         }
         readonly List<Walker> walkers=new List<Walker>();
@@ -113,6 +114,7 @@ namespace Hills
                     // don't flip the sprite back and forth.
                     if (Abs(stride.x-stride.y)>.01f) actor.Rear=stride.x>stride.y;
                     if (Abs(stride.x+stride.y)>.01f) actor.Flip=stride.x+stride.y<0;
+                    actor.Forward=WalkingRig.ProjectStep(stride);
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
                     actor.Cycle=Repeat(actor.Cycle+WalkCycle(Vector2.Distance(pos,actor.Previous),delta,stroll),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
@@ -121,8 +123,8 @@ namespace Hills
                 {
                     // Finish the swing into a planted stance rather than
                     // freezing a raised boot as soon as the route ends.
-                    actor.Weight=MoveTowards(actor.Weight,0,delta*6);
-                    if(actor.Weight==0) actor.Cycle=.25f;
+                    actor.Weight=MoveTowards(actor.Weight,0,delta*4.5f);
+                    if(actor.Weight==0) actor.Cycle=0;
                     else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
                 }
                 actor.Previous=pos;
@@ -153,8 +155,9 @@ namespace Hills
 
                 var rect=FolkFrame(w.Face,actor.Rear,out float stance);
                 float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
+                float transition=reduced || chopping ? 0 : 4*weight*(1-weight);
                 Vector3 shoulders=actor.Rig.Pose(actor.Cycle,weight,
-                    actor.Rear,w.Face,w.Cargo!=Good.None);
+                    actor.Rear,w.Face,w.Cargo!=Good.None,actor.Forward,transition);
                 float height=Heights[w.Face];
                 Frame(actor.Body,FolkSheet(w.Face),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
                 if(building && !reduced)
@@ -171,10 +174,6 @@ namespace Hills
                     float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
                     actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
                 }
-                // Transfer weight over the planted boot. The bundle follows the
-                // shoulders while the shadow and the camera stay on the ground.
-                float sway=reduced || chopping ? 0 : 1.1f*weight*Sin(actor.Cycle*2*PI);
-                if(sway!=0) actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                 Vector3 depthShift=WallDepth(pos,actor.Root.position);
                 actor.Body.transform.position+=depthShift;
                 actor.Bundle.enabled=w.Cargo!=Good.None;
@@ -186,7 +185,6 @@ namespace Hills
                     float offset=actor.Rear ? .19f : .075f;
                     pack.transform.localPosition+=View.transform.rotation*new Vector3(
                         (actor.Flip ? -1 : 1)*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
-                    if(sway!=0) pack.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                     pack.transform.position+=depthShift;
                 }
             }
