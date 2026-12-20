@@ -167,11 +167,22 @@ namespace Hills
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
+            if(town.GuidingHero && town.Contract==ContractState.Carrying)
+            {
+                if(town.AtHall)
+                {
+                    Card(x,y,232,96);
+                    Label(x+5,y+5,222,31,"Sealed parcel  ·  "+UntilDawn,17,true,Gold);
+                    if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
+                    return;
+                }
+                if(Button(x,y-52,232,"Hall delivery  ·  "+UntilDawn,size:16)) ReadBoard();
+            }
             if(town.AtPost)
             {
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,"Trading post · "+Purse,17,true,Gold);
-                if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade",true)) ShowPost();
+                if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade & contracts",true)) ShowPost();
                 return;
             }
             if(!worker.Adventurer && worker.Task==Work.Manual && !town.HeadingUnderground && (town.Independent || !town.HasTarget))

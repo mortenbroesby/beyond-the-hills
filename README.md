@@ -118,6 +118,14 @@ Open **Village → More → Trading post** or **Tools → Trading post** while g
 
 **Invite Runa & play** is free. [Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
 
+### Deliver a merchant parcel
+
+1. Finish the village hall and guide Runa to the trading post. Open **Trade & contracts → Contracts**. Check the time left until dawn. **Decline** closes the notice and leaves it available.
+2. Choose **Accept for free**. Tap **Hall delivery** and choose **Walk to hall**, or steer there yourself. The sealed parcel stays with Runa even if her pack is full or you switch characters.
+3. At the hall entrance, choose **Deliver parcel** before dawn. The village earns two coins, enough to buy one stone. Runa earns one reputation.
+
+There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a **Courier** after her first delivery and a **Trusted courier** after three. These titles currently have no effect on prices.
+
 ### Paths beyond the bridge
 
 Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.

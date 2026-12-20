@@ -16,8 +16,48 @@ namespace Hills
         }
     }
 
+    public enum ContractState { Open, Carrying, Paid }
+
     public partial class Town
     {
+        public ContractState Contract;
+        public int HeroReputation;
+        public const int ParcelPay=2;
+        public bool GuidingHero => Controlled>=0 && Controlled==Adventurer;
+        public string ParcelTitle => ((Day-1)%3) switch
+        {
+            0 => "The weaver’s colours",
+            1 => "The chartmaker’s survey",
+            _ => "The orchard keeper’s seeds"
+        };
+
+        // A sealed commission stays with Runa across handoffs. It is never
+        // transferable stock, a sellable item or an expedition provision.
+        public bool ValidContract()
+        {
+            if(!Enum.IsDefined(typeof(ContractState),Contract) || HeroReputation<0) return false;
+            if(Contract==ContractState.Open && HeroReputation==0) return true;
+            if(Adventurer<0 || !HallReady) return false;
+            return Contract==ContractState.Paid ? HeroReputation>0 && HeroReputation<=Day : HeroReputation<Day;
+        }
+
+        public bool AcceptParcel(int postedDay)
+        {
+            if(postedDay!=Day || Contract!=ContractState.Open || !GuidingHero || !AtPost || !HallReady) return false;
+            Contract=ContractState.Carrying;
+            return true;
+        }
+
+        public bool DeliverParcel()
+        {
+            if(Contract!=ContractState.Carrying || !GuidingHero || !AtHall || !HallReady ||
+                Coins>int.MaxValue-ParcelPay) return false;
+            Contract=ContractState.Paid;
+            Coins+=ParcelPay;
+            HeroReputation++;
+            return true;
+        }
+
         public int Coins;
         public int PostX => -Math.Sign(CrossingX)*15;
         public const int PostZ=-5;

@@ -320,6 +320,7 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
+                Contract=ContractState.Open;
                 ReviewHomes();
                 RenewWildSeeds();
                 foreach (Worker w in Workers)
