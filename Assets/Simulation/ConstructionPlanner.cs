@@ -28,15 +28,14 @@ namespace Hills
         void PlanConstruction(ref ConstructionChanges changes)
         {
             if (!Planning || DayTick >= NightTick) return;
-            // Found the camp on the first live tick, after the player has chosen
-            // a role. The workshop clock then runs while the crew builds the hall.
-            if (!HallReady && Sites[0].Suspended)
-            {
-                if (FoundHall()) changes.HallOrdered = true;
-                return;
-            }
+            // Founding uses the same daylight review clock as every later order.
             if (++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
+            if (!HallReady && Sites[0].Suspended)
+            {
+                changes.HallOrdered |= FoundHall();
+                return;
+            }
             var order = NextOrder();
             if (order.Ready && Place(order.Project,order.X,order.Z))
             {
@@ -52,11 +51,12 @@ namespace Hills
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused. Resume in Settings or Council.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
+            int seconds = NormalSeconds(PlanningInterval-PlanningTicks);
             if(!HallReady)
             {
                 if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
                 bool ready=CanSpendPlank(Kind.Hall);
-                return (Kind.Hall,0,0,0,ready,ready ? "Build the hall now · 1 plank" : "Hall needs one spare plank.");
+                return (Kind.Hall,0,0,0,ready,ready ? $"Hall in {seconds}s · 1 plank" : "Hall needs one spare plank.");
             }
 
             var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
@@ -68,10 +68,9 @@ namespace Hills
             }
             if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
 
-            var yard = planner.FindYard(choice.Project, Definition.Spacing, ClearForSteward);
+            var yard = planner.FindYard(choice.Project, Brisk ? Parcel+1 : Definition.Spacing+1, Sites, ClearForSteward);
             if (!yard.HasValue)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
-            int seconds = (PlanningInterval-PlanningTicks+19)/20;
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project} in {seconds}s");
         }
 
@@ -218,36 +217,36 @@ namespace Hills
             return (kind, -1, true, purpose);
         }
 
-        public (int X, int Z)? FindYard(Kind kind, int spacing, Func<Kind,int,int,bool> clear)
+        public (int X, int Z)? FindYard(Kind kind, int spacing, IReadOnlyList<Site> sites,
+            Func<Kind,int,int,bool> clear)
         {
-            for(int ring=spacing;ring<34;ring+=spacing)
-            {
-                int bx=0,bz=0;
-                long best=long.MaxValue;
-                for(int z=-ring;z<=ring;z+=spacing)
-                    for(int x=-ring;x<=ring;x+=spacing)
+            // Search every cell, including touching yards. One missing cell of
+            // garden is worth up to three extra steps from the supply camp.
+            (int X,int Z)? best=null;
+            int bestCost=int.MaxValue;
+            uint tie=0;
+            for(int ring=Town.Parcel; ring<34 && ring<=bestCost; ring++)
+                for(int z=-ring; z<=ring; z++)
+                    for(int x=-ring; x<=ring; x++)
                     {
                         if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
-                        // Vary the setback and lane on each order. Keep the
-                        // original anchor as a fallback beside roads and crops.
-                        int key=(x+34+(z+34)*69)*8+(int)kind;
-                        long rank=Preference(key);
-                        if(rank>=best) continue;
-                        uint offset=Preference(-key);
-                        int left=x+(int)(offset%3)-1, top=z+(int)(offset/3%3)-1;
-                        if(!clear(kind,left,top))
+                        int shortfall=0;
+                        foreach(var site in sites)
                         {
-                            if(!clear(kind,x,z)) continue;
-                            left=x;
-                            top=z;
+                            int distance=Math.Max(Math.Abs(site.X-x),Math.Abs(site.Z-z));
+                            int preferred=kind==Kind.Cottage ? Town.Parcel+3 : spacing;
+                            shortfall=Math.Max(shortfall,preferred-distance);
                         }
-                        best=rank;
-                        bx=left;
-                        bz=top;
+                        int cost=ring+3*shortfall;
+                        if(cost>bestCost) continue;
+                        uint rank=Preference((x+34+(z+34)*69)*8+(int)kind);
+                        if(cost==bestCost && rank>=tie) continue;
+                        if(!clear(kind,x,z)) continue;
+                        best=(x,z);
+                        bestCost=cost;
+                        tie=rank;
                     }
-                if(best<long.MaxValue) return (bx,bz);
-            }
-            return null;
+            return best;
         }
     }
 }

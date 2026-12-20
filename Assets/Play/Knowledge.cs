@@ -122,7 +122,7 @@ namespace Hills
             Box(new Rect(x+18,y,width-36,7),Ink,3);
             if(work>0) Box(new Rect(x+18,y,(width-36)*work/cost,7),Gold,3);
             Label(x,y+9,width,22,done?"Study complete":
-                (paused?"Time paused · ":"")+CeilToInt((cost-work)/20f)+" s of study left",15);
+                (paused?"Time paused · ":"")+Town.NormalSeconds(cost-work)+" s of study left",15);
             y+=35+gap;
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
             Kind? reward=inspected switch {

@@ -734,10 +734,6 @@ foreach(var land in Enum.GetValues<Valley>())
     growing.Tick(30);
     Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion follows the initial review");
     growing.Tick(4*Town.DaySeconds);
-    foreach(var cottage in growing.Sites.Where(s=>s.Kind==Kind.Cottage))
-        Check(growing.Sites.All(s=>s==cottage ||
-            Math.Max(Math.Abs(s.X-cottage.X),Math.Abs(s.Z-cottage.Z))>=Town.Parcel+3),
-            $"Keep three open cells around automatic cottages on {land} {mode}");
     Check(growing.Workers.Count==8 && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
         growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
 }

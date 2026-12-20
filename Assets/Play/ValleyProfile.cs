@@ -92,8 +92,8 @@ namespace Hills
             {
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
                 float dt=Mathf.Min(.25f,Time.unscaledDeltaTime);
-                int batch=(int)(town.Fraction+dt*20f);
-                Advance(dt);
+                int batch=(int)(town.Fraction+dt*Town.ClockRate*20f);
+                AdvanceFrame(dt);
                 if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
                 refresh[n]=refreshTime;
                 yield return null;
@@ -162,7 +162,7 @@ namespace Hills
             bool observed=false;
             for(int i=0;i<count;i++)
             {
-                if(advance) Advance(Mathf.Min(.25f,Time.unscaledDeltaTime));
+                if(advance) AdvanceFrame(Mathf.Min(.25f,Time.unscaledDeltaTime));
                 if(save && !Save()) throw new Exception("Control save failed");
                 yield return null;
                 if(!gc.Valid) break;

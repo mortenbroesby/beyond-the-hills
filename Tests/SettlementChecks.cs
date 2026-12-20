@@ -26,9 +26,16 @@ static class SettlementChecks
         sites.Add(new Site { Kind = Kind.Cottage });
         var choice = planner.Choose(sites, 0, 8, 1);
         Check(choice.Ready && choice.Project == Kind.Woodcutter, "Blocked cottage needs supplier");
-        Check(planner.FindYard(choice.Project, 5, (_, x, z) => x == 5 && z == 0) == (5, 0),
+        Check(planner.FindYard(choice.Project, 5, sites, (_, x, z) => x == 5 && z == 0) == (5, 0),
             "Only legal anchor missed");
-        Check(planner.FindYard(choice.Project, 5, (_, _, _) => false) == null, "No legal yard");
+        Check(planner.FindYard(choice.Project, 5, sites, (_, _, _) => false) == null, "No legal yard");
+        foreach (var project in new[]{Kind.Cottage,Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,Kind.Bakery})
+        {
+            Check(planner.FindYard(project, 5, sites, (_, x, z) => z==0 && (x==3 || x==6)) == (6,0),
+                $"Prefer a garden for {project}");
+            Check(planner.FindYard(project, 5, sites, (_, x, z) => z==0 && x==3) == (3,0),
+                $"Never reject the only legal adjacent yard for {project}");
+        }
         sites[1].Suspended = true;
         var paused = planner.Choose(sites, 0, 8, 1);
         Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
