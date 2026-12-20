@@ -583,7 +583,12 @@ foreach(var land in Enum.GetValues<Valley>())
     t.CabinSearched=true;
     Check(ruin!=null && !t.HelpSurveyor(null) && !t.HelpSurveyor(new RoomVisit(t.Sites[0])) &&
         !t.Known(frontier,shelter.Z),"Arrival or wrong room gives no reward");
-    Check(t.HelpSurveyor(ruin) && !t.HelpSurveyor(ruin) && t.Coins==6 && t.HeroReputation==3 &&
+    Check(ruin.SurveyorPresent && ruin.NextStep(RoomVisit.SurveyorCell)<0,"Surveyor occupies a floor tile");
+    foreach(int destination in new[]{RoomVisit.SurveyorCell+RoomVisit.Side,RoomVisit.SurveyorCell-RoomVisit.Side,RoomVisit.Door})
+        for(int roomSteps=0;ruin.Feet!=destination;roomSteps++)
+            Check(roomSteps<RoomVisit.Cells && ruin.Step(ruin.NextStep(destination)) &&
+                ruin.Feet!=RoomVisit.SurveyorCell,"Walk around the surveyor and reach the door");
+    Check(t.HelpSurveyor(ruin) && !ruin.SurveyorPresent && ruin.Open(RoomVisit.SurveyorCell) && !t.HelpSurveyor(ruin) && t.Coins==6 && t.HeroReputation==3 &&
         t.CabinSearched && t.LanternCount()==0 && t.Workers[t.Adventurer].Count(Good.Log)==Town.PackSize,
         "One chart even with a full pack and empty chest");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
