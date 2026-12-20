@@ -31,4 +31,27 @@ The project SHALL build and publish tested main pushes on standard hosted runner
 #### Scenario: Runner seat lifecycle
 
 - **WHEN** a main-only trial requests a Unity Personal seat
-- **THEN** only the licensing step receives the account credentials, activation failure blocks export and the runner attempts to return its own seat even after an unsuccessful export
+- **THEN** only the activation and return steps receive the account credentials, activation failure blocks export and the runner attempts to return its own seat even after an unsuccessful export
+
+### Requirement: Ordered independent publication
+
+The main push workflow SHALL retain its sequence number and send only browser-tested ZIPs to a separate publishing job.
+
+#### Scenario: Retry and overtaking
+
+- **WHEN** a publisher sees a later Valley release
+- **THEN** it refuses to replace it with an older run
+- **WHEN** a retry finds its own published release
+- **THEN** reuse that ZIP and verify its version and source before deployment
+
+#### Scenario: Recovery
+
+- **WHEN** cloud publishing is paused for rollback
+- **THEN** the checks can still succeed without requesting a runner seat or creating a release, allowing the existing Mac queue to resume
+
+#### Scenario: Entitlement cleanup
+
+- **WHEN** the licensing client cannot return a file-based license
+- **THEN** the isolated license cleanup step can use the runner account to return its entitlement without running project code with credentials
+- **WHEN** no return can be confirmed
+- **THEN** the workflow fails without releasing the game or printing license logs
