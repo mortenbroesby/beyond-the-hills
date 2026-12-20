@@ -13,6 +13,9 @@ namespace Hills
         public int DiscoveryRevision;
         public bool Known(int x,int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
+        public int ScoutRange(Worker w) =>
+            Controlled>=0 && Workers[Controlled]==w && w.Gear==Gear.Lantern ? 10 : 7;
+
         void Reveal(int x,int z,int range)
         {
             bool changed=false;
@@ -316,7 +319,7 @@ namespace Hills
             if(b!=z && (!Open(x,b) || !Open(a,b))) { b=z; nextZ=w.Z; }
             if(x!=a || z!=b)
             {
-                Reveal(a,b,7);
+                Reveal(a,b,ScoutRange(w));
                 Walked=true;
             }
             w.X=nextX;
@@ -357,7 +360,7 @@ namespace Hills
             if (--w.Steps > 0) return false;
             w.X = CellX(next);
             w.Z = CellZ(next);
-            Reveal(CellX(next),CellZ(next),7);
+            Reveal(CellX(next),CellZ(next),ScoutRange(w));
             if(w.Task==Work.Manual && Tool==PlotKind.Walk) Walked=true;
             w.Cursor++;
             return w.X == x && w.Z == z;

@@ -355,6 +355,45 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(locations.Count>=3 && firstLeads.Count>1 && loot.Count>1,"Layout seed changes the trail");
 }
 Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and recovery.");
+{
+    var camp=Town.NewValley(7,Valley.Meadow,Difficulty.Hard);
+    var cabin=camp.SecretAt(Secret.Cabin);
+    Explore(camp,cabin.X,cabin.Z+1);
+    var ruin=camp.EnterRuin();
+    var finder=camp.Workers[camp.Controlled];
+    Check(!camp.TakeLantern(ruin) && camp.SearchSecret(Secret.Cabin,ruin),"First uncover the lantern");
+    Array.Fill(finder.Slots,new PackSlot {Good=Good.Log,Count=1});
+    Check(!camp.TakeLantern(ruin),"Keep the lantern when full");
+    finder.Slots[3]=default;
+    int equipped=finder.Equipped;
+    Check(!camp.TakeLantern(null) && camp.TakeLantern(ruin) && finder.Equipped==equipped &&
+        !camp.TakeLantern(ruin) && camp.SelectSlot(3) && finder.Gear==Gear.Lantern,"One optional lantern");
+    var lit=JsonSerializer.Deserialize<Town>(Save(camp),options);
+    Check(lit.LanternCount()==1 && lit.Workers[lit.Controlled].Gear==Gear.Lantern &&
+        !lit.TakeLantern(lit.EnterRuin()),"Restore unique light");
+    int dir=Math.Sign(cabin.X), dest=cabin.X+dir*4;
+    Check(camp.PutAwayLantern(),"Put away outdoors");
+    foreach(var run in new[]{camp,lit})
+    {
+        Explore(run,dest,cabin.Z+1);
+        Check(run.Known(dest+dir*10,cabin.Z+1)==(run==lit),"Route sight follows equipment");
+        for(int tick=0;tick<18;tick++) run.Tick(.05f,dir,0);
+        Check(run.Known(dest+dir*11,cabin.Z+1)==(run==lit),"Stick sight follows equipment");
+    }
+    var hall=Town.NewValley();
+    var lampOwner=hall.Workers[hall.Controlled];
+    lampOwner.Slots[0]=new PackSlot {Tool=Gear.Lantern,Count=1};
+    hall.Iron=1;
+    Check(hall.SelectSlot(0) && !hall.Upgrade() && !hall.Recycle() && !hall.Equip(Gear.Lantern) &&
+        hall.Iron==1 && hall.Unequip() && hall.TransferChest(true,0,true) && hall.LanternCount()==1 &&
+        hall.TransferChest(false,0,true) && hall.SelectSlot(0),"Store without melting down the lantern");
+    var friend=hall.Workers[3];
+    friend.Task=Work.Idle;
+    friend.X=0; friend.Z=1;
+    Check(hall.ExchangeTool(3) && friend.Gear==Gear.Lantern && lampOwner.Gear!=Gear.Lantern &&
+        hall.ScoutRange(friend)==7 && hall.ScoutRange(lampOwner)==7,"A neighbour cannot scout remotely");
+}
+Console.WriteLine("Passed cabin lantern, scouting, storage and handoff.");
 ValleyTests.Run();
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())
@@ -778,10 +817,14 @@ Console.WriteLine("Passed analog turns, braking, obstacles, bridge, recovery and
     t.Bridges.Add(0);
     Check(!t.SendHero(0,1) && t.Available(Good.Bread)==1,"No free hero");
     foreach(var w in t.Workers) w.Task=Work.Idle;
+    t.CabinSearched=true;
+    t.Workers[1].Chest[0]=new PackSlot {Tool=Gear.Lantern,Count=1};
+    int beforeLight=t.Available(Good.Plank);
     t.Workers[1].Warnings=Town.WarningLimit;
     t.DayTick=Town.DaySeconds*20-1;
     Check(!t.SendHero(1,1) && t.SendHero(0,1),"Leave the steward at home");
     t.Tick(.05f);
+    Check(t.LanternCount()==0 && t.Available(Good.Plank)==beforeLight,"Departing carrier leaves no salvage");
     Check(t.Workers.Count==7 && t.ValidJourney() && t.Hero.Face==0,"Steward succession keeps the traveller away");
     Check(t.TakeControl(0) && t.Hero.Task==Work.Homeward,"Taking over recalls the hero");
     Until(t,()=>t.Hero==null);

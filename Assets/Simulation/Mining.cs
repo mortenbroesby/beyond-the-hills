@@ -110,7 +110,7 @@ namespace Hills
         {
             if (!AtHall || Iron < 1) return false;
             Worker w = Workers[Controlled];
-            if (w.Gear == Gear.None || w.IronTool) return false;
+            if (w.Gear == Gear.None || w.Gear==Gear.Lantern || w.IronTool) return false;
             Iron--;
             w.Slots[w.Equipped].Iron = true;
             return true;

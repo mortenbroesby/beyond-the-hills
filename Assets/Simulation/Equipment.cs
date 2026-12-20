@@ -3,7 +3,7 @@ using System;
 namespace Hills
 {
     public enum Difficulty { Easy, Normal, Hard }
-    public enum Gear { None, Axe, Hammer, Pickaxe }
+    public enum Gear { None, Axe, Hammer, Pickaxe, Lantern }
 
     public partial class Town
     {
@@ -86,6 +86,8 @@ namespace Hills
 
         void Receive(PackSlot part)
         {
+            // A departing carrier leaves the light at the ruin, never as scrap.
+            if(part.Tool==Gear.Lantern) return;
             if(part.IsOre) Ore+=part.Count;
             else if(part.Tool!=Gear.None)
             {
@@ -203,7 +205,7 @@ namespace Hills
         {
             if (!AtHall) return false;
             Worker w=Workers[Controlled];
-            if (w.Equipped<0) return false;
+            if (w.Equipped<0 || w.Gear==Gear.Lantern) return false;
             Receive(w.Slots[w.Equipped].Remove(1));
             w.Equipped=-1;
             return true;

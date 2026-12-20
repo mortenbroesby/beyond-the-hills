@@ -20,7 +20,7 @@ namespace Hills
 
         internal bool Valid()
         {
-            if (Good < Good.None || Good > Good.Biscuit || Tool < Gear.None || Tool > Gear.Pickaxe) return false;
+            if (Good < Good.None || Good > Good.Biscuit || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
             int kinds = (Good != Good.None ? 1 : 0) + (IsOre ? 1 : 0) + (Tool != Gear.None ? 1 : 0);
             return kinds == (Empty ? 0 : 1) && Count >= 0 && Count <= Limit &&
                 (!Iron || Tool != Gear.None) && Fresh >= 0 && Fresh <= Count &&

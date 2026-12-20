@@ -20,6 +20,13 @@ namespace Hills
             OpenRoom(new RoomVisit(house));
         }
 
+        void RecoverLantern()
+        {
+            if(!town.TakeLantern(visit)) return;
+            roomHint="Lantern packed · Tap it in Pack to equip";
+            if(!Save()) Notice("Could not save this discovery");
+        }
+
         void OpenRoom(RoomVisit room)
         {
             if(room==null) return;
@@ -145,11 +152,18 @@ namespace Hills
             if(visit.Ruin!=null)
             {
                 var find=town.SecretAt(Secret.Cabin);
-                bool space=town.Workers[town.Controlled].Room(find.Loot)>=find.Amount;
-                Label(x,y-34,364,29,roomHint!="" ? roomHint : town.CabinSearched ? "The chest is empty" :
+                var finder=town.Workers[town.Controlled];
+                bool lamp=town.CabinSearched && town.LanternCount()==0;
+                bool space=lamp ? finder.Packed<Town.PackSize : finder.Room(find.Loot)>=find.Amount;
+                Label(x,y-34,364,29,lamp ? (space ? "Beneath the lining · See 3 tiles farther" : "Free a slot and return for the lantern") :
+                    roomHint!="" ? roomHint : town.CabinSearched ? "The chest is empty" :
                     "Under the lid · "+ParcelName(find),16,true,Cream);
                 Card(x,y,364,61);
-                if(Button(x+8,y+8,230,town.CabinSearched ? "Already searched" : !space ?
+                if(lamp)
+                {
+                    if(Button(x+8,y+8,230,space ? "Take lantern" : "Pack full",true,still && space,16)) RecoverLantern();
+                }
+                else if(Button(x+8,y+8,230,town.CabinSearched ? "Already searched" : !space ?
                     "Pack full" : "Search chest",true,still && space && !town.CabinSearched,16)) FinishFind(Secret.Cabin);
                 if(Button(x+244,y+8,112,"Outside",size:17)) Back();
                 return;

@@ -1,4 +1,4 @@
-- [ ] 1. Test pickup, movement, handoff, storage, recovery, departure and equipment restrictions.
-- [ ] 2. Implement the cabin action, inventory feedback and bounded scouting.
+- [x] 1. Test pickup, movement, handoff, storage, recovery, departure and equipment restrictions.
+- [x] 2. Implement the cabin action, inventory feedback and bounded scouting.
 - [ ] 3. Verify Release tests, strict specs, coverage and Mac player recovery in both orientations.
 - [ ] 4. Check the discovery and range balance with a player on a phone.

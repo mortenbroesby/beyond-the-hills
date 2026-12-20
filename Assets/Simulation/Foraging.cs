@@ -107,6 +107,35 @@ namespace Hills
             return true;
         }
 
+        public int LanternCount()
+        {
+            int count=0;
+            foreach(var w in Workers)
+            {
+                foreach(var slot in w.Slots) if(slot.Tool==Gear.Lantern) count++;
+                foreach(var slot in w.Chest) if(slot.Tool==Gear.Lantern) count++;
+            }
+            return count;
+        }
+
+        public bool TakeLantern(RoomVisit room)
+        {
+            if(room?.Ruin!=this || !CabinSearched || !AtSecret(Secret.Cabin) || LanternCount()!=0) return false;
+            var w=Workers[Controlled];
+            int index=Array.FindIndex(w.Slots,s=>s.Empty);
+            if(index<0) return false;
+            w.Slots[index]=new PackSlot {Tool=Gear.Lantern,Count=1};
+            w.Selected=index;
+            return true;
+        }
+
+        public bool PutAwayLantern()
+        {
+            if(!CanArrangePack || Workers[Controlled].Gear!=Gear.Lantern) return false;
+            Workers[Controlled].Equipped=-1;
+            return true;
+        }
+
         int VistaX => RuneX+Math.Sign(RuneX)*9;
         public bool CanReadHorizon
         {
