@@ -17,10 +17,10 @@ namespace Hills
             }
         }
 
-        internal Mesh PersonalChest(bool open=false)
+        internal Mesh PersonalChest(bool open=false,bool shared=false)
         {
             Block(0,.064f,0,.78f,.094f,.52f,Tar);
-            for(int i=0;i<3;i++) Block(0,.148f+.09f*i,0,.75f,.085f,.49f,Weather(Red));
+            for(int i=0;i<3;i++) Block(0,.148f+.09f*i,0,.75f,.085f,.49f,Weather(shared ? Dye(0x20609b) : Red));
             if(open)
             {
                 Block(0,.365f,0,.73f,.018f,.45f,Tar);
@@ -31,7 +31,7 @@ namespace Hills
             else
             {
                 Block(0,.399f,0,.8f,.065f,.54f,Pine);
-                Block(0,.46f,0,.78f,.06f,.46f,Ochre);
+                Block(0,.46f,0,.78f,.06f,.46f,shared ? Dye(0x318bd4) : Ochre);
             }
             for(int side=-1;side<=1;side+=2)
             {
@@ -42,7 +42,7 @@ namespace Hills
                 Block(0,.334f,.276f*side,.114f,.167f,.038f,Gold);
                 Block(0,.337f,.3f*side,.038f,.065f,.015f,Iron);
             }
-            return Join("Resident chest");
+            return Join(shared ? "Village chest" : "Resident chest");
         }
 
         internal Mesh SupplyCrates()
