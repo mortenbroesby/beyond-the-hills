@@ -95,6 +95,28 @@ namespace Hills
                 PlayerPrefs.Save();
             };
         }
+        static void CheckTravellingGear()
+        {
+            var runa=new ResidentRig(Worker.HeroFace,"Runa");
+            try
+            {
+                runa.Pose(0,0,Good.None,0);
+                var idle=runa.Skin.vertices;
+                int hem=Array.FindIndex(idle,p=>p.y<.46f && p.z<-.21f);
+                if(hem<0) throw new Exception("Missing travelling cloak");
+                runa.Pose(.25f,1,Good.None,0);
+                if(runa.Skin.vertices[hem].z>=idle[hem].z-.02f) throw new Exception("Cloak stride");
+                runa.Pose(.25f,1,Good.Log,0);
+                if(runa.Grip.z<.2f || runa.Skin.vertices[hem].z>0) throw new Exception("Traveller load");
+                runa.Pose(0,0,Good.None,0,1);
+                if(runa.Skin.vertices[hem].y<.1f) throw new Exception("Cloak drags while tending");
+                runa.Pose(0,0,Good.None,0);
+                if(runa.Skin.vertices[hem]!=idle[hem]) throw new Exception("Cloak did not settle");
+                Debug.Log("VALLEY travelling cloak, carrying and tending passed");
+            }
+            finally { Destroy(runa.Skin); }
+        }
+
         void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
         void FrameWorkshop(float x,float z,float size)
         {
@@ -216,6 +238,9 @@ namespace Hills
                 if(frame==349) Back();
                 switch(++frame)
                 {
+                    case 1:
+                        CheckTravellingGear();
+                        return;
                     case 2:
                         if(music && (!tune || !tune.isPlaying || tune.clip.name!="FjordLights" || !tune.loop))
                             throw new Exception("Title music");
@@ -2340,6 +2365,22 @@ namespace Hills
                         return;
                     case 463:
                         Debug.Log("VALLEY trading post, coins, hero and lodging passed");
+                        follow=town.Adventurer;
+                        PlayAs();
+                        if(town.MoveTo(0,5)!="") throw new Exception("Hero walk");
+                        Advance(6);
+                        for(int settle=0;settle<8;settle++) Advance(.05f);
+                        toast="";
+                        break;
+                    case 464: case 465: case 466: case 467:
+                        world.Turn(1);
+                        var heroFeet=world.Feet(town.Workers[town.Adventurer]);
+                        var heroAxis=world.View.transform.forward;
+                        world.Focus(heroFeet.x+heroAxis.x*.48f,heroFeet.y-heroAxis.z*.48f);
+                        world.Size=zoom=narrow ? 1.48f : 1.03f;
+                        Shot("RunaTurn"+(frame-464));
+                        return;
+                    case 468:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

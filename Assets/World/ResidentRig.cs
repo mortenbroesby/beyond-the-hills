@@ -33,7 +33,7 @@ namespace Hills
             (0x426746,0x8e492f,0xa57748,0xd79c73,.94f), // Ida
             (0xb7ab7b,0x4e5360,0x863f22,0xc08866,1.06f), // Oskar
             (0x305749,0x59483c,0x65311e,0xd89777,.97f), // Freja
-            (0x923c32,0x354858,0x462e25,0xc98e66,1.02f) // Runa
+            (0x285254,0x354858,0x532d1d,0xc98e66,1.02f) // Runa
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
@@ -185,6 +185,7 @@ namespace Hills
                 }
                 Oval(coat,.057f,.732f,.071f,.015f,.007f,.014f,Red);
             }
+            if(face==Worker.HeroFace) TravellingGear(Hair);
             for(int i=0;i<rest.Count;i++)
                 rest[i]=Vector3.Scale(rest[i],new Vector3(build,1,build));
             Features(face,SkinTone,Hair);
@@ -298,6 +299,17 @@ namespace Hills
                 joints[arm+2]=Matrix4x4.Translate(hand);
             }
             for(int i=0;i<posed.Length;i++) posed[i]=joints[bones[i]].MultiplyPoint3x4(rest[i])*stature;
+            if(cloakEnd>0)
+            {
+                // Leave the shoulders pinned. The lower folds lag behind the hips.
+                float sweep=Sin(2*PI*cycle-.7f)*weight;
+                for(int i=cloakStart;i<cloakEnd;i++)
+                {
+                    float fall=InverseLerp(.8f,.28f,rest[i].y);
+                    float drag=fall*fall;
+                    posed[i]+=new Vector3(.052f*sweep,.029f*weight,-.085f*weight)*drag;
+                }
+            }
             Skin.vertices=posed;
             Skin.RecalculateNormals();
             Skin.RecalculateBounds();

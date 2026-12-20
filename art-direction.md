@@ -1,5 +1,7 @@
 # Beyond the Hills · Nordic art direction
 
+**Runa on foot · 20 December 2026.** The owner chose a travelling cloak, braid and field gear. Look for the ochre-edged red mantle [among the villagers](captures/Runa.png) and [at the post](captures/TradingPost.png). The [shoulder braid and brooch](captures/RunaTurn3.png) identify her from the front. Check the [satchel](captures/RunaTurn0.png), [folded hem and blanket](captures/RunaTurn1.png) and [opposite side](captures/RunaTurn2.png) as the camera turns. Keep her hands clear for work. [Player checks and pending phone review](openspec/changes/distinguish-runa/tasks.md).
+
 **Building study · 20 December 2026.** The owner selected warm red timber, cream trim, weathered stone and shingles. Compare the [riverside workshop](captures/Nordic-Wheel.jpg) and [inland saw shed](captures/Nordic-TreadleMill.jpg) with the stream mill below. Review their proportions and visibility from [four bearings](captures/MillBearings.gif).
 
 **3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). The owner requested a return to the warmth of the illustrated game. Review the eight residents, painted hall and firs together from all four bearings before expanding to workshops.
