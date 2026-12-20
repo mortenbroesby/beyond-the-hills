@@ -919,8 +919,11 @@ namespace Hills
                         return;
                     case 310:
                         Debug.Log("VALLEY solid hall depth, Marta eight directions and rotating timber passed");
+                        return;
+                    case 311: case 312: case 313: case 314:
                         StartValley();
                         town.Guidance=false;
+                        world.Turn(frame-311);
                         var patch=town.Finds[0];
                         world.Focus(patch.X,patch.Z);
                         Pick(world.View.WorldToScreenPoint(world.Ground(patch.X,patch.Z)));
@@ -946,7 +949,8 @@ namespace Hills
                         ConfirmSpot();
                         Advance(12);
                         if(!town.DeliveredGrain || orders || town.Guidance) throw new Exception("Direct delivery");
-                        Debug.Log("VALLEY direct selection, interruption and harvest passed");
+                        Debug.Log("VALLEY direct selection, interruption and harvest passed at bearing "+(frame-311));
+                        if(frame<314) return;
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

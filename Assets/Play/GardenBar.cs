@@ -123,25 +123,23 @@ namespace Hills
                 town.Plots.Find(p=>p.Kind==PlotKind.Plant);
             var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
             bool seeds=town.GrainSeeds>0;
-            if(crop==null && patch==null && !seeds) return;
-            if(crop==null && patch==null)
+            bool canFind=patch!=null || crop!=null;
+            if(!canFind && !seeds) return;
+            Card(canFind ? x : x+110,y,canFind ? 228 : 118,58);
+            if(canFind)
             {
-                Card(x+110,y,118,58);
-                if(Button(x+116,y+6,106,$"Sow  ·  {town.GrainSeeds}",false,true,16,46)) SuggestPlot();
-                return;
-            }
-            Card(x,y,228,58);
-            bool showPatch=patch!=null && (crop==null || !crop.Ripe && !seeds);
-            string find=showPatch ? "Find seeds" :
-                crop.Ripe ? "Harvest" : $"Grain {Mathf.FloorToInt(crop.Growth*100)}%";
-            if(Button(x+6,y+6,106,find,crop!=null && crop.Ripe,showPatch || crop!=null,16,46))
-            {
-                if(showPatch)
+                bool showPatch=patch!=null && (crop==null || !crop.Ripe && !seeds);
+                string find=showPatch ? "Find seeds" : crop.Ripe ? "Harvest" :
+                    $"Grain {Mathf.FloorToInt(crop.Growth*100)}%";
+                if(Button(x+6,y+6,106,find,crop!=null && crop.Ripe,true,16,46))
                 {
-                    ShowPatch();
-                    SelectSpot(new Vector2Int(Town.Fine(patch.X),Town.Fine(patch.Z)));
+                    if(showPatch)
+                    {
+                        ShowPatch();
+                        SelectSpot(new Vector2Int(Town.Fine(patch.X),Town.Fine(patch.Z)));
+                    }
+                    else PreviewCrop(crop);
                 }
-                else PreviewCrop(crop);
             }
             if(Button(x+116,y+6,106,$"Sow  ·  {town.GrainSeeds}",false,seeds,16,46)) SuggestPlot();
         }
