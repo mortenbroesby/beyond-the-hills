@@ -1,13 +1,15 @@
 - [x] 1. Capture original geography and verify an unchanged baseline.
 - [x] 2. Add authoring data, generation, invalid input checks and freshness verification.
 - [x] 3. Share profiles across simulation, survey and world. Exercise the fourth map headlessly.
-- [ ] 4. Browse the catalog and verify role starts, restore and projection in Unity.
-- [ ] 5. Document authoring, evidence and limitations. Validate OpenSpec and coverage.
+- [x] 4. Browse the catalog and verify role starts, restore and projection in Unity.
+- [x] 5. Document authoring, evidence and limitations. Validate OpenSpec and coverage.
+- [x] 6. Remove the obsolete Guidance assignment blocking the 9e54608 player build and rerun chest, maps and tutorials.
 
 ## Reproduction and decision
 
 - Recorded height, channel centre, half-width and coast fingerprints on ab66d1f before extraction. All three 690 × 690 comparisons match. [Headless tests](../../../Tests/ValleyTests.cs) also walk to the new shore before checking fishing. A remote fishing check failed as expected while the shore was undiscovered.
 - Run `python3 Tools/valleys.py --check` and `dotnet run --project Tests -c Release`. Duplicate IDs, a crossing at the hall, too short a straight, excessive river slope, coast at the origin and excess logs failed validation in isolated trials. Changing the card name in a copy failed freshness checking until regeneration.
 - [Authoring guide](../../../Maps/README.md) · [Tool comparison](design.md#tool-choice). The fourth preset uses existing relief with a separate coastline. No map-specific generation or economic branch. Portability and the small field count favour JSON for now. Painted layers and an interactive editor comparison remain outside this trial.
-
-- [ ] 6. Remove the obsolete Guidance assignment blocking the 9e54608 player build and rerun chest, maps and tutorials.
+- On 9e54608 with this change, .NET 8.0.428 Release passed including all 12 starts, three steward seeds per map, crossing, resource and lesson checks. The Unity 6000.3.31f1 Mac build via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed after removing the stale Guidance assignment.
+- Packaged `-valleyProof` logged VALLEY PASS at 1280 × 720 and 390 × 844. Both runs exercised both roles and four bearings per map, same-build restore, unknown map and foreign-build rejection, chest and tutorial checks. [First page](../../../captures/ChooseValley.png) · [Second page in portrait](../../../captures/MoreValleys.png) · [Inlet settlement](../../../captures/TerrainInlet.png). The proof sets the page and choice directly. Physical taps, Web player builds and owner acceptance remain unverified.
+- `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --check origin/main` passed. Next review question — does the low coast feel sufficiently distinct from the original meadow?
