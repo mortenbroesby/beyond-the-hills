@@ -204,7 +204,7 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 ### Go inside
 
-As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
+As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. You can still deliver timber at the gate. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
 
 The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too.
 
@@ -278,7 +278,7 @@ In the [backpack](captures/BackpackPhone.png), select a slot, choose **Move**, t
 
 At the hall, open [Hall stores](captures/PackStores.png) on a phone or use the right pane on desktop. Select a supply to take one or up to a stack. Select a packed stack to give one or the stack. Confirm **Deposit all goods** to unload goods and ore while keeping your tools. Fresh grain and logs return seeds once. Planks reserved for timber production stay at the hall.
 
-**Private storage.** At the camp or hall entrance, tap the [red chest](captures/ChestGate.png) from the front at close zoom, or choose **Pack → My chest** from any angle. Each resident has a [private 24-slot chest](captures/PersonalChest.png). On a [phone](captures/ChestPhone.png), switch between Pack and Chest. Select a stack to store or retrieve one or the displayed amount. Select an equipped tool and choose **Unequip first** before storing it. Retrieved tools keep their upgrades. Select one in the pack to equip it again.
+**Private storage.** At the [camp or hall entrance](captures/ChestGate.png), choose **Pack → My chest** from any angle. Each resident has a [private 24-slot chest](captures/PersonalChest.png). On a [phone](captures/ChestPhone.png), switch between Pack and Chest. Select a stack to store or retrieve one or the displayed amount. Select an equipped tool and choose **Unequip first** before storing it. Retrieved tools keep their upgrades. Select one in the pack to equip it again.
 
 Storing a harvest keeps its seed with it. **Give** at the hall returns the seed. Village workers cannot spend private items. A permanent departure returns belongings and tool materials to the village.
 

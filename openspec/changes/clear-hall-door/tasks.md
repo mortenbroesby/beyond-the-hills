@@ -1,3 +1,3 @@
 - [ ] 1. Check exterior appearance, picking and retained storage access.
-- [ ] 2. Remove only the exterior chest and its tap target and update guidance.
+- [x] 2. Remove only the exterior chest and its tap target and update guidance.
 - [ ] 3. Check both player layouts, OpenSpec and simulation. Record evidence.

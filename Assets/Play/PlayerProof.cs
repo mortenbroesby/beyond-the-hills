@@ -1733,18 +1733,23 @@ namespace Hills
                         toast="";
                         world.Focus(0,.35f);
                         world.Size=zoom=narrow ? 3.8f : 2.45f;
+                        if(world.transform.Find("Hall/Personal chest")) throw new Exception("Outdoor hall chest");
                         Shot("ChestGate");
                         return;
                     case 411: case 412: case 413:
                         world.Turn(1);
-                        if(world.PicksChest(world.ChestPoint,scale)!=(frame!=412))
-                            throw new Exception("Chest visibility at bearing "+(frame-410));
+                        if(world.transform.Find("Hall/Personal chest") || !town.CanOpenChest(null))
+                            throw new Exception("Hall entrance at bearing "+(frame-410));
                         Shot("ChestGate"+(frame-410));
                         return;
                     case 414:
                         world.Turn(1);
-                        Pick(world.ChestPoint);
-                        if(panel!=Panel.Chest) throw new Exception("Open chest at entrance");
+                        Pick(world.View.WorldToScreenPoint(world.Ground(0,0)+new Vector3(-1.02f,.25f,-.96f)));
+                        if(panel==Panel.Chest) throw new Exception("Invisible chest target");
+                        StartValley(saved);
+                        Open(Panel.Pack);
+                        Open(Panel.Chest);
+                        if(!town.CanOpenChest(null)) throw new Exception("Private storage at entrance");
                         storing=false;
                         chestIndex=1;
                         Shot("PersonalChest");
@@ -1868,6 +1873,7 @@ namespace Hills
                         return;
                     case 368:
                         StartValley(mode:Difficulty.Normal);
+                        if(world.transform.Find("Hall/Personal chest")) throw new Exception("Outdoor camp chest");
                         town.FoundHall();
                         Advance(9);
                         // Isolate bridge work with a spare plank after founding.

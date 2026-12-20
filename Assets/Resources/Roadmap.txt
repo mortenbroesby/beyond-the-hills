@@ -97,7 +97,7 @@ Tools can change hands at the hall. An upgraded hammer stays iron when you give 
 ### A project of your own
 Tap a completed cottage, hall, warehouse, woodcutter or sawmill. Walk to its door and choose Enter. Inside a cottage you can place a bed and confirm sleep until morning. The village will keep working while you sleep.
 
-At the camp or hall entrance each person has a private chest with another 24 slots. Place a chest inside any of those five buildings to open the same personal storage there. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
+At the camp or hall entrance, open Pack and choose My chest for 24 personal slots. Private chests inside buildings hold their own contents. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
 
 Suppose you want a pickaxe. The recipe costs a plank and a stone. You can check the price out in the woods. The crafting view shows what your pack can cover, what the hall would contribute and what you still lack.
 

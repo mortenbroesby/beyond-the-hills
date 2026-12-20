@@ -58,8 +58,8 @@ namespace Hills
             {
                 Emblem(x+width/2-36,y+54,72,7);
                 Label(x,y+143,width,72,town.CanArrangePack ?
-                    "Your belongings are safe.\nVisit the entrance to open your chest." :
-                    "Finish your task first.\nYour chest is at the entrance.",17);
+                    "Your belongings are safe.\nReturn to camp or hall to access them." :
+                    "Finish your task first.\nOpen My chest at camp or hall.",17);
                 if(town.CanArrangePack) WalkToStores(x+width/2-145,y+230,290);
             }
             else

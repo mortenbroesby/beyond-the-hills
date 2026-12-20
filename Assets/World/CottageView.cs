@@ -25,7 +25,7 @@ namespace Hills
 
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
-        Mesh bedMesh,storeMesh;
+        Mesh bedMesh,storeMesh,chestMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards;
@@ -95,7 +95,7 @@ namespace Hills
                 wall.localPosition=wall.forward*2.25f;
                 roomWalls[i]=wall;
             }
-            if(!chestMesh) chestMesh=Keep(new BuildingModel().PersonalChest());
+            chestMesh=Keep(new BuildingModel().PersonalChest());
             storeMesh=Keep(new BuildingModel().PersonalChest(shared:true));
             bedMesh=Keep(new BuildingModel().RoomBed());
             for(int i=0;i<furniture.Length;i++)
