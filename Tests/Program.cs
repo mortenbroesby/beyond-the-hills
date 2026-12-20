@@ -86,6 +86,26 @@ foreach(var land in Enum.GetValues<Valley>())
     normal=JsonSerializer.Deserialize<Town>(Save(normal),options);
     Until(normal,()=>normal.HallReady);
     Check(normal.Available(Good.Plank)==2 && normal.Bridges.Count==0 && !normal.FoundHall(),"Replacement builder and one plank");
+    // A village player can feed the first night without controlling a resident.
+    var hardVillage=Town.NewValley(2,land,Difficulty.Hard);
+    hardVillage.TakeCharge(true);
+    Check(hardVillage.FoundHall(),"Begin Hard settlement");
+    Until(hardVillage,()=>hardVillage.HallReady);
+    var supperYards=land switch
+    {
+        Valley.Meadow => new[]{(0,-3),(3,0),(3,-3)},
+        Valley.Pine => new[]{(3,0),(-3,-1),(-6,0)},
+        _ => new[]{(0,-3),(-3,-1),(-1,-6)}
+    };
+    int supperSite=0;
+    foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Fishery})
+    {
+        var (x,z)=supperYards[supperSite++];
+        Check(hardVillage.Place(kind,x,z),"Hard village opening · "+land+" "+kind);
+    }
+    Until(hardVillage,()=>hardVillage.DayTick==Town.SupperTick);
+    Check(hardVillage.LastSupper==8 && hardVillage.Bridges.Count==0,"Hard fishing supper on "+land);
+
     var hard=Town.NewValley(2,land,Difficulty.Hard);
     Check(!hard.PackedSupper && !hard.HallReady && hard.Bridges.Count==0 && hard.FishFromShore(),"Hard must find food");
     Until(hard,()=>hard.HallReady && hard.Fish==1);

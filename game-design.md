@@ -56,7 +56,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose [River Meadow](README.md#first-valley) and **Village** to plan construction yourself. The hall starts with three planks and two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
+1. Choose [River Meadow](README.md#first-valley) and **Village** to plan construction yourself. On Normal, build the hall with one of your three planks. The camp also holds two stone. Alternatively, start as **Resident** to walk as Marta while Liv plans. Choose **Village → Manage village** to take over. Returning to a resident resumes the appointed steward.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper in the northern hills. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -68,7 +68,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 **Explore for seeds.** [Gather wild seeds and grow firs](README.md#find-seeds-and-grow-a-grove). Each patch can be gathered once. When the last has been picked, dawn can bring one new patch on clear, reachable ground. A farm or garden spends a grain seed to sow, and the next delivery from that harvest returns a seed. Fell a mature managed fir for a log and a fir seed. Leave replanting to the woodcutter’s forester or switch it off and plant by hand.
 
-**Share supper.** Follow the optional [first harvest](README.md#your-first-supper). Check the day report for residents who need a bed or missed a meal. The crew brings a packed supper for day one. From day two the valley serves bread from hall stock, including a portion for your character wherever you are. There is no separate delivery to each house. The steward plans a two-bed cottage alongside the first timber workshops. Once the six workshops are open, the housing target grows to two beds per elapsed or current day until everyone has one.
+**Share supper.** Follow the optional [first harvest](README.md#your-first-supper). Check the day report for residents who need a bed or missed a meal. Easy and Normal include a packed first supper. Other meals use fish first and then bread from hall stock, including a portion for your character wherever you are. There is no separate delivery to each house. The steward plans a two-bed cottage alongside the first timber workshops. Once the six workshops are open, the housing target grows to two beds per elapsed or current day until everyone has one.
 
 **Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs. [Compare trades and exchange tools](README.md#packs-and-tools) at the hall.
 
@@ -108,7 +108,9 @@ The first path tells you where people have already decided to go. The first expe
 
 **Hybrid opening (D)**
 
-Start with headquarters, settlers, basic supplies and one founding hero. The player can commission a building and send the hero scouting immediately. Neither action requires completing a tutorial.
+**Difficulty amendment · 20 December 2026.** The owner chose [three starts](README.md#difficulty). Easy keeps the original headquarters and a finished crossing. Normal opens with a marked supply camp, no completed buildings and no bridges. The first order raises the village hall for one plank. The steward handles that order in resident play. Scouting and fishing are available from camp. No tutorial completion is required.
+
+Hard uses the same camp and workers. As a tuning trial, remove the first packed supper so one [food decision](#decision-18) matters on day one. Keep work speeds, resource yields and hunger consequences unchanged. Check [both roles](openspec/changes/choose-starting-difficulty/tasks.md) before settling the tuning.
 
 The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
 
@@ -198,7 +200,7 @@ Generate a persistent landscape from a seed and populate it with handcrafted enc
 
 Distance should create a planning problem. Leave a stocked settlement working, travel upriver, then check whether the expected goods arrived. If they did not, look for a real interruption such as a blocked [connection](#decision-24). The camera must never be the reason production stopped. A known layout in [the first valley](#the-mill-beyond-the-bridge) makes it easier to tell a design problem from a difficult seed.
 
-**Coast and crossings amendment · 20 December 2026.** The previous fixed bridge guaranteed immediate access to both banks. The owner requested buildable crossings and a landscape mixing hills, a river and the sea. Start with open water and let the player choose when and where to spend a plank. A completed span opens routes for [heroes](#decision-03), deliveries and [roads](#decision-24). Stone Crown’s river reaches a fishable northern beach. [Implementation and checks](openspec/changes/build-river-crossings/tasks.md) cover the starting layouts. Lakes, desert terrain and sailing remain open.
+**Coast and crossings amendment · 20 December 2026.** The previous fixed bridge guaranteed immediate access to both banks. The owner requested buildable crossings and a landscape mixing hills, a river and the sea. On Normal and Hard start with open water and let the player choose when and where to spend a plank. A completed span opens routes for [heroes](#decision-03), deliveries and [roads](#decision-24). Stone Crown’s river reaches a fishable northern beach. [Implementation and checks](openspec/changes/build-river-crossings/tasks.md) cover the starting layouts. Lakes, desert terrain and sailing remain open.
 
 **Long valleys and fishing amendment · 20 December 2026.** The owner chose ten times each dimension after the starting map trial. Each [690 × 690 valley](openspec/changes/sculpt-fjord-valleys/design.md) has its own connected river and bridge. Keep discovery rewards and mill production independent of river position. The keeper lives inland. The owner added [shore fishing](openspec/changes/fish-from-shore/design.md) as the exception. A resident may fish by choice under [27](#decision-27), or a village may commission a fisherman under [08](#decision-08). A delivered catch feeds one person and spares bread under [19](#decision-19). Keep the farm route viable. Harbour trade remains a [later transport trial](openspec/changes/sculpt-fjord-valleys/design.md#later-harbour-trial).
 
@@ -539,7 +541,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Eight villagers, three planks, two stone and one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | Eight villagers, three planks and two stone. Easy and Normal include one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop or two-bed cottage. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
@@ -582,7 +584,7 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | Marta under personal control, Liv as steward, eight villagers in total. [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and a choice of Marta or village control. [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
@@ -599,7 +601,7 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
 | [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
-| [18 · Needs](#decision-18) | After a packed first supper, bread feeds two per loaf. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
+| [18 · Needs](#decision-18) | Fish feeds one and bread feeds two per loaf. Hard skips the packed first supper. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
 | [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, [two managed grain beds](Assets/Simulation/VillageFields.cs), bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | [Height](Assets/Simulation/Terrain.cs) sets level yards and uphill travel costs. A climb costs five extra ticks per rise on grass or two on paving. [Bridges](Assets/Simulation/Bridges.cs) require a plank and a worker. Earthworks remain open. [Routes](Assets/Simulation/Routes.cs) |

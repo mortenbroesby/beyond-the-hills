@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Starting difficulty](changes/choose-starting-difficulty/tasks.md)** · Compare the equipped Easy start with a manual hall order on Normal and the first supper on Hard. Confirm both roles can feed the crew.
+
 **[Long valleys](changes/sculpt-fjord-valleys/tasks.md) and [shore fishing](changes/fish-from-shore/tasks.md)** · Review three isometric starts and one distant journey. Compare a resident cast with a staffed [fisher hut](changes/model-fisher-hut/tasks.md) and a bread-only village. [Harbours](changes/sculpt-fjord-valleys/design.md#later-harbour-trial) stay on the transport roadmap.
 
 **[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.

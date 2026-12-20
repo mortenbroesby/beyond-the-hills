@@ -20,7 +20,21 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [pick a starting role](captures/ChooseRole.png). **Maps** returns to the choices. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [choose difficulty and role](captures/ChooseRole.png). **Maps** returns to the choices. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+
+### Difficulty
+
+| Start | Village hall | River | First supper |
+| --- | --- | --- | --- |
+| [Easy](captures/EasyStart.png) | Built | One finished bridge | Packed |
+| [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
+| [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
+
+On Normal and Hard, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. In Resident play, Liv orders the hall at her first planning turn. You can already walk, gather and fish.
+
+On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
+
+### Map trade-offs
 
 | Valley | What helps | What to plan around |
 | --- | --- | --- |
@@ -37,7 +51,7 @@ Use **Village → Manage village** to return a resident to ordinary work. **Keep
 
 Open **Build**, select a workshop and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
-The [mist](captures/Habitats.png) marks unexplored land. It fades into black [beyond the explored paths](captures/PortraitValley.png). Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
+The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need four stone in total. Workers choose jobs, move one load at a time and return products to the hall.
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods.
@@ -47,7 +61,7 @@ The [mist](captures/Habitats.png) marks unexplored land. It fades into black [be
 
 ### Build a crossing
 
-Start with an unbridged river. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Wide water, bends, nearby bridges, active fishing and waterwheels can rule out a spot.
+Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Wide water, bends, nearby bridges, active fishing and waterwheels can rule out a spot.
 
 **Build bridge** spends one spare plank and sends a free worker from the hall. The woodcutter and sawmill keep their startup reserve. Watch the [posts and deck](captures/BridgeWork.png) appear as the worker fits the span. Taking control of the builder cancels the job and brings the plank back. Only the [finished deck](captures/BridgeDone.png) carries people and roads. Build a second crossing to shorten a long detour.
 
@@ -101,7 +115,7 @@ These tips follow your actual actions. Dismiss them with **×** at any time. To 
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
-A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
