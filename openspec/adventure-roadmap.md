@@ -12,7 +12,7 @@ A1 now includes seeded placement and the first cabin search from A2 and A3. The 
 
 | Step | Player experience | Evidence to close |
 | --- | --- | --- |
-| [ ] A1 · [First detour](changes/discover-valley-secrets/tasks.md) | Follow an optional lead, find a hidden place, inspect it and bring something useful back. | New game on every map, cancel and retry, full pack, save before and after, no second reward. |
+| [x] A1 · [First detour](changes/discover-valley-secrets/tasks.md) | Follow an optional lead, find a hidden place, inspect it and bring something useful back. | New game on every map, cancel and retry, full pack, save before and after, no second reward. |
 | [ ] A2 · A landscape worth searching | Place several authored encounters using the valley seed. Mix nearby finds with remote wells, shipwrecks and burial mounds. Reveal a suggestion through a silhouette or local rumour. | Compare three seeds per valley. Verify walkable approaches, distance bands, no river, starter, road or building collisions, and no reveal by panning. |
 | [ ] A3 · Search a ruin | Enter an abandoned cabin or windmill, inspect a clue and choose between taking supplies, investigating a sound or leaving quietly. Preserve the option to come back. | Reach the room by walking, turn it four ways, exit where you entered, revisit with a different villager and find the same outcome. |
 | [ ] A4 · Carry a rare find | Try one utility artifact, such as a lantern that extends scouting range while equipped. Later candidates include boots, a fishing rod and a lost blueprint. | Compare discoveries with and without the item. Verify equip, transfer, storage, departure, save and removal without permanent bonus stacking. |
