@@ -10,7 +10,8 @@ namespace Hills
         {
             public Worker Resident;
             public Transform Root;
-            public MeshRenderer Body,Bundle,Shadow;
+            public MeshRenderer Body,Bundle,Shadow,Solid;
+            public MeshFilter Filter;
             public Vector2 Previous;
             public WalkingRig Rig;
             public float Cycle, Weight;
@@ -39,13 +40,19 @@ namespace Hills
 
         void Figures()
         {
+            log=Keep(Timber(true));
+            plank=Keep(Timber(false));
+            var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
             foreach (var w in town.Workers)
             {
                 var root=Root(w.Name,w.X,w.Z);
                 var rig=new WalkingRig();
                 Keep(rig.Skin);
+                var solid=Draw("Timber",log,wood,root);
+                solid.enabled=false;
                 walkers.Add(new Walker {
                     Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Flip=walkers.Count%4>=2,
+                    Solid=solid, Filter=solid.GetComponent<MeshFilter>(),
                     Rig=rig, Body=Draw("Walk",rig.Skin,paint,root),
                     Shadow=SunShadow(root,Heights[w.Face]),
                     Bundle=Draw("Bundle",quad,paint,root)
@@ -176,16 +183,28 @@ namespace Hills
                 }
                 Vector3 depthShift=WallDepth(pos,actor.Root.position);
                 actor.Body.transform.position+=depthShift;
-                actor.Bundle.enabled=w.Cargo!=Good.None;
-                if (actor.Bundle.enabled)
+                bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
+                actor.Solid.enabled=timber;
+                actor.Bundle.enabled=!timber && w.Cargo!=Good.None;
+                if (w.Cargo!=Good.None)
                 {
-                    bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
-                    var pack=actor.Bundle;
-                    Frame(pack,"Harvest",HarvestCell((int)w.Cargo-1),timber ? .53f : .38f,new Vector2(.5f,.5f),actor.Flip);
+                    float sign=actor.Flip ? -1 : 1;
                     float offset=actor.Rear ? .19f : .075f;
-                    pack.transform.localPosition+=View.transform.rotation*new Vector3(
-                        (actor.Flip ? -1 : 1)*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
-                    pack.transform.position+=depthShift;
+                    var grip=new Vector3(sign*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
+                    if(timber)
+                    {
+                        actor.Filter.sharedMesh=w.Cargo==Good.Log ? log : plank;
+                        // The torso is still flat. Keep the near cut end clear
+                        // of its plane while the far end passes behind it.
+                        grip.z=actor.Rear ? .015f : -.15f;
+                        actor.Solid.transform.localPosition=View.transform.rotation*grip+depthShift;
+                        actor.Solid.transform.localRotation=Quaternion.Euler(0,actor.Flip ? 90 : 0,0);
+                    }
+                    else
+                    {
+                        Frame(actor.Bundle,"Harvest",HarvestCell((int)w.Cargo-1),.38f,new Vector2(.5f,.5f),actor.Flip);
+                        actor.Bundle.transform.localPosition+=View.transform.rotation*grip+depthShift;
+                    }
                 }
             }
         }

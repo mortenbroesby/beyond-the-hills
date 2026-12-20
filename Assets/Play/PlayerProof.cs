@@ -130,7 +130,13 @@ namespace Hills
                         StartValley(saved);
                         if(town.Carried(Good.Plank)==0) throw new Exception("cargo");
                         break;
+                    case 23: case 24: case 25:
+                        world.Size=zoom=frame==23 ? 2.4f : frame==24 ? 7.5f : 16;
+                        world.VerifyTimber(Good.Plank);
+                        Shot("TimberPlank"+frame);
+                        break;
                     case 26:
+                        world.Size=zoom=saved.Size;
                         toast="";
                         if(ReferenceEquals(saved.Town,town) || saved.Seconds>=age) throw new Exception("shared checkpoint");
                         int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
@@ -434,7 +440,14 @@ namespace Hills
                         break;
                     case 157: Shot("Chopping"); break;
                     case 158:
+                        for(int i=0;i<240 && town.Workers[town.Controlled].Cargo!=Good.Log;i++) Advance(.05f);
+                        world.VerifyTimber(Good.Log);
+                        Shot("TimberLog");
+                        break;
+                    case 159:
                         Advance(12);
+                        world.VerifyTimber(Good.None);
+                        Debug.Log("VALLEY solid plank restore, log pickup and handoff");
                         if(town.Trees.Count!=2 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
                         Choose(PlotKind.Sapling);
                         Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
