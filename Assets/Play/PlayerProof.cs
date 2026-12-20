@@ -1815,6 +1815,18 @@ namespace Hills
                         for(int i=0;i<110;i++) Advance(.05f);
                         if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                             throw new Exception("Camera left the fisherman");
+                        paused=true;
+                        speed=3;
+                        for(int turn=0;turn<4;turn++)
+                        {
+                            Magnify(.2f);
+                            if(Personal || !town.Planning || town.Workers[0].Task!=Work.Fishing) throw new Exception("Fishing pullback");
+                            TurnView(1);
+                            Magnify(zoom/PersonalZoom);
+                            if(!Personal || !paused || speed!=3) throw new Exception("Zoom changed clock or focus");
+                        }
+                        paused=false;
+                        speed=1;
                         if(town.Sites[0].Progress<=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Hall crew did not get started while fishing");
                         toast="";
@@ -2102,13 +2114,16 @@ namespace Hills
                         Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
                         break;
                     case 437:
-                        StartValley();
+                        chosenValley=Valley.Meadow;
+                        difficulty=Difficulty.Easy;
+                        StartGuidedProof();
                         ReadRumour();
                         if(town.Known(CurrentClue.X,CurrentClue.Z)) throw new Exception("Early reveal");
                         Shot("Rumour");
                         return;
                     case 438:
                         ScoutSecret(Secret.Rune);
+                        if(town.Independent || !town.Planning) throw new Exception("Rumour should override gardening only");
                         return;
                     case 439:
                         ReadRumour(rumour);
