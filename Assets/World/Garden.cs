@@ -24,40 +24,69 @@ namespace Hills
         static Vector2Int Tile(int gx,int gz) => new Vector2Int(Town.Parent(gx),Town.Parent(gz));
 
         readonly Dictionary<Vector2Int,Transform> woodland = new Dictionary<Vector2Int,Transform>();
+        readonly Dictionary<Plot,(Transform root,int stage)> managed=new();
+        readonly Dictionary<Vector2Int,Plot> firTiles=new();
+        readonly List<Plot> cut=new();
+        readonly Mesh[] youngFirs=new Mesh[3];
 
-        internal void VerifyGrove()
+        static int FirStage(Plot tree) => tree.Ripe ? 3 : tree.Growth>=2f/3 ? 2 : tree.Growth>=1f/3 ? 1 : 0;
+        static float FirSize(int stage) => stage switch { 0=>.29f, 1=>.47f, 2=>.69f, _=>1 };
+
+        internal void VerifyGrove(Plot growing=null,int expected=-1)
         {
-            int shown=0;
-            foreach(var root in woodland.Values)
-                if(root.name=="Fir") shown++;
-            if(shown!=town.Trees.Count) throw new System.Exception("Stale fir");
+            if(managed.Count!=town.Trees.Count) throw new System.Exception("Stale fir");
             foreach(var tree in town.Trees)
             {
                 var cell=Tile(tree.GX,tree.GZ);
-                var root=woodland[cell];
+                var (root,stage)=managed[tree];
+                if(tree==growing && stage!=expected) throw new System.Exception("Expected fir stage "+expected);
                 var shape=root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh;
-                if(System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f ||
-                    root.position!=Ground(cell.x,cell.y) ||
-                    !Approximately(root.localScale.y,Lerp(.25f,1,tree.Growth)))
+                if((tree.Ripe ? System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f : youngFirs[stage]!=shape) ||
+                    root.position!=Ground(cell.x,cell.y) || !Approximately(root.localScale.y,FirSize(stage)))
                     throw new System.Exception("Fir shape or growth "+cell);
+            }
+        }
+
+        void ManagedFirs(float delta,bool reduced)
+        {
+            // Plot identity survives a cut even when the same cell is replanted.
+            firTiles.Clear();
+            foreach(var tree in town.Trees) firTiles.Add(Tile(tree.GX,tree.GZ),tree);
+            cut.Clear();
+            foreach(var tree in managed.Keys)
+                if(!firTiles.TryGetValue(Tile(tree.GX,tree.GZ),out var current) || current!=tree) cut.Add(tree);
+            foreach(var tree in cut)
+            {
+                var root=managed[tree].root;
+                managed.Remove(tree);
+                if(tree.Ripe && !reduced) StartFall(root);
+                else Destroy(root.gameObject);
+                roadChanged=true;
+            }
+            UpdateFalls(delta,reduced);
+            foreach(var tree in town.Trees)
+            {
+                int stage=FirStage(tree);
+                if(managed.TryGetValue(tree,out var previous))
+                {
+                    if(stage==previous.stage) continue;
+                    Destroy(previous.root.gameObject);
+                }
+                else roadChanged=true;
+                var cell=Tile(tree.GX,tree.GZ);
+                var root=Fir(cell.x,cell.y,FirSize(stage));
+                if(stage<3)
+                {
+                    if(!youngFirs[stage]) youngFirs[stage]=Keep(FirModel.Build(325+stage,2+stage*2));
+                    root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh=youngFirs[stage];
+                }
+                managed[tree]=(root,stage);
             }
         }
 
         void WoodlandPlots()
         {
             occupied.Clear();
-            foreach (Plot tree in town.Trees)
-            {
-                var cell=Tile(tree.GX,tree.GZ);
-                occupied.Add(cell);
-                if(!woodland.TryGetValue(cell,out var root))
-                {
-                    root=Fir(cell.x,cell.y,1);
-                    woodland.Add(cell,root);
-                    roadChanged=true;
-                }
-                root.localScale=Vector3.one*Lerp(.25f,1,tree.Growth);
-            }
             foreach (var find in town.Finds)
             {
                 if(!town.Known(find.X,find.Z)) continue;
@@ -82,8 +111,9 @@ namespace Hills
             roadChanged=true;
         }
 
-        void Gardens()
+        void Gardens(float delta,bool reduced)
         {
+            ManagedFirs(delta,reduced);
             WoodlandPlots();
             occupied.Clear();
             foreach (var plot in town.Plots)

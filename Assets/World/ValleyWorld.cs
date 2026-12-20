@@ -128,7 +128,7 @@ namespace Hills
                 mat.SetFloat("_Clock",clock);
             Discovery();
             Roads();
-            Gardens();
+            Gardens(delta,reduced);
             Buildings();
             RiverKeeper();
             RunMills(reduced ? 0 : delta);
