@@ -335,7 +335,10 @@ namespace Hills
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
-                Inset(row,hot?Moss:Walnut);
+                // Keep the illustration and bill clear of the heavier action trim.
+                Box(row,hot ? Gold : new Color32(139,94,49,255),5);
+                Box(new Rect(row.x+1,row.y+1,row.width-2,row.height-2),
+                    hot ? Pine : new Color32(53,34,22,255),4);
                 var project=Projects[i];
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 if(project.HasValue) WorkshopPicture((int)project.Value,art);
