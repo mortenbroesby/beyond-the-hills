@@ -176,7 +176,18 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
                     return;
                 }
-                if(Button(x,y-52,232,"Hall delivery  ·  "+UntilDawn,size:16)) ReadBoard();
+                if(TrailButton(x,y-52,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
+            }
+            if(town.GuidingHero && town.Survey==SurveyState.Searching)
+            {
+                if(town.AtSecret(Secret.Cabin))
+                {
+                    Card(x,y,232,96);
+                    Label(x+5,y+5,222,31,"The missing surveyor",17,true,Gold);
+                    if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
+                    return;
+                }
+                if(town.Contract!=ContractState.Carrying && TrailButton(x,y-52,232,"Surveyor trail")) ReadTrail();
             }
             if(town.AtPost)
             {

@@ -124,7 +124,13 @@ Open **Village → More → Trading post** or **Tools → Trading post** while g
 2. Choose **Accept for free**. Tap **Hall delivery** and choose **Walk to hall**, or steer there yourself. The sealed parcel stays with Runa even if her pack is full or you switch characters.
 3. At the [hall entrance](captures/HeroDelivery.png), choose **Deliver parcel** before dawn. The village earns two coins, enough to buy one stone. Runa earns one reputation.
 
-There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a [**Courier**](captures/HeroStanding.png) after her first delivery and a **Trusted courier** after three. These titles currently have no effect on prices.
+There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a [**Courier**](captures/HeroStanding.png) after her first delivery and a **Trusted courier** after three. Standing leaves prices unchanged.
+
+### Find the missing surveyor
+
+After three deliveries, return to the trading post as Runa. Choose [**Search → Accept search**](captures/SurveyOffer.png). There’s no deadline. You can still take a parcel, but its dawn deadline keeps running.
+
+Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Trading post → Search**. At the [lost cabin](captures/SurveyShelter.png), choose **Enter cabin** and **Show the surveyor the way home**. You can do this even if you already emptied the chest. The surveyor’s chart reveals land beyond the cabin once per valley. Revisit **Trading post → Chart** to read the outcome.
 
 ### Paths beyond the bridge
 
