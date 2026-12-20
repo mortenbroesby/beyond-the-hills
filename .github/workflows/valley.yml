@@ -43,6 +43,7 @@ jobs:
     needs: release
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
