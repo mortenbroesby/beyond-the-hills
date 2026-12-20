@@ -32,3 +32,19 @@ The project SHALL build and publish tested main pushes on standard hosted runner
 
 - **WHEN** a main-only trial requests a Unity Personal seat
 - **THEN** only the licensing step receives the account credentials, activation failure blocks export and the runner attempts to return its own seat even after an unsuccessful export
+
+### Requirement: Ordered independent publication
+
+The main push workflow SHALL retain its sequence number and send only browser-tested ZIPs to a separate publishing job.
+
+#### Scenario: Retry and overtaking
+
+- **WHEN** a publisher sees a later Valley release
+- **THEN** it refuses to replace it with an older run
+- **WHEN** a retry finds its own published release
+- **THEN** reuse that ZIP and verify its version and source before deployment
+
+#### Scenario: Recovery
+
+- **WHEN** cloud publishing is paused for rollback
+- **THEN** the checks can still succeed without requesting a runner seat or creating a release, allowing the existing Mac queue to resume
