@@ -1,0 +1,5 @@
+- [ ] 1. Test map variation, access, capacity, role changes, both gamble outcomes and restore.
+- [ ] 2. Implement the seeded site, reward, save checks and sight.
+- [ ] 3. Connect the protected arch, rumour, choice and keeper display. Check four bearings and both Mac layouts.
+- [ ] 4. Record evidence, roadmap, strict validation and cumulative coverage.
+- [ ] 5. Confirm physical phone readability and compass balance with the owner.
