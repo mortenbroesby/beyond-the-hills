@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing }
 
     [Serializable]
     public class Recovery
@@ -53,7 +53,8 @@ namespace Hills
         internal bool HasPreviousFoot;
         public Work Task;
         public Good Cargo, Product;
-        public int Field;
+        public int Field, FishingSkill;
+        public bool Catch;
         public bool Sunlight;
         public bool CarriesSeed, PersonalGrain;
         public Gear Gear;
@@ -85,7 +86,7 @@ namespace Hills
         internal void GoHome()
         {
             Task = Work.Back;
-            Status = Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            Status = Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
             Product = Good.None;
@@ -147,16 +148,17 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Cottage || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius) return false;
+            if (kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
             var body = Body(x, z);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
-                    if(!Known(i,j)) return false;
+                    if(!Known(i,j) || RiverStrip(i,j) || (i==KeeperX && j==KeeperZ)) return false;
             if (!LevelYard(x,z) || SiteIn(yard, true) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
-                    if (Road(px, pz) || RiverStrip(px)) return false;
+                    if (Road(px, pz)) return false;
             foreach(var place in Places)
                 if(body.Overlaps(StepArea(place.X,place.Z))) return false;
             foreach (Recovery r in Recoveries)
@@ -356,13 +358,15 @@ namespace Hills
                 return;
             }
             Gear trade = !s.Complete ? Gear.Hammer : s.Kind==Kind.Woodcutter ? Gear.Axe : Gear.None;
+            bool fishing=s.Complete && s.Kind==Kind.Fishery;
             Worker free = null;
             foreach (Worker w in Workers)
             {
                 if (w.SiteIndex == index && w.Task != Work.Visit) return;
-                if (w.Task == Work.Idle && (free == null || w.Suitability(trade)>free.Suitability(trade))) free = w;
+                if (w.Task == Work.Idle && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
             }
 
+            if(fishing) { StaffHut(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free); return; }
             Good product = Good.None, load = Good.None;
             if (!s.Complete)
@@ -497,11 +501,13 @@ namespace Hills
                 w.GoHome();
                 return;
             }
+            if(w.Task==Work.Fishing) { Cast(w); return; }
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
                 if (!Walk(w, 0, 1)) return;
                 if(w.Task==Work.Homeward) DeliverFind();
+                if(w.Catch) { Fish++; w.Catch=false; }
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.

@@ -10,7 +10,7 @@ Grow a Nordic village from a single hall. Follow eight villagers from their firs
 
 ### Build a sawmill
 
-Place a sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge and the river keeper clear. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
+Place a sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge clear. Bends without wheel clearance use a treadle. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
 
 Farther inland the preview says **Foot treadle**. This workshop uses a lever to drive the saw. Both designs accept the same deliveries and make the same number of planks. Neither needs fuel. [Compare the two drives](#captures).
 
@@ -18,7 +18,7 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 ## First valley
 
-Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. Remaining painted workshops still show a single façade.
+Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [pick a starting role](captures/ChooseRole.png). **Maps** returns to the choices. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
 
@@ -28,7 +28,7 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [pick a star
 | [Pine Steps](captures/TerrainPine.png) | Three logs ready for the sawmill | Keep the central strip for busy workshops or build on the shelves above it. |
 | [Stone Crown](captures/TerrainCrown.png) | Two extra stone cover the windmill and bakery together with your starting two | The hall sits above the river. Pave uphill from the bridge to speed the return. |
 
-A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. The crossing and all three expedition destinations are shared by the maps.
+A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The bridge sits east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
 - **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Follow the first harvest or close it with **×** for one suggested action. [**Tools**](captures/ResidentDrawer.png) holds other jobs and **Pack** shows what you carry.
 - **Village** puts [construction first](captures/VillagePlan.png). You decide what to build. Liv waits until you return to personal play. Check free planks, stone, bread and beds compared with population. Tap a stock for details. **Plan site** opens a preview. **Inspect** takes you to the current job.
@@ -52,10 +52,17 @@ Choose **Village → More → Adventure map** or tap the hall and open **Adventu
 | Destination | Pack | What arrives home |
 | --- | --- | --- |
 | [Slate ridge](captures/SlateRidge.png) west of the hall | Free | One stone per trip, three trips. Try this before building a quarry. |
-| Whispering grove across the bridge | One loaf | The next three sawmill loads each yield three planks instead of two. Use all three before returning for another blessing. |
-| [Iron tor](captures/IronTor.png) on the far bank | One biscuit | Two ore per trip, three trips. A resident can [smelt the pair](#mine-and-refine) with one log. |
+| Whispering grove in the northeast | One loaf | The next three sawmill loads each yield three planks instead of two. Use all three before returning for another blessing. |
+| [Iron tor](captures/IronTor.png) in the east | One biscuit | Two ore per trip, three trips. A resident can [smelt the pair](#mine-and-refine) with one log. |
 
 The question mark disappears when someone uncovers the ground. **Follow** takes you to the traveller. Open the map again to **Recall** before arrival. The pack stays with them until they reach the hall. After discovery they bring their find home even if you choose to play as them. Pause stops the journey. Compare the [trial plan and evidence](openspec/changes/chart-valley-expeditions/tasks.md).
+
+## Fishing for supper
+
+- **Resident** · Choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
+- **Village** · Choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
+
+Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
 
 ### The first sheaf
 
@@ -63,9 +70,9 @@ In village view, inspect a [working farm](captures/VillageFields.png). The woodc
 
 Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspend the farm to free its worker. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
 
-The first farm delivery wakes the [river keeper](captures/RiverKeeper.png). Tap the stone troll by the bridge or choose **Visit the river keeper** at the hall. Check supper before giving up a loaf. A free carrier takes it to the crossing. Choose one gift each day.
+The first farm delivery wakes the [hill keeper](captures/RiverKeeper.png). Tap the stone troll eleven tiles north of the hall or choose **Visit the hill keeper** at the hall. Check supper before giving up a loaf. A free carrier takes it to the hills. Choose one gift each day.
 
-- **Far sight** opens [the far bank](captures/FarSight.png) for building and road planning. The village remembers the land. Once the bank is revealed this option closes.
+- **Far sight** opens [the northern hills](captures/FarSight.png) for building and road planning. The village remembers the land. Once the hills are revealed this option closes.
 - **Sunlight** ripens tended grain across active farms until dawn. You still need seed, a farmer and a harvester. If the last active crop disappears before the offering arrives, the loaf comes home.
 
 [Phone farm](captures/PortraitFields.png) · [Phone encounter](captures/PortraitKeeper.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
@@ -86,7 +93,7 @@ These tips follow your actual actions. Dismiss them with **×** at any time. To 
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
-A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two, one loaf feeds two. At supper the hall serves up to four loaves, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two the hall serves fish first, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
@@ -120,7 +127,7 @@ Grain turns golden after 30 seconds of valley time. After **Harvest** or **Fell 
 
 You start with four grain seeds and three fir seeds. Open your [pack](captures/Pack.png) or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 45 seconds of valley time to mature.
 
-Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Across the bridge you get three fir seeds instead of one.
+Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
 
 Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. On the [last strike](captures/FirCut.gif) the trunk tips over and wood chips scatter. Reduced motion skips the fall and chips. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 

@@ -22,51 +22,13 @@ namespace Hills
             return root;
         }
 
-        void Flowers(System.Random random,HashSet<Vector2Int> used)
+        void Reeds(System.Random random,int x,int z)
         {
-            // Small colonies share a species and leave gaps between patches.
-            int extent=(Town.Radius+1)*Town.Subdivisions;
-            for(int i=0;i<420;i++)
-            {
-                int gx=random.Next(-extent,extent),gz=random.Next(-extent,extent);
-                int tile=random.Next(8,12), count=random.Next(2,5);
-                for(int j=0;j<count;j++)
-                {
-                    var area=new GridFootprint(gx+random.Next(-1,2),gz+random.Next(-1,2),1,1);
-                    float x=area.CentreX,z=area.CentreZ;
-                    if(Abs(x-8)<1.5f || !Reserve(used,area)) continue;
-                    float width=Width*(.68f+.31f*(float)random.NextDouble());
-                    var habitat=Habitat(x,z);
-                    int flower=habitat.r>.54f ? 8 : habitat.g>.54f ? 9 : habitat.b>.5f ? 11 : tile;
-                    var patch=Detail(j==0 ? 11 : flower,x,z,width);
-                    groves.Add((patch,area,false));
-                }
-            }
-
-            // Keep stones and reeds in the river reserve, clear of the bridge.
-            for(int gz=-extent;gz<=extent;gz++)
-            {
-                float z=Town.FineCentre(gz);
-                if(Abs(z)<1.02f) continue;
-                float bend=8-.18f*Sin(z*.82f)-.12f*Sin(z*1.7f);
-                float bank=1.08f+.14f*Cos(z*.98f);
-                for(int side=-1;side<=1;side+=2)
-                {
-                    int gx=Town.Fine(Clamp(bend+side*bank,6.75f,9.25f));
-                    var area=new GridFootprint(gx,gz,1,1);
-                    if(!Reserve(used,area)) continue;
-                    float width=Width*(.85f+.39f*(float)random.NextDouble());
-                    // Group stones into outcrops and leave stretches of open water.
-                    float bankMix=PerlinNoise(11+side*7,z*.63f+46);
-                    if(bankMix<.37f) continue;
-                    if(random.Next(3)==0) Detail(gz%4==0 ? 8 : 10,area.CentreX,z,width);
-                    else
-                    {
-                        width*=.60f+1.62f*InverseLerp(.36f,.81f,bankMix);
-                        Place(gz%3==0 ? "Yard" : "Riverside",3,area.CentreX+side*(.4f*bankMix-.15f),z,width,width*.35f);
-                    }
-                }
-            }
+            if(!town.FishingSpot(x,z) || Abs(z-town.CrossingZ)<2 || random.Next(3)!=0) return;
+            float side=Sign(x-town.RiverX(z));
+            var reed=Place(z%3==0 ? "Yard" : "Riverside",3,x-side*.21f,z,.64f,.22f);
+            // Bank cells are reserved, so they bypass the occupied-yard filter.
+            groves.Add((reed,Town.StepArea(x,z),false));
         }
 
         bool RouteAt(int x,int z) => town.Road(x,z);

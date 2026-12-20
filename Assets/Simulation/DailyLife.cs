@@ -13,7 +13,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => (Workers.Count + 1)/2;
+        public int SupperCost => Math.Max(0,Workers.Count-Fish+1)/2;
         public int Beds
         {
             get
@@ -178,8 +178,10 @@ namespace Hills
             {
                 LastDiners=Workers.Count;
                 int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
+                int portions=PackedSupper ? 0 : Math.Min(Fish,Workers.Count);
+                Fish-=portions;
                 Take(Good.Bread, loaves);
-                LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, loaves*2);
+                LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, portions+loaves*2);
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.

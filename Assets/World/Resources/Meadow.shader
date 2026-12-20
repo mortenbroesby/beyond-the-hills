@@ -9,13 +9,15 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  float4 _Routes_TexelSize;
+ float _Bridge;
  sampler2D _MainTex, _Routes, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
+    o.relief=float3(v.texcoord.xy,v.vertex.y);
     o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
@@ -44,7 +46,9 @@ Shader "Valley/Meadow" {
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
-    land=lerp(land,float3(.60,.54,.43)*ledge*i.light,rock*.85);
+    land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
+    float snow=smoothstep(9,13,i.relief.z+2*patches-1.6*rock);
+    land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
     float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
     float2 track=p+.105*bend;
@@ -75,8 +79,8 @@ Shader "Valley/Meadow" {
     land=lerp(land,flags*(.86+.25*stone-.22*joint)*light,laid);
 
     // Exposed shingle, shallow jade margins and a colder fast channel.
-    float river=abs(p.x-8+.18*sin(p.y*.82)+.12*sin(p.y*1.7));
-    float width=1.02+.14*cos(p.y*.98)+.18*(valleyNoise(p*1.35)-.5);
+    float river=abs(p.x-i.relief.x+.12*sin(p.y*.82)+.12*sin(p.y*1.7));
+    float width=i.relief.y+.69+.08*cos(p.y*.98)+.18*(valleyNoise(p*1.35)-.5);
     float bank=river-width+.14*bend.x+.05*(grit-.5);
     if(bank<.44) {
         float2 flow=float2(p.x*3.4,(p.y-_Clock*.53)*1.8);
@@ -92,7 +96,7 @@ Shader "Valley/Meadow" {
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
         land=lerp(land,gravel,1-smoothstep(.03,.24+.19*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
-        float shade=1-smoothstep(.58,.98,abs(p.y-.21));
+        float shade=1-smoothstep(.58,.98,abs(p.y-_Bridge-.21));
         land*=1-.48*shade;
     }
     return float4(displayColor(land),1);

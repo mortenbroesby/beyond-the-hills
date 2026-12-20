@@ -5,68 +5,74 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int Radius = 34, Width = 2*Radius+1, Cells = Width * Width;
+        public const int Radius = 345, MaxCoord=Radius-1, Width = 2*Radius, Cells = Width * Width;
         // Shared memory of the valley. Only arrival, never issuing a route or
         // moving the camera, uncovers ground. Include water in the sight radius.
-        public bool[] Discovered = new bool[Cells];
+        public const int SightWords=(Cells+31)/32, RoadWords=(Cells+7)/8;
+        public int[] Discovered = new int[SightWords];
         public int DiscoveryRevision;
-        public bool Known(int x,int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && Discovered[Cell(x,z)];
+        public bool Known(int x,int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
         void Reveal(int x,int z,int range)
         {
             bool changed=false;
-            for(int j=Math.Max(-Radius,z-range);j<=Math.Min(Radius,z+range);j++)
-                for(int i=Math.Max(-Radius,x-range);i<=Math.Min(Radius,x+range);i++)
+            for(int j=Math.Max(-Radius,z-range);j<=Math.Min(MaxCoord,z+range);j++)
+                for(int i=Math.Max(-Radius,x-range);i<=Math.Min(MaxCoord,x+range);i++)
                 {
                     if((i-x)*(i-x)+(j-z)*(j-z)>range*range) continue;
                     int cell=Cell(i,j);
-                    if(Discovered[cell]) continue;
-                    Discovered[cell]=true;
+                    if(Known(i,j)) continue;
+                    Discovered[cell>>5]|=1<<(cell&31);
                     changed=true;
                 }
             if(changed) DiscoveryRevision++;
         }
 
         // Four reciprocal cardinal bits. Foot traffic never creates pavement.
-        public int[] Roads = new int[Cells];
+        public int[] Roads = new int[RoadWords];
+        static int EdgesAt(int[] words,int i) => (words[i>>3]>>((i&7)*4))&15;
+        static void Connect(int[] words,int i,int bit) => words[i>>3]|=1<<((i&7)*4+bit);
         public int MapRevision;
 
-        public static bool Inside(int x, int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && (x!=8 || z==0);
+        public bool Inside(int x, int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (z==CrossingZ || !Water(x,z));
         static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
         static int CellX(int cell) => cell % Width - Radius;
         static int CellZ(int cell) => cell / Width - Radius;
-        public int RoadEdges(int x,int z) => Inside(x,z) ? Roads[Cell(x,z)] : 0;
+        public int RoadEdges(int x,int z) => Inside(x,z) ? EdgesAt(Roads,Cell(x,z)) : 0;
         public bool Road(int x,int z) => RoadEdges(x,z)!=0;
 
         public bool ValidRoads() => ValidRoads(Roads);
 
         // Union each undirected edge once. Joining points already in the same
         // tree would create two routes, even midway through a longer order.
-        static bool ValidRoads(int[] roads)
+        bool ValidRoads(int[] roads)
         {
-            if(roads?.Length!=Cells) return false;
-            var parent=new int[Cells];
-            Array.Fill(parent,-1);
+            if(roads?.Length!=RoadWords || (roads[RoadWords-1]>>16)!=0) return false;
+            var parent=new Dictionary<int,int>();
             int Root(int node)
             {
-                while(parent[node]>=0) node=parent[node];
+                while(parent.TryGetValue(node,out int next))
+                {
+                    if(parent.TryGetValue(next,out int grand)) parent[node]=grand;
+                    node=next;
+                }
                 return node;
             }
             for(int i=0;i<Cells;i++)
             {
-                if(roads[i]==0) continue;
-                if((roads[i]&~15)!=0 || !Inside(CellX(i),CellZ(i))) return false;
+                if(roads[i>>3]==0) { i|=7; continue; }
+                int edges=EdgesAt(roads,i);
+                if(edges==0) continue;
+                if(!Inside(CellX(i),CellZ(i)) || Bank(CellX(i),CellZ(i)) || !Known(CellX(i),CellZ(i))) return false;
                 for(int bit=0;bit<4;bit++)
                 {
-                    if((roads[i]&(1<<bit))==0) continue;
+                    if((edges&(1<<bit))==0) continue;
                     int next=i+Directions[bit];
                     if(next<0 || next>=Cells || Math.Abs(CellX(next)-CellX(i))>1 ||
-                        (roads[next]&(1<<(bit^1)))==0) return false;
+                        (EdgesAt(roads,next)&(1<<(bit^1)))==0) return false;
                     if(next<i) continue;
                     int a=Root(i), b=Root(next);
                     if(a==b) return false;
-                    if(parent[a]>parent[b]) (a,b)=(b,a);
-                    parent[a]+=parent[b];
                     parent[b]=a;
                 }
             }
@@ -92,8 +98,8 @@ namespace Hills
         {
             var plan=new RoadPlan(this);
             proposed=null;
-            if(x< -Radius || x>Radius || z< -Radius || z>Radius ||
-                endX< -Radius || endX>Radius || endZ< -Radius || endZ>Radius)
+            if(x< -Radius || x>MaxCoord || z< -Radius || z>MaxCoord ||
+                endX< -Radius || endX>MaxCoord || endZ< -Radius || endZ>MaxCoord)
             {
                 plan.Issue="Choose points inside the valley";
                 return plan;
@@ -112,9 +118,9 @@ namespace Hills
                 else z+=Math.Sign(endZ-z);
                 int to=Cell(x,z);
                 int bit=Array.IndexOf(Directions,to-from);
-                if((Roads[from]&(1<<bit))!=0) plan.Issue ??= "Road overlaps an existing stretch";
-                proposed[from]|=1<<bit;
-                proposed[to]|=1<<(bit^1);
+                if((EdgesAt(Roads,from)&(1<<bit))!=0) plan.Issue ??= "Road overlaps an existing stretch";
+                Connect(proposed,from,bit);
+                Connect(proposed,to,bit^1);
             }
             if(plan.Cells.Count==1) plan.Issue="Choose a different endpoint";
             if(plan.Issue==null && !ValidRoads(proposed)) plan.Issue="Already connected by road";
@@ -151,33 +157,52 @@ namespace Hills
             bool diagonal=run==Width+1 || run==Width-1;
             int bit=run==1 ? 0 : 2;
             if(to<from) bit++;
-            bool paved=!diagonal && (roads[from]&(1<<bit))!=0;
+            bool paved=!diagonal && (EdgesAt(roads,from)&(1<<bit))!=0;
             int flat=diagonal ? (stroll ? 21 : 13) : stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
             return flat+Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
         }
+        // Reuse scratch space between serial searches. Unvisited cells have
+        // a different stamp, so short walks never clear the entire valley.
+        [ThreadStatic] static int[] distances, previous, stamp;
+        [ThreadStatic] static int search;
         int Route(int start, int end, List<int> path, bool stroll=false,int[] roads=null)
         {
             roads ??= Roads;
             path?.Clear();
-            int[] distances = new int[Cells], previous = new int[Cells];
-            Array.Fill(distances, int.MaxValue);
+            distances ??= new int[Cells];
+            previous ??= new int[Cells];
+            stamp ??= new int[Cells];
+            if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
+            bool Blocked(int i) => (stamp[i]==search && distances[i]<0) || !Inside(CellX(i),CellZ(i));
             foreach (Site site in Sites)
             {
                 var body = Body(site.X, site.Z);
                 for (int z = Parent(body.GZ); z <= Parent(body.MaxGZ); z++)
                     for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
-                        distances[Cell(x, z)] = -1;
+                        { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
             }
-            for(int z=-Radius;z<=Radius;z++) if(z!=0) distances[Cell(8,z)]=-1;
-            if (distances[start] < 0 || distances[end] < 0) return -1;
+            if(Blocked(start) || Blocked(end)) return -1;
+            stamp[start]=search;
             distances[start] = 0;
-            var frontier = new SortedSet<int> { start };
+            // A paved step is the lowest possible cost. On opposite banks
+            // every legal path must also visit the single bridge.
+            int ex=CellX(end), ez=CellZ(end);
+            int Estimate(int cell)
+            {
+                int x=CellX(cell), z=CellZ(cell);
+                int length=Math.Abs(x-ex)+Math.Abs(z-ez);
+                if((x-RiverX(z))*(ex-RiverX(ez))<0)
+                    length=Math.Abs(x-CrossingX)+Math.Abs(z-CrossingZ)+Math.Abs(ex-CrossingX)+Math.Abs(ez-CrossingZ);
+                return length*(stroll ? 10 : 4);
+            }
+            long Key(int cell) => (long)(distances[cell]+Estimate(cell))*Cells+cell;
+            var frontier = new SortedSet<long> { Key(start) };
             while (frontier.Count > 0)
             {
-                int entry = frontier.Min;
+                long entry = frontier.Min;
                 frontier.Remove(entry);
-                int cell = entry % Cells;
-                if (entry / Cells != distances[cell]) continue;
+                int cell = (int)(entry % Cells);
+                if (entry != Key(cell)) continue;
                 if (cell == end)
                 {
                     if (path != null)
@@ -191,14 +216,16 @@ namespace Hills
                 {
                     int next = cell + direction;
                     if (next < 0 || next >= Cells || Math.Abs(CellX(next) - CellX(cell)) > 1) continue;
+                    if(Blocked(next)) continue;
                     int dx=CellX(next)-CellX(cell);
                     if(dx!=0 && Math.Abs(direction)!=1 &&
-                        (distances[cell+dx]<0 || distances[next-dx]<0)) continue;
+                        (Blocked(cell+dx) || Blocked(next-dx))) continue;
                     int distance = distances[cell] + Cost(cell,next,stroll,roads);
-                    if (distance >= distances[next]) continue;
+                    if (stamp[next]==search && distance >= distances[next]) continue;
+                    stamp[next]=search;
                     previous[next] = cell;
                     distances[next] = distance;
-                    frontier.Add(distance * Cells + next);
+                    frontier.Add(Key(next));
                 }
             }
             return -1;

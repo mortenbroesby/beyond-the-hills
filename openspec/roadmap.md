@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Long valleys](changes/sculpt-fjord-valleys/tasks.md) and [shore fishing](changes/fish-from-shore/tasks.md)** · Review three isometric starts and one distant journey. Compare a resident cast with a staffed [fisher hut](changes/model-fisher-hut/tasks.md) and a bread-only village. [Harbours](changes/sculpt-fjord-valleys/design.md#later-harbour-trial) stay on the transport roadmap.
+
 **[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.
 
 **[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and all eight building types. Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
@@ -18,7 +20,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **[Paths beyond the bridge](changes/chart-valley-expeditions/tasks.md)** · Send a hero from the hall, follow a discovery home and spend bakery supplies on longer journeys.
 
-**[Settlement fields and river keeper](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Bring bread to the bridge and compare a new building frontier with a faster harvest. Review at both scales.
+**[Settlement fields and hill keeper](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Bring bread to the hills and compare a new building frontier with a faster harvest. Review at both scales.
 
 **Resident garden · M2 playtest.** [Grow two beds](changes/grow-resident-garden/tasks.md) with the lesson closed. Turn while watching the green shoots ripen. Pack one harvest and give it to the hall, then send the other straight home. Review whether the next action feels rewarding and whether the controls stay within thumb reach. The visual identity and control layout remain open.
 
@@ -37,9 +39,9 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 
 ## Valley terrain and next map experiments
 
-[Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown share a river and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
+[Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown now have distinct rivers and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
 
-For new river layouts, derive wheel clearance from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
+Wheel clearance comes from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
 
 A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
 

@@ -12,7 +12,7 @@ The game SHALL offer three isometric relief previews for three different 690 × 
 - **AND** same-build restore preserves the journey and rejects malformed and foreign checkpoints
 
 ### Requirement: A river is geography
-The game SHALL keep channels connected, protect banks and bridge crossings and avoid any river-specific economic rewards.
+The game SHALL keep channels connected, protect banks and bridge crossings and avoid river-specific economic rewards apart from the separately commissioned shore fishing trade.
 #### Scenario: Cross a bend
 - **WHEN** a route crosses the water
 - **THEN** workers, residents and roads must cross at a real bridge rather than cutting across a diagonal channel

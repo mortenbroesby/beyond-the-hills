@@ -8,7 +8,8 @@ namespace Hills
         bool atlas;
         int journey, candidateFace;
         Texture2D chart;
-        readonly Color32[] chartPixels=new Color32[Town.Cells];
+        const int ChartRadius=34, ChartWidth=ChartRadius*2+1;
+        readonly Color32[] chartPixels=new Color32[ChartWidth*ChartWidth];
         int chartDiscovery, chartRoads;
 
         void OpenAtlas()
@@ -39,11 +40,11 @@ namespace Hills
             if(Event.current.type!=EventType.Repaint) return;
             if(!chart || chartDiscovery!=town.DiscoveryRevision || chartRoads!=town.MapRevision)
             {
-                const int width=Town.Width;
+                const int width=ChartWidth;
                 if(!chart) chart=new Texture2D(width,width,TextureFormat.RGBA32,false);
 
-                for(int z=-Town.Radius;z<=Town.Radius;z++)
-                    for(int x=-Town.Radius;x<=Town.Radius;x++)
+                for(int z=-ChartRadius;z<=ChartRadius;z++)
+                    for(int x=-ChartRadius;x<=ChartRadius;x++)
                     {
                         bool known=town.Known(x,z);
                         float ridge=PerlinNoise(31+x*.105f,42+z*.105f);
@@ -52,9 +53,9 @@ namespace Hills
                             : Color.Lerp(new Color32(21,34,44,255),new Color32(57,86,91,255),ridge);
                         if(known && (!town.Known(x-1,z) || !town.Known(x+1,z) ||
                             !town.Known(x,z-1) || !town.Known(x,z+1))) tint=Gold;
-                        if(known && x==Town.CrossingX && z!=0) tint=new Color32(70,166,200,255);
+                        if(known && town.Water(x,z) && z!=town.CrossingZ) tint=new Color32(70,166,200,255);
                         if(known && town.Road(x,z)) tint=Gold;
-                        chartPixels[(Town.Radius-z)*width+x+Town.Radius]=tint;
+                        chartPixels[(ChartRadius-z)*width+x+ChartRadius]=tint;
                     }
                 chart.SetPixels32(chartPixels);
                 chart.Apply();
@@ -72,12 +73,12 @@ namespace Hills
             if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
             var map=new Rect(x,y+47,316,183);
             ChartTerrain(map);
-            Vector2 Point(float a,float b) => map.center+new Vector2(a*map.width,b*map.height)/Town.Width;
+            Vector2 Point(float a,float b) => map.center+new Vector2(a*map.width,b*map.height)/ChartWidth;
             Label(map.x+3,map.y+3,28,21,"N",15,true,Gold);
             for(int i=0;i<8;i++) Box(new Rect(map.x+16-i,map.y+24+i*2,2+i*2,2),Gold,0);
             foreach(var site in town.Sites)
             {
-                if(site.Kind==Kind.Hall) continue;
+                if(site.Kind==Kind.Hall || Abs(site.X)>ChartRadius || Abs(site.Z)>ChartRadius) continue;
                 var roof=Point(site.X,site.Z);
                 Box(new Rect(roof.x-4,roof.y-3,8,6),Ink,1);
                 Box(new Rect(roof.x-3,roof.y-2,6,4),site.Complete ? Cream : Brass,1);

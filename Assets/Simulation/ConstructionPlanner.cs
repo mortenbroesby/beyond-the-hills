@@ -137,9 +137,9 @@ namespace Hills
             int stones = StoneCost(kind);
             if (Available(Good.Stone)<stones)
                 return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
-            // The Crown shelf has room for workshops four steps apart.
-            int spacing=Map==Valley.Crown ? 4 : 5;
-            for(int ring=spacing;ring<Radius;ring+=spacing)
+            // Each mountain shelf has room for workshops four steps apart.
+            int spacing=Map==Valley.Meadow ? 5 : 4;
+            for(int ring=spacing;ring<34;ring+=spacing)
             {
                 int bx=0,bz=0;
                 long best=long.MaxValue;
@@ -149,7 +149,7 @@ namespace Hills
                         if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
                         // Vary the setback and lane on each order. Keep the
                         // original anchor as a fallback beside roads and crops.
-                        int key=Cell(x,z)*8+(int)kind;
+                        int key=(x+34+(z+34)*69)*8+(int)kind;
                         long rank=Preference(key);
                         if(rank>=best) continue;
                         uint offset=Preference(-key);

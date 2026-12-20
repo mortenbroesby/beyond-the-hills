@@ -5,15 +5,14 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         MeshRenderer keeper;
-        public const int KeeperZ=-2;
-        public Vector2 KeeperPoint => View.WorldToScreenPoint(Ground(Town.CrossingX,KeeperZ)+View.transform.up*.64f);
+        public Vector2 KeeperPoint => View.WorldToScreenPoint(Ground(Town.KeeperX,Town.KeeperZ)+View.transform.up*.64f);
 
-        void RiverKeeper()
+        void HillKeeper()
         {
             if(!town.KeeperAwake) return;
             if(!keeper)
             {
-                var rock=Root("River keeper",Town.CrossingX,KeeperZ);
+                var rock=Root("Hill keeper",Town.KeeperX,Town.KeeperZ);
                 keeper=Draw("Keeper",quad,paint,rock);
             }
             int pose=town.OfferingDay==town.Day ? 0 : town.OfferingUnderway ? 3 : 2;

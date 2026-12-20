@@ -330,6 +330,11 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest,Site building=null)
         {
+            if(i==(int)Kind.Fishery)
+            {
+                Emblem(dest.x,dest.y,dest.width,7);
+                return;
+            }
             if(i==(int)Kind.Cottage)
             {
                 int style=building==null ? 0 : ValleyWorld.CottageStyle(building.X,building.Z);
@@ -371,7 +376,7 @@ namespace Hills
                 if(GUI.Button(row,GUIContent.none,GUIStyle.none)) { PlaceMode(k); return; }
             }
             if(Button(x,y+375,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
-            Label(x+w+7,y+373,w,46,$"Hall   {town.Available(Good.Plank)} plank   {town.Available(Good.Stone)} stone",15,true,Gold);
+            if(Button(x+w+8,y+375,w,"Fisher hut · 1 plank",size:16)) PlaceMode(Kind.Fishery);
         }
 
         void DirectoryRows(float x,float y,float width,bool people)

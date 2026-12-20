@@ -64,7 +64,7 @@ namespace Hills
 
         public void Focus(float x,float z)
         {
-            Centre = new Vector2(Clamp(x,-Town.Radius,Town.Radius), Clamp(z,-Town.Radius,Town.Radius));
+            Centre = new Vector2(Clamp(x,-Town.Radius,Town.MaxCoord), Clamp(z,-Town.Radius,Town.MaxCoord));
             View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
         int bearing;
@@ -97,9 +97,9 @@ namespace Hills
             var ray = View.ScreenPointToRay(pixelPos);
             // Bisect the ray over the height range. Iteration by projecting
             // vertically can oscillate on ramps facing the camera.
-            float low=0, high=4;
+            float low=0, high=20;
             Vector3 p=default;
-            for(int i=0;i<15;i++)
+            for(int i=0;i<18;i++)
             {
                 float h=(low+high)*.5f;
                 p=ray.GetPoint((h-ray.origin.y)/ray.direction.y);
@@ -126,11 +126,12 @@ namespace Hills
             if(!reduced) clock += delta;
             foreach (var mat in materials)
                 mat.SetFloat("_Clock",clock);
+            StreamLandscape();
             Discovery();
             Roads();
             Gardens(delta,reduced);
             Buildings();
-            RiverKeeper();
+            HillKeeper();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);
             Wildlife(reduced);

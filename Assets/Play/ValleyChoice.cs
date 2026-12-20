@@ -12,38 +12,56 @@ namespace Hills
             Valley.Meadow=>"River Meadow", Valley.Pine=>"Pine Steps", _=>"Stone Crown"
         };
 
-        // Survey the starting district, including the bridge and the nearest
-        // shelves. Each contour, the shading and the building checks use Rise.
+        // Rasterise the camera's X+Z / X-Z bearings from back to front.
         static Texture2D Survey(Valley map)
         {
-            const int size=256;
-            var image=new Texture2D(size,size,TextureFormat.RGBA32,true);
-            var pixels=new Color32[size*size];
-            for(int j=0;j<size;j++)
-                for(int i=0;i<size;i++)
+            const int w=512,h=336;
+            var t=new Town {Map=map};
+            var image=new Texture2D(w,h,TextureFormat.RGBA32,true);
+            var pixels=new Color32[w*h];
+            var random=new System.Random(701+(int)map);
+            void Dot(int x,int y,Color colour)
+            {
+                if(x<0 || y<0 || x>=w || y>=h) return;
+                colour.a=1;
+                pixels[y*w+x]=colour;
+            }
+            for(int d=248;d>=-248;d--)
+            {
+                int span=248-Abs(d);
+                for(int u=-span;u<=span;u++)
                 {
-                    float x=(i-size/2)/8f, z=(size/2-j)/8f;
-                    int a=RoundToInt(x), b=RoundToInt(z);
-                    int h=Town.Rise(map,a,b);
-                    float noise=PerlinNoise(31+x*.25f,42+z*.25f);
-                    float grit=PerlinNoise(i*.31f,j*.31f);
-                    var meadow=Color.Lerp(new Color32(80,127,59,255),new Color32(223,201,107,255),noise);
-                    var wood=Color.Lerp(new Color32(23,66,57,255),new Color32(69,117,72,255),grit);
-                    float trees=SmoothStep(0,1,InverseLerp(.4f,.72f,PerlinNoise(x*.16f+7,z*.16f+9)+.2f*(grit-.5f)));
-                    var high=map==Valley.Pine ? wood : (Color)new Color32(206,168,112,255);
-                    Color shade=Color.Lerp(meadow,high,h*.19f);
-                    shade=Color.Lerp(shade,wood,trees*.82f*Clamp01((x*x+z*z-6)/18));
-                    int slope=Town.Rise(map,a+1,b)+Town.Rise(map,a,b+1)-Town.Rise(map,a-1,b)-Town.Rise(map,a,b-1);
-                    shade*=.9f+.2f*grit+.13f*slope;
-                    if(h>Town.Rise(map,a-1,b) && x-a<-.38f || h>Town.Rise(map,a,b-1) && z-b<-.38f)
-                        shade*=.69f;
-                    float water=Abs(x-Town.CrossingX)+.22f*(grit-.5f);
-                    if(water<1.46f) shade=new Color32(218,204,147,255);
-                    if(water<1.12f) shade=Color.Lerp(new Color32(44,100,121,255),new Color32(114,204,201,255),grit);
-                    if(Abs(z)<.5f && water<2) shade=Abs(z)<.36f ? new Color32(177,113,66,255) : Ink;
-                    shade.a=1;
-                    pixels[j*size+i]=shade;
+                    float x=(u+d)/6f,z=(u-d)/6f;
+                    int a=RoundToInt(x),b=RoundToInt(z);
+                    int level=t.Rise(a,b);
+                    int i=256+u, y=RoundToInt(167+d*.55f+level*2.35f);
+                    float grit=(float)random.NextDouble();
+                    float noise=PerlinNoise(31+x*.15f,42+z*.15f);
+                    float slope=t.Rise(a-1,b)-t.Rise(a+1,b);
+                    int water=Abs(a-t.RiverX(b))-t.HalfWidth(b);
+                    float forest=PerlinNoise(19+x*.08f,8+z*.08f);
+                    Color grass=Color.Lerp(new Color32(93,138,63,255),new Color32(234,197,99,255),noise);
+                    Color pine=Color.Lerp(new Color32(22,72,65,255),new Color32(87,138,75,255),noise);
+                    Color ground=Color.Lerp(grass,pine,SmoothStep(0,1,InverseLerp(.36f,.68f,forest+(map==Valley.Pine ? .17f : 0))));
+                    ground=Color.Lerp(ground,new Color32(126,127,122,255),Clamp01((level-6)*.083f));
+                    ground=Color.Lerp(ground,new Color32(224,238,238,255),Clamp01((level+noise*5-22)*.18f));
+                    ground*=.95f+.14f*grit+.18f*slope;
+                    if(water==1) ground=new Color32(207,187,124,255);
+                    if(water<=0) ground=Color.Lerp(new Color32(23,105,143,255),new Color32(107,213,218,255),grit*.65f);
+                    if(b==t.CrossingZ && water<=1) ground=grit>.35f ? new Color32(138,68,31,255) : new Color32(239,185,96,255);
+                    if(d<=0 && Abs(u)==span)
+                        for(int k=1;k<=level*2.35f+17;k++)
+                            Dot(i,y-k,new Color(.42f,.29f,.19f)*(u<0 ? .8f : 1.24f)*(.72f+.24f*grit+.18f*Cos(k*.7f)));
+                    for(int k=3;k>=0;k--) Dot(i,y-k,ground*(k>1 ? .66f : 1));
+                    if(water>1 && level<22 && grit<.018f && forest>(map==Valley.Pine ? .35f : .53f))
+                    {
+                        int size=random.Next(5,14);
+                        for(int k=0;k<size;k++)
+                            for(int m=-(size-k)/4;m<=(size-k)/4;m++)
+                                Dot(i+m,y+k,pine*(m<0 ? 1.35f : .52f));
+                    }
                 }
+            }
             image.SetPixels32(pixels);
             image.Apply(true,true);
             return image;
@@ -65,12 +83,11 @@ namespace Hills
                 bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
                 Inset(r,hot ? Moss : Pine);
                 if(!surveys[i]) surveys[i]=Survey(map);
-                float span=narrow ? Min(111,h-16) : w-18;
-                var area=new Rect(r.x+9,narrow ? r.center.y-span/2 : r.y+10,span,narrow ? span : 151);
-                Box(new Rect(area.x-2,area.y-2,area.width+4,area.height+4),Brass,3);
+                float span=narrow ? Min(134,h-10) : w-18;
+                var area=new Rect(r.x+9,narrow ? r.center.y-span*.33f : r.y+10,span,span*.66f);
                 GUI.DrawTexture(area,surveys[i]);
-                Emblem(area.center.x-18,area.center.y-18,36,7);
-                float left=narrow ? area.xMax+6 : r.x, top=narrow ? r.center.y-48 : r.y+167;
+                Emblem(area.center.x-12,area.center.y-17,24,7);
+                float left=narrow ? area.xMax+6 : r.x, top=narrow ? r.center.y-48 : r.y+182;
                 float textWidth=narrow ? r.xMax-left-6 : w;
                 Label(left,top,textWidth,30,ValleyName(map),21,true,Gold);
                 string benefit=i==0 ? "Wide, level fields" : i==1 ? "3 extra logs" : "2 extra stone";

@@ -11,10 +11,10 @@ namespace Hills
         Mesh hall;
         readonly Mesh[] firs=new Mesh[3];
         // A blank texel border keeps clamp sampling outside the map empty.
-        const int MapSide=Town.Width+2;
+        const int MapSide=Town.Width+3;
         readonly Color32[] mask = new Color32[MapSide*MapSide];
         // Ten steps of falloff beyond the playable edge, even at the last tile.
-        const int Horizon=10, SightSide=Town.Width+2*Horizon;
+        const int Horizon=10, SightSide=n+1+2*Horizon;
         readonly Color32[] sight = new Color32[SightSide*SightSide];
         readonly float[] distance = new float[SightSide*SightSide];
         Texture2D knowledge;
@@ -30,7 +30,7 @@ namespace Hills
         Color Habitat(float x,float z)
         {
             float warp=10*(PerlinNoise(21+x*.078f,35+z*.078f)-.5f);
-            float wet=SmoothStep(1,0,InverseLerp(1.35f,5.3f,Abs(x-8)+warp*.28f));
+            float wet=SmoothStep(1,0,InverseLerp(1.35f,5.3f,BankDistance(x,z)+warp*.28f));
             float spruce=SmoothStep(0,1,InverseLerp(3,14,z-x*.52f+warp))*(1-wet);
             float birch=SmoothStep(0,1,InverseLerp(3,14,-z+x*.38f-warp))*(1-wet);
             if(town.Map==Valley.Pine) spruce=Max(spruce,.8f*(1-wet)*Clamp01((Abs(z)-3)/3));
@@ -38,25 +38,64 @@ namespace Hills
             return new Color(spruce,birch,wet,1);
         }
 
+        const int n=208;
+        Mesh relief;
+        int originX=int.MinValue,originZ;
+        readonly Vector3[] vertices=new Vector3[(n+1)*(n+1)];
+        readonly Color32[] habitats=new Color32[(n+1)*(n+1)];
+        readonly Vector2[] channel=new Vector2[(n+1)*(n+1)];
+
+        float BankDistance(float x,float z)
+        {
+            int row=RoundToInt(z);
+            return Abs(x-town.RiverX(row))-town.HalfWidth(row);
+        }
+
+        // All three passes share this moving window and world-space samples.
+        void StreamLandscape()
+        {
+            int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
+            if(x==originX && z==originZ) return;
+            originX=x;
+            originZ=z;
+            for(int j=0;j<=n;j++)
+            {
+                int row=z+j-n/2;
+                var section=new Vector2(town.RiverX(row),town.HalfWidth(row));
+                for(int i=0;i<=n;i++)
+                {
+                    int k=j*(n+1)+i, col=x+i-n/2;
+                    vertices[k]=Ground(col,row);
+                    habitats[k]=Habitat(col,row);
+                    channel[k]=section;
+                }
+            }
+            relief.vertices=vertices;
+            relief.colors32=habitats;
+            relief.uv=channel;
+            relief.RecalculateBounds();
+            relief.RecalculateNormals();
+            var centre=new Vector4(x,z,0,0);
+            fog.SetVector("_Origin",centre);
+            dusk.sharedMaterial.SetVector("_Origin",centre);
+            paint.SetVector("_Origin",centre);
+            solidSurface.SetVector("_Origin",centre);
+            seenRevision=-1;
+        }
+
         void Landscape()
         {
-            const int n=180;
-            var vertices = new Vector3[(n+1)*(n+1)];
-            var habitats=new Color32[vertices.Length];
             var indices = new int[n*n*6];
-            for (int j=0; j<=n; j++)
-                for (int i=0; i<=n; i++)
+            for (int j=0; j<n; j++)
+                for (int i=0; i<n; i++)
                 {
                     int k=j*(n+1)+i;
-                    vertices[k]=Ground(i-90,j-90);
-                    habitats[k]=Habitat(vertices[k].x,-vertices[k].z);
-                    if (i==n || j==n) continue;
                     int t=(j*n+i)*6;
                     indices[t]=k; indices[t+1]=k+1; indices[t+2]=k+n+1;
                     indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
                 }
-            var mesh=Keep(new Mesh { vertices=vertices, colors32=habitats, triangles=indices });
-            mesh.RecalculateNormals();
+            var mesh=relief=Keep(new Mesh { vertices=vertices, triangles=indices });
+            terrain.SetFloat("_Bridge",town.CrossingZ);
             paths=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
             paths.Apply();
@@ -78,59 +117,65 @@ namespace Hills
             var evening=Keep(new Material(fog) {renderQueue=3990});
             dusk=Draw("Evening light",mesh,evening);
             Bridge();
-            Woodland();
         }
 
-        // Reserve ground, not the entire painted canopy. Tree crowns may meet,
-        // but no two trunks, rocks or flower patches share a fine cell.
-        static bool Reserve(HashSet<Vector2Int> used,GridFootprint area)
-        {
-            for(int z=area.GZ;z<=area.MaxGZ;z++)
-                for(int x=area.GX;x<=area.MaxGX;x++)
-                    if(used.Contains(new Vector2Int(x,z))) return false;
-            for(int z=area.GZ;z<=area.MaxGZ;z++)
-                for(int x=area.GX;x<=area.MaxGX;x++)
-                    used.Add(new Vector2Int(x,z));
-            return true;
-        }
-
+        readonly HashSet<Vector2Int> planted=new();
         void Woodland()
         {
-            var random=new System.Random(391+71*(int)town.Map);
-            var used=new HashSet<Vector2Int>();
-            float Roll() => (float)random.NextDouble();
-            int extent=50*Town.Subdivisions;
-            for(int j=0;j<6000;j++)
+            // Populate only discovered tiles. A tile keeps its seed across
+            // camera moves and saves. No decoration can straddle two tiles.
+            for(int i=groves.Count-1;i>=0;i--)
             {
-                int side=Roll()<.34f ? 3 : 2;
-                var area=new GridFootprint(random.Next(-extent,extent),random.Next(-extent,extent),side,side);
-                float x=area.CentreX,z=area.CentreZ;
-                if(Abs(x-8)<2.1f || x*x+z*z<22) continue;
-                float stand=PerlinNoise(18+x*.092f,23+z*.092f);
-                float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
-                float density=SmoothStep(.04f,1,(stand*.77f+thicket*.23f-.29f)*2.65f);
-                var habitat=Habitat(x,z);
-                density=Lerp(density,.93f,habitat.r*.68f);
-                density*=1-.4f*habitat.b;
-                if(Abs(x)<10 && Abs(z)<9) density*=.36f;
-                if(Roll()>density || !Reserve(used,area)) continue;
-                float width=side*Width*(1.46f+.32f*Roll());
-                float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
-                int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
-                width*=1+habitat.r*.12f;
-                if(Abs(x)>Town.Radius+.5f || Abs(z)>Town.Radius+.5f) continue;
-                var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
-                    Place("Nordic",species,x,z,width,width*.36f);
-                groves.Add((tree,area,true));
+                var cell=groves[i].area;
+                if(Abs(Town.Parent(cell.GX)-originX)<=n/2 && Abs(Town.Parent(cell.GZ)-originZ)<=n/2) continue;
+                Destroy(groves[i].root.gameObject);
+                groves.RemoveAt(i);
             }
-            Flowers(random,used);
+            planted.RemoveWhere(p=>Abs(p.x-originX)>n/2 || Abs(p.y-originZ)>n/2);
+            for(int z=originZ-n/2;z<=originZ+n/2;z++)
+                for(int x=originX-n/2;x<=originX+n/2;x++)
+                    if(town.Known(x,z) && planted.Add(new Vector2Int(x,z))) Populate(x,z);
+        }
+
+        void Populate(int col,int row)
+        {
+            var random=new System.Random(391+71*(int)town.Map+col*7919+row*104729);
+            float Roll() => (float)random.NextDouble();
+            if(town.Bank(col,row)) { Reeds(random,col,row); return; }
+            if(BankDistance(col,row)<1.5f || col*col+row*row<18) return;
+            var area=Town.StepArea(col,row);
+            float x=col,z=row;
+            float stand=PerlinNoise(18+x*.092f,23+z*.092f);
+            float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
+            float density=SmoothStep(.04f,1,(stand*.77f+thicket*.23f-.29f)*2.65f);
+            var habitat=Habitat(x,z);
+            density=Lerp(density,.93f,habitat.r*.68f);
+            density*=1-.4f*habitat.b;
+            if(Abs(x)<10 && Abs(z)<9) density*=.36f;
+            if(Roll()>.48f*density || town.Rise(col,row)>30)
+            {
+                if(Roll()<.21f)
+                {
+                    int tile=town.Rise(col,row)>22 ? 10 : random.Next(8,12);
+                    var patch=Detail(tile,x+.5f*Roll()-.25f,z+.5f*Roll()-.25f,.48f);
+                    groves.Add((patch,area,false));
+                }
+                return;
+            }
+            float width=(2+Roll())*Width*(1.46f+.32f*Roll());
+            float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
+            int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+            width*=1+habitat.r*.12f;
+            var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
+                Place("Nordic",species,x,z,width,width*.36f);
+            groves.Add((tree,area,true));
         }
 
         void RefreshGroves()
         {
             foreach(var (root,area,tree) in groves)
             {
-                bool show=town.Known(RoundToInt(area.CentreX),RoundToInt(area.CentreZ)) && !town.Occupied(area);
+                bool show=town.Bank(Town.Parent(area.GX),Town.Parent(area.GZ)) || !town.Occupied(area);
                 // The camera looks along (+x,-z). Check the ground behind the
                 // trunk too, so a crown cannot cover a path, yard or garden.
                 if(tree)
@@ -150,8 +195,8 @@ namespace Hills
             if(lastRevision==town.MapRevision) return;
             lastRevision=town.MapRevision;
             bool dirty=false;
-            for (int z=-Town.Radius;z<=Town.Radius;z++)
-                for (int x=-Town.Radius;x<=Town.Radius;x++)
+            for (int z=-Town.Radius;z<=Town.MaxCoord;z++)
+                for (int x=-Town.Radius;x<=Town.MaxCoord;x++)
                 {
                     int k=x+MapSide/2+(z+MapSide/2)*MapSide;
                     byte built=(byte)town.RoadEdges(x,z);
@@ -184,7 +229,8 @@ namespace Hills
             // Two chamfer sweeps measure distance to the frontier on both sides.
             // Positive is explored. The border is always beyond the falloff.
             for(int i=0;i<distance.Length;i++)
-                distance[i]=town.Known(i%SightSide-SightSide/2,i/SightSide-SightSide/2) ? Horizon : -Horizon;
+                distance[i]=town.Known(originX+i%SightSide-SightSide/2,originZ+i/SightSide-SightSide/2) ? Horizon : -Horizon;
+            Woodland();
             Sweep(1);
             Sweep(-1);
             for(int i=0;i<sight.Length;i++)
@@ -211,7 +257,7 @@ namespace Hills
 
         void Bridge()
         {
-            var root=Root("Bridge",8,0);
+            var root=Root("Bridge",town.CrossingX,town.CrossingZ);
             Draw("Timber crossing",Keep(BridgeModel.Build()),solidSurface,root);
         }
 
@@ -307,7 +353,8 @@ namespace Hills
                 int x=site.X,z=site.Z;
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
-                int key=stage+8*(int)site.Kind;
+                int key=stage+8*((int)site.Kind&7);
+                if(site.Kind==Kind.Fishery) key|=1<<17;
                 if (RouteAt(x-1,z+1)) key|=64;
                 if (RouteAt(x+1,z+1)) key|=128;
                 if (!site.Complete && site.Planks>0) key|=256;

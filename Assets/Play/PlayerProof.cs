@@ -308,7 +308,7 @@ namespace Hills
                         break;
                     case 65:
                         Deselect();
-                        world.Focus(Town.CrossingX,ValleyWorld.KeeperZ);
+                        world.Focus(Town.KeeperX,Town.KeeperZ);
                         for(int turn=0;turn<4;turn++)
                         {
                             world.Turn(1);
@@ -333,10 +333,10 @@ namespace Hills
                         StartValley(saved);
                         zoom=narrow ? 16 : 9;
                         Advance(14);
-                        if(!town.Known(20,0) || town.OfferingDay==0) throw new Exception("No far sight after restore");
-                        foreach(int east in new[]{Town.CrossingX,20})
+                        if(!town.Known(0,-24) || town.OfferingDay==0) throw new Exception("No far sight after restore");
+                        foreach(int north in new[]{Town.KeeperZ,-24})
                         {
-                            var v=world.View.WorldToViewportPoint(world.Ground(east,0));
+                            var v=world.View.WorldToViewportPoint(world.Ground(0,north));
                             if(v.x<=0 || v.x>=1 || v.y<=0 || v.y>=1) throw new Exception("Far sight camera");
                         }
                         toast="";
@@ -445,7 +445,7 @@ namespace Hills
                     case 96:
                         // The touch stick uses GUI coordinates, positive down.
                         var walker=town.Workers[town.Controlled];
-                        var known=(bool[])town.Discovered.Clone();
+                        var known=(int[])town.Discovered.Clone();
                         var orbitCentre=world.Centre;
                         var originalView=world.View.transform.rotation;
                         float initialSize=world.Size;
@@ -1501,6 +1501,48 @@ namespace Hills
                         Debug.Log("VALLEY terrain, restore, projection and climbing passed");
                         return;
                     case 365:
+                        StartValley();
+                        town.Guidance=false;
+                        if(!town.FishFromShore()) throw new Exception("Fishing order");
+                        Advance(5);
+                        var fisher=town.Workers[town.Controlled];
+                        if(fisher.Task!=Work.Fishing || fisher.X!=fisher.PickupX || !Save()) throw new Exception("Shore save");
+                        world.Size=zoom=narrow ? 3.8f : 2;
+                        world.Focus(fisher.X+.4f,fisher.Z);
+                        toast="";
+                        Shot("Fishing");
+                        return;
+                    case 366:
+                        StartValley(saved);
+                        Advance(17);
+                        if(town.Fish!=1 || !Personal) throw new Exception("Lost catch");
+                        TakeCharge(false);
+                        if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher hut placement");
+                        for(int i=0;i<800 && town.Fish<2;i++) Advance(.05f);
+                        if(town.Fish<2 || !world.transform.Find("Fishery/Structure")) throw new Exception("Missing fisherman");
+                        FrameWorkshop(5,3.5f,3.25f);
+                        toast="";
+                        Shot("Fisherman");
+                        return;
+                    case 367:
+                        StartValley(null,Valley.Crown);
+                        town.Guidance=false;
+                        if(town.MoveTo(-116,83)!="") throw new Exception("Far journey");
+                        town.Tick(150);
+                        if(!town.Known(-116,83) || !town.BuildRoad(-116,83,-115,83)) throw new Exception("Distant paving");
+                        world.Focus(-116,83);
+                        world.Refresh(0);
+                        if(!Save()) throw new Exception("Distant save");
+                        StartValley(saved);
+                        world.Refresh(0);
+                        var centre=world.GroundAt(new Vector2(Screen.width,Screen.height)*.5f);
+                        if(!town.Road(-116,83) || Vector2.Distance(centre,new Vector2(-116,83))>.01f)
+                            throw new Exception("Distant centre "+centre);
+                        Debug.Log("VALLEY distant restore, fishing and hut passed");
+                        toast="";
+                        Shot("DistantRidge");
+                        return;
+                    case 368:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

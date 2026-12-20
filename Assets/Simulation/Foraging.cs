@@ -8,9 +8,9 @@ namespace Hills
     {
         public int X, Z;
 
-        // Longer walks yield more grain. Crossing the river rewards fir planting.
-        public int GrainSeeds => 2 + (Math.Abs(X) + Math.Abs(Z)) / 10;
-        public int FirSeeds => X > 8 ? 3 : 1;
+        // Longer walks yield more grain.
+        public int GrainSeeds => 2 + Math.Min(6,(Math.Abs(X) + Math.Abs(Z)) / 10);
+        public int FirSeeds => 1;
     }
 
     public partial class Town
@@ -33,7 +33,7 @@ namespace Hills
         {
             if (Finds.Count != 0) return;
             int stride = Width * 17 + 13;
-            int cell = (Day % Cells) * stride % Cells;
+            int cell = (int)((long)Day * stride % Cells);
             for (int i = 0; i < Cells; i++, cell = (cell + stride) % Cells)
             {
                 int x = CellX(cell), z = CellZ(cell);
