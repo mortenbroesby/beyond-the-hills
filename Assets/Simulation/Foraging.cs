@@ -13,8 +13,126 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
+    public enum Secret { Rune, Cabin, Chest }
+    public readonly struct Clue
+    {
+        public readonly Secret Kind;
+        public readonly int X,Z,Amount;
+        public readonly Good Loot;
+        public Clue(Secret kind,int x,int z,Good loot,int amount)
+        {
+            Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
+        }
+        public GridFootprint Body => Kind==Secret.Cabin ? Town.Body(X,Z) : Town.StepArea(X,Z);
+    }
+
+    public enum RuneGift { None, Cache, Sight }
+
     public partial class Town
     {
+        public RuneGift Rune;
+        public bool CabinSearched,TreasureTaken;
+        Clue[] leads;
+        int trailSeed;
+        Valley trailMap;
+
+        // Separate random stream. The three bands stay on the home bank, outside
+        // opening sight and away from every authored landmark, even before a bridge.
+        public Clue Lead(int index)
+        {
+            if(leads!=null && trailSeed==LayoutSeed && trailMap==Map) return leads[index];
+            trailSeed=LayoutSeed;
+            trailMap=Map;
+            var random=new Random(LayoutSeed ^ ((int)Map+1)*7919);
+            var kinds=new[]{Secret.Rune,Secret.Cabin,Secret.Chest};
+            var goods=new[]{Good.Bread,Good.Grain,Good.Plank,Good.Stone};
+            leads=new Clue[3];
+            for(int i=0;i<3;i++)
+            {
+                int j=random.Next(i,3);
+                (kinds[i],kinds[j])=(kinds[j],kinds[i]);
+                int x=0,z=0,best=int.MaxValue;
+                for(int attempt=0;attempt<24 && best>0;attempt++)
+                {
+                    int col=-Math.Sign(CrossingX)*random.Next(21,32);
+                    int row=(i-1)*9+random.Next(-2,3);
+                    int low=Rise(col,row),high=low;
+                    if(kinds[i]==Secret.Cabin)
+                        for(int dz=-1;dz<=1;dz++)
+                            for(int dx=-1;dx<=1;dx++)
+                            {
+                                int height=Rise(col+dx,row+dz);
+                                low=Math.Min(low,height);
+                                high=Math.Max(high,height);
+                            }
+                    if(high-low>=best) continue;
+                    x=col; z=row; best=high-low;
+                }
+                var loot=kinds[i]==Secret.Rune ? Good.Stone : goods[random.Next(goods.Length)];
+                leads[i]=new Clue(kinds[i],x,z,loot,loot==Good.Grain ? 3 : 1);
+            }
+            return leads[index];
+        }
+
+        public Clue SecretAt(Secret kind)
+        {
+            for(int i=0;i<3;i++) if(Lead(i).Kind==kind) return leads[i];
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
+        public bool ClaimedSecret(Secret kind) => kind==Secret.Rune ? Rune!=RuneGift.None :
+            kind==Secret.Cabin ? CabinSearched : TreasureTaken;
+        public int RuneX => SecretAt(Secret.Rune).X;
+        public int RuneZ => SecretAt(Secret.Rune).Z;
+        public bool AtRune => AtSecret(Secret.Rune);
+        public bool AtSecret(Secret kind)
+        {
+            if(!CanArrangePack) return false;
+            var clue=SecretAt(kind);
+            var w=Workers[Controlled];
+            return Known(clue.X,clue.Z) && (kind==Secret.Cabin ?
+                w.X==clue.X && w.Z==clue.Z+1 : Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f);
+        }
+
+        public RoomVisit EnterRuin() => AtSecret(Secret.Cabin) ? new RoomVisit(this) : null;
+
+        public bool SearchSecret(Secret kind,RoomVisit room)
+        {
+            if(kind!=Secret.Cabin && kind!=Secret.Chest || !AtSecret(kind) || ClaimedSecret(kind)) return false;
+            if(kind==Secret.Cabin ? room?.Ruin!=this : room!=null) return false;
+            var clue=SecretAt(kind);
+            if(!Workers[Controlled].Add(clue.Loot,clue.Amount)) return false;
+            if(kind==Secret.Cabin) CabinSearched=true;
+            else TreasureTaken=true;
+            return true;
+        }
+
+        int VistaX => RuneX+Math.Sign(RuneX)*9;
+        public bool CanReadHorizon
+        {
+            get
+            {
+                if(!AtRune || Rune!=RuneGift.None) return false;
+                for(int dz=-10;dz<=10;dz++)
+                    for(int dx=-10;dx<=10;dx++)
+                        if(dx*dx+dz*dz<=100 && !Known(VistaX+dx,RuneZ+dz)) return true;
+                return false;
+            }
+        }
+
+        public bool ChooseRune(RuneGift gift)
+        {
+            if(!AtRune || Rune!=RuneGift.None) return false;
+            if(gift==RuneGift.Cache)
+            {
+                if(!Workers[Controlled].Add(Good.Stone)) return false;
+            }
+            else if(gift==RuneGift.Sight && CanReadHorizon) Reveal(VistaX,RuneZ,10);
+            else return false;
+            Rune=gift;
+            return true;
+        }
+
         // The remaining finds are part of the checkpoint, including an empty valley.
         public List<WildFind> Finds = new List<WildFind>
         {

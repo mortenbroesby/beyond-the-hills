@@ -140,6 +140,11 @@ namespace Hills
 
         void Populate(int col,int row)
         {
+            for(int i=0;i<3;i++)
+            {
+                var clue=town.Lead(i);
+                if(Abs(col-clue.X)<=2 && Abs(row-clue.Z)<=2) return;
+            }
             var random=new System.Random(391+71*(int)town.Map+col*7919+row*104729);
             float Roll() => (float)random.NextDouble();
             if(town.Bank(col,row)) { Reeds(random,col,row); return; }

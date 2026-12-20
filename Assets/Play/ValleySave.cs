@@ -65,6 +65,12 @@ namespace Hills
                         (t.HeadingUnderground && (!t.HasTarget || t.Depth!=0 || t.Tool!=PlotKind.Walk)) ||
                         (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return null;
                 }
+                if(!Enum.IsDefined(typeof(RuneGift),t.Rune)) return null;
+                for(int i=0;i<3;i++)
+                {
+                    var clue=t.Lead(i);
+                    if(t.ClaimedSecret(clue.Kind) && !t.Known(clue.X,clue.Z)) return null;
+                }
                 foreach(var tree in t.Trees)
                     if(tree==null || tree.Kind!=PlotKind.Sapling || !t.Inside(Town.Parent(tree.GX),Town.Parent(tree.GZ))) return null;
                 foreach(var find in t.Finds)

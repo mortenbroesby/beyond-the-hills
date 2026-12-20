@@ -134,6 +134,7 @@ namespace Hills
             Buildings();
             StackLogs(delta,reduced);
             HillKeeper();
+            ShowSecrets();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);
             Wildlife(reduced);

@@ -219,13 +219,14 @@ namespace Hills
             stamp ??= new int[Cells];
             if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
             bool Blocked(int i) => (stamp[i]==search && distances[i]<0) || !Inside(CellX(i),CellZ(i));
-            foreach (Site site in Sites)
+            void Block(GridFootprint body)
             {
-                var body = Body(site.X, site.Z);
                 for (int z = Parent(body.GZ); z <= Parent(body.MaxGZ); z++)
                     for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
                         { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
             }
+            foreach(var site in Sites) Block(Body(site.X,site.Z));
+            for(int i=0;i<3;i++) Block(Lead(i).Body);
             if(Blocked(start) || Blocked(end) || (Bridges.Count==0 &&
                 (CellX(start)-RiverX(CellZ(start)))*(CellX(end)-RiverX(CellZ(end)))<0)) return -1;
             stamp[start]=search;
@@ -302,12 +303,13 @@ namespace Hills
             float divisor=((paved ? 4 : 9)+uphill)*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
-            foreach(var site in Sites)
+            void Slide(GridFootprint body)
             {
-                var body=Body(site.X,site.Z);
                 if(body.CrowdsWall(nextX,w.Z)) nextX=w.X;
                 if(body.CrowdsWall(nextX,nextZ)) nextZ=w.Z;
             }
+            foreach(var site in Sites) Slide(Body(site.X,site.Z));
+            for(int i=0;i<3;i++) Slide(Lead(i).Body);
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
             bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);
             if(a!=x && !Open(a,z)) { a=x; nextX=w.X; }
