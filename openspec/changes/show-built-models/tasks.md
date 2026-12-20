@@ -1,0 +1,3 @@
+- [ ] 1. Check model coverage and reuse in the player proof.
+- [ ] 2. Render completed models and match selected placement variants.
+- [ ] 3. Inspect both layouts and check Build scrolling, placement and browser rendering.
