@@ -21,3 +21,7 @@ The default catalog SHALL preserve construction costs, transactions, output quan
 #### Scenario: Restore play
 - **WHEN** existing maps are replayed with same-build restore
 - **THEN** settlement results and existing menu text are preserved and foreign checkpoints remain rejected
+
+#### Scenario: Tune sawmill inputs and study yields
+- **WHEN** a batch needs more than one log or a studied yield changes
+- **THEN** direct hauling and manual delivery allow the required logs and the study, daily goods and tutorial text reflect the authored amounts
