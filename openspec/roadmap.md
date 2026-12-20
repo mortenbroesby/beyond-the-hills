@@ -8,7 +8,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
-**[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. Owner review of route clarity and usefulness remains open.
+**[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. After version 36 feedback, verify that walking leaves clear grass and that a second route between gates is blocked.
 
 **Two ways to play · M2 interface trial.** [Choose a role](changes/distinguish-play-modes/tasks.md), plan a workshop, then return to Marta. Check whether the player can tell who builds next, find another personal tool and switch back without losing an order. Layout review remains open.
 

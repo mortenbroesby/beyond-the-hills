@@ -51,7 +51,7 @@ The following place and clothing notes describe the starting point for review.
 
 **Place.** A timeless Scandinavian working landscape. Use red and ochre painted boards, white corner trim, mossy shingles, restrained carved details and open work bays. Give a sawmill a waterwheel and visible cutting floor. Let an oven, a striped awning and a stack of flour sacks identify a bakery. Avoid castle-town silhouettes, conspicuously modern machinery and ornamental clutter that hides entrances.
 
-**Landscape.** Mix bright birch trunks with dark spruce, pasture, stone, water, moss and patches of wildflowers. Leave quiet ground beneath busy traffic. Preserve broken banks and worn, curving paths where they meet aligned structures. A handcart, fence opening or worn threshold can explain a delivery route. Follow the eye from source to worker to consumer before adding another building.
+**Landscape.** Mix bright birch trunks with dark spruce, pasture, stone, water, moss and patches of wildflowers. Leave quiet ground beneath busy traffic. Preserve broken banks. Show only placed roads and keep the grass clear of automatic tracks. A handcart, fence opening or worn threshold can explain a delivery route. Follow the eye from source to worker to consumer before adding another building.
 
 **Woodland visitors.** Paint [animals](Assets/Resources/Visitors.png) and the [stone troll](Assets/Resources/StoneTroll.png) from the same elevated three-quarter viewpoint as villagers. Keep the feet on the terrain, with movement following the grid axes or their diagonals. The stone troll is an old, weathered boulder with amber eyes. Keep the friendly green sleeping troll for the identity and opening artwork. One sighting at a time leaves room for work in the foreground.
 
@@ -125,7 +125,7 @@ Compare the [captures](README.md#captures) with the approved target once selecte
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
 | First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
-| District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
+| District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that frequent walks leave no second track beside a road at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
 | People | [Marta’s 3D trial](Assets/World/ResidentRig.cs) with [seven hybrid workers](Assets/World/Workers.cs). | Review clothing on the shared rig. Check cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
