@@ -221,6 +221,10 @@ namespace Hills
                         int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string key=ValleySave.Prefix+active;
                         string current=PlayerPrefs.GetString(key);
+                        var badMap=JsonUtility.FromJson<ValleySave>(current);
+                        badMap.Town.Map=(Valley)ValleyDefinition.Count;
+                        PlayerPrefs.SetString(key,JsonUtility.ToJson(badMap));
+                        if(ValleySave.Load()!=null) throw new Exception("Accepted unknown valley");
                         PlayerPrefs.SetString(key,current.Replace(saved.Build,"other-build"));
                         if(ValleySave.Load()!=null) throw new Exception("Accepted a different build's save");
                         PlayerPrefs.SetString(key,current);
@@ -1574,15 +1578,28 @@ namespace Hills
                         if(!town.Workers[0].Slots[1].Iron || town.Workers[0].Chest[1].Fresh!=4)
                             throw new Exception("Retrieved upgrade");
                         Debug.Log("VALLEY personal chest, entrance, recipe payment, recovery passed");
-                        frame=358;
+                        frame=355;
+                        return;
+                    case 356:
+                        ClearScene();
+                        mapPage=1;
+                        Open(Panel.Maps);
+                        Shot("MoreValleys");
+                        return;
+                    case 357:
+                        chosenValley=Valley.Inlet;
+                        Open(Panel.Roles);
+                        Back();
+                        if(panel!=Panel.Maps || mapPage!=1) throw new Exception("Lost map page");
                         return;
                     case 359:
+                        mapPage=0;
                         ClearScene();
                         Open(Panel.Maps);
                         Shot("ChooseValley");
                         return;
-                    case 360: case 361: case 362:
-                        chosenValley=(Valley)(frame-360);
+                    case 358: case 360: case 361: case 362:
+                        chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
                         BeginRole(false);
                         if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
                         BeginRole(true);
