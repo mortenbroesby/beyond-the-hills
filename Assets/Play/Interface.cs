@@ -317,6 +317,8 @@ namespace Hills
         void Inspector()
         {
             float x=W/2-158,y=H-286;
+            if(!narrow && (atKeeper || (site>0 && town.Sites[site].Kind==Kind.Farm && town.Sites[site].Complete)))
+                x=24;
             StonePanel(new Rect(x-6,y-3,328,256));
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
 
@@ -360,9 +362,14 @@ namespace Hills
             int id=(int)s.Kind;
             if(site==0)
             {
+                if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
                 Heading("Village hall",town.Workers.Count+" villagers");
-                Detail(15,"Village stores");
+                if(town.KeeperAwake)
+                {
+                    if(Button(x,y+95,316,"Visit the river keeper")) MeetKeeper();
+                }
+                else Detail(15,"Village stores");
                 if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
                 if(Button(x,y+200,316,"Meals and homes")) Open(Panel.Daily);
                 return;
@@ -382,7 +389,9 @@ namespace Hills
             }
             bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
-            if(s.Complete)
+            bool farm=s.Complete && s.Kind==Kind.Farm;
+            if(farm) FieldReport(s,x,y);
+            else if(s.Complete)
             {
                 bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
                 Detail(biscuits ? 6 : id-1,biscuits ? "Bake bread into biscuits" : Jobs[id]);
@@ -405,7 +414,9 @@ namespace Hills
             }
             if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
             if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended)) town.Suspend(site);
-            if(Button(x,y+200,(bakery || forestry)?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(Button(x,y+200,(bakery || forestry || farm)?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
+                s.SowFirst=!s.SowFirst;
             if(forestry && Button(x+116,y+200,200,"Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
                 s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))

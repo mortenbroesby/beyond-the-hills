@@ -64,13 +64,16 @@ namespace Hills
                 foreach(var find in t.Finds)
                     if(find==null || !Town.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                    if(s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 int faces=0;
                 foreach(var w in t.Workers)
                 {
                     if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     faces|=1<<w.Face;
                     if(!Enum.IsDefined(typeof(Work),w.Task) ||
+                        (w.Task==Work.Offering && (w.Cargo!=Good.Bread || !t.KeeperAwake)) ||
+                        ((w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) &&
+                            (w.Field<0 || w.Field>1 || w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Farm)) ||
                         (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||

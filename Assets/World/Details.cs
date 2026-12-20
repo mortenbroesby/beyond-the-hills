@@ -116,9 +116,7 @@ namespace Hills
                     break;
                 case Kind.Quarry: Add(2,0,5,2); break;
                 case Kind.Farm:
-                    Add(12,0,1,2);
-                    Add(13,0,2);
-                    Equipment(3);
+                    FieldRows(house,site);
                     break;
                 case Kind.Windmill: Add(4,4,5,2); break;
                 case Kind.Bakery: Add(9,4,5); break;

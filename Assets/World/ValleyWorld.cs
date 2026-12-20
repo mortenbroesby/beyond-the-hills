@@ -130,6 +130,7 @@ namespace Hills
             Roads();
             Gardens();
             Buildings();
+            RiverKeeper();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);
             Wildlife(reduced);

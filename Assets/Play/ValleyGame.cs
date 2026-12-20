@@ -80,7 +80,7 @@ namespace Hills
         {
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             town=null;
-            follow=site=-1;
+            Deselect();
             toast="";
             fieldResult="";
             back.enabled=true;
@@ -124,7 +124,7 @@ namespace Hills
             else Settings();
         }
 
-        void Deselect() { follow=site=-1; }
+        void Deselect() { follow=site=-1; atKeeper=false; }
         void Centre()
         {
             Map();
@@ -138,7 +138,8 @@ namespace Hills
             Map(); Deselect();
             site=index;
             Site s=town.Sites[index];
-            if(focus) world.Focus(s.X,s.Z);
+            if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
+            else if(focus) world.Focus(s.X,s.Z);
         }
 
         void SelectWorker(int index)
@@ -279,6 +280,8 @@ namespace Hills
             bool packing=town.PackHarvest;
             bool sowing=FirstHarvest && town.HasTarget && town.Tool==PlotKind.Plant && !town.Plots.Exists(p=>p.Kind==PlotKind.Plant);
             int before=town.Sites.Count;
+            bool asleep=!town.KeeperAwake;
+            int gift=town.OfferingDay;
             bool seedShortage=town.FarmNeedsSeed;
             int dayTick=town.DayTick, day=town.Day;
             Worker tracked=follow>=0 ? town.Workers[follow] : null;
@@ -311,6 +314,9 @@ namespace Hills
             if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
                 Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");
+            if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a river keeper. Visit from the hall.");
+            if(!Personal && gift!=town.OfferingDay)
+                Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground beyond the bridge is open.");
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
@@ -488,6 +494,11 @@ namespace Hills
                 return;
             }
             float px=Screen.height/(2*world.Size);
+            if(town.KeeperAwake && Vector2.Distance(point,world.KeeperPoint)<Max(16*scale,.82f*px))
+            {
+                MeetKeeper();
+                return;
+            }
             Vector2 ScreenPoint(float x,float z,float h) => world.View.WorldToScreenPoint(world.Ground(x,z)+world.View.transform.up*h);
             float best=Max(14*scale,px*.45f);
             int found=-1;

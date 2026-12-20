@@ -24,6 +24,19 @@ The [mist](captures/Habitats.png) marks unexplored land. It fades into black [be
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
+### The first sheaf
+
+In village view, inspect a [working farm](captures/VillageFields.png). The woodcutter fells firs. Farmers sow two beds and come back when the shoots need care. A harvester cuts the ripe grain and carries it to the hall. Anyone free can take the next job. A sown bed holds one seed until the grain arrives home or the farm is dismantled. The two counters show the next change in each bed. A road across the entrance hides the planting on that strip, so use the inspector to read both beds.
+
+Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspend the farm to free its worker. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
+
+The first farm delivery wakes the [river keeper](captures/RiverKeeper.png). Tap the stone troll by the bridge or choose **Visit the river keeper** at the hall. Check supper before giving up a loaf. A free carrier takes it to the crossing. Choose one gift each day.
+
+- **Far sight** opens [the far bank](captures/FarSight.png) for building and road planning. The village remembers the land. Once the bank is revealed this option closes.
+- **Sunlight** ripens tended grain across active farms until dawn. You still need seed, a farmer and a harvester. If the last active crop disappears before the offering arrives, the loaf comes home.
+
+[Phone farm](captures/PortraitFields.png) · [Phone encounter](captures/PortraitKeeper.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
+
 ### Your first supper
 
 Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as Marta. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
