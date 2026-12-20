@@ -1,0 +1,51 @@
+## Starting point
+
+On main at ce6a861, [Goods](../../../Assets/Play/Dialogs.cs) reports stock, carried and held quantities. [Town](../../../Assets/Simulation/Town.cs) has seven shared goods plus separate supplies. A warehouse increases shared capacity. [Study](../../../Assets/Simulation/Knowledge.cs) needs a present scholar and has three topics. [Trade](../../../Assets/Simulation/TradingPost.cs) uses a shared purse and fixed prices. [Liv](../../../Assets/Simulation/ConstructionPlanner.cs) chooses building sites. Preserve [current play](../../../README.md#first-valley), including free exploration, automatic building by default, manual orders, pause and the slower opening.
+
+## A first playable experiment
+
+Start two identical settlements at dawn. Both have flour at the mill and an idle bakery. In one, delay delivery. In the other, leave the oven without a baker. Tap bread, see yesterday’s production and consumption, inspect the largest delay and follow it to the relevant worker or building. Pave the busy route in the first case. Release a worker in the second. Compare equal daylight intervals and show actual results even if another constraint takes over.
+
+Now try a third settlement short of grain. Compare Improved milling with Efficient sawing. Show the grain saved against time taken from another job. While Liv manages the village, take Marta fishing. On return inspect the day's decisions, deliveries and meals. No prompt needs answering. This experiment should expose a wrong recommendation as readily as a good one.
+
+## Reading the village on a phone
+
+Try a compact resource strip and five destinations for Build, People, Economy, Knowledge and Map. Keep the guided resident's quick actions available. Tapping food opens a dismissible sheet with the balance, then the chain, then Show or Follow. Show village and personal balances separately. Put the market on the map with a signpost at the path and an explicit Visit action. Honour fog for undiscovered secrets. Add optional fertility, traffic, delivery and productivity overlays as their data becomes available. Every warning needs text and a destination. Avoid permanent markers on people. Test the smallest portrait layout, landscape and mouse before adopting any new navigation.
+
+## Research worth pursuing
+
+Keep staffed time as the initial cost. A generic currency would hide which resident left another job. Use a scrollable branch view with a short queue, visible prerequisites, preserved partial progress and examples of changed recipes. The following twelve topics include the current three. Introduce each when its effect works. Arrows indicate dependencies within a row. Workshop practice opens the other branches.
+
+| Branch | Candidate sequence | Visible consequence |
+| --- | --- | --- |
+| Craft and learning | Workshop practice → Apprenticeship → Library studies | Fisher hut, skill sharing, then a second queued study |
+| Food | Improved milling → Fish smoking → Crop rotation | Extra flour, preserved fish, then soil recovery |
+| Forestry | Efficient sawing → Tree nursery | Extra planks and warehouse, then planned replacement stands |
+| Engineering | Handcarts → Water power | Larger loads, then river machinery |
+| Commerce | Market records → Caravan planning | Standing orders, then regional routes |
+
+Trial a smokehouse, nursery and cart workshop as the first new buildings. Keep ordinary fishing, planting, inland milling and the four-loaf biscuit unlock accessible under their existing rules. A coastal find, an experienced fisher, a visiting craftsperson or a purchased manuscript may reveal smoking early. Study alone must suffice inland. Show who taught whom. Consider 40–60 topics only if trials show distinct choices, including later medicine, irrigation, livestock, advanced joinery and navigation.
+
+## Following a load
+
+Record changes at authoritative simulation events, never by polling the visible HUD. Keep today's counters, a bounded daily history and a short list of causes. For each good reconcile opening village inventory plus production and imports less consumption, exports and losses to closing inventory. Include goods in transit once. Reservations reduce free stock. Household or personal transfers cross the ownership boundary explicitly. Count workshop time once per tick with a defined reason for inactivity. Separate travel delay from missing input when a load is already assigned.
+
+Move gradually from shared capacity to real inventories at gates. Prefer a reachable consumer with capacity, then a suitable store. Reserve source and destination once. On closure, reroute the load or place it in a recoverable crate. Use stable tie breaks and invalidate routes when roads or crossings change. Porters take jobs automatically. A cart increases batch size but may wait for a passable road. A warehouse across a frozen crossing cannot feed a household until goods arrive.
+
+## A village with a purpose
+
+Keep bread and basic shelter useful. Split logs between planks, fuel and charcoal for the forge. Planks compete between homes, carts and furniture. Trial smoked fish alongside bread, then cheese, preserves, stew, cider and ale as variety and trade goods. Necessities come first. Residents can later buy comforts from personal earnings under decision 16. Never spend a personal balance on village orders.
+
+Let Liv balance food, housing, research, trade and expansion. Offer farming, fishing, forestry, trading and industrial presets plus a balanced default. Show a short reason, expected cost and the condition for reconsidering. Manual priorities take precedence. Keep spending authority separate from building authority. Use a market quote fixed for the displayed interval, with bounded prices, limited supply, a buy/sell spread and a daily budget. Protect starter planks, promised cargo and minimum reserves before sale. Avoid repeated purchases and sales of the same stock.
+
+## Geography and time
+
+Meadows favour crops, woods favour timber, highlands offer stone and ore with expensive travel. Lakes favour fishing and irrigation, flowing rivers can drive saws, and coasts support salt, harbours and overseas exchange. Combine these in one valley. Compare cheap inland production with a more expensive waterside mill that saves labour. Trial nearby mechanical workshops only after proving one wheel changes a real delivery. No river requirement for the starting sawmill.
+
+Spring brings thaw and planting, summer building and travel, autumn harvest and preservation, winter heating, crafts and study. Forecast weather and reachable stores, including loss of seasonal routes. Trial gentle Easy, preparation on Normal and stronger pressure on Hard. The manual's Casual language predates the current difficulty selector. Confirm the mapping and shortage consequences before tuning. Later test caravans before ships, then invitations to new households with skills, cultural traditions and visible effects on local workshops.
+
+## Integration and limits
+
+Keep deterministic state in Town, views in Unity and changes to controls reversible before acceptance. Save counters, active orders, study, weather and cargo at the same tick. Restore within a build only. Bound path searches and measure a busy settlement against the existing replay before adding more agents. Roll back an unsuccessful slice by reverting its scoped commit and starting a fresh build. Keep earlier working slices independently playable.
+
+Before changing an agreed rule use the [amendment process](../../../game-design.md#amending-a-decision). Before major rendering changes present captures and a plan for owner review. Open questions include how much discretion Liv should have over research, when to introduce spoilage, and what winter should cost a household that runs out of fuel.
