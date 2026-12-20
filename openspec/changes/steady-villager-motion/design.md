@@ -1,0 +1,11 @@
+## Context
+
+A paved tile costs 4 ticks against 9 in a meadow. Symmetric separation also moves idle feet. At the hall the assigned standing place can be several tiles from the shared route node.
+
+## Decisions
+
+Use seven ticks per level paved tile for routes and direct steering. Keep the existing clock, slopes, strolling and explicit fast forward. Reset to normal on takeover. Keep stationary feet planted as walkers pass. Bound visual steps while retaining clearance around walls and deterministic spacing at shared destinations. Start resident framing from the current view and track interpolated feet with the existing camera easing. Keep initial framing immediate.
+
+## Risks
+
+Check arrival estimates, crowded gates, worker deliveries, saved motion and manual panning. A smaller road bonus may change optimal routes.

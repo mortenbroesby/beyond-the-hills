@@ -1,0 +1,19 @@
+## ADDED Requirements
+
+### Requirement: Steady movement
+The game SHALL keep paved walking faster than grass while avoiding sprinting and protect stationary villagers from passing traffic.
+
+#### Scenario: Walking on a road
+- **WHEN** a resident or hauler walks straight on a level road
+- **THEN** a tile takes seven simulation ticks at full pace versus nine on grass
+
+#### Scenario: Passing a bystander
+- **WHEN** a walker passes a stationary neighbour on open ground
+- **THEN** the walker steers around the neighbour and the neighbour stays put
+
+### Requirement: Continuous takeover
+The game SHALL preserve visible position during resident selection.
+
+#### Scenario: Take over at the hall
+- **WHEN** the player takes control of a waiting resident
+- **THEN** the resident remains in place and the camera follows visible feet without snapping to the gate at normal motion settings
