@@ -1620,7 +1620,7 @@ Check(!crossing.CanPlace(Kind.Farm,5,4),"Protect the inside corner of an in-prog
 
 // Both openings can turn an expedition into faster construction without granting supplies.
 foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal,Difficulty.Hard})
-foreach(var map in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
+foreach(var map in Enum.GetValues<Valley>())
 {
     var freely=Town.NewValley(3,map,mode);
     Check(freely.Tutorial==Lesson.Off && freely.FishFromShore(),"Free fishing from arrival");
@@ -1633,7 +1633,7 @@ foreach(var map in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     Until(freely,()=>freely.Fish==1 && freely.Workers[0].Task==Work.Manual);
     Check(freely.MoveTo(-4,1)=="" && !freely.FoundSeeds && freely.Day==1,"Explore without a harvest");
 }
-Console.WriteLine("Passed optional lessons, immediate fishing and exploration across all nine starts.");
+Console.WriteLine("Passed optional lessons, immediate fishing and exploration across all valley and difficulty combinations.");
 
 foreach(bool villageFirst in new[]{false,true})
 foreach(bool tips in new[]{false,true})
