@@ -12,11 +12,27 @@ That is the order of attention. **See the work first, recognise the people next,
 
 **Owner direction · 20 December 2026.** A more naturalistic Scandinavian landscape with detailed materials and softer colours. Aim for silvery birch, weathered timber, restrained iron red, mossy granite and cool shallow water. Keep the highest contrast around the worker, the cargo and the threshold. Compare a freshly cut plank against wet bark in the same light. At a distance simplify small detail before increasing saturation.
 
-The first review concerns the landscape and material language. Keep the current cast, troll and fjord menu in the game pending separate direction. Preserve readable hands, work clothes and recognisable faces at personal zoom. Test all proportions in the fixed camera.
+**Owner review · 20 December 2026.** Keep the Nordic setting and the [stream mill’s materials](art/references/3d/stream-mill.png). Simplify its busy ground and foliage. Reserve visible grain and sharp edges for surfaces that explain the work. Group canopy shapes at the edge of a clearing. Leave continuous stretches of quiet meadow beside a light packed-earth path. Check that the carrier, cut end and destination remain distinct on a phone.
 
-![Candidate material study showing a weathered red sawmill, shallow stone stream and timber frame](art/references/3d/stream-mill.png)
+### Revised landscape study
 
-*Stream mill · candidate concept generated for review. Use it to judge surface detail, palette and contrast. Derive camera angles, clearances and walking distances from Unity. The wheel, saw and carrying pose still need in-engine verification.*
+![Quieter ground around the mill and crossing](art/references/3d/quiet-crossing.png)
+
+*Candidate for ground and foliage density. Compare the path from the bank to the frame at settlement scale. Use Unity for projection, travel distances and verification.*
+
+### Resident, menu and interface study
+
+![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
+
+*Separate proposals for owner review. Both images above are generated concepts. [Current player captures](README.md#captures) show the playable build.*
+
+| Decision for review | Compare in the next prototype |
+| --- | --- |
+| Resident | Does Marta read as an adult at work? Can the player identify her by silhouette and follow her hands during a turn? Test a second build and age on the same rig. |
+| Main menu | Compare the landscape and title against the [current fjord](captures/Title.png). Check version legibility, safe areas and the route into play in both orientations. |
+| In-world controls | Compare the inspection surface with the [existing workshop](captures/Workshop.png). Keep real status, distinct actions, a clear exit and a quiet map when closed. Check touch targets, text contrast and keyboard focus. |
+
+Existing decisions continue to govern the playable interface during review. A pictured action does not add a simulation command. Record each choice separately before implementation.
 
 1. **Production constraints.** Keep the [fixed camera](#projection), working routes and legible loads. Existing menu, loading and personal control decisions stand.
 2. **Candidate direction.** Review a close resident and district together. Judge the distinction between log and plank, recognisable adults, believable hands, readable entrances, quiet ground and clear walking routes. Record owner decisions here before commissioning variants.
@@ -45,7 +61,7 @@ For the 3D trial, evaluate one rig on two residents in motion. Keep portraits as
 
 Combine heritage knits and embroidery with familiar work jackets, dungarees, rolled cuffs, aprons and sturdy boots. Distinguish residents by posture, build, hair and work gear before relying on fine patterns. Preserve variety of age, skin tone and expression. A saw, basket or pack should help identify work without becoming a permanent substitute for an actual load.
 
-**Marta** is the first test. Keep her braid, red knitted cap, patterned sweater, blue work dungarees and boots readable. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
+**Marta** is the first test. Compare the current red cap, patterned sweater and blue work dungarees with the proposed work clothes. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
 
 ### Current cast
 
@@ -65,6 +81,8 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 4. Use original reusable components. Save source sheets or meshes, scale, facing, pivots, import settings and placement inputs. Automate repeatable extraction and alignment. Regenerate and place one variant without asking the owner to mask or reposition it. Review it in the game. Never use a flattened concept as terrain or a menu with invisible click targets.
 
 ## First interaction
+
+These are the current interaction requirements and visual baseline. Menu and interface appearance are under review above.
 
 Keep a controlled resident’s silhouette clear at every zoom. Use the portrait and camera follow for identity. Place temporary feedback on the seed patch, crop or single square being acted on. See [personal controls and the proposed phone trial](game-design.md#decision-27).
 
