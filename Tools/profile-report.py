@@ -18,7 +18,7 @@ def parse(text, platform):
     for kind, *args in rows[1:-1]:
         name = args[0]
         if kind == "scene":
-            require(scene is None and args == ["8", "5"], "unexpected settlement")
+            require(scene is None and args == ["8", "4"], "unexpected settlement")
             scene = args
         elif kind == "phase":
             ms, steps, people, sites = map(int, args[1:])
