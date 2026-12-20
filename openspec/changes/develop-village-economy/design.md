@@ -54,7 +54,7 @@ Before changing an agreed rule use the [amendment process](../../../game-design.
 
 Under decisions 15–20, 22 and 24, extend the staffed school, keep the first illustrated chapter, and add a second chapter using existing workplace pictures. This slice teaches techniques at current workplaces. Separate smokehouse, nursery and cart workshop buildings, automatic trade, expedition finds and seasonal spoilage remain future work.
 
-- After Improved milling, Fish smoking allows an explicit order in the day report. Two village fish and one free hall log make three stored portions. Fresh fish feed people first, then smoked portions, then bread. Neither packed supper nor research spends supplies. Smoke is possible with a personal catch and no fisher hut.
+- After Improved milling, Fish smoking allows an explicit order in a separate preparation panel reached from the fisher hut or the learned study. Two village fish and one free hall log make three stored portions. Fresh fish feed people first, then smoked portions, then bread. Neither packed supper nor research spends supplies. Smoke is possible with a personal catch and no fisher hut.
 - After Efficient sawing, Tree nursery raises the shared forester target from three to six living firs. Existing seed, ground, distance and claim checks still apply. The Forester switch controls planting. Personal planting has no new limit.
 - After Workshop practice, Handcarts can take two logs on the direct shed to sawmill trip. Leave a log for each other booked pickup. Use the same accessible paths as ordinary haulers for this first small cart. Persist the extra cargo through interruption and return both logs to the hall if delivery is cancelled.
 

@@ -46,3 +46,10 @@ The school SHALL offer three new studies, reveal prerequisites, keep interrupted
 #### Scenario: A second mill needs timber
 - **WHEN** a trained hauler reaches the rack with another collection booked
 - **THEN** the cart carries a second log only from unclaimed surplus and save, takeover or cancellation never loses or duplicates either log.
+
+### Requirement: Separate food production from the day report
+The day report SHALL show supplies and wellbeing without cooking controls. A completed fisher hut and the learned topic SHALL open a separate smoking panel with the recipe, current stocks and an explicit batch order.
+
+#### Scenario: Check supper without spending
+- **WHEN** a player opens the day report after learning smoking
+- **THEN** the standard Tutorials and Build cottage actions remain, and checking supplies or viewing the recipe cannot spend a fish or log.
