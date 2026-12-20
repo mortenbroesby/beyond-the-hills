@@ -133,7 +133,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
+                if(!t.ValidStudy() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }

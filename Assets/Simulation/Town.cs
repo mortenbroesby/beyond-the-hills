@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying }
 
     [Serializable]
     public class Recovery
@@ -201,7 +201,8 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Warehouse || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.School || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
@@ -495,6 +496,11 @@ namespace Hills
         {
             Site s = Sites[index];
             if (s.Suspended) return;
+            if(s.Kind==Kind.School && s.Complete)
+            {
+                s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
+                return;
+            }
             if(s.Kind==Kind.Warehouse && s.Complete)
             {
                 s.Status="+12 per good";
@@ -638,6 +644,15 @@ namespace Hills
             {
                 if (steerX == 0 && steerZ == 0) TendGarden(w);
                 StepControl(w,steerX,steerZ);
+                return;
+            }
+            if (w.Task == Work.Studying)
+            {
+                Site school=Sites[w.SiteIndex];
+                if (!school.Complete || school.Suspended) { w.GoHome(); return; }
+                if (!Walk(w,school.X,school.Z+1)) return;
+                w.Status="Studying";
+                if (++StudyProgress[(int)Topic]==StudyCost(Topic)) w.GoHome();
                 return;
             }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
@@ -806,6 +821,8 @@ namespace Hills
             if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
             s.Ready = w.Product;
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
+                (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }

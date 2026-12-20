@@ -63,7 +63,11 @@ namespace Hills
         void BuildingPreview(float x,float y,bool ok)
         {
             Card(x,y-86,370,142);
-            WorkshopPicture((int)blueprint,new Rect(x+10,y-78,55,55));
+            if(Event.current.type==EventType.Repaint)
+            {
+                var cell=ok ? target.Value : Vector2Int.zero;
+                GUI.DrawTexture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y));
+            }
             string hint=ok ? "Site selected" : "Choose open land";
             if(blueprint==Kind.Warehouse && ok) hint="+12 per good";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
@@ -72,7 +76,7 @@ namespace Hills
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :
-                blueprint+"  ·  "+hint,17,true,Gold);
+                BuildingName(blueprint)+"  ·  "+hint,blueprint==Kind.School?15:17,true,Gold);
             int stone=Town.StoneCost(blueprint);
             void Supply(float left,Good good,int need,string name)
             {
