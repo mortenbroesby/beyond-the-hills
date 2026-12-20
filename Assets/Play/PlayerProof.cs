@@ -1688,7 +1688,7 @@ namespace Hills
                         BeginRole(true);
                         if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
                         Advance(.25f);
-                        FrameWorkshop(0,1,1.8f);
+                        FrameWorkshop(0,1.8f,1.95f);
                         if(!town.Workers.Exists(w=>w.HammerPickup>0)) throw new Exception("Pickup");
                         toast="";
                         Shot("ToolPickup");

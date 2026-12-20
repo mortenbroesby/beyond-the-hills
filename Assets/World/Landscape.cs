@@ -409,7 +409,12 @@ namespace Hills
                 {
                     if(!crateMesh) crateMesh=Keep(new BuildingModel().SupplyCrates());
                     var stack=Draw("Crates",crateMesh,solidSurface,houses[i]);
-                    stack.transform.localPosition=stage==0 ? new Vector3(-.6f,0,.3f) : new Vector3(-1.35f,0,-.63f);
+                    if(stage==0) stack.transform.localPosition=new Vector3(-.6f,0,.3f);
+                    else
+                    {
+                        stack.transform.localPosition=new Vector3(1.46f,0,.08f);
+                        stack.transform.localRotation=Quaternion.Euler(0,-90,0);
+                    }
                 }
             }
             if (changes || roadChanged)
