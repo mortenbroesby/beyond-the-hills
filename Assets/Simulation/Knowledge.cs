@@ -5,6 +5,15 @@ namespace Hills
     public partial class Town
     {
         public Study Topic;
+        public int QueuedStudy=-1;
+
+        public bool QueueStudy(Study next)
+        {
+            if(Scholar<0 || (uint)next>2 || next==Topic || Learned(next)) return false;
+            QueuedStudy=(int)next;
+            return true;
+        }
+
         public int[] StudyProgress=new int[3];
         // Derive the assignment from the worker. Taking control interrupts work,
         // and a neighbour moving away cannot leave a stale worker index.
@@ -44,6 +53,7 @@ namespace Hills
             int index=Scholar;
             if(index<0) index=Workers.FindIndex(w=>w.Task==Work.Idle && !w.Adventurer);
             if(index<0) return false;
+            if(topic!=Topic) QueuedStudy=-1;
             Topic=topic;
             Workers[index].Task=Work.Studying;
             Workers[index].SiteIndex=school;
@@ -64,6 +74,8 @@ namespace Hills
             for(int i=0;i<StudyProgress.Length;i++)
                 if(StudyProgress[i]<0 || StudyProgress[i]>StudyCost((Study)i) ||
                     (StudyProgress[i]>0 && !HallReady)) return false;
+            if(QueuedStudy < -1 || QueuedStudy>2 || (QueuedStudy>=0 &&
+                (QueuedStudy==(int)Topic || Learned(Topic) || Learned((Study)QueuedStudy)))) return false;
             if(!Learned(Study.Practice) && (Topic!=Study.Practice ||
                 StudyTicks(Study.Milling)>0 || StudyTicks(Study.Sawing)>0)) return false;
             int school=SchoolIndex;

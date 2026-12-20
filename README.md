@@ -58,6 +58,14 @@ Two shared hammers travel with builders and come back when they return. A person
 
 Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall’s six starter chests hold twelve of each. Each additional [public chest](#go-inside) adds two. At the limit, new production of that good waits. After Efficient sawing, choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
 
+### Where did the bread go?
+
+Open [Goods](captures/DailyGoods.png) to see how much each supply has changed since dawn. From day two, **Yesterday** switches the last column to the previous day's net change. Stock, carried and held are always live. A porter taking flour to the bakery changes where that flour is, while the village total stays the same. Use **Trading post** on this panel to check prices or choose Visit.
+
+Tap **Bread** at the top of the village or **Goods → Bread report**. The [report](captures/BreadReport.png) shows opening and closing totals, loaves baked, eaten at supper and used for biscuits. Other changes include trade and transfers to or from personal packs. A loaf still travelling counts towards the total but cannot feed anyone at the hall yet.
+
+Compare time spent waiting for flour, bringing it to the oven and waiting for a worker. Durations add up across all bakeries at 1×. Tap an existing workplace to inspect it. If grain is scarce, **Milling** opens the study that doubles flour per grain. If flour is already travelling, check the route first. [Portrait example](captures/BreadPhone.png).
+
 ### Map trade-offs
 
 | Valley | What helps | What to plan around |
@@ -98,6 +106,8 @@ Select the finished school, open **Village knowledge** and assign a free village
 | Improved milling | 48 seconds | Each grain yields two flour at the windmill |
 | Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
 
+While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. You can queue milling or sawing during Workshop practice. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
+
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing a study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
 ### Build a crossing
@@ -136,7 +146,7 @@ One lantern exists per valley. You can store it in your personal chest or exchan
 
 ### Trade timber and recruit Runa
 
-Open **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
 
 **Try a logging village.** Turn automatic building off if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
 

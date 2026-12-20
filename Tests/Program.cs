@@ -185,6 +185,73 @@ Until(town, () => town.Carried(Good.Log) > 0);
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 {
     var t=new Town();
+    var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
+    t.Sites.Add(oven);
+    t.Tick(.05f);
+    Check(t.Today.Ticks(Oven.Flour)==1,"No flour at the hall");
+    t.Stock[(int)Good.Flour]=1;
+    foreach(var person in t.Workers) person.Task=Work.Standby;
+    t.Tick(.05f);
+    Check(t.Today.Ticks(Oven.Labour)==1,"Flour available without a worker");
+    t.Workers[0].Task=Work.Idle;
+    t.Tick(.05f);
+    Check(t.Today.Ticks(Oven.Delivery)==1 && t.Balance(Good.Flour)==1 && t.Carried(Good.Flour)==1,"Assigned flour still belongs to village");
+    Until(t,()=>t.Today.Baked==2);
+    Check(t.Today.Ticks(Oven.Baking)>0 && t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0,"One batch includes held and carried bread");
+    Until(t,()=>t.Available(Good.Bread)==2);
+    t.DayTick=Town.SupperTick-1;
+    t.Tick(.05f);
+    Check(t.Today.Supper==2 && t.Balance(Good.Bread)==0,"Bread leaves at supper");
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidEconomy() && t.Yesterday.Baked==2 && t.Yesterday.Supper==2 && t.Today.Baked==0 &&
+        t.Balance(Good.Bread,true)==0 && t.Balance(Good.Bread)==0,"Daily figures survive dawn and restore");
+    t.Today.Time=null;
+    Check(!t.ValidEconomy(),"Reject broken economy report");
+    foreach(Valley valley in Enum.GetValues<Valley>())
+        Check(Town.NewValley(1,valley).Balance(Good.Stone)==0,"Map bonus belongs in opening stock");
+}
+{
+    var t=EasyStart();
+    Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 &&
+        t.Transfer(Good.Stone,false) && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
+    t=new Town { Recipe=true,BakeBiscuits=true };
+    var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
+    t.Sites.Add(oven);
+    t.Stock[(int)Good.Biscuit]=t.BinLimit;
+    t.Stock[(int)Good.Bread]=t.BinLimit;
+    t.Tick(.05f);
+    oven.Suspended=true;
+    t.Tick(.05f);
+    Check(t.Today.Ticks(Oven.Full)==1 && t.Today.Ticks(Oven.Paused)==1,"Distinct full and suspended oven time");
+    t.Stock[(int)Good.Biscuit]=0;
+    oven.Suspended=false;
+    Until(t,()=>t.Today.Biscuits==2);
+    Check(t.Balance(Good.Bread)==t.BinLimit-2 && t.Balance(Good.Biscuit)==1 &&
+        t.Today.Time.Sum()==t.DayTick,"Two loaves per biscuit and one state per oven tick");
+}
+{
+    var t=new Town();
+    t.Sites.Add(new Site { Kind=Kind.School, Complete=true, X=-5 });
+    Check(!t.QueueStudy(Study.Milling) && t.StartStudy(Study.Practice) &&
+        t.QueueStudy(Study.Sawing) && t.QueueStudy(Study.Milling),"Replace one follow-up during practice");
+    int scholar=t.Scholar;
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Until(t,()=>t.Learned(Study.Practice));
+    Check(t.Scholar==scholar && t.Topic==Study.Milling && t.QueuedStudy<0 &&
+        !t.QueueStudy(Study.Milling) && t.QueueStudy(Study.Sawing),"Same scholar follows the queue once");
+    t.PauseStudy();
+    t.Tick(2);
+    Check(t.Scholar<0 && t.ValidStudy() && t.StudyTicks(Study.Sawing)==0,"A paused queue cannot staff itself");
+    Check(t.StartStudy(Study.Milling) && t.QueuedStudy==(int)Study.Sawing &&
+        t.StartStudy(Study.Sawing) && t.QueuedStudy==-1,"Resume keeps the queue, switching replaces it");
+    t.QueuedStudy=99;
+    Check(!t.ValidStudy(),"Reject invalid study queue");
+}
+Console.WriteLine("Passed bread deliveries, daily balances and queued studies.");
+{
+    var t=new Town();
     Check(!Town.NewValley().StartStudy(Study.Practice) && !t.StartStudy(Study.Milling),"Study requires hall and prerequisite");
     Check(!t.StartStudy(Study.Practice) && t.SchoolIndex<0 && !t.ScholarPresent &&
         !t.Place(Kind.Fishery,5,4) && !t.Place(Kind.Warehouse,-5,0),"School missing and projects locked");

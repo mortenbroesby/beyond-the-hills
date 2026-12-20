@@ -147,6 +147,7 @@ namespace Hills
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
                 Workers.Add(new Worker { Name = name, Face = Workers.Count });
+            OpenDay();
             Reveal(0,0,13);
             SpaceWorkers(true);
         }
@@ -500,7 +501,7 @@ namespace Hills
         void Assign(int index)
         {
             Site s = Sites[index];
-            if (s.Suspended) return;
+            if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
@@ -524,7 +525,12 @@ namespace Hills
             foreach (Worker w in Workers)
             {
                 if(w.SiteIndex==index && w.Task!=Work.Visit && w.Task!=Work.Sleeping && w.Task!=Work.Rest &&
-                    (!staged || ++assigned>=s.CrewLimit)) return;
+                    (!staged || ++assigned>=s.CrewLimit))
+                {
+                    RecordOven(s,w.Task==Work.Processing ? Oven.Baking :
+                        w.Cargo==Good.Flour ? Oven.Delivery : Oven.Collection);
+                    return;
+                }
                 if (w.Task == Work.Idle && (!reserveCrew || !IsHauler(w)) && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
             }
 
@@ -552,6 +558,7 @@ namespace Hills
                         product = Good.Biscuit;
                     if (product!=Good.Log && Available(product) >= BinLimit)
                     {
+                        RecordOven(s,Oven.Full);
                         s.Status = "Store full";
                         return;
                     }
@@ -561,12 +568,14 @@ namespace Hills
             }
             if (load != Good.None && Available(load) == 0)
             {
+                RecordOven(s,Oven.Flour);
                 s.Status = "Needs " + load;
                 return;
             }
             if (free == null)
             {
                 if(assigned>0) return;
+                RecordOven(s,Oven.Labour);
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
@@ -581,6 +590,7 @@ namespace Hills
             if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
                 free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
             if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
+            RecordOven(s,load==Good.Flour ? Oven.Delivery : Oven.Collection);
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;
@@ -657,7 +667,11 @@ namespace Hills
                 if (!school.Complete || school.Suspended) { w.GoHome(); return; }
                 if (!Walk(w,school.X,school.Z+1)) return;
                 w.Status="Studying";
-                if (++StudyProgress[(int)Topic]==StudyCost(Topic)) w.GoHome();
+                if (++StudyProgress[(int)Topic]==StudyCost(Topic))
+                {
+                    if(QueuedStudy<0) w.GoHome();
+                    else { Topic=(Study)QueuedStudy; QueuedStudy=-1; }
+                }
                 return;
             }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
@@ -828,6 +842,8 @@ namespace Hills
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
             if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
                 (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
+            if(w.Product==Good.Bread) Today.Baked+=s.ReadyCount;
+            if(w.Product==Good.Biscuit) Today.Biscuits+=2;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }

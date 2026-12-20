@@ -1,0 +1,44 @@
+using System;
+
+namespace Hills
+{
+    public enum Oven { Flour, Labour, Delivery, Baking, Collection, Full, Paused }
+
+    [Serializable]
+    public sealed class EconomyDay
+    {
+        public int[] Opening=new int[8];
+        public int[] Time=new int[7];
+        public int Baked, Supper, Biscuits;
+
+        public int Ticks(Oven activity) => Time[(int)activity];
+        public bool Valid() => Opening?.Length==8 && Time?.Length==7 &&
+            Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
+            Baked>=0 && Supper>=0 && Biscuits>=0;
+    }
+
+    public partial class Town
+    {
+        public EconomyDay Today=new EconomyDay(), Yesterday=new EconomyDay();
+
+        public bool ValidEconomy() => Today?.Valid()==true && Yesterday?.Valid()==true;
+
+        // A load moving between a rack, a carrier and a workshop stays in the village.
+        int Inventory(Good g) => Available(g)+Carried(g)+Reserved(g);
+
+        internal void OpenDay()
+        {
+            for(int i=1;i<Today.Opening.Length;i++) Today.Opening[i]=Inventory((Good)i);
+        }
+
+        public int Balance(Good g,bool yesterday=false) => yesterday
+            ? Today.Opening[(int)g]-Yesterday.Opening[(int)g]
+            : Inventory(g)-Today.Opening[(int)g];
+
+        // Count one state per completed bakery per tick, including night shifts.
+        void RecordOven(Site site,Oven state)
+        {
+            if(site.Kind==Kind.Bakery && site.Complete) Today.Time[(int)state]++;
+        }
+    }
+}

@@ -53,6 +53,12 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 
 ## First playable slice within 1 and 2
 
-- [ ] A. Check bakery shortages and distinguish delivery, output, processing, full stores, suspension and staffing in the simulation. Record daily net goods and a bread breakdown across save and dawn.
-- [ ] B. Use existing Goods and school controls for a bread report, workplace navigation, market access, two study previews and one explicit follow-up study. Keep Liv's research discretion, new recipes and the wider navigation redesign open.
-- [ ] C. Verify in simulation and both packaged orientations. Record captures, commands and remaining acceptance.
+- [x] A. Check bakery shortages and distinguish delivery, output, processing, full stores, suspension and staffing in the simulation. Record daily net goods and a bread breakdown across save and dawn.
+- [x] B. Use existing Goods and school controls for a bread report, workplace navigation, market access, two study previews and one explicit follow-up study. Keep Liv's research discretion, new recipes and the wider navigation redesign open.
+- [x] C. Verify in simulation and both packaged orientations. Record captures, commands and remaining acceptance.
+
+### Bread report evidence · 20 December 2026
+
+- `dotnet run --project Tests -c Release` passed 50 groups, including missing flour, staffing, a load on the road, full stores, suspension, biscuit use, pack transfers, dawn, restoration and interrupted study.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` passed at 1280×720 and 390×844. The fixture baked four loaves and recorded 32 seconds without flour. Inspected [Goods](../../../captures/DailyGoods.png), [bread](../../../captures/BreadReport.png), [portrait](../../../captures/BreadPhone.png) and [queued study](../../../captures/QueuedStudy.png). The guide text was updated after the build.
+- The report totals time across bakeries and links to a workplace of each kind. It does not attribute waits to an individual trip. Physical phone, WebGL and the paired intervention trial remain open. Next, check whether a player can distinguish a slow route from an understaffed kitchen without hints.
