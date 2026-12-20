@@ -71,8 +71,7 @@ jobs:
           df -BM /
       - name: Package clean export
         run: |
-          mv game/Builds Builds
-          sudo chown -R "$(id -u):$(id -g)" Builds
+          cp -R game/Builds Builds
           bash Tools/package-web.sh "$VALLEY_RELEASE" "$GITHUB_SHA"
           unzip -q valley.zip -d site
       - name: Exercise packaged WebGL in Chrome
