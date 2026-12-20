@@ -155,7 +155,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the illustrated bridge, cotta
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. Three fireflies drift above the lantern during loading. The lights stay off when the device requests reduced motion. The [morning scene](Assets/Resources/Morning.jpg) frames the phone menu. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 

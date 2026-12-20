@@ -16,8 +16,21 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;margin:0;backgrou
 main,output,#safe{position:fixed;inset:0}
 canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;outline:none}
 #safe{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
-output{display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 10vw calc(env(safe-area-inset-bottom) + 4vh);background:linear-gradient(transparent 62%,#020f21eb 95%),url("Build/DuskWide.jpg") center/cover #061528;text-shadow:0 2px 6px #000;transition:opacity .45s}
-@media(orientation:portrait){output{background-image:linear-gradient(transparent 65%,#020f21ed 94%),url("Build/Dusk.jpg")}}
+output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 10vw calc(env(safe-area-inset-bottom) + 4vh);background:linear-gradient(transparent 62%,#020f21eb 95%),var(--sky) center/cover #061528;text-shadow:0 2px 6px #000;transition:opacity .45s}
+@media(orientation:portrait){output{--sky:url("Build/Dusk.jpg");background-image:linear-gradient(transparent 65%,#020f21ed 94%),var(--sky)}}
+/* Move a soft patch of the painted aurora. Both layers share the same
+   cover crop, so the horizon, lantern and trees stay still on rotation. */
+@media(prefers-reduced-motion:no-preference){
+ .aurora{position:absolute;inset:0;pointer-events:none;
+  background:var(--sky) center/cover;
+  -webkit-mask-image:radial-gradient(ellipse 32% 26% at 50% 6%,#000 38%,transparent);
+  mask-image:radial-gradient(ellipse 32% 26% at 50% 6%,#000 38%,transparent);
+  transform-origin:50% 8%;animation:aurora 9s ease-in-out infinite alternate}
+ @keyframes aurora{
+  from{transform:translateX(-.36%) skewX(-1deg);opacity:.62}
+  to{transform:translateX(.55%) skewX(2deg);opacity:.94;filter:brightness(1.09)}
+ }
+}
 output.done{opacity:0;pointer-events:none}
 section{width:min(72vw,350px)}
 strong{font-size:min(7.4vw,4.4vh,36px);letter-spacing:.015em}
@@ -38,7 +51,7 @@ small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
+<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
 </main>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>

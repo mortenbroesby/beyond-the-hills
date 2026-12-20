@@ -14,7 +14,7 @@ The [original brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) and
 
 | Reference | What to take from it | Where its authority ends |
 | --- | --- | --- |
-| [01 · Green Troll Menu](art/references/nordic/01-Green-Troll-Menu.png) | Title lettering, sleeping troll, leaf details, welcoming landscape and main actions | The logo is embedded in the painting. No production logo file is supplied. Use 03 for villagers. |
+| [01 · Green Troll Menu](art/references/nordic/01-Green-Troll-Menu.png) | Sleeping troll identity for the village badge | The title treatment and background are retired. Follow the [fjord menu](#first-interaction). |
 | [02 · Isometric Settlement](art/references/nordic/02-Isometric-Settlement.png) | Primary gameplay view. District composition, aligned footprints, scale relationships, transport and HUD | Derive angles from the camera. The painted population, quantities and buildings imply no new game state. |
 | [03 · Valley Folk](art/references/nordic/03-Valley-Folk.png) | Silhouette, work clothes, expression, age and personality | Translate the portrait detail to the gameplay distance and camera. |
 | [04 · Settings Layout](art/references/nordic/04-Settings-Layout.png) | Supporting sketch for spacing, grouping, hierarchy and a clear way back | Replace the orange accent. The example tabs and switches are not a feature list. |
@@ -65,11 +65,11 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 Keep a controlled resident’s silhouette clear at every zoom. Use the portrait and camera follow for identity. Place temporary feedback on the seed patch, crop or single square being acted on. See [personal controls and the proposed phone trial](game-design.md#decision-27).
 
-![Title concept 01. A sleeping moss-haired troll rests on the green wordmark beside an illustrated valley](art/references/nordic/01-Green-Troll-Menu.png)
+![Main menu at dusk beside the fjord](captures/Title.png)
 
-**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame.
+**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame. Let the northern lights shift very slightly in the sky. Keep the horizon still. Respect the device’s reduced-motion preference.
 
-**Title.** In portrait, move into morning light. Fill the entire display with the landscape and keep interactive elements inside the safe area. Let the troll’s hands rest on the green lettering. Keep its mossy hair, small leaves and sleeping expression legible when the window shrinks. Preserve a quiet ivory area behind the mark, the sweep of the river and the distant sleeping hill. Produce separate logo and backdrop assets. Use Unity controls for **Play**, **Settings** and **Quit**. Play enters the real existing valley. Only show Continue if it can resume real saved state.
+**Main menu amendment · 20 December 2026.** The owner retired the bright morning landscape and oversized green logo. Use the [fjord at dusk](Assets/Resources/Fjord.png) in both orientations. Preserve the warm windows against the cool lake. Set the title in quiet ivory type like the loader. Leave the picture edge to edge, with the controls inside the safe area. Check [portrait](captures/PortraitTitle.png) separately. Keep the sleeping troll in the loading scene and village badge.
 
 **Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
@@ -93,7 +93,7 @@ Compare the [captures](README.md#captures) with the ranked references. The follo
 
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
-| First impression | [Separate logo and vista](Assets/Resources) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
+| First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
 | People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |

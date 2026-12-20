@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
-        Texture2D vista,morning,logo,harvest,nordic,workshops,riverside,wash;
+        Texture2D fjord,harvest,nordic,workshops,riverside;
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
@@ -18,20 +18,8 @@ namespace Hills
         void LoadArt()
         {
             LoadCarving();
-            wash=new Texture2D(96,64,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
-            for(int y=0;y<64;y++)
-                for(int x=0;x<96;x++)
-                {
-                    float r=new Vector2((x-38)/57f,(y-41)/41f).magnitude;
-                    Color c=Cream;
-                    c.a=.88f*SmoothStep(0,1,(1-r)*2.5f);
-                    wash.SetPixel(x,y,c);
-                }
-            wash.Apply(false,true);
             folk=new[]{Resources.Load<Texture2D>(ValleyWorld.FolkSheet(0)),Resources.Load<Texture2D>(ValleyWorld.FolkSheet(4))};
-            vista=Resources.Load<Texture2D>("Vista");
-            morning=Resources.Load<Texture2D>("Morning");
-            logo=Resources.Load<Texture2D>("Logo");
+            fjord=Resources.Load<Texture2D>("Fjord");
             harvest=Resources.Load<Texture2D>("Harvest");
             nordic=Resources.Load<Texture2D>("Nordic");
             riverside=Resources.Load<Texture2D>("Riverside");
@@ -126,17 +114,8 @@ namespace Hills
             LayoutHud();
             if(!playing)
             {
-                bool portrait=Screen.height>Screen.width;
-                GUI.DrawTexture(fullScreen,portrait?morning:vista,ScaleMode.ScaleAndCrop);
-                var mark=narrow ? new Rect(W/2-175,12,350,232) : new Rect(12,2,386,257);
-                if(portrait)
-                {
-                    float w=Min(350,(H-302)*1.5f);
-                    mark=new Rect((W-w)/2,0,w,w*2/3);
-                }
-                else GUI.DrawTexture(new Rect(mark.center.x-242,0,540,374),wash);
-                GUI.DrawTexture(mark,logo,ScaleMode.ScaleToFit);
-                if(panel==Panel.Title) Landing(mark.center.x);
+                GUI.DrawTexture(fullScreen,fjord,ScaleMode.ScaleAndCrop);
+                if(panel==Panel.Title) Landing();
             }
             else
             {
