@@ -134,6 +134,15 @@ namespace Hills
                 if(frame==349) Back();
                 switch(++frame)
                 {
+                    case 2: OpenRoadmap(); break;
+                    case 3: Shot("Roadmap"); break;
+                    case 4: page=1; Shot("Today"); break;
+                    case 5: page=2; Shot("Ideas"); break;
+                    case 6: page=roadmap.Length-1; Shot("Vision"); break;
+                    case 7:
+                        Back();
+                        if(panel!=Panel.Title) throw new Exception("Roadmap return");
+                        break;
                     case 8:
                         string release=Environment.GetEnvironmentVariable("VALLEY_RELEASE");
                         if(!string.IsNullOrEmpty(release) && VersionLabel!="v1.0."+release)
@@ -141,7 +150,14 @@ namespace Hills
                         Debug.Log("VALLEY version "+VersionLabel);
                         Shot("Title"); break;
                     case 9: Settings(); Shot("TitleSettings"); break;
-                    case 10: Back(); break;
+                    case 10: OpenRoadmap(); break;
+                    case 11:
+                        if(page!=0) throw new Exception("Roadmap did not restart");
+                        Back();
+                        if(panel!=Panel.Settings) throw new Exception("Lost settings");
+                        Back();
+                        if(panel!=Panel.Title) throw new Exception("Lost title");
+                        break;
                     case 12:
                         StartValley();
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");

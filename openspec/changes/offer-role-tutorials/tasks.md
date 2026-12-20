@@ -14,5 +14,8 @@
 
 ## Player roadmap
 
-- [ ] 5. Replace the instructions with one player roadmap linked from the manual and rendered in the game.
-- [ ] 6. Check page navigation and return to title and Settings in portrait and landscape.
+- [x] 5. Replace the instructions with one player roadmap linked from the manual and rendered in the game.
+- [x] 6. Check page navigation and return to title and Settings in portrait and landscape.
+
+- [Player roadmap](../../../Assets/Resources/Roadmap.txt) · [Introduction](../../../captures/PortraitRoadmap.png) · [Playable today](../../../captures/PortraitToday.png) · [Ideas](../../../captures/PortraitIdeas.png) · [Vision](../../../captures/PortraitVision.png)
+- Repeated the Release simulation (34 groups) and Mac proof in both sizes. Both logged `VALLEY PASS 23.9`. Frames 2–11 load the resource, capture all four pages, return to title, reopen from Settings on page one and return through both panels. Checked all four pages for wrapping in portrait. Added trackpad momentum filtering after the Mac captures.

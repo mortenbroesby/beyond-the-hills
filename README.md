@@ -1,10 +1,12 @@
 # Beyond the Hills
 
-[3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
+[Player roadmap](Assets/Resources/Roadmap.txt) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
-Grow a Nordic village from a single hall. Follow eight villagers from their first timber delivery to the bakery's first four loaves. Keep building and refine the routes as your settlement grows.
+Spend a day fishing as a resident or plan a Nordic village. Switch roles in the same valley and watch what happens to the supplies you bring home.
+
+**About & roadmap** on the first title screen and in Settings shows [what you can play and where the game may go](Assets/Resources/Roadmap.txt). The game reads this file directly. To update the roadmap, separate pages with one blank line. Each page has five lines in order, a status followed by two heading and paragraph pairs. Keep each paragraph on one line and check the portrait layout. Changes ship with the next build.
 
 ![A working settlement in the Unity player](captures/Nordic-Village.jpg)
 
