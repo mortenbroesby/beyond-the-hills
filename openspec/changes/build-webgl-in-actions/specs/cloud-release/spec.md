@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: Independent WebGL release
+
+The project SHALL build and publish tested main pushes on standard hosted runners without laptop access or additional paid services.
+
+#### Scenario: Capacity trial
+
+- **WHEN** the unlicensed probe runs
+- **THEN** report disk and check the pinned Unity editor and WebGL tools without credentials or publication
+
+#### Scenario: Protected build
+
+- **WHEN** a pull request or failed check runs
+- **THEN** no Unity credentials or release privileges reach its code
+- **WHEN** a trusted licensed trial succeeds
+- **THEN** the browser loads the versioned WebGL output in both layouts without publishing
+
+#### Scenario: Cutover
+
+- **WHEN** cloud publication is enabled after trial and the local publisher has stopped
+- **THEN** release the tested ZIP once in order and verify the tag, loader, menu, Settings and public version agree
+- **WHEN** a build fails or an older run retries
+- **THEN** preserve the newer working deployment and support a single-publisher rollback
+
+#### Scenario: Independent rehearsal
+
+- **WHEN** a pinned existing release is replayed without editor credentials
+- **THEN** Linux packaging rejects mismatched versions or missing assets and a browser loads the repacked game in both layouts with screenshots, without claiming a new build
+
+#### Scenario: Runner seat lifecycle
+
+- **WHEN** a main-only trial requests a Unity Personal seat
+- **THEN** only the licensing step receives the account credentials, activation failure blocks export and the runner attempts to return its own seat even after an unsuccessful export

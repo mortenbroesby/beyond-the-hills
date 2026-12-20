@@ -1,0 +1,90 @@
+name: Build WebGL
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: unity-webgl-seat
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'mortenbroesby/beyond-the-hills'
+    environment: unity-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      IMAGE: unityci/editor@sha256:83c0b0887751fdc77d0b17fb6fd8806ce2828622e589ba4b020c653fca81da0c
+      CLIENT: /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+      VALLEY_RELEASE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare disposable editor
+        run: |
+          grep -Fx 'm_EditorVersion: 6000.3.31f1' ProjectSettings/ProjectVersion.txt
+          mkdir game
+          git archive HEAD Assets Packages ProjectSettings | tar xf - -C game
+          docker run -d --name editor -v "$PWD/game:/game" --entrypoint sleep "$IMAGE" infinity
+          docker exec editor "$CLIENT" --help > "$RUNNER_TEMP/client-options"
+          grep -F -- --include-personal "$RUNNER_TEMP/client-options"
+          df -BM /
+      - name: Request runner seat
+        id: activate
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          test -n "$UNITY_EMAIL" && test -n "$UNITY_PASSWORD" || exit 1
+          docker exec -e UNITY_EMAIL -e UNITY_PASSWORD -e CLIENT editor bash -ec '
+            log=$(mktemp)
+            trap "rm -f $log" EXIT
+            status=0
+            timeout 120 "$CLIENT" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >"$log" 2>&1 || status=$?
+            if grep -Eqi "No seat available|No license activation found" "$log"; then
+              echo "No runner seat available"; exit 1
+            fi
+            if ((status)); then
+              echo "Unity licensing client failed ($status)"
+              grep -Eio "two.factor|verification code|invalid credentials|unauthorized|forbidden|rate limit|timeout|captcha|invalid_grant|access denied|HTTP [45][0-9][0-9]" "$log" | sort -u || true
+              exit 1
+            fi
+          '
+      - name: Export WebGL
+        timeout-minutes: 35
+        run: |
+          docker exec -e VALLEY_RELEASE editor bash -ec '
+            /opt/unity/Editor/Unity -batchmode -nographics -quit -projectPath /game -buildTarget WebGL -executeMethod ValleyBuild.Web -logFile /tmp/export.log
+            grep "Built Builds/Web" /tmp/export.log
+          '
+      - name: Return disposable runner seat
+        if: always() && steps.activate.outcome == 'success'
+        run: |
+          docker exec editor bash -ec '
+            timeout 90 /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client --return-ulf >/tmp/return.log 2>&1
+            if grep -qi "No ULF license file" /tmp/return.log; then
+              echo "Seat return requires review"; exit 1
+            fi
+          '
+      - name: Dispose editor
+        if: always()
+        run: |
+          docker rm -f editor
+          df -BM /
+      - name: Package clean export
+        run: |
+          mv game/Builds Builds
+          sudo chown -R "$(id -u):$(id -g)" Builds
+          bash Tools/package-web.sh "$VALLEY_RELEASE" "$GITHUB_SHA"
+          unzip -q valley.zip -d site
+      - name: Exercise packaged WebGL in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit playwright-core@1.56.1
+          python3 -m http.server 8800 --bind 127.0.0.1 --directory site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node Tools/smoke-web.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: browser-proof
+          path: proof/
+          retention-days: 1
