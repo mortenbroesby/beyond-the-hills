@@ -1,0 +1,3 @@
+- [ ] 1. Check card geometry, first and last choices, drag cancellation and reopening in the player proof.
+- [ ] 2. Replace the mixed-size controls with a scrollable set of uniform cards and preserve placement behaviour.
+- [ ] 3. Check both player sizes and refresh the menu captures and guidance.
