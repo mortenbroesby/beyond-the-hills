@@ -296,7 +296,7 @@ namespace Hills
 
         // Offer a single short outing after deliveries and construction have picked
         // their workers. Leave at least two people at the hall for new orders.
-        void StartVisit()
+        void StartVisit(WorkerScheduler scheduler)
         {
             const int interval = 12*20, margin = 20*20;
             if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || Sites.Count<2) return;
@@ -307,7 +307,7 @@ namespace Hills
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
                 if (w.Task==Work.Visit || w.Task==Work.StrollHome) visiting++;
-                if (w.Task!=Work.Idle || (reserveCrew && IsHauler(w))) continue;
+                if (!scheduler.Available(w)) continue;
                 idle++;
                 if (guest==null) guest=w;
             }
