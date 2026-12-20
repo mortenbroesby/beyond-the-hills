@@ -4,7 +4,7 @@
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
-Spend a day fishing as a resident or plan a Nordic village. Zoom between the two and watch what happens to the supplies you bring home.
+Spend a day fishing as a resident or plan a Nordic village. Zoom out as you walk to see how the village uses your deliveries.
 
 **About & roadmap** on the first title screen and in Settings opens [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](captures/PortraitRoadmap.png).
 
@@ -32,7 +32,7 @@ You start looking over the village with building tools ready. Tap **Marta** to j
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
-- [Life as a resident](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and pulling back to plan.
+- [Life as a resident](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and switching to Village.
 - [Run the village](captures/VillageLesson.png) covers the camp or hall, logs, planks, bridges and supper.
 - To start again, open **Tools → Tutorials** as a resident or **More → Tutorials** in Village. You can also tap the day and choose **Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
 
@@ -72,9 +72,9 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
 - **Up close**, [watch Marta work](captures/ResidentWork.png). **Hold** stops her garden routine. Walk with the stick or tap a path. She waits after a direct order until you choose **Carry on gardening**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Both cost one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
-- **Pull back** for [construction](captures/VillagePlan.png) or tap **Village**. Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Plan site** to preview a workshop or **Inspect** for the current job.
+- Tap **Village** at the top for [construction](captures/VillagePlan.png). Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Plan site** to preview a workshop or **Inspect** for the current job.
 
-Pinch or scroll in near the current resident, or tap their name to follow them. Zooming keeps the job, load and clock intact. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
+Pinch or scroll to change the view. Keep steering or tap a destination at any distance, even as Runa. In Village, tap a character’s name to play as them. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
 Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [House of Learning, Bridge, Fisher hut and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
