@@ -145,19 +145,12 @@ namespace Hills
             if(panel!=Panel.Map) return;
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
-            if(tool!=Tool.Inspect)
+            if(tool==Tool.Road) { RoadPanel(x,y); return; }
+            if(tool==Tool.Place)
             {
-                bool place=tool==Tool.Place;
-                bool ok=target.HasValue && (!place || town.CanPlace(blueprint,target.Value.x,target.Value.y));
-                if(place) BuildingPreview(x,y,ok);
-                else
-                {
-                    Card(x,y-41,370,97);
-                    Emblem(x+14,y-34,32,1);
-                    Label(x+50,y-35,300,35,!roadStart.HasValue ?
-                        "Choose where the road starts" : "Choose where the road ends",17,true,Gold);
-                }
-                if(Button(x+6,y+4,209,place?"Build here":"Lay road",true,ok)) ConfirmTool();
+                bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y);
+                BuildingPreview(x,y,ok);
+                if(Button(x+6,y+4,209,"Build here",true,ok)) ConfirmTool();
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }

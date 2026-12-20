@@ -1319,6 +1319,59 @@ namespace Hills
                         Debug.Log("VALLEY hero-first opening, pause and delivery passed");
                         return;
                     case 345:
+                        BeginRole(true);
+                        if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
+                        world.Size=zoom=5.5f;
+                        world.Focus(2.5f,1);
+                        RoadMode();
+                        RoadPoint(new Vector2Int(0,1));
+                        RoadPoint(new Vector2Int(5,0));
+                        if(target!=new Vector2Int(5,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=6 ||
+                           roadPlan.Before<=roadPlan.After || town.Road(2,1)) throw new Exception("Workplace route preview");
+                        Advance(.1f);
+                        Shot("GateRoad");
+                        return;
+                    case 346:
+                        Back();
+                        if(roadPlan!=null || roadStart.HasValue || town.Road(2,1)) throw new Exception("Cancelled paving");
+                        RoadMode();
+                        RoadPoint(new Vector2Int(0,0));
+                        RoadPoint(new Vector2Int(5,0));
+                        var estimate=roadPlan.After;
+                        LayRoad();
+                        if(roadPlan!=null || town.TravelTime(0,1,5,1)!=estimate || !Save()) throw new Exception("Paved trip");
+                        Advance(.2f);
+                        Shot("PavedTrip");
+                        return;
+                    case 347:
+                        StartValley(saved);
+                        RoadMode();
+                        RoadPoint(new Vector2Int(5,1));
+                        RoadPoint(new Vector2Int(0,1));
+                        if(roadPlan.Issue==null || town.RoadEdges(2,1)!=3) throw new Exception("Restored paving overlap");
+                        int revision=town.MapRevision;
+                        LayRoad();
+                        if(revision!=town.MapRevision) throw new Exception("Repeated paving");
+                        Shot("RoadOverlap");
+                        return;
+                    case 348:
+                        RoadMode();
+                        RoadPoint(new Vector2Int(0,1));
+                        RoadPoint(new Vector2Int(3,3));
+                        if(roadPlan.Issue==null) throw new Exception("Partial overlap accepted");
+                        alternateBend=true;
+                        RefreshRoad();
+                        if(roadPlan.Issue!=null || roadPlan.Cells[1]!=(0,2)) throw new Exception("Other elbow");
+                        Shot("RoadBend");
+                        return;
+                    case 349:
+                        LayRoad();
+                        if(town.RoadEdges(0,1)!=5 || !town.Road(3,3)) throw new Exception("Missing junction");
+                        Advance(3);
+                        Shot("RoadJunction");
+                        Debug.Log("VALLEY gate road, cancellation, restore, overlap and alternate bend passed");
+                        return;
+                    case 350:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
