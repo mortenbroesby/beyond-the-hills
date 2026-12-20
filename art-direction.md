@@ -34,6 +34,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 [Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. The owner retained orange actions and rejected brown and studded green controls. Use muted slate on secondary surfaces, leaving the weathered timber and brass on the surround. Use a raised chipped amber face, outlined cream type and visible travel under pressure for Play and primary actions. Keep the existing type and illustrated surrounds. The three study layouts remain proposals.
 
+Use the [1080p study panel](captures/Knowledge.png) to check the scholar against the painted ridge, the benefit, time left and the action. On [narrow screens](captures/KnowledgePhone.png) keep the details below the map and use a compact portrait. Compare the [main action](captures/PortraitTitle.png), [project list](captures/Build.png), [inventory wells](captures/Pack.png) and [metalwork](captures/Forge.png) at their intended sizes. Generate both the control atlas and study backdrop with `uv run Tools/carve-controls.py`. Render lettering at the display scale and keep the hit areas in logical units.
+
 ![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
 
 *Separate proposals for owner review. Both images above are generated concepts. [Current player captures](README.md#captures) show the playable build.*
