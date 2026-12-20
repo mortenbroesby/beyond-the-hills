@@ -58,14 +58,14 @@ namespace Hills
             Sprite(new Rect(left+w-end,y,end,48),carved,new Rect(536,402,142,96));
         }
 
-        // Recessed brass fillet with a small lozenge cut from a nail head.
+        // Recessed fillet with a short polished centre.
         void Inlay(float x,float y,float width)
         {
             if(Event.current.type!=EventType.Repaint) return;
             float mid=x+width*.5f;
             Box(new Rect(x,y-1,width,3),Ink,0);
             Box(new Rect(x,y,width,1),Brass,0);
-            Sprite(new Rect(mid-6,y-6,12,12),carved,new Rect(308,37,23,23));
+            Box(new Rect(mid-14,y-1,28,2),Gold,1);
         }
 
         void StoneRow(Rect outer,float y,float v,float span)
@@ -128,7 +128,7 @@ namespace Hills
             Sprite(new Rect(x,y,side,side),tools,crop);
         }
 
-        // Tools/carve-controls.py lays out spruce, moss, brass, walnut and shadow.
+        // Tools/carve-controls.py lays out slate, highlight, gold, disabled and shadow.
         static int Finish(Color fill) => fill==Pine ? 0 : fill==Moss ? 1 : fill==Gold ? 2 : fill==Walnut ? 3 : 4;
 
         void Well(Rect r,Color fill,int index)
@@ -160,9 +160,9 @@ namespace Hills
         void Inset(Rect r,Color fill)
         {
             if(Event.current.type!=EventType.Repaint) return;
+            // The knowledge tree uses an ivory plaque with dark lettering.
+            if(fill==Cream) { Box(r,Cream,4); return; }
             float v=2+100*Finish(fill);
-            // Short labels need the full face. Longer boards retain their end
-            // nails at a constant size even on full-width action bars.
             if(r.width<136 || r.height>64)
             {
                 bool square=r.width<r.height*1.5f;

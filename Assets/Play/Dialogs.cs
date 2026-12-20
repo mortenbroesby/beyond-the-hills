@@ -355,9 +355,9 @@ namespace Hills
                 else
                 {
                     // Keep the illustration and bill clear of the heavier action trim.
-                    Box(row,hot ? Gold : new Color32(139,94,49,255),5);
+                    Box(row,hot ? Gold : new Color32(88,111,135,255),5);
                     Box(new Rect(row.x+1,row.y+1,row.width-2,row.height-2),
-                        hot ? Pine : new Color32(53,34,22,255),4);
+                        hot ? new Color32(53,80,106,255) : new Color32(37,52,71,255),4);
                 }
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 if(Event.current.type==EventType.Repaint)

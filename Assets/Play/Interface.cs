@@ -134,7 +134,7 @@ namespace Hills
             }
             if(held) { r.y+=2; r.height-=2; }
             Inset(r,!enabled?Walnut:hot?Moss:Pine);
-            Label(x,r.y,w,r.height,s,size,true,enabled ? Cream : new Color32(194,157,113,255));
+            Label(x,r.y,w,r.height,s,size,true,enabled ? Cream : new Color32(163,173,189,255));
             return clicked;
         }
         void OnGUI()

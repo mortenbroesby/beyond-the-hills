@@ -38,46 +38,36 @@ def carve(w, base, bright, well=False):
     y,x = np.indices((h,w))
     a,b = np.minimum(x,w-1-x), np.minimum(y,h-1-y)
     d = np.minimum(np.minimum(a,b), (a+b-11)*.71)
-    d += noise(w,h,12,4)*.68
+    d += noise(w,h,12,4)*.26
     light = np.where(y < h/2, 1., -1.)
-    speck = noise(w,h,5,2)
+    # Rub through the slate paint along the bevel. Leave the label clear.
     edge = noise(w,h,18,6)
-    board = wood(w,h,base)
-    # Rub through the paint, mostly on the bevel and at the ends.
-    worn = (speck + edge*.72 > .6 + abs(d-9)*.26) & (d<19)
-    board[worn] = wood(w,h,[166,105,52])[worn]
-    board += (np.exp(-abs(d-9)/3)*light*44)[...,None]
-    brass = [191,133,61] + (edge*17 + speck*10 + light*32)[...,None]*[1,.9,.68]
+    board = .36*wood(w,h,base) + .64*np.array(base)
+    worn = (noise(w,h,5,2) + edge*.68 > 1.25 + abs(d-9)*.26) & (d<15)
+    board[worn] += [48,42,33]
+    board += (np.exp(-abs(d-9)/3)*light*32)[...,None]
     if well:
-        # Age the leather lining differently in each compartment.
-        board += noise(w,h,21,19)[...,None]*7
-        board *= (1-.56*np.exp(-np.maximum(0,d-8)/9))[...,None]
+        board += noise(w,h,21,19)[...,None]*5
+        board *= (1-.6*np.exp(-np.maximum(0,d-8)/9))[...,None]
         board += (np.exp(-abs(d-9)/2)*(-light)*36)[...,None]
-    board[d<8] = [41,20,10]
-    rim = (d>=3) & (d<(7 if bright else 6))
-    board[rim] = brass[rim]*(1.21 if bright else .76)
-    board[d<2] = [18,9,6]
-    if well:
-        # Gleaming corner cuts distinguish the selected compartment.
-        if not bright:
-            seam = (abs(d-11)<1) & (((x+y)//5)%2==0)
-            board[seam] += [43,27,13]
-        if bright:
-            board[(a+b<24)&(d>=3)&(d<9)] = [255,227,137]
     else:
-        cut = (abs(d-13)<1) & (edge>-.75)
-        board[cut] *= .66
-        if w>190:
-            # Faceted end nails with a hand-cut diamond recess.
-            diamond = abs(a-19)+abs(y-48)
-            board[diamond<11] = [31,17,10]
-            board[diamond<8] = brass[diamond<8]
-            board[diamond<4] = [244,202,120]
+        board += (11-y*.22)[...,None]
+        board[y>82] *= .64
+    board[d<8] = [19,26,38]
+    rim = (d>=3) & (d<(7 if bright else 6))
+    metal = [231,163,66] if bright else [96,122,147]
+    board[rim] = (metal+(edge*8+light*25)[...,None])[rim]
+    board[d<2] = [11,16,24]
+    if well and bright:
+        board[(a+b<24)&(d>=3)&(d<9)] = [255,227,137]
+    elif well:
+        seam = (abs(d-11)<1) & (((x+y)//5)%2==0)
+        board[seam] += [24,30,35]
     return board,d>=0
 
 
 # Four states for controls and a fifth row for dark recesses.
-for row, color in enumerate(([29,73,58],[67,105,72],[233,181,96],[63,42,29],[39,24,16])):
+for row, color in enumerate(([55,83,111],[64,100,132],[233,181,96],[43,51,66],[25,32,45])):
     for offset,width in (() if row==4 else ((0,100),(104,190),(298,384))):
         rgb,mask = carve(width,color,row==2)
         paste(rgb,offset+2,100*row+2,mask)
@@ -125,7 +115,7 @@ sheet.paste(amber.resize((324,96), Image.Resampling.NEAREST),(688,202))
 y,x = np.indices((96,676))
 a,b = np.minimum(x,675-x),np.minimum(y,95-y)
 edge = np.minimum(b, np.minimum(a, .7*(a+b-20)))
-lintel = wood(676,96,[22,49,39])
+lintel = wood(676,96,[26,45,67])
 lintel[edge<10] *= .45
 lintel[(edge>3)&(edge<7)] = wood(676,96,[157,104,50])[(edge>3)&(edge<7)]
 lintel[edge==4] += [58,42,19]
@@ -160,9 +150,9 @@ for side in (1,-1):
 
 # Stained backing boards. Leave the field subdued behind the labels.
 for i in range(8):
-    panel = wood(1024,65,[57,33,19]+rng.integers(-4,5))*.81
+    panel = wood(1024,65,[42,52,71]+rng.integers(-3,4))*.52
     panel[:2] *= .35
-    panel[2:4] += [22,13,6]
+    panel[2:4] += [6,9,13]
     panel[-3:] *= .6
     y,x = np.indices((65,1024))
     # Fade into the stone surround and keep its projecting corner carvings.
