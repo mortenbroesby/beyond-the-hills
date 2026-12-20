@@ -28,6 +28,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ### Resident, menu and interface study
 
+[Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. These interface treatments await owner selection. The existing shared interface remains in effect.
+
 ![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
 
 *Separate proposals for owner review. Both images above are generated concepts. [Current player captures](README.md#captures) show the playable build.*
