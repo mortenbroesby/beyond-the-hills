@@ -3,6 +3,9 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+RouteChecks.Verify();
+if (args.Contains("--routes")) { RouteChecks.Measure(); return; }
+
 static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
