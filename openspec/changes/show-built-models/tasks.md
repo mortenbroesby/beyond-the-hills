@@ -1,3 +1,4 @@
 - [x] 1. Check model coverage and reuse in the player proof.
 - [x] 2. Render completed models and match selected placement variants.
 - [ ] 3. Inspect both layouts and check Build scrolling, placement and browser rendering.
+- [ ] 4. Check greyscale locked choices, taps and return to colour after research.

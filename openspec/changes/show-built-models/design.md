@@ -9,3 +9,7 @@ Follow the existing hero portrait pattern. Render the completed geometry with an
 ## Risks
 
 Check camera framing, scroll clipping, variant selection, render target reuse and a return to the world without stray models or overlays.
+
+## Availability amendment
+
+The owner wants unavailable options greyed out. Desaturate research-locked Build models and locked branch artwork, with muted grey surfaces and readable prerequisite text. Retain the tap route to the required study. Preserve colour on orders that may be queued even with insufficient supplies. An existing school is still a usable shortcut to inspect it.
