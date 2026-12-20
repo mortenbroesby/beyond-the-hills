@@ -50,6 +50,7 @@ def parse(text, platform):
         require(count == metrics[phase+".refresh"][0] and (gc is None or gc[0] == count)
                 and metrics[phase+".tick"][0] <= count, "inconsistent frame counts")
     require(metrics["travel.stream"][0] == metrics["travel.discovery"][0] ==
+            metrics["travel.woodland"][0] == metrics["travel.fog"][0] ==
             metrics["travel.crossing"][0] == 20,
             "expected two return trips across five boundaries")
     require(metrics["save"][0] == 20, "expected 20 saves")
