@@ -176,7 +176,9 @@ namespace Hills
         {
             foreach(var (root,area,tree) in groves)
             {
-                bool show=town.Bank(Town.Parent(area.GX),Town.Parent(area.GZ)) || !town.Occupied(area);
+                int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
+                bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=2;
+                bool show=!approach && (town.Bank(x,z) || !town.Occupied(area));
                 // The camera looks along (+x,-z). Check the ground behind the
                 // trunk too, so a crown cannot cover a path, yard or garden.
                 if(tree)
@@ -271,11 +273,13 @@ namespace Hills
 
         void Crossings()
         {
+            if(spans<town.Bridges.Count) RefreshGroves();
             while(spans<town.Bridges.Count) Span("Bridge",town.Bridges[spans++],3);
             var worker=town.BridgeBuilder;
             int stage=worker==null || worker.Timer==Town.BridgeTicks ? -1 : (Town.BridgeTicks-worker.Timer)*3/Town.BridgeTicks;
             if(stage==deckStage && (stage<0 || workRow==worker.PickupZ)) return;
             if(bridgeWork) Destroy(bridgeWork.gameObject);
+            if(stage<0 || deckStage<0) RefreshGroves();
             deckStage=stage;
             if(stage>=0) bridgeWork=Span("Bridge works",workRow=worker.PickupZ,stage);
         }
