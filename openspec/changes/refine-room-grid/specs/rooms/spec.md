@@ -10,3 +10,6 @@ All five interiors SHALL use 81 floor cells and allow up to nine pieces, includi
 #### Scenario: Use and recover
 - **WHEN** the visitor selects any occupied cell of a chest or bed
 - **THEN** the correct piece can be used or removed, all chests share private contents, and layouts survive same-build restore
+#### Scenario: Adjacent chests
+- **WHEN** a resident taps a visible lid above another occupied floor square
+- **THEN** the nearest visible piece is selected and removing it leaves the other chest intact

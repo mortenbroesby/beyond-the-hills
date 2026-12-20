@@ -63,12 +63,8 @@ namespace Hills
         void RoomTap(Vector2 point)
         {
             if(confirmSleep) return;
-            int cell=world.FloorCell(point);
-            if(placing==Furnishing.None && visit.Anchor(cell)<0)
-            {
-                int hit=world.FurnitureCell(visit,point);
-                if(hit>=0) cell=hit;
-            }
+            int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
+            if(cell<0) cell=world.FloorCell(point);
             if(cell<0) return;
             roomHint="";
             if(placing!=Furnishing.None)
