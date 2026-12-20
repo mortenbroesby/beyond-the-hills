@@ -9,3 +9,5 @@ Author map presets in JSON. Generate an immutable catalog consumed by both Unity
 ## Impact
 
 Terrain generation, starting supplies, placement spacing, shoreline fishing, previews, vegetation and map tests. No streaming, freehand editor, external packages, renderer replacement, route changes or save migrations. Existing same-build recovery rules apply.
+
+The integrated Mac check also requires removing a stale proof-only field reference introduced by the overlap of resident storage and tutorials on main. See the design amendment.

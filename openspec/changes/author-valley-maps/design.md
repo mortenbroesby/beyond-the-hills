@@ -11,3 +11,7 @@ Reuse existing relief functions. Configure water independently so the fourth ent
 ## Verification
 
 Record the existing heights, river and coast across every cell before extraction. Challenge malformed presets. Exercise each opening, fishing, placement, crossing, reachable landmarks and steward bread. Check selection and recovery in Unity, including invalid map IDs and foreign builds. Treat player captures as evidence for review, not owner approval.
+
+## Integration amendment · 9e54608
+
+The packaged proof fails compilation at the chest setup immediately before browsing maps because the merged tutorial change removed Town.Guidance. The simulation tests do not compile PlayerProof. Drop the obsolete assignment after StartValley, which starts in free play. Preserve the chest checks and all subsequent map and lesson checks. No change to tutorials or chest behaviour.

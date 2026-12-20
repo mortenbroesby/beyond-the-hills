@@ -26,3 +26,10 @@ Players SHALL be able to browse all entries and return to their chosen valley.
 - **WHEN** a same-build checkpoint is loaded
 - **THEN** geography and remaining supplies are preserved without repeating bonuses
 - **AND** invalid identifiers and foreign builds are rejected
+
+### Requirement: Integrated player verification
+The Mac proof SHALL exercise the catalog after the merged chest and tutorial changes.
+
+#### Scenario: Free play before the map picker
+- **WHEN** Unity compiles the proof and starts the chest scenario in default free play
+- **THEN** it reaches the valley checks without referencing the removed Guidance field and still tests personal storage
