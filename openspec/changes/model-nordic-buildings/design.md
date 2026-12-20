@@ -17,3 +17,5 @@ A wheel may overlap the bridge or a walker. Check both banks, bridge approaches 
 Use the same sawmill recipe inland in a dry saw shed. On either bank couple the axle across the reserved strip to the river. Keep the bridge and keeper clear.
 
 Owner selection. Use warm red and cream timber, weathered stone and shingles. The inland shed uses a wooden treadle linked to the blade, with no extra fuel input. Label the drive in placement.
+
+Build small yard fixtures with the same joined meshes as the trade equipment, including the cart and early deliveries. Retire the unused frame and windmill sheets. Keep inventory icons separate.

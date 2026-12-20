@@ -25,3 +25,7 @@ A waterwheel SHALL run only beside flowing water.
 #### Scenario: Inland timber supply
 - **WHEN** a sawmill is built away from the bank or beside the bridge deck
 - **THEN** it shows a dry saw shed with a working blade and the same output, without a waterwheel
+
+#### Scenario: Supplies and tools
+- **WHEN** a player turns past delivered stone and planks, stacked timber, or a workshop cart
+- **THEN** its shape turns with the workshop and goods stay off the gate and paved apron
