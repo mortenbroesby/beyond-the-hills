@@ -524,6 +524,8 @@ namespace Hills
             {
                 if(Abs(cell.x-town.RiverX(cell.y))>town.HalfWidth(cell.y)+2 || !town.Known(cell.x,cell.y))
                 {
+                    target=null;
+                    world.HidePreview();
                     Notice("Tap an explored riverbank");
                     return;
                 }

@@ -147,10 +147,9 @@ namespace Hills
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
-            if(tool==Tool.Bridge && target.HasValue)
+            if(tool==Tool.Bridge)
             {
-                int row=target.Value.y;
-                string issue=town.BridgeIssue(row);
+                string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
                 StonePanel(new Rect(x,y-60,370,116));
                 Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
                 Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);

@@ -457,7 +457,7 @@ namespace Hills
                         for (int z = shed.Z-r; z <= shed.Z+r; z++)
                         {
                             if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
-                            if (!GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
+                            if (AcrossRiver(x,z) || !GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
                             Send(Work.Replant,x,z);
                             return true;
                         }
@@ -468,7 +468,7 @@ namespace Hills
             {
                 int x = Parent(tree.GX), z = Parent(tree.GZ);
                 int distance = Math.Abs(x-shed.X) + Math.Abs(z-shed.Z);
-                if (!tree.Ripe || distance >= best || Claimed(x,z)) continue;
+                if (!tree.Ripe || distance >= best || AcrossRiver(x,z) || Claimed(x,z)) continue;
                 best = distance;
                 closest = tree;
             }
