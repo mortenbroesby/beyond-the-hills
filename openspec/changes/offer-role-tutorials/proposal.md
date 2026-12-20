@@ -13,4 +13,4 @@ Default to free play. Offer short, illustrated, self-paced lessons in the live v
 
 ## Impact
 
-Decisions 01, 04, 08 and 27. Role selection, controls, saved tutorial state and help. Keep terrain, costs, stewardship, work and difficulty unchanged.
+Decisions 01, 04, 08, 27 and 30. Role selection, controls, saved tutorial state and help. Keep terrain, costs, stewardship, work and difficulty unchanged.

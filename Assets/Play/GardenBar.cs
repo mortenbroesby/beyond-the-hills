@@ -104,7 +104,7 @@ namespace Hills
 
         bool SelectHarvest(Vector2Int cell,Vector2 ground,Vector2 point)
         {
-            if(town.Guidance || paused || !town.Known(cell.x,cell.y) ||
+            if(paused || !town.Known(cell.x,cell.y) ||
                 town.Workers[town.Controlled].Task!=Work.Manual || town.HasTarget) return false;
             if(town.FindAt(cell.x,cell.y)!=null)
             {
@@ -142,7 +142,6 @@ namespace Hills
                 _=>town.Plots.Count<before
             };
             if(completed) world.CelebrateHarvest();
-            if(town.Guidance) return;
             if(!completed || order==PlotKind.Gather) Notice(worker.Status);
             else if(order==PlotKind.Plant) FieldResult($"Planted  ·  Seeds left {town.GrainSeeds}");
             else if(packing) FieldResult($"Packed grain  ·  {worker.Packed}/{Town.PackSize}");
@@ -165,7 +164,7 @@ namespace Hills
         // The second previews soil. Neither one can issue an order.
         void HarvestShortcuts()
         {
-            if(town.Guidance || paused) return;
+            if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
             if(worker.Task!=Work.Manual || town.HasTarget)
@@ -185,7 +184,7 @@ namespace Hills
             foreach(var bed in town.Plots)
                 if(bed.Kind==PlotKind.Plant && (crop==null || bed.Growth>crop.Growth)) crop=bed;
             bool seeds=town.GrainSeeds>0;
-            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z) && !town.AcrossRiver(f.X,f.Z));
             bool gather=patch!=null && (!seeds || !town.FoundSeeds && crop==null);
             bool ripe=crop!=null && crop.Ripe;
             bool packed=worker.FreshGrain>0;
@@ -206,7 +205,12 @@ namespace Hills
                 Box(new Rect(x+12,y+36,208,4),Ink,2);
                 Box(new Rect(x+12,y+36,208*crop.Growth,4),ripe ? Gold : new Color32(167,201,97,255),2);
             }
-            if(!Button(x+9,y+43,214,action,true,true,18,45)) return;
+            if(Button(x+150,y+43,73,"Fish",size:16,h:45))
+            {
+                if(!town.FishFromShore()) Notice("Explore closer to a shore to fish.");
+                return;
+            }
+            if(!Button(x+9,y+43,135,action,true,true,16,45)) return;
             if(packed) { if(town.AtHall) GiveGrain(); else BringGrainHome(); }
             else if(inspect) PreviewCrop(crop);
             else if(gather) PreviewSeeds(patch);
@@ -227,7 +231,7 @@ namespace Hills
             if(Personal)
             {
                 string result=town.Tend(cell.x,cell.y,gardenTool,pack);
-                if(!town.Guidance && result=="" &&
+                if(result=="" &&
                    (gardenTool==PlotKind.Gather || gardenTool==PlotKind.Plant || gardenTool==PlotKind.Harvest))
                     Choose(PlotKind.Walk);
                 Notice(result);
@@ -265,7 +269,7 @@ namespace Hills
             var grain=SelectedGrain();
             if(grain!=null && !grain.Ripe)
                 detail=$"Growing  ·  {Mathf.CeilToInt((1-grain.Growth)*30)}s until harvest";
-            if(Personal && !town.Guidance && ready)
+            if(Personal && ready)
             {
                 if(gardenTool==PlotKind.Plant)
                 {
@@ -280,12 +284,6 @@ namespace Hills
                 }
                 if(gardenTool==PlotKind.Harvest)
                     detail="Give the hall 1 grain to return a seed";
-            }
-            if(FirstHarvest && ready)
-            {
-                if(gardenTool==PlotKind.Gather) detail="Gather wild grain and fir seeds here.";
-                if(gardenTool==PlotKind.Plant) detail="Plant 1 seed here or tap another spot.";
-                if(gardenTool==PlotKind.Harvest) detail="To hall delivers the grain and returns its seed.";
             }
             if(Personal && !gardenCell.HasValue)
             {
@@ -305,7 +303,7 @@ namespace Hills
                 if(Button(x+102,y+31,97,room?"Pack":"Pack full",false,ready && room)) ConfirmSpot(true);
             }
             else if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
-            if(Button(x+205,y+31,120,ready && Personal && !town.Guidance ? "Cancel" : "Done"))
+            if(Button(x+205,y+31,120,ready && Personal ? "Cancel" : "Done"))
             {
                 Choose(PlotKind.Walk);
                 if(direct) Map();

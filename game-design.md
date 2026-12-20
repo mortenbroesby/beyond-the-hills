@@ -52,6 +52,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
+[Free play](README.md#free-play-and-tutorials) is the default in both roles. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
+
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
@@ -577,6 +579,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Optional tutorial checks](openspec/changes/offer-role-tutorials/tasks.md) extend the difficulty opening at `6657ebe` for decisions 01, 04, 08, 27 and 30.
+
 Coast and crossings checked against `c4fbb6f` on top of `238862c`. See the [build and route checks](openspec/changes/build-river-crossings/tasks.md).
 
 The [expedition trial](openspec/changes/chart-valley-expeditions/tasks.md) builds on the merged role controls at `c826e53`. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) integrates settlement farming at `b211cb8`.
@@ -613,7 +617,7 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 | [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) adds Tools and a contextual action for residents, a construction dock and live stocks for Village. Site and goods inspection remain available. With tips off, the [garden trial](openspec/changes/grow-resident-garden/tasks.md) offers gathering, sowing, inspection, packing and delivery on the map. Control layout remains open. No district overlays. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | Four-minute days, Relaxed (35 seconds) or Brisk (5 seconds) daytime planning intervals, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
-| [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a five-step first harvest and iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
+| [30 · Sandbox](#decision-30) | Free play by default. [Optional role lessons](Assets/Play/Tutorials.cs) support skipping, dismissal and return. Residents can also follow the first harvest or iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
 
 ## Open questions
 

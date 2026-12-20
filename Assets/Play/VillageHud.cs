@@ -10,6 +10,7 @@ namespace Hills
             float width=Min(500,W-16), x=(W-width)/2;
             if(W>=874) VillageStocks(212,8,Min(500,W-466));
             else if(!ShowingNotice) VillageStocks(x,72,width);
+            if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
             if(CanTurnMap)
             {
                 float row=H-(W>=width+264 ? 76 : 232);

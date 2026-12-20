@@ -90,6 +90,9 @@ namespace Hills
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
                     break;
+                case Panel.Tutorials:
+                    TutorialMenu(x,y,width);
+                    break;
                 case Panel.Guide:
                     string[] lines={
                         "Build a woodcutter and sawmill for planks. Add a quarry for stone. Leave room around the hall.",
