@@ -50,12 +50,14 @@ namespace Hills
 
     public partial class Town
     {
-        public bool AtDoor(Site house)
+        public bool AtDoor(Site house) => house.Kind==Kind.Cottage && AtGate(house);
+
+        public bool AtGate(Site house)
         {
-            if(Controlled<0 || HasTarget || Depth!=0 || house.Kind!=Kind.Cottage ||
+            if(!CanArrangePack ||
                 !house.Complete || !Sites.Contains(house)) return false;
             var w=Workers[Controlled];
-            return w.Task==Work.Manual && w.Steps==0 && w.X==house.X && w.Z==house.Z+1;
+            return w.X==house.X && w.Z==house.Z+1;
         }
 
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
@@ -156,7 +158,7 @@ namespace Hills
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
                 if (w.Task==Work.Visit || w.Task==Work.StrollHome) visiting++;
-                if (w.Task!=Work.Idle) continue;
+                if (w.Task!=Work.Idle || (reserveCrew && IsHauler(w))) continue;
                 idle++;
                 if (guest==null) guest=w;
             }

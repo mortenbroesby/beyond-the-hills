@@ -35,6 +35,56 @@ namespace Hills
 
         readonly Dictionary<Good,Mesh> yardStock=new();
 
+        sealed class Rack
+        {
+            public Transform House;
+            public Site Site;
+            public readonly List<Transform> Pieces=new List<Transform>();
+            public int Count=-1;
+            public float Arrival;
+        }
+
+        readonly List<Rack> racks=new List<Rack>();
+        Mesh stackedLog;
+
+        static Vector3 RackSlot(int index)
+        {
+            int row=0;
+            while(index>=6-row) { index-=6-row; row++; }
+            // Fill the centre first so the first delivery clears the corner posts.
+            int direction=(6-row)%2==0 ? 1 : -1;
+            int col=(5-row)/2 + direction*(index%2==0 ? -index/2 : (index+1)/2);
+            return new Vector3(-.82f+col*.252f+row*.126f,.37f+row*.217f,.34f+.016f*(index*3%5));
+        }
+
+        void StackLogs(float delta,bool reduced)
+        {
+            for(int i=racks.Count-1;i>=0;i--)
+            {
+                var rack=racks[i];
+                if(!rack.House || !rack.House.gameObject.activeSelf) { racks.RemoveAt(i); continue; }
+                int count=rack.Site.Logs;
+                if(count!=rack.Count)
+                {
+                    if(!stackedLog) stackedLog=Keep(new BuildingModel().StackedLog());
+                    while(rack.Pieces.Count<count)
+                        rack.Pieces.Add(Draw("Stored fir",stackedLog,solidSurface,rack.House).transform);
+                    for(int n=0;n<rack.Pieces.Count;n++)
+                    {
+                        rack.Pieces[n].gameObject.SetActive(n<count);
+                        rack.Pieces[n].localPosition=RackSlot(n);
+                    }
+                    rack.Arrival=rack.Count>=0 && count==rack.Count+1 ? 0 : 1;
+                    rack.Count=count;
+                }
+                if(rack.Arrival>=1) continue;
+                float t=rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.36f);
+                var end=RackSlot(count-1);
+                rack.Pieces[count-1].localPosition=Vector3.Lerp(new Vector3(0,.74f,-1),end,SmoothStep(0,1,t))
+                    +Vector3.up*(1.6f*t*(1-t));
+            }
+        }
+
         void Outfit(Transform house,Site site)
         {
             void Stock(Good item,int side)
@@ -56,7 +106,7 @@ namespace Hills
             }
             switch(site.Kind)
             {
-                case Kind.Woodcutter: Stock(Good.Log,-1); break;
+                case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill: Stock(Good.Plank,1); break;
                 case Kind.Quarry: Stock(Good.Stone,-1); break;
                 case Kind.Farm: FieldRows(house,site); break;

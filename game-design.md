@@ -549,7 +549,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 | --- | --- | --- |
 | Opening | Eight villagers, three planks and two stone. Easy and Normal include one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop or two-bed cottage. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
-| Timber | One log yields two planks. | Woodcutter supplies logs. Sawmill yields two planks per log. |
+| Timber | One log yields two planks. | A woodcutter stores up to 18 logs. One hauler by default supplies sawmills on demand. A sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |
 | Four loaves | Four loaves at the hall unlock the biscuit switch at the bakery. | Reserve two loaves for the trip and two more to negotiate passage. Keep the offer separate from travel food. |
 | Biscuits | Two loaves make one biscuit. Baking it takes twice the processing time of bread. | Two loaves and extra oven time make one biscuit ration with twice the range of a two-loaf pack. Show the difference before baking. |
@@ -584,6 +584,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Visible timber and direct delivery](openspec/changes/stack-woodcutter-logs/tasks.md) covers decisions 12, 16, 17, 19, 20, 22 and 27. [Follow a log](README.md#follow-a-log) in Village or Resident play.
 
 [Optional tutorial checks](openspec/changes/offer-role-tutorials/tasks.md) extend the difficulty opening at `6657ebe` for decisions 01, 04, 08, 27 and 30.
 [Construction crews and stores](openspec/changes/staff-construction-crews/tasks.md) extend the difficulty starts from `6657ebe`. See [player controls and current tuning](README.md#crews-and-storage). Decisions 11, 12, 17, 19 and 26 still apply. The crew limit influences automatic assignments. Warehouses currently extend shared capacity without individual routes or filters.
