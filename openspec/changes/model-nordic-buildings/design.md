@@ -1,0 +1,15 @@
+## Context
+
+The [current sawmill](../../../captures/Mill.png) animates pixels. Seven finished kinds use illustrated faces. The [hall](../../../captures/VillageTurn2.png) already has joined geometry. The yard has three steps across, two for walls and a clear entrance row.
+
+## Goals / Non-Goals
+
+Recognisable Nordic buildings at play zoom. Preserve deliveries, recipes, route clearance, the roof cutaway for residents and the four fixed bearings. No terrain generation or change to the menu.
+
+## Decisions
+
+Share the hall's solid material and carpentry. Model stone courses, vertical boards, recessed window frames, layered roofs and working bays. Give each trade its own silhouette and align stages to the same footprint. Cache joined static meshes by design and stage. Separate only moving equipment. Keep the wheel on the water side and the mill gate on land. Show the blade during plank work and drive sails with flour work. Pause, suspension and reduced motion freeze machinery.
+
+## Risks / Trade-offs
+
+A wheel may overlap the bridge or a walker. Check both banks, bridge approaches and all four views. Check distant roof noise and close-up door clearance. Preserve the opening timber supply. Review in the packaged player before adopting the study.
