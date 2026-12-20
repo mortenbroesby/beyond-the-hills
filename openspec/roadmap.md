@@ -41,9 +41,9 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 
 [Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown now have distinct rivers and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
 
-Wheel clearance comes from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
+The [crossing trial](changes/build-river-crossings/tasks.md) connects the highlands to a fishable sea and lets players order more than one bridge. Wheel clearance comes from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
 
-A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
+Further biome ideas include a freshwater lake or a dry desert landscape. Neither is scheduled. A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
 
 ## Later terrain decisions
 
