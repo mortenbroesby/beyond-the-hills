@@ -1526,7 +1526,6 @@ namespace Hills
                         return;
                     case 410:
                         StartValley();
-                        town.Guidance=false;
                         var owner=town.Workers[0];
                         town.Iron=1;
                         town.Stock[(int)Good.Plank]=6;
