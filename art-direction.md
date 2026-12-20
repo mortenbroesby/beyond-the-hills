@@ -1,6 +1,6 @@
 # Beyond the Hills · Nordic art direction
 
-**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). Hold production of the new cast and village until the owner selects a target.
+**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). Marta is authorised as a prototype. Hold further character conversion until review.
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
@@ -18,7 +18,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ![Quieter ground around the mill and crossing](art/references/3d/quiet-crossing.png)
 
-*Candidate for ground and foliage density. Compare the path from the bank to the frame at settlement scale. Use Unity for projection, travel distances and verification.*
+*Owner-selected direction for ground and foliage density. The next step is a provisional Marta prototype. Compare the path from the bank to the frame at settlement scale. Use Unity for projection, travel distances and verification.*
 
 ### Resident, menu and interface study
 

@@ -1,6 +1,6 @@
 # A three-dimensional valley
 
-**Current milestone M1 · carried timber in progress.** [New visual identity review](changes/refresh-3d-identity/tasks.md) runs alongside M1 and must close before M2. [Delivery tasks](changes/start-3d-timber/tasks.md) · [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
+**M2 · Marta prototype in progress. M1 visual review remains open.** [New visual identity review](changes/refresh-3d-identity/tasks.md) continues alongside the [authorised Marta trial](changes/model-marta/tasks.md). Review Marta before expanding to a second resident. [Delivery tasks](changes/start-3d-timber/tasks.md) · [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
 
 Follow one log from Marta’s hands across the bridge, through a working sawmill and out as a plank delivered to a building site. Let the player take over, zoom out and back in without losing the worker or the load. This is the first acceptance journey for the new world.
 
