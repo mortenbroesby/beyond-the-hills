@@ -120,11 +120,11 @@ Open **Village → More → Trading post** or **Tools → Trading post** while g
 
 ### Deliver a merchant parcel
 
-1. Finish the village hall and guide Runa to the trading post. Open **Trade & contracts → Contracts**. Check the time left until dawn. **Decline** closes the notice and leaves it available.
+1. Finish the village hall and guide Runa to the trading post. Open **Trade & contracts → Contracts** to read the [merchant notice](captures/MerchantNotice.png). Check the time left until dawn. **Decline** closes the notice and leaves it available.
 2. Choose **Accept for free**. Tap **Hall delivery** and choose **Walk to hall**, or steer there yourself. The sealed parcel stays with Runa even if her pack is full or you switch characters.
-3. At the hall entrance, choose **Deliver parcel** before dawn. The village earns two coins, enough to buy one stone. Runa earns one reputation.
+3. At the [hall entrance](captures/HeroDelivery.png), choose **Deliver parcel** before dawn. The village earns two coins, enough to buy one stone. Runa earns one reputation.
 
-There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a **Courier** after her first delivery and a **Trusted courier** after three. These titles currently have no effect on prices.
+There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a [**Courier**](captures/HeroStanding.png) after her first delivery and a **Trusted courier** after three. These titles currently have no effect on prices.
 
 ### Paths beyond the bridge
 
