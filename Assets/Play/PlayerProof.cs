@@ -1442,6 +1442,7 @@ namespace Hills
                         world.Focus(2.42f,2.58f);
                         world.Size=zoom=narrow ? 3.9f : .985f;
                         Shot("VillageCast");
+                        frame=358; // Skip simulation ticks on the staged, jobless cast.
                         return;
                     case 359:
                         ClearScene();
