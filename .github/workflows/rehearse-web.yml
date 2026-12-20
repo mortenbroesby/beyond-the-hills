@@ -18,6 +18,7 @@ jobs:
         run: |
           curl -fsSL --retry 3 https://github.com/mortenbroesby/beyond-the-hills/releases/download/valley-39-238862cc/valley.zip -o original.zip
           echo 'dd7d3c8d4fabdca558f8148bf85f5a1d8bb582d172fb3e9712af3cd20cdda265  original.zip' | sha256sum -c
+          mkdir -p Builds/Web
           unzip -q original.zip -d Builds/Web
           sed -i 's/?v=238862cc3580e88565f7e276c8d1e2fc6872895a//g' Builds/Web/index.html
           rm Builds/Web/version.json
