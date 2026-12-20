@@ -325,7 +325,9 @@ namespace Hills
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             int route=town.Destination;
             bool returning=town.FindInTransit;
+            BeginTickSample();
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
+            EndTickSample();
             if(construction.HallCompleted)
                 Notice(town.Planning
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
@@ -380,7 +382,9 @@ namespace Hills
                 world.Focus(next.x,next.y);
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
+            BeginRefreshSample();
             world.Refresh(paused ? 0 : dt,reduced);
+            EndRefreshSample();
             if(panel==Panel.Room) AdvanceRoom(dt);
         }
 

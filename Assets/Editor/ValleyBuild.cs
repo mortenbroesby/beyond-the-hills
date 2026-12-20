@@ -59,13 +59,21 @@ public static class ValleyBuild
     [MenuItem("Valley/Build Web")]
     public static void Web() => Build(BuildTarget.WebGL, "Builds/Web");
 
-    static void Build(BuildTarget target,string path)
+    public static void ProfileMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProfileMac/Valley.app", true);
+    public static void ProfileWeb() => Build(BuildTarget.WebGL, "Builds/ProfileWeb", true);
+
+    static void Build(BuildTarget target,string path,bool profile=false)
     {
         Prepare();
         foreach(var shader in Resources.LoadAll<Shader>(""))
             if(ShaderUtil.ShaderHasError(shader)) throw new Exception("Shader failed: "+shader.name);
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var report = BuildPipeline.BuildPlayer(new[] {Scene},path,target,BuildOptions.None);
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            scenes = new[] { Scene }, locationPathName = path, target = target,
+            options = !profile ? BuildOptions.None : target == BuildTarget.WebGL
+                ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.Development,
+            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
+        });
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
         if (target == BuildTarget.WebGL)
         {

@@ -105,7 +105,9 @@ namespace Hills
         }
         void OnGUI()
         {
-            if(Event.current.type==EventType.Layout) return;
+            bool skip=Event.current.type==EventType.Layout;
+            FilterProfileInput(ref skip);
+            if(skip) return;
             // A pinch that started on a button must not click it on finger-up.
             if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
             if(Event.current.type==EventType.Repaint) zones.Clear();

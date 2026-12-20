@@ -7,7 +7,10 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         bool proof;
-#if UNITY_STANDALONE_OSX
+#if VALLEY_PROFILE
+        void StartProofIfRequested() => StartProfile();
+        void ProofStep() {} // The profile coroutine drives the player.
+#elif UNITY_STANDALONE_OSX
         string folder;
         int frame, wheelFrame, firFrame, fallFrame, firStage;
         ValleySave beforeGift;

@@ -1,0 +1,207 @@
+#if VALLEY_PROFILE
+using System;
+using System.Collections;
+using Unity.Profiling;
+using Unity.Profiling.Memory;
+using UnityEngine;
+using UnityEngine.Profiling;
+#endif
+
+namespace Hills
+{
+    // With no implementation, C# removes both the partial methods and their call sites.
+    public sealed partial class ValleyWorld
+    {
+        partial void BeginStreamSample();
+        partial void BeginDiscoverySample();
+        partial void EndDiscoverySample();
+
+#if VALLEY_PROFILE
+        double streamStart, discoveryStart;
+        int previousX, previousZ;
+        internal bool Streamed { get; private set; }
+        internal double StreamTime { get; private set; }
+        internal double DiscoveryTime { get; private set; }
+
+        partial void BeginStreamSample()
+        {
+            previousX=originX;
+            previousZ=originZ;
+            streamStart=Time.realtimeSinceStartupAsDouble;
+        }
+        partial void BeginDiscoverySample()
+        {
+            double end=Time.realtimeSinceStartupAsDouble;
+            Streamed=originX!=previousX || originZ!=previousZ;
+            StreamTime=end-streamStart;
+            discoveryStart=Time.realtimeSinceStartupAsDouble;
+        }
+        partial void EndDiscoverySample() => DiscoveryTime=Time.realtimeSinceStartupAsDouble-discoveryStart;
+#endif
+    }
+
+    public sealed partial class ValleyGame
+    {
+        partial void FilterProfileInput(ref bool skip);
+        partial void BeginTickSample();
+        partial void EndTickSample();
+        partial void BeginRefreshSample();
+        partial void EndRefreshSample();
+
+#if VALLEY_PROFILE
+        void StartProfile()
+        {
+            proof=true;
+            ValleySave.Prefix="profile.";
+            Application.runInBackground=true;
+            music=nature=true;
+            reduced=false;
+        }
+
+        bool suppressHud=false;
+        partial void FilterProfileInput(ref bool skip) => skip=suppressHud || Event.current.type!=EventType.Repaint;
+        double tickStart, refreshStart, tickTime, refreshTime;
+        partial void BeginTickSample() => tickStart=Now;
+        partial void EndTickSample() => tickTime=Now-tickStart;
+        partial void BeginRefreshSample() => refreshStart=Now;
+        partial void EndRefreshSample() => refreshTime=Now-refreshStart;
+        static double Now => Time.realtimeSinceStartupAsDouble;
+
+        // Buffer the whole phase. Logging and sorting stay outside measured frames.
+        const int Capacity=90000;
+        readonly double[] frames=new double[Capacity], ticks=new double[Capacity],
+            refresh=new double[Capacity], streams=new double[64], discovery=new double[64],
+            crossingFrames=new double[64], allocations=new double[Capacity];
+
+        static void Report(string name,double[] data,int count,double scale=1000000)
+        {
+            if(count==0) { Debug.Log($"PROFILE missing {name}"); return; }
+            Array.Sort(data,0,count);
+            long At(int index) => (long)Math.Round(data[index]*scale);
+            Debug.Log($"PROFILE metric {name} {count} {At((count-1)/2)} {At((int)Math.Ceiling(.95*count)-1)} {At(count-1)}");
+        }
+
+        IEnumerator Measure(string phase,int duration,bool travel)
+        {
+            using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
+            for(int i=0;i<30;i++) yield return null;
+            int n=0,active=0,crossed=0,steps=0;
+            double start=Now, previous=start;
+            bool observed=false;
+            while(previous-start<duration)
+            {
+                if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
+                float dt=Mathf.Min(.25f,Time.unscaledDeltaTime);
+                int batch=(int)(town.Fraction+dt*20f);
+                Advance(dt);
+                if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
+                refresh[n]=refreshTime;
+                yield return null;
+                double current=Now;
+                frames[n]=current-previous;
+                previous=current;
+                if(gc.Valid)
+                {
+                    allocations[n]=gc.LastValue;
+                    observed |= allocations[n]>0;
+                }
+                if(world.Streamed)
+                {
+                    streams[crossed]=world.StreamTime;
+                    discovery[crossed]=world.DiscoveryTime;
+                    crossingFrames[crossed++]=frames[n];
+                }
+                n++;
+            }
+            Debug.Log($"PROFILE phase {phase} {(int)((previous-start)*1000)} {steps} {town.Workers.Count} {town.Sites.Count}");
+            Report(phase+".frame",frames,n);
+            Report(phase+".tick",ticks,active);
+            Report(phase+".refresh",refresh,n);
+            if(travel)
+            {
+                Report(phase+".stream",streams,crossed);
+                Report(phase+".discovery",discovery,crossed);
+                Report(phase+".crossing",crossingFrames,crossed);
+            }
+            Report(phase+".gc",allocations,observed ? n : 0,1);
+        }
+
+        IEnumerator Restart(int index)
+        {
+            StartValley(new ValleySave { Town=Town.NewValley(7), Size=6 });
+            town.Tick(160);
+            world.Refresh(0);
+            for(int i=0;i<30;i++) yield return null;
+            GC.Collect();
+            yield return null;
+            Debug.Log($"PROFILE memory {index} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()} {Profiler.GetTotalReservedMemoryLong()}");
+#if UNITY_STANDALONE_OSX
+            if(index==0 || index==10)
+            {
+                bool done=false;
+                string path=System.IO.Path.Combine(Application.temporaryCachePath,$"valley-{index}.snap");
+                MemoryProfiler.TakeSnapshot(path,(_,ok)=>{
+                    Debug.Log($"PROFILE snapshot {index} {ok} {path}");
+                    done=true;
+                },CaptureFlags.ManagedObjects | CaptureFlags.NativeObjects);
+                double timeout=Now+60;
+                while(!done && Now<timeout) yield return null;
+            }
+#endif
+        }
+
+#if UNITY_STANDALONE_OSX
+        // Mono thread allocation counters are unavailable. Compare matched frames
+        // with and without each source of work after the timed benchmark.
+        IEnumerator AllocationControl(string name,bool draw,bool advance,bool save)
+        {
+            suppressHud=!draw;
+            using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
+            for(int i=0;i<30;i++) yield return null;
+            int count=save ? 20 : 180;
+            bool observed=false;
+            for(int i=0;i<count;i++)
+            {
+                if(advance) Advance(Mathf.Min(.25f,Time.unscaledDeltaTime));
+                if(save && !Save()) throw new Exception("Control save failed");
+                yield return null;
+                if(!gc.Valid) break;
+                allocations[i]=gc.LastValue;
+                observed |= allocations[i]>0;
+            }
+            Report(name+".gc",allocations,gc.Valid && observed ? count : 0,1);
+        }
+#endif
+
+        IEnumerator Start()
+        {
+            Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
+            yield return Restart(-1);
+            Debug.Log($"PROFILE scene {town.Workers.Count} {town.Sites.Count}");
+            yield return Measure("idle",300,false);
+            yield return Measure("travel",60,true);
+            for(int i=0;i<20;i++)
+            {
+                yield return null;
+                double start=Now;
+                if(!Save() || saved==null) throw new Exception("Profile checkpoint failed");
+                frames[i]=Now-start;
+            }
+            Report("save",frames,20);
+            for(int i=0;i<=10;i++) yield return Restart(i);
+#if UNITY_STANDALONE_OSX
+            yield return AllocationControl("frozen",false,false,false);
+            yield return AllocationControl("hud",true,false,false);
+            yield return AllocationControl("save",false,false,true);
+            yield return AllocationControl("advance",false,true,false);
+#endif
+            foreach(string suffix in new[]{"0","1","head"}) PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
+            PlayerPrefs.Save();
+            Debug.Log("PROFILE done");
+#if !UNITY_WEBGL
+            Application.Quit();
+#endif
+        }
+#endif
+    }
+}
