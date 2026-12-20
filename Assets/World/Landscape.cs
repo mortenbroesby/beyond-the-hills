@@ -405,6 +405,12 @@ namespace Hills
                 houses[i]=Structure(site.Kind,x,z,stage);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                if(i==0)
+                {
+                    if(!chestMesh) chestMesh=Keep(new BuildingModel().PersonalChest());
+                    chest=Draw("Personal chest",chestMesh,solidSurface,houses[i]).transform;
+                    chest.localPosition=new Vector3(-1.02f,0,-.96f);
+                }
                 if(crates)
                 {
                     if(!crateMesh) crateMesh=Keep(new BuildingModel().SupplyCrates());
@@ -423,7 +429,20 @@ namespace Hills
                 roadChanged=false;
             }
         }
-        Mesh crateMesh;
+        Mesh crateMesh,chestMesh;
+        Transform chest;
+
+        public Vector2 ChestPoint => View.WorldToScreenPoint(chest.position+Vector3.up*.25f);
+
+        public bool PicksChest(Vector2 point,float scale)
+        {
+            // The chest is at the front left corner. Only the opposite diagonal hides it.
+            if(!chest || !chest.gameObject.activeInHierarchy) return false;
+            var direction=View.transform.forward;
+            if(direction.z<0 && direction.x<0 && town.HallReady) return false;
+            float pixels=Screen.height/(2*Size);
+            return pixels>=30*scale && Vector2.Distance(point,ChestPoint)<=Max(21*scale,.41f*pixels);
+        }
         bool roadChanged;
     }
 }

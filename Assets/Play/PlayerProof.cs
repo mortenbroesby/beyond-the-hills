@@ -203,6 +203,10 @@ namespace Hills
                         int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string key=ValleySave.Prefix+active;
                         string current=PlayerPrefs.GetString(key);
+                        var badMap=JsonUtility.FromJson<ValleySave>(current);
+                        badMap.Town.Map=(Valley)ValleyDefinition.Count;
+                        PlayerPrefs.SetString(key,JsonUtility.ToJson(badMap));
+                        if(ValleySave.Load()!=null) throw new Exception("Accepted unknown valley");
                         PlayerPrefs.SetString(key,current.Replace(saved.Build,"other-build"));
                         if(ValleySave.Load()!=null) throw new Exception("Accepted a different build's save");
                         PlayerPrefs.SetString(key,current);
@@ -706,6 +710,7 @@ namespace Hills
                         Advance(24);
                         if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception("forge");
                         Open(Panel.Forge);
+                        metalwork=true;
                         break;
                     case 177: Shot("Forge"); break;
                     case 178:
@@ -1506,6 +1511,61 @@ namespace Hills
                         if(!Personal || town.Workers[town.Controlled]!=equipped || equipped.Gear!=Gear.Pickaxe || equipped.Selected!=5)
                             throw new Exception("Gear during handoff");
                         Debug.Log("VALLEY pack slots, upgraded tools, split, deposit, restore and role switch passed");
+                        frame=409;
+                        return;
+                    case 410:
+                        StartValley();
+                        town.Guidance=false;
+                        var owner=town.Workers[0];
+                        town.Iron=1;
+                        town.Stock[(int)Good.Plank]=6;
+                        if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Unequip() ||
+                            !owner.Add(Good.Grain,4,true) || !owner.Add(Good.Plank) ||
+                            !owner.Add(Good.Log,3) || !town.TransferChest(true,0,true) ||
+                            !town.TransferChest(true,1,true) || !Save())
+                            throw new Exception("Storing private items");
+                        StartValley(saved);
+                        if(!town.Workers[0].Chest[0].Iron || town.Workers[0].Chest[1].Fresh!=4)
+                            throw new Exception("Chest checkpoint");
+                        toast="";
+                        world.Focus(0,.35f);
+                        world.Size=zoom=narrow ? 3.8f : 2.45f;
+                        Shot("ChestGate");
+                        return;
+                    case 411: case 412: case 413:
+                        world.Turn(1);
+                        if(world.PicksChest(world.ChestPoint,scale)!=(frame!=412))
+                            throw new Exception("Chest visibility at bearing "+(frame-410));
+                        Shot("ChestGate"+(frame-410));
+                        return;
+                    case 414:
+                        world.Turn(1);
+                        Pick(world.ChestPoint);
+                        if(panel!=Panel.Chest) throw new Exception("Open chest at entrance");
+                        storing=false;
+                        chestIndex=1;
+                        Shot("PersonalChest");
+                        return;
+                    case 415:
+                        Back();
+                        Open(Panel.Forge);
+                        Shot("Recipes");
+                        return;
+                    case 416:
+                        ChooseRecipe(Gear.Pickaxe);
+                        Shot("PickaxeRecipe");
+                        return;
+                    case 417:
+                        var price=town.Quote(Gear.Pickaxe);
+                        if(price.PackPlanks!=1 || price.HallStone!=1 || !town.Craft(price) ||
+                           town.Workers[0].Gear!=Gear.Pickaxe || !town.Workers[0].Chest[0].Iron ||
+                           !town.TransferChest(false,0,true) || !Save())
+                            throw new Exception("Private storage and crafting");
+                        StartValley(saved);
+                        if(!town.Workers[0].Slots[1].Iron || town.Workers[0].Chest[1].Fresh!=4)
+                            throw new Exception("Retrieved upgrade");
+                        Debug.Log("VALLEY personal chest, entrance, recipe payment, recovery passed");
+                        frame=355;
                         return;
                     case 356:
                         ClearScene();
@@ -1518,25 +1578,15 @@ namespace Hills
                         Open(Panel.Roles);
                         Back();
                         if(panel!=Panel.Maps || mapPage!=1) throw new Exception("Lost map page");
-                        BeginRole(false);
-                        if(!Personal || town.Map!=Valley.Inlet) throw new Exception("Inlet resident");
-                        return;
-                    case 358:
-                        BeginRole(true);
-                        if(Personal || !Save()) throw new Exception("Inlet village");
-                        ClearScene();
-                        EnterValley();
-                        if(town.Map!=Valley.Inlet || Personal) throw new Exception("Inlet restore");
-                        Shot("TerrainInlet");
-                        mapPage=0;
                         return;
                     case 359:
+                        mapPage=0;
                         ClearScene();
                         Open(Panel.Maps);
                         Shot("ChooseValley");
                         return;
-                    case 360: case 361: case 362:
-                        chosenValley=(Valley)(frame-360);
+                    case 358: case 360: case 361: case 362:
+                        chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
                         BeginRole(false);
                         if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
                         BeginRole(true);

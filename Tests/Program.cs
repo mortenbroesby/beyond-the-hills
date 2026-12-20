@@ -3,6 +3,31 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+RouteChecks.Verify();
+if (args.Contains("--routes")) { RouteChecks.Measure(); return; }
+
+{
+    var t=EasyStart();
+    var worker=t.Workers[0];
+    var axe=t.Quote(Gear.Axe);
+    var hammer=t.Quote(Gear.Hammer);
+    Check(axe.Ready && axe.HallPlanks==1 && axe.HallStone==1 && hammer.MissingPlanks==1 &&
+        hammer.Reserved && !t.Craft(hammer),"Recipe excludes protected planks");
+    Check(t.Transfer(Good.Plank,true) && !t.Craft(axe) && worker.Count(Good.Plank)==1 &&
+        t.Available(Good.Stone)==2,"Requote a changed source without spending");
+    var mixed=t.Quote(Gear.Axe);
+    t.Stock[(int)Good.Stone]++;
+    Check(!t.Craft(mixed) && worker.Count(Good.Plank)==1,"Changed stock requires fresh approval");
+    mixed=t.Quote(Gear.Axe);
+    Check(mixed.PackPlanks==1 && mixed.HallStone==1 && t.Craft(mixed) && !t.Craft(mixed) &&
+        t.Available(Good.Stone)==2 && worker.Gear==Gear.Axe && worker.Packed==1,"Pay once and equip");
+    var camp=Town.NewValley();
+    Check(!camp.Quote(Gear.Pickaxe).Ready && camp.Quote(Gear.Pickaxe).Reserved,"Reserve camp timber");
+    Check(t.MoveTo(1,1)=="" && !t.Quote(Gear.Axe).AtStation && !t.Craft(t.Quote(Gear.Axe)),
+        "An order blocks crafting without being interrupted");
+    Console.WriteLine("Passed recipe previews, timber protection, mixed payment and stale quotes.");
+}
+
 static void Check(bool success, string message)
 {
     if (!success) throw new Exception(message);
@@ -351,6 +376,8 @@ Until(recallCrew,()=>recallCrew.Workers.Count(w=>w.BuildTicks>0)==3);
 Check(recallCrew.Workers[0].BuildTicks==80 && recallCrew.FreeHammers==0,"Personal hammer frees two loans for helpers");
 int borrower=recallCrew.Workers.FindIndex(w=>w.BorrowedHammer);
 Check(recallCrew.TakeControl(borrower) && recallCrew.Workers[borrower].Task==Work.Back,"Bring loan back before takeover");
+Check(!recallCrew.Unequip() && !recallCrew.TransferChest(true,4,true) &&
+    recallCrew.Workers[borrower].Chest.All(s=>s.Empty),"Cannot open storage while returning a shared hammer");
 recallCrew.Cancel(1);
 Until(recallCrew,()=>recallCrew.Workers[borrower].Task==Work.Manual && recallCrew.FreeHammers==2 && recallCrew.Available(Good.Plank)==3);
 Check(borrower==1 && recallCrew.Workers[1].Equipped==4 && recallCrew.Workers[1].Gear==Gear.Axe &&
@@ -478,6 +505,9 @@ foreach(var w in moodTown.Workers)
 {
     w.Slots[0]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
     w.Slots[1]=new PackSlot {Tool=Gear.Hammer,Count=1};
+    w.Chest[0]=new PackSlot {Tool=Gear.Pickaxe,Count=1,Iron=true};
+    w.Chest[1]=new PackSlot {IsOre=true,Count=2};
+    w.Chest[2]=new PackSlot {Good=Good.Grain,Count=2,Fresh=1};
     w.Equipped=0;
     w.AddOre(1);
     w.Add(Good.Grain,1,true);
@@ -487,8 +517,8 @@ moodTown.Tick(Town.DaySeconds);
 replayLoss.Tick(Town.DaySeconds);
 Check(Save(moodTown)==Save(replayLoss) && moodTown.Workers[moodTown.Controlled]==traveller &&
     moodTown.Workers[moodTown.Player].Name=="Marta","Departure preserves identity and replays");
-Check(moodTown.Available(Good.Plank)==6 && moodTown.Available(Good.Stone)==3 &&
-    moodTown.Iron==1 && moodTown.Ore==1 && moodTown.Available(Good.Grain)==1 && moodTown.GrainSeeds==5,
+Check(moodTown.Available(Good.Plank)==7 && moodTown.Available(Good.Stone)==4 &&
+    moodTown.Iron==2 && moodTown.Ore==3 && moodTown.Available(Good.Grain)==3 && moodTown.GrainSeeds==6,
     "Return tool parts, ore, grain and seed exactly once");
 Check(moodTown.Workers.Count==7,"Persistent hardship leads to a departure");
 var plans=new System.Collections.Generic.HashSet<string>();
@@ -693,6 +723,44 @@ Check(grainCarrier.Add(Good.Grain,50) && grainCarrier.Add(Good.Grain,1,true) && 
     grainCarrier.FreshGrain==0 && grainCarrier.Count(Good.Grain)==50 && freshTown.GrainSeeds==5 &&
     freshTown.DepositAll() && freshTown.GrainSeeds==5,"Fresh harvest shortcut bypasses older stored grain");
 Console.WriteLine("Passed 24-slot stacks, moves, quick selection, multiple tools, ownership and deposits.");
+
+var locker=Town.NewValley();
+var keeper=locker.Workers[0];
+keeper.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Iron=true,Count=1};
+keeper.Equipped=0;
+Check(!locker.HallReady && !locker.TransferChest(true,0,true) && locker.Unequip() &&
+    locker.TransferChest(true,0,true) && keeper.Chest[0].Iron && keeper.Gear==Gear.None,
+    "Remove an equipped tool before storing at camp");
+Check(keeper.Add(Good.Grain,4,true) && locker.TransferChest(true,0,false) &&
+    locker.TransferChest(true,0,true) && keeper.Chest[1].Fresh==4 && locker.GrainSeeds==4 &&
+    locker.Available(Good.Grain)==0,"Storing harvests never donates them");
+locker.TakeCharge();
+Check(!locker.TransferChest(false,0,false) && locker.TakeControl(2) &&
+    locker.Workers[2].Chest.All(s=>s.Empty) && !locker.TransferChest(false,0,false),"Private storage follows its owner");
+locker.Sites[0].Complete=true;
+locker=JsonSerializer.Deserialize<Town>(Save(locker),options);
+locker.TakeControl(0);
+keeper=locker.Workers[0];
+Check(keeper.ValidPack() && locker.TransferChest(false,0,false) && keeper.Slots[0].Iron &&
+    keeper.Slots[0].Tool==Gear.Pickaxe && keeper.Equipped==-1,"Retrieve upgraded tool after hall completion and restore");
+Check(keeper.Add(Good.Log,220) && keeper.Add(Good.Grain,48) && locker.ChestAmount(false,1,true)==2 &&
+    locker.TransferChest(false,1,true) && keeper.FreshGrain==2 && keeper.Chest[1].Fresh==2 &&
+    !locker.TransferChest(false,1,true),"Only the displayed quantity fits in the final stack");
+Check(locker.DepositAll() && locker.TransferChest(false,1,true) && locker.DepositAll() && locker.GrainSeeds==8,
+    "Every stored seed returns once on donation");
+keeper.AddOre(3);
+keeper.X=4;
+Check(!locker.TransferChest(true,1,true) && keeper.Ore==3,"No remote storage");
+keeper.X=0;
+Array.Fill(keeper.Chest,new PackSlot {Good=Good.Log,Count=10});
+keeper.Chest[8]=new PackSlot {IsOre=true,Count=19};
+Check(locker.ChestAmount(true,1,true)==1 && locker.TransferChest(true,1,true) && keeper.Ore==2 &&
+    !locker.TransferChest(true,1,true),"Partial ore transfer fills the last chest space");
+keeper.Chest[8].Count++;
+Check(!keeper.ValidPack(),"Reject invalid stored stacks");
+keeper.Chest=new PackSlot[23];
+Check(!keeper.ValidPack(),"Reject invalid chest dimensions");
+Console.WriteLine("Passed personal chests, private transfers, partial stacks, custody and recovery.");
 
 var kit = EasyStart();
 var hero = kit.Workers[0];

@@ -37,13 +37,15 @@ namespace Hills
             y+=52;
             if(narrow)
             {
-                if(Button(x,y,159,"Backpack",!hallPage, size:16)) ResetPack();
-                if(Button(x+165,y,159,"Hall stores",hallPage,size:16)) { ResetPack(); hallPage=true; }
+                if(Button(x,y,102,"Pack",!hallPage, size:16)) ResetPack();
+                if(Button(x+108,y,108,"My chest",size:16)) { Open(Panel.Chest); return; }
+                if(Button(x+222,y,102,"Hall stores",hallPage,size:15)) { ResetPack(); hallPage=true; }
             }
             else
             {
                 Label(x,y,324,44,"Quick slots   ·   1 – 6",19,true,Gold);
-                Label(x+344,y,286,44,"Hall stores",19,true,Gold);
+                Label(x+344,y,143,44,"Hall stores",18,true,Gold);
+                if(Button(x+489,y,141,"My chest",size:16)) { Open(Panel.Chest); return; }
                 Box(new Rect(x+334,y,1,374),Brass,0);
             }
             if(!hallPage) PackGrid(w,x,y+49);
@@ -52,7 +54,7 @@ namespace Hills
             if(panel!=Panel.Pack) return;
 
             float top=y+381, pitch=(width-14)/3;
-            if(Button(x,top,pitch-6,"Forge",size:16)) Open(Panel.Forge);
+            if(Button(x,top,pitch-6,"Craft",size:16)) Open(Panel.Forge);
             if(Button(x+pitch,top,pitch-6,"Skills",size:16))
             {
                 neighbour=town.Controlled;

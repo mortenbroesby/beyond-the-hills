@@ -47,6 +47,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
             bool confirm=panel==Panel.DismissResident || panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
@@ -56,7 +57,7 @@ namespace Hills
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
-                Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
+                Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 Panel.Council=>"Village council",
                 Panel.Guide=>"How to play",_=>panel.ToString()
             };

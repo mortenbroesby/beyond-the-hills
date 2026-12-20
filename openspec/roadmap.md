@@ -1,5 +1,7 @@
 # A three-dimensional valley
 
+[Engineering roadmap](engineering.md) · [Capacity checks](changes/measure-valley-capacity/tasks.md)
+
 **M2 in review.** The owner expanded the trial to [all eight residents, warm hall and lush firs](changes/restore-painted-valley/tasks.md) and [four bearings with a solid bridge](changes/rotate-village/tasks.md). Compare the gate and reverse view before M3. M1 cargo approval and the [menu and interface review](changes/refresh-3d-identity/tasks.md) remain open. [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
 
 Follow one log from Marta’s hands across the bridge, through a working sawmill and out as a plank delivered to a building site. Let the player take over, zoom out and back in without losing the worker or the load. This is the first acceptance journey for the new world.
@@ -7,6 +9,8 @@ Follow one log from Marta’s hands across the bridge, through a working sawmill
 Keep Unity, the independent simulation and orthographic camera with four isometric bearings. Preserve the Nordic setting and weathered materials. Simplify the ground and foliage. Review residents, menu and interface separately before replacing the current designs. Use one original art set across scales. Free tilt, stacked cities, fluid simulation, combat and new economic rules need separate design decisions.
 
 ## Progress
+
+[Resident implementation roadmap](resident-roadmap.md) · Personal storage, crafting and the first week. Next up are [permanent shops and mines](changes/sustain-valley-resources/design.md) on every map, with blank building interiors in parallel.
 
 **[Resident backpacks](changes/equip-resident-backpacks/tasks.md)** · Try the six quick slots, split a stack and switch tools on a phone. Check density and balance before acceptance.
 
