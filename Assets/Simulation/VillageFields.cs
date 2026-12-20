@@ -87,6 +87,7 @@ namespace Hills
             if(w.Task==Work.Sow && bed==0 && GrainSeeds>0)
             {
                 GrainSeeds--;
+                GardenSeeds = System.Math.Min(GardenSeeds,GrainSeeds);
                 bed=1;
             }
             else if(w.Task==Work.TendField && bed==Site.NeedsCare) bed=Sunlit ? Site.Ripe : bed+1;

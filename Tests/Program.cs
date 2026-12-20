@@ -176,6 +176,46 @@ town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+{
+    var t=EasyStart();
+    t.SetPlanning(false);
+    t.Finds.Clear();
+    Check(t.Tend(Town.Fine(4),Town.Fine(4),PlotKind.Plant)=="","Plant by hand");
+    t.Tick(10);
+    t.CarryOn();
+    t.Tick(40);
+    Check(t.Plots.Count==1 && t.Plots[0].Ripe && !t.DeliveredGrain && t.GrainSeeds==3,"Leave hand planting and starting seeds alone");
+    Check(t.GuidePlant(Town.Fine(5),Town.Fine(4))=="","Guide a second planting");
+    t.Tick(50);
+    Check(t.DeliveredGrain && t.Plots[0].Ripe && !t.Plots[0].Tended,"Only harvest the guided bed");
+    t.Hold();
+    t.Tick(30);
+    Check(!t.HasTarget && !t.Independent,"Hold stops the routine");
+}
+foreach (Valley map in Enum.GetValues<Valley>())
+foreach (Difficulty mode in Enum.GetValues<Difficulty>())
+{
+    var t=Town.NewValley(3,map,mode);
+    t.CarryOn();
+    var patch=t.Finds[0];
+    t.Tick(12);
+    Check(!t.Finds.Contains(patch) && t.Plots.Any(p=>p.Tended) && t.GrainSeeds==3+patch.GrainSeeds,"Gather then spend a real seed");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    t.Tick(Town.DaySeconds-12);
+    Check(t.DeliveredGrain && t.Sites.Count>1 && t.Independent && t.Day==2,$"Garden and construction progress together on {map} {mode}");
+    // A ripe bed at dawn can already have put a load in the resident's hands.
+    Until(t,()=>t.Workers[t.Controlled].Task==Work.Manual);
+    t.Tick(.2f,1,0);
+    t.Tick(5);
+    Check(!t.Independent && !t.HasTarget,$"Direct steering holds on {map} {mode}");
+    t.SetPlanning(false);
+    Check(t.TakeControl(t.Steward) && !t.Planning && t.Controlled==t.Steward,"Guide the steward independently");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(!t.Planning && !t.Independent && t.SetPlanning(true),"Restore both choices");
+}
+
+Console.WriteLine("Passed independent gardening, hand planting, steering and planning across all starts.");
+
 var rooms = new Town();
 Check(rooms.Place(Kind.Cottage,-5,0),"Cottage order");
 var houseSite=rooms.Sites[1];
@@ -331,7 +371,7 @@ foreach(var land in Enum.GetValues<Valley>())
     managed.Tick(40);
     Check(managed.Sites.Count==1 && !managed.NextOrder().Ready,"Manual planning freezes orders");
     managed=JsonSerializer.Deserialize<Town>(Save(managed),options);
-    Check(managed.TakeControl(managed.Player) && managed.NextOrder().Ready,"Resume the steward");
+    Check(managed.TakeControl(managed.Player) && !managed.NextOrder().Ready && managed.SetPlanning(true) && managed.NextOrder().Ready,"Resume the steward");
     managed.Tick(6);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
     growing.Tick(30);
@@ -905,8 +945,9 @@ home = JsonSerializer.Deserialize<Town>(Save(home), options);
 home.Tick(20);
 Check(home.Sites.Count==1 && home.Temporary && home.Steward==1 && home.Controlled==-1, "Temporary city control persists");
 home.TakeControl(home.Player);
+Check(home.Temporary && home.SetPlanning(true),"Manual planning survives resident focus");
 Until(home, () => home.Sites.Count>1);
-Check(!home.Temporary && home.Steward==1, "Return to personal play resumes planning");
+Check(!home.Temporary && home.Steward==1, "Resume planning by choice");
 home.TakeCharge();
 home.TakeControl(home.Player);
 home.Tick(60);
@@ -1426,7 +1467,7 @@ var takeover = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 takeover.TakeCharge();
 takeover.Tick(100);
 Check(takeover.Sites.Count == 2 && takeover.Sites[1].Complete, "Keep ordered work after takeover");
-Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == -1, "Playing the steward ends delegation");
+Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == 1, "Playing the steward preserves delegation");
 var veto = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 veto.Cancel(1);
 veto.Tick(100);
@@ -1905,7 +1946,7 @@ foreach(bool tips in new[]{false,true})
         valley.TakeCharge(true);
         Check(valley.Place(Kind.Woodcutter,-5,-5),"Manual first order");
         valley.Tick(1);
-        Check(valley.TakeControl(valley.Player),"Return to the founding villager");
+        Check(valley.TakeControl(valley.Player) && valley.SetPlanning(true),"Return to the founding villager and resume planning");
         Until(valley,()=>valley.AtHall);
     }
     Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");

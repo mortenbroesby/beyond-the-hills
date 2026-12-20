@@ -39,6 +39,7 @@ namespace Hills
             if(Controlled<0 || Depth>0) return false;
             var w=Workers[Controlled];
             if(w.Task!=Work.Manual || !Shore(Parent(Fine(w.X)),Parent(Fine(w.Z)),14,out int x,out int z)) return false;
+            Independent=false;
             HasTarget=HeadingUnderground=PackHarvest=false;
             ChopTicks=0;
             Tool=PlotKind.Walk;

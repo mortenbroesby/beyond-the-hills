@@ -180,6 +180,7 @@ namespace Hills
             if (find == null || Controlled < 0 || Workers[Controlled] != w || w.Task != Work.Manual ||
                 w.X != find.X || w.Z != find.Z || !Finds.Remove(find)) return;
             FoundSeeds = true;
+            if (Independent) GardenSeeds += find.GrainSeeds;
             GrainSeeds += find.GrainSeeds;
             FirSeeds += find.FirSeeds;
             w.Status = $"Found {find.GrainSeeds} grain and {find.FirSeeds} fir seeds";
