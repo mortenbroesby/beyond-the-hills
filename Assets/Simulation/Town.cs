@@ -34,7 +34,7 @@ namespace Hills
     public class Worker
     {
         public string Name, Status = "Available";
-        public int MissedMeals;
+        public int Face, MissedMeals, Warnings;
         public int SiteIndex = -1;
         public float X, Z = 1;
         public float OffsetX, OffsetZ;
@@ -100,7 +100,7 @@ namespace Hills
             Stock[(int)Good.Plank] = 3;
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
-                Workers.Add(new Worker { Name = name });
+                Workers.Add(new Worker { Name = name, Face = Workers.Count });
             Reveal(0,0,13);
             SpaceWorkers(true);
         }
@@ -431,6 +431,7 @@ namespace Hills
                 worker.Revision = -1;
                 worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
                     worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
+                worker.Timer = VillageWork(worker,worker.Timer);
                 worker.Status = task == Work.Chop ? "Felling a fir" : "Planting a fir";
                 shed.Status = worker.Name + " · " + worker.Status;
             }
@@ -476,7 +477,7 @@ namespace Hills
                 if (Walk(w,home.X,home.Z+1))
                 {
                     w.Task = Work.Sleeping;
-                    w.Status = w.SiteIndex == 0 ? "Sleeping at the hall" : "Asleep at home";
+                    w.Status = w.SiteIndex == 0 ? "Sleeping on the hall floor" : "Asleep at home";
                 }
                 return;
             }
@@ -555,6 +556,7 @@ namespace Hills
                 w.Task = Work.Processing;
                 w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : 120)
                     : w.Product == Good.Biscuit ? 160 : 80;
+                w.Timer = VillageWork(w,w.Timer);
                 w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
                 s.Status = w.Status;
                 return;

@@ -39,7 +39,8 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
-                    t.LastSupper<0 || t.LastSupper>t.Workers.Count ||
+                    t.LastDiners<0 || t.LastDiners>8 || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
+                    t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
                     t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 ||
@@ -64,7 +65,11 @@ namespace Hills
                     if(find==null || !Town.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
                     if(s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                int faces=0;
                 foreach(var w in t.Workers)
+                {
+                    if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    faces|=1<<w.Face;
                     if(!Enum.IsDefined(typeof(Work),w.Task) ||
                         (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
@@ -79,6 +84,7 @@ namespace Hills
                         (w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
+                }
                 return save;
             }
             catch(Exception) { return null; }

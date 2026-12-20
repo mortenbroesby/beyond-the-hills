@@ -262,8 +262,17 @@ namespace Hills
             bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
             int before=town.Sites.Count;
             bool seedShortage=town.FarmNeedsSeed;
-            int dayTick=town.DayTick;
+            int dayTick=town.DayTick, day=town.Day;
+            Worker tracked=follow>=0 ? town.Workers[follow] : null;
+            Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             if(seconds>0) town.Tick(seconds);
+            if(town.Day!=day)
+            {
+                if(tracked!=null) follow=town.Workers.IndexOf(tracked);
+                if(trading!=null) neighbour=Max(0,town.Workers.IndexOf(trading));
+                if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
+                else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
+            }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");

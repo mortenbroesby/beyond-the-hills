@@ -5,7 +5,7 @@ namespace Hills
 {
     public partial class Town
     {
-        public int LayoutSeed;
+        public int LayoutSeed, PlanningRound;
         public bool Brisk;
         public int PlanningInterval => (Brisk ? 5 : 35)*20;
 
@@ -22,7 +22,7 @@ namespace Hills
         {
             unchecked
             {
-                uint h = (uint)LayoutSeed + (uint)key * 0x9e3779b9u;
+                uint h = (uint)LayoutSeed + (uint)PlanningRound * 0x85ebca6bu + (uint)key * 0x9e3779b9u;
                 h = (h ^ (h >> 16)) * 0x7feb352du;
                 h = (h ^ (h >> 15)) * 0x846ca68bu;
                 return h ^ (h >> 16);
@@ -82,7 +82,7 @@ namespace Hills
             if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
             var order = NextOrder();
-            if (order.Ready) Place(order.Project,order.X,order.Z);
+            if (order.Ready && Place(order.Project,order.X,order.Z)) PlanningRound++;
         }
 
         // The council reads the same decision the steward will execute. Looking
@@ -145,12 +145,20 @@ namespace Hills
                     for(int x=-ring;x<=ring;x+=5)
                     {
                         if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
-                        if(HasTarget && Yard(x,z).Contains(TargetGX,TargetGZ)) continue;
-                        long rank=Preference(Cell(x,z)*8+(int)kind);
-                        if(rank>=best || !CanPlace(kind,x,z)) continue;
+                        // Vary the setback and lane on each order. Keep the
+                        // original anchor as a fallback beside roads and crops.
+                        int key=Cell(x,z)*8+(int)kind;
+                        long rank=Preference(key);
+                        if(rank>=best) continue;
+                        uint offset=Preference(-key);
+                        int left=x+(int)(offset%3)-1, top=z+(int)(offset/3%3)-1;
+                        bool Clear(int a,int b) => (!HasTarget || !Yard(a,b).Contains(TargetGX,TargetGZ)) &&
+                            CanPlace(kind,a,b);
+                        if(!Clear(left,top)) { left=x; top=z; }
+                        if(!Clear(left,top)) continue;
                         best=rank;
-                        bx=x;
-                        bz=z;
+                        bx=left;
+                        bz=top;
                     }
                 if(best<long.MaxValue)
                     return (kind,-1,bx,bz,true,$"{purpose} · {kind} in {(PlanningInterval-PlanningTicks+19)/20}s");

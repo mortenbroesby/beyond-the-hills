@@ -11,7 +11,7 @@ namespace Hills
             Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Workers.Count}",17,true,Gold);
             int remaining=(Town.SupperTick-town.DayTick+19)/20;
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
-            if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.Workers.Count} fed";
+            if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
             Label(x,y+32,width,32,meal,16);
             float col=(width-6)/2;
             for(int i=0;i<town.Workers.Count;i++)
@@ -21,15 +21,17 @@ namespace Hills
                 Inset(new Rect(left,top,col,54),Walnut);
                 Portrait(i,left+2,top+6,42);
                 Site home=town.HomeOf(w);
-                string bed=home==null?"Hall":"#"+(town.Sites.IndexOf(home)+1);
+                string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
-                Label(left+43,top+24,col-44,27,w.Task==Work.Sleeping ? "Asleep" : town.Mood(w),15);
+                string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : town.Mood(w);
+                Label(left+41,top+24,col-42,27,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :
-                town.Beds<town.Workers.Count ? "Each cottage sleeps two. Others stay at the hall." :
-                "Everyone has a bed. One loaf feeds two at supper.";
-            Label(x+4,y+302,width-8,56,news,16);
+                "A bed and supper make villagers happy. Village jobs take 15% less time.";
+            if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
+            else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
+            Label(x+4,y+302,width-8,56,news,15);
             float slot=Personal ? (width-12)/3 : col;
             if(Button(x,y+366,slot,town.Guidance?"Hide tips":"Show tips",size:15))
             {

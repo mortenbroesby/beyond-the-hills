@@ -8,6 +8,7 @@ namespace Hills
     {
         sealed class Walker
         {
+            public Worker Resident;
             public Transform Root;
             public MeshRenderer Body,Bundle,Shadow;
             public Vector2 Previous;
@@ -47,9 +48,9 @@ namespace Hills
             {
                 var root=Root(w.Name,w.X,w.Z);
                 walkers.Add(new Walker {
-                    Root=root, Previous=new Vector2(w.FootX,w.FootZ), Flip=walkers.Count%4>=2,
+                    Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Flip=walkers.Count%4>=2,
                     Body=Draw("Walk",quad,paint,root),
-                    Shadow=SunShadow(root,Heights[walkers.Count]),
+                    Shadow=SunShadow(root,Heights[w.Face]),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
             }
@@ -74,6 +75,13 @@ namespace Hills
 
         void Animate(float delta,bool reduced)
         {
+            if(walkers.Count!=town.Workers.Count)
+                for(int j=walkers.Count-1;j>=0;j--)
+                    if(!town.Workers.Contains(walkers[j].Resident))
+                    {
+                        Destroy(walkers[j].Root.gameObject);
+                        walkers.RemoveAt(j);
+                    }
             for (int i=0;i<walkers.Count;i++)
             {
                 var w=town.Workers[i];
@@ -117,9 +125,9 @@ namespace Hills
                 float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
-                var rect=FolkFrame(i,actor.Rear,actor.Pose,out float stance);
-                float height=Heights[i];
-                Frame(actor.Body,FolkSheet(i),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
+                var rect=FolkFrame(w.Face,actor.Rear,actor.Pose,out float stance);
+                float height=Heights[w.Face];
+                Frame(actor.Body,FolkSheet(w.Face),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
                 if (chopping && !reduced)
                 {
                     // Wind up slowly and strike quickly around the boot pivot.

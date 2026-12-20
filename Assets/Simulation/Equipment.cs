@@ -114,12 +114,18 @@ namespace Hills
             if (!AtHall) return false;
             Worker w = Workers[Controlled];
             if (w.Gear == Gear.None) return false;
+            ReclaimTool(w);
+            return true;
+        }
+
+        void ReclaimTool(Worker w)
+        {
+            if(w.Gear==Gear.None) return;
             Stock[(int)Good.Plank] += PlanksFor(w.Gear);
             Stock[(int)Good.Stone] += StoneFor(w.Gear);
             if (w.IronTool) Iron++;
             w.IronTool = false;
             w.Gear = Gear.None;
-            return true;
         }
     }
 }

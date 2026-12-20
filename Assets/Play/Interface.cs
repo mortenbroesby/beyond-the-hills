@@ -44,6 +44,7 @@ namespace Hills
         }
         void Portrait(int index,float x,float y,float size)
         {
+            index=town.Workers[index].Face;
             Rect region=ValleyWorld.FolkFrame(index,false,1);
             region.x+=48;
             region.height=region.width=154;
@@ -333,7 +334,8 @@ namespace Hills
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
                 Heading(worker.Name+(follow==town.Player?" · You":follow==town.Steward?" · Steward":""),worker.Status);
-                if(worker.Cargo==Good.None) Label(x,y+94,316,46,"Empty-handed",17,true);
+                if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
+                    (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
                 bool steward=town.Steward==follow;

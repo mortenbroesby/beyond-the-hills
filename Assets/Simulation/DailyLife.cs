@@ -37,8 +37,48 @@ namespace Hills
             return null;
         }
 
-        public string Mood(Worker w) => w.MissedMeals > 1 ? "Hungry" : w.MissedMeals == 1 ? "Peckish" :
-            HomeOf(w) == null ? "Unsettled" : "Happy";
+        public const int WarningLimit=3;
+        public string LastDeparture="";
+        public int DepartureDay, LastDiners;
+        public int Happiness(Worker w) => (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
+        public string Mood(Worker w) => Happiness(w)==100 ? "Happy" :
+            w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
+        int VillageWork(Worker w,int ticks) => Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
+
+        // A warning is a whole dawn of notice. Only one person can leave at
+        // the next review, and nobody abandons a job or a load in transit.
+        void ReviewHomes()
+        {
+            int leaving=-1;
+            uint best=uint.MaxValue;
+            for(int i=0;i<Workers.Count;i++)
+            {
+                Worker w=Workers[i];
+                if(Happiness(w)==100 || i==Controlled || i==Player || Workers.Count<=2)
+                {
+                    w.Warnings=0;
+                    continue;
+                }
+                if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
+                if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
+                uint rank=Preference(Day*17+w.Face);
+                if(leaving<0 || rank<best) { best=rank; leaving=i; }
+            }
+            if(leaving<0) return;
+            Worker guest=Workers[leaving];
+            LastDeparture=guest.Name+" left · "+Mood(guest);
+            DepartureDay=Day;
+            for(int g=1;g<guest.Pack.Length;g++) Stock[g]+=guest.Pack[g];
+            FirSeeds+=guest.FreshLogs;
+            GrainSeeds+=guest.FreshGrain;
+            Ore+=guest.Ore;
+            ReclaimTool(guest);
+            Workers.RemoveAt(leaving);
+            if(Player>leaving) Player--;
+            if(Controlled>leaving) Controlled--;
+            if(Steward==leaving) Steward=Controlled==0 ? 1 : 0;
+            else if(Steward>leaving) Steward--;
+        }
 
         // Offer a single short outing after deliveries and construction have picked
         // their workers. Leave at least two people at the hall for new orders.
@@ -125,12 +165,14 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
+                ReviewHomes();
                 RenewWildSeeds();
                 foreach (Worker w in Workers)
                     if (w.Task == Work.Rest || w.Task == Work.Sleeping) w.GoHome();
             }
             if (DayTick == SupperTick)
             {
+                LastDiners=Workers.Count;
                 int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
                 Take(Good.Bread, loaves);
                 LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, loaves*2);
@@ -158,7 +200,7 @@ namespace Hills
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;
                 w.Task = Work.Rest;
-                w.Status = home == null ? "Back to the hall" : "Walking home";
+                w.Status = home == null ? "To the hall floor" : "Walking home";
             }
         }
     }

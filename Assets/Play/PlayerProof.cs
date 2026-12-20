@@ -607,6 +607,26 @@ namespace Hills
                             town.Workers[0].Practice[(int)Gear.Pickaxe]!=Worker.Trained || !town.ForgeGuide)
                             throw new Exception("Restore training and gift");
                         Debug.Log("VALLEY steward, iron guidance, partial mining, practice and iron handoff passed");
+                        StartValley();
+                        TakeCharge(false);
+                        Advance(3*Town.DaySeconds);
+                        if(town.Workers[1].Warnings!=3 || !Save()) throw new Exception("Save warnings");
+                        StartValley(saved);
+                        Open(Panel.Daily);
+                        break;
+                    case 267: Shot("Warnings"); break;
+                    case 268:
+                        Map();
+                        Advance(Town.DaySeconds);
+                        if(town.Workers.Count!=7 || town.DepartureDay!=5 || !Save()) throw new Exception("Departure");
+                        StartValley(saved);
+                        if(town.Workers.Count!=7 || town.Workers[town.Player].Name!="Marta")
+                            throw new Exception("Restore residents");
+                        Open(Panel.Daily);
+                        break;
+                    case 270: Shot("Departure"); break;
+                    case 271:
+                        Debug.Log("VALLEY hardship, warnings and departure restore passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }

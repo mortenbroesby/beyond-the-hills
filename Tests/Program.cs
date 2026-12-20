@@ -66,7 +66,36 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var moodTown=new Town();
+Check(moodTown.Mood(moodTown.Workers[2])!="Happy","A floor is not a bed");
+moodTown.Tick(3*Town.DaySeconds);
+Check(moodTown.Workers.Count==8,"Three full dawns to intervene");
+Check(moodTown.Workers[2].Warnings==3 && moodTown.Happiness(moodTown.Workers[2])==0,"Warn after each cold, hungry night");
+var rescued=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
+rescued.Stock[(int)Good.Bread]=4;
+foreach(int x in new[]{-10,-5,5,10}) rescued.Sites.Add(new Site {Kind=Kind.Cottage,X=x,Complete=true});
+rescued.Tick(Town.DaySeconds);
+Check(rescued.Workers.Count==8 && rescued.Workers.All(w=>w.Warnings==0 && rescued.Happiness(w)==100),"Supper and housing avert departure");
+moodTown.TakeControl(7);
+var traveller=moodTown.Workers[7];
+foreach(var w in moodTown.Workers)
+{
+    w.Gear=Gear.Axe;
+    w.IronTool=true;
+    w.Ore=1;
+    w.FreshGrain=w.Pack[(int)Good.Grain]=1;
+}
+var replayLoss=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
+moodTown.Tick(Town.DaySeconds);
+replayLoss.Tick(Town.DaySeconds);
+Check(Save(moodTown)==Save(replayLoss) && moodTown.Workers[moodTown.Controlled]==traveller &&
+    moodTown.Workers[moodTown.Player].Name=="Marta","Departure preserves identity and replays");
+Check(moodTown.Available(Good.Plank)==4 && moodTown.Available(Good.Stone)==3 &&
+    moodTown.Iron==1 && moodTown.Ore==1 && moodTown.Available(Good.Grain)==1 && moodTown.GrainSeeds==5,
+    "Return tool parts, ore, grain and seed exactly once");
+Check(moodTown.Workers.Count==7,"Persistent hardship leads to a departure");
 var plans=new System.Collections.Generic.HashSet<string>();
+var offGrid=false;
 var yards=new System.Collections.Generic.HashSet<(int,int)>();
 for(int seed=0;seed<8;seed++)
 {
@@ -82,10 +111,12 @@ for(int seed=0;seed<8;seed++)
     seeded.Tick(25);
     Check(seeded.Sites.Count==2,"Only one automatic order in the first minute");
     seeded.Tick(350);
+    offGrid |= seeded.Sites.Any(s=>s.X%5!=0 && s.Z%5!=0);
+    Check(seeded.PlanningRound==seeded.Sites.Count-1,"Only committed orders reroll the plan");
     plans.Add(string.Join(",",seeded.Sites.Select(s=>s.Kind)));
     Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,"Houses and local bread across layouts");
 }
-Check(plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
+Check(offGrid && plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
 var quick=Town.NewValley(3);
 quick.Tick(7);
 quick.TogglePace();
@@ -370,7 +401,7 @@ apprentice=trained.Workers[5];
 Until(trained,()=>apprentice.Task==Work.Idle);
 Check(trained.Place(Kind.Cottage,-20,0),"Trained project");
 Until(trained,()=>apprentice.Task==Work.Processing);
-Check(apprentice.Timer==72 && apprentice.Practice[(int)Gear.Axe]==0, "Training shortens only the learned trade across saves");
+Check(apprentice.WorkTicks(Gear.Hammer,80)==72 && apprentice.Timer==62 && apprentice.Practice[(int)Gear.Axe]==0, "Happy builders gain a bonus on top of trade practice across saves");
 Console.WriteLine("Passed neighbour tools and persistent training.");
 var builder = Town.NewValley();
 builder.Stock[(int)Good.Plank]=4;
