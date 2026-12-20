@@ -81,8 +81,13 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 ## Five workplaces · milestone three
 
 - [x] H. Record all five choices, dependencies and the fuel comparison in [the plan](design.md#five-workplaces).
-- [ ] I. Test and deliver the paired unlock, catalog entries, staffed batches, conservation, interruptions, restore and hall parity.
-- [ ] J. Build distinct staged kiln and smithy models, locked cards, study and contextual controls. Verify in portrait and landscape and update the guide.
+- [x] I. Test and deliver the paired unlock, catalog entries, staffed batches, conservation, interruptions, restore and hall parity.
+- [x] J. Build distinct staged kiln and smithy models, locked cards, study and contextual controls. Verify in portrait and landscape and update the guide.
 - [ ] K. Prototype a nursery bed, seedling delivery and forester handoff against direct sowing.
 - [ ] L. Route one carpenter furnishing order to a home and recover an interrupted delivery.
 - [ ] M. Furnish a tavern, reserve supper before service and track one off-duty visit.
+
+### Paired workshop evidence · 21 December 2026
+
+- Decisions 11–12, 15–20, 24 and 27–29. All 53 groups in `dotnet run --project Tests -c Release` passed, including queued research, building both sites, competing for the last log, worker takeover, cancellation, demolition, delivery restoration and comparison with the hall. Generated production data matched and all four catalog tests passed.
+- Unity 6000.3.31f1 packaged Mac `-valleyProof` passed at 1280×720 and 390×844, including rejection of a foreign checkpoint, a reload mid-smelt and delivery of the second iron. Reviewed [phone studies](../../../captures/MetalPhone.png), [Build](../../../captures/MetalBuild.png), [kiln](../../../captures/CharcoalKiln.png), [smithy](../../../captures/Blacksmith.png) and [phone order](../../../captures/IronOrder.png). WebGL and a physical phone remain untested.

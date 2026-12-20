@@ -348,6 +348,7 @@ namespace Hills
                     Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
                     Study.Smoking=>"Fish smoking · Ready at the fisher hut",
                     Study.Nursery=>"Nursery ready · Foresters tend six firs",
+                    Study.Metalworking=>"Kiln and blacksmith unlocked · Find them in Build",
                     Study.Handcarts=>"Handcarts ready · Two logs per trip",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });

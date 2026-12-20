@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire }
 
     [Serializable]
     public class Recovery
@@ -49,7 +49,7 @@ namespace Hills
         }
 
         public int CrewLimit=1;
-        public bool Forester = true;
+        public bool Forester = true, BatchOrdered;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=new int[2];
         public bool SowFirst;
@@ -97,6 +97,7 @@ namespace Hills
         public Work Task;
         public Good Cargo, Product;
         public bool CartLog;
+        public MetalLoad Metal;
         public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : 1;
         public int Field, FishingSkill;
         public bool Catch, BorrowedHammer;
@@ -204,7 +205,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.School || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Blacksmith || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
@@ -291,6 +292,7 @@ namespace Hills
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
+                s.BatchOrdered=false;
                 foreach (Worker w in Workers)
                     if (w.SiteIndex == site) w.GoHome();
                 s.Status = "Suspended";
@@ -490,6 +492,7 @@ namespace Hills
                 StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task == Work.Fire) { FireBatch(w); return; }
             if (w.Task == Work.Studying)
             {
                 Site school=Sites[w.SiteIndex];
@@ -531,6 +534,7 @@ namespace Hills
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Catch) { Fish++; w.Catch=false; }
+                if(w.Metal!=MetalLoad.None) UnloadMetal(w);
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]+=w.LoadCount;
                 w.CartLog=false;
                 // Only freshly harvested loads include seed. A returned delivery or
