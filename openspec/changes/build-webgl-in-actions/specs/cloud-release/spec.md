@@ -55,3 +55,13 @@ The main push workflow SHALL retain its sequence number and send only browser-te
 - **THEN** the isolated license cleanup step can use the runner account to return its entitlement without running project code with credentials
 - **WHEN** no return can be confirmed
 - **THEN** the workflow fails without releasing the game or printing license logs
+
+#### Scenario: Container-owned output
+
+- **WHEN** Unity exports into a directory owned by the container
+- **THEN** the regular runner user can package a readable copy without privileged ownership changes
+
+#### Scenario: Main workflow licensing
+
+- **WHEN** a trusted main push calls the WebGL workflow
+- **THEN** explicitly request only the two named Unity secrets from the protected environment and reject missing values before running the editor container
