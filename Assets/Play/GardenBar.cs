@@ -222,14 +222,14 @@ namespace Hills
                 Label(x+6,y+39,220,48,task,16,true,Cream);
                 return;
             }
-            for(int i=0;i<3;i++)
+            for(int i=0;i<Town.LeadCount;i++)
             {
                 var place=town.Lead(i);
                 if(!town.AtSecret(place.Kind) || town.ClaimedSecret(place.Kind)) continue;
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
-                    place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
+                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
                 return;
             }
             Plot crop=null;
