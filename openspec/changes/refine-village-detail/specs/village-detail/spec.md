@@ -14,3 +14,7 @@ The eight residents and all village buildings SHALL retain their identities at a
 #### Scenario: Phone
 - **WHEN** a high-density phone starts the valley
 - **THEN** the canvas can exceed the old 1.5 pixel ratio without increasing the cost of a large display beyond the chosen limit
+
+#### Scenario: Adult proportions
+- **WHEN** a resident walks past a door or another worker
+- **THEN** the skull is about one seventh of standing height, with a natural jaw, subtle eyes, restrained expression and clothing that follows the body

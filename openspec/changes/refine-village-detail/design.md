@@ -13,3 +13,7 @@ Spend vertices on the head and large contours. Use continuous curves for small f
 ## Risks / Trade-offs
 
 Avoid shimmer at district zoom. Bound resident geometry and check the same walking poses and boot contacts. Compare actual phone-shaped and wide views, including reduced motion and cargo.
+
+## Owner correction
+
+The first close-up retained exaggerated features. Use the adult proportions, fitted kerchief, braid, wool yoke, work trousers and boots in the [resident study](../../../art/references/3d/resident-and-screens.png). Replace the enlarged head and bright dot eyes across all eight characters. Keep the existing names, cargo contacts and personal controls. Compare at the same camera setting with the rejected trial.
