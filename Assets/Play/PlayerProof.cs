@@ -134,6 +134,15 @@ namespace Hills
                 if(frame==349) Back();
                 switch(++frame)
                 {
+                    case 2: OpenRoadmap(); break;
+                    case 3: Shot("Roadmap"); break;
+                    case 4: page=1; Shot("Today"); break;
+                    case 5: page=2; Shot("Ideas"); break;
+                    case 6: page=roadmap.Length-1; Shot("Vision"); break;
+                    case 7:
+                        Back();
+                        if(panel!=Panel.Title) throw new Exception("Roadmap return");
+                        break;
                     case 8:
                         string release=Environment.GetEnvironmentVariable("VALLEY_RELEASE");
                         if(!string.IsNullOrEmpty(release) && VersionLabel!="v1.0."+release)
@@ -141,7 +150,14 @@ namespace Hills
                         Debug.Log("VALLEY version "+VersionLabel);
                         Shot("Title"); break;
                     case 9: Settings(); Shot("TitleSettings"); break;
-                    case 10: Back(); break;
+                    case 10: OpenRoadmap(); break;
+                    case 11:
+                        if(page!=0) throw new Exception("Roadmap did not restart");
+                        Back();
+                        if(panel!=Panel.Settings) throw new Exception("Lost settings");
+                        Back();
+                        if(panel!=Panel.Title) throw new Exception("Lost title");
+                        break;
                     case 12:
                         StartValley();
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
@@ -715,6 +731,7 @@ namespace Hills
                         break;
                     case 180:
                         StartValley();
+                        town.SetLesson(Lesson.Harvest);
                         Steer(Vector2.right*36);
                         Advance(.5f);
                         if(!town.Walked || !Save()) throw new Exception("Guided walk");
@@ -750,11 +767,11 @@ namespace Hills
                         ConfirmSpot();
                         Advance(8);
                         if(!town.DeliveredGrain) throw new Exception("guided grain");
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         Advance(210-age);
                         if(!Save()) throw new Exception("night save");
                         StartValley(saved);
-                        if(town.Guidance || town.Phase!="Night" || town.Beds<2) throw new Exception("restore first night");
+                        if(town.Tutorial!=Lesson.Off || town.Phase!="Night" || town.Beds<2) throw new Exception("restore first night");
                         Village();
                         Centre();
                         zoom=world.Size=10;
@@ -891,7 +908,7 @@ namespace Hills
                         world.Refresh(10);
                         if(world.transform.Find("Woodland visitor").gameObject.activeSelf) throw new Exception("Visitor lingered");
                         StartValley();
-                        StartLesson(true);
+                        StartTutorial(Lesson.Iron);
                         toast="";
                         break;
                     case 252: Shot("IronLesson"); break;
@@ -925,7 +942,7 @@ namespace Hills
                         if(!Save()) throw new Exception("Save partial swing");
                         StartValley(saved);
                         Advance(3);
-                        if(!town.ForgeGuide || town.Workers[0].Ore!=6 || town.Veins[2]!=0 || town.MiningDuration!=54)
+                        if(town.Tutorial!=Lesson.Iron || town.Workers[0].Ore!=6 || town.Veins[2]!=0 || town.MiningDuration!=54)
                             throw new Exception("Restore partial swing");
                         Back();
                         town.MoveTo(0,1);
@@ -952,7 +969,7 @@ namespace Hills
                             throw new Exception("Give iron tool");
                         StartValley(saved);
                         if(!town.Workers[neighbour].IronTool || town.Workers[0].Gear!=Gear.None ||
-                            town.Workers[0].Practice[(int)Gear.Pickaxe]!=Worker.Trained || !town.ForgeGuide)
+                            town.Workers[0].Practice[(int)Gear.Pickaxe]!=Worker.Trained || town.Tutorial!=Lesson.Iron)
                             throw new Exception("Restore training and gift");
                         Debug.Log("VALLEY steward, iron guidance, partial mining, practice and iron handoff passed");
                         StartValley();
@@ -1099,7 +1116,6 @@ namespace Hills
                         return;
                     case 311: case 312: case 313: case 314:
                         StartValley();
-                        town.Guidance=false;
                         world.Turn(frame-311);
                         var patch=town.Finds[0];
                         world.Focus(patch.X,patch.Z);
@@ -1126,12 +1142,11 @@ namespace Hills
                         if(gardenTool!=PlotKind.Harvest || town.HasTarget) throw new Exception("Select ripe grain");
                         ConfirmSpot();
                         Advance(12);
-                        if(!town.DeliveredGrain || orders || town.Guidance) throw new Exception("Direct delivery");
+                        if(!town.DeliveredGrain || orders || town.Tutorial!=Lesson.Off) throw new Exception("Direct delivery");
                         Debug.Log("VALLEY direct selection, interruption and harvest passed at bearing "+(frame-311));
                         return;
                     case 315:
                         StartValley();
-                        town.Guidance=false;
                         world.Focus(0,0);
                         zoom=world.Size=2.8f;
                         Shot("PersonalGate0");
@@ -1144,7 +1159,6 @@ namespace Hills
                         return;
                     case 320:
                         StartValley();
-                        town.Guidance=false;
                         SuggestPlot();
                         var planted=gardenCell.Value;
                         ConfirmSpot();
@@ -1251,7 +1265,6 @@ namespace Hills
                         return;
                     case 332:
                         StartValley();
-                        town.Guidance=false;
                         var returner=town.Workers[town.Controlled];
                         if(!returner.Add(Good.Grain,1,true)) throw new Exception("Pack a sheaf");
                         town.MoveTo(2,3);
@@ -1313,7 +1326,6 @@ namespace Hills
                         Shot("ResidentGuide");
                         return;
                     case 338:
-                        town.Guidance=false;
                         SuggestPlot();
                         var retained=gardenCell;
                         RequestVillage();
@@ -1466,7 +1478,6 @@ namespace Hills
                         return;
                     case 352:
                         StartValley();
-                        town.Guidance=false;
                         town.Stock[(int)Good.Plank]=9;
                         town.Stock[(int)Good.Stone]=6;
                         town.Iron=1;
@@ -1511,7 +1522,7 @@ namespace Hills
                         return;
                     case 410:
                         StartValley();
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         var owner=town.Workers[0];
                         town.Iron=1;
                         town.Stock[(int)Good.Plank]=6;
@@ -1606,7 +1617,6 @@ namespace Hills
                         return;
                     case 365:
                         StartValley();
-                        town.Guidance=false;
                         if(!town.FishFromShore()) throw new Exception("Fishing order");
                         Advance(5);
                         var fisher=town.Workers[town.Controlled];
@@ -1630,7 +1640,6 @@ namespace Hills
                         return;
                     case 367:
                         StartValley(null,Valley.Crown);
-                        town.Guidance=false;
                         if(town.MoveTo(-116,83)!="") throw new Exception("Far journey");
                         town.Tick(150);
                         if(!town.Known(-116,83) || !town.BuildRoad(-116,83,-115,83)) throw new Exception("Distant paving");
@@ -1653,7 +1662,6 @@ namespace Hills
                         // Isolate bridge work with a spare plank after founding.
                         town.Stock[(int)Good.Plank]++;
                         TakeCharge(false);
-                        town.Guidance=false;
                         toast="";
                         if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
                         Open(Panel.Construct);
@@ -1680,7 +1688,6 @@ namespace Hills
                         return;
                     case 372:
                         StartValley(null,Valley.Crown);
-                        town.Guidance=false;
                         if(town.MoveTo(-12,-28)!="") throw new Exception("Beach walk");
                         Advance(28);
                         if(!town.Known(-12,-29) || !town.FishFromShore()) throw new Exception("Sea fishing");
@@ -1715,7 +1722,6 @@ namespace Hills
                             throw new Exception("Founding recovery");
                         difficulty=Difficulty.Hard;
                         BeginRole(false);
-                        town.Guidance=false;
                         if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
                         for(int i=0;i<110;i++) Advance(.05f);
                         if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
@@ -1736,9 +1742,67 @@ namespace Hills
                         Debug.Log("VALLEY starting difficulty, fishing camera and founding passed");
                         return;
                     case 377:
+                        ClearScene();
+                        difficulty=Difficulty.Normal;
+                        teachRole=false;
+                        Open(Panel.Roles);
+                        Shot("FreeChoice");
+                        return;
+                    case 378:
+                        BeginRole(false);
+                        if(town.Tutorial!=Lesson.Off || town.HallReady) throw new Exception("Free play default");
+                        toast="";
+                        Shot("FreeResident");
+                        return;
+                    case 379:
+                        if(!town.FishFromShore()) throw new Exception("Day one free fishing");
+                        Advance(1);
+                        site=0;
+                        Open(Panel.Tutorials);
+                        StartTutorial(Lesson.Resident);
+                        if(site>=0 || follow>=0 || panel!=Panel.Map) throw new Exception("Inspector hid lesson");
+                        TurnLesson(1);
+                        if(town.Workers[0].Task!=Work.Fishing || !Save()) throw new Exception("Tutorial interrupted cast");
+                        StartValley(saved);
+                        if(town.LessonPage!=1 || town.Tutorial!=Lesson.Resident) throw new Exception("Tutorial page restore");
+                        toast="";
+                        Shot("ResidentLesson");
+                        return;
+                    case 380:
+                        StartTutorial(Lesson.Off);
+                        if(town.Workers[0].Task!=Work.Fishing || !Save()) throw new Exception("Dismissal interrupted cast");
+                        StartValley(saved);
+                        Advance(21);
+                        if(town.Tutorial!=Lesson.Off || town.Fish!=1 || town.MoveTo(-7,1)!="") throw new Exception("Free exploration");
+                        Advance(7);
+                        Open(Panel.Tutorials);
+                        Shot("Tutorials");
+                        return;
+                    case 381:
+                        teachRole=true;
+                        BeginRole(true);
+                        if(town.Tutorial!=Lesson.Village || !town.Sites[0].Suspended) throw new Exception("Village tutorial start");
+                        Shot("VillageLesson");
+                        return;
+                    case 382:
+                        TurnLesson(1);
+                        TurnLesson(-1);
+                        if(town.LessonPage!=0) throw new Exception("Previous page");
+                        for(int i=0;i<Town.RolePages;i++) TurnLesson(1);
+                        Advance(40);
+                        if(town.Tutorial!=Lesson.Off || town.HallReady || !town.Sites[0].Suspended ||
+                            town.Available(Good.Plank)!=3) throw new Exception("Lesson ordered work");
+                        teachRole=true;
+                        BeginRole(false);
+                        if(town.Tutorial!=Lesson.Resident) throw new Exception("Resident opt-in");
+                        Shot("ResidentWalk");
+                        return;
+                    case 383:
+                        Debug.Log("VALLEY role tutorials, free exploration, fishing, skip and restore passed");
                         frame=389;
                         return;
                     case 390:
+                        teachRole=false;
                         difficulty=Difficulty.Normal;
                         BeginRole(true);
                         if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
