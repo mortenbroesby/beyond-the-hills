@@ -1962,6 +1962,22 @@ namespace Hills
                         frame=419;
                         return;
                     case 420:
+                        if(!visit.Place(40,Furnishing.Chest) || !visit.Place(32,Furnishing.Chest))
+                            throw new Exception("Adjacent chest layout");
+                        bool overlappingPick=false;
+                        for(int turn=0;turn<4;turn++)
+                        {
+                            var lid=world.ChestLidPixel(40);
+                            if(visit.Anchor(world.FloorCell(lid))==32) overlappingPick=true;
+                            RoomTap(lid);
+                            if(selectedFurniture!=40) throw new Exception("Adjacent lid selected the wrong chest");
+                            world.TurnRoom(1);
+                        }
+                        visit.Remove(selectedFurniture);
+                        if(!overlappingPick || visit.Anchor(32)!=32 || !visit.Open(40))
+                            throw new Exception("Adjacent chest removal");
+                        visit.Remove(32);
+                        selectedFurniture=-1;
                         RoomTap(world.RoomPixel(67));
                         Advance(.4f);
                         Advance(.05f);
