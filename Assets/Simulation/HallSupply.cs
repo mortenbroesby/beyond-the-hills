@@ -55,6 +55,12 @@ namespace Hills
             int count = 0;
             foreach (Site site in sites)
             {
+                // Until completion these can still be recovered by cancelling.
+                if (!site.Complete)
+                {
+                    if (g == Good.Plank) count += site.Planks;
+                    if (g == Good.Stone) count += site.Stones;
+                }
                 count += site.Stores[(int)g];
                 if (site.Ready == g) count += site.ReadyCount;
             }

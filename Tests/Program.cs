@@ -2087,6 +2087,24 @@ int pavedTicks=Arrival(true)+1, meadowTicks=Arrival(false)+1;
 Check(pavedTicks < meadowTicks, "Road must shorten a real delivery");
 Console.WriteLine($"Passed road planning and plank arrival after the choice ({meadowTicks} ticks over grass, {pavedTicks} paved).");
 
+{
+    var t=new Town();
+    Check(t.Place(Kind.Bakery,-8,-4),"Bakery balance fixture");
+    Until(t,()=>t.Sites[1].Stones==1);
+    Check(t.Reserved(Good.Plank)==1 && t.Reserved(Good.Stone)==1 &&
+        t.Balance(Good.Plank)==0 && t.Balance(Good.Stone)==0,"Staged supplies remain held");
+    t.Suspend(1);
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    t.Cancel(1);
+    foreach(var good in new[] {Good.Plank,Good.Stone})
+        Check(t.Balance(good,true)==0 && t.Balance(good)==0,"Cancellation across dawn keeps both days balanced");
+    t=new Town();
+    Check(t.Place(Kind.Bakery,-8,-4),"Completed bakery fixture");
+    Until(t,()=>t.Sites[1].Complete);
+    Check(t.Balance(Good.Plank)==-1 && t.Balance(Good.Stone)==-2,"Construction spends staged materials at completion");
+}
+
 var salvaged = new Town();
 salvaged.Place(Kind.Bakery, -8, -4);
 Until(salvaged, () => salvaged.Sites[1].Stones == 1);

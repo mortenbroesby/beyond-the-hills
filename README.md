@@ -60,7 +60,7 @@ Open **Goods** to check free hammers and stock. The camp holds four of each list
 
 ### Where did the bread go?
 
-Open [Goods](captures/DailyGoods.png) to see how much each supply has changed since dawn. From day two, **Yesterday** switches the last column to the previous day's net change. Stock, carried and held are always live. A porter taking flour to the bakery changes where that flour is, while the village total stays the same. Use **Trading post** on this panel to check prices or choose Visit.
+Open [Goods](captures/DailyGoods.png) to see how much each supply has changed since dawn. From day two, **Yesterday** switches the last column to the previous day's net change. Stock, carried and held are always live. Unfinished buildings hold their delivered materials until completion. Cancelling returns them without a gain or loss. A porter taking flour to the bakery changes where that flour is, while the village total stays the same. Use **Trading post** on this panel to check prices or choose Visit.
 
 Tap **Bread** at the top of the village or **Goods → Bread report**. The [report](captures/BreadReport.png) shows opening and closing totals, loaves baked, eaten at supper and used for biscuits. Other changes include trade and transfers to or from personal packs. A loaf still travelling counts towards the total but cannot feed anyone at the hall yet.
 
