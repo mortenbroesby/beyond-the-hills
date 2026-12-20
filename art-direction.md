@@ -1,6 +1,6 @@
 # Beyond the Hills · Nordic art direction
 
-**Owner-approved visual direction · 19 December 2026.** This is the visual authority for the game. It supersedes the earlier medieval and contemporary treatments. The [game manual](game-design.md) remains authoritative for mechanics. The [README](README.md#build-and-check) describes what players can do today.
+**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). Hold production of the new cast and village until the owner selects a target.
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
@@ -10,21 +10,22 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
-The [original brief](art/references/nordic/00-Beyond-the-Hills-Art-Brief.md) and its five PNGs are preserved as supplied in [the local reference folder](art/references/nordic/). The brief retains its Drive links for provenance. Use the local copies below when working offline. Every image here is concept art. [Game captures](README.md#captures) record the actual build.
+**Owner direction · 20 December 2026.** A more naturalistic Scandinavian landscape with detailed materials and softer colours. Aim for silvery birch, weathered timber, restrained iron red, mossy granite and cool shallow water. Keep the highest contrast around the worker, the cargo and the threshold. Compare a freshly cut plank against wet bark in the same light. At a distance simplify small detail before increasing saturation.
 
-| Reference | What to take from it | Where its authority ends |
-| --- | --- | --- |
-| [01 · Green Troll Menu](art/references/nordic/01-Green-Troll-Menu.png) | Sleeping troll identity for the village badge | The title treatment and background are retired. Follow the [fjord menu](#first-interaction). |
-| [02 · Isometric Settlement](art/references/nordic/02-Isometric-Settlement.png) | Primary gameplay view. District composition, aligned footprints, scale relationships, transport and HUD | Derive angles from the camera. The painted population, quantities and buildings imply no new game state. |
-| [03 · Valley Folk](art/references/nordic/03-Valley-Folk.png) | Silhouette, work clothes, expression, age and personality | Translate the portrait detail to the gameplay distance and camera. |
-| [04 · Settings Layout](art/references/nordic/04-Settings-Layout.png) | Supporting sketch for spacing, grouping, hierarchy and a clear way back | Replace the orange accent. The example tabs and switches are not a feature list. |
-| [05 · First Delivery Layout](art/references/nordic/05-First-Delivery-Layout.png) | Supporting sketch for the first tip, current activity and selected plot | Use 02 geometry and green highlights. Discard the instruction that simply selecting a plot reroutes goods. |
+The first review concerns the landscape and material language. Keep the current cast, troll and fjord menu in the game pending separate direction. Preserve readable hands, work clothes and recognisable faces at personal zoom. Test all proportions in the fixed camera.
 
-Retire the red-berry and orange-sun title variants. The three older images directly under [art/references](art/references/) remain historical evidence only. Existing game textures and screenshots also have no authority over the new look.
+![Candidate material study showing a weathered red sawmill, shallow stone stream and timber frame](art/references/3d/stream-mill.png)
+
+*Stream mill · candidate concept generated for review. Use it to judge surface detail, palette and contrast. Derive camera angles, clearances and walking distances from Unity. The wheel, saw and carrying pose still need in-engine verification.*
+
+1. **Production constraints.** Keep the [fixed camera](#projection), working routes and legible loads. Existing menu, loading and personal control decisions stand.
+2. **Candidate direction.** Review a close resident and district together. Judge the distinction between log and plank, recognisable adults, believable hands, readable entrances, quiet ground and clear walking routes. Record owner decisions here before commissioning variants.
+3. **Runtime evidence.** [Player captures](README.md#captures) show what exists. They are the comparison baseline.
+4. **Historical only.** The [original brief and studies 01–05](art/references/nordic/) document the illustrated build. Their proportions, palettes, layout and sprite production instructions no longer define the 3D target. Keep reference material outside Unity.
 
 ## The valley
 
-![Gameplay concept 02. Timber mill and bridge, building frame and working paths in a Scandinavian valley](art/references/nordic/02-Isometric-Settlement.png)
+The following place and clothing notes describe the starting point for review.
 
 **Place.** A timeless Scandinavian working landscape. Use red and ochre painted boards, white corner trim, mossy shingles, restrained carved details and open work bays. Give a sawmill a waterwheel and visible cutting floor. Let an oven, a striped awning and a stack of flour sacks identify a bakery. Avoid castle-town silhouettes, conspicuously modern machinery and ornamental clutter that hides entrances.
 
@@ -34,19 +35,21 @@ Retire the red-berry and orange-sun title variants. The three older images direc
 
 **Light and scale.** Use warm daylight, consistent shadow direction and contact shadows where feet, stacks and foundations touch the ground. Use doors, a worker, a board and a cart as shared scale references. At settlement zoom a load must read against the road. At neighbourhood zoom the destination and work area should be apparent. Close up, reveal joinery, stitching and grain without replacing the scene.
 
-**Folklore.** Keep Nordic mythology playful and easy to overlook. The rock troll beside the water in 02, the nisse at the fence in 01 and the quiet carved stone in 05 suggest how to do it. Keep these out of the way of routes, selection marks and stock. A sleeping stone need not promise a quest. [Decision 06](game-design.md#decision-06) governs when the extraordinary changes everyday work.
+**Folklore.** Keep Nordic mythology playful and easy to overlook. A weathered boulder might blink while a porter passes. Keep these out of the way of routes, selection marks and stock. A sleeping stone need not promise a quest. [Decision 06](game-design.md#decision-06) governs when the extraordinary changes everyday work.
 
 **The edge of discovery.** Keep the [unexplored valley](captures/Habitats.png) quiet. Fade pine green to pure black eight walking steps beyond the known edge. Let a narrow band of pale, slowly moving vapour trace the [routes people have opened](captures/Valley.png). Low plants disappear into the mist. Judge a tree by where its trunk meets the ground so the crown stays whole. Preserve the same boundary at every zoom.
 
 ## People
 
-![Wardrobe concept 03. Six valley residents in practical knitwear, overalls, aprons and outdoor layers](art/references/nordic/03-Valley-Folk.png)
+For the 3D trial, evaluate one rig on two residents in motion. Keep portraits as interface assets.
 
 Combine heritage knits and embroidery with familiar work jackets, dungarees, rolled cuffs, aprons and sturdy boots. Distinguish residents by posture, build, hair and work gear before relying on fine patterns. Preserve variety of age, skin tone and expression. A saw, basket or pack should help identify work without becoming a permanent substitute for an actual load.
 
 **Marta** is the first test. Keep her braid, red knitted cap, patterned sweater, blue work dungarees and boots readable. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
 
 ### Current cast
+
+Historical hybrid implementation only. Do not reproduce this sheet pipeline for new 3D residents.
 
 Give adults distinct ages, smaller eyes and sturdy working proportions. Keep the warmth in the fabrics and expressions. For wildlife, use field-guide proportions and alert, understated gestures.
 
@@ -73,7 +76,7 @@ Keep a controlled resident’s silhouette clear at every zoom. Use the portrait 
 
 **Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Keep the resting map quiet. The troll is the entry point. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
-**Valley.** Use [02](art/references/nordic/02-Isometric-Settlement.png) for the visual language. The earlier permanent HUD distribution in 05 is superseded.
+**Valley.** Keep the map quiet during the visual transition.
 
 | State | What to show |
 | --- | --- |
@@ -89,17 +92,19 @@ The [Unity interface](Assets/Play/Interface.cs) separates inspection, placement 
 
 ## Current assessment
 
-Compare the [captures](README.md#captures) with the ranked references. The following points describe the Unity sources. The projection checks below include the Unity player and the earlier Godot comparison.
+Compare the [captures](README.md#captures) with the approved target once selected. The following points describe the Unity sources. The projection checks below include the Unity player and the earlier Godot comparison.
 
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
 | First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that the road stays distinct from a worn path at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
-| People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Compare clothing with 03. Check cargo recognition and overlapping figures at the hall. |
+| People | [Eight individually illustrated workers](Assets/World/Workers.cs). | Review clothing on the shared rig. Check cargo recognition and overlapping figures at the hall. |
 | Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
 
 ### Reusing the illustrations
+
+Maintenance notes for the current build only.
 
 The [building stages](Assets/Resources/Frames.png) use three consecutive cells per buildable kind in reading order, wrapping at five columns. Rebuild the atlas with `swift Tools/frames.swift` on macOS. Compare [the cottage sequence](README.md#captures) with reference 02. Keep people and delivered goods separate from the timberwork.
 
@@ -137,6 +142,6 @@ The candidate retained equal lengths at sizes 16 and 5 (36.74 and 117.58 px resp
 
 ## Proposed sequence
 
-Keep the working projection and economy. Review the [title and delivery](README.md#captures) at three scales before extending the kit. Next check foot contact and grip on each load, then moving machinery and a quiet folklore detail. Inspect tall-object occlusion in motion before choosing between layered illustrations and a shallow mesh. Keep input, scene and simulation tests together.
+Follow the [migration roadmap](openspec/roadmap.md). Review the replacement identity and carried timber before modelling the full resident. Keep the working projection and economy.
 
-**Evidence for approval.** Run the [headless and windowed checks](README.md#build-and-check). Keep the [economic tests](Tests/Program.cs) for priority, interruption, recovery, cancellation and conservation. Verify inspection alone makes no order, priority leaves dispatched goods in transit and suspension recalls the worker without losing staged supplies. Test keyboard and mouse, persisted preferences, focus return, both pause states, reset and quit cancellation, and a small window. Capture title, settings, opening view and a busy delivery at far, middle and near zoom from the packaged game. Record device, resolution, timings, placeholders, untested paths and the largest remaining mismatch. Compare with 01–03 and the current baseline before scaling production.
+**Evidence for approval.** Run the [headless and windowed checks](README.md#build-and-check). Keep the [economic tests](Tests/Program.cs) for priority, interruption, recovery, cancellation and conservation. Verify inspection alone makes no order, priority leaves dispatched goods in transit and suspension recalls the worker without losing staged supplies. Test keyboard and mouse, persisted preferences, focus return, both pause states, reset and quit cancellation, and a small window. Capture title, settings, opening view and a busy delivery at far, middle and near zoom from the packaged game. Record device, resolution, timings, placeholders, untested paths and the largest remaining mismatch. Compare with the approved 3D target and the current baseline before scaling production.

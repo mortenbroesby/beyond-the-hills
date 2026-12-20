@@ -18,9 +18,7 @@ By midday the first loaves are cooling. A porter loads bread for the expedition 
 
 She returns at dusk with a recipe from an abandoned mill. The baker can now make biscuits that will keep for a longer journey. The oven is already busy. How much time can you spare from tomorrow's bread? A second oven might help. Then again, the baker spent half the morning waiting for flour.
 
-![Nordic settlement concept with a red watermill, timber frame, handcarts and a sleeping troll by the bridge](art/references/nordic/02-Isometric-Settlement.png)
-
-*Owner-approved [Nordic gameplay concept](art-direction.md#the-valley). The larger population, structures and HUD are aspirations. Read it as a place where decisions leave traces. A busy junction, a quiet workshop and a full cart should each be worth investigating.*
+[Visual direction under review](art-direction.md#reference-order) · [Playable settlement](captures/Settlement.png) · [3D roadmap](openspec/roadmap.md)
 
 ## Contents
 
@@ -459,7 +457,7 @@ The meaningful ending is another decision. After the party returns, let the play
 
 ## Reading the valley
 
-The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. Use [02 for the settlement](art/references/nordic/02-Isometric-Settlement.png) and [03 for its people](art/references/nordic/03-Valley-Folk.png).
+The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. The previous illustration references are historical. See the [3D review](art-direction.md#reference-order).
 
 The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#captures) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
 
@@ -590,7 +588,7 @@ Personal controls reviewed against `18ef768` with the selection marker removed i
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
 | [22 · Resources](#decision-22) | Managed firs, renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
-| [24 · Transport](#decision-24) | Walking and individual loads. No vehicles. [Workers](Assets/World/Workers.cs) |
+| [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
 | [27 · Interface](#decision-27) | Portrait and camera follow identify the resident. Personal tools still open through the portrait and lesson shortcuts. Site and goods inspection remain available. The direct action trial remains proposed. No district overlays. [Interface](Assets/Play/Interface.cs) |
