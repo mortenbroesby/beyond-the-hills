@@ -87,6 +87,40 @@ namespace Hills
         public static Rect PortraitRegion(int i) =>
             new Rect(256+PortraitX[i]-125+48,i%4*256+(i==5 ? 2 : 0),154,154);
 
+        public RenderTexture HeroPortrait { get; private set; }
+
+        // Capture the same head and coat once, before the rig starts walking.
+        void MakePortrait(Walker actor)
+        {
+            actor.Model.Pose(0,0,Good.None,0);
+            var body=actor.Body.gameObject;
+            int layer=body.layer;
+            var camera=new GameObject("Hero portrait").AddComponent<Camera>();
+            camera.enabled=false;
+            try
+            {
+                body.layer=30;
+                camera.cullingMask=1<<body.layer;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=Color.clear;
+                camera.orthographic=true;
+                camera.orthographicSize=.155f;
+                camera.nearClipPlane=.1f;
+                camera.farClipPlane=2;
+                camera.transform.rotation=Quaternion.Euler(4,158,0);
+                camera.transform.position=actor.Root.position+Vector3.up*.963f-camera.transform.forward;
+                HeroPortrait=Keep(new RenderTexture(160,160,16));
+                camera.targetTexture=HeroPortrait;
+                camera.Render();
+            }
+            finally
+            {
+                body.layer=layer;
+                camera.targetTexture=null;
+                Destroy(camera.gameObject);
+            }
+        }
+
         Material figureWood,figureKnit;
         void Figures()
         {
@@ -121,6 +155,7 @@ namespace Hills
                     Model=model, Body=Draw("Walk",model.Skin,knit,root),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
+                if(w.Adventurer) MakePortrait(walkers[i]);
             }
         }
 

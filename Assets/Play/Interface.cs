@@ -35,7 +35,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
-            if(index==Worker.HeroFace) { Emblem(x,y,size,7); return; }
+            if(index==Worker.HeroFace) { GUI.DrawTexture(new Rect(x,y,size,size),world.HeroPortrait); return; }
             Rect region=ValleyWorld.PortraitRegion(index);
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
         }

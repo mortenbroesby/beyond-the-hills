@@ -170,7 +170,7 @@ namespace Hills
             if(town.AtPost)
             {
                 Card(x,y,232,96);
-                Label(x+5,y+5,222,31,"Trading post · "+town.Coins+" coins",17,true,Gold);
+                Label(x+5,y+5,222,31,"Trading post · "+Purse,17,true,Gold);
                 if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade",true)) ShowPost();
                 return;
             }

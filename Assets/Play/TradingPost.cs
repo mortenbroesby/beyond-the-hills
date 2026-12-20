@@ -5,6 +5,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         string postReceipt="";
+        string Purse => town.Coins==1 ? "1 coin" : town.Coins+" coins";
 
         void ShowPost()
         {
@@ -40,7 +41,7 @@ namespace Hills
         {
             if(!town.Trade(good,buy)) return;
             postReceipt=(buy ? "Bought " : "Sold ")+good.ToString().ToLowerInvariant()+
-                (buy ? "  ·  −" : "  ·  +")+Town.Price(good,buy)+" coins";
+                (buy ? "  ·  −" : "  ·  +")+Town.Price(good,buy)+(Town.Price(good,buy)==1 ? " coin" : " coins");
             if(!Save()) postReceipt="Trade made · Could not save";
         }
 
@@ -49,7 +50,7 @@ namespace Hills
             float x=(W-336)/2,y=(H-482)/2;
             StonePanel(new Rect(x,y,336,482));
             Label(x+8,y+5,200,43,"Trading post",22,true,Gold);
-            Label(x+199,y+6,87,42,town.Coins+" coins",16,true,Cream);
+            Label(x+199,y+6,87,42,Purse,16,true,Cream);
             if(Dismiss(new Rect(x+287,y+4,44,44))) { Back(); return; }
             bool here=town.AtPost;
             int hero=town.Adventurer;

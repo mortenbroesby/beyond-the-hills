@@ -21,7 +21,8 @@ namespace Hills
         public int Coins;
         public int PostX => -Math.Sign(CrossingX)*15;
         public const int PostZ=-5;
-        public bool AtPost => CanArrangePack && Workers[Controlled].X==PostX && Workers[Controlled].Z==PostZ+1;
+        public bool AtPost => CanArrangePack && Parent(Fine(Workers[Controlled].X))==PostX &&
+            Parent(Fine(Workers[Controlled].Z))==PostZ+1;
         // The guest always joins last. Departures only remove townspeople.
         public int Adventurer => Workers.Count>0 && Workers[Workers.Count-1].Adventurer ? Workers.Count-1 : -1;
         public int Villagers => Adventurer<0 ? Workers.Count : Workers.Count-1;

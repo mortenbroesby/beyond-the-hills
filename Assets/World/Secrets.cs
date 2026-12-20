@@ -54,7 +54,7 @@ namespace Hills
                 {
                     Color stripe=i%2==0 ? Ochre : Dye(0xffe6b2);
                     Board(new Vector3(i*.24f,1.45f,-.69f),new Vector3(.242f,.06f,.8f),stripe,Quaternion.Euler(-14,0,0));
-                    Block(i*.24f,1.29f,-1.07f,.241f,.16f,.05f,stripe);
+                    Block(i*.24f,1.29f,-1.07f,.239f,.16f,.05f,stripe);
                 }
                 return Join("Market awning");
             }

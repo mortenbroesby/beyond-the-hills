@@ -1,6 +1,6 @@
 - [x] 1. Test access on every map, capacity, reserves, rates, recruitment, work exclusion, trips and restore.
 - [x] 2. Implement the post, exchange and persistent independent guest.
-- [ ] 3. Connect directions, world selection, trading, recruitment, control and expedition UI.
+- [x] 3. Connect directions, world selection, trading, recruitment, control and expedition UI.
 - [ ] 4. Verify Release tests, strict specs, coverage and Mac player visits in both orientations. Update design and player guide.
 - [ ] 5. Play on a physical phone and assess long-term prices and hero identity.
 - [ ] 6. Review direct gate access, singular balance and the hero portrait after restore.

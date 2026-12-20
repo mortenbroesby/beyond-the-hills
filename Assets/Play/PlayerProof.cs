@@ -2256,7 +2256,7 @@ namespace Hills
                         Exchange(Good.Log,false);
                         Exchange(Good.Log,false);
                         Exchange(Good.Stone,true);
-                        if(town.Coins!=1 || town.Available(Good.Stone)!=1) throw new Exception("Timber trade");
+                        if(Purse!="1 coin" || town.Available(Good.Stone)!=1) throw new Exception("Timber trade");
                         Shot("PostPrices");
                         return;
                     case 461:
@@ -2264,7 +2264,7 @@ namespace Hills
                         if(!Personal || town.Adventurer<0 || town.Controlled!=town.Adventurer) throw new Exception("Runa");
                         StartValley(saved);
                         if(town.Coins!=1 || town.Adventurer<0 || town.Controlled!=town.Adventurer ||
-                            town.InviteHero() || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
+                            !world.HeroPortrait || town.InviteHero() || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
                         Advance(28);
                         if(!town.AtHall) throw new Exception("Guest walk");
                         toast="";

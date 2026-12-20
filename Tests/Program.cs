@@ -400,6 +400,9 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(!t.AcrossRiver(t.PostX,Town.PostZ) && !t.AtPost && !t.InviteHero() &&
         !t.Trade(Good.Log,false),"Visit before dealing");
     Explore(t,t.PostX,Town.PostZ+1);
+    t.Workers[t.Controlled].X+=.18f;
+    Check(t.AtPost,"Allow manual steering within the post entrance");
+    t.Workers[t.Controlled].X=t.PostX;
     Check(t.AtPost && t.Coins==0 && !t.Trade(Good.Stone,true),"Arrive without free money");
     t.Stock[(int)Good.Log]=2;
     int seeds=t.FirSeeds;
@@ -412,6 +415,13 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.Trade(Good.Plank,false) && !t.Trade(Good.Plank,false) && t.Coins==2,"Protect founding planks");
     t.Stock[(int)Good.Stone]=t.BinLimit;
     Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
+    Check(!t.CanPlace(Kind.Cottage,t.PostX,Town.PostZ),"Keep the public entrance clear");
+    foreach(var item in Enum.GetValues<Good>())
+    {
+        if(item==Good.None) continue;
+        Check(Town.Price(item,true)>Town.Price(item,false) && Town.Price(item,false)>0,
+            "Every offer has a spread");
+    }
     int people=t.Workers.Count, supper=t.SupperCost, original=t.Controlled;
     Check(t.InviteHero() && !t.InviteHero() && t.Workers.Count==people+1 && t.Villagers==people &&
         t.SupperCost==supper && t.Coins==2 && !t.Appoint(t.Adventurer),"One free guest with separate board");
@@ -429,6 +439,8 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.SendHero(t.Adventurer,0) && t.ValidJourney(),"Delegate a trip to the hero");
     Until(t,()=>t.Hero==null);
     Check(guest.Task==Work.Standby && t.Slate==2,"Return from adventure");
+    Check(t.TakeControl(t.Adventurer) && !t.AtPost && !t.Trade(Good.Stone,false) &&
+        t.Coins==2 && t.TakeControl(original),"Scout cannot trade remotely after a journey");
     t.Tick(Town.DaySeconds);
     Check(t.LastDiners==people && guest.MissedMeals==0 && guest.Task==Work.Standby,"Independent supper");
 }
