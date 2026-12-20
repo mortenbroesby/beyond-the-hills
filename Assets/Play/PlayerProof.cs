@@ -2647,6 +2647,11 @@ namespace Hills
         // Independent, uncropped reference for both sides of the fog frontier.
         internal void VerifyDiscovery()
         {
+            if(parked.Count>GroveLimit) throw new Exception("Woodland retention limit");
+            foreach(var pair in parked)
+                if(planted.Contains(pair.Key) || !Nearby(pair.Key) || pair.Value.root.gameObject.activeSelf ||
+                   pair.Value.root.parent!=transform || BankDistance(pair.Key.x,pair.Key.y)<1.5f)
+                    throw new Exception($"Invalid inactive decoration {pair.Key}");
             var pixels=knowledge.GetPixels32();
             var full=new float[pixels.Length];
             int count=0;
