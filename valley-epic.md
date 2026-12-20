@@ -4,6 +4,8 @@ A player should be able to spend a week as one villager, come home to a settleme
 
 This is the delivery checklist for the [game manual](game-design.md). The numbered decisions remain the design authority. Values such as training thresholds and patch frequency are tuning for this playable slice. Combat, migration and winter remain outside this epic.
 
+[Next resident milestones](openspec/resident-roadmap.md) cover personal storage, crafting and the first week.
+
 ## Starting point
 
 Verified on main at `f15b4d9`. [Play instructions](README.md#first-valley) and [implementation index](game-design.md#implementation-index) describe the controls.

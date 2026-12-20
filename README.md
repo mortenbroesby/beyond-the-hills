@@ -1,6 +1,6 @@
 # Beyond the Hills
 
-[3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
+[Resident roadmap](openspec/resident-roadmap.md) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
