@@ -7,3 +7,7 @@ Separate unprivileged tests from a main-only licensed build using a restricted G
 Keep the Mac queue authoritative during trials. Only switch after proof, draining pending work and stopping the installed agent before enabling a single ordered cloud publisher. Keep valley.yml numbering, release ZIP, Pages and public URL. Verify the live SHA before advancing. On failure stop the cloud publisher before restarting the Mac at the last verified release. Do not publish a stale rerun over a newer release.
 
 Before license setup, rehearse packaging and smoke tests with a checksum-pinned published player in a separate unprivileged job. Use short-lived browser evidence only.
+
+## Licensed proof
+
+Use a main-only manual workflow with a read-only token and the unity-build environment restricted to main. Use the same digest and Unity licensing client Personal mode as GameCI CLI v0.1.83. Keep login separate from project execution. Never print licensing logs or store credentials with the player. Return only the disposable machine's seat, including on build failure. Stop on authentication or seat errors. Do not change Hub or weaken account controls. Use the manual run number for this isolated rehearsal. Cutover will use the existing push workflow number.

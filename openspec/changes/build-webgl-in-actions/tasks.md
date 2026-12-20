@@ -6,6 +6,7 @@
 - [ ] 3. Prove a nonpublishing build, Linux packaging and browser checks.
 - [ ] 4. Cut over once, verify live release and rollback instructions.
 
+- [ ] 2a. Verify the isolated runner login and seat return before considering cutover.
 ## Evidence
 
 - [First image pull](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50637608907) took 110 seconds. The image reported 15,486,224,878 bytes. After removing unused SDKs and pulling, 89,603 MiB remained. Capacity varies by runner.

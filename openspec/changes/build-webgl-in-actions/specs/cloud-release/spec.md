@@ -27,3 +27,8 @@ The project SHALL build and publish tested main pushes on standard hosted runner
 
 - **WHEN** a pinned existing release is replayed without editor credentials
 - **THEN** Linux packaging rejects mismatched versions or missing assets and a browser loads the repacked game in both layouts with screenshots, without claiming a new build
+
+#### Scenario: Runner seat lifecycle
+
+- **WHEN** a main-only trial requests a Unity Personal seat
+- **THEN** only the licensing step receives the account credentials, activation failure blocks export and the runner attempts to return its own seat even after an unsuccessful export
