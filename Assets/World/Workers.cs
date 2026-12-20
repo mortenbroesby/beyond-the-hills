@@ -167,11 +167,9 @@ namespace Hills
                     // Work from the far corner of an occupied tile. Leave the
                     // small plants visible while the villager tends the bed.
                     var tile=new Vector2Int(RoundToInt(pos.x),RoundToInt(pos.y));
-                    if (gardenTiles.Contains(tile))
-                    {
-                        float reach=1-SmoothStep(0,1,Vector2.Distance(pos,tile)*2);
-                        pos+=new Vector2(.51f,-.51f)*reach;
-                    }
+                    float reach=1-SmoothStep(0,1,Vector2.Distance(pos,tile)*2);
+                    if(firTiles.ContainsKey(tile)) pos-=new Vector2(.45f,.45f)*reach;
+                    else if(gardenTiles.Contains(tile)) pos+=new Vector2(.51f,-.51f)*reach;
                 }
                 float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;

@@ -6,7 +6,7 @@ namespace Hills
 {
     internal static class FirModel
     {
-        internal static Mesh Build(int seed)
+        internal static Mesh Build(int seed,int tiers=10)
         {
             var random=new System.Random(seed);
             float Range(float a,float b) => Lerp(a,b,(float)random.NextDouble());
@@ -84,11 +84,16 @@ namespace Hills
             float spread=Range(.91f,1.04f);
             float skirt=Range(.8f,.94f);
             float taper=Range(.94f,1.36f);
-            for(int level=0;level<10;level++)
+            // New growth starts with a few open, upward-facing whorls.
+            float youth=(10-tiers)/8f;
+            spread*=1+.34f*youth*youth;
+            shade=Color.Lerp(shade,sun,.55f*youth);
+            sun=Color.Lerp(sun,bud,.72f*youth);
+            for(int level=0;level<tiers;level++)
             {
-                int count=9-level/2;
-                float t=level/9f;
-                float radius=spread*.68f*(1-.82f*Pow(t,taper));
+                int count=9-level/2-RoundToInt(3*youth);
+                float t=level/(tiers-1f);
+                float radius=spread*.68f*(1-(.82f-.4f*youth*youth)*Pow(t,taper));
                 // Alternate sweeping lower branches with shorter shaded tiers.
                 if(level%2==1) radius*=.84f;
                 bearing+=Range(2.1f,2.7f);
@@ -98,11 +103,11 @@ namespace Hills
                     var across=Vector3.Cross(up,axis);
                     var start=Stem(Lerp(skirt,2.25f,t)+Range(-.05f,.05f));
                     float length=radius*Range(.78f,1.08f);
-                    var run=length*(axis+across*Range(-.16f,.16f)-up*Range(.29f,.55f));
+                    var run=length*(axis+across*Range(-.16f,.16f)-up*(Range(.29f,.55f)-.54f*youth));
                     var green=Color.Lerp(shade,sun,.31f+.5f*t)*Range(.84f,1.18f);
-                    float width=.19f*length+.016f;
+                    float width=(.19f+.11f*youth*youth)*length+.016f;
                     Spray(start,run,width,green);
-                    for(int pair=0;pair<(level<7 ? 3 : 2);pair++)
+                    for(int pair=0;pair<(tiers<5 ? 1 : level<7 ? 3 : 2);pair++)
                     for(int sign=-1;sign<=1;sign+=2)
                     {
                         float at=.17f+.215f*pair+Range(-.04f,.04f);
