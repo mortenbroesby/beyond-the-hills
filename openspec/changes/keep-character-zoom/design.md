@@ -1,0 +1,3 @@
+The simulation can retain a resident even when Village is active. Preserve the saved overview flag and remove writes to it from Magnify, the shared pinch, scroll and zoom button path. Retain current bounds for each role. Preserve explicit handoffs, including Runa waiting for adventure orders. A pinch still suppresses steering until released so two fingers cannot issue accidental orders.
+
+This supersedes earlier guidance about pulling back to build. Update decisions 26 and 27 and current play instructions. Check walking while wide, zoom near a worker in Village, active orders, garden previews, camera turns and the clock.

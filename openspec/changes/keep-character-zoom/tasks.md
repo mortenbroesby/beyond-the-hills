@@ -1,0 +1,4 @@
+- [ ] 1. Update zoom regressions and cover wide steering, travel, Runa and explicit handoff.
+- [ ] 2. Remove distance-based role changes and correct guidance.
+- [ ] 3. Verify both Mac player layouts, strict validation, coverage and integration checks.
+- [ ] 4. Check pinch and stick transitions on real phone hardware.
