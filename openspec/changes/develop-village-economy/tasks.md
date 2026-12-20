@@ -1,0 +1,52 @@
+## 0. Proposal
+
+- [x] 0.1 Trace existing controls, simulation and decisions. Separate proposed capabilities from current play and link the [design](design.md) and [seven milestones](proposal.md).
+- [ ] 0.2 Review the first bread experiment with the owner. Confirm the scope of the initial interface before major visual changes.
+
+## 1. Understand the village
+
+- [ ] 1.1 Start with deterministic bakery fixtures for late flour, absent labour and insufficient grain. Verify the current bottleneck in each before adding reports.
+- [ ] 1.2 Count stock flows and reasons for lost work. Reconcile consumption, transfers, holds, full stores, personal gifts and same-build recovery across dawn.
+- [ ] 1.3 Connect resource totals to daily history, workshop detail, Show and Follow. Add market directions, map entry and explicit Visit from both modes. Check that inspection never orders a trade or walk.
+- [ ] 1.4 Run the paired interventions in [the worked example](design.md#a-first-playable-experiment). Record time to identify the cause, deliveries and meals over matched periods. Test discovery on a phone and with a mouse, hints off.
+
+## 2. Make knowledge useful
+
+- [ ] 2.1 Preserve all three studies and current unlocks. Preview the effects of milling versus sawing from the shortage report. Check interrupted study, staff release and the four-loaf goal.
+- [ ] 2.2 Add branch navigation, queue, pause and optional steward selection. Reject cycles and impossible prerequisites. Compare a day spent fishing with a day spent managing.
+- [ ] 2.3 Prototype smoking with both an inland study and a coastal discovery. Verify access, attribution, duplicate handling and the first preserved catch. Review the first release before expanding to the twelve candidates in the design.
+
+## 3. Move and transform goods
+
+- [ ] 3.1 Trace one plank to a consumer and another to a physical depot. Test filters, capacity, reserves, cancellation, unreachable destinations and rerouting during restore.
+- [ ] 3.2 Trial porter jobs, cart workshop, handcarts and later wagons. Compare equal loads on foot and road and detect congestion and starvation.
+- [ ] 3.3 Add nursery, fuel, charcoal, furniture and food variety in playable increments. Show competing inputs, stock targets and effects on households. Test basic food and timber without advanced recipes.
+
+## 4. Guide a specialist village
+
+- [ ] 4.1 Try balanced and specialist ambitions with a public decision history. Verify explicit holds, staff shortages and resident freedom over a week.
+- [ ] 4.2 Introduce merchant visits, local prices and standing orders. Test quote expiry, protected inputs, finite supply, concurrent reservations, budget exhaustion and no access to private property.
+
+## 5. Settle different landscapes
+
+- [ ] 5.1 Compare fertility, replenishment, travel and site overlays in all existing valleys. Validate mixed terrain and a viable inland start.
+- [ ] 5.2 Compare inland and river mills under equal demand. Measure labour, construction and delivered planks. Review the wheel and optional mechanical connections before further industry.
+
+## 6. Live through winter
+
+- [ ] 6.1 Confirm mode mapping, forecasts, food preservation and heating consequences. Test every season, route closure and thaw with and without delegation.
+- [ ] 6.2 Follow a household through a shortage and recovery. Record advance warning, available remedies, missed meals and departures by difficulty.
+
+## 7. Reach neighbouring settlements
+
+- [ ] 7.1 Pilot one caravan, then a harbour with a return shipment. Test disruption, capacity, recovery and settlement exactly once while away.
+- [ ] 7.2 Trace an imported technique and an invited household through apprenticeship, local production and visible credit. Verify a peaceful alternative without migration.
+
+## Evidence for each implementation milestone
+
+- [ ] 8.1 For each slice update its scenarios before coding, then record revision, commands and results alongside completed tasks. Follow [Build and check](../../../README.md#build-and-check), including deterministic simulation, same-build restore, foreign-build rejection and relevant packaged proofs.
+- [ ] 8.2 Compare portrait and landscape controls, pause and speed, long-running performance and existing opening trials against the prior build. Record gaps and update player documentation only for delivered behaviour. Archive after all applicable acceptance checks and owner review.
+
+Planning evidence on ce6a861 is linked in [Starting point](design.md#starting-point). No gameplay trial has been run for this proposal. The first open question is whether players can identify the correct remedy using the existing three studies and a daily report.
+
+Planning checks passed on the staged proposal with `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --cached --check`. All 23 relative links in the proposal directory resolved, including section anchors.
