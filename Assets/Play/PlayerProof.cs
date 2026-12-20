@@ -1013,6 +1013,7 @@ namespace Hills
                         var marta=town.Workers[0];
                         var model=world.transform.Find(marta.Name).Find("Walk");
                         var mesh=model.GetComponent<MeshFilter>().sharedMesh;
+                        if(frame==281) Debug.Log("VALLEY resident vertices "+mesh.vertexCount);
                         if(mesh.name!="Marta" || mesh.bounds.size.z<.2f) throw new Exception("Flat resident");
                         int sampleIndex=frame-281;
                         int bearing=sampleIndex%8;
@@ -1065,7 +1066,7 @@ namespace Hills
                         foreach(var resident in town.Workers)
                         {
                             var skin=world.transform.Find(resident.Name).Find("Walk").GetComponent<MeshFilter>().sharedMesh;
-                            if(skin.name!=resident.Name || skin.bounds.size.z<.2f) throw new Exception("Flat "+resident.Name);
+                            if(skin.name!=resident.Name || skin.bounds.size.z<.2f || skin.vertexCount>12000) throw new Exception("Flat "+resident.Name);
                         }
                         Shot((crossing ? "BridgeTurn" : "VillageTurn")+(frame%4));
                         return;
@@ -1417,6 +1418,29 @@ namespace Hills
                         Shot("TreadleMill");
                         return;
                     case 351:
+                        StartValley();
+                        TakeCharge(false);
+                        Deselect();
+                        toast="";
+                        // Staged cast view. Compare the same eight rigs and camera scale.
+                        for(int i=0;i<8;i++)
+                        {
+                            var actor=town.Workers[i];
+                            float along=(i-3.5f)*.281f;
+                            actor.X=2+along;
+                            actor.Z=3+along;
+                            actor.OffsetX=actor.OffsetZ=0;
+                            actor.Task=Work.Out;
+                            actor.HasPreviousFoot=true;
+                            actor.PreviousFootX=actor.X+.04f;
+                            actor.PreviousFootZ=actor.Z-.04f;
+                        }
+                        world.Refresh(0);
+                        world.Focus(2.42f,2.58f);
+                        world.Size=zoom=narrow ? 3.9f : .985f;
+                        Shot("VillageCast");
+                        return;
+                    case 352:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

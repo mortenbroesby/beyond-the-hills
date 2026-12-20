@@ -65,17 +65,13 @@ The following place and clothing notes describe the starting point for review.
 
 ## People
 
-For the 3D trial, evaluate one rig on two residents in motion. Keep portraits as interface assets.
+The owner wants [natural adult proportions](art/references/3d/resident-and-screens.png). Judge the whole silhouette before the face. Compare the [eight residents at the same scale](captures/VillageCast.jpg) with the door and the load they carry. Keep the skull near one seventh of standing height, with a visible neck, tapered waist, relaxed sleeves and long working strides.
 
-Combine heritage knits and embroidery with familiar work jackets, dungarees, rolled cuffs, aprons and sturdy boots. Distinguish residents by posture, build, hair and work gear before relying on fine patterns. Preserve variety of age, skin tone and expression. A saw, basket or pack should help identify work without becoming a permanent substitute for an actual load.
+### Marta in motion
 
-**Marta** is the first test. Compare the current red cap, patterned sweater and blue work dungarees with the proposed work clothes. Simplify the sweater to a few light and dark shapes at distance. Keep the hands and carried goods separate in silhouette. Show the bark and round cut end of a log against the pale, straight edge of a sawn plank. Check both loads from the front and back and through the turn. Her facing must agree with the route on screen, even on a slope.
+Compare [the close view](captures/MartaWorkwear.jpg), [the portrait window](captures/ResidentPortrait.png) and [eight headings with and without timber](captures/ResidentHeadings.gif). The red kerchief, braid, wool yoke, belt and work boots should identify Marta without enlarging her head or eyes. The articulated [body](Assets/World/ResidentRig.cs) and [faces](Assets/World/ResidentFaces.cs) share the same lighting. Check small features in motion for shimmer. Board clearance and boot contact still matter.
 
-### Marta prototype
-
-The first playable trial uses an original, articulated mesh built in C#. The kerchief, braid and knit pattern test recognition. The geometry is still stylised, especially the face, sleeves and hands. Compare the [heading study](captures/MartaBearings.gif) against the proposed adult proportions above. Check the hands through a turn, the boot contact and whether the resident stands out too much from the other seven. The current portrait is unchanged.
-
-### Current cast
+### Historical portrait sheets
 
 Historical hybrid implementation only. Do not reproduce this sheet pipeline for new 3D residents.
 

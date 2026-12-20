@@ -48,7 +48,7 @@ namespace Hills
             if(kind==Kind.Windmill)
             {
                 if(!sailMesh) sailMesh=Keep(new BuildingModel().Sails());
-                Machine("Sails",sailMesh,new Vector3(0,1.82f,-.58f)).localRotation=Quaternion.Euler(0,0,27);
+                Machine("Sails",sailMesh,new Vector3(0,1.96f,-.58f)).localRotation=Quaternion.Euler(0,0,27);
             }
             if(kind==Kind.Sawmill)
             {

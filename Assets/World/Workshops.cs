@@ -12,8 +12,8 @@ namespace Hills
             bool open=saw || lodge || pit;
             float w=wind ? .77f : cottage ? .96f : barn ? 1.31f : 1.17f;
             float d=cottage ? .68f : .76f;
-            float eave=wind ? 1.83f : barn ? 1.59f : pit ? 1.06f : cottage ? 1.32f : 1.45f;
-            float rise=wind ? .57f : pit ? .39f : barn ? .91f : .74f;
+            float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : cottage ? 1.46f : 1.59f;
+            float rise=wind ? .64f : pit ? .45f : barn ? .97f : .81f;
             Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
             string label=kind+" stage "+stage;
@@ -78,16 +78,16 @@ namespace Hills
             if(barn)
             {
                 // Barn loft and hay hoist.
-                Block(0,1.9f,-.35f,.54f,.56f,.085f,Bark);
-                for(int i=-2;i<=2;i++) Block(i*.09f,1.9f,-.402f,.082f,.51f,.024f,Weather(Pine));
-                Block(0,2.25f,-.4f,.095f,.095f,.54f,Bark);
-                Block(0,1.87f,-.63f,.018f,.71f,.018f,Heart);
+                Block(0,2.04f,-.35f,.54f,.56f,.085f,Bark);
+                for(int i=-2;i<=2;i++) Block(i*.09f,2.04f,-.402f,.082f,.51f,.024f,Weather(Pine));
+                Block(0,2.39f,-.4f,.095f,.095f,.54f,Bark);
+                Block(0,2.01f,-.63f,.018f,.71f,.018f,Heart);
                 for(int i=-1;i<=1;i+=2)
-                    Beam(new Vector3(i*.22f,1.68f,-.433f),new Vector3(-i*.22f,2.1f,-.433f),.034f,Trim);
+                    Beam(new Vector3(i*.22f,1.82f,-.433f),new Vector3(-i*.22f,2.24f,-.433f),.034f,Trim);
             }
             if(cottage || kind==Kind.Bakery)
             {
-                float height=cottage ? 2.08f : OvenFlue.y;
+                float height=cottage ? 2.29f : OvenFlue.y;
                 float x=cottage ? -.48f : OvenFlue.x;
                 for(int i=0;i<10;i++)
                     Block(x,height-.16f-.1f*i,.76f,.282f,.098f,.29f,Weather(cottage ? Stone : Dye(0x923f26)));
@@ -114,10 +114,10 @@ namespace Hills
             if(wind)
             {
                 ShapeFrame();
-                Block(0,1.82f,-.36f,.43f,.48f,.23f,Bark);
-                for(int i=0;i<3;i++) Block(0,2.52f+.12f*i,.5f,.19f,.13f,.19f,Bark);
-                Block(0,2.87f,.5f,.4f,.052f,.05f,Iron);
-                Block(.18f,2.87f,.5f,.15f,.127f,.048f,Gold);
+                Block(0,1.96f,-.36f,.43f,.48f,.23f,Bark);
+                for(int i=0;i<3;i++) Block(0,2.73f+.12f*i,.5f,.19f,.13f,.19f,Bark);
+                Block(0,3.08f,.5f,.4f,.052f,.05f,Iron);
+                Block(.18f,3.08f,.5f,.15f,.127f,.048f,Gold);
                 for(int side=-1;side<=1;side+=2)
                 {
                     Block(side*.89f,1.47f,Centre,.33f,.097f,1.87f,Bark);

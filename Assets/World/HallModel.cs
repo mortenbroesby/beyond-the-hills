@@ -8,7 +8,8 @@ namespace Hills
     // and the last walking row remains outside the walls.
     internal sealed partial class BuildingModel
     {
-        internal static readonly Vector3 Flue=new Vector3(.73f,2.77f,.84f);
+        static readonly Vector3 Chimney=new Vector3(.73f,2.77f,.84f);
+        internal static Vector3 Flue=>Chimney+Vector3.up*.16f;
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
         readonly List<int> triangles=new List<int>();
@@ -211,9 +212,9 @@ namespace Hills
             }
             Block(0,2.584f,.5f,.148f,.104f,2.235f,Weather(Pine));
             for(int i=0;i<7;i++)
-                Block(Flue.x,Flue.y-.14f-i*.106f,Flue.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
-            Block(Flue.x,Flue.y-.052f,Flue.z,.35f,.104f,.387f,Iron);
-            Block(Flue.x,Flue.y+.002f,Flue.z,.17f,.01f,.195f,Dye(0x171816));
+                Block(Chimney.x,Chimney.y-.14f-i*.106f,Chimney.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
+            Block(Chimney.x,Chimney.y-.052f,Chimney.z,.35f,.104f,.387f,Iron);
+            Block(Chimney.x,Chimney.y+.002f,Chimney.z,.17f,.01f,.195f,Dye(0x171816));
         }
 
         internal Mesh Hall()
@@ -221,6 +222,13 @@ namespace Hills
             Walls();
             Entry();
             Roof();
+            // Lift the eaves and chimney together, leaving the threshold fixed.
+            for(int i=0;i<vertices.Count;i++)
+            {
+                var point=vertices[i];
+                point.y+=.16f*InverseLerp(1.29f,1.58f,point.y);
+                vertices[i]=point;
+            }
             return Join("Timber hall");
         }
 

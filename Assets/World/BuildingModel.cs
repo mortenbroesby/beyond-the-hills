@@ -87,7 +87,7 @@ namespace Hills
         void Shingles(float w,float d,float eave,float rise,Color roof,Color edging)
         {
             float length=Sqrt(w*w+rise*rise)+.14f;
-            int rows=CeilToInt(length/.17f);
+            int rows=CeilToInt(length/.135f);
             float step=length/rows;
             for(int side=-1;side<=1;side+=2)
             {
@@ -100,7 +100,7 @@ namespace Hills
                     float z=Centre-d-.12f;
                     while(z<Centre+d+.11f)
                     {
-                        float span=Min(Centre+d+.12f-z,.134f+Roll()*.091f);
+                        float span=Min(Centre+d+.12f-z,.108f+Roll()*.067f);
                         float moss=PerlinNoise(row*.28f+side*7,12+z*2);
                         Color c=Color.Lerp(roof,Dye(0x798042),SmoothStep(0,.63f,InverseLerp(.46f,.81f,moss+.06f*Roll())));
                         Tile((row+.5f)*step,.077f+.021f*Roll(),z+span*.5f,step+.004f,.056f,span-.006f,Weather(c));
@@ -108,7 +108,12 @@ namespace Hills
                     }
                 }
                 for(int end=-1;end<=1;end+=2)
+                {
                     Tile(length/2,.046f,Centre+end*(d+.15f),length+.05f,.138f,.074f,edging);
+                    Tile(length/2,.081f,Centre+end*(d+.19f),length+.06f,.022f,.017f,Weather(Pine));
+                    for(int i=0;i<7;i++)
+                        Tile((i+.5f)*length/7,.024f,Centre+end*(d+.193f),.025f,.025f,.016f,Iron);
+                }
                 Tile(length-.02f,-.008f,Centre,.086f,.11f,2*d+.34f,Weather(Bark));
             }
             Log(new Vector3(0,eave+rise+.092f,Centre-d-.2f),new Vector3(0,eave+rise+.092f,Centre+d+.2f),.063f,Bark,Heart);
@@ -134,10 +139,22 @@ namespace Hills
                         Block(w*side,(eave+.23f)/2,Centre+(i-6.5f)*d/7,.06f,eave-.23f,d/7-.005f,Weather(paint));
                     Window(new Vector3(side*(w+.046f),.83f,Centre),-90*side,.78f);
                 }
+                Block(0,eave-.07f,Centre+side*(d+.064f),2*w+.09f,.082f,.064f,open ? Pine : Trim);
                 if(!open || side>0)
                 {
                     for(int end=-1;end<=1;end+=2)
-                        Window(new Vector3(w*.67f*end,.86f,Centre+side*(d+.05f)),side<0 ? 0 : 180,.75f);
+                    {
+                        float x=w*.67f*end;
+                        Window(new Vector3(x,.86f,Centre+side*(d+.05f)),side<0 ? 0 : 180,.75f);
+                        if(w<.9f) continue;
+                        for(int edge=-1;edge<=1;edge+=2)
+                        {
+                            float hinge=x+.253f*edge;
+                            Block(hinge,.86f,Centre+side*(d+.063f),.114f,.449f,.04f,Weather(Spruce));
+                            for(int i=-2;i<=2;i++)
+                                Block(hinge,.86f+.077f*i,Centre+side*(d+.088f),.096f,.019f,.019f,Weather(Spruce));
+                        }
+                    }
                 }
                 if(rise>.56f) Window(new Vector3(0,eave+rise*.35f,Centre+side*(d+.042f)),side<0 ? 0 : 180,.54f);
             }
