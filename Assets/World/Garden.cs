@@ -13,7 +13,7 @@ namespace Hills
         readonly HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
         readonly HashSet<Vector2Int> gardenTiles = new HashSet<Vector2Int>();
         readonly List<Vector2Int> removed = new List<Vector2Int>();
-        MeshRenderer gardenGrid, marker;
+        MeshRenderer gardenGrid;
         Material guide;
         Mesh lattice;
         GridFootprint guideBounds;
@@ -197,34 +197,6 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Invalid",valid?0:1);
             gardenGrid.SetPropertyBlock(props);
-        }
-
-        void VillagerMarker()
-        {
-            int index=town.Controlled;
-            if(index<0 || index>=walkers.Count)
-            {
-                if(marker) marker.enabled=false;
-                return;
-            }
-            if(!marker)
-            {
-                marker=Draw("Controlled villager",quad,Guide);
-                props.Clear();
-                props.SetFloat("_Marker",1);
-                marker.SetPropertyBlock(props);
-            }
-            marker.enabled=true;
-            float size=Clamp(Size*.054f,.135f,.78f);
-            var camera=View.transform;
-            marker.transform.rotation=camera.rotation;
-            marker.transform.localScale=new Vector3(size,size,1);
-            var feet=walkers[index].Root.position;
-            float offset=1.025f+.023f*Sin(clock*3);
-            // At garden zoom the cap can be above the visible frame.
-            if (View.WorldToViewportPoint(feet+camera.up*(offset+size)).y>.92f)
-                offset=-size-.10f;
-            marker.transform.position=feet-camera.right*(size*.5f)+camera.up*offset;
         }
     }
 }

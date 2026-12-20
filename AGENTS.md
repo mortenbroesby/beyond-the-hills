@@ -11,6 +11,12 @@
 
 State the requested outcome, relevant decision IDs and what the player should see or be able to change. Trace the existing behaviour and identify an observable check. A missing future feature is a scope gap. If two rules genuinely conflict, explain the conflict and preserve the agreed intent until the owner resolves it. Follow the assigned task only.
 
+## Playing a resident
+
+Follow [decision 27](game-design.md#decision-27) for personal controls. Keep the resident free of floating jewels, arrows and persistent selection marks. The portrait identifies the resident. Indicate the object of an action only while it matters.
+
+Design ordinary work so players can do it from the world with the main menu closed. Keep walking safe. Never infer consent to cut, spend, clear or fight from movement. Check the first harvest with hints off in phone portrait and with a mouse. The proposed buttons in the manuscript still need a playtest before adoption. Combat remains deferred.
+
 ## Compatibility
 
 Every release starts fresh. Support save and restore only in the same build. Do not implement migrations, compatibility layers, aliases or fallback readers for previous versions. Remove superseded code and tests. Retain historical work in Git. Verify that a different build’s checkpoint is rejected and same-build recovery still works.

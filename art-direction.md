@@ -63,6 +63,8 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 ## First interaction
 
+Keep a controlled resident’s silhouette clear at every zoom. Use the portrait and camera follow for identity. Place temporary feedback on the seed patch, crop or single square being acted on. See [personal controls and the proposed phone trial](game-design.md#decision-27).
+
 ![Title concept 01. A sleeping moss-haired troll rests on the green wordmark beside an illustrated valley](art/references/nordic/01-Green-Troll-Menu.png)
 
 **Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame.
