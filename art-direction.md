@@ -30,7 +30,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ### Resident, menu and interface study
 
-[Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. These interface treatments await owner selection. The existing shared interface remains in effect.
+[Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. The owner selected weathered village timber, rubbed brass, worn spruce paint and carved edges for the shared controls. Keep the existing type and illustrated surrounds. The three study layouts remain proposals.
 
 ![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
 

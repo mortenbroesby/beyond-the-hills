@@ -1,0 +1,9 @@
+## ADDED Requirements
+### Requirement: Shared weathered controls
+The game SHALL use a consistent handcrafted finish for storage, equipment and everyday actions.
+#### Scenario: Opening a chest
+- **WHEN** a resident opens storage, the pack or the forge
+- **THEN** the panels have weathered boards, recessed inventory wells and carved action surfaces with matching materials
+#### Scenario: Distinguishable states
+- **WHEN** a player selects a slot or lacks a required resource
+- **THEN** selected and unavailable actions remain visually distinct and existing controls retain their targets in both orientations
