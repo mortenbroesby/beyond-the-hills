@@ -75,7 +75,8 @@ namespace Hills
             public MeshRenderer Body,Bundle,Solid,Hammer,Wheels;
             public float WheelAngle;
             public MeshFilter Filter;
-            public Vector2 Previous;
+            public Vector2 Previous, Velocity;
+            public bool Positioned;
             public ResidentRig Model;
             public Vector3 Heading=Vector3.back;
             public float Cycle, Weight;
@@ -196,17 +197,39 @@ namespace Hills
         public Vector2 WorkerPoint(int index) =>
             View.WorldToScreenPoint(walkers[index].Root.position+View.transform.up*.43f);
 
-        // Sample the same completed step for both the camera and the sprite.
         public Vector2 Feet(Worker w)
+        {
+            foreach(var actor in walkers)
+                if(actor.Resident==w && actor.Positioned) return actor.Previous;
+            return StepPoint(w);
+        }
+
+        Vector2 StepPoint(Worker w)
         {
             var current=new Vector2(w.FootX,w.FootZ);
             if (!w.HasPreviousFoot) return current;
             return Vector2.Lerp(new Vector2(w.PreviousFootX,w.PreviousFootZ),current,(float)town.Fraction);
         }
 
+        // Follow the moving target with a short critically damped response.
+        // Keep the command and work clocks independent of frame rate.
+        internal static Vector2 EaseStride(Vector2 from,Vector2 target,ref Vector2 velocity,float dt)
+        {
+            if(dt<=0) return from;
+            if(dt>.25f || (target-from).sqrMagnitude>4)
+            {
+                velocity=Vector2.zero;
+                return target;
+            }
+            return Vector2.SmoothDamp(from,target,ref velocity,.105f,Mathf.Infinity,dt);
+        }
+
+        internal static Quaternion TurnBody(Quaternion from,Vector3 heading,float dt) =>
+            Quaternion.RotateTowards(from,Quaternion.LookRotation(heading),dt*600);
+
         // The poses alternate between a planted foot and a passing stance.
         // Match short movements to distance, but keep the cadence relaxed when
-        // road bonuses, gate spacing or fast-forward cover more ground.
+        // gate spacing or fast-forward cover more ground.
         internal static float WalkCycle(float distance,float seconds,bool stroll) =>
             Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
 
@@ -227,27 +250,8 @@ namespace Hills
                 var actor=walkers[i];
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
-                if(!visible) continue;
-                var pos=Feet(w);
-                var stride=new Vector2(w.FootX-w.PreviousFootX,w.FootZ-w.PreviousFootZ);
-                if (w.HasPreviousFoot && stride.sqrMagnitude>.0001f)
-                {
-                    actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
-                    bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(Vector2.Distance(pos,actor.Previous),delta,stroll),1);
-                    actor.Weight=MoveTowards(actor.Weight,1,delta*5);
-                }
-                else
-                {
-                    // Finish the swing into a planted stance rather than
-                    // freezing a raised boot as soon as the route ends.
-                    actor.Weight=MoveTowards(actor.Weight,0,delta*4.5f);
-                    if(actor.Weight==0) actor.Cycle=0;
-                    else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
-                }
-                if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+Vector2.Distance(pos,actor.Previous)*Rad2Deg/.18f,360);
-                actor.Previous=pos;
-
+                if(!visible) { actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
+                var pos=StepPoint(w);
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
                 bool building=w.Task==Work.Processing && w.SiteIndex>=0 &&
                     !town.Sites[w.SiteIndex].Complete;
@@ -265,6 +269,29 @@ namespace Hills
                     if(firTiles.ContainsKey(tile)) pos-=new Vector2(.45f,.45f)*reach;
                     else if(gardenTiles.Contains(tile)) pos+=new Vector2(.51f,-.51f)*reach;
                 }
+                if(!w.HasPreviousFoot) actor.Velocity=Vector2.zero;
+                else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
+                var stride=pos-actor.Previous;
+                if (actor.Positioned && stride.sqrMagnitude>.0000001f)
+                {
+                    // Start facing into the new step while weight is still transferring.
+                    var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
+                    if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
+                    bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
+                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll),1);
+                    actor.Weight=MoveTowards(actor.Weight,1,delta*5);
+                }
+                else
+                {
+                    // Finish the swing into a planted stance rather than
+                    // freezing a raised boot as soon as the route ends.
+                    actor.Weight=MoveTowards(actor.Weight,0,delta*4.5f);
+                    if(actor.Weight==0) actor.Cycle=0;
+                    else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
+                }
+                if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+stride.magnitude*Rad2Deg/.18f,360);
+                actor.Previous=pos;
+
                 int row=RoundToInt(pos.y);
                 float bridge=town.Bridges.Contains(row) ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.RiverX(row)))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
@@ -310,7 +337,9 @@ namespace Hills
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
                 actor.Model.Pose(actor.Cycle,weight,casting || w.Catch ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
-                var facing=Quaternion.LookRotation(actor.Heading);
+                var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
+                    : Quaternion.LookRotation(actor.Heading);
+                actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 actor.Hammer.enabled=w.BorrowedHammer || (building && w.HasHammer);
                 if(actor.Hammer.enabled)

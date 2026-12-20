@@ -1006,6 +1006,9 @@ foreach(var land in Enum.GetValues<Valley>())
             Until(hardVillage,()=>hardVillage.Learned(Study.Practice));
         }
         var (x,z)=supperYards[supperSite++];
+        // A passing villager can briefly occupy the next yard. Wait for clear
+        // ground, still requiring all eight meals by the original deadline.
+        Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z));
         Check(hardVillage.Place(kind,x,z),"Hard village opening · "+land+" "+kind);
     }
     Check(hardVillage.Day==1 && hardVillage.DayTick<Town.SupperTick,"Before first supper");

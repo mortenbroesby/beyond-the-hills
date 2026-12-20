@@ -1021,7 +1021,8 @@ namespace Hills
                             guest=town.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
                         }
                         if(guest<0) throw new Exception("No morning visitor");
-                        Advance(1.25f);
+                        Advance(.5f);
+                        for(int sample=0;sample<30;sample++) Advance(.025f);
                         zoom=world.Size=narrow ? 5 : 3.25f;
                         var feet=world.Feet(town.Workers[guest]);
                         var stop=town.Sites[town.Workers[guest].SiteIndex];
@@ -1033,8 +1034,36 @@ namespace Hills
                         if(world.WorkerPoint(guest)!=middle) throw new Exception("Movement without time");
                         Advance(.025f);
                         var end=world.WorkerPoint(guest);
-                        if(Vector3.Distance(start,end)<.01f || Vector3.Distance(middle,(start+end)*.5f)>.01f)
-                            throw new Exception("Uneven step");
+                        // A weighted step accelerates through a bend. Both halves must
+                        // progress, with no backwards jump or single-frame teleport.
+                        float firstHalf=Vector2.Distance(start,middle), secondHalf=Vector2.Distance(middle,end);
+                        if(firstHalf<.005f || secondHalf<.005f || Vector2.Dot(middle-start,end-middle)<=0 ||
+                            Mathf.Max(firstHalf,secondHalf)>2*Mathf.Min(firstHalf,secondHalf))
+                            throw new Exception($"Uneven step {start} {middle} {end}");
+                        var velocity=Vector2.zero;
+                        var position=Vector2.zero;
+                        var destination=Vector2.zero;
+                        for(int sample=0;sample<30;sample++)
+                        {
+                            destination.x+=.03f;
+                            position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                        }
+                        float incoming=velocity.x;
+                        destination.x-=.03f;
+                        position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                        if(velocity.x<=0 || velocity.x>=incoming) throw new Exception("Missing braking step");
+                        var facingBack=Quaternion.identity;
+                        for(int sample=0;sample<20;sample++)
+                        {
+                            destination.x-=.03f;
+                            position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                            var turned=ValleyWorld.TurnBody(facingBack,Vector3.back,1f/60);
+                            if(Quaternion.Angle(facingBack,turned)>10.1f) throw new Exception("Instant turn");
+                            facingBack=turned;
+                        }
+                        if(velocity.x>=0 || Vector3.Dot(facingBack*Vector3.forward,Vector3.back)<.99f)
+                            throw new Exception("Unfinished reversal");
+                        Debug.Log("VALLEY braking and full reversal passed");
                         // Two planted steps per cycle, even during fast forward.
                         float stroll=ValleyWorld.WalkCycle(1f/15,.05f,true)*40;
                         float road=ValleyWorld.WalkCycle(.25f,.05f,false)*40;
@@ -1276,7 +1305,8 @@ namespace Hills
                         marta.Cargo=sampleIndex<8 ? Good.None : Good.Log;
                         world.Focus(marta.X+.5f,marta.Z-.5f);
                         zoom=world.Size=.85f;
-                        world.Refresh(.1f);
+                        // Give the first posed walker time to turn from any bearing.
+                        world.Refresh(sampleIndex==0 ? .35f : .1f);
                         if(Vector3.Dot(model.forward,direction)<.999f) throw new Exception("Resident facing "+bearing+" "+model.forward+" expected "+direction);
                         var carried=model.parent.Find("Timber");
                         if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||

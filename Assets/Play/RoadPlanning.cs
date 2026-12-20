@@ -85,7 +85,7 @@ namespace Hills
             {
                 int rise=town.Rise(b.x,b.y)-town.Rise(a.x,a.y);
                 string grade=rise>0 ? "Uphill" : rise<0 ? "Downhill" : "Level";
-                Label(x+8,y-57,354,24,$"{grade}  ·  Walk {roadPlan.TripSeconds:0.##}s",16,true);
+                Label(x+8,y-57,224,24,$"{grade}  ·  {roadPlan.TripSeconds/Town.ClockRate:0.#}s at 1×",16,true);
                 Label(x+8,y-33,354,28,"Decorative road  ·  Same walking speed",16,true,Gold);
             }
             else Label(x+8,y-42,354,37,roadPlan.Issue,16,true,Cream);
