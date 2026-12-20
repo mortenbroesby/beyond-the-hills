@@ -29,43 +29,45 @@ namespace Hills
 
         // Four reciprocal cardinal bits. Foot traffic never creates pavement.
         public int[] Roads = new int[Cells];
-        public int[] Traffic = new int[Cells];
         public int MapRevision;
 
-        // A bit for each traversed edge prevents neighbouring paths from merging into a grid.
-        public int[] Links = new int[Cells];
-        public int TrailRevision;
         public static bool Inside(int x, int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && (x!=8 || z==0);
         static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
         static int CellX(int cell) => cell % Width - Radius;
         static int CellZ(int cell) => cell / Width - Radius;
-        public int Edges(int x,int z) => Inside(x,z) ? Links[Cell(x,z)] | Roads[Cell(x,z)] : 0;
-
-        void Link(int from,int to)
-        {
-            int bit=Array.IndexOf(Directions,to-from);
-            if ((Links[from] & (1<<bit))==0) TrailRevision++;
-            Links[from]|=1<<bit;
-            Links[to]|=1<<(bit^1);
-        }
-
         public int RoadEdges(int x,int z) => Inside(x,z) ? Roads[Cell(x,z)] : 0;
         public bool Road(int x,int z) => RoadEdges(x,z)!=0;
-        public int Worn(int x, int z) => Inside(x, z) ? Traffic[Cell(x, z)] : 0;
 
-        public bool ValidRoads()
+        public bool ValidRoads() => ValidRoads(Roads);
+
+        // Union each undirected edge once. Joining points already in the same
+        // tree would create two routes, even midway through a longer order.
+        static bool ValidRoads(int[] roads)
         {
-            if(Roads?.Length!=Cells) return false;
+            if(roads?.Length!=Cells) return false;
+            var parent=new int[Cells];
+            Array.Fill(parent,-1);
+            int Root(int node)
+            {
+                while(parent[node]>=0) node=parent[node];
+                return node;
+            }
             for(int i=0;i<Cells;i++)
             {
-                if(Roads[i]==0) continue;
-                if((Roads[i]&~15)!=0 || !Inside(CellX(i),CellZ(i))) return false;
+                if(roads[i]==0) continue;
+                if((roads[i]&~15)!=0 || !Inside(CellX(i),CellZ(i))) return false;
                 for(int bit=0;bit<4;bit++)
                 {
-                    if((Roads[i]&(1<<bit))==0) continue;
+                    if((roads[i]&(1<<bit))==0) continue;
                     int next=i+Directions[bit];
                     if(next<0 || next>=Cells || Math.Abs(CellX(next)-CellX(i))>1 ||
-                        (Roads[next]&(1<<(bit^1)))==0) return false;
+                        (roads[next]&(1<<(bit^1)))==0) return false;
+                    if(next<i) continue;
+                    int a=Root(i), b=Root(next);
+                    if(a==b) return false;
+                    if(parent[a]>parent[b]) (a,b)=(b,a);
+                    parent[a]+=parent[b];
+                    parent[b]=a;
                 }
             }
             return true;
@@ -115,6 +117,7 @@ namespace Hills
                 proposed[to]|=1<<(bit^1);
             }
             if(plan.Cells.Count==1) plan.Issue="Choose a different endpoint";
+            if(plan.Issue==null && !ValidRoads(proposed)) plan.Issue="Already connected by road";
             return plan;
         }
 
@@ -134,7 +137,6 @@ namespace Hills
             var plan=TraceRoad(x1,z1,x2,z2,alternate,out var proposed);
             if(plan.Issue!=null) return false;
             Roads=proposed;
-            TrailRevision++;
             MapRevision++;
             return true;
         }
@@ -232,8 +234,7 @@ namespace Hills
             if(b!=z && (!Open(x,b) || !Open(a,b))) { b=z; nextZ=w.Z; }
             if(x!=a || z!=b)
             {
-                Link(Cell(x,z),Cell(a,b));
-                Arrive(a,b);
+                Reveal(a,b,7);
                 Walked=true;
             }
             w.X=nextX;
@@ -241,12 +242,6 @@ namespace Hills
         }
 
         public bool Walked;
-
-        void Arrive(int x,int z)
-        {
-            Reveal(x,z,7);
-            if(Traffic[Cell(x,z)]++ < 6) TrailRevision++;
-        }
 
         bool Walk(Worker w, int x, int z)
         {
@@ -272,7 +267,6 @@ namespace Hills
                     if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
                 int from=Cell(cx,cz);
-                Link(from,w.Path[w.Cursor]);
                 w.Steps = Cost(from,w.Path[w.Cursor],stroll,Roads);
             }
             int next = w.Path[w.Cursor];
@@ -281,7 +275,7 @@ namespace Hills
             if (--w.Steps > 0) return false;
             w.X = CellX(next);
             w.Z = CellZ(next);
-            Arrive(CellX(next),CellZ(next));
+            Reveal(CellX(next),CellZ(next),7);
             if(w.Task==Work.Manual && Tool==PlotKind.Walk) Walked=true;
             w.Cursor++;
             return w.X == x && w.Z == z;

@@ -110,6 +110,21 @@ namespace Hills
                     Shot("FirGrowth"+firStage++);
                     return;
                 }
+                // After the branch capture, try to close the loop via the workshop gate.
+                if(frame==349 && tool==Tool.Inspect)
+                {
+                    RoadMode();
+                    RoadPoint(new Vector2Int(3,3));
+                    RoadPoint(new Vector2Int(5,0));
+                    if(roadPlan.Issue!="Already connected by road") throw new Exception("Second route to the workshop");
+                    int beforeLoop=town.MapRevision;
+                    LayRoad();
+                    if(town.MapRevision!=beforeLoop) throw new Exception("Closed a road loop");
+                    Shot("SingleRoad");
+                    Debug.Log("VALLEY second workshop route rejected");
+                    return;
+                }
+                if(frame==349) Back();
                 switch(++frame)
                 {
                     case 8:

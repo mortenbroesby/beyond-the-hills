@@ -9,7 +9,7 @@ namespace Hills
         int journey, candidateFace;
         Texture2D chart;
         readonly Color32[] chartPixels=new Color32[Town.Cells];
-        int chartDiscovery, chartTrails, chartRoads;
+        int chartDiscovery, chartRoads;
 
         void OpenAtlas()
         {
@@ -37,7 +37,7 @@ namespace Hills
         void ChartTerrain(Rect rect)
         {
             if(Event.current.type!=EventType.Repaint) return;
-            if(!chart || chartDiscovery!=town.DiscoveryRevision || chartTrails!=town.TrailRevision || chartRoads!=town.MapRevision)
+            if(!chart || chartDiscovery!=town.DiscoveryRevision || chartRoads!=town.MapRevision)
             {
                 const int width=Town.Width;
                 if(!chart) chart=new Texture2D(width,width,TextureFormat.RGBA32,false);
@@ -52,7 +52,6 @@ namespace Hills
                             : Color.Lerp(new Color32(21,34,44,255),new Color32(57,86,91,255),ridge);
                         if(known && (!town.Known(x-1,z) || !town.Known(x+1,z) ||
                             !town.Known(x,z-1) || !town.Known(x,z+1))) tint=Gold;
-                        if(known && town.Edges(x,z)!=0) tint=Ink;
                         if(known && x==Town.CrossingX && z!=0) tint=new Color32(70,166,200,255);
                         if(known && town.Road(x,z)) tint=Gold;
                         chartPixels[(Town.Radius-z)*width+x+Town.Radius]=tint;
@@ -60,7 +59,6 @@ namespace Hills
                 chart.SetPixels32(chartPixels);
                 chart.Apply();
                 chartDiscovery=town.DiscoveryRevision;
-                chartTrails=town.TrailRevision;
                 chartRoads=town.MapRevision;
             }
             GUI.DrawTexture(rect,chart);

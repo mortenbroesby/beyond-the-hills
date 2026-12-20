@@ -235,7 +235,7 @@ Check(pilot.X<7.5f && pilot.Z==3,"No steering through water");
 stick.MoveTo(7,0);
 Until(stick,()=>!stick.HasTarget);
 stick.Tick(2,1,0);
-Check(pilot.X>10 && stick.Worn(8,0)>0 && stick.Known(17,0),"Walk over the bridge, leave tracks and reveal mist");
+Check(pilot.X>10 && !stick.Road(8,0) && stick.Known(17,0),"Walk over the bridge, reveal mist without paving");
 stick.ReleaseControl();
 Until(stick,()=>pilot.Task!=Work.Back);
 Check(stick.Controlled<0,"Dismiss off-grid and return to work");
@@ -851,6 +851,22 @@ Check(town.Sites.All(s => s.Complete), "All workshops constructed");
 Check(town.Recipe, "Four loaves unlock biscuits");
 town.BakeBiscuits = true;
 Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
+var fork = new Town();
+Check(fork.BuildRoad(0,1,3,3),"First elbow");
+string oneWay=Save(fork);
+Check(fork.PlanRoad(0,1,3,3,true).Issue=="Already connected by road" &&
+    !fork.BuildRoad(0,1,3,3,true) && !fork.BuildRoad(3,3,0,1) && Save(fork)==oneWay,
+    "A different elbow still connects the same points");
+var gates=new Town();
+Check(gates.Place(Kind.Woodcutter,5,0) && gates.BuildRoad(0,1,5,1) &&
+    gates.BuildRoad(0,1,0,3) && gates.BuildRoad(5,1,5,3),"Gates and two outward branches");
+string openBranches=Save(gates);
+Check(!gates.BuildRoad(0,3,5,3) && !gates.BuildRoad(-1,3,6,3) && Save(gates)==openBranches,
+    "No staged second gate route even when both crossings are internal");
+var corrupt=new Town();
+Check(corrupt.BuildRoad(0,3,5,3),"Independent stretch");
+for(int i=0;i<Town.Cells;i++) corrupt.Roads[i]|=gates.Roads[i];
+Check(!corrupt.ValidRoads(),"Reject a reciprocal loop on restore");
 var road = new Town();
 string beforeRoad=Save(road);
 var proposal=road.PlanRoad(0,1,6,1);
@@ -902,7 +918,7 @@ int Arrival(bool shortcut)
         Check(t.Available(Good.Plank) + t.Carried(Good.Plank) + t.Sites[1].Planks == 3, "Plank on the road");
         if (t.Sites[1].Planks == 1)
         {
-            Check(t.Worn(5, 1) > 0, "Path records traffic");
+            Check(t.Road(5,1)==shortcut, "Delivery preserves the chosen surface");
             return tick;
         }
     }
@@ -1216,7 +1232,7 @@ var walk = new Town();
 walk.TakeControl(0);
 walk.MoveTo(4, 1);
 Until(walk, () => !walk.HasTarget);
-Check(walk.Worn(4, 1)>0 && !walk.Occupied(Town.StepArea(4, 1)), "Walking must not clear scenery");
+Check(!walk.Road(4,1) && !walk.Occupied(Town.StepArea(4, 1)), "Walking must not clear scenery");
 foreach (int dx in new[]{-1,1})
 foreach (int dz in new[]{-1,1})
 {
@@ -1229,13 +1245,13 @@ foreach (int dz in new[]{-1,1})
     walk.MoveTo(4,1);
     Until(walk,()=>!walk.HasTarget);
 }
-Check((walk.Edges(4,1)&240)==240,"Four distinct diagonal trails");
+Check(Array.TrueForAll(walk.Roads, bits=>bits==0),"Diagonal walks never draw roads");
 Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(1,1,2,0)>.65f,"No corner cuts at bridge or hall");
 var hauling=new Town();
 Check(hauling.Place(Kind.Woodcutter,4,4),"Order a diagonal delivery");
 Until(hauling,()=>hauling.Workers.Any(w=>w.X%1!=0 && w.Z%1!=0));
 Until(hauling,()=>hauling.Sites[1].Complete);
-Console.WriteLine("Passed eight-way travel, trail persistence, corner clearance and automatic diagonal deliveries.");
+Console.WriteLine("Passed eight-way travel, clear ground, corner clearance and automatic diagonal deliveries.");
 var crossing=new Town();
 crossing.TakeControl(0);
 crossing.MoveTo(3,4);

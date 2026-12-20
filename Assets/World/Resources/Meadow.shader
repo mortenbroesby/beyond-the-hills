@@ -45,58 +45,30 @@ Shader "Valley/Meadow" {
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     land=lerp(land,float3(.60,.54,.43)*ledge*i.light,rock*.85);
-    // The four neighbouring walking nodes bound a complete section of path.
-    // Evaluate both diagonals across that square, including the two corners
-    // whose nearest node isn't on the path. Only actual links can join.
+    // Only confirmed, cardinal road edges leave a mark on the meadow.
     float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
     float2 track=p+.105*bend;
     float2 cell=floor(track), q=track-cell;
     float2 stepUV=_Routes_TexelSize.xy;
     float2 at=cell*stepUV+.5;
-    float3 a=tex2D(_Routes,at).rgb;
-    float3 b=tex2D(_Routes,at+float2(stepUV.x,0)).rgb;
-    float3 c=tex2D(_Routes,at+float2(0,stepUV.y)).rgb;
-    float3 d=tex2D(_Routes,at+stepUV).rgb;
-    float wear=0, dist=2;
-    // Traffic wears dirt. A rush of diagonal traffic must never create
-    // stone between adjacent paved lanes or cut across a built junction.
-    #define LINK(A,BIT) (fmod(floor(round(A*255)/BIT),2)>.5)
-    #define EDGE(A,B,BIT,DIST,T) if(LINK(A.b,BIT) && (DIST)<dist) { dist=(DIST); wear=lerp(A.r,B.r,T); }
-    EDGE(a,b,1,q.y,q.x)
-    EDGE(c,d,1,1-q.y,q.x)
-    EDGE(a,c,4,q.x,q.y)
-    EDGE(b,d,4,1-q.x,q.y)
-    EDGE(a,d,16,abs(q.x-q.y)*.7071,(q.x+q.y)*.5)
-    EDGE(c,b,128,abs(q.x+q.y-1)*.7071,(q.x+1-q.y)*.5)
-    #undef EDGE
+    float a=tex2D(_Routes,at).g;
+    float b=tex2D(_Routes,at+float2(stepUV.x,0)).g;
+    float c=tex2D(_Routes,at+float2(0,stepUV.y)).g;
+    float d=tex2D(_Routes,at+stepUV).g;
     float2 corner=step(.5,q);
-    float2 node=lerp(lerp(a.rg,b.rg,corner.x),lerp(c.rg,d.rg,corner.x),corner.y);
-    float end=length(q-corner);
-    if(end<dist) { dist=end; wear=node.r; }
-    float paving=node.g>0 ? end : 2;
-    if(LINK(a.g,1)) paving=min(paving,q.y);
-    if(LINK(c.g,1)) paving=min(paving,1-q.y);
-    if(LINK(a.g,4)) paving=min(paving,q.x);
-    if(LINK(b.g,4)) paving=min(paving,1-q.x);
+    float node=lerp(lerp(a,b,corner.x),lerp(c,d,corner.x),corner.y);
+    float paving=node>0 ? length(q-corner) : 2;
+    #define LINK(A,BIT) (fmod(floor(round(A*255)/BIT),2)>.5)
+    if(LINK(a,1)) paving=min(paving,q.y);
+    if(LINK(c,1)) paving=min(paving,1-q.y);
+    if(LINK(a,4)) paving=min(paving,q.x);
+    if(LINK(b,4)) paving=min(paving,1-q.x);
     #undef LINK
-    float radius=lerp(.08,.207,wear);
-    float verge=dist-radius+.078*(grit-.5)+.07*bend.y;
-    float cover=(1-smoothstep(-.075,.064,verge))*saturate(wear*1.6);
-    float shoulder=(1-smoothstep(-.025,.18,verge))*wear;
-    // Let the painted clover show through the clearing. Soften contrast only
-    // where traffic has pressed the grass down beside a worn route.
-    float3 dryGrass=lerp(float3(.38,.425,.17),float3(.68,.62,.275),patches);
-    land=lerp(land,dryGrass*light*i.light,.48*shoulder);
-    land=lerp(land,land*float3(1.16,.83,.58),shoulder*.81);
     float2 cobble=(p+.06*bend)*float2(8,9);
     cobble.x+=floor(cobble.y)*.5;
     float2 border=abs(frac(cobble)-.5);
     float joint=smoothstep(.35,.52,max(border.x,border.y));
     float stone=hash2(floor(cobble));
-    float3 sand=float3(.94,.743,.49)*(.71+.23*grit+.18*stone+.12*patches-.09*joint);
-    float rut=1-smoothstep(.005,.04,abs(dist-.117));
-    sand*=1-.14*rut*wear;
-    land=lerp(land,sand*light,cover*.86);
     float laid=1-smoothstep(.285,.33,paving+.035*(grit-.5));
     float kerb=smoothstep(.2,.25,paving);
     float3 flags=lerp(float3(.88,.77,.61),float3(.58,.47,.35),kerb);

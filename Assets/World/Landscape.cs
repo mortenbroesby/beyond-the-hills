@@ -147,19 +147,17 @@ namespace Hills
         int lastRevision=-1;
         void Roads()
         {
-            if(lastRevision==town.TrailRevision) return;
-            lastRevision=town.TrailRevision;
+            if(lastRevision==town.MapRevision) return;
+            lastRevision=town.MapRevision;
             bool dirty=false;
             for (int z=-Town.Radius;z<=Town.Radius;z++)
                 for (int x=-Town.Radius;x<=Town.Radius;x++)
                 {
                     int k=x+MapSide/2+(z+MapSide/2)*MapSide;
                     byte built=(byte)town.RoadEdges(x,z);
-                    byte wear=(byte)Min(210,town.Worn(x,z)*37);
-                    byte links=(byte)town.Edges(x,z);
-                    if (mask[k].r==wear && mask[k].g==built && mask[k].b==links) continue;
-                    if (mask[k].g!=built) roadChanged=true;
-                    mask[k]=new Color32(wear,built,links,255);
+                    if(mask[k].g==built) continue;
+                    roadChanged=true;
+                    mask[k]=new Color32(0,built,0,255);
                     dirty=true;
                 }
             if (!dirty) return;
