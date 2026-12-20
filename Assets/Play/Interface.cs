@@ -426,7 +426,7 @@ namespace Hills
                 bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
-                    $"Mill input {s.Logs}/1" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
+                    $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
                 Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
                 if(Button(x,y+98,316,gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true))
                 {
@@ -520,7 +520,8 @@ namespace Hills
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Fishery)
-                Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
+                Label(x,y+94,316,46,town.Learned(Study.Smoking) ? $"{town.Fish} fresh · {town.SmokedFish} smoked portions" :
+                    $"Hall · {town.Fish} fish · One meal each",17,true,Gold);
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
@@ -555,7 +556,8 @@ namespace Hills
             if(Button(x,y+200,(bakery || forestry || farm)?110:316,"Demolish")) Open(Panel.Remove);
             if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
                 s.SowFirst=!s.SowFirst;
-            if(forestry && Button(x+116,y+200,200,"Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
+            if(forestry && Button(x+116,y+200,200,s.Forester && town.Learned(Study.Nursery) ?
+                $"Nursery · {town.Trees.Count}/6 firs" : "Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
                 s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;

@@ -81,6 +81,14 @@ namespace Hills
             }
         }
 
+        int FreeLogs(Site shed)
+        {
+            int available=shed.Logs;
+            foreach(var w in Workers)
+                if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+            return available;
+        }
+
         void DispatchTimber()
         {
             if(Haulers==0 || Available(Good.Log)>0 || Available(Good.Plank)>=BinLimit) return;
@@ -101,9 +109,7 @@ namespace Hills
                 foreach(var shed in Sites)
                 {
                     if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
-                    int available=shed.Logs;
-                    foreach(var w in Workers)
-                        if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+                    int available=FreeLogs(shed);
                     int trip=Math.Abs(shed.X-mill.X)+Math.Abs(shed.Z-mill.Z);
                     if(available>0 && trip<distance) { source=shed; distance=trip; }
                 }

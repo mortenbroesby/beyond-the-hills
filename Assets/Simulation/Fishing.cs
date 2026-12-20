@@ -4,7 +4,16 @@ namespace Hills
 {
     public partial class Town
     {
-        public int Fish;
+        public int Fish, SmokedFish;
+        public bool CanSmoke => HallReady && Learned(Study.Smoking) && Fish>=2 && Available(Good.Log)>0;
+
+        public bool SmokeFish()
+        {
+            if(!CanSmoke || !Take(Good.Log,1)) return false;
+            Fish-=2;
+            SmokedFish+=3;
+            return true;
+        }
 
         public bool FishingSpot(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
             (SeaDistance(x,z)==1 || (Math.Abs(x-RiverX(z))==HalfWidth(z)+1 &&
@@ -58,7 +67,7 @@ namespace Hills
 
         void StaffHut(Site hut,int index,Worker fisher)
         {
-            int supply=Fish;
+            int supply=Fish+SmokedFish;
             foreach(var w in Workers) if(w.Catch || w.Task==Work.Fishing) supply++;
             if(supply>=Villagers) { hut.Status="Supper covered"; return; }
             if(fisher==null) { hut.Status="Needs a fisherman"; return; }

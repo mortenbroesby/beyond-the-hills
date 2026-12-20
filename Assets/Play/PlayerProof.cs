@@ -2702,6 +2702,44 @@ namespace Hills
                         Back();
                         if(panel!=Panel.Goods) throw new Exception("Back to goods");
                         Debug.Log("VALLEY bread report and daily stock passed");
+                        Map();
+                        Advance(8);
+                        if(!town.StartStudy(Study.Smoking) || !town.QueueStudy(Study.Nursery))
+                            throw new Exception("Research the practical branches");
+                        OpenKnowledge();
+                        Shot("PracticalStudies");
+                        return;
+                    case 497:
+                        Advance(90);
+                        town.Fish=2;
+                        town.Stock[(int)Good.Log]=1;
+                        if(!town.Learned(Study.Nursery) || !town.CanSmoke) throw new Exception("Missing practical skill");
+                        Open(Panel.Daily);
+                        Shot("SmokeFish");
+                        return;
+                    case 498:
+                        if(!town.SmokeFish() || !Save() || saved.Town.SmokedFish!=3)
+                            throw new Exception("Smoked supper restore");
+                        BeginValley();
+                        SeedStudy(Study.Handcarts);
+                        if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                            throw new Exception("Cart placement");
+                        town.Sites[1].Complete=town.Sites[2].Complete=true;
+                        town.Sites[1].Forester=false;
+                        town.Sites[1].Stores[(int)Good.Log]=4;
+                        for(int i=0;i<600 && !town.Workers.Exists(w=>w.CartLog);i++) town.Tick(.05f);
+                        town.Tick(.8f);
+                        if(!town.Workers.Exists(w=>w.CartLog) || !Save() || !saved.Town.Workers.Exists(w=>w.CartLog))
+                            throw new Exception("Cart restore");
+                        StartValley(saved);
+                        world.Refresh(0,true);
+                        var porter=town.Workers.Find(w=>w.CartLog);
+                        FrameWorkshop(porter.X,porter.Z,2.4f);
+                        world.VerifyTimber(Good.Log,town.Workers.IndexOf(porter));
+                        Shot("Handcart");
+                        return;
+                    case 499:
+                        Debug.Log("VALLEY practical studies, cooking and cart restore passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

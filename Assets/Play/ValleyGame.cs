@@ -345,6 +345,9 @@ namespace Hills
                 Notice(currentStudy switch {
                     Study.Practice=>"Fisher hut unlocked · Find it in Build",
                     Study.Sawing=>"Warehouse unlocked · Find it in Build",
+                    Study.Smoking=>"Fish smoking · Open Meals and homes",
+                    Study.Nursery=>"Nursery ready · Foresters tend six firs",
+                    Study.Handcarts=>"Handcarts ready · Two logs per trip",
                     _=>"Milling improved · Two flour per grain"
                 });
             if(construction.HallCompleted)

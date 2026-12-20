@@ -7,8 +7,11 @@ namespace Hills
     {
         void DayReport(float x,float y,float width)
         {
+            bool smoking=town.Learned(Study.Smoking);
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
-            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Villagers}",17,true,Gold);
+            if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
+                (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
+            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",smoking?15:17,true,Gold);
             int remaining=Town.NormalSeconds(Town.SupperTick-town.DayTick);
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
@@ -32,8 +35,11 @@ namespace Hills
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
             Label(x+4,y+302,width-8,56,news,15);
-            if(Button(x,y+366,col,"Tutorials",size:16)) Open(Panel.Tutorials);
-            if(Button(x+width-col,y+366,col,"Build cottage",true,true,15))
+            float action=smoking ? (width-130)/2 : col;
+            if(Button(x,y+366,action,"Tutorials",size:15)) Open(Panel.Tutorials);
+            if(smoking && Button(x+action+5,y+366,120,"Smoke 2 fish\nUse 1 log",true,town.CanSmoke,14))
+                town.SmokeFish();
+            if(Button(x+width-action,y+366,action,smoking?"Cottage":"Build cottage",true,true,15))
                 RequestVillage(()=>PlaceMode(Kind.Cottage));
         }
 
