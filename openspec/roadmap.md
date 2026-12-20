@@ -1,0 +1,28 @@
+# A three-dimensional valley
+
+**Current milestone M1 · carried timber in progress.** [Delivery tasks](changes/start-3d-timber/tasks.md) · [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
+
+Follow one log from Marta’s hands across the bridge, through a working sawmill and out as a plank delivered to a building site. Let the player take over, zoom out and back in without losing the worker or the load. This is the first acceptance journey for the new world.
+
+Keep Unity, the independent simulation, fixed orthographic camera, illustrated portraits, interface and fjord menu. Keep the Nordic palette and hand-painted surfaces. Use one original art set across scales. Camera rotation, stacked cities, fluid simulation, combat and new economic rules need separate design decisions.
+
+## Progress
+
+Check a milestone only after its exit test passes. Link the active OpenSpec tasks when starting each slice, then link archived evidence when it closes. Each row depends on the preceding one. Plans below are sequencing guidance, never implementation authority on their own.
+
+- [x] **M0 · Establish the baseline.** At `ad79927`, compare the [settlement](../captures/Settlement.png), [residents](../captures/Folk.png) and [crossing](../captures/Crossing.png) with [Nordic references 02 and 03](../art-direction.md#reference-order). Terrain and camera already use 3D. Building baselines are measured in pixels. Workers combine painted bodies with modelled legs. Cargo is painted. Keep the baseline in Git.
+- [ ] **M1 · Carry solid timber** (20, 24, 26). [First change](changes/start-3d-timber/proposal.md). Compare round bark and pale board edges on a turn, at pickup, after restore and at handoff. Review the grip and silhouette at three scales. **Owner review before expanding the visual conversion.**
+- [ ] **M2 · Prove two reusable residents** (08, 24, 27). Build Marta with recognisable cap, braid and work clothes. Share a skeleton and hand attachments with a second resident. Check eight directions, loaded and empty walks, planted feet, chopping and reduced motion. Record time and manual adjustments for each resident. Reject a pipeline that requires repainting each pose.
+- [ ] **M3 · Build one operating sawmill** (11, 12, 20). Coordinate with physical construction work before touching sites. Align the gate, foundations, frame and finished mill. Drive wheel, blade and visible stock from existing state. Pause, suspend, cancel and resume without duplicating goods.
+- [ ] **M4 · Complete the crossing** (02, 05, 21, 26, 27). Fit actual bridge decking, banks, one tree and a roof around the live route. Check foot contact, emergence, picking, mist and personal follow. Retain existing traversal costs. Run the entire acceptance journey and the first harvest with hints off on mouse and phone. Obtain owner approval before converting the catalogue.
+- [ ] **M5 · Prove reuse and performance** (08, 11, 20, 26). Build a second workshop and compare effort with the mill. Replay the same busy village on baseline and candidate at matched resolution, zoom and population. Record frame times, simulation cost, memory and download size on Mac and WebGL including a phone. Agree budgets with the owner before scaling.
+- [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, wildlife and folklore. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
+- [ ] **M7 · Accept the playable migration** (26–30). Recheck [release conditions](../README.md#build-and-check), controls, same-build recovery, foreign-build rejection, loading and Settings versions, portrait and landscape. Record Mac, Windows and WebGL results separately. Archive only accepted work.
+
+## Later terrain decisions
+
+Decision 21 calls for real travel consequences. After the crossing, specify a separate simulation experiment comparing the cost of a long road with a cutting. Test changed routes headlessly before adding terracing, tunnels or waterworks. Visual slopes alone cannot close decision 21.
+
+## Evidence standard
+
+Use [the camera checks](../art-direction.md#projection) and [player proof](../README.md#captures). Record build, device, resolution, zoom, commands, captures, unresolved mismatches and owner decision in each change. A successful build does not establish art approval. If a slice fails, keep the previous playable build and narrow the change before expanding.

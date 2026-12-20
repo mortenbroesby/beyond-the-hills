@@ -7,6 +7,15 @@
 3. For visual, camera, interaction or asset work, read [art-direction.md](art-direction.md) and inspect the [five ranked local references](art-direction.md#reference-order). This is the visual authority. Follow the revised [fjord menu and aurora](art-direction.md#first-interaction). Keep the main title as restrained ivory text like the web loader. The large green logo and old title landscape in 01 are retired. Use 02 for strict isometric gameplay and 03 for wardrobe. Treat 04 and 05 as layout studies only. Compare against [actual captures](README.md#captures). The earlier styles and [Session 01](prototype.md) are historical.
 4. Distinguish the [target interaction](art-direction.md#first-interaction) from [current behaviour](game-design.md#play-today). Preserve the economy and controls unless a task explicitly changes them. Present evidence and a plan for owner review before substantial rendering changes.
 
+## Mandatory OpenSpec workflow
+
+Every implementation requires OpenSpec **before coding**, including fixes, refactors, tests, assets, build tools and automation. This applies to every contributor and agent. Only explanatory documentation and evidence alone are exempt.
+
+1. Find the relevant change with `openspec list` or run `openspec new change <verb-and-scope>` (CLI 1.11.0). Read related canonical specs under `openspec/specs`. For migration work consult the [3D roadmap](openspec/roadmap.md).
+2. Commit a proposal, design, delta spec with observable WHEN/THEN scenarios and ordered checkbox tasks before starting implementation. For an existing change confirm coverage and extend it first if necessary. Run `openspec validate --all --strict`. Keep design amendments and owner review gates intact.
+3. Include the change ID and relevant task updates with every implementation PR. Check off only verified work. Record commands, evidence, limitations and the next open question. Stage new files before running `python3 Tools/check-openspec.py origin/main` and strict validation. CI checks the cumulative diff. Reviewers must reject unrelated or retroactive coverage and check each scope individually.
+4. After delivery and acceptance run `openspec archive <change-id>`, inspect the synced canonical specs, validate again and update roadmap links. Keep unfinished work active.
+
 ## Before choosing an implementation
 
 State the requested outcome, relevant decision IDs and what the player should see or be able to change. Trace the existing behaviour and identify an observable check. A missing future feature is a scope gap. If two rules genuinely conflict, explain the conflict and preserve the agreed intent until the owner resolves it. Follow the assigned task only.
