@@ -18,3 +18,8 @@ The playable world SHALL present a solid hall and firs beside Marta at each came
 
 - **WHEN** a nearby spruce is outside explored ground or conflicts with an occupied yard
 - **THEN** existing woodland visibility rules still apply and scenery cannot be harvested
+
+#### Scenario: Reading the clearing
+
+- **WHEN** viewed together at neighbourhood scale
+- **THEN** the hall, firs and carriers SHALL stand out against quieter grass near the opening without altering the route map
