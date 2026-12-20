@@ -1,4 +1,12 @@
 - [x] 1. Test study costs, dependencies, pause and production effects.
 - [x] 2. Implement scholar assignment, benefits and checkpoint validation.
 - [x] 3. Connect the illustrated map to live Village orders.
-- [ ] 4. Check simulation, OpenSpec and both player layouts. Record review evidence.
+- [x] 4. Check simulation, OpenSpec and both player layouts. Record review evidence.
+
+## Evidence at 40cf262
+
+The simulation test initially failed to compile without Study. The player check first failed without OpenKnowledge. After implementation, `dotnet run --project Tests -c Release` passed all 47 checks, including handoff, paused and active round trips, stacked mill gifts and actual workshop output. Both `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac` logged VALLEY PASS at [390 × 844](../../../captures/KnowledgePhone.png) and [844 × 390](../../../captures/Knowledge.png) with `-valleyProof`. The proof rejects early milling, completes practice, verifies the saved scholar and progress, then completes milling and checks release. The UI shows the same cost and output in either orientation.
+
+Open review question for the owner: do the painted workshops and carved frame feel like the same village at phone size? Time costs and yield changes are trial values. Physical device testing remains open.

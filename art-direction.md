@@ -14,6 +14,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
+**Village knowledge · Unity trial.** The owner chose the original illustrated atlas over the three interface studies and requested a quieter palette. Compare [portrait](captures/KnowledgePhone.png) and [landscape](captures/Knowledge.png). Use the same stone and timber border, Bree Serif lettering and workshop sprites as the village. Keep the centre of the painted meadow open for the branching paths. Pine marks the inspected study and gold marks work in progress. The new generated landscape is the only bespoke texture. The text, progress, portraits and buildings are live game elements. Wider adoption awaits review.
+
 **Garden study · pending review.** Compare [Marta planting](captures/FieldShoot.png), [golden ears from behind the hall](captures/FieldTurn1.png) and [the bundle in her arms](captures/FieldLoad.png). Check whether the green shoots stand apart from the grass and the tied stalks read as grain at normal play size. These are staged player captures for the [garden trial](openspec/changes/grow-resident-garden/tasks.md).
 
 **Current trial · 20 December 2026.** Use the [illustrated cast](captures/Folk.png) for palette, character and warmth. Preserve the quieter paths and Nordic materials below. Give the hall carved cream trim, warm windows and a finished rear gable. Group the spruce boughs into lush, readable tiers. Use distinct hair, clothing and silhouettes on a shared solid rig. Compare the [new cast](captures/PaintedFolk.png) and the [opposite view](captures/VillageTurn2.png). The owner selected this direction for testing. Final acceptance, interface and menu remain open.
