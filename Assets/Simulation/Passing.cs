@@ -11,6 +11,7 @@ namespace Hills
             for (int i = 0; i < Workers.Count; i++)
             {
                 Worker w = Workers[i];
+                if (!opening && Planted(w)) continue;
                 float gate = Math.Max(0, 1 - MathF.Sqrt(w.X * w.X + (w.Z - 1) * (w.Z - 1)) / 1.35f);
                 gate = i == Controlled ? 0 : gate * gate * (3 - 2 * gate);
                 // Face the camera in two staggered groups when gathering outside the hall.
@@ -42,6 +43,17 @@ namespace Hills
             {
                 if (w.Task==Work.Sleeping) continue;
                 LimitStep(w);
+                if (!Planted(w) && !opening)
+                    foreach(var other in Workers)
+                    {
+                        if(w==other || other.Task==Work.Sleeping) continue;
+                        float dx=w.FootX-other.FootX,dz=w.FootZ-other.FootZ;
+                        float d=dx*dx+dz*dz;
+                        if(d>=.4f*.4f || d==0) continue;
+                        float scale=.4f/MathF.Sqrt(d)-1;
+                        w.OffsetX+=dx*scale;
+                        w.OffsetZ+=dz*scale;
+                    }
                 // A passing offset must not place the boots inside a building.
                 foreach (Site s in Sites)
                 {
@@ -51,17 +63,26 @@ namespace Hills
                     float width = body.ClearX, depth = body.ClearZ;
                     if (width-Math.Abs(x)<depth-Math.Abs(z))
                         w.OffsetX += (x<0 ? -width-.01f : width+.01f)-x;
-                    else w.OffsetZ += (z<0 ? -depth-.01f : depth+.01f)-z;
+                    else
+                    {
+                        w.OffsetZ += (z<0 ? -depth-.01f : depth+.01f)-z;
+                        if(Math.Abs(w.X-body.CentreX)>width && Math.Abs(x)<width)
+                            w.OffsetX=w.PreviousFootX+Math.Sign(w.X-body.CentreX)*.14f-w.X;
+                    }
                 }
+
             }
         }
+
+        static bool Planted(Worker w) =>
+            w.HasPreviousFoot && w.DeltaX==0 && w.DeltaZ==0 && w.BuildTicks==0;
 
         static void LimitStep(Worker w)
         {
             if (!w.HasPreviousFoot) return;
             float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
             float distance=MathF.Sqrt(dx*dx+dz*dz);
-            float limit=Math.Max(.16f,Math.Max(Math.Abs(w.DeltaX),Math.Abs(w.DeltaZ))+.03f);
+            float limit=.15f;
             if (distance>limit)
             {
                 w.OffsetX-=dx*(1-limit/distance);
@@ -69,11 +90,13 @@ namespace Hills
             }
         }
 
-        static void Pass(Worker a, Worker b)
+        void Pass(Worker a, Worker b)
         {
             const float spacing = .64f;
             float dx = a.FootX - b.FootX, dz = a.FootZ - b.FootZ;
             if (Math.Abs(dx) > 2 || Math.Abs(dz) > 2) return;
+
+            if(Planted(a) && Planted(b)) return;
 
             // Steer before contact. Closest approach over the next 150 ms gives
             // a perpendicular nudge, so opposing villagers can pass without slowing.
@@ -103,11 +126,48 @@ namespace Hills
                 dx /= gap;
                 dz /= gap;
             }
-            float shift = Math.Min(.14f, (spacing - gap) * .5f);
-            a.OffsetX += dx * shift;
-            a.OffsetZ += dz * shift;
-            b.OffsetX -= dx * shift;
-            b.OffsetZ -= dz * shift;
+            if(Planted(a) || Planted(b))
+            {
+                Worker anchor=Planted(a) ? a : b;
+                Worker walker=Planted(a) ? b : a;
+                float sign=anchor==a ? -1 : 1;
+                dx*=sign;
+                dz*=sign;
+                // When a bystander stands against a wall, pass on the open side.
+                foreach(var site in Sites)
+                {
+                    var wall=Body(site.X,site.Z);
+                    float x=anchor.FootX-wall.CentreX, z=anchor.FootZ-wall.CentreZ;
+                    if(Math.Abs(x)<wall.ClearX && Math.Abs(z)<wall.ClearZ+spacing)
+                    {
+                        dx=0;
+                        dz=Math.Sign(z);
+                        break;
+                    }
+                    if(Math.Abs(z)<wall.ClearZ && Math.Abs(x)<wall.ClearX+spacing)
+                    {
+                        dx=Math.Sign(x);
+                        dz=0;
+                        break;
+                    }
+                }
+                if(Math.Abs(walker.OffsetX)>1 || Math.Abs(walker.OffsetZ)>1)
+                {
+                    float distance=MathF.Sqrt(walker.OffsetX*walker.OffsetX+walker.OffsetZ*walker.OffsetZ);
+                    dx=walker.OffsetZ/distance;
+                    dz=-walker.OffsetX/distance;
+                    if(dx*(walker.FootX-anchor.FootX)+dz*(walker.FootZ-anchor.FootZ)<0) { dx=-dx; dz=-dz; }
+                }
+                float shift=Math.Clamp(spacing-(walker.FootX-anchor.FootX)*dx-(walker.FootZ-anchor.FootZ)*dz,0,.24f);
+                walker.OffsetX+=dx*shift;
+                walker.OffsetZ+=dz*shift;
+                return;
+            }
+            float split=Math.Min(.14f,(spacing-gap)*.5f);
+            a.OffsetX += dx * split;
+            a.OffsetZ += dz * split;
+            b.OffsetX -= dx * split;
+            b.OffsetZ -= dz * split;
         }
     }
 }

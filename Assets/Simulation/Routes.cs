@@ -95,7 +95,7 @@ namespace Hills
 
             public readonly List<(int X,int Z)> Cells = new List<(int,int)>();
             public string Issue;
-            public float Before, After;
+            public float TripSeconds;
         }
 
         RoadPlan TraceRoad(int x,int z,int endX,int endZ,bool alternate,out int[] proposed)
@@ -133,12 +133,8 @@ namespace Hills
 
         public RoadPlan PlanRoad(int x1,int z1,int x2,int z2,bool alternate=false)
         {
-            var plan=TraceRoad(x1,z1,x2,z2,alternate,out var proposed);
-            if(plan.Issue==null)
-            {
-                plan.Before=TravelTime(x1,z1,x2,z2);
-                plan.After=Route(Cell(x1,z1),Cell(x2,z2),null,false,proposed)/20f;
-            }
+            var plan=TraceRoad(x1,z1,x2,z2,alternate,out _);
+            if(plan.Issue==null) plan.TripSeconds=TravelTime(x1,z1,x2,z2);
             return plan;
         }
 
@@ -155,21 +151,18 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        int Cost(int from,int to,bool stroll,int[] roads)
+        int Cost(int from,int to,bool stroll)
         {
             int run=Math.Abs(to-from);
             bool diagonal=run==Width+1 || run==Width-1;
-            int bit=run==1 ? 0 : 2;
-            if(to<from) bit++;
-            bool paved=!diagonal && (EdgesAt(roads,from)&(1<<bit))!=0;
-            int flat=diagonal ? (stroll ? 21 : 13) : stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
-            return flat+Land.Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
+            int flat=diagonal ? (stroll ? 21 : 13) : stroll ? 15 : 9;
+            return flat+Land.Climb(CellX(from),CellZ(from),CellX(to),CellZ(to));
         }
         // Queries on a thread are serial. Keep search memory out of saves.
         [ThreadStatic] static RouteSearch navigation;
 
-        int Route(int start, int end, List<int> path, bool stroll=false,int[] roads=null) =>
-            (navigation ??= new RouteSearch()).Find(this, start, end, path, stroll, roads ?? Roads);
+        int Route(int start, int end, List<int> path, bool stroll=false) =>
+            (navigation ??= new RouteSearch()).Find(this, start, end, path, stroll);
 
         public float TravelTime(int x1, int z1, int x2, int z2)
         {
@@ -183,10 +176,9 @@ namespace Hills
         void WalkFree(Worker w,float dx,float dz)
         {
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
-            bool paved=Road(x,z);
             float length=MathF.Sqrt(dx*dx+dz*dz);
-            int uphill=Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length),paved);
-            float divisor=((paved ? 4 : 9)+uphill)*Math.Max(1,length);
+            int uphill=Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length));
+            float divisor=(9+uphill)*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
             void Slide(GridFootprint body)
@@ -236,7 +228,7 @@ namespace Hills
                     if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
                 int from=Cell(cx,cz);
-                w.Steps = Cost(from,w.Path[w.Cursor],stroll,Roads);
+                w.Steps = Cost(from,w.Path[w.Cursor],stroll);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

@@ -57,9 +57,9 @@ static class RouteChecks
         meadow.CheckTrip(3, 3, "57:AAE", true);
         var preview = meadow.PlanRoad(0, 1, 3, 3);
         meadow.CheckTrip(3, 3, "35:EAA");
-        if (!meadow.BuildRoad(0, 1, 3, 3) || meadow.TravelTime(0, 1, 3, 3) != preview.After)
+        if (!meadow.BuildRoad(0, 1, 3, 3) || meadow.TravelTime(0, 1, 3, 3) != preview.TripSeconds)
             throw new Exception("Committed road differs from preview");
-        meadow.CheckTrip(3, 3, "20:EEENN");
+        meadow.CheckTrip(3, 3, "35:EAA");
     }
 
     public static void Measure()

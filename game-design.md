@@ -513,7 +513,7 @@ Frame an active neighbourhood with a market, workshops and the selected bakery. 
 
 Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
 
-**Compare today.** The [preview](captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 36 ticks on grass and 16 on stone after the decision. A faster trip helps when delivery is the bottleneck. A sawmill waiting for logs can still stand idle. A [second route](captures/SingleRoad.png) between connected points is blocked. Only deliberate paving speeds up routed trips along that stretch. Parallel lanes need a connecting segment to speed up travel between them. Dedicated road crews remain a design goal.
+**Compare today.** The [preview](captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 36 ticks on either surface after the decision. A sawmill waiting for logs can still stand idle. A [second route](captures/SingleRoad.png) between connected points is blocked. The owner chose decorative roads for now. Paving leaves walking speeds, routes and uphill costs unchanged. Dedicated road crews remain a design goal.
 
 ## Engineering direction
 

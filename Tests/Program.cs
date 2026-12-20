@@ -1061,15 +1061,15 @@ foreach(var land in Enum.GetValues<Valley>())
         Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==2,"Reject unlevel yard before spending");
         int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
         var roadPlan=t.PlanRoad(a,b,c,d);
-        Check(roadPlan.Issue==null && roadPlan.Before>5*.45f && roadPlan.After<roadPlan.Before &&
-            t.BuildRoad(a,b,c,d) && t.TravelTime(a,b,c,d)==roadPlan.After &&
-            t.TravelTime(c,d,a,b)<roadPlan.After,"Uphill forecast and return");
+        Check(roadPlan.Issue==null && roadPlan.TripSeconds>5*.45f &&
+            t.BuildRoad(a,b,c,d) && t.TravelTime(a,b,c,d)==roadPlan.TripSeconds &&
+            t.TravelTime(c,d,a,b)<roadPlan.TripSeconds,"Uphill forecast and return");
         var hillWalker=t.Workers[0];
         hillWalker.X=a; hillWalker.Z=b; hillWalker.Task=Work.Idle;
         Check(t.TakeControl(0) && t.MoveTo(c,d)=="","Cross a ramp");
         int ticks=0;
         while(t.HasTarget && ticks<200) { t.Tick(.05f); ticks++; }
-        Check(hillWalker.X==c && hillWalker.Z==d && ticks==Math.Round(roadPlan.After*20),"Forecast matches real steps");
+        Check(hillWalker.X==c && hillWalker.Z==d && ticks==Math.Round(roadPlan.TripSeconds*20),"Forecast matches real steps");
     }
     foreach(int seed in new[]{0,3,7})
     {
@@ -2029,10 +2029,10 @@ Check(!corrupt.ValidRoads(),"Reject a reciprocal loop on restore");
 var road = new Town();
 string beforeRoad=Save(road);
 var proposal=road.PlanRoad(0,1,6,1);
-Check(proposal.Issue==null && proposal.Cells.Count==7 && proposal.Before==2.7f && proposal.After==1.2f &&
+Check(proposal.Issue==null && proposal.Cells.Count==7 && proposal.TripSeconds==2.7f &&
     Save(road)==beforeRoad,"Preview compares the same trip without marking land");
-Check(road.BuildRoad(0,1,6,1) && road.Road(4,1) && road.TravelTime(0,1,6,1)==proposal.After &&
-    road.TravelTime(6,1,0,1)==proposal.After,"Road cost in both directions");
+Check(road.BuildRoad(0,1,6,1) && road.Road(4,1) && road.TravelTime(0,1,6,1)==proposal.TripSeconds &&
+    road.TravelTime(6,1,0,1)==proposal.TripSeconds,"Road cost in both directions");
 string afterRoad=Save(road);
 Check(!road.BuildRoad(6,1,0,1), "Reverse duplicate paving");
 Check(!road.BuildRoad(0,1,6,1) && !road.BuildRoad(4,2,4,2) && !road.BuildRoad(-2,1,2,1) &&
@@ -2051,7 +2051,7 @@ var blockedBend=elbow.PlanRoad(-2,0,2,2);
 var clearBend=elbow.PlanRoad(-2,0,2,2,true);
 Check(blockedBend.Issue!=null && blockedBend.Cells.Count==7 && blockedBend.Cells[4]==(2,0) &&
     clearBend.Issue==null && clearBend.Cells[2]==(-2,2) && elbow.BuildRoad(-2,0,2,2,true) &&
-    elbow.TravelTime(-2,0,2,2)==clearBend.After,"Alternate bend avoids the hall");
+    elbow.TravelTime(-2,0,2,2)==clearBend.TripSeconds,"Alternate bend avoids the hall");
 var staleRoad=new Town();
 Check(staleRoad.PlanRoad(2,2,5,2).Issue==null && staleRoad.Place(Kind.Farm,4,2) &&
     !staleRoad.BuildRoad(2,2,5,2) && !staleRoad.Road(2,2),"Recheck occupancy at commit");
@@ -2084,7 +2084,7 @@ int Arrival(bool shortcut)
     throw new Exception("Plank did not arrive");
 }
 int pavedTicks=Arrival(true)+1, meadowTicks=Arrival(false)+1;
-Check(pavedTicks < meadowTicks, "Road must shorten a real delivery");
+Check(pavedTicks == meadowTicks, "Paving preserves delivery time");
 Console.WriteLine($"Passed road planning and plank arrival after the choice ({meadowTicks} ticks over grass, {pavedTicks} paved).");
 
 {
@@ -2288,6 +2288,28 @@ float FootGap(Worker a, Worker b)
     return MathF.Sqrt(dx * dx + dz * dz);
 }
 
+{
+    var t=new Town();
+    var resident=t.Workers[0];
+    var start=(resident.FootX,resident.FootZ);
+    t.TakeControl(0);
+    t.Tick(.5f);
+    Check((resident.FootX,resident.FootZ)==start,"Taking control preserves the hall standing place");
+    resident.X=2;
+    resident.OffsetX=resident.OffsetZ=0;
+    var bystander=t.Workers[1];
+    bystander.X=4;
+    bystander.OffsetX=bystander.OffsetZ=0;
+    Check(t.BuildRoad(2,1,6,1),"Paved passing test");
+    for(int tick=0;tick<36;tick++)
+    {
+        t.Tick(.05f,1,0);
+        Check(bystander.FootX==4 && bystander.FootZ==1,"Passing resident cannot push a bystander");
+        Check(FootGap(resident,bystander)>.48f,"Steer clear of stationary feet");
+    }
+    Check(Math.Abs(resident.X-6)<.001f,"Stick and routing share road pace");
+}
+
 var crowd = new Town();
 for (int i = 0; i < crowd.Workers.Count; i++)
     for (int j = 0; j < i; j++)
@@ -2308,7 +2330,7 @@ foreach (bool roadBuilt in new[] { false, true })
     passing.Stock[(int)Good.Plank]--;
     passing.TakeControl(0);
     passing.MoveTo(6, 1);
-    int ticks = roadBuilt ? 4 : 9;
+    const int ticks = 9;
     Town resumed = null;
     for (int i = 0; i < 4 * ticks; i++)
     {

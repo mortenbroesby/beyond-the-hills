@@ -627,9 +627,17 @@ namespace Hills
                     case 94:
                         StartValley();
                         TakeCharge(false);
+                        world.Focus(2,3);
+                        var beforeSelection=world.Centre;
+                        speed=6;
                         SelectWorker(0);
                         PlayAs();
-                        if(town.Controlled!=0) throw new Exception("control");
+                        if(town.Controlled!=0 || world.Centre!=beforeSelection || speed!=1)
+                            throw new Exception("Resident takeover jumped or retained fast forward");
+                        Advance(0,.016f);
+                        var goal=world.Feet(town.Workers[0])+Headroom;
+                        if(Vector2.Distance(world.Centre,goal)>=Vector2.Distance(beforeSelection,goal) ||
+                            (!reduced && world.Centre==goal)) throw new Exception("Resident camera easing");
                         gardenTool=PlotKind.Walk;
                         Pick(world.View.WorldToScreenPoint(world.Ground(2,3)));
                         Magnify(.1f);
@@ -1027,7 +1035,7 @@ namespace Hills
                         var end=world.WorkerPoint(guest);
                         if(Vector3.Distance(start,end)<.01f || Vector3.Distance(middle,(start+end)*.5f)>.01f)
                             throw new Exception("Uneven step");
-                        // Two planted steps per cycle, even with a road speed bonus.
+                        // Two planted steps per cycle, even during fast forward.
                         float stroll=ValleyWorld.WalkCycle(1f/15,.05f,true)*40;
                         float road=ValleyWorld.WalkCycle(.25f,.05f,false)*40;
                         if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
@@ -1598,7 +1606,7 @@ namespace Hills
                         RoadPoint(new Vector2Int(0,1));
                         RoadPoint(new Vector2Int(5,0));
                         if(target!=new Vector2Int(5,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=6 ||
-                           roadPlan.Before<=roadPlan.After || town.Road(2,1)) throw new Exception("Workplace route preview");
+                           roadPlan.TripSeconds!=2.25f || town.Road(2,1)) throw new Exception("Workplace route preview");
                         Advance(.1f);
                         Shot("GateRoad");
                         return;
@@ -1608,7 +1616,7 @@ namespace Hills
                         RoadMode();
                         RoadPoint(new Vector2Int(0,0));
                         RoadPoint(new Vector2Int(5,0));
-                        var estimate=roadPlan.After;
+                        var estimate=roadPlan.TripSeconds;
                         LayRoad();
                         if(roadPlan!=null || town.TravelTime(0,1,5,1)!=estimate || !Save()) throw new Exception("Paved trip");
                         Advance(.2f);
@@ -1837,7 +1845,7 @@ namespace Hills
                         RoadMode();
                         RoadPoint(new Vector2Int(6,1));
                         RoadPoint(new Vector2Int(1,1));
-                        if(roadPlan.Issue!=null || roadPlan.Before<=2.25f) throw new Exception("Climb omitted");
+                        if(roadPlan.Issue!=null || roadPlan.TripSeconds<=2.25f) throw new Exception("Climb omitted");
                         Shot("UphillRoad");
                         Debug.Log("VALLEY terrain, restore, projection and climbing passed");
                         return;

@@ -65,6 +65,7 @@ namespace Hills
             zoom=world.Size;
             age=restore?.Seconds ?? 0;
             nextSave=age+60;
+            framingResident=false;
             speed=1;
             paused=false;
             Map();
@@ -72,7 +73,7 @@ namespace Hills
             else if(restore!=null) Notice("Valley restored");
             else
             {
-                FocusResident();
+                FocusResident(true);
                 world.Size=zoom;
             }
         }
@@ -206,15 +207,22 @@ namespace Hills
             }
         }
 
-        void FocusResident()
+        bool framingResident;
+
+        void FocusResident(bool initial=false)
         {
             fieldResult="";
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             overview=false;
             zoom=PersonalZoom;
-            var w=town.Workers[town.Controlled];
-            world.Focus(w.X+Headroom.x,w.Z+Headroom.y);
+            speed=1;
+            framingResident=!initial;
+            if(initial)
+            {
+                var point=world.Feet(town.Workers[town.Controlled])+Headroom;
+                world.Focus(point.x,point.y);
+            }
         }
 
         void RequestVillage(Action next=null)
@@ -395,10 +403,13 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering || fishing) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
+            if(!Personal || dragging || site>=0 || follow>=0 || gardenCell.HasValue) framingResident=false;
+            if((framingResident || walking || delivering || fishing) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
             {
                 var walker=town.Workers[town.Controlled];
-                var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
+                var goal=world.Feet(walker)+Headroom;
+                var next=Vector2.Lerp(world.Centre,goal,blend);
+                if((next-goal).sqrMagnitude<.0001f) framingResident=false;
                 world.Focus(next.x,next.y);
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
