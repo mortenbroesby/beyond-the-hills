@@ -121,6 +121,8 @@ dotnet run --project Tests -c Release
 "$U" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget WebGL -executeMethod ValleyBuild.Web -logFile /tmp/hills-web.log
 ```
 
+On the publisher Mac, Unity can hang during audio device discovery even with `-nographics`. If a process sample shows `AudioDriverPlugInOpen` in `AppleHDAHALPlugIn`, prefix the editor or player command with [`Tools/unity-batch.sh`](Tools/unity-batch.sh). The launcher hides that hardware plug-in only from the command and its children. Game audio stays enabled. It runs the command directly when the plug-in or the macOS sandbox tool is absent.
+
 Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separate saves and a visible graphics session, use the following command and check the log for `VALLEY PASS`.
 
 ```sh
@@ -163,4 +165,4 @@ Each push to main runs [simulation checks](.github/workflows/valley.yml). A [Mac
 
 The Mac must be awake, signed in to GitHub CLI and licensed for the specified Unity Editor with Web support. Work queues while the Mac sleeps. Only trusted contributors should have permission to change main. Unity imports and executes project code under the signed-in Mac user. Pull request branches are excluded. No Unity credentials are copied to GitHub.
 
-Run `Tools/install-releases.sh` on the designated Mac after reviewing changes to the publisher. Its installed copy, build log, releases.log, queue state and disposable build workspace live in `~/Library/Application Support/Beyond the Hills/Release`. For failed Pages uploads, rerun the failed workflow in GitHub Actions. Publication waits for the deployed version before moving on. Stop the agent with `launchctl bootout gui/$UID/dk.broesby.beyondthehills.publish` and remove its plist from `~/Library/LaunchAgents` to disable it on login.
+Run `Tools/install-releases.sh` on the designated Mac after reviewing changes to the publisher. It installs the publisher and the Unity batch launcher together. The installed scripts, build log, releases.log, queue state and disposable build workspace live in `~/Library/Application Support/Beyond the Hills/Release`. For failed Pages uploads, rerun the failed workflow in GitHub Actions. Publication waits for the deployed version before moving on. Stop the agent with `launchctl bootout gui/$UID/dk.broesby.beyondthehills.publish` and remove its plist from `~/Library/LaunchAgents` to disable it on login.

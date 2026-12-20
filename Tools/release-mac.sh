@@ -37,7 +37,7 @@ while read -r number sha status result; do
     version=$(awk '/^m_EditorVersion:/{print $2}' project/ProjectSettings/ProjectVersion.txt)
     [[ "$version" =~ ^[0-9.]+f[0-9]+$ ]]
     editor="$HOME/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity"
-    VALLEY_RELEASE="$number" "$editor" -batchmode -nographics -quit -projectPath "$root/project" -buildTarget WebGL \
+    VALLEY_RELEASE="$number" "$root/unity-batch.sh" "$editor" -batchmode -nographics -quit -projectPath "$root/project" -buildTarget WebGL \
       -executeMethod ValleyBuild.Web -logFile "$root/build.log"
     grep -q 'Built Builds/Web' build.log
     (
