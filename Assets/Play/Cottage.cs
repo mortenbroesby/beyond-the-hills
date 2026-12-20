@@ -20,6 +20,12 @@ namespace Hills
             OpenRoom(new RoomVisit(house));
         }
 
+        void HelpSurveyor()
+        {
+            if(!town.HelpSurveyor(visit)) return;
+            roomHint=Save() ? "Surveyor safe · Chart added to map" : "Chart received · Could not save";
+        }
+
         void RecoverLantern()
         {
             if(!town.TakeLantern(visit)) return;
@@ -55,7 +61,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0))
             {
                 float y=HudPoint(point).y;
-                dragging=y>70 && y<H-104;
+                dragging=y>70 && y<H-104 && !OverInterface(point);
                 press=point;
             }
             if(!dragging) return;
@@ -161,12 +167,15 @@ namespace Hills
             float y=H-72;
             if(visit.Ruin!=null)
             {
+                if(town.GuidingHero && town.Survey==SurveyState.Searching &&
+                    TrailButton(x+30,y-86,304,"Show the surveyor the way home",true,still))
+                    HelpSurveyor();
                 var find=town.SecretAt(Secret.Cabin);
                 var finder=town.Workers[town.Controlled];
                 bool lamp=town.CabinSearched && town.LanternCount()==0;
                 bool space=lamp ? finder.Packed<Town.PackSize : finder.Room(find.Loot)>=find.Amount;
-                Label(x,y-34,364,29,lamp ? (space ? "Beneath the lining · See 3 tiles farther" : "Free a slot and return for the lantern") :
-                    roomHint!="" ? roomHint : town.CabinSearched ? "The chest is empty" :
+                Label(x,y-34,364,29,roomHint!="" ? roomHint : lamp ? (space ? "Beneath the lining · See 3 tiles farther" : "Free a slot and return for the lantern") :
+                    town.CabinSearched ? "The chest is empty" :
                     "Under the lid · "+ParcelName(find),16,true,Cream);
                 Card(x,y,364,61);
                 if(lamp)

@@ -33,7 +33,10 @@ namespace Hills
         public RoomVisit(Site house) { House=house; IndexFloor(); }
         public static int Height(Furnishing item) => item==Furnishing.Bed ? 3 : 1;
         public int Anchor(int cell) => cell>=0 && cell<Cells ? anchors[cell] : -1;
-        public bool Open(int cell) => cell>=0 && cell<Cells && anchors[cell]<0;
+        public const int SurveyorCell=42;
+        public bool SurveyorPresent => Ruin?.Survey==SurveyState.Searching && Ruin.GuidingHero;
+        public bool Open(int cell) => cell>=0 && cell<Cells && anchors[cell]<0 &&
+            (cell!=SurveyorCell || !SurveyorPresent);
 
         bool IndexFloor()
         {
@@ -79,7 +82,7 @@ namespace Hills
                 {
                     int anchor=anchors[next];
                     if(anchor>=0) { parent[anchor]=cell; return; }
-                    if(parent[next]>=0) return;
+                    if(parent[next]>=0 || !Open(next)) return;
                     parent[next]=cell;
                     queue[count++]=next;
                 }
@@ -90,7 +93,7 @@ namespace Hills
         {
             Explore(Door);
             for(int i=0;i<Cells;i++)
-                if(parent[Open(i) ? i : anchors[i]]<0) return false;
+                if(parent[anchors[i]<0 ? i : anchors[i]]<0) return false;
             return true;
         }
 

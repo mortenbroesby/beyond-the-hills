@@ -16,6 +16,7 @@ namespace Hills
         }
     }
 
+    public enum SurveyState { Unheard, Searching, Charted }
     public enum ContractState { Open, Carrying, Paid }
 
     public partial class Town
@@ -23,7 +24,26 @@ namespace Hills
         public ContractState Contract;
         public int HeroReputation;
         public const int ParcelPay=2;
-        public string HeroStanding => HeroReputation>=3 ? "Trusted courier" :
+        public SurveyState Survey;
+        public bool TrustedCourier => HeroReputation>=3;
+        public bool StartSearch()
+        {
+            if(!TrustedCourier || Survey!=SurveyState.Unheard || !GuidingHero || !AtPost) return false;
+            Survey=SurveyState.Searching;
+            return true;
+        }
+
+        public bool HelpSurveyor(RoomVisit room)
+        {
+            if(Survey!=SurveyState.Searching || !TrustedCourier || !GuidingHero ||
+                room?.Ruin!=this || !AtSecret(Secret.Cabin)) return false;
+            var cabin=SecretAt(Secret.Cabin);
+            Reveal(cabin.X+Math.Sign(cabin.X)*18,cabin.Z,10);
+            Survey=SurveyState.Charted;
+            return true;
+        }
+
+        public string HeroStanding => TrustedCourier ? "Trusted courier" :
             HeroReputation>0 ? "Courier" : "Newcomer";
         public bool GuidingHero => Controlled>=0 && Controlled==Adventurer;
         public string ParcelTitle => ((Day-1)%3) switch
@@ -38,6 +58,7 @@ namespace Hills
         public bool ValidContract()
         {
             if(!Enum.IsDefined(typeof(ContractState),Contract) || HeroReputation<0) return false;
+            if(Survey!=SurveyState.Unheard && (!TrustedCourier || !Enum.IsDefined(typeof(SurveyState),Survey))) return false;
             if(Contract==ContractState.Open && HeroReputation==0) return true;
             if(Adventurer<0 || !HallReady) return false;
             return Contract==ContractState.Paid ? HeroReputation>0 && HeroReputation<=Day : HeroReputation<Day;
