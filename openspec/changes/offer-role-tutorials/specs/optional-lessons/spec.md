@@ -25,3 +25,7 @@ The game SHALL present the repository's player roadmap independently of tutorial
 #### Scenario: Return with a save
 - **WHEN** a player opens the roadmap through Settings and closes it
 - **THEN** they return to Settings with the same game and tutorial state
+
+#### Scenario: Start from an inspector
+- **WHEN** a player opens a lesson through the day report with a building or resident selected
+- **THEN** close the inspector so the lesson appears immediately without interrupting the current job

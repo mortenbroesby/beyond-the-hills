@@ -7,3 +7,5 @@ Check a phone and mouse at the smallest supported interface size. Check first-da
 ## One player roadmap
 
 Use a bundled, readable text asset linked from project documentation. Each page has a status and two short sections. Keep today's features, work under consideration and long-term vision distinct. Use the existing dialog and page controls, with scrolling between pages. Return to the opener without changing the saved valley. Keep engineering review notes in the 3D tracker.
+
+When starting a lesson, clear the map selection before returning to the map. Retain the resident’s current activity and camera position.

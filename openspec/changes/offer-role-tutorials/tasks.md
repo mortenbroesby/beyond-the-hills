@@ -19,3 +19,5 @@
 
 - [Player roadmap](../../../Assets/Resources/Roadmap.txt) · [Introduction](../../../captures/PortraitRoadmap.png) · [Playable today](../../../captures/PortraitToday.png) · [Ideas](../../../captures/PortraitIdeas.png) · [Vision](../../../captures/PortraitVision.png)
 - Repeated the Release simulation (34 groups) and Mac proof in both sizes. Both logged `VALLEY PASS 23.9`. Frames 2–11 load the resource, capture all four pages, return to title, reopen from Settings on page one and return through both panels. Checked all four pages for wrapping in portrait. Added trackpad momentum filtering after the Mac captures.
+
+- [ ] 7. Check that opening a lesson clears the inspector while fishing continues.
