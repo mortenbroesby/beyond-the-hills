@@ -70,10 +70,22 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                if(t.FreeHammers<0) return null;
+                for(int i=0;i<t.Sites.Count;i++)
+                {
+                    var site=t.Sites[i];
+                    if(site.CrewLimit<1 || site.CrewLimit>3 || (!site.Complete && t.Crew(i)>site.CrewLimit)) return null;
+                }
                 int faces=0;
                 foreach(var w in t.Workers)
                 {
                     if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    bool construction=w.SiteIndex>=0 && w.SiteIndex<t.Sites.Count && !t.Sites[w.SiteIndex].Complete;
+                    if(w.HammerPickup<0 || w.HammerPickup>Worker.PickupDuration ||
+                        (w.HammerPickup>0 && (!w.BorrowedHammer || w.Task!=Work.Out))) return null;
+                    if(w.BorrowedHammer && (w.Gear==Gear.Hammer || (w.Task!=Work.Back &&
+                        !(construction && (w.Task==Work.Out || w.Task==Work.Processing))))) return null;
+                    if(construction && w.Task==Work.Processing && (w.BuildTicks<1 || w.BuildTicks>360)) return null;
                     faces|=1<<w.Face;
                     if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
                         (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||

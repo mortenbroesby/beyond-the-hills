@@ -17,7 +17,8 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        (float cycle,float weight,Good cargo,float strike,float tend)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift)? previous;
+        internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
 
         static readonly Color Ink=Tint(0x48342c), Red=Tint(0x8e3727), Boot=Tint(0x583929),
@@ -241,9 +242,9 @@ namespace Hills
                 new Vector3(1,axis.magnitude,1));
         }
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0)
         {
-            var pose=(cycle,weight,cargo,strike,tend);
+            var pose=(cycle,weight,cargo,strike,tend,lift);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -283,6 +284,13 @@ namespace Hills
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
+                if(side==1)
+                {
+                    var raised=shoulder+new Vector3(.085f,.21f,.197f);
+                    var impact=shoulder+new Vector3(.042f,-.21f,.311f);
+                    hand=Vector3.Lerp(hand,Vector3.Lerp(raised,impact,strike),lift);
+                    ToolGrip=hand*stature;
+                }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);

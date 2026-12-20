@@ -383,6 +383,9 @@ namespace Hills
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
                 int key=stage+8*((int)site.Kind&7);
+                if(site.Kind==Kind.Warehouse) key|=1<<18;
+                bool crates=i==0 && (!site.Complete || town.Overflow>0);
+                if(crates) key|=1<<19;
                 if(site.Kind==Kind.Fishery) key|=1<<17;
                 if (RouteAt(x-1,z+1)) key|=64;
                 if (RouteAt(x+1,z+1)) key|=128;
@@ -402,6 +405,12 @@ namespace Hills
                 houses[i]=Structure(site.Kind,x,z,stage);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                if(crates)
+                {
+                    if(!crateMesh) crateMesh=Keep(new BuildingModel().SupplyCrates());
+                    var stack=Draw("Crates",crateMesh,solidSurface,houses[i]);
+                    stack.transform.localPosition=stage==0 ? new Vector3(-.6f,0,.3f) : new Vector3(-1.35f,0,-.63f);
+                }
             }
             if (changes || roadChanged)
             {
@@ -409,6 +418,7 @@ namespace Hills
                 roadChanged=false;
             }
         }
+        Mesh crateMesh;
         bool roadChanged;
     }
 }
