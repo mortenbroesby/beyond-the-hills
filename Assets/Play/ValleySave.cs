@@ -80,12 +80,17 @@ namespace Hills
                 foreach(var w in t.Workers)
                 {
                     if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    if(!w.ValidPack()) return null;
                     bool construction=w.SiteIndex>=0 && w.SiteIndex<t.Sites.Count && !t.Sites[w.SiteIndex].Complete;
                     if(w.HammerPickup<0 || w.HammerPickup>Worker.PickupDuration ||
                         (w.HammerPickup>0 && (!w.BorrowedHammer || w.Task!=Work.Out))) return null;
                     if(w.BorrowedHammer && (w.Gear==Gear.Hammer || (w.Task!=Work.Back &&
                         !(construction && (w.Task==Work.Out || w.Task==Work.Processing))))) return null;
-                    if(construction && w.Task==Work.Processing && (w.BuildTicks<1 || w.BuildTicks>360)) return null;
+                    if(construction && w.Task==Work.Processing)
+                    {
+                        if(w.BuildTicks<1 || w.BuildTicks>360) return null;
+                    }
+                    else if(w.BuildTicks!=0) return null;
                     faces|=1<<w.Face;
                     if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
                         (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||
@@ -100,7 +105,6 @@ namespace Hills
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
-                        !w.ValidPack() ||
                         (w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;

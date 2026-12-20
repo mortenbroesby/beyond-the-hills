@@ -149,9 +149,11 @@ namespace Hills
         {
             if(index<0 || index>=Sites.Count || Sites[index].Complete || count<1 || count>3) return false;
             Sites[index].CrewLimit=count;
+            // Keep workers already at the wall ahead of helpers still on the road.
             foreach(var w in Workers)
-                if(w.SiteIndex==index && (w.Task==Work.Processing || w.Task==Work.Out) && --count<0)
-                    w.GoHome();
+                if(w.SiteIndex==index && w.Task==Work.Processing && --count<0) w.GoHome();
+            foreach(var w in Workers)
+                if(w.SiteIndex==index && w.Task==Work.Out && --count<0) w.GoHome();
             return true;
         }
 
@@ -629,8 +631,8 @@ namespace Hills
                 w.Timer = !s.Complete ? w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360)
                     : w.Product == Good.Biscuit ? 160 : 80;
                 w.Timer = VillageWork(w,w.Timer);
-                w.Status = !s.Complete ? "Building " + s.Kind : "Making " + w.Product;
-                if (!s.Complete)
+                if (s.Complete) w.Status="Making "+w.Product;
+                else
                 {
                     w.BuildTicks=w.Timer;
                     w.Timer=Math.Max(1,(int)Math.Round(w.Timer*(1-s.Progress)));
