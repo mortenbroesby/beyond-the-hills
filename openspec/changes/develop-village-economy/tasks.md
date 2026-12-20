@@ -64,3 +64,9 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - The report totals time across bakeries and links to a workplace of each kind. It does not attribute waits to an individual trip. Physical phone, WebGL and the paired intervention trial remain open. Next, check whether a player can distinguish a slow route from an understaffed kitchen without hints.
 - After #64 moved assignment into WorkerScheduler, the integrated .NET suite passed all 50 groups and strict validation passed 64 items. The captures above predate that scheduling refactor.
 - Review regression reproduced an apparent loss of planks and stone before completion. Held counts now include staged construction materials. The .NET suite passed cancellation across dawn and actual completion after the fix. Both integrated Mac orientations passed before this final accounting adjustment.
+
+## Practical studies within 2.3 and 3.2–3.3
+
+- [ ] D. Test prerequisites, one queued follow-up, malformed checkpoints, shared cooking inputs, supper, forester limits, competing pickups and interrupted cart loads.
+- [ ] E. Expose all three techniques, their costs, workplace effects and a visible two-log cart. Update controls and player documentation.
+- [ ] F. Run simulation and packaged portrait and landscape proofs. Check the second chapter, cooking and cargo, then record evidence and remaining scope.
