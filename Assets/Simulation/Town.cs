@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby }
 
     [Serializable]
     public class Recovery
@@ -223,14 +223,14 @@ namespace Hills
         public bool SetPlanning(bool enabled)
         {
             if (enabled && Steward < 0)
-                return Appoint(Workers.FindIndex(w => !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
+                return Appoint(Workers.FindIndex(w => !w.Adventurer && !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
             Temporary = !enabled && Steward >= 0;
             return true;
         }
 
         public bool Appoint(int index)
         {
-            if (index < 0 || index >= Workers.Count || index == Controlled || Travelling(Workers[index])) return false;
+            if (index < 0 || index >= Villagers || index == Controlled || Travelling(Workers[index])) return false;
             Temporary = false;
             if (Steward != index) PlanningTicks = 0;
             Steward = index;
@@ -342,7 +342,7 @@ namespace Hills
                     w.Revision = -1;
                 }
                 DispatchTimber();
-                reserveCrew=Haulers>0 && Workers.Count>(Controlled>=0 ? 2 : 1) &&
+                reserveCrew=Haulers>0 && WorkingPopulation>1 &&
                     Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended) &&
                     Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete && !s.Suspended);
                 if (!HallReady) Assign(0);
@@ -373,12 +373,12 @@ namespace Hills
             _ => Good.None
         };
 
-        public int HaulerLimit => Math.Max(1,Workers.Count-(Controlled>=0 ? 1 : 0)-1);
+        public int HaulerLimit => Math.Max(1,WorkingPopulation-1);
 
         public bool IsHauler(Worker worker)
         {
             int remaining=Math.Min(Haulers,HaulerLimit);
-            for(int i=Workers.Count-1;i>=0 && remaining>0;i--)
+            for(int i=Villagers-1;i>=0 && remaining>0;i--)
             {
                 if(i==Controlled) continue;
                 if(Workers[i]==worker) return true;
@@ -614,7 +614,7 @@ namespace Hills
                 StepControl(w,steerX,steerZ);
                 return;
             }
-            if (w.Task == Work.Idle || w.Task == Work.Sleeping) return;
+            if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
             if (w.Task == Work.Visit) { Visit(w); return; }
             if (w.Task == Work.Rest)
             {
@@ -659,6 +659,7 @@ namespace Hills
                 }
                 w.Cargo = Good.None;
                 if (Controlled >= 0 && Workers[Controlled] == w) BeginManual(w);
+                else if(w.Adventurer) w.StandBy();
                 else
                 {
                     w.Task = Work.Idle;

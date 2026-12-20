@@ -1,6 +1,6 @@
 ## Why
 
-Let a logging settlement finance stone without a quarry. Give players a hero with a stable identity and a reason to visit a neighbour. Apply decisions 03, 05, 14, 18–20, 22 and 27.
+Let a logging settlement finance stone without a quarry. Give players a hero with a stable identity and a reason to visit a neighbour. Apply decisions 03, 05, 14, 16, 18–20, 22 and 27.
 
 ## What Changes
 

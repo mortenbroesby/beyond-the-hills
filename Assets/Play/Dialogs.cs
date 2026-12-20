@@ -50,6 +50,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
@@ -186,10 +187,11 @@ namespace Hills
         {
             Worker own=town.Workers[town.Controlled];
             string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : (w.IronTool?"Iron ":"")+w.Gear;
-            float slot=width/4;
+            int columns=town.Workers.Count>8 ? 5 : 4;
+            float slot=width/columns;
             for(int i=0;i<town.Workers.Count;i++)
             {
-                var cell=new Rect(x+i%4*slot,y+i/4*78,slot-3,75);
+                var cell=new Rect(x+i%columns*slot,y+i/columns*78,slot-3,75);
                 Inset(cell,i==neighbour ? Moss : Walnut);
                 Portrait(i,cell.center.x-24,cell.y+1,48);
                 Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);

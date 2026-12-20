@@ -8,13 +8,13 @@ namespace Hills
         void DayReport(float x,float y,float width)
         {
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
-            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Workers.Count}",17,true,Gold);
+            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Villagers}",17,true,Gold);
             int remaining=(Town.SupperTick-town.DayTick+19)/20;
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
             Label(x,y+32,width,32,meal,16);
             float col=(width-6)/2;
-            for(int i=0;i<town.Workers.Count;i++)
+            for(int i=0;i<town.Villagers;i++)
             {
                 Worker w=town.Workers[i];
                 float left=x+(i%2)*(col+6), top=y+69+(i/2)*58;

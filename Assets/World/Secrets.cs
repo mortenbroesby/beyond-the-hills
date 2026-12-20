@@ -32,7 +32,7 @@ namespace Hills
             return Join("The pine stone");
         }
 
-        internal Mesh OldTimbers(float depth,float threshold)
+        internal Mesh OldTimbers(float depth,float threshold,bool trading=false)
         {
             // Sink courses into the slope under the sill, leaving the gate accessible.
             for(float y=-.09f;y> -depth-.18f;y-=.18f)
@@ -45,6 +45,18 @@ namespace Hills
             {
                 float height=threshold*(steps-i)/steps;
                 Block(0,-threshold+height/2,-.33f-i*.145f,.92f,height,.16f,Weather(Stone));
+            }
+            if(trading)
+            {
+                for(int i=-1;i<=1;i+=2)
+                    Block(i*.92f,.62f,-.89f,.075f,1.45f,.075f,Bark);
+                for(int i=-4;i<=4;i++)
+                {
+                    Color stripe=i%2==0 ? Ochre : Dye(0xffe6b2);
+                    Board(new Vector3(i*.24f,1.45f,-.69f),new Vector3(.242f,.06f,.8f),stripe,Quaternion.Euler(-14,0,0));
+                    Block(i*.24f,1.29f,-1.07f,.241f,.16f,.05f,stripe);
+                }
+                return Join("Market awning");
             }
             // Crossed planks over the two side windows distinguish the deserted cabin.
             for(int i=-1;i<=1;i+=2)
@@ -66,8 +78,38 @@ namespace Hills
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
             View.transform.up*(clue.Kind==Secret.Cabin ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
 
+        Transform post, guestAtPost;
+        public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
+
         void ShowSecrets()
         {
+            if(!post && town.Known(town.PostX,Town.PostZ))
+            {
+                int x=town.PostX,z=Town.PostZ;
+                post=FinishedBuilding(Kind.Cottage,x,z);
+                post.name="Trading post";
+                float low=Height(x,z),high=low;
+                for(int dz=-1;dz<=1;dz++)
+                    for(int dx=-1;dx<=1;dx++)
+                    {
+                        float h=Height(x+dx,z+dz);
+                        low=Min(low,h);
+                        high=Max(high,h);
+                    }
+                post.position=new Vector3(x,high,-z);
+                var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
+                Draw("Trading post",Keep(awning),solidSurface,post);
+                if(town.Adventurer<0)
+                {
+                    guestAtPost=Root("Runa",x,z+1);
+                    guestAtPost.position+=Vector3.right*.72f;
+                    var guest=new ResidentRig(Worker.HeroFace,"Runa");
+                    guest.Pose(0,0,Good.None,0);
+                    Draw("Adventurer",Keep(guest.Skin),figureKnit,guestAtPost);
+                    guestAtPost.rotation=Quaternion.Euler(0,200,0);
+                }
+            }
+            if(guestAtPost && town.Adventurer>=0) guestAtPost.gameObject.SetActive(false);
             for(int i=0;i<3;i++)
             {
                 var clue=town.Lead(i);

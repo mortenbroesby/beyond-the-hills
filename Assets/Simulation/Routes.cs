@@ -229,6 +229,7 @@ namespace Hills
                         { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
             }
             foreach(var site in Sites) Block(Body(site.X,site.Z));
+            Block(Body(PostX,PostZ));
             for(int i=0;i<3;i++) Block(Lead(i).Body);
             if(Blocked(start) || Blocked(end) || (Bridges.Count==0 &&
                 (CellX(start)-RiverX(CellZ(start)))*(CellX(end)-RiverX(CellZ(end)))<0)) return -1;
@@ -312,6 +313,7 @@ namespace Hills
                 if(body.CrowdsWall(nextX,nextZ)) nextZ=w.Z;
             }
             foreach(var site in Sites) Slide(Body(site.X,site.Z));
+            Slide(Body(PostX,PostZ));
             for(int i=0;i<3;i++) Slide(Lead(i).Body);
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
             bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);

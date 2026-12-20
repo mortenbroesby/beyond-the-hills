@@ -87,6 +87,7 @@ namespace Hills
         public static Rect PortraitRegion(int i) =>
             new Rect(256+PortraitX[i]-125+48,i%4*256+(i==5 ? 2 : 0),154,154);
 
+        Material figureWood,figureKnit;
         void Figures()
         {
             log=Keep(Timber(true));
@@ -95,10 +96,18 @@ namespace Hills
             rod=Keep(new BuildingModel().FishingRod());
             trout=Keep(new BuildingModel().Trout());
             sheaf=Keep(GrainModel.Sheaf());
-            var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
-            var knit=Keep(new Material(Resources.Load<Shader>("Resident")));
-            foreach (var w in town.Workers)
+            figureWood=Keep(new Material(Resources.Load<Shader>("Timber")));
+            figureKnit=Keep(new Material(Resources.Load<Shader>("Resident")));
+            AddFigures();
+        }
+
+        public void AddFigures()
+        {
+            var wood=figureWood;
+            var knit=figureKnit;
+            for(int i=walkers.Count;i<town.Workers.Count;i++)
             {
+                var w=town.Workers[i];
                 var root=Root(w.Name,w.X,w.Z);
                 var model=new ResidentRig(w.Face,w.Name);
                 Keep(model.Skin);
