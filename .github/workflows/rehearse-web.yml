@@ -1,0 +1,48 @@
+name: Rehearse WebGL delivery
+on:
+  push:
+    branches: [codex/cloud-webgl]
+    paths: [.github/workflows/rehearse-web.yml, Tools/package-web.sh, Tools/smoke-web.cjs]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recover the original export from release 39
+        run: |
+          curl -fsSL --retry 3 https://github.com/mortenbroesby/beyond-the-hills/releases/download/valley-39-238862cc/valley.zip -o original.zip
+          echo 'dd7d3c8d4fabdca558f8148bf85f5a1d8bb582d172fb3e9712af3cd20cdda265  original.zip' | sha256sum -c
+          unzip -q original.zip -d Builds/Web
+          sed -i 's/?v=238862cc3580e88565f7e276c8d1e2fc6872895a//g' Builds/Web/index.html
+          rm Builds/Web/version.json
+      - name: Check packaging and reject broken exports
+        env:
+          SHA: 238862cc3580e88565f7e276c8d1e2fc6872895a
+        run: |
+          if bash Tools/package-web.sh 40 "$SHA"; then exit 1; fi
+          mv Builds/Web/troll.png .
+          if bash Tools/package-web.sh 39 "$SHA"; then exit 1; fi
+          mv troll.png Builds/Web
+          bash Tools/package-web.sh 39 "$SHA"
+          unzip -q valley.zip -d site
+          unzip -q original.zip -d reference
+          diff -qr reference site
+      - name: Exercise packaged WebGL in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit playwright-core@1.56.1
+          python3 -m http.server 8800 --bind 127.0.0.1 --directory site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node Tools/smoke-web.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: browser-proof
+          path: proof/
+          retention-days: 1
