@@ -6,7 +6,23 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         // Keep the outside camera on the gate. This small stage is above its far plane.
-        Transform interior,roomWalker;
+        Transform interior,roomWalker,surveyor;
+        public bool SurveyorVisible => surveyor && surveyor.gameObject.activeInHierarchy;
+
+        void ShowSurveyor(bool visible)
+        {
+            if(visible && !surveyor)
+            {
+                var visitor=new ResidentRig(3,"Surveyor");
+                visitor.Pose(0,0,Good.None,0);
+                surveyor=Draw("Surveyor",Keep(visitor.Skin),roomWalker.GetComponent<MeshRenderer>().sharedMaterial,interior).transform;
+                surveyor.localPosition=RoomPoint(RoomVisit.SurveyorCell);
+                surveyor.localScale=roomWalker.localScale;
+                surveyor.localRotation=Quaternion.LookRotation(RoomPoint(RoomVisit.Door)-surveyor.localPosition);
+            }
+            if(surveyor && surveyor.gameObject.activeSelf!=visible) surveyor.gameObject.SetActive(visible);
+        }
+
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
         Mesh bedMesh,storeMesh;
@@ -122,6 +138,7 @@ namespace Hills
         {
             // Reserve the header and the action strip even on a short landscape phone.
             inside.orthographicSize=Max(4.58f,3.69f/inside.aspect);
+            ShowSurveyor(room.SurveyorPresent);
             var foot=RoomPoint(room.Feet);
             if(dt<=0) roomWalker.localPosition=foot;
             Vector3 step=foot-roomWalker.localPosition;

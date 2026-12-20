@@ -34,8 +34,28 @@ namespace Hills
             PlayAs();
         }
 
+        // Older isolated fishing, hauling and room scenes start after research.
+        void SeedStudy(Study branch)
+        {
+            town.StudyProgress[(int)Study.Practice]=town.StudyCost(Study.Practice);
+            town.StudyProgress[(int)branch]=town.StudyCost(branch);
+        }
+
         void BrowseBuildMenu()
         {
+            if(world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery) ||
+                world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))
+                throw new Exception("Unavailable buildings need muted artwork");
+            int count=town.Sites.Count;
+            foreach(var project in Projects)
+            {
+                var picture=world.BuildPortrait(project);
+                if(!picture || !picture.IsCreated() || picture!=world.BuildPortrait(project))
+                    throw new Exception("Missing or uncached Build model "+project);
+            }
+            if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.Cottage,1,0) ||
+               world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,5,4) ||
+               town.Sites.Count!=count) throw new Exception("Build model variants");
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)
@@ -61,7 +81,8 @@ namespace Hills
             if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
             Send(EventType.MouseDown,last.center);
             Send(EventType.MouseUp,last.center);
-            if(tool!=Tool.Place || blueprint!=Kind.Warehouse) throw new Exception("Warehouse preview");
+            if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
+                throw new Exception("Locked warehouse must explain its prerequisite");
             Map();
             Open(Panel.Construct);
             if(buildOffset!=0) throw new Exception("Reopen Build");
@@ -1819,6 +1840,7 @@ namespace Hills
                         Advance(17);
                         if(town.Fish!=1 || !Personal) throw new Exception("Lost catch");
                         TakeCharge(false);
+                        SeedStudy(Study.Practice);
                         if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher hut placement");
                         for(int i=0;i<800 && town.Fish<2;i++) Advance(.05f);
                         if(town.Fish<2 || !world.transform.Find("Fishery/Structure")) throw new Exception("Missing fisherman");
@@ -2047,6 +2069,7 @@ namespace Hills
                     case 393:
                         Advance(4);
                         town.Stock[(int)Good.Plank]++;
+                        SeedStudy(Study.Sawing);
                         if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                             throw new Exception("Return loans and order warehouse");
                         Advance(18);
@@ -2070,6 +2093,18 @@ namespace Hills
                         return;
                     case 396:
                         Back();
+                        RoomTap(world.ChestLidPixel(28));
+                        if(selectedFurniture!=28 || !visit.Toggle(28) || town.BinLimit!=10) throw new Exception("Mark private");
+                        Advance(.05f);
+                        Shot("PrivateAccess");
+                        return;
+                    case 397:
+                        if(!visit.Toggle(28) || town.BinLimit!=12) throw new Exception("Restore public");
+                        selectedFurniture=-1;
+                        placing=Furnishing.Store;
+                        RoomTap(world.RoomPixel(40));
+                        ConfirmPiece();
+                        if(visit.Count!=7 || town.BinLimit!=14) throw new Exception("Build a public chest");
                         Back();
                         StartValley();
                         TakeCharge(false);
@@ -2167,7 +2202,7 @@ namespace Hills
                         UseFurniture();
                         var visitor=town.Workers[town.Controlled];
                         if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
-                            !town.TransferChest(true,0,true,visit) || visitor.Chest[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                            !town.TransferChest(true,0,true,visit) || visit.PrivateSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
                         Shot("RoomChest");
                         return;
                     case 441:
@@ -2253,6 +2288,7 @@ namespace Hills
                         return;
                     case 436:
                         Back();
+                        SeedStudy(Study.Sawing);
                         if(!town.Place(Kind.Warehouse,5,0)) throw new Exception("Room warehouse site");
                         Advance(40);
                         foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
@@ -2265,7 +2301,7 @@ namespace Hills
                             EnterRoom(door);
                             if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
                                 throw new Exception("Visit "+door.Kind);
-                            if(door.HasStore)
+                            if(door.Kind==Kind.Hall || door.Kind==Kind.Warehouse)
                             {
                                 RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                                 if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
@@ -2462,6 +2498,134 @@ namespace Hills
                         if(town.Coins!=3 || town.HeroReputation!=1 || town.DeliverParcel() ||
                             town.Contract!=ContractState.Paid) throw new Exception("Repeat reward");
                         Debug.Log("VALLEY sealed contract, handoff and single payment passed");
+                        break;
+                    case 472: case 473:
+                        VisitPost();
+                        Advance(28);
+                        // Include supper and overnight work in the checkpoint.
+                        Advance((Town.DaySeconds-town.DayTick/20f+.05f)/speed);
+                        ReadBoard();
+                        SignParcel();
+                        WalkParcel();
+                        Advance(28);
+                        HandInParcel();
+                        if(town.HeroReputation!=frame-470) throw new Exception("Earn trusted standing");
+                        break;
+                    case 474:
+                        VisitPost();
+                        Advance(28);
+                        ReadTrail();
+                        Back();
+                        if(town.Survey!=SurveyState.Unheard || !town.AtPost) throw new Exception("Defer search");
+                        ReadTrail();
+                        toast="";
+                        Shot("SurveyOffer");
+                        return;
+                    case 475:
+                        AcceptTrail();
+                        Back();
+                        RequestVillage();
+                        if(!Save()) throw new Exception("Search checkpoint");
+                        StartValley(saved);
+                        MeetRuna();
+                        if(town.Survey!=SurveyState.Searching) throw new Exception("Search restore");
+                        return;
+                    case 476:
+                        if(!OverInterface(new Vector2(Screen.width-128*scale,214*scale)))
+                            throw new Exception("Trail shortcut must block terrain taps");
+                        ReadTrail();
+                        FollowSurveyor();
+                        Advance(45);
+                        if(!town.AtSecret(Secret.Cabin) || town.Survey!=SurveyState.Searching)
+                            throw new Exception("Resume search");
+                        OpenRoom(town.EnterRuin());
+                        if(!world.SurveyorVisible) throw new Exception("Missing visitor");
+                        Shot("SurveyShelter");
+                        return;
+                    case 477:
+                        if(!OverInterface(new Vector2(Screen.width/2f,136*scale)))
+                            throw new Exception("Cabin action must block floor taps");
+                        HelpSurveyor();
+                        world.RoomFrame(visit,-1,false,.05f,reduced);
+                        if(world.SurveyorVisible) throw new Exception("Surveyor stayed behind");
+                        if(town.Survey!=SurveyState.Charted || town.CabinSearched || town.Coins!=7)
+                            throw new Exception("Rescue without touching chest");
+                        Shot("SurveyRescue");
+                        return;
+                    case 478:
+                        Back();
+                        StartValley(saved);
+                        var shelter=town.SecretAt(Secret.Cabin);
+                        if(town.Survey!=SurveyState.Charted || town.HelpSurveyor(town.EnterRuin()) ||
+                            !town.Known(shelter.X+Math.Sign(shelter.X)*18,shelter.Z))
+                            throw new Exception("Chart recovery");
+                        ReadTrail();
+                        Shot("SurveyChart");
+                        return;
+                    case 479:
+                        Debug.Log("VALLEY Trusted courier search and chart recovery passed");
+                        return;
+                    case 480:
+                        difficulty=Difficulty.Easy;
+                        autoBuild=false;
+                        BeginValley();
+                        OpenKnowledge();
+                        Shot("LockedStudies");
+                        return;
+                    case 481:
+                        if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
+                            town.StartStudy(Study.Practice)) throw new Exception("School required");
+                        Map();
+                        Advance(25);
+                        if(!town.StartStudy(Study.Practice)) throw new Exception("Assign scholar");
+                        Advance(.1f);
+                        if(town.ScholarPresent || town.StudyTicks(Study.Practice)!=0)
+                            throw new Exception("Study in transit");
+                        for(int i=0;i<300 && !town.ScholarPresent;i++) Advance(.05f);
+                        if(!town.ScholarPresent) throw new Exception("Scholar arrival");
+                        Advance(.2f);
+                        if(!world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                            throw new Exception("Unlit occupied school");
+                        world.Turn(-1,true);
+                        SelectSite(town.SchoolIndex,true);
+                        FrameWorkshop(-5,0,3.3f);
+                        toast="";
+                        Shot("LearningHouse");
+                        return;
+                    case 482: case 483: case 484: case 485:
+                        Deselect();
+                        world.Turn(1);
+                        FrameWorkshop(-5,0,2.7f);
+                        Shot("SchoolTurn"+(frame-482));
+                        return;
+                    case 486:
+                        Advance(27);
+                        if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
+                            throw new Exception("Workshop practice");
+                        Advance(16);
+                        if(!town.ScholarPresent || !Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
+                            saved.Town.StudyTicks(Study.Milling)!=town.StudyTicks(Study.Milling))
+                            throw new Exception("Scholar checkpoint");
+                        OpenKnowledge();
+                        Shot("VillageKnowledge");
+                        return;
+                    case 487:
+                        Advance(40);
+                        if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
+                            || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
+                        if(world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                            throw new Exception("Lit empty school");
+                        Shot("MillingLearned");
+                        return;
+                    case 488:
+                        Open(Panel.Construct);
+                        buildOffset=BuildLimit;
+                        if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
+                            world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))
+                            throw new Exception("Only learned projects return to colour");
+                        Shot("StudyUnlock");
+                        return;
+                    case 489:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

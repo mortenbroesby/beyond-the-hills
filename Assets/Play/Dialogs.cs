@@ -50,6 +50,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.Knowledge) { KnowledgeMap(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Stores) { VillageStores(); return; }
@@ -101,9 +102,9 @@ namespace Hills
                 case Panel.Remove:
                 case Panel.Quit:
                     Label(x,y,width,72,panel==Panel.StartOver?"Replace your saved settlement with a new valley?":
-                        panel==Panel.Remove?(town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
+                        panel==Panel.Remove?(town.Sites[site].HasBelongings ? "Empty the private chests before demolition." : town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
                     if(Button(x,y+86,width/2-4,"Go back")) Back();
-                    else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true))
+                    else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true,panel!=Panel.Remove || !town.Sites[site].HasBelongings))
                     {
                         if(panel==Panel.Quit) Application.Quit();
                         else if(panel==Panel.Remove)
@@ -261,8 +262,14 @@ namespace Hills
             if(Button(x+width/2+4,bottom,width/2-4,playing?"Resume valley":"Back",true)) Back();
         }
 
-        void WorkshopPicture(int i,Rect dest,Site building=null)
+        void WorkshopPicture(int i,Rect dest,Site building=null,bool locked=false)
         {
+            if(i==(int)Kind.School)
+            {
+                if(!schoolArt) schoolArt=Resources.Load<Texture2D>("School");
+                GUI.DrawTexture(dest,schoolArt,ScaleMode.ScaleToFit);
+                return;
+            }
             if(i==(int)Kind.Warehouse)
             {
                 Emblem(dest.x,dest.y,dest.width,12);
@@ -282,13 +289,15 @@ namespace Hills
             bool legacy=i==1 || i==2 || i==6;
             int tile=i==0?0:i==6?2:legacy?i-1:i-2;
             Rect sample=legacy ? ValleyWorld.Nordic[tile] : new Rect(tile%3*512+2,tile/3*512+2,508,508);
-            Sprite(dest,legacy?nordic:workshops,sample);
+            var sheet=legacy?nordic:workshops;
+            if(!locked) Sprite(dest,sheet,sample);
+            else if(Event.current.type==EventType.Repaint) GUI.DrawTexture(dest,world.LockedPicture(sheet,sample));
         }
 
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.Fishery,null,Kind.Warehouse
+            Kind.Bakery,Kind.Cottage,Kind.School,null,Kind.Fishery,Kind.Warehouse
         };
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
         float buildOffset;
@@ -310,7 +319,12 @@ namespace Hills
             {
                 var card=BuildCard(i,area.width);
                 if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(Projects[i] is Kind kind) PlaceMode(kind);
+                if(Projects[i] is Kind kind)
+                {
+                    if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
+                    else if(kind==Kind.School && town.SchoolIndex>=0) SelectSite(town.SchoolIndex,true);
+                    else PlaceMode(kind);
+                }
                 else BridgeMode();
                 return;
             }
@@ -321,7 +335,7 @@ namespace Hills
             if(!town.HallReady)
             {
                 var camp=town.Sites[0];
-                Sprite(new Rect(x+width/2-78,y+12,156,156),workshops,new Rect(2,2,508,508));
+                GUI.DrawTexture(new Rect(x+width/2-78,y+12,156,156),world.BuildPortrait(Kind.Hall));
                 Label(x,y+176,width,40,"Village hall",24,true,Gold);
                 Label(x,y+224,width,78,"Raise the hall at camp first.\nSave the next two planks for a\nwoodcutter and sawmill.",17);
                 if(Button(x,y+325,width,camp.Suspended ? "Build at camp · 1 plank" : "View construction",true))
@@ -341,22 +355,35 @@ namespace Hills
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
-                Inset(row,hot?Moss:Walnut);
                 var project=Projects[i];
+                bool locked=project.HasValue && !town.Unlocked(project.Value);
+                if(locked) LockedPanel(row,hot);
+                else Inset(row,hot?Moss:Walnut);
                 var art=new Rect(row.x+6,row.y+6,88,88);
-                if(project.HasValue) WorkshopPicture((int)project.Value,art);
-                else Emblem(art.x,art.y,art.width,1);
-                string name=project==Kind.Fishery ? "Fisher hut" : project?.ToString() ?? "Bridge";
+                if(Event.current.type==EventType.Repaint)
+                    GUI.DrawTexture(art,world.BuildChoice(project));
+                string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project switch {
                     Kind.Cottage=>"House two villagers",
                     Kind.Fishery=>"Catch fish by the river",
+                    Kind.School=>"Study with one villager",
                     Kind.Warehouse=>"Store extra supplies",
                     null=>"Cross the river",
                     _=>Jobs[(int)project.Value]
                 };
                 float left=row.x+96, span=row.width-102;
-                Label(left,row.y+8,span,26,name,20,true,Gold);
-                Label(left,row.y+35,span,22,job,15);
+                Label(left,row.y+8,span,26,name,project==Kind.School?17:20,true,locked?Color.white:Gold);
+                Label(left,row.y+35,span,22,job,15,false,locked?MutedText:Cream);
+                if(locked)
+                {
+                    Label(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,true,Color.white);
+                    continue;
+                }
+                if(project==Kind.School && town.SchoolIndex>=0)
+                {
+                    Label(left,row.y+60,span,34,"View site",16,true,Gold);
+                    continue;
+                }
                 int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
                 float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
                 Icon(costX,costY,30,1);
@@ -382,7 +409,7 @@ namespace Hills
                 Inset(row,hot?Moss:Walnut);
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
                 else WorkshopPicture((int)town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
-                string name=people?town.Workers[i].Name:$"{town.Sites[i].Kind} {i+1}";
+                string name=people?town.Workers[i].Name:BuildingName(town.Sites[i].Kind)+" "+(i+1);
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
                 if(people && i==town.Steward) status=town.Temporary?"Steward on break":"Steward";

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying }
 
     [Serializable]
     public class Recovery
@@ -23,19 +23,29 @@ namespace Hills
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
-        public bool NeedsStore => Complete && (Kind==Kind.Hall || Kind==Kind.Warehouse);
-        public bool HasStore => NeedsStore && Floor[RoomVisit.StoreCell]==Furnishing.Store;
+        public List<PrivateChest> Chests=new List<PrivateChest>();
+        public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
+        public bool HasBelongings => Chests.Exists(c=>!c.Empty);
+        public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==RoomVisit.StoreCell || cell==RoomVisit.SecondStore);
 
         internal void Furnish()
         {
             if(!Enterable) return;
-            if(NeedsStore) Floor[RoomVisit.StoreCell]=Furnishing.Store;
-            if(Kind==Kind.Cottage)
+            if(Kind==Kind.Hall || Kind==Kind.Warehouse)
+            {
+                // Three pairs with clear aisles between the rows.
+                for(int row=0;row<3;row++)
+                {
+                    Floor[RoomVisit.StoreCell+row*18]=Furnishing.Store;
+                    Floor[RoomVisit.SecondStore+row*18]=Furnishing.Store;
+                }
+            }
+            else if(Kind==Kind.Cottage)
             {
                 Floor[18]=Floor[6]=Furnishing.Bed;
-                Floor[79]=Furnishing.Chest;
+                Floor[79]=Furnishing.Store;
             }
-            else Floor[15]=Furnishing.Chest;
+            else Floor[15]=Furnishing.Store;
         }
 
         public int CrewLimit=1;
@@ -191,7 +201,8 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Warehouse || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.School || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
@@ -292,7 +303,7 @@ namespace Hills
 
         public bool Demolish(int index)
         {
-            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete) return false;
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].HasBelongings) return false;
             RemoveSite(index);
             return true;
         }
@@ -485,6 +496,11 @@ namespace Hills
         {
             Site s = Sites[index];
             if (s.Suspended) return;
+            if(s.Kind==Kind.School && s.Complete)
+            {
+                s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
+                return;
+            }
             if(s.Kind==Kind.Warehouse && s.Complete)
             {
                 s.Status="+12 per good";
@@ -628,6 +644,15 @@ namespace Hills
             {
                 if (steerX == 0 && steerZ == 0) TendGarden(w);
                 StepControl(w,steerX,steerZ);
+                return;
+            }
+            if (w.Task == Work.Studying)
+            {
+                Site school=Sites[w.SiteIndex];
+                if (!school.Complete || school.Suspended) { w.GoHome(); return; }
+                if (!Walk(w,school.X,school.Z+1)) return;
+                w.Status="Studying";
+                if (++StudyProgress[(int)Topic]==StudyCost(Topic)) w.GoHome();
                 return;
             }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
@@ -796,6 +821,8 @@ namespace Hills
             if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
             s.Ready = w.Product;
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
+                (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }

@@ -8,7 +8,7 @@ Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-
 
 ## Playable order
 
-A1 now includes seeded placement and the first cabin search from A2 and A3. A4 tests one scouting artifact. A8 opens a paid courier route. The remaining work is proposed. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
+A1 now includes seeded placement and the first cabin search from A2 and A3. A4 tests one scouting artifact. A8 opens a paid courier route. A9 uses that reputation to unlock an untimed search. The remaining work is proposed. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
 
 | Step | Player experience | Evidence to close |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ A1 now includes seeded placement and the first cabin search from A2 and A3. A4 t
 | [ ] A6 · Bring a discovery home | A ruined sluice could open a mill site. Mark the find in Village, choose whether to repair it, plan a road and bring the first load home. | Follow one material from stock to repair, then a real worker and output on the new route. Check the original industry still works. |
 | [ ] A7 · A shared adventure map | Record rumours, visited places and exhausted finds. Let a player follow an errand or continue on foot as a resident, preserving cargo and responsibility. | Hand off before and after arrival. Verify one traveller, one provision, one outcome and an intelligible way home on a phone. |
 | [x] A8 · [Hero contracts and progression](changes/run-hero-contracts/tasks.md) | [Runa](changes/distinguish-runa/tasks.md) signs for a sealed merchant parcel at the post. Deliver to the hall by dawn for two village coins and one reputation. The merchant changes each morning. | Switch control and reload before payment. Verify one payout, visible standing, declining and expiry. Complete three deliveries across three days for Trusted courier. |
-| [ ] A9 · A second route | Consider a request that sends Runa beyond the settlement. Choose whether reputation should unlock new leads or equipment before tuning additional rewards. | Compare the time, risks and usefulness of the two offers. Check that refusing leaves the original route available. |
+| [x] A9 · [Find the missing surveyor](changes/find-missing-surveyor/tasks.md) | Three deliveries unlock a search at the post. Help the surveyor inside the lost cabin for a chart of distant terrain. The parcel pays daily with a deadline. The search rewards exploration once and can wait. | Defer without losing daily work. Switch control, restore, walk to the cabin, help and reload. Confirm the chart and independent chest. |
 
 ## Example afternoon
 

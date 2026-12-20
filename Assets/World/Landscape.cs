@@ -453,6 +453,7 @@ namespace Hills
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
                 int key=stage+8*((int)site.Kind&7);
+                if(site.Kind==Kind.School) key|=1<<20;
                 if(site.Kind==Kind.Warehouse) key|=1<<18;
                 bool crates=i==0 && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
@@ -475,6 +476,13 @@ namespace Hills
                 houses[i]=Structure(site.Kind,x,z,stage);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                if(site.Kind==Kind.School && site.Complete)
+                {
+                    if(!lanternMesh) lanternMesh=Keep(new BuildingModel().StudyLantern());
+                    var lamp=Draw("Study lantern",lanternMesh,solidSurface,houses[i]);
+                    lamp.transform.localPosition=BuildingModel.SchoolLight;
+                    schoolLamp=lamp.gameObject;
+                }
                 if(i==0)
                 {
                     if(!chestMesh) chestMesh=Keep(new BuildingModel().PersonalChest());
@@ -493,13 +501,15 @@ namespace Hills
                     }
                 }
             }
+            if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {
                 RefreshGroves();
                 roadChanged=false;
             }
         }
-        Mesh crateMesh,chestMesh;
+        Mesh crateMesh,chestMesh,lanternMesh;
+        GameObject schoolLamp;
         Transform chest;
 
         public Vector2 ChestPoint => View.WorldToScreenPoint(chest.position+Vector3.up*.25f);

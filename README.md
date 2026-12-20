@@ -46,7 +46,7 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 
 On Normal and Hard, Liv orders the hall at the start. If you turned **Automatic building** off, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
 
-On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
+On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
 ### Crews and storage
 
@@ -56,7 +56,7 @@ Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap aga
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
 
-Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall holds twelve. At the limit, new production of that good waits. Choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
+Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall’s six starter chests hold twelve of each. Each additional [public chest](#go-inside) adds two. At the limit, new production of that good waits. After Efficient sawing, choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
 
 ### Map trade-offs
 
@@ -76,7 +76,7 @@ A workshop or home needs [nine level squares](captures/SlopePreview.png) includi
 
 Pinch or scroll in near the current resident, or tap their name to follow them. Zooming keeps the job, load and clock intact. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
-Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [Cottage, Fisher hut, Bridge and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). Select a building and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
+Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [House of Learning, Bridge, Fisher hut and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
 The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
@@ -85,6 +85,20 @@ The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain v
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
 **Try a shortcut.** Watch which gates carriers use most often. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) compares the fastest trip in the selected direction before and after paving. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Start on an existing road to branch toward a new gate. A junction can join separate networks. [Already connected by road](captures/SingleRoad.png) means the proposal would give two points a second paved route, even if they meet midway. Workers can still deliver across grass.
+
+### Village knowledge
+
+After founding the hall, open **Build → House of Learning** or **More → Knowledge**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
+
+Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [map](captures/Knowledge.png) or [phone layout](captures/KnowledgePhone.png) to see who is studying and how much time remains.
+
+| Study | Staffed time | What changes |
+| --- | --- | --- |
+| Workshop practice | 20 seconds | Opens the fisher hut and both branches |
+| Improved milling | 40 seconds | Each grain yields two flour at the windmill |
+| Efficient sawing | 40 seconds | Opens the warehouse and gives three planks per log at the sawmill |
+
+Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing a study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
 ### Build a crossing
 
@@ -124,7 +138,13 @@ Open **Village → More → Trading post** or **Tools → Trading post** while g
 2. Choose **Accept for free**. Tap **Hall delivery** and choose **Walk to hall**, or steer there yourself. The sealed parcel stays with Runa even if her pack is full or you switch characters.
 3. At the [hall entrance](captures/HeroDelivery.png), choose **Deliver parcel** before dawn. The village earns two coins, enough to buy one stone. Runa earns one reputation.
 
-There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a [**Courier**](captures/HeroStanding.png) after her first delivery and a **Trusted courier** after three. These titles currently have no effect on prices.
+There is one paid delivery per day. At dawn an unfinished parcel expires without a penalty and the merchant changes. Runa becomes a [**Courier**](captures/HeroStanding.png) after her first delivery and a **Trusted courier** after three. Standing leaves prices unchanged.
+
+### Find the missing surveyor
+
+After three deliveries, return to the trading post as Runa. Choose [**Search → Accept search**](captures/SurveyOffer.png). There’s no deadline. You can still take a parcel, but its dawn deadline keeps running.
+
+Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Trading post → Search**. At the [lost cabin](captures/SurveyShelter.png), choose **Enter cabin** and **Show the surveyor the way home**. You can do this even if you already emptied the chest. The surveyor’s chart reveals land beyond the cabin once per valley. Revisit **Trading post → Chart** to read the outcome.
 
 ### Paths beyond the bridge
 
@@ -141,7 +161,7 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 ## Fishing for supper
 
 - **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
-- **Village** · Choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
+- **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
 Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
 
@@ -186,15 +206,17 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
 
-The village furnishes each building when it opens. A [new cottage](captures/CottageFurnished.png) comes with two beds and a private chest. The woodcutter and sawmill each get a private chest too.
+The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too.
 
-The [hall and warehouses](captures/VillageChest.png) have two kinds of chest. **Blue** holds the village’s shared goods. Tap it and choose **[Open village stores](captures/VillageStores.png)**. Select a good, then give or take one item or a stack. Workers, meals and trade draw on that same stock. Reserved planks stay with the village. The hall stores 12 of each good and each warehouse adds 12. Excess goods stay in outdoor crates. **Red** opens the visiting resident’s private storage.
+**Blue means public.** Each blue chest adds two spaces per good to the same village supply. Tap one and choose **Open** or **[Open village stores](captures/VillageStores.png)**. Select a good, then give or take one item or a stack. Workers, meals and trade draw on that same stock. Reserved planks stay with the village.
 
-Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Place chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
+**Red means private.** Select a movable chest and choose **[Make private](captures/PrivateAccess.png)**. Shared goods stay with the village. Any excess stays available in outdoor crates. Use **Open** to put items in this particular chest’s [24 slots](captures/RoomChest.png). Any character you control can retrieve them here. Villagers cannot spend them. Empty the chest before choosing **Make public**, removing it or demolishing its building. Your personal locker at the camp or hall entrance stays separate.
+
+Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Build chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
 
 - In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
-- **Place chest** works as often as space allows in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). A chest covers two squares side by side. Tap either and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every red chest.
-- The blue chest is fixed. Tap a bed or red chest and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
+- **Build chest** costs one spare village plank on confirmation. New chests start public and cover two squares side by side. Tap either square to manage the chest, then **Done** to return to the room controls.
+- Choose **Remove** to free the floor. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings
 

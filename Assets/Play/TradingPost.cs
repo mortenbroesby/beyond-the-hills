@@ -6,6 +6,80 @@ namespace Hills
     {
         string postReceipt="";
         int noticeDay;
+        bool surveyPage;
+
+        bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
+        {
+            if(Event.current.type==EventType.Repaint) zones.Add(new Rect(x,y,width,44));
+            return Button(x,y,width,title,primary,enabled,16);
+        }
+
+        void ReadTrail()
+        {
+            ShowPost();
+            surveyPage=true;
+        }
+
+        void AcceptTrail()
+        {
+            if(!town.StartSearch()) return;
+            if(!Save()) postReceipt="Search started · Could not save";
+        }
+
+        void FollowSurveyor()
+        {
+            if(!town.GuidingHero || town.Survey!=SurveyState.Searching) return;
+            for(int i=0;i<3;i++)
+                if(town.Lead(i).Kind==Secret.Cabin)
+                {
+                    rumour=i;
+                    FollowLead();
+                    return;
+                }
+        }
+
+        void SurveyCard(float x,float y)
+        {
+            bool found=town.Survey==SurveyState.Charted, active=town.Survey==SurveyState.Searching;
+            var cabin=town.SecretAt(Secret.Cabin);
+            string side=cabin.X<0 ? "west" : "east";
+            Label(x,y+98,336,29,"Trusted courier  ·  "+(found ? "Complete" : active ? "Searching" : "New lead"),16,true,Gold);
+            Label(x,y+128,336,38,found ? "The surveyor’s chart" : "The missing surveyor",21,true);
+            Inset(new Rect(x+15,y+173,306,105),Walnut);
+            Label(x+27,y+175,282,100,found ?
+                "With Runa’s directions the surveyor found the way home. Their chart shows the land "+side+" of the cabin." :
+                "Our surveyor went "+side+" of the hall before the storm. Look for shelter in the lost cabin. Show them the way home.",16);
+            Label(x+10,y+285,316,35,found ? "Chart recorded on the map" : "Reward · A chart of distant land",17,true,Gold);
+            Label(x+10,y+320,316,30,found ? "One rescue in this valley" : "Free to accept  ·  No deadline",16);
+            bool near=active && town.AtSecret(Secret.Cabin);
+            Label(x+7,y+352,322,62,postReceipt!="" ? postReceipt : found ? "Daily contracts are still available." :
+                !town.GuidingHero ? "Guide Runa to take this lead." :
+                near ? "Go inside to help the surveyor." : active ? "You can leave the trail and return later." :
+                town.AtPost ? "Accept first, then choose when to walk." : "Meet the merchant at the trading post.",16,true);
+            if(Button(x+9,y+426,105,active || found ? "Close" : "Later",size:16)) { Back(); return; }
+            float action=x+120;
+            if(found)
+            {
+                if(Button(action,y+426,207,"Contracts",true)) ReadBoard();
+            }
+            else if(!town.GuidingHero)
+            {
+                if(Button(action,y+426,207,"Guide Runa",true)) MeetRuna();
+            }
+            else if(near)
+            {
+                if(Button(action,y+426,207,"Enter cabin",true)) OpenRoom(town.EnterRuin());
+            }
+            else if(!active && town.AtPost)
+            {
+                if(Button(action,y+426,207,"Accept search",true)) AcceptTrail();
+            }
+            else if(Button(action,y+426,207,paused ? "Resume first" : !town.CanArrangePack ?
+                "Finish action first" : active ? "Walk to cabin" : "Walk to post",true,!paused && town.CanArrangePack,16))
+            {
+                if(active) FollowSurveyor(); else VisitPost();
+            }
+        }
 
         string UntilDawn
         {
@@ -61,6 +135,7 @@ namespace Hills
             Label(x+84,y+282,231,28,"Runa  ·  "+town.HeroStanding,17,true);
             Label(x+84,y+311,231,25,"Reputation "+rep+(next=="" ? "" : "  ·  "+next),15,true,Gold);
             string hint=noticeDay!=town.Day ? "Dawn has brought a new posting." :
+                paid && town.TrustedCourier && town.Survey==SurveyState.Unheard ? "New lead · Open Search at the post." :
                 paid ? "The village purse now holds "+Purse+"." :
                 !town.HallReady ? "Finish the village hall first." :
                 town.Adventurer<0 ? "Invite Runa at the trading post first." :
@@ -104,6 +179,7 @@ namespace Hills
             Deselect();
             postReceipt="";
             noticeDay=0;
+            surveyPage=false;
             Open(Panel.Post);
         }
 
@@ -147,8 +223,13 @@ namespace Hills
             if(Dismiss(new Rect(x+287,y+4,44,44))) { Back(); return; }
             bool here=town.AtPost;
             int hero=town.Adventurer;
-            if(Tab(x+8,y+48,158,"Village stores",noticeDay==0)) { ShowPost(); return; }
-            if(Tab(x+170,y+48,158,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+            bool unlocked=town.TrustedCourier;
+            float width=unlocked ? 104 : 158;
+            if(Tab(x+8,y+48,width,unlocked ? "Stores" : "Village stores",noticeDay==0 && !surveyPage)) { ShowPost(); return; }
+            if(Tab(x+12+width,y+48,width,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+            if(unlocked && Tab(x+224,y+48,width,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
+            { ReadTrail(); return; }
+            if(surveyPage) { SurveyCard(x,y); return; }
             if(noticeDay!=0) { ContractCard(x,y); return; }
             for(int i=1;i<=(int)Good.Biscuit;i++)
             {

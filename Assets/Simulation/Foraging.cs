@@ -115,6 +115,9 @@ namespace Hills
                 foreach(var slot in w.Slots) if(slot.Tool==Gear.Lantern) count++;
                 foreach(var slot in w.Chest) if(slot.Tool==Gear.Lantern) count++;
             }
+            foreach(var site in Sites)
+                foreach(var chest in site.Chests)
+                    foreach(var slot in chest.Slots) if(slot.Tool==Gear.Lantern) count++;
             return count;
         }
 

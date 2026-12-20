@@ -115,6 +115,7 @@ static class SettlementChecks
 
         town.Stock[(int)Good.Stone] = 15;
         var warehouse = new Site { Kind = Kind.Warehouse, Complete = true };
+        warehouse.Furnish();
         town.Sites.Add(warehouse);
         Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 3, "Warehouse capacity stale");
         Check(town.Take(Good.Stone, 3) && town.Overflow == 0, "Overflow inaccessible");
