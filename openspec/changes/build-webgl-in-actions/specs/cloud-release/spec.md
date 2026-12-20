@@ -60,3 +60,8 @@ The main push workflow SHALL retain its sequence number and send only browser-te
 
 - **WHEN** Unity exports into a directory owned by the container
 - **THEN** the regular runner user can package a readable copy without privileged ownership changes
+
+#### Scenario: Main workflow licensing
+
+- **WHEN** a trusted main push calls the WebGL workflow
+- **THEN** explicitly request only the two named Unity secrets from the protected environment and reject missing values before running the editor container
