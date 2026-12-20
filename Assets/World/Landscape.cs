@@ -7,7 +7,13 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Texture2D paths;
-        readonly Color32[] mask = new Color32[64*64];
+        // A blank texel border keeps clamp sampling outside the map empty.
+        const int MapSide=Town.Width+2;
+        readonly Color32[] mask = new Color32[MapSide*MapSide];
+        readonly Color32[] sight = new Color32[MapSide*MapSide];
+        Texture2D knowledge;
+        Material fog;
+        int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
         readonly List<int> stages = new List<int>();
@@ -42,13 +48,18 @@ namespace Hills
                 }
             var mesh=Keep(new Mesh { vertices=vertices, colors32=habitats, triangles=indices });
             mesh.RecalculateNormals();
-            paths=Keep(new Texture2D(64,64,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
+            paths=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
             paths.Apply();
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
             Draw("Meadow and stream",mesh,terrain);
+            knowledge=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true)
+                {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear});
+            fog=Keep(new Material(Resources.Load<Shader>("Mist")));
+            fog.mainTexture=knowledge;
+            Draw("Unexplored valley",mesh,fog);
             Bridge();
             Woodland();
         }
@@ -123,7 +134,7 @@ namespace Hills
             for (int z=-Town.Radius;z<=Town.Radius;z++)
                 for (int x=-Town.Radius;x<=Town.Radius;x++)
                 {
-                    int k=x+32+(z+32)*64;
+                    int k=x+MapSide/2+(z+MapSide/2)*MapSide;
                     byte built=(byte)(town.Road(x,z) ? 255 : 0);
                     byte wear=(byte)Max(built,Min(210,town.Worn(x,z)*37));
                     byte links=(byte)town.Edges(x,z);
@@ -135,6 +146,19 @@ namespace Hills
             if (!dirty) return;
             paths.SetPixels32(mask);
             paths.Apply();
+        }
+
+        void Discovery()
+        {
+            fog.SetFloat("_Clock",clock);
+            if(seenRevision==town.DiscoveryRevision) return;
+            seenRevision=town.DiscoveryRevision;
+            for(int z=0;z<Town.Width;z++)
+                for(int x=0;x<Town.Width;x++)
+                    sight[x+1+(z+1)*MapSide]=town.Discovered[x+z*Town.Width] ?
+                        new Color32(255,255,255,255) : default;
+            knowledge.SetPixels32(sight);
+            knowledge.Apply(false);
         }
 
         void Bridge()

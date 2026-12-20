@@ -59,6 +59,7 @@ namespace Hills
 
         bool Free(Vector2 p)
         {
+            if(!town.Known(RoundToInt(p.x),RoundToInt(p.y))) return false;
             if(town.Occupied(Town.StepArea(RoundToInt(p.x),RoundToInt(p.y)))) return false;
             foreach(var w in town.Workers)
                 if((new Vector2(w.FootX,w.FootZ)-p).sqrMagnitude<.55f) return false;

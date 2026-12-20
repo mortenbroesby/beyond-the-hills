@@ -5,7 +5,28 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int Radius = 24, Width = 2*Radius+1, Cells = Width * Width;
+        public const int Radius = 34, Width = 2*Radius+1, Cells = Width * Width;
+        // Shared memory of the valley. Only arrival, never issuing a route or
+        // moving the camera, uncovers ground. Include water in the sight radius.
+        public bool[] Discovered = new bool[Cells];
+        public int DiscoveryRevision;
+        public bool Known(int x,int z) => x>=-Radius && x<=Radius && z>=-Radius && z<=Radius && Discovered[Cell(x,z)];
+
+        void Reveal(int x,int z,int range)
+        {
+            bool changed=false;
+            for(int j=Math.Max(-Radius,z-range);j<=Math.Min(Radius,z+range);j++)
+                for(int i=Math.Max(-Radius,x-range);i<=Math.Min(Radius,x+range);i++)
+                {
+                    if((i-x)*(i-x)+(j-z)*(j-z)>range*range) continue;
+                    int cell=Cell(i,j);
+                    if(Discovered[cell]) continue;
+                    Discovered[cell]=true;
+                    changed=true;
+                }
+            if(changed) DiscoveryRevision++;
+        }
+
         public bool[] Roads = new bool[Cells];
         public int[] Traffic = new int[Cells];
         public int MapRevision;
@@ -135,6 +156,7 @@ namespace Hills
             if (--w.Steps > 0) return false;
             w.X = CellX(next);
             w.Z = CellZ(next);
+            Reveal(CellX(next),CellZ(next),7);
             w.Cursor++;
             if(Traffic[next]++ < 6) TrailRevision++;
             return w.X == x && w.Z == z;

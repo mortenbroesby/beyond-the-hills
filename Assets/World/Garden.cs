@@ -40,6 +40,7 @@ namespace Hills
             }
             foreach (var find in town.Finds)
             {
+                if(!town.Known(find.X,find.Z)) continue;
                 var cell=new Vector2Int(find.X,find.Z);
                 occupied.Add(cell);
                 if(woodland.ContainsKey(cell)) continue;

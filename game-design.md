@@ -552,13 +552,13 @@ Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-e
 | [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Deferred. The village has worker routes only. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
-| [05 · Discovery](#decision-05) | Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. The expedition proposal is deferred. [Town](Assets/Simulation/Town.cs) |
+| [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. The expedition proposal is deferred. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
-| [11 · Placement](#decision-11) | Choose valid cells for six workshop types. No rotation. [Town](Assets/Simulation/Town.cs) |
+| [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Stage supplies, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Fixed crew. Pairs share cottages. No migration or family growth. [Town](Assets/Simulation/Town.cs) |
 | [14 · Hero histories](#decision-14) | Deferred with hero travel. |
@@ -575,7 +575,7 @@ Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-e
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Dismissal](Assets/Play/ValleyGame.cs) requires confirmation. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
 | [27 · Interface](#decision-27) | Portrait and landscape layouts, worker control, site and goods inspection. No district overlays. [Interface](Assets/Play/Interface.cs) |
-| [28 · Time](#decision-28) | Four-minute days, staggered daytime visits by idle villagers, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
+| [28 · Time](#decision-28) | Four-minute days, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. No seasonal calendar. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
 | [30 · Sandbox](#decision-30) | Optional [interactive guidance](Assets/Play/DailyLifePanel.cs) through a first harvest and iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |
 

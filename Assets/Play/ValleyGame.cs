@@ -401,6 +401,11 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(!town.Known(cell.x,cell.y) && !(Personal && gardenTool==PlotKind.Walk))
+            {
+                Notice("Walk here as a villager to lift the mist.");
+                return;
+            }
             if(Personal || tool==Tool.Decorate)
             {
                 if(Personal && gardenTool==PlotKind.Walk) Notice(town.MoveTo(cell.x,cell.y));

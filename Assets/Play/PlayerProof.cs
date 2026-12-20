@@ -163,9 +163,19 @@ namespace Hills
                         break;
                     case 74: Shot("Road"); break;
                     case 76:
+                        if(town.Known(18,-6) || town.CanPlace(Kind.Farm,18,-6)) throw new Exception("Unexplored farm");
+                        town.TakeControl(0);
+                        Advance(25);
+                        if(town.MoveTo(18,-6)!="") throw new Exception("Scout east");
+                        Advance(25);
+                        if(!town.Known(18,-6) || !Save() || !saved.Town.Known(18,-6) || saved.Town.Known(-17,10))
+                            throw new Exception("Discovery checkpoint");
+                        town.MoveTo(-17,11);
+                        Advance(38);
+                        town.ReleaseControl();
                         if(!town.Place(Kind.Farm,18,-6) || !town.Place(Kind.Woodcutter,-17,10)) throw new Exception("expansion");
                         Advance(160);
-                        zoom=21; world.Focus(0,0);
+                        zoom=21; world.Focus(0,0); toast="";
                         break;
                     case 88: Shot("Valley"); break;
                     case 90:
@@ -502,7 +512,9 @@ namespace Hills
                         Village();
                         zoom=world.Size=19; world.Focus(0,0);
                         break;
-                    case 239: Shot("Habitats"); break;
+                    case 239:
+                        if(town.Known(-30,20)) throw new Exception("Camera revealed distant ground");
+                        Shot("Habitats"); break;
                     case 244: world.Refresh(2.5f); Shot("FoxLooking"); break;
                     case 245:
                         var fox=world.transform.Find("Woodland visitor/Visitor");

@@ -74,7 +74,7 @@ namespace Hills
             return false;
         }
 
-        public bool CanRoad(int x, int z) => Inside(x, z) && !Bank(x, z) &&
+        public bool CanRoad(int x, int z) => Known(x,z) && Inside(x, z) && !Bank(x, z) &&
             !SiteIn(StepArea(x, z), false) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>

@@ -101,6 +101,7 @@ namespace Hills
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
                 Workers.Add(new Worker { Name = name });
+            Reveal(0,0,13);
             SpaceWorkers(true);
         }
 
@@ -139,6 +140,9 @@ namespace Hills
             if (kind <= Kind.Hall || kind > Kind.Cottage || x <= -Radius || x >= Radius || z <= -Radius || z >= Radius) return false;
             var yard = Yard(x, z);
             var body = Body(x, z);
+            for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
+                for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
+                    if(!Known(i,j)) return false;
             if (SiteIn(yard, true) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)

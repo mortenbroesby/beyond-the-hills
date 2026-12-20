@@ -18,6 +18,34 @@ static void Until(Town t, Func<bool> test)
     throw new Exception("Stalled: " + string.Join(", ", t.Sites.Select(s => s.Status)));
 }
 
+static void Explore(Town valley, int x, int z)
+{
+    Check(valley.Controlled>=0, "Choose a scout");
+    Until(valley,()=>valley.Workers[valley.Controlled].Task==Work.Manual);
+    Check(valley.MoveTo(x,z)=="","Walk into mist");
+    Until(valley,()=>!valley.HasTarget);
+    Check(valley.Known(x,z),"Arrival discovers the destination");
+}
+
+var scout = new Town();
+Check(Town.Width==69 && Town.Inside(34,34) && !Town.Inside(35,0), "Expanded bounds");
+Check(scout.Known(0,0) && !scout.Known(-30,20) && !scout.CanPlace(Kind.Farm,-30,20) &&
+    !scout.BuildRoad(-5,0,-30,0) && !scout.Road(-5,0) &&
+    !scout.Decorate(Town.Fine(-30),Town.Fine(20),PlotKind.Flowers), "Unknown ground rejects development");
+scout.TakeControl(0);
+Check(scout.Tend(Town.Fine(19),Town.Fine(13),PlotKind.Gather)=="Explore this ground first" &&
+    !scout.CanPlace(Kind.Cottage,-12,0), "No remote gathering or partly unseen yard");
+Check(scout.MoveTo(-30,20)=="" && !scout.Known(-30,20),"Orders do not reveal their destination");
+Until(scout,()=>!scout.HasTarget);
+Check(scout.Known(-30,20) && !scout.Known(30,-20),"Reveal only travelled land");
+Explore(scout,0,1);
+Check(scout.CanPlace(Kind.Farm,-30,20) && scout.BuildRoad(-30,20,-34,20), "Discovered land stays usable");
+var courier = new Town();
+Check(courier.Place(Kind.Farm,-11,0) && !courier.Known(-17,1), "Known worksite beside mist");
+Until(courier,()=>courier.Known(-17,1));
+Check(courier.Controlled<0 && !courier.Known(17,1),"An autonomous worker uncovers only its route");
+Console.WriteLine("Passed exploration, remote construction restrictions and outer roads.");
+
 var town = new Town();
 Check(town.Stock[(int)Good.Plank] == 3 && town.Stock[(int)Good.Stone] == 2, "Starting supplies");
 Check(!town.Place(Kind.Farm, 1, 1) && !town.Place(Kind.Quarry, 7, 0), "Invalid parcels");
@@ -371,6 +399,7 @@ wilds.TakeControl(0);
 while (wilds.Finds.Count>0)
 {
     var patch = wilds.Finds.First();
+    if(!wilds.Known(patch.X,patch.Z)) Explore(wilds,patch.X,patch.Z);
     int grain = wilds.GrainSeeds, cones = wilds.FirSeeds;
     Check(wilds.Tend(Town.Fine(patch.X),Town.Fine(patch.Z),PlotKind.Gather)=="", "Reach seed patch");
     Until(wilds, () => !wilds.HasTarget);
@@ -389,6 +418,7 @@ dawn.Tick(.05f);
 var fresh=wilds.Finds.Single();
 Check(Save(wilds)==Save(dawn) && wilds.GrainSeeds==0 && wilds.FirSeeds==0 &&
     wilds.TravelTime(0,1,fresh.X,fresh.Z)>0,"Dawn offers one reachable patch, no free seeds");
+Explore(dawn,fresh.X,fresh.Z);
 dawn.Finds.Clear();
 dawn.Day--;
 dawn.DayTick=Town.DaySeconds*20-1;
@@ -396,6 +426,7 @@ Check(dawn.BuildRoad(fresh.X,fresh.Z,fresh.X,fresh.Z),"Road through previous cle
 dawn.Tick(.05f);
 Check(dawn.Finds.Count==1 && dawn.FindAt(fresh.X,fresh.Z)==null,"Dawn skips a new road");
 wilds.Tick(Town.DaySeconds);
+Explore(wilds,fresh.X,fresh.Z);
 Check(wilds.Finds.Single()==fresh && wilds.Tend(Town.Fine(fresh.X),Town.Fine(fresh.Z),PlotKind.Gather)=="","Unpicked find stays put");
 Until(wilds,()=>!wilds.HasTarget);
 Check(wilds.GrainSeeds==fresh.GrainSeeds && wilds.FirSeeds==fresh.FirSeeds && wilds.Finds.Count==0,"One reward after renewal");
@@ -550,13 +581,17 @@ Check(village.Recipe, "Recipe survives spending");
 Console.WriteLine("Passed settlement production, bakery unlock, shortage, suspension, roads and save replay.");
 
 var reach = new Town();
+reach.TakeControl(0);
+Explore(reach,20,-14);
+Explore(reach,-33,33);
+reach.ReleaseControl();
 Check(reach.Place(Kind.Woodcutter, 20, -14), "Build a logging camp across the river");
-Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -24, 0), "Leave river and border clear");
+Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -34, 33), "Leave river and border clear");
 Check(!reach.BuildRoad(5, 3, 11, 3) && !reach.Road(5, 3), "No roads through water");
 Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
 Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));
 Until(reach, () => reach.Available(Good.Log)>0);
-Check(reach.Place(Kind.Farm,-23,23), "Far corner");
+Check(reach.Place(Kind.Farm,-33,33), "Far corner");
 Until(reach, () => reach.Available(Good.Grain)>0);
 Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
 
@@ -657,7 +692,7 @@ var decor = new Town();
 Check(decor.Place(Kind.Farm, -7, -4) && decor.BuildRoad(4, 1, 5, 1), "Prepare decoration boundaries");
 decor.Tick(1);
 string beforeDecor = Save(decor);
-foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-49,0) })
+foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-69,0) })
     Check(decor.DecorationIssue(cell.Item1, cell.Item2, PlotKind.Flowers) != null &&
           !decor.Decorate(cell.Item1, cell.Item2, PlotKind.Flowers), "Reject buildings, yards, roads, bridge, banks and off-map cells");
 foreach (PlotKind invalid in new[] { PlotKind.Plant, PlotKind.Harvest, PlotKind.Walk, PlotKind.Clear, (PlotKind)99 })
@@ -865,6 +900,7 @@ foreach(bool tips in new[]{false,true})
     valley=JsonSerializer.Deserialize<Town>(Save(valley),options);
     Check(valley.Controlled==valley.Player && valley.Guidance==tips && valley.MealsServed>=24 &&
         valley.Workers[recipient].IronTool,"A fed village keeps its resident, equipment and tip preference");
+    Explore(valley,-15,16);
     Check(valley.Place(Kind.Cottage,-15,15),"Build after the expedition");
     valley.Prioritize(valley.Sites.Count-1);
     var equipped=valley.Workers[recipient];
@@ -873,3 +909,4 @@ foreach(bool tips in new[]{false,true})
     Until(valley,()=>valley.Sites.Last().Complete);
 }
 Console.WriteLine("Passed personal and settlement openings through deep mining, gear sharing and construction, with tips on and off.");
+PlannerTests.Run();

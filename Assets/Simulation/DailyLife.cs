@@ -44,7 +44,7 @@ namespace Hills
         void StartVisit()
         {
             const int interval = 7*20, margin = 20*20;
-            if (DayTick < margin || DayTick >= SupperTick-margin || DayTick%interval != 0 || Sites.Count<2) return;
+            if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || Sites.Count<2) return;
             int turn = DayTick/interval + Day*3;
             int idle = 0, visiting = 0;
             Worker guest = null;
@@ -57,37 +57,60 @@ namespace Hills
                 if (guest==null) guest=w;
             }
             if (idle<3 || visiting>=3) return;
-            for (int i=0; i<Sites.Count; i++)
-            {
-                int index=(turn+i)%Sites.Count;
-                Site s=Sites[index];
-                if (!s.Complete || s.Suspended || s.Kind==Kind.Hall ||
-                    Math.Abs(s.X)+Math.Abs(s.Z)>14) continue;
-                if (Workers.Exists(w => w.Task==Work.Visit && w.SiteIndex==index)) continue;
-                guest.Task=Work.Visit;
-                guest.SiteIndex=index;
-                guest.Revision=-1;
-                guest.Status="Visiting the "+s.Kind.ToString().ToLowerInvariant();
-                return;
-            }
+            ChooseVisit(guest);
+        }
+
+        bool ChooseVisit(Worker w)
+        {
+            Outing plan = PlanVisit(w);
+            if (plan.Gate == 0) return false;
+            w.Task = Work.Visit;
+            w.SiteIndex = plan.Gate;
+            w.Path.Clear();
+            w.Cursor = 0;
+            w.Revision = MapRevision;
+            w.Status = "Visiting the " + Sites[plan.Gate].Kind.ToString().ToLowerInvariant();
+            return true;
         }
 
         void Visit(Worker w)
         {
-            if (DayTick>=SupperTick)
+            if (DayTick >= SupperTick)
             {
                 w.GoHome();
                 return;
             }
-            if (w.Timer>0)
+            Site destination = Sites[w.SiteIndex];
+            bool changed = w.Revision != MapRevision;
+            if (w.Timer > 0)
             {
-                if (--w.Timer==0) w.GoHome();
+                if (changed)
+                {
+                    int back = ReturnTicks(destination);
+                    w.Revision = MapRevision;
+                    w.Timer = back < 0 ? 0 : Math.Min(w.Timer,SupperTick-DayTick-back);
+                }
+                if (--w.Timer <= 0) w.GoHome();
                 return;
             }
-            Site destination=Sites[w.SiteIndex];
+            // Finish the current step before reconsidering the route. Work
+            // and player takeovers use their existing interruption paths.
+            if (changed && w.Steps == 0)
+            {
+                if (!ChooseVisit(w)) { w.GoHome(); return; }
+                destination = Sites[w.SiteIndex];
+            }
             if (Walk(w,destination.X,destination.Z+1))
-                w.Timer=60+DayTick%60;
-            else if (w.Steps==0 && w.Path.Count==0) w.GoHome();
+            {
+                // Reconstruct the remaining actions from the gate facts.
+                // No speculative plan is stored in the save.
+                w.Timer = PlanVisit(w,w.SiteIndex).Pause;
+                if (w.Timer == 0) { w.GoHome(); return; }
+                w.Revision = MapRevision;
+                w.Status = (w.Timer == FullRest ? "Resting at the " : "Brief visit to the ") +
+                    destination.Kind.ToString().ToLowerInvariant();
+            }
+            else if (w.Steps == 0 && w.Path.Count == 0) w.GoHome();
         }
 
         void DailyLife()

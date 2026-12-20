@@ -15,15 +15,13 @@ Shader "Valley/Illustration" {
  sampler2D _MainTex;
  float4 _Rect;
  float _Sway, _Tone, _Fade;
- struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 world:TEXCOORD1; };
+ struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
  v2f vert(appdata_base v) {
     v2f o;
-    float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;
     float phase=unity_ObjectToWorld._m03+unity_ObjectToWorld._m23;
     v.vertex.x += _Sway*v.texcoord.y*sin(phase+_Clock*1.6);
     o.pos=UnityObjectToClipPos(v.vertex);
     o.uv=v.texcoord.xy;
-    o.world=p.xz+p.y;
     return o;
  }
  float4 frag(v2f i):SV_Target {
@@ -35,7 +33,7 @@ Shader "Valley/Illustration" {
     float foliage=saturate((c.g-c.b)*4);
     c+=_Tone*foliage*float3(.27,.088,-.12);
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
-    return float4(displayColor(mist(c,i.world)),1)*(1-_Fade);
+    return float4(displayColor(c),1)*(1-_Fade);
  }
  ENDCG
  }
