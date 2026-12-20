@@ -4,8 +4,8 @@ A paved tile costs 4 ticks against 9 in a meadow. Symmetric separation also move
 
 ## Decisions
 
-Use seven ticks per level paved tile for routes and direct steering. Keep the existing clock, slopes, strolling and explicit fast forward. Reset to normal on takeover. Keep stationary feet planted as walkers pass. Bound visual steps while retaining clearance around walls and deterministic spacing at shared destinations. Start resident framing from the current view and track interpolated feet with the existing camera easing. Keep initial framing immediate.
+Owner amendment · Treat roads as decoration. Remove surface bonuses from all routes, slope costs and direct steering. Keep intentional placement and one terrain trip estimate. Keep the existing clock, slopes, strolling and explicit fast forward. Reset to normal on takeover. Keep stationary feet planted as walkers pass. Bound visual steps while retaining clearance around walls and deterministic spacing at shared destinations. Start resident framing from the current view and track interpolated feet with the existing camera easing. Keep initial framing immediate.
 
 ## Risks
 
-Check arrival estimates, crowded gates, worker deliveries, saved motion and manual panning. A smaller road bonus may change optimal routes.
+Check arrival estimates, crowded gates, worker deliveries, saved motion and manual panning. Removing the bonus may change optimal routes.

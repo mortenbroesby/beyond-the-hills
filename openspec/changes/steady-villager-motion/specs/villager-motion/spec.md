@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Steady movement
-The game SHALL keep paved walking faster than grass while avoiding sprinting and protect stationary villagers from passing traffic.
+The game SHALL use the same pace on grass and roads and protect stationary villagers from passing traffic.
 
 #### Scenario: Walking on a road
 - **WHEN** a resident or hauler walks straight on a level road
-- **THEN** a tile takes seven simulation ticks at full pace versus nine on grass
+- **THEN** a tile takes nine simulation ticks at full pace on either surface and paving leaves climb costs unchanged
 
 #### Scenario: Passing a bystander
 - **WHEN** a walker passes a stationary neighbour on open ground

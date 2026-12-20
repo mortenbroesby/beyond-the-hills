@@ -1,10 +1,10 @@
 ## Why
 
-Road travel looks like a sprint. Passing pedestrians displace bystanders and switching to a resident jumps between route and visible positions. Preserve deliberate roads and resident control under decisions 27 and 28.
+Road travel looks like a sprint. Passing pedestrians displace bystanders and switching to a resident jumps between route and visible positions. Preserve deliberate roads and resident control under decisions 02, 27 and 28.
 
 ## What Changes
 
-- Moderate the paved pace for walking and hauling.
+- Make roads decorative for walking and hauling. Show one terrain estimate.
 - Give stationary neighbours priority and follow visible feet through takeover.
 
 ## Capabilities
