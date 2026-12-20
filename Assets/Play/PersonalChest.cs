@@ -17,7 +17,7 @@ namespace Hills
 
         void ChestGrid(Worker w,bool pack,float x,float y)
         {
-            var slots=pack ? w.Slots : w.Chest;
+            var slots=pack ? w.Slots : visit==null ? w.Chest : visit.PrivateSlots;
             int used=0;
             foreach(var slot in slots) if(!slot.Empty) used++;
             string title=(pack ? "Pack" : "Chest")+"   "+used+" / "+slots.Length;
@@ -49,7 +49,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-492)/2;
             StonePanel(new Rect(x,y,width,492));
             Portrait(town.Controlled,x+5,y+2,46);
-            Label(x+50,y,width-100,47,w.Name+"’s chest",22,true,Gold);
+            Label(x+50,y,width-100,47,visit==null ? w.Name+"’s chest" : "Private chest",22,true,Gold);
             if(Button(x+width-49,y+2,44,"×",size:24)) { if(visit!=null) Back(); else Map(); return; }
             x+=10;
             y+=52;
@@ -67,7 +67,7 @@ namespace Hills
                 ChestGrid(w,true,x,y);
                 ChestGrid(w,false,narrow ? x : x+336,y);
                 float mid=x+width/2-162;
-                PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : w.Chest)[chestIndex];
+                PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : visit==null ? w.Chest : visit.PrivateSlots)[chestIndex];
                 bool locked=storing && chestIndex>=0 && chestIndex==w.Equipped;
                 int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true,visit);
                 string target=storing ? "chest" : "pack";
