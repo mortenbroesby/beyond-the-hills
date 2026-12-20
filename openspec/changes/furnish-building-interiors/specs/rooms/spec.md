@@ -28,3 +28,6 @@ A resident SHALL explicitly confirm sleeping in a placed cottage bed.
 #### Scenario: Cancel
 - **WHEN** a resident cancels or walks without confirming
 - **THEN** no time is skipped and no housing or belongings change
+#### Scenario: First five building types
+- **WHEN** an occupied valley has completed cottages, a hall, warehouses, woodcutters and sawmills
+- **THEN** residents can visit each of those five types, use a chest there and place beds in cottages only
