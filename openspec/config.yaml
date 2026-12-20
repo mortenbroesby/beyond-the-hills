@@ -1,0 +1,12 @@
+schema: spec-driven
+context: |
+  Beyond the Hills uses Unity 6000.3.31f1 and an independent .NET 8 simulation.
+  Follow AGENTS.md, game-design.md and art-direction.md. Preserve fixed isometry,
+  player consent and same-build recovery. Owner review precedes major visual changes.
+rules:
+  proposal:
+    - Identify decision IDs, player outcome, scope and exclusions.
+  design:
+    - Trace current behaviour and explain integration, risks and rollback.
+  tasks:
+    - Include observable acceptance, evidence and applicable README checks.
