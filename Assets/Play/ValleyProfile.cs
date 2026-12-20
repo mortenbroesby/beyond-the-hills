@@ -14,9 +14,14 @@ namespace Hills
         static double Now => Time.realtimeSinceStartupAsDouble;
 
         // Buffer the whole phase. Logging and sorting stay outside measured frames.
-        readonly double[] frames=new double[90000], ticks=new double[90000],
-            refresh=new double[90000], streams=new double[90000],
-            crossingFrames=new double[90000], allocations=new double[90000];
+        const int Capacity=90000;
+#if UNITY_STANDALONE_OSX
+        long hudBytes;
+        readonly double[] hud=new double[Capacity], advance=new double[Capacity];
+#endif
+        readonly double[] frames=new double[Capacity], ticks=new double[Capacity],
+            refresh=new double[Capacity], streams=new double[64], discovery=new double[64],
+            crossingFrames=new double[64], allocations=new double[Capacity];
 
         static void Report(string name,double[] data,int count,double scale=1000000)
         {
@@ -32,22 +37,38 @@ namespace Hills
             for(int i=0;i<30;i++) yield return null;
             int n=0,active=0,crossed=0,steps=0;
             double start=Now, previous=start;
+            bool observed=false;
             while(previous-start<duration)
             {
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
                 float dt=Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=(int)(town.Fraction+dt*20f);
+#if UNITY_STANDALONE_OSX
+                hudBytes=0;
+                long before=GC.GetAllocatedBytesForCurrentThread();
+#endif
                 Advance(dt);
+#if UNITY_STANDALONE_OSX
+                advance[n]=GC.GetAllocatedBytesForCurrentThread()-before;
+#endif
                 if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
                 refresh[n]=refreshTime;
                 yield return null;
                 double current=Now;
                 frames[n]=current-previous;
                 previous=current;
-                if(gc.Valid) allocations[n]=gc.LastValue;
+#if UNITY_STANDALONE_OSX
+                hud[n]=hudBytes;
+#endif
+                if(gc.Valid)
+                {
+                    allocations[n]=gc.LastValue;
+                    observed |= allocations[n]>0;
+                }
                 if(world.StreamTime>0)
                 {
                     streams[crossed]=world.StreamTime;
+                    discovery[crossed]=world.DiscoveryTime;
                     crossingFrames[crossed++]=frames[n];
                 }
                 n++;
@@ -59,9 +80,14 @@ namespace Hills
             if(travel)
             {
                 Report(phase+".stream",streams,crossed);
+                Report(phase+".discovery",discovery,crossed);
                 Report(phase+".crossing",crossingFrames,crossed);
             }
-            Report(phase+".gc",allocations,gc.Valid && gc.LastValue>0 ? n : 0,1);
+#if UNITY_STANDALONE_OSX
+            Report(phase+".hud.bytes",hud,n,1);
+            Report(phase+".advance.bytes",advance,n,1);
+#endif
+            Report(phase+".gc",allocations,observed ? n : 0,1);
         }
 
         IEnumerator Restart(int index)
@@ -98,11 +124,20 @@ namespace Hills
             for(int i=0;i<20;i++)
             {
                 yield return null;
+#if UNITY_STANDALONE_OSX
+                long before=GC.GetAllocatedBytesForCurrentThread();
+#endif
                 double start=Now;
                 if(!Save() || saved==null) throw new Exception("Profile checkpoint failed");
                 frames[i]=Now-start;
+#if UNITY_STANDALONE_OSX
+                advance[i]=GC.GetAllocatedBytesForCurrentThread()-before;
+#endif
             }
             Report("save",frames,20);
+#if UNITY_STANDALONE_OSX
+            Report("save.bytes",advance,20,1);
+#endif
             for(int i=0;i<=10;i++) yield return Restart(i);
             foreach(string suffix in new[]{"0","1","head"}) PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
             PlayerPrefs.Save();

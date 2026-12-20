@@ -118,7 +118,13 @@ namespace Hills
             }
             else
             {
+#if VALLEY_PROFILE && UNITY_STANDALONE_OSX
+                long beforeHud=System.GC.GetAllocatedBytesForCurrentThread();
+#endif
                 if(panel==Panel.Map) Hud();
+#if VALLEY_PROFILE && UNITY_STANDALONE_OSX
+                hudBytes+=System.GC.GetAllocatedBytesForCurrentThread()-beforeHud;
+#endif
             }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();

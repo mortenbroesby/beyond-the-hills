@@ -49,10 +49,15 @@ def parse(text, platform):
         gc = metrics[phase+".gc"]
         require(count == metrics[phase+".refresh"][0] and (gc is None or gc[0] == count)
                 and metrics[phase+".tick"][0] <= count, "inconsistent frame counts")
-    require(metrics["travel.stream"][0] == metrics["travel.crossing"][0] == 20,
+        if platform == "OSXPlayer":
+            for suffix in (".advance.bytes", ".hud.bytes"):
+                require(metrics[phase+suffix][0] == count, "missing allocation samples")
+    require(metrics["travel.stream"][0] == metrics["travel.discovery"][0] ==
+            metrics["travel.crossing"][0] == 20,
             "expected two return trips across five boundaries")
     require(metrics["save"][0] == 20, "expected 20 saves")
     if platform == "OSXPlayer":
+        require(metrics["save.bytes"][0] == 20, "missing save allocations")
         require(snapshots == {"0": "True", "10": "True"}, "native snapshot failure")
     return phases, metrics, memory
 
@@ -60,13 +65,13 @@ def parse(text, platform):
 def report(platform, result):
     phases, metrics, memory = result
     print(platform, "phase ms / steps / residents / sites", phases)
-    print("sample       count   median      p95    worst  (ms or bytes for gc)")
+    print("sample       count   median      p95    worst  (ms except .gc and .bytes)")
     for name, stats in metrics.items():
         if stats is None:
             print(name, "unavailable")
             continue
         count, *values = stats
-        scale = 1 if name.endswith(".gc") else 1000
+        scale = 1 if name.endswith((".gc", ".bytes")) else 1000
         print(f"{name:16}{count:5}", *(f"{v/scale:9.3f}" for v in values))
     print("MiB after collection (restart 0 through 10)")
     for i, label in enumerate(["managed", "Unity used", "Unity reserved"]):

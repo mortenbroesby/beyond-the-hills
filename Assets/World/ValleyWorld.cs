@@ -122,13 +122,22 @@ namespace Hills
                 : (u+v-1)*town.Rise(a+1,b+1)+(1-u)*left+(1-v)*right);
         }
 
+#if VALLEY_PROFILE
+        public double DiscoveryTime { get; private set; }
+#endif
         public void Refresh(float delta,bool reduced=false)
         {
             if(!reduced) clock += delta;
             foreach (var mat in materials)
                 mat.SetFloat("_Clock",clock);
             StreamLandscape();
+#if VALLEY_PROFILE
+            double discoveryStart=Time.realtimeSinceStartupAsDouble;
+#endif
             Discovery();
+#if VALLEY_PROFILE
+            DiscoveryTime=Time.realtimeSinceStartupAsDouble-discoveryStart;
+#endif
             Roads();
             Crossings();
             Gardens(delta,reduced);
