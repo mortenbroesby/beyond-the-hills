@@ -11,3 +11,8 @@ Offer one loose stone in the personal pack or a revealed area beyond the carving
 
 ## Risks / Trade-offs
 Test multiple seeds in every valley, full storage, changing residents, tapping across four bearings, same-build restore and ordinary harvest and chest priority. The first hand-authored event tests the loop before a larger generator.
+
+## Seeded trio
+Use a local random stream seeded by the layout and map. Shuffle three separated starting-bank search areas, place one of each encounter, vary the first rumour and draw small supplies from existing pack goods. The rune keeps its one-stone or sight choice. The chest and cabin each roll one small parcel once per valley. No coins, permanent buffs or free gear. Persist only the shared outcomes. Loading the same build derives the identical places and prizes from the saved seed. Never run this stream through village planning.
+
+Reuse the cutaway and chest mesh for an abandoned cabin. It is a landmark, grants no housing and accepts no furniture. A resident must enter to search it. No shared stock, public mine, new inventory or ownership. Reserve approaches in the placement and travel checks. Keep ordinary discovery independent of rumours. Expose all three leads from Tools, with evidence of completed ones.

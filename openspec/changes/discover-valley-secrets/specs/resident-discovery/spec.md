@@ -25,3 +25,18 @@ A valley SHALL keep at most one irreversible encounter outcome, with explicit pl
 #### Scenario: Return
 - **WHEN** another resident visits or the valley reloads
 - **THEN** a resolved site remembers its outcome and cannot pay again, and invalid outcome data is rejected
+
+### Requirement: Three seeded detours
+Every valley SHALL contain one runestone, one abandoned cabin and one outdoor treasure chest with stable randomized placement, clue order and supply finds.
+#### Scenario: Another valley
+- **WHEN** a player changes the layout seed
+- **THEN** the three hidden places can change positions and rewards while remaining accessible from the starting side
+#### Scenario: Search inside
+- **WHEN** a resident walks to the abandoned cabin and enters
+- **THEN** they can search the chest inside, leave at the door, and gain no housing or construction rights
+#### Scenario: Find treasure
+- **WHEN** the visitor opens the outdoor chest or searches inside the cabin with room
+- **THEN** one seeded parcel enters their pack and the find is exhausted for every resident
+#### Scenario: Retry safely
+- **WHEN** the pack is full, the player declines, changes resident or reloads
+- **THEN** no unclaimed parcel is consumed or rerolled and exhausted sites cannot pay twice

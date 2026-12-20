@@ -8,7 +8,7 @@ Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-
 
 ## Playable order
 
-Only A1 is in implementation. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
+A1 now includes seeded placement and the first cabin search from A2 and A3. The other milestones are proposals. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
 
 | Step | Player experience | Evidence to close |
 | --- | --- | --- |

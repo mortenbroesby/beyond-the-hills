@@ -6,3 +6,7 @@
 - [ ] 2.1 Verify Unity player checks in both phone orientations, four bearings and checkpoint recovery.
 - [ ] 2.2 Publish evidence, run Release simulation, strict validation, coverage and PR checks.
 - [ ] 2.3 Owner playtest on a phone. Can you find the clue, understand the choice and return home?
+## 3. Owner expansion
+- [ ] 3.1 Test stable randomized locations, clue order, loot and independent claims across maps.
+- [ ] 3.2 Implement walkable sites, cabin interior and pack rewards with full-pack rejection.
+- [ ] 3.3 Verify all three journeys with real player controls and checkpoint restore.

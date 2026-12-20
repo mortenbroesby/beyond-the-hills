@@ -10,3 +10,6 @@ Place a carved stone beyond the initial mist on the starting bank. Offer an opti
 
 ## Impact
 Simulation, terrain occupancy, saved state, native world controls, one original prop, tests, guide and proof. No new inventory or currency, combat, public mine, shop or change to hero errands.
+
+## Owner expansion
+Build all three first encounters. Randomize a carved runestone, abandoned cabin and treasure chest in every start. Include the first placement and cabin-search portions of A2 and A3 now.
