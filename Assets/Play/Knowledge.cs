@@ -20,6 +20,35 @@ namespace Hills
         };
         Study inspected;
 
+        Panel smokingOrigin;
+
+        void OpenSmoking()
+        {
+            if(!town.Learned(Study.Smoking)) return;
+            smokingOrigin=panel;
+            Open(Panel.Smoking);
+        }
+
+        void SmokingPanel()
+        {
+            const float width=324,height=298;
+            float x=(W-width)/2,y=(H-height)/2;
+            StonePanel(new Rect(x,y,width,height));
+            Label(x+40,y,width-80,48,"Fish smoking",23,true,Gold);
+            if(Button(x+width-44,y,44,"×",size:24)) { Back(); return; }
+            Inlay(x+6,y+48,width-12);
+            Label(x,y+56,width,32,"2 fish + 1 log make 3 portions",17,true);
+            int logs=town.Available(Good.Log);
+            Label(x,y+92,width,30,$"In the hall · {town.Fish} fish · {logs} logs",16);
+            Label(x,y+122,width,32,$"{town.SmokedFish} smoked portions stored",17,true,Gold);
+            string tip=town.Fish<2 ? "Bring two fresh fish to the hall." :
+                logs<1 ? "Deliver a log to the hall or buy one at the trading post." :
+                "Smoked portions keep until a supper needs them.";
+            Label(x+14,y+157,width-28,58,tip,16);
+            if(Button(x+14,y+231,width-28,"Smoke one batch",true,town.CanSmoke))
+                town.SmokeFish();
+        }
+
         void OpenKnowledge()
         {
             if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
@@ -67,10 +96,10 @@ namespace Hills
                 float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
                 bool locked=!town.CanStudy(study);
                 WorkshopPicture((int)building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
-                var card=new Rect(x+size+7,top+Max(5,(row-88)/2),width-size-14,Min(row-10,88));
-                Inset(card,inspected==study ? Pine : Walnut);
+                var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
+                Inset(card,inspected==study ? Moss : Walnut);
                 string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
-                    town.Scholar>=0 && town.Topic==study?"Studying":locked?"Needs "+StudyName(Town.Prerequisite(study).Value):
+                    town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(Town.Prerequisite(study).Value):
                     Town.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
                 Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
@@ -78,7 +107,7 @@ namespace Hills
             }
             Entry(0,Study.Smoking,Kind.Fishery);
             Entry(1,Study.Nursery,Kind.Woodcutter);
-            Entry(2,Study.Handcarts,Kind.Warehouse);
+            Entry(2,Study.Handcarts,Kind.Sawmill);
         }
 
         void Foundations(float x,float y,float w,float h)
@@ -183,7 +212,7 @@ namespace Hills
                 _=>(Kind?)null
             };
             string action;
-            if(done && inspected==Study.Smoking) action="Prepare supper";
+            if(done && inspected==Study.Smoking) action="View recipe";
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
@@ -208,7 +237,7 @@ namespace Hills
                 if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
             }
             else if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
-            if(done && inspected==Study.Smoking) Open(Panel.Daily);
+            if(done && inspected==Study.Smoking) OpenSmoking();
             else if(done && reward.HasValue) PlaceMode(reward.Value);
             else if(done) Map();
             else if(locked) inspected=required;

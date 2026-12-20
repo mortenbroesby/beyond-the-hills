@@ -35,11 +35,8 @@ namespace Hills
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
             Label(x+4,y+302,width-8,56,news,15);
-            float action=smoking ? (width-130)/2 : col;
-            if(Button(x,y+366,action,"Tutorials",size:15)) Open(Panel.Tutorials);
-            if(smoking && Button(x+action+5,y+366,120,"Smoke 2 fish\nUse 1 log",true,town.CanSmoke,14))
-                town.SmokeFish();
-            if(Button(x+width-action,y+366,action,smoking?"Cottage":"Build cottage",true,true,15))
+            if(Button(x,y+366,col,"Tutorials",size:16)) Open(Panel.Tutorials);
+            if(Button(x+width-col,y+366,col,"Build cottage",true,true,15))
                 RequestVillage(()=>PlaceMode(Kind.Cottage));
         }
 

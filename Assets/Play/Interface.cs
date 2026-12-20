@@ -520,8 +520,13 @@ namespace Hills
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Fishery)
-                Label(x,y+94,316,46,town.Learned(Study.Smoking) ? $"{town.Fish} fresh · {town.SmokedFish} smoked portions" :
-                    $"Hall · {town.Fish} fish · One meal each",17,true,Gold);
+            {
+                if(town.Learned(Study.Smoking))
+                {
+                    if(Button(x,y+94,316,$"Fish smoking · {town.SmokedFish} portions",size:16)) OpenSmoking();
+                }
+                else Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
+            }
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
