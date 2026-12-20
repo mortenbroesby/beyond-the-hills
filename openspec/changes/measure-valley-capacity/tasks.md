@@ -9,8 +9,8 @@
 
 - [ ] 1.5 Capture managed bytes per route with the Unity Profiler on a supported target. The Editor counter failed calibration.
 
-- [ ] 2.1 Verify two developed checkpoints in Web after a browser restart and test failed writes in isolation.
-- [ ] 2.2 Profile native and Web tick time, camera movement, save pauses and repeated restarts before selecting changes.
+- [x] 2.1 Verify two developed checkpoints in Web after a browser restart and test failed writes in isolation. See [packaged restart evidence](../protect-valley-checkpoints/tasks.md).
+- [x] 2.2 Profile native and Web tick time, camera movement, save pauses and repeated restarts before selecting changes. See [paired baseline](../measure-valley-runtime/baseline.md).
 
 ## Reproduce from the repository root
 
@@ -37,6 +37,6 @@ Both batch runs exited zero with CAPACITY PASS. Same-build latest and backup rea
 
 The table uses the second run. From (0,1), short trips end at (3,1) and distant trips at (-116,83). Cost is simulated seconds. The first run took 3081–3222 ms per distant batch under concurrent Editor load. Recheck distant queries in players before comparing queues. The initial counter returned zero throughout. The second run detected that it missed a known 4096-byte array and reported unavailable. Allocation evidence remains open.
 
-These are two JSON strings in Editor preferences. Actual browser capacity, heavily built settlements and player frame times remain unverified. Keep storage unchanged for now. Next question — does a distant route stall a player frame?
+At the time of this baseline these were two JSON strings in Editor preferences. Actual browser capacity, heavily built settlements and player frame times were unverified. See follow-up evidence above.
 
 Checks against origin/main (1b265cb) include `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --check origin/main`.

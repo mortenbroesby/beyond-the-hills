@@ -408,11 +408,13 @@ namespace Hills
                         int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string key=ValleySave.Prefix+active;
                         string current=PlayerPrefs.GetString(key);
-                        var badMap=JsonUtility.FromJson<ValleySave>(current);
+                        var badMap=ValleySave.Load();
                         badMap.Town.Map=(Valley)ValleyDefinition.Count;
-                        PlayerPrefs.SetString(key,JsonUtility.ToJson(badMap));
+                        PlayerPrefs.SetString(key,CheckpointStore.Encode(badMap));
                         if(ValleySave.Load()!=null) throw new Exception("Accepted unknown valley");
-                        PlayerPrefs.SetString(key,current.Replace(saved.Build,"other-build"));
+                        var foreign=ValleySave.Parse(JsonUtility.ToJson(saved));
+                        foreign.Build="other-build";
+                        PlayerPrefs.SetString(key,CheckpointStore.Encode(foreign));
                         if(ValleySave.Load()!=null) throw new Exception("Accepted a different build's save");
                         PlayerPrefs.SetString(key,current);
                         Debug.Log("VALLEY rejected foreign build and restored current save");
@@ -566,7 +568,7 @@ namespace Hills
                         string journeyKey=ValleySave.Prefix+PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string intact=PlayerPrefs.GetString(journeyKey);
                         saved.Town.Hero.Cargo=Good.Bread;
-                        PlayerPrefs.SetString(journeyKey,JsonUtility.ToJson(saved));
+                        PlayerPrefs.SetString(journeyKey,CheckpointStore.Encode(saved));
                         if(ValleySave.Load()?.Town.Hero!=null) throw new Exception("Accepted wrong provision");
                         PlayerPrefs.SetString(journeyKey,intact);
                         saved=ValleySave.Load();

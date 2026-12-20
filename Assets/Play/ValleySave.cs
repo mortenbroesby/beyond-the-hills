@@ -14,27 +14,17 @@ namespace Hills
         public float X, Z, Size, Seconds;
         public string When;
         public static string Prefix = "hills1.";
-        static int Head => PlayerPrefs.GetInt(Prefix+"head",0);
+        public long Sequence;
 
-        public static ValleySave Load()
-        {
-            for (int i=0;i<2;++i)
-            {
-                var slot = Read(Head ^ i);
-                if(slot!=null) return slot;
-            }
-            return null;
-        }
+        public static ValleySave Load() => CheckpointStore.Latest(out _);
 
-        static ValleySave Read(int slot)
+        internal static ValleySave Parse(string json)
         {
-            string json=PlayerPrefs.GetString(Prefix+slot,"");
-            if (string.IsNullOrEmpty(json)) return null;
             try
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save==null || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
                     t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Stock?.Length!=ProductionCatalog.GoodSlots ||
@@ -144,18 +134,7 @@ namespace Hills
         {
             Build=CurrentBuild;
             When=DateTime.Now.ToString("dd MMM  HH:mm");
-            int head=Head;
-            int slot=Read(head)==null ? head : 1-head;
-            try
-            {
-                PlayerPrefs.SetString(Prefix+slot,JsonUtility.ToJson(this));
-                var checkpoint=Read(slot);
-                if(checkpoint==null) return null;
-                PlayerPrefs.SetInt(Prefix+"head",slot);
-                PlayerPrefs.Save();
-                return checkpoint;
-            }
-            catch(PlayerPrefsException) { return null; }
+            return CheckpointStore.Publish(this);
         }
     }
 }

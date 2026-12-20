@@ -24,6 +24,7 @@ public static class ValleyCapacity
                 for (int i = 0; i < 12000 && town.HasTarget; i++) town.Tick(.05f);
                 Require(!town.HasTarget && town.BuildRoad(-116, 83, -115, 83), "Cannot pave after walk");
                 CheckPair(town, true);
+                if (map == Valley.Meadow) CheckGrowth(prefix);
             }
             finally
             {
@@ -37,6 +38,19 @@ public static class ValleyCapacity
         Debug.Log("CAPACITY PASS");
     }
 
+    static void CheckGrowth(string prefix)
+    {
+        var save = CheckpointTrial.Developed();
+        Require(save.Write()!=null && save.Write()!=null, "Developed write failed");
+        Debug.Log($"CAPACITY developed sites={save.Town.Sites.Count} pairBytes={CheckpointTrial.Bytes(PlayerPrefs.GetString(prefix+"0"))+CheckpointTrial.Bytes(PlayerPrefs.GetString(prefix+"1"))}");
+        CheckpointTrial.Expand(save.Town);
+        string raw=JsonUtility.ToJson(save);
+        Debug.Log($"CAPACITY stress sites={save.Town.Sites.Count} rawPairBytes={2*CheckpointTrial.Bytes(raw)}");
+        Require(save.Write()!=null && save.Write()!=null, "Stress write failed");
+        Debug.Log($"CAPACITY stress packedPairBytes={CheckpointTrial.Bytes(PlayerPrefs.GetString(prefix+"0"))+CheckpointTrial.Bytes(PlayerPrefs.GetString(prefix+"1"))}");
+        CheckpointTrial.Damage(prefix, save);
+    }
+
     static void CheckPair(Town town, bool travelled)
     {
         string prefix = ValleySave.Prefix;
@@ -46,8 +60,7 @@ public static class ValleyCapacity
         string json = PlayerPrefs.GetString(first);
         if (!travelled)
         {
-            save.Build = "foreign";
-            PlayerPrefs.SetString(first, JsonUtility.ToJson(save));
+            CheckpointTrial.Foreign(first, save);
             Require(ValleySave.Load() == null, "Accepted foreign checkpoint");
             PlayerPrefs.SetString(first, json);
         }
