@@ -1,0 +1,3 @@
+- [ ] 1. Check elapsed time, automatic founding, manual founding, handoff and cottage spacing.
+- [ ] 2. Slow the clock, defer founding, update forecasts and separate cottage sites.
+- [ ] 3. Check growth and food across maps and modes, run the packaged proof and document the new pacing.
