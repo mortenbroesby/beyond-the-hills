@@ -154,8 +154,12 @@ namespace Hills
                         int left=x+(int)(offset%3)-1, top=z+(int)(offset/3%3)-1;
                         bool Clear(int a,int b) => (!HasTarget || !Yard(a,b).Contains(TargetGX,TargetGZ)) &&
                             CanPlace(kind,a,b);
-                        if(!Clear(left,top)) { left=x; top=z; }
-                        if(!Clear(left,top)) continue;
+                        if(!Clear(left,top))
+                        {
+                            if(!Clear(x,z)) continue;
+                            left=x;
+                            top=z;
+                        }
                         best=rank;
                         bx=left;
                         bz=top;

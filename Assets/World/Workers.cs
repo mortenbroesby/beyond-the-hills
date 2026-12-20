@@ -12,31 +12,25 @@ namespace Hills
             public Transform Root;
             public MeshRenderer Body,Bundle,Shadow;
             public Vector2 Previous;
-            public float Cycle;
-            public int Pose=1;
+            public WalkingRig Rig;
+            public float Cycle=.25f, Weight;
             public bool Rear,Flip;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        // Roster order is stable across jobs and saves. Each person has a row
-        // of three near and three far poses, mirrored for the other two bearings.
+        // A face stays with its original sheet row even when a neighbour leaves.
         static readonly float[] Heights={1f,.96f,1.08f,.98f,1.01f,.99f,1.09f,.97f};
         public static string FolkSheet(int i) => i<4 ? "VillagersA" : "VillagersB";
-        // Torso centre and ground contact in each painted 256px cell, from top left.
+        // Torso centre and boot contact in the two standing views.
         static readonly (int x,int y)[,] Anchors={
-            {(138,250),(134,244),(130,250),(131,249),(129,248),(130,246)},
-            {(130,251),(129,248),(126,251),(127,251),(129,249),(124,251)},
-            {(131,250),(127,244),(127,248),(130,248),(126,243),(131,247)},
-            {(132,245),(130,244),(131,245),(129,245),(130,244),(131,245)},
-            {(140,254),(109,245),(107,252),(102,252),(99,246),(103,252)},
-            {(125,254),(113,250),(104,256),(112,255),(122,248),(134,254)},
-            {(134,251),(124,245),(114,252),(124,252),(125,245),(131,252)},
-            {(129,251),(122,245),(110,252),(123,249),(123,241),(123,249)}
+            {(134,244),(129,248)}, {(129,248),(127,251)},
+            {(127,244),(127,251)}, {(130,244),(130,244)},
+            {(109,245),(99,246)},  {(113,250),(122,248)},
+            {(124,245),(124,251)}, {(122,245),(123,241)}
         };
-        public static Rect FolkFrame(int i,bool rear,int phase) => FolkFrame(i,rear,phase,out _);
-        static Rect FolkFrame(int i,bool rear,int phase,out float stance)
+        public static Rect FolkFrame(int i,bool rear,out float stance)
         {
-            int column=(rear ? 3 : 0)+(phase==3 ? 1 : phase);
-            var anchor=Anchors[i,column];
+            int column=rear ? 4 : 1;
+            var anchor=Anchors[i,rear ? 1 : 0];
             int top=Clamp(anchor.y-248,0,6);
             stance=(top+250-anchor.y)/250f;
             return new Rect(column*256+anchor.x-125,i%4*256+top,250,250);
@@ -47,9 +41,11 @@ namespace Hills
             foreach (var w in town.Workers)
             {
                 var root=Root(w.Name,w.X,w.Z);
+                var rig=new WalkingRig();
+                Keep(rig.Skin);
                 walkers.Add(new Walker {
                     Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Flip=walkers.Count%4>=2,
-                    Body=Draw("Walk",quad,paint,root),
+                    Rig=rig, Body=Draw("Walk",rig.Skin,paint,root),
                     Shadow=SunShadow(root,Heights[w.Face]),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
@@ -99,9 +95,16 @@ namespace Hills
                     if (Abs(stride.x+stride.y)>.01f) actor.Flip=stride.x+stride.y<0;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
                     actor.Cycle=Repeat(actor.Cycle+WalkCycle(Vector2.Distance(pos,actor.Previous),delta,stroll),1);
-                    actor.Pose=FloorToInt(actor.Cycle*4+1.5f)%4;
+                    actor.Weight=MoveTowards(actor.Weight,1,delta*5);
                 }
-                else { actor.Pose=1; actor.Cycle=0; }
+                else
+                {
+                    // Finish the swing into a planted stance rather than
+                    // freezing a raised boot as soon as the route ends.
+                    actor.Weight=MoveTowards(actor.Weight,0,delta*6);
+                    if(actor.Weight==0) actor.Cycle=.25f;
+                    else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
+                }
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
@@ -125,7 +128,10 @@ namespace Hills
                 float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
-                var rect=FolkFrame(w.Face,actor.Rear,actor.Pose,out float stance);
+                var rect=FolkFrame(w.Face,actor.Rear,out float stance);
+                float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
+                Vector3 shoulders=actor.Rig.Pose(actor.Cycle,weight,
+                    actor.Rear,w.Face,w.Cargo!=Good.None);
                 float height=Heights[w.Face];
                 Frame(actor.Body,FolkSheet(w.Face),rect,height,new Vector2(.5f,stance),actor.Flip,cast:actor.Shadow);
                 if (chopping && !reduced)
@@ -138,7 +144,7 @@ namespace Hills
                 }
                 // Transfer weight over the planted boot. The bundle follows the
                 // shoulders while the shadow and the camera stay on the ground.
-                float sway=reduced || chopping ? 0 : 1.65f*Sin(actor.Cycle*2*PI);
+                float sway=reduced || chopping ? 0 : 1.1f*weight*Sin(actor.Cycle*2*PI);
                 if(sway!=0) actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                 actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
@@ -148,7 +154,7 @@ namespace Hills
                     Frame(pack,"Harvest",HarvestCell((int)w.Cargo-1),timber ? .53f : .38f,new Vector2(.5f,.5f),actor.Flip);
                     float offset=actor.Rear ? .19f : .075f;
                     pack.transform.localPosition+=View.transform.rotation*new Vector3(
-                        actor.Flip ? -offset : offset,height*(.39f+stance),actor.Rear ? .04f : -.05f);
+                        (actor.Flip ? -1 : 1)*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
                     if(sway!=0) pack.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                 }
             }

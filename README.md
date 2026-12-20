@@ -26,11 +26,19 @@ Choose **[Show patch](captures/Lesson.png)** to find wild seeds. Tap the **Seeds
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, open your portrait or the troll menu, tap the day at the top left and choose **Show tips**. The setting is saved with the valley.
 
-A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two, one loaf feeds two. At supper the hall serves up to four loaves, giving priority to villagers who missed a meal. A missed supper makes someone peckish, then hungry after another miss. A full meal clears hunger. Work continues during shortages.
+A day lasts four minutes at normal speed. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. The settlers bring one packed supper for the first evening. It never enters the bread store or unlocks biscuits. From day two, one loaf feeds two. At supper the hall serves up to four loaves, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can take control of a visitor on the way.
 
-Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed shelter in the hall. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
+Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
+
+### Happiness and warnings
+
+Open the day report to see each villager’s happiness. A bed is worth 50 points. Keeping up with supper is worth another 50. At 100%, village construction, forestry and workshop jobs take about 15% less time. This stacks with tools and practice. Travel, personal actions and the cost of goods stay the same.
+
+At dawn, a missing bed or missed supper adds a [warning](captures/Warnings.png). **Three warnings still leave a full day to help.** Finish a cottage and make sure there is enough bread for supper. A fed, housed villager clears all warnings at the next dawn.
+
+From the fourth unhappy dawn, at most one idle or sleeping villager [leaves](captures/Departure.png) each morning. Your chosen character and anyone under your control stay. At least two residents remain. A departing steward hands over to an available resident. The hall gets the contents of the pack, recovered seeds, ore and the materials from recycling the tool. There are no new arrivals yet.
 
 ### Decorate the village
 
@@ -58,7 +66,7 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 ### Leave someone in charge
 
-Liv starts as steward and still works ordinary jobs. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. Saving and reopening keeps the same preferences.
+Liv starts as steward and still works ordinary jobs. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
 
 In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Switching keeps the fraction already elapsed. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
@@ -139,7 +147,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-One fixed valley, eight inhabitants, six workshop types, cottages and shared meals. The game has no seasons, population growth or character skills. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+One fixed valley, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

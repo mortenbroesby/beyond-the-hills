@@ -32,6 +32,9 @@ The [dawn search](Assets/Simulation/Foraging.cs) skips occupied ground and inacc
 - [x] Verify night, a suspended workshop, protected timber, full housing and both council handoffs. Opening the council must never spend resources or place an order.
 - [x] Plan shelter alongside timber, choose among viable construction sequences and yards, and let the player [change the pace](README.md#leave-someone-in-charge). Replay eight seeded starts through the second supper, including a separate check for blocked manual orders. See `895d1ab` and [simulation tests](Tests/Program.cs).
 - [x] Check [casual walks](captures/CasualWalk.gif), short and long rests, and a return before supper in [outing tests](Tests/PlannerTests.cs). See `85bbb43` and `60c2d11`.
+- [x] Vary yard setbacks and project preferences after each order. Check that viewing the plan and loading the same checkpoint preserve the choice.
+- [x] Tie [population](game-design.md#decision-13) to [household needs](game-design.md#decision-18). Test a productivity bonus, [three warnings](captures/Warnings.png), recovery, a [departure](captures/Departure.png) and the return of goods without losing control. See `0235a84`.
+- [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/PlayerProof.cs). Inspect the [recorded stride](captures/CasualWalk.gif).
 
 The [council](captures/Plan.png) reads the same [next order](Assets/Simulation/ConstructionPlanner.cs) that Liv executes. Show site leaves the character selected. Resume work removes a suspension.
 

@@ -506,6 +506,17 @@ namespace Hills
                         if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
                             ValleyWorld.WalkCycle(0,.05f,false)!=0 || ValleyWorld.WalkCycle(.25f,0,false)!=0)
                             throw new Exception("Walking cadence");
+                        var poses=new System.Collections.Generic.HashSet<Vector2>();
+                        for(int sample=0;sample<32;sample++)
+                        {
+                            float phase=sample/32f;
+                            var left=ValleyWorld.WalkingRig.Foot(phase);
+                            var right=ValleyWorld.WalkingRig.Foot((phase+.5f)%1);
+                            if(left.y<0 || right.y<0 || (left.y>0 && right.y>0))
+                                throw new Exception("Walking needs a supporting foot");
+                            poses.Add(left);
+                        }
+                        if(poses.Count!=32) throw new Exception("Repeated walking pose");
                         Debug.Log($"VALLEY interpolated visitor and stationary frame passed, steps/s {stroll} strolling, {road} on road");
                         break;
                     case 198: Shot("VisitStart"); break;

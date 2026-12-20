@@ -45,7 +45,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
-            Rect region=ValleyWorld.FolkFrame(index,false,1);
+            Rect region=ValleyWorld.FolkFrame(index,false,out _);
             region.x+=48;
             region.height=region.width=154;
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
