@@ -1,0 +1,15 @@
+## ADDED Requirements
+
+### Requirement: Test before merging
+
+The repository SHALL require tests before merge and serialize delivery independently.
+
+#### Scenario: Pull request
+
+- **WHEN** a pull request targets main
+- **THEN** require OpenSpec coverage, simulation and release-fixture packaging with both browser layouts without Unity secrets or publication rights
+
+#### Scenario: Main delivery
+
+- **WHEN** a merge reaches main in cloud mode
+- **THEN** build and publish in order without rerunning tests and verify the live version on both domains
