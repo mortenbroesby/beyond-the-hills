@@ -143,21 +143,31 @@ namespace Hills
         }
 
         readonly HashSet<Vector2Int> planted=new();
-        void Woodland()
+        void Woodland(bool moved,int left,int bottom,int right,int top)
         {
-            // Populate only discovered tiles. A tile keeps its seed across
-            // camera moves and saves. No decoration can straddle two tiles.
-            for(int i=groves.Count-1;i>=0;i--)
+            // Exploration only adds cells. Eviction is needed only after a move.
+            if(moved)
             {
-                var cell=groves[i].area;
-                if(Abs(Town.Parent(cell.GX)-originX)<=n/2 && Abs(Town.Parent(cell.GZ)-originZ)<=n/2) continue;
-                Destroy(groves[i].root.gameObject);
-                groves.RemoveAt(i);
+                for(int i=groves.Count-1;i>=0;i--)
+                {
+                    var cell=groves[i].area;
+                    if(Abs(Town.Parent(cell.GX)-originX)<=n/2 && Abs(Town.Parent(cell.GZ)-originZ)<=n/2) continue;
+                    Destroy(groves[i].root.gameObject);
+                    groves.RemoveAt(i);
+                }
+                planted.RemoveWhere(p=>Abs(p.x-originX)>n/2 || Abs(p.y-originZ)>n/2);
             }
-            planted.RemoveWhere(p=>Abs(p.x-originX)>n/2 || Abs(p.y-originZ)>n/2);
-            for(int z=originZ-n/2;z<=originZ+n/2;z++)
-                for(int x=originX-n/2;x<=originX+n/2;x++)
-                    if(town.Known(x,z) && planted.Add(new Vector2Int(x,z))) Populate(x,z);
+
+            // Reuse the unswept mask. The extra fog border is outside the mesh.
+            right=Min(right,Horizon+n);
+            top=Min(top,Horizon+n);
+            for(int j=Max(bottom,Horizon);j<=top;j++)
+            for(int i=Max(left,Horizon);i<=right;i++)
+            {
+                if(distance[j*SightSide+i]<0) continue;
+                int x=originX+i-SightSide/2,z=originZ+j-SightSide/2;
+                if(planted.Add(new Vector2Int(x,z))) Populate(x,z);
+            }
         }
 
         void Populate(int col,int row)
@@ -254,31 +264,60 @@ namespace Hills
             solidSurface.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",clock);
             if(seenRevision==town.DiscoveryRevision) return;
+            bool moved=seenRevision<0;
             seenRevision=town.DiscoveryRevision;
             roadChanged=true;
 
-            // Two chamfer sweeps measure distance to the frontier on both sides.
-            // Positive is explored. The border is always beyond the falloff.
-            for(int i=0;i<distance.Length;i++)
-                distance[i]=town.Known(originX+i%SightSide-SightSide/2,originZ+i/SightSide-SightSide/2) ? Horizon : -Horizon;
+            // Both fog and woodland need the same explored cells.
+            int left=SightSide,bottom=SightSide,right=-1,top=-1;
+            for(int z=0;z<SightSide;z++)
+            for(int x=0;x<SightSide;x++)
+            {
+                bool known=town.Known(originX+x-SightSide/2,originZ+z-SightSide/2);
+                distance[z*SightSide+x]=known ? Horizon : -Horizon;
+                if(!known) continue;
+                left=Min(left,x);
+                right=Max(right,x);
+                bottom=Min(bottom,z);
+                top=z;
+            }
             BeginWoodlandSample();
-            Woodland();
+            Woodland(moved,left,bottom,right,top);
             EndWoodlandSample();
-            Sweep(1);
-            Sweep(-1);
-            for(int i=0;i<sight.Length;i++)
-                sight[i]=new Color32((byte)RoundToInt(127.5f*(1+distance[i]/Horizon)),0,0,255);
+
+            // Every chamfer step costs at least one. Beyond this margin an
+            // unknown pixel stays at -Horizon, including after a camera jump.
+            System.Array.Fill(sight,new Color32(0,0,0,255));
+            if(right>=0)
+            {
+                left=Max(0,left-Horizon);
+                right=Min(SightSide-1,right+Horizon);
+                bottom=Max(0,bottom-Horizon);
+                top=Min(SightSide-1,top+Horizon);
+                Sweep(1,left,bottom,right,top);
+                Sweep(-1,left,bottom,right,top);
+                for(int z=bottom;z<=top;z++)
+                for(int x=left;x<=right;x++)
+                {
+                    int i=z*SightSide+x;
+                    sight[i]=new Color32((byte)RoundToInt(127.5f*(1+distance[i]/Horizon)),0,0,255);
+                }
+            }
             knowledge.SetPixels32(sight);
             knowledge.Apply(false);
         }
 
-        void Sweep(int step)
+        void Sweep(int step,int left,int bottom,int right,int top)
         {
-            int from=SightSide+1;
-            for(int n=from;n<distance.Length-from;n++)
+            // Keep the outside ring fixed, as in the full texture pass.
+            left=Max(1,left);
+            bottom=Max(1,bottom);
+            right=Min(SightSide-2,right);
+            top=Min(SightSide-2,top);
+            for(int z=step>0 ? bottom : top;z>=bottom && z<=top;z+=step)
+            for(int x=step>0 ? left : right;x>=left && x<=right;x+=step)
             {
-                int i=step>0 ? n : distance.Length-1-n;
-                if(i%SightSide==0 || i%SightSide==SightSide-1) continue;
+                int i=z*SightSide+x;
                 float sign=Sign(distance[i]);
                 int row=i-step*SightSide;
                 float Across(int j,float cost) => sign*distance[j]<0 ? cost*.5f : sign*distance[j]+cost;
