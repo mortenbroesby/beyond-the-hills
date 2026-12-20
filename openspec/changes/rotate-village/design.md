@@ -7,3 +7,7 @@ Turn the orthographic camera in discrete steps about its current ground centre. 
 Capture all bearings in the same scene and check projection, screen to ground, cycle closure, resident control and exposed surfaces. Check both desktop and touch. Keep remaining painted assets in scope for the later catalogue conversion.
 
 The reverse opening view hides the gate behind the roof. Fade obstructing solid surfaces near the controlled resident in view space, preserving natural depth elsewhere. Keep the four management views for comparison. Check the crowns of the curly hairstyles for exposed scalp at the new angles.
+
+## Ground contact after integration
+
+The [delivery playtest](../../../captures/ResidentHall.png) shows a tight opening centred on the torso with shingles just under the boots. Expand the cutaway down and out towards the viewer on obstructing hall surfaces. Preserve the near foundation and the full silhouette away from the obstruction. Keep firs, bridge, projected shadows, simulation and interactions unchanged. Compare the gate across four bearings and a return turn against [the original reverse view](../../../captures/ReverseGate.png).

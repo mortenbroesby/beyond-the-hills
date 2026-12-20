@@ -23,3 +23,9 @@ The player SHALL be able to rotate in quarter turns while retaining centre, scal
 
 - **WHEN** the hall or a solid fir blocks the controlled resident
 - **THEN** the player can still follow the resident through the foreground without a selection marker, and village management shows normal occlusion
+
+#### Scenario: Ground contact at the hall
+
+- **WHEN** a resident at the gate is viewed across the roof in personal play
+- **THEN** the cutaway reveals the boots and surrounding ground together so a roof edge cannot read as a platform under the feet
+- **AND** turning back to the unobstructed entrance or leaving personal play restores the intact building

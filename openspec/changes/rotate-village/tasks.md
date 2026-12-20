@@ -22,3 +22,8 @@ In [personal play behind the hall](../../../captures/ReverseGate.png), the foreg
 ## WebGL · 20 December 2026
 
 `ValleyBuild.Web` passed on the code at `1729613`. Chrome with software WebGL showed v1.0 on both loaders, the menu and Settings. At 390 × 844, tapped Play, turned right four times, inspected the [opening through the roof](../../../captures/TurnPortrait.png), checked that the original gate returned, then turned left. Dismissed guidance and tapped to walk. At 980 × 590, E and Q changed and restored the bearing. [Clicked to walk toward the bridge](../../../captures/TurnMouse.png). Verified HTTP 200 on the LAN for the page and WebAssembly. Headless Chrome reported an AudioContext error. Web sound, the full hints-off harvest on both input types, hardware phone performance and Windows remain unverified.
+
+## 2. Ground contact after the harvest playtest
+
+- [ ] 2.1 Stage the personal gate at four bearings and check the return view.
+- [ ] 2.2 Show ground under both boots through the foreground hall and compare packaged captures with the delivery trial.
