@@ -24,7 +24,7 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [choose difficulty and role](captures/ChooseRole.png). **Maps** returns to the choices. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [choose difficulty and role](captures/ChooseRole.png). [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
 
 ### Free play and tutorials
 
@@ -65,6 +65,9 @@ Open **Goods** to check free hammers and stock. The camp holds four of each list
 | [River Meadow](captures/TerrainMeadow.png) | Open fields and short, level hauls | Standard supplies. Secure more stone for the second workshop that needs it. |
 | [Pine Steps](captures/TerrainPine.png) | Three logs ready for the sawmill | Keep the central strip for busy workshops or build on the shelves above it. |
 | [Stone Crown](captures/TerrainCrown.png) | Two extra stone cover the windmill and bakery together with your starting two | Follow the river north from the high hall to the [sea](captures/Coast.png). A paved climb speeds up the return. |
+| [Willow Inlet](captures/TerrainInlet.png) | Level fields with a fishing beach north of camp | Standard supplies. Explore the shore at (0, −26) or cross east at (8, −4). |
+
+To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 

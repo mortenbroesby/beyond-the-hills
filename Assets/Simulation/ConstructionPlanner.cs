@@ -148,7 +148,7 @@ namespace Hills
             if (Available(Good.Stone)<stones)
                 return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
             // Each mountain shelf has room for workshops four steps apart.
-            int spacing=Map==Valley.Meadow ? 5 : 4;
+            int spacing=Definition.Spacing;
             for(int ring=spacing;ring<34;ring+=spacing)
             {
                 int bx=0,bz=0;

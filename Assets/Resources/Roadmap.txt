@@ -10,12 +10,14 @@ For one village it might be the first loaf out of the oven. For another, a path 
 This guide starts with the valley you can play today. The last chapters describe work in development, questions we’re exploring and a longer-term vision. Those sections don’t promise a release date or a fixed order.
 
 ## Choosing a home
-### Three different starts
+### Four valleys
 River Meadow has room for a compact settlement. Short, level journeys make it easy to follow supplies from one building to the next. Stone is scarce enough that the second workshop that needs it can send you looking for another source.
 
 Pine Steps starts you with three logs. The sawmill has work waiting as soon as it opens. The awkward choice is where to put it. A shelf above the river leaves the level ground free, but every load has farther to travel.
 
 Stone Crown gives you two extra stone. Together with the two at camp, that covers a windmill and a bakery. From the high ground, follow the river north towards the sea. The coast, the slopes and the water all shape where you can build.
+
+Willow Inlet has flat coastal fields and the usual starting supplies. Follow the river north to the shore. If you like the open ground of River Meadow but want to settle by the sea, this is a good place to start.
 
 ### What difficulty changes
 Easy gives you a hall, a finished bridge and the first supper. It’s a good place to watch how people move between the two banks.

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "Meadow", "name": "River Meadow", "benefit": "Wide, level fields", "cost": "Standard supplies",
+    "relief": "Plain", "coast": null, "crossing": [8, 0], "straight": 15, "bend": [11, 0.057, 4, 0.071],
+    "spacing": 5, "logs": 0, "stone": 0
+  },
+  {
+    "id": "Pine", "name": "Pine Steps", "benefit": "3 extra logs", "cost": "Narrow terraces",
+    "relief": "Terraces", "coast": null, "crossing": [-9, -5], "straight": 16, "bend": [18, 0.031, 3, 0.097],
+    "spacing": 4, "logs": 3, "stone": 0
+  },
+  {
+    "id": "Crown", "name": "Stone Crown", "benefit": "2 extra stone", "cost": "Hills, river & sea",
+    "relief": "Highland", "coast": -24, "crossing": [10, 6], "straight": 10, "bend": [15, 0.041, 2, 0.084],
+    "spacing": 4, "logs": 0, "stone": 2
+  },
+  {
+    "id": "Inlet", "name": "Willow Inlet", "benefit": "Flat coastal fields", "cost": "Standard supplies",
+    "relief": "Plain", "coast": -27, "crossing": [8, -4], "straight": 18, "bend": [14, 0.044, 3, 0.089],
+    "spacing": 5, "logs": 0, "stone": 0
+  }
+]

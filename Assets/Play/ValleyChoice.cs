@@ -6,17 +6,18 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         Valley chosenValley;
-        readonly Texture2D[] surveys=new Texture2D[3];
+        const int MapsPerPage=3;
+        int mapPage;
+        readonly Texture2D[] surveys=new Texture2D[ValleyDefinition.Count];
 
-        static string ValleyName(Valley map) => map switch {
-            Valley.Meadow=>"River Meadow", Valley.Pine=>"Pine Steps", _=>"Stone Crown"
-        };
+        static string ValleyName(Valley map) => ValleyDefinition.For(map).Name;
 
         // Rasterise the camera's X+Z / X-Z bearings from back to front.
         static Texture2D Survey(Valley map)
         {
             const int w=512,h=336;
             var t=new Town {Map=map};
+            bool wooded=t.Definition.Shape==Relief.Terraces;
             var image=new Texture2D(w,h,TextureFormat.RGBA32,true);
             var pixels=new Color32[w*h];
             var random=new System.Random(701+(int)map);
@@ -42,7 +43,7 @@ namespace Hills
                     float forest=PerlinNoise(19+x*.08f,8+z*.08f);
                     Color grass=Color.Lerp(new Color32(93,138,63,255),new Color32(234,197,99,255),noise);
                     Color pine=Color.Lerp(new Color32(22,72,65,255),new Color32(87,138,75,255),noise);
-                    Color ground=Color.Lerp(grass,pine,SmoothStep(0,1,InverseLerp(.36f,.68f,forest+(map==Valley.Pine ? .17f : 0))));
+                    Color ground=Color.Lerp(grass,pine,SmoothStep(0,1,InverseLerp(.36f,.68f,forest+(wooded ? .17f : 0))));
                     ground=Color.Lerp(ground,new Color32(126,127,122,255),Clamp01((level-6)*.083f));
                     ground=Color.Lerp(ground,new Color32(224,238,238,255),Clamp01((level+noise*5-22)*.18f));
                     ground*=.95f+.14f*grit+.18f*slope;
@@ -53,7 +54,7 @@ namespace Hills
                         for(int k=1;k<=level*2.35f+17;k++)
                             Dot(i,y-k,new Color(.42f,.29f,.19f)*(u<0 ? .8f : 1.24f)*(.72f+.24f*grit+.18f*Cos(k*.7f)));
                     for(int k=3;k>=0;k--) Dot(i,y-k,ground*(k>1 ? .66f : 1));
-                    if(water>1 && level<22 && grit<.018f && forest>(map==Valley.Pine ? .35f : .53f))
+                    if(water>1 && level<22 && grit<.018f && forest>(wooded ? .35f : .53f))
                     {
                         int size=random.Next(5,14);
                         for(int k=0;k<size;k++)
@@ -75,11 +76,18 @@ namespace Hills
             StonePanel(new Rect(x,y,width,height));
             Label(x,y,width,40,"Choose a valley",26,true,Gold);
             Label(x,y+39,width,25,"Tap a map to choose your role",16);
-            for(int i=0;i<3;i++)
+            int first=mapPage*MapsPerPage;
+            int count=Min(MapsPerPage,surveys.Length-first);
+            float column=width/MapsPerPage;
+            float row=(height-125)/MapsPerPage;
+            for(int slot=0;slot<count;slot++)
             {
+                int i=first+slot;
+                float position=slot+(MapsPerPage-count)*.5f;
                 var map=(Valley)i;
-                float w=narrow ? width-8 : width/3-8, h=narrow ? (height-125)/3-5 : 295;
-                var r=new Rect(x+4+(narrow ? 0 : i*width/3),y+69+(narrow ? i*(h+5) : 0),w,h);
+                var definition=ValleyDefinition.For(map);
+                float w=narrow ? width-8 : column-8, h=narrow ? row-5 : 295;
+                var r=new Rect(x+4+(narrow ? 0 : position*column),y+69+(narrow ? position*row : 0),w,h);
                 bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
                 Inset(r,hot ? Moss : Pine);
                 if(!surveys[i]) surveys[i]=Survey(map);
@@ -90,10 +98,8 @@ namespace Hills
                 float left=narrow ? area.xMax+6 : r.x, top=narrow ? r.center.y-48 : r.y+182;
                 float textWidth=narrow ? r.xMax-left-6 : w;
                 Label(left,top,textWidth,30,ValleyName(map),21,true,Gold);
-                string benefit=i==0 ? "Wide, level fields" : i==1 ? "3 extra logs" : "2 extra stone";
-                string cost=i==0 ? "Standard supplies" : i==1 ? "Narrow terraces" : "Hills, river & sea";
-                Label(left,top+34,textWidth,26,benefit,17,true);
-                Label(left,top+61,textWidth,29,cost,16);
+                Label(left,top+34,textWidth,26,definition.Benefit,17,true);
+                Label(left,top+61,textWidth,29,definition.Cost,16);
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none))
                 {
                     chosenValley=map;
@@ -101,7 +107,10 @@ namespace Hills
                     return;
                 }
             }
-            if(Button(W/2-68,y+height-49,136,"Back",size:16)) Back();
+            float bottom=y+height-49;
+            if(first>0 && Button(W/2-157,bottom,104,"Previous",size:16)) mapPage--;
+            if(Button(W/2-48,bottom,96,"Back",size:16)) Back();
+            if(first+count<surveys.Length && Button(W/2+53,bottom,104,"Next",size:16)) mapPage++;
         }
     }
 }
