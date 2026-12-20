@@ -46,7 +46,7 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 
 On Normal and Hard, Liv orders the hall at the start. If you turned **Automatic building** off, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
 
-On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
+On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
 ### Crews and storage
 
@@ -56,7 +56,7 @@ Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap aga
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
 
-Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall holds twelve. At the limit, new production of that good waits. Choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
+Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall holds twelve. At the limit, new production of that good waits. After Efficient sawing, choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
 
 ### Map trade-offs
 
@@ -76,7 +76,7 @@ A workshop or home needs [nine level squares](captures/SlopePreview.png) includi
 
 Pinch or scroll in near the current resident, or tap their name to follow them. Zooming keeps the job, load and clock intact. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
-Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [Cottage, Fisher hut, Bridge and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). Select a building and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
+Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/Build.png) shows two columns on wide screens and [one on phones](captures/PortraitBuild.png). Scroll down for [House of Learning, Bridge, Fisher hut and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). Select a building and tap the meadow. The [site preview](captures/VillageCost.png) compares materials required with free supplies. You can mark the site while waiting for stock. Confirm with **Build here**. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
 The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
@@ -88,12 +88,17 @@ The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain v
 
 ### Village knowledge
 
-With a completed hall, open **More → Knowledge** in Village mode. Assign one free villager to **Workshop practice** for 20 game seconds. Select a building on the map to inspect its benefit. Each branch takes 40 game seconds with a scholar.
+After founding the hall, open **Build → House of Learning** or **More → Knowledge**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
 
-- **Improved milling** gives two flour per grain at the windmill.
-- **Efficient sawing** gives three planks per log at the sawmill.
+Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [map](captures/Knowledge.png) or [phone layout](captures/KnowledgePhone.png) to see who is studying and how much time remains.
 
-Time continues while you study. Switch branches or release the scholar to keep progress for later. The scholar returns to village work when a study finishes. You can learn both branches in either order. The four-loaf biscuit unlock is unchanged.
+| Study | Staffed time | What changes |
+| --- | --- | --- |
+| Workshop practice | 20 seconds | Opens the fisher hut and both branches |
+| Improved milling | 40 seconds | Each grain yields two flour at the windmill |
+| Efficient sawing | 40 seconds | Opens the warehouse and gives three planks per log at the sawmill |
+
+Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing a study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
 ### Build a crossing
 
@@ -150,7 +155,7 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 ## Fishing for supper
 
 - **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
-- **Village** · Choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
+- **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
 Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
 
