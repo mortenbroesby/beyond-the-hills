@@ -70,7 +70,8 @@ public static class ValleyBuild
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes = new[] { Scene }, locationPathName = path, target = target,
-            options = profile ? BuildOptions.Development : BuildOptions.None,
+            options = !profile ? BuildOptions.None : target == BuildTarget.WebGL
+                ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.Development,
             extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
         });
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);

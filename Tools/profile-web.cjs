@@ -11,8 +11,10 @@ async function run() {
       page.on('crash', () => reject(new Error('Profile tab crashed')))
       page.on('console', message => {
         const text = message.text()
-        if (message.type() === 'error') console.error(text)
-        if (/Exception:/.test(text)) reject(new Error(text))
+        if (message.type() === 'error' || /Exception:/.test(text)) {
+          reject(new Error(text))
+          return
+        }
         for (const line of text.split('\n')) {
           if (!line.startsWith('PROFILE ')) continue
           console.log(line)
