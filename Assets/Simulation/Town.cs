@@ -51,8 +51,20 @@ namespace Hills
         public float FootX => X + OffsetX;
         public float FootZ => Z + OffsetZ;
         internal float DeltaX, DeltaZ;
-        internal float PreviousFootX, PreviousFootZ;
-        internal bool HasPreviousFoot;
+        // Interpolation samples are transient, outside the serialized worker fields.
+        public float PreviousFootX { get; private set; }
+        public float PreviousFootZ { get; private set; }
+        public bool HasPreviousFoot { get; private set; }
+
+        public void SetPreviousFoot(float x, float z, bool visible = true)
+        {
+            PreviousFootX = x;
+            PreviousFootZ = z;
+            HasPreviousFoot = visible;
+        }
+
+        public void ClearPreviousFoot() => HasPreviousFoot = false;
+
         public Work Task;
         public Good Cargo, Product;
         public int Field, FishingSkill;
@@ -154,7 +166,7 @@ namespace Hills
             return true;
         }
 
-        public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
+        public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
 
         public bool CanPlace(Kind kind, int x, int z)
         {
@@ -291,9 +303,7 @@ namespace Hills
                 PlanConstruction();
                 foreach (Worker w in Workers)
                 {
-                    w.PreviousFootX = w.FootX;
-                    w.PreviousFootZ = w.FootZ;
-                    w.HasPreviousFoot = w.Task != Work.Sleeping;
+                    w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
                     float x = w.X, z = w.Z;
                     Step(w,steerX,steerZ);
                     w.DeltaX = w.X - x;

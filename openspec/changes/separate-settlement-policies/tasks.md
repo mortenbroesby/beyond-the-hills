@@ -1,6 +1,6 @@
-- [ ] 1. Capture deterministic baseline traces, challenge preview purity and add geography and supply cases.
-- [ ] 2. Extract terrain and shore queries without storing mutable settlement data in the shared object.
-- [ ] 3. Unify stock, capacity, recovery and timber protection rules.
-- [ ] 4. Separate the steward's planning calculations from scheduling, validation and execution.
-- [ ] 5. Enforce an engine-free Unity assembly and verify transient interpolation access.
+- [x] 1. Capture deterministic baseline traces, challenge preview purity and add geography and supply cases.
+- [x] 2. Extract terrain and shore queries without storing mutable settlement data in the shared object.
+- [x] 3. Unify stock, capacity, recovery and timber protection rules.
+- [x] 4. Separate the steward's planning calculations from scheduling, validation and execution.
+- [x] 5. Enforce an engine-free Unity assembly and verify transient interpolation access.
 - [ ] 6. Compare traces, run full simulation and packaged proof, document boundaries and validate cumulative coverage.

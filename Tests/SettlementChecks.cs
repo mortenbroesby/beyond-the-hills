@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Hills;
@@ -12,12 +13,36 @@ static class SettlementChecks
         if (!ok) throw new Exception(issue);
     }
 
+    // No Town or running clock is needed to challenge the decision rules.
+    static void CheckPlanner()
+    {
+        var stock = new int[8];
+        stock[(int)Good.Plank] = 2;
+        var sites = new List<Site> { new Site { Kind = Kind.Hall, Complete = true } };
+        var supply = new HallSupply(stock, sites, new List<Worker>(), new List<Recovery>());
+        var planner = new ConstructionPlanner(7, 0, supply);
+        Check(supply.CanSpendPlank(Kind.Woodcutter) && supply.CanSpendPlank(Kind.Sawmill)
+            && !supply.CanSpendPlank(Kind.Cottage), "Timber reserve exemptions");
+        sites.Add(new Site { Kind = Kind.Cottage });
+        var choice = planner.Choose(sites, 0, 8, 1);
+        Check(choice.Ready && choice.Project == Kind.Woodcutter, "Blocked cottage needs supplier");
+        Check(planner.FindYard(choice.Project, 5, (_, x, z) => x == 5 && z == 0) == (5, 0),
+            "Only legal anchor missed");
+        Check(planner.FindYard(choice.Project, 5, (_, _, _) => false) == null, "No legal yard");
+        sites[1].Suspended = true;
+        var paused = planner.Choose(sites, 0, 8, 1);
+        Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
+        Check(stock[(int)Good.Plank] == 2 && sites.Count == 2, "Planning spent stock or placed a site");
+    }
+
     public static void Verify()
     {
+        CheckPlanner();
         foreach (var map in Enum.GetValues<Valley>())
         {
             var a = Town.NewValley(3, map, Difficulty.Easy);
             var b = Town.NewValley(3, map, Difficulty.Normal);
+            Check(ReferenceEquals(a.Definition.Terrain, b.Definition.Terrain), "Duplicated terrain");
             Check(a.Inside(a.CrossingX, a.CrossingZ) && !b.Inside(b.CrossingX, b.CrossingZ), "Shared crossing");
             Check(a.BuildRoad(0, 1, 3, 3) && !b.Road(3, 3), "Shared pavement");
             Check(a.MoveTo(-116, 83) == "", "Distant walk");
