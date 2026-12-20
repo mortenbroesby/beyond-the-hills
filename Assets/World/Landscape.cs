@@ -254,7 +254,10 @@ namespace Hills
         Transform Hall(int x,int z)
         {
             var root=Root("Hall",x,z);
-            Draw("Timber hall",hall,solidSurface,root);
+            var walls=Draw("Timber hall",hall,solidSurface,root);
+            props.Clear();
+            props.SetFloat("_Hall",1);
+            walls.SetPropertyBlock(props);
             var contact=Shadow(root,2.38f);
             contact.transform.localPosition+=new Vector3(.24f,0,.68f);
             return root;

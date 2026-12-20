@@ -950,7 +950,21 @@ namespace Hills
                         Advance(12);
                         if(!town.DeliveredGrain || orders || town.Guidance) throw new Exception("Direct delivery");
                         Debug.Log("VALLEY direct selection, interruption and harvest passed at bearing "+(frame-311));
-                        if(frame<314) return;
+                        return;
+                    case 315:
+                        StartValley();
+                        town.Guidance=false;
+                        world.Focus(0,0);
+                        zoom=world.Size=2.8f;
+                        Shot("PersonalGate0");
+                        return;
+                    case 316: case 317: case 318: case 319:
+                        world.Turn(1);
+                        if(town.Controlled!=0 || town.HasTarget || world.Centre!=Vector2.zero)
+                            throw new Exception("Gate turn changed personal state");
+                        Shot("PersonalGate"+(frame-315));
+                        return;
+                    case 320:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

@@ -25,5 +25,11 @@ In [personal play behind the hall](../../../captures/ReverseGate.png), the foreg
 
 ## 2. Ground contact after the harvest playtest
 
-- [ ] 2.1 Stage the personal gate at four bearings and check the return view.
-- [ ] 2.2 Show ground under both boots through the foreground hall and compare packaged captures with the delivery trial.
+- [x] 2.1 Stage the personal gate at four bearings and check the return view.
+- [x] 2.2 Show ground under both boots through the foreground hall and compare packaged captures with the delivery trial.
+
+Unity 6000.3.31f1, `ValleyBuild.Mac` and the packaged `-valleyProof` passed after the main integration at `4a6906d`. Compared with the [delivery trial](../../../captures/ResidentHall.png), the wider opening shows grass beneath Marta from the [side](../../../captures/PersonalGate1.png) and [reverse](../../../captures/PersonalGate2.png). The [fourth turn](../../../captures/PersonalGate4.png) restores the façade. The proof holds Marta at the gate and checks that no turn issues an order. All four harvest bearings and checkpoint checks passed again. The opening still cuts through the front wall and can expose a step at its edge. Review that transition while walking.
+
+[Release 1.0.28](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50613510092) contains the combined harvest and camera controls. Verified the public commit, both loaders, title, Settings, selecting and cancelling a patch after turning in portrait, Q and mouse selection on desktop. That release predates this follow-up.
+
+The follow-up passed a fresh `ValleyBuild.Web` export and Chrome smoke check at 390 × 844 and 980 × 590. [Portrait after one turn](../../../captures/PersonalGatePortrait.png) shows the ground under the boots. Turning, selecting seeds and cancelling worked without console errors. Hardware iPhone and Windows remain untested.

@@ -11,7 +11,7 @@ Shader "Valley/Solid" {
  #include "Valley.cginc"
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Lamps;
+ float _Lamps, _Hall;
  float4 _Resident;
  struct Output {
     float4 position:SV_POSITION;
@@ -36,8 +36,17 @@ Shader "Valley/Solid" {
  float4 frag(Output i):SV_Target {
     // Only thin foreground surfaces. Shared screen samples keep overlapping
     // layers of shingles and branches from filling the opening back in.
-    if(_Resident.w>.5 && i.offset.z>.12) {
-        float radius=length(i.offset.xy*float2(1.38,1));
+    // Below the waist, compare the hall along the ground. A vertical depth
+    // slice through the doorstep otherwise leaves a wedge under the boots.
+    float depth=i.offset.z-_Hall*min(0,i.offset.y)*.70710678;
+    if(_Resident.w>.5 && depth>.12) {
+        // Open a wider sight line below the waist so the boots have visible
+        // ground on both sides. Fade back to the wall below the path.
+        float2 aperture=i.offset.xy;
+        float below=_Hall*smoothstep(0,.58,-aperture.y);
+        aperture.y*=1-.39*below;
+        aperture.x*=1.38-.47*below;
+        float radius=length(aperture);
         float pattern=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
         clip(smoothstep(.57,.91,radius)-pattern);
     }
