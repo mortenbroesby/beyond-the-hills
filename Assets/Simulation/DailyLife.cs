@@ -2,12 +2,12 @@ using System;
 
 namespace Hills
 {
-    public enum Furnishing { None, Bed, Chest }
+    public enum Furnishing { None, Bed, Chest, Store }
 
     // Only the furnishing persists. The walker remains at the gate in world space.
     public sealed class RoomVisit
     {
-        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9;
+        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public readonly Town Ruin;
@@ -41,7 +41,7 @@ namespace Hills
                 {
                     if(House.Kind!=Kind.Cottage || ++beds>2) return false;
                 }
-                else if(item!=Furnishing.Chest) return false;
+                else if(item!=Furnishing.Chest && !(i==StoreCell && House.HasStore)) return false;
                 for(int row=0;row<Height(item);row++)
                 for(int col=0;col<2;col++)
                 {
@@ -88,7 +88,7 @@ namespace Hills
 
         public static bool Valid(Site house)
         {
-            if(house.Floor?.Length!=Cells) return false;
+            if(house.Floor?.Length!=Cells || (house.NeedsStore && !house.HasStore)) return false;
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
             var room=new RoomVisit(house);
             return room.IndexFloor() && room.Accessible();
@@ -109,7 +109,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(Ruin!=null || !Open(cell) || item==Furnishing.None) return false;
+            if(Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest)) return false;
             House.Floor[cell]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
@@ -122,7 +122,7 @@ namespace Hills
         public void Remove(int cell)
         {
             int anchor=Anchor(cell);
-            if(Ruin!=null || anchor<0) return;
+            if(Ruin!=null || anchor<0 || House.Floor[anchor]==Furnishing.Store) return;
             House.Floor[anchor]=Furnishing.None;
             IndexFloor();
         }

@@ -9,7 +9,7 @@ namespace Hills
         Transform interior,roomWalker;
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
-        Mesh bedMesh;
+        Mesh bedMesh,storeMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards;
@@ -80,6 +80,7 @@ namespace Hills
                 roomWalls[i]=wall;
             }
             if(!chestMesh) chestMesh=Keep(new BuildingModel().PersonalChest());
+            storeMesh=Keep(new BuildingModel().PersonalChest(shared:true));
             bedMesh=Keep(new BuildingModel().RoomBed());
             for(int i=0;i<furniture.Length;i++)
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
@@ -138,7 +139,7 @@ namespace Hills
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
                 var piece=furniture[used];
-                var model=item==Furnishing.Bed ? bedMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
+                var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=Vector3.one*PieceScale(item);

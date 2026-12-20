@@ -23,6 +23,21 @@ namespace Hills
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
+        public bool NeedsStore => Complete && (Kind==Kind.Hall || Kind==Kind.Warehouse);
+        public bool HasStore => NeedsStore && Floor[RoomVisit.StoreCell]==Furnishing.Store;
+
+        internal void Furnish()
+        {
+            if(!Enterable) return;
+            if(NeedsStore) Floor[RoomVisit.StoreCell]=Furnishing.Store;
+            if(Kind==Kind.Cottage)
+            {
+                Floor[18]=Floor[6]=Furnishing.Bed;
+                Floor[79]=Furnishing.Chest;
+            }
+            else Floor[15]=Furnishing.Chest;
+        }
+
         public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;
@@ -117,6 +132,7 @@ namespace Hills
         public Town()
         {
             Sites.Add(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
+            Sites[0].Furnish();
             Stock[(int)Good.Plank] = 3;
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
@@ -760,6 +776,7 @@ namespace Hills
                 if(s.Progress<.99999f) return;
                 s.Progress=1;
                 s.Complete=true;
+                s.Furnish();
                 if(s.Kind==Kind.Hall)
                 {
                     s.Status="Headquarters";

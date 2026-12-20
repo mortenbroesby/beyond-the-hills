@@ -216,6 +216,56 @@ foreach (Difficulty mode in Enum.GetValues<Difficulty>())
 
 Console.WriteLine("Passed independent gardening, hand planting, steering and planning across all starts.");
 
+{
+    var t=EasyStart();
+    t.SetPlanning(false);
+    var hallRoom=new RoomVisit(t.Sites[0]);
+    Check(t.CanOpenStores(hallRoom) && t.CanOpenChest(hallRoom) && RoomVisit.Valid(hallRoom.House),"Easy hall starts with both stores");
+    hallRoom.Remove(RoomVisit.StoreCell+1);
+    Check(t.CanOpenStores(hallRoom) && !hallRoom.Place(40,Furnishing.Store),"Fixed store cannot be stolen or copied");
+    Check(t.Transfer(Good.Plank,true,true,hallRoom) && t.Available(Good.Plank)==2 &&
+        !t.Transfer(Good.Plank,true,false,hallRoom),"Village chest protects timber");
+    Check(t.Transfer(Good.Plank,false,false,hallRoom) && t.Place(Kind.Warehouse,-5,0),"Return timber and order warehouse");
+    Until(t,()=>t.Sites[1].Complete);
+    var depot=new RoomVisit(t.Sites[1]);
+    Check(!t.Transfer(Good.Stone,true,false,depot),"No remote warehouse");
+    Explore(t,-5,1);
+    var storeKeeper=t.Workers[t.Controlled];
+    int seeds=t.FirSeeds;
+    Check(t.CanOpenStores(depot) && !t.CanOpenStores(hallRoom) && storeKeeper.Add(Good.Log,2,true) &&
+        t.Transfer(Good.Log,false,true,depot) && t.Available(Good.Log)==2 && t.FirSeeds==seeds+2 &&
+        t.Transfer(Good.Log,true,true,depot) && t.Available(Good.Log)==0 &&
+        t.Transfer(Good.Log,false,true,depot) && t.FirSeeds==seeds+2 && storeKeeper.Chest.All(s=>s.Empty),
+        "Warehouse uses trade stock once, never private slots");
+    Check(t.Demolish(1) && !t.Transfer(Good.Log,true,false,depot) && t.Available(Good.Log)==2,"No access after demolition");
+    var badHall=new Site { Kind=Kind.Hall, Complete=true };
+    Check(!RoomVisit.Valid(badHall),"Reject a missing shared chest");
+    badHall.Floor[RoomVisit.StoreCell]=Furnishing.Store;
+    badHall.Floor[15]=Furnishing.Store;
+    Check(!RoomVisit.Valid(badHall),"Reject a duplicate shared chest");
+    badHall.Floor[15]=Furnishing.None;
+    badHall.Kind=Kind.Cottage;
+    Check(!RoomVisit.Valid(badHall),"Reject a shared chest in private housing");
+    var founding=Town.NewValley();
+    Check(founding.Sites[0].Floor.All(f=>f==Furnishing.None) && founding.FoundHall(),"Camp starts bare");
+    Until(founding,()=>founding.HallReady);
+    Check(founding.Sites[0].Floor.SequenceEqual(hallRoom.House.Floor),"Same furnished hall after building");
+    foreach(var kind in new[]{Kind.Cottage,Kind.Woodcutter,Kind.Sawmill})
+    {
+        var testVillage=new Town();
+        Check(testVillage.Place(kind,-5,0),"Furnishing fixture");
+        Until(testVillage,()=>testVillage.Sites[1].Complete);
+        var room=new RoomVisit(testVillage.Sites[1]);
+        int chest=Array.IndexOf(room.House.Floor,Furnishing.Chest);
+        Check(chest>=0 && RoomVisit.Valid(room.House) && room.Count==(kind==Kind.Cottage?3:1),"Furnished on completion");
+        room.Remove(chest);
+        testVillage=JsonSerializer.Deserialize<Town>(Save(testVillage),options);
+        testVillage.Tick(1);
+        Check(!testVillage.Sites[1].Floor.Contains(Furnishing.Chest),"Custom layout survives reload");
+    }
+}
+Console.WriteLine("Passed furnished halls, warehouse exchange, private contents and persistent edits.");
+
 var rooms = new Town();
 Check(rooms.Place(Kind.Cottage,-5,0),"Cottage order");
 var houseSite=rooms.Sites[1];
