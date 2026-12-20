@@ -6,7 +6,8 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         // Keep the outside camera on the gate. This small stage is above its far plane.
-        Transform interior,seat,roomWalker;
+        Transform interior,roomWalker;
+        readonly Transform[] furniture=new Transform[3];
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards;
@@ -47,8 +48,10 @@ namespace Hills
                 wall.localPosition=wall.forward*2.25f;
                 roomWalls[i]=wall;
             }
-            seat=Draw("Stool",Keep(new BuildingModel().RoomStool()),timber,interior).transform;
-            seat.localScale=Vector3.one*.81f;
+            furniture[0]=Draw("Chest",Keep(new BuildingModel().PersonalChest()),timber,interior).transform;
+            furniture[0].localScale=Vector3.one*1.25f;
+            var bed=Keep(new BuildingModel().RoomBed());
+            for(int i=1;i<=2;i++) furniture[i]=Draw("Bed",bed,timber,interior).transform;
             roomWalker=Draw("Visitor",null,Keep(new Material(Resources.Load<Shader>("Resident"))),interior).transform;
         }
 
@@ -83,7 +86,7 @@ namespace Hills
             roomRig=null;
         }
 
-        public void RoomFrame(CottageVisit room,int goal,bool arranging,float dt,bool reduced)
+        public void RoomFrame(RoomVisit room,int goal,bool arranging,float dt,bool reduced)
         {
             // Reserve the header and the action strip even on a short landscape phone.
             inside.orthographicSize=Max(4.58f,3.69f/inside.aspect);
@@ -98,10 +101,23 @@ namespace Hills
                 roomWalker.localPosition=next;
             }
             roomRig.Pose(stride,reduced || AtRoomCell(room.Feet) ? 0 : 1,Good.None,0);
-            seat.gameObject.SetActive(room.House.Stool>=0);
-            seat.localPosition=room.House.Stool>=0 ? RoomPoint(room.House.Stool) : Vector3.right*10;
+            int bed=0;
+            Vector3 away=Vector3.right*10;
+            var floor=room.House.Floor;
+            int chest=System.Array.IndexOf(floor,Furnishing.Chest);
+            furniture[0].localPosition=chest<0 ? away : RoomPoint(chest);
+            furniture[0].gameObject.SetActive(chest>=0);
+            for(int i=0;i<9;i++)
+                if(floor[i]==Furnishing.Bed) furniture[++bed].localPosition=RoomPoint(i);
+            for(int i=1;i<=2;i++)
+            {
+                furniture[i].gameObject.SetActive(i<=bed);
+                if(i>bed) furniture[i].localPosition=away;
+            }
             boards.SetVector("_Feet",roomWalker.localPosition);
-            boards.SetVector("_Seat",seat.localPosition);
+            boards.SetVector("_Chest",furniture[0].localPosition);
+            boards.SetVector("_BedA",furniture[1].localPosition);
+            boards.SetVector("_BedB",furniture[2].localPosition);
             boards.SetVector("_Goal",goal>=0 ? RoomPoint(goal) : Vector3.right*10);
             boards.SetFloat("_Arrange",arranging ? 1 : 0);
         }

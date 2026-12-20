@@ -70,8 +70,7 @@ namespace Hills
                 foreach(var find in t.Finds)
                     if(find==null || !t.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(s==null || s.Stool < -1 || s.Stool>=9 || s.Stool==CottageVisit.Door ||
-                        (s.Stool>=0 && (!s.Complete || s.Kind!=Kind.Cottage)) ||
+                    if(s==null || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(t.Haulers<0 || t.Haulers>8 || t.FreeHammers<0) return null;

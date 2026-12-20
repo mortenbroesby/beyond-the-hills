@@ -150,9 +150,13 @@ During quiet hours, watch for [villagers heading out from the hall](captures/Cas
 
 Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
 
-**Visit a cottage.** As a resident, tap a finished cottage. Choose **Walk to door**, then **Enter cottage** at the gate. The [cutaway room](captures/CottageFloor.png) opens against black. Tap a floorboard to walk there. Turn the view with the circular arrows or **Q** and **E**. The village clock keeps its current speed.
+### Go inside
 
-Choose **Place stool** to reveal the [placement grid](captures/CottageGrid.png). Tap a marked space to place it. The doorway and your feet stay clear. **Remove stool** frees the square. **Outside** or **Escape** returns you to the gate. A same-build reload returns you outside with the furnishing still inside. Each cottage still costs one plank and provides two beds.
+As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
+
+- **Place bed** opens the [placement grid](captures/CottageGrid.png) in a [cottage](captures/CottageFloor.png). Place up to two beds. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
+- **Place chest** works in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). Tap the chest and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every chest.
+- Tap furniture and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings
 
@@ -192,7 +196,7 @@ An [empty shed](captures/RackEmpty.png) stays empty while the cutter walks back.
 
 In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** and **+** set the hauling crew for the whole village. One villager starts on duty. When a sawmill needs a log and hall stock is empty, the hauler collects one from a stocked shed and walks it straight to the mill. Set the crew to zero to finish current trips and stop new ones.
 
-As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to gate**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
+As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to door**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
 
 The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 

@@ -138,9 +138,12 @@ namespace Hills
             return true;
         }
 
-        public int ChestAmount(bool store,int index,bool stack)
+        public bool CanOpenChest(RoomVisit room) => room==null ? AtHall :
+            AtDoor(room.House) && Array.IndexOf(room.House.Floor,Furnishing.Chest)>=0;
+
+        public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null)
         {
-            if (!AtHall || index<0 || index>=PackSize) return 0;
+            if (!CanOpenChest(roomVisit) || index<0 || index>=PackSize) return 0;
             Worker w=Workers[Controlled];
             if (store && w.Equipped==index) return 0;
             PackSlot item=(store ? w.Slots : w.Chest)[index];
@@ -149,9 +152,9 @@ namespace Hills
             return Math.Min(stack ? item.Count : 1,room);
         }
 
-        public bool TransferChest(bool store,int index,bool stack)
+        public bool TransferChest(bool store,int index,bool stack,RoomVisit roomVisit=null)
         {
-            int amount=ChestAmount(store,index,stack);
+            int amount=ChestAmount(store,index,stack,roomVisit);
             if (amount==0) return false;
             Worker w=Workers[Controlled];
             var source=store ? w.Slots : w.Chest;

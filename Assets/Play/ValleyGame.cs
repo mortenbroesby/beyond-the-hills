@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -126,7 +126,9 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
-            if(panel==Panel.Cottage) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
+            if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
+            if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
+            if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
@@ -287,9 +289,9 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine || panel==Panel.Cottage)
+            if(panel==Panel.Mine || panel==Panel.Room)
             {
-                if(panel==Panel.Cottage) InputRoom();
+                if(panel==Panel.Room) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 Advance(Min(.25f,Time.unscaledDeltaTime));
                 return;
@@ -402,7 +404,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             world.Refresh(paused ? 0 : dt,reduced);
-            if(panel==Panel.Cottage) AdvanceRoom(dt);
+            if(panel==Panel.Room) AdvanceRoom(dt);
         }
 
         Vector2 press,last;
@@ -575,13 +577,10 @@ namespace Hills
                     // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
                     int building=-1;
-                    for(int i=1;i<town.Sites.Count;i++)
+                    for(int i=0;i<town.Sites.Count;i++)
                     {
                         var house=town.Sites[i];
-                        if(!house.Complete) continue;
-                        if(house.Kind!=Kind.Cottage && house.Kind!=Kind.Woodcutter &&
-                           !((house.Kind==Kind.Sawmill || house.Kind==Kind.Warehouse) &&
-                             town.Workers[town.Controlled].Count(Good.Log)>0)) continue;
+                        if(!house.Enterable) continue;
                         float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
                         if(distance<reach) { building=i; reach=distance; }
                     }

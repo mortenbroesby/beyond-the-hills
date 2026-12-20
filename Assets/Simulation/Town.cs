@@ -20,7 +20,9 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
-        public int Stool=-1;
+        public Furnishing[] Floor=new Furnishing[9];
+        public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
+            Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
         public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;

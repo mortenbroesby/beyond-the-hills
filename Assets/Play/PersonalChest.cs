@@ -50,11 +50,11 @@ namespace Hills
             StonePanel(new Rect(x,y,width,492));
             Portrait(town.Controlled,x+5,y+2,46);
             Label(x+50,y,width-100,47,w.Name+"’s chest",22,true,Gold);
-            if(Button(x+width-49,y+2,44,"×",size:24)) { Map(); return; }
+            if(Button(x+width-49,y+2,44,"×",size:24)) { if(visit!=null) Back(); else Map(); return; }
             x+=10;
             y+=52;
             width-=20;
-            if(!town.AtHall)
+            if(!town.CanOpenChest(visit))
             {
                 Emblem(x+width/2-36,y+54,72,7);
                 Label(x,y+143,width,72,town.CanArrangePack ?
@@ -69,7 +69,7 @@ namespace Hills
                 float mid=x+width/2-162;
                 PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : w.Chest)[chestIndex];
                 bool locked=storing && chestIndex>=0 && chestIndex==w.Equipped;
-                int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true);
+                int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true,visit);
                 string target=storing ? "chest" : "pack";
                 string action=storing ? "Store" : "Retrieve";
                 string status=item.Empty ? "Choose an item from either side" :
@@ -91,12 +91,12 @@ namespace Hills
                 }
                 Label(x,y+336,width,40,"Private   ·   No goods go to the hall",15);
             }
-            if(Button(x,y+381,width,"Back to pack",size:17)) Back();
+            if(Button(x,y+381,width,visit==null ? "Back to pack" : "Back to room",size:17)) Back();
         }
 
         void MoveBelonging(PackSlot item,int amount,bool stack)
         {
-            if(!town.TransferChest(storing,chestIndex,stack)) return;
+            if(!town.TransferChest(storing,chestIndex,stack,visit)) return;
             chestReceipt=(storing ? "Stored " : "Retrieved ")+amount+" "+ItemName(item);
         }
     }

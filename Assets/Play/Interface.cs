@@ -120,7 +120,7 @@ namespace Hills
             {
                 if(panel==Panel.Map) Hud();
             }
-            if(panel==Panel.Cottage) { RoomHud(); return; }
+            if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Roles) RoleChoice();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
@@ -194,7 +194,7 @@ namespace Hills
             }
             if(GUI.Button(hit,GUIContent.none,GUIStyle.none))
             {
-                if(panel==Panel.Cottage) world.TurnRoom(direction);
+                if(panel==Panel.Room) world.TurnRoom(direction);
                 else TurnView(direction);
             }
         }
@@ -364,6 +364,31 @@ namespace Hills
 
             var s=town.Sites[site];
             int id=(int)s.Kind;
+            if(Personal && s.Enterable)
+            {
+                if(site==0) Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
+                else WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
+                bool rack=s.Kind==Kind.Woodcutter;
+                bool gate=town.AtDoor(s);
+                bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
+                var resident=town.Workers[town.Controlled];
+                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
+                    $"Mill input {s.Logs}/1" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
+                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
+                if(Button(x,y+98,316,gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true))
+                {
+                    if(gate) { EnterRoom(s); return; }
+                    Notice(town.MoveTo(s.X,s.Z+1));
+                }
+                if(gate && timber)
+                {
+                    if(Button(x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s))) town.DeliverLog(s);
+                    if(rack && Button(x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0)) town.TakeLog(s);
+                }
+                else Label(x,y+150,316,44,gate ? "Tap furniture inside to use it" : "Enter when you reach the door",16);
+                if(Button(x,y+200,316,"Close")) Deselect();
+                return;
+            }
             if(site==0)
             {
                 if(atKeeper) { KeeperPanel(x,y); return; }
@@ -403,25 +428,6 @@ namespace Hills
             }
             Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
 
-            if(Personal && s.Complete && (s.Kind==Kind.Woodcutter || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse))
-            {
-                bool rack=s.Kind==Kind.Woodcutter;
-                var resident=town.Workers[town.Controlled];
-                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
-                    $"Mill input {s.Logs}/1" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
-                Label(x,y+94,316,46,$"{storage} · Pack {resident.Count(Good.Log)}",17,true,Gold);
-                if(!town.AtGate(s))
-                {
-                    if(Button(x,y+150,316,"Walk to gate",true)) Notice(town.MoveTo(s.X,s.Z+1));
-                }
-                else
-                {
-                    if(Button(x,y+150,rack?154:316,rack?"Stack log":"Deliver log",true,town.CanDeliverLog(s))) town.DeliverLog(s);
-                    if(rack && Button(x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0)) town.TakeLog(s);
-                }
-                if(Button(x,y+200,316,"Close")) Deselect();
-                return;
-            }
             if(s.Complete && s.Kind==Kind.Warehouse)
             {
                 Label(x,y+94,316,46,$"Capacity · {town.BinLimit} of each good",17,true,Gold);
@@ -433,17 +439,6 @@ namespace Hills
             {
                 string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
                 Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
-                if(Personal)
-                {
-                    bool ready=town.AtDoor(s);
-                    if(Button(x,y+150,316,ready?"Enter cottage":"Walk to door",true))
-                    {
-                        if(ready) EnterCottage(s);
-                        else Notice(town.MoveTo(s.X,s.Z+1));
-                    }
-                    if(Button(x,y+200,316,"Close")) Deselect();
-                    return;
-                }
                 if(Button(x,y+150,316,"Meals and homes",true)) Open(Panel.Daily);
                 if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
                 return;
