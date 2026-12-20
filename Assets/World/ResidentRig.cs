@@ -6,9 +6,8 @@ namespace Hills
 {
     // One mesh in a boot-centred frame. +Z is the resident's gaze, +Y is up.
     // The section profiles and colours are authored here in walking-step units.
-    internal sealed class ResidentRig
+    internal sealed partial class ResidentRig
     {
-        const int Sides=12;
         enum Bone { Coat, Head, LThigh, LShin, LBoot, LArm, LSleeve, LHand,
             RThigh, RShin, RBoot, RArm, RSleeve, RHand, Count }
         readonly Matrix4x4[] joints=new Matrix4x4[(int)Bone.Count];
@@ -21,46 +20,87 @@ namespace Hills
         (float cycle,float weight,Good cargo,float strike,float tend)? previous;
         internal Vector3 Grip {get; private set;}
 
-        static readonly Color Ink=Tint(0x48342c), Red=Tint(0xbe3526), Boot=Tint(0x774324),
-            Ivory=Tint(0xffe6b6), Brass=Tint(0xffbf55);
+        static readonly Color Ink=Tint(0x48342c), Red=Tint(0x8e3727), Boot=Tint(0x583929),
+            Ivory=Tint(0xead8b8), HeartThread=Tint(0xae8761), Brass=Tint(0xad814e);
         readonly float stature;
         static readonly (int coat,int trousers,int hair,int skin,float height)[] Wardrobe={
-            (0xffe4b7,0x365985,0xbe5623,0xffbd8c,.95f), // Marta
-            (0xffefd0,0x8c3743,0xddd2bb,0xf6b68d,.92f), // Liv
-            (0x38577d,0xab7744,0x784322,0xe89a63,1.04f), // Erik
+            (0xdacbb2,0x3e5264,0x693c28,0xe1aa87,.95f), // Marta
+            (0xd9cdb5,0x763c3a,0xbbb0a0,0xd39f7e,.92f), // Liv
+            (0x3b4e5e,0x896343,0x784322,0xb87b55,1.04f), // Erik
             (0x44664c,0x695343,0x39251f,0xae6038,.98f), // Signe
-            (0xde9030,0x536178,0xe3dbc9,0xf1ba8c,.96f), // Nils
-            (0x426746,0x8e492f,0xe2a348,0xffbe8a,.94f), // Ida
-            (0xb7ab7b,0x4e5360,0xbb501d,0xeaa071,1.06f), // Oskar
-            (0x305749,0x59483c,0x65311e,0xffac79,.97f) // Freja
+            (0xa37645,0x536178,0xe3dbc9,0xd3a282,.96f), // Nils
+            (0x426746,0x8e492f,0xa57748,0xd79c73,.94f), // Ida
+            (0xb7ab7b,0x4e5360,0x863f22,0xc08866,1.06f), // Oskar
+            (0x305749,0x59483c,0x65311e,0xd89777,.97f) // Freja
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
         // A stack of elliptical rings. Each ring has its own radius and dye.
         void Form(int bone,Vector3 centre,params (float y,float x,float z,Color dye)[] rings)
         {
+            // Spend the vertices on silhouettes rather than buttons or stitches.
+            float radius=0;
+            foreach(var ring in rings) radius=Max(radius,Max(ring.x,ring.z));
+            int sides=radius>=.1f ? 24 : radius>=.05f ? 16 : radius>=.02f ? 10 : 6;
             for(int j=0;j<rings.Length;j++)
             {
                 var r=rings[j];
                 int start=rest.Count;
-                for(int i=0;i<Sides;i++)
+                for(int i=0;i<sides;i++)
                 {
-                    float angle=2*PI*i/Sides;
+                    float angle=2*PI*i/sides;
                     rest.Add(centre+new Vector3(r.x*Sin(angle),r.y,r.z*Cos(angle)));
                     bones.Add(bone);
                     colours.Add(r.dye);
-                    if(j==0) continue;
-                    int a=start+i,b=start+(i+1)%Sides;
-                    indices.Add(a-Sides); indices.Add(b-Sides); indices.Add(a);
-                    indices.Add(a); indices.Add(b-Sides); indices.Add(b);
                 }
+                if(j>0) JoinRing(start,sides);
+            }
+        }
+
+        void JoinRing(int start,int sides)
+        {
+            for(int i=0;i<sides;i++)
+            {
+                int a=start+i,b=start+(i+1)%sides;
+                indices.Add(a-sides); indices.Add(b-sides); indices.Add(a);
+                indices.Add(a); indices.Add(b-sides); indices.Add(b);
             }
         }
 
         void Oval(int bone,float x,float y,float z,float w,float h,float d,Color colour)
         {
-            Form(bone,new Vector3(x,y,z),(-h,0,0,colour),(-h*.68f,w*.76f,d*.76f,colour),
-                (0,w,d,colour),(h*.68f,w*.76f,d*.76f,colour),(h,0,0,colour));
+            var centre=new Vector3(x,y,z);
+            if(w>.048f || h>.055f)
+                Form(bone,centre,(-h,0,0,colour),(-h*.924f,w*.383f,d*.383f,colour),
+                    (-h*.707f,w*.707f,d*.707f,colour),(-h*.383f,w*.924f,d*.924f,colour),
+                    (0,w,d,colour),(h*.383f,w*.924f,d*.924f,colour),
+                    (h*.707f,w*.707f,d*.707f,colour),(h*.924f,w*.383f,d*.383f,colour),(h,0,0,colour));
+            else
+                Form(bone,centre,(-h,0,0,colour),(-h*.68f,w*.76f,d*.76f,colour),
+                    (0,w,d,colour),(h*.68f,w*.76f,d*.76f,colour),(h,0,0,colour));
+        }
+
+        // Carry the cross-section along a curved strand without twisting it.
+        void Cord(int bone,Color dye,float width,params Vector3[] path)
+        {
+            var normal=Vector3.forward;
+            for(int j=0;j<path.Length;j++)
+            {
+                var tangent=(path[Min(j+1,path.Length-1)]-path[Max(0,j-1)]).normalized;
+                normal=Vector3.ProjectOnPlane(normal,tangent).normalized;
+                if(normal.sqrMagnitude<.5f) normal=Vector3.Cross(tangent,Vector3.up).normalized;
+                var side=Vector3.Cross(tangent,normal);
+                int start=rest.Count;
+                float r=j==0 || j==path.Length-1 ? width*.57f : width;
+                for(int i=0;i<6;i++)
+                {
+                    float a=PI*i/3;
+                    rest.Add(path[j]+r*(Sin(a)*side+Cos(a)*normal));
+                    bones.Add(bone);
+                    colours.Add(dye);
+                }
+                if(j>0) JoinRing(start,6);
+            }
         }
 
         internal ResidentRig(int face,string name)
@@ -71,123 +111,126 @@ namespace Hills
             var Blue=Tint(dress.trousers);
             var SkinTone=Tint(dress.skin);
             var Hair=Tint(dress.hair);
-            Color pattern=face==0 ? Red : face==1 || face==4 ? Ivory : Ink;
-            const int coat=(int)Bone.Coat, head=(int)Bone.Head;
-            Oval(coat,0,.535f,0,.133f,.102f,.093f,Blue);
-            Form(coat,Vector3.zero,(.54f,0,0,Boot),(.55f,.13f,.095f,Boot),(.579f,.13f,.095f,Boot),
-                (.58f,.144f,.104f,Wool),(.61f,.146f,.107f,Wool),(.65f,.12f,.09f,Wool),
-                (.75f,.15f,.111f,Wool),(.79f,.153f,.103f,Wool),(.795f,.153f,.103f,Ink),
-                (.805f,.153f,.103f,Ink),(.81f,.15f,.10f,Wool),(.855f,.106f,.078f,Wool),
-                (.86f,.076f,.069f,Ink),(.88f,.072f,.067f,Wool),(.88f,0,0,Wool));
-            if(face==0 || face==1 || face==4)
-            for(int i=0;i<16;i++)
-            {
-                float t=2*PI*i/16;
-                Oval(coat,.134f*Sin(t),.829f,.092f*Cos(t),.011f,.017f,.011f,pattern);
-                Oval(coat,.146f*Sin(t),.78f,.104f*Cos(t),.007f,.008f,.007f,pattern);
-            }
-            if(face==1 || face==5)
-                Form(coat,Vector3.zero,(.296f,0,0,Ink),(.30f,.189f,.142f,Blue),
-                    (.324f,.188f,.14f,Ivory),(.34f,.185f,.14f,Blue),(.59f,.134f,.112f,Blue));
-            if(face==0 || face==1 || face==6)
-            {
-                var bib=face==6 ? Boot : Blue;
-                Oval(coat,0,.668f,.093f,.114f,.126f,.032f,bib);
-                for(int sign=-1;sign<=1;sign+=2)
-                {
-                    Oval(coat,.079f*sign,.751f,.089f,.022f,.107f,.029f,bib);
-                    Oval(coat,.079f*sign,.755f,.119f,.012f,.012f,.007f,Brass);
-                }
-                Oval(coat,0,.694f,.124f,.065f,.037f,.009f,bib*.78f);
-            }
-            else for(int i=0;i<3;i++) Oval(coat,0,.64f+.069f*i,.114f,.011f,.011f,.01f,Brass);
-            Oval(coat,0,.565f,.095f,.028f,.018f,.007f,Brass);
-            Oval(coat,0,.88f,0,.055f,.065f,.052f,SkinTone);
-            if(face==7)
-            {
-                Oval(coat,0,.866f,0,.129f,.06f,.103f,Red);
-                Oval(coat,.064f,.741f,.115f,.042f,.162f,.02f,Red);
-            }
+            const int coat=(int)Bone.Coat;
+            bool knit=face==0 || face==1 || face==4;
+            float build=face==2 || face==6 ? 1.08f : face==1 ? .97f : 1;
+            var seam=Color.Lerp(Wool,Ink,.37f);
 
-            // Broad cheek planes, a lifted gaze and small catches of light.
-            Oval(head,0,0,0,.112f,.118f,.108f,SkinTone);
-            Oval(head,0,-.025f,.105f,.018f,.017f,.023f,SkinTone);
-            for(int j=-3;j<=3;j++)
-                Oval(head,j*.009f,-.058f+.0013f*j*j,.092f,.006f,.004f,.007f,Tint(0x8a392b));
-            Oval(head,0,.012f,-.045f,.121f,.125f,.096f,Hair);
-            if(face==0)
+            // Hip, waist and rib cage are separate sections. Drop the shoulder
+            // line towards the sleeve, leaving a visible neck above the collar.
+            Form(coat,Vector3.zero,(.484f,0,0,Blue),(.519f,.086f,.064f,Blue),
+                (.553f,.093f,.069f,Blue),(.601f,.084f,.064f,Blue),(.625f,.078f,.062f,Ink),
+                (.63f,.077f,.061f,Boot),(.645f,.077f,.061f,Boot),(.65f,.078f,.061f,Ink));
+            Form(coat,Vector3.zero,(.644f,.079f,.064f,seam),(.653f,.084f,.065f,Wool),
+                (.664f,.088f,.068f,Wool),(.674f,.084f,.067f,seam),(.681f,.084f,.066f,Wool),
+                (.702f,.08f,.062f,Wool),(.747f,.087f,.071f,Wool),(.78f,.094f,.077f,Wool),
+                (.81f,.099f,.072f,Wool),(.838f,.11f,.058f,Wool),(.853f,.101f,.053f,Wool),
+                (.871f,.053f,.043f,Wool),(.882f,.043f,.038f,seam),(.888f,.041f,.039f,Wool),
+                (.89f,.026f,.027f,Wool));
+            Oval(coat,0,.637f,.064f,.015f,.009f,.004f,Brass);
+            Form(coat,Vector3.zero,(.85f,.04f,.038f,SkinTone*.78f),(.89f,.032f,.034f,SkinTone*.88f),
+                (.93f,.034f,.038f,SkinTone),(.958f,.039f,.044f,SkinTone));
+            if(knit)
             {
-                Oval(head,0,.089f,-.015f,.13f,.106f,.135f,Red);
-                Oval(head,0,.053f,-.009f,.136f,.031f,.136f,Tint(0xdf4931));
-                Oval(head,0,.191f,-.07f,.047f,.047f,.047f,Red);
+                var yarn=face==0 ? Tint(0x655a4e) : Ivory;
+                // Continuous knitted diamonds along the sweater yoke.
+                Vector3 Stitch(float angle,float level) =>
+                    new Vector3(Lerp(.098f,.109f,level)*Sin(angle),.802f+.036f*level,
+                        Lerp(.077f,.061f,level)*Cos(angle));
                 for(int i=0;i<18;i++)
                 {
                     float t=i*PI/9;
-                    Oval(head,.125f*Sin(t),.094f,.13f*Cos(t)-.015f,.01f,.018f,.011f,Ivory);
+                    Cord(coat,yarn,.0026f,Stitch(t,0),Stitch(t+.09f,.48f),Stitch(t+.175f,1),
+                        Stitch(t+.26f,.48f),Stitch(t+.349f,0));
                 }
-                for(int i=0;i<8;i++)
-                    Oval(head,i%2==0 ? .013f : -.013f,-.061f-i*.031f,-.136f,.037f-i*.002f,.034f,.031f,i==7 ? Red : Hair);
+            }
+            else
+            {
+                Cord(coat,seam,.004f,new(0,.655f,.067f),new(0,.704f,.063f),
+                    new(0,.779f,.078f),new(0,.848f,.057f));
+                for(int i=0;i<4;i++) Oval(coat,0,.697f+.041f*i,.069f+.011f*Sin(i),.004f,.005f,.004f,Brass);
             }
             if(face==1 || face==5)
-                Oval(head,0,face==1 ? .105f : -.068f,-.138f,.08f,face==1 ? .079f : .141f,.071f,Hair);
-            if(face==2 || face==4)
+                Form(coat,Vector3.zero,(.23f,0,0,Ink),(.235f,.138f,.12f,Blue),
+                    (.247f,.137f,.119f,HeartThread),(.258f,.135f,.117f,Blue),(.54f,.099f,.073f,Blue),(.625f,.086f,.065f,Blue));
+            if(face==6 || face==1)
             {
-                var hat=face==2 ? Tint(0x765030) : Tint(0xb78a4b);
-                Oval(head,0,.095f,-.015f,.142f,.076f,.134f,hat);
-                Oval(head,0,.058f,.047f,face==2 ? .121f : .174f,.016f,.136f,hat);
+                var bib=face==6 ? Boot : Blue;
+                for(int s=-1;s<=1;s+=2)
+                    Cord(coat,bib,.01f,new(s*.049f,.76f,.071f),new(s*.064f,.82f,.056f),
+                        new(s*.066f,.868f,0),new(s*.058f,.794f,-.062f));
+                Form(coat,new Vector3(0,0,.071f),(.585f,.069f,.009f,bib),(.704f,.059f,.011f,bib),
+                    (.774f,.054f,.012f,bib),(.782f,.056f,.011f,HeartThread));
             }
-            if(face==3 || face==7)
+            if(face==7)
             {
-                Oval(head,0,.079f,-.007f,.123f,.083f,.115f,Hair);
-                for(int i=0;i<13;i++)
+                Oval(coat,0,.871f,0,.068f,.032f,.052f,Red);
+                Cord(coat,Red,.016f,new(.041f,.865f,.036f),new(.044f,.818f,.068f),new(.032f,.718f,.074f));
+            }
+            if(face==0)
+            {
+                // Three interwoven strands carried over the shoulder.
+                for(int j=0;j<3;j++)
                 {
-                    float t=i*2*PI/13;
-                    Oval(head,.112f*Sin(t),.032f+.048f*Cos(t),-.025f+.099f*Cos(t),.052f,.065f,.05f,Hair);
+                    var path=new Vector3[26];
+                    for(int i=0;i<path.Length;i++)
+                    {
+                        float t=i/25f, a=t*24+j*2*PI/3;
+                        path[i]=new Vector3(.057f+.016f*Sin(t*PI)+.008f*Sin(a),
+                            .918f-.187f*t,-.036f+.108f*SmoothStep(0,1,Min(1,t*2))+.006f*Cos(a));
+                    }
+                    Cord(coat,Hair*(.83f+.17f*j),.006f,path);
                 }
+                Oval(coat,.057f,.732f,.071f,.015f,.007f,.014f,Red);
             }
-            if(face==2 || face==6)
-                Oval(head,0,-.083f,.043f,.108f,.084f,.08f,Hair);
-
+            for(int i=0;i<rest.Count;i++)
+                rest[i]=Vector3.Scale(rest[i],new Vector3(build,1,build));
+            Features(face,SkinTone,Hair);
             for(int side=0;side<2;side++)
             {
                 float s=side==0 ? -1 : 1;
-                Oval(head,s*.042f,-.008f,.101f,.012f,.016f,.009f,Tint(0x36251f));
-                Oval(head,s*.042f-.003f,-.002f,.111f,.004f,.004f,.003f,Ivory);
-                Oval(head,s*.043f,.018f,.1f,.021f,.005f,.007f,Hair);
-                Oval(head,s*.112f,-.018f,0,.015f,.028f,.017f,SkinTone);
-                Oval(head,s*.069f,-.035f,.08f,.021f,.012f,.009f,Color.Lerp(SkinTone,Red,.32f));
-                Oval(head,s*.097f,.027f,.051f,.029f,.051f,.027f,Hair);
-                if(face==2 || face==4 || face==6)
-                    Oval(head,s*.036f,-.048f,.104f,.044f,.022f,.023f,Hair);
-                if(face==4)
-                    for(int i=0;i<16;i++)
-                    {
-                        float t=i*PI/8;
-                        Oval(head,s*.042f+.033f*Cos(t),-.009f+.031f*Sin(t),.111f,.006f,.006f,.005f,Ink);
-                    }
                 int leg=(int)Bone.LThigh+side*6,arm=leg+3;
-                // Long bones run from zero to one along local Y.
-                Form(leg,Vector3.zero,(-.12f,0,0,Blue),(0,.074f,.082f,Blue),
-                    (.47f,.073f,.077f,Blue),(1,.06f,.063f,Blue),(1.14f,0,0,Blue));
-                Form(leg+1,Vector3.zero,(-.18f,0,0,Blue),(0,.062f,.068f,Blue),
-                    (.47f,.065f,.066f,Blue),(.61f,.066f,.067f,Blue),(.62f,.058f,.059f,Boot),
-                    (.72f,.06f,.06f,Boot),(1,.052f,.05f,Boot),(1.1f,0,0,Boot));
-                Form(leg+2,new Vector3(0,0,.033f),(0,0,0,Ink),(0,.056f,.092f,Ink),
-                    (.018f,.057f,.095f,Ink),(.025f,.057f,.095f,Boot),(.062f,.054f,.087f,Boot),(.09f,0,0,Boot));
-                Form(arm,Vector3.zero,(-.27f,0,0,Wool),(-.13f,.051f,.051f,Wool),
-                    (.12f,.062f,.063f,Wool),(.72f,.06f,.06f,Wool),(1,.054f,.055f,Wool),(1.2f,0,0,Wool));
-                Form(arm+1,Vector3.zero,(-.24f,0,0,Wool),(0,.056f,.056f,Wool),
-                    (.48f,.051f,.05f,Wool),(.53f,.05f,.05f,Ink),(.6f,.046f,.046f,Wool),
-                    (.63f,.04f,.04f,SkinTone),(1,.031f,.031f,SkinTone),(1.06f,0,0,SkinTone));
-                Oval(arm+2,0,0,0,.036f,.036f,.052f,SkinTone);
-                Oval(arm+2,-s*.025f,.025f,.009f,.016f,.022f,.027f,SkinTone);
+                // Cloth bunches at knee, boot top and elbow. Long bone Y is
+                // measured between the animated joints, radii in world units.
+                Form(leg,Vector3.zero,(-.11f,0,0,Blue),(0,.049f,.065f,Blue),(.21f,.048f,.061f,Blue),
+                    (.63f,.039f,.049f,Blue),(.82f,.038f,.041f,Blue*.84f),(.89f,.041f,.044f,Blue),
+                    (1,.038f,.04f,Blue),(1.13f,0,0,Blue));
+                Form(leg+1,Vector3.zero,(-.13f,0,0,Blue),(0,.037f,.04f,Blue),(.12f,.039f,.043f,Blue),
+                    (.38f,.04f,.044f,Blue),(.56f,.034f,.038f,Blue*.82f),(.6f,.039f,.042f,Blue),
+                    (.64f,.035f,.038f,Blue),(.66f,.031f,.033f,Boot),(.69f,.034f,.035f,Boot),
+                    (.73f,.031f,.033f,Ink),(.96f,.028f,.03f,Boot),(1.11f,0,0,Boot));
+                Form(leg+2,new Vector3(0,0,.028f),(0,0,0,Ink),(0,.034f,.084f,Ink),
+                    (.011f,.035f,.085f,Ink),(.017f,.034f,.084f,Boot),(.035f,.033f,.079f,Boot),
+                    (.047f,.032f,.061f,Boot),(.071f,.025f,.039f,Boot),(.08f,0,0,Boot));
+                Form(arm,Vector3.zero,(-.18f,0,0,Wool),(-.13f,.024f,.026f,Wool),
+                    (0,.036f,.039f,Wool),(.26f,.038f,.042f,Wool),(.7f,.033f,.036f,Wool),
+                    (.84f,.034f,.037f,seam),(.87f,.035f,.037f,Wool),(1,.032f,.034f,Wool),(1.14f,0,0,Wool));
+                Form(arm+1,Vector3.zero,(-.17f,0,0,Wool),(0,.032f,.034f,Wool),
+                    (.19f,.036f,.038f,Wool),(.28f,.032f,.035f,seam),(.32f,.039f,.04f,Wool),
+                    (.45f,.037f,.038f,Wool),(.47f,.03f,.031f,seam),(.49f,.026f,.028f,SkinTone),
+                    (.91f,.018f,.02f,SkinTone),(1,.018f,.019f,SkinTone),(1.08f,0,0,SkinTone));
+                for(int lace=0;lace<3;lace++)
+                {
+                    float z=.036f+.012f*lace;
+                    Cord(leg+2,HeartThread,.0018f,new(-.022f,.051f,z),new(0,.077f-.005f*lace,z+.006f),new(.022f,.051f,z));
+                }
+                Oval(arm+2,0,0,0,.017f,.03f,.025f,SkinTone);
+                for(int finger=0;finger<4;finger++)
+                    Oval(arm+2,0,-.027f,-.016f+.011f*finger,.011f,.021f,.006f,SkinTone);
+                Oval(arm+2,-s*.014f,.004f,.015f,.009f,.02f,.013f,SkinTone);
             }
             posed=new Vector3[rest.Count];
             Skin=new Mesh {name=name};
             Skin.MarkDynamic();
             Skin.SetVertices(rest);
             Skin.SetColors(colours);
-            Skin.SetUVs(0,rest);
+            var weave=new List<Vector4>(rest.Count);
+            for(int i=0;i<rest.Count;i++)
+            {
+                var p=rest[i];
+                weave.Add(new Vector4(p.x,p.y,p.z,bones[i]==Head ? 0 : 1));
+            }
+            Skin.SetUVs(0,weave);
             Skin.SetTriangles(indices,0);
         }
 
@@ -212,8 +255,8 @@ namespace Hills
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
                 Quaternion.Euler((loaded ? 7 : 0)+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
             joints[(int)Bone.Coat]=torso;
-            joints[(int)Bone.Head]=Matrix4x4.Translate(torso.MultiplyPoint3x4(Vector3.up*.991f))*
-                Matrix4x4.Rotate(Quaternion.Euler(strike*12-14+52*tend,wave*3,0))*Matrix4x4.Scale(Vector3.one*1.25f);
+            joints[(int)Bone.Head]=Matrix4x4.Translate(torso.MultiplyPoint3x4(Vector3.up*.978f))*
+                Matrix4x4.Rotate(Quaternion.Euler(strike*12-6+52*tend,wave*3,0))*Matrix4x4.Scale(new Vector3(.5f,.64f,.63f));
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             Grip=handle*stature;
             for(int side=0;side<2;side++)
@@ -222,25 +265,25 @@ namespace Hills
                 int leg=(int)Bone.LThigh+side*6,arm=leg+3;
                 float phase=Repeat(cycle+side*.5f,1);
                 var step=ValleyWorld.WalkingRig.Foot(phase)*weight;
-                var boot=new Vector3(s*.078f,step.y,step.x);
-                var hip=shift+new Vector3(s*.068f,.517f,0);
+                var boot=new Vector3(s*.053f,step.y,step.x);
+                var hip=shift+new Vector3(s*.046f,.556f,0);
                 float roll=ValleyWorld.WalkingRig.BootRoll(phase,weight);
-                var contact=Vector3.forward*(roll>0 ? -.059f : .125f);
+                var contact=Vector3.forward*(roll>0 ? -.056f : .112f);
                 var rotation=Quaternion.Euler(-roll*Rad2Deg,0,0);
                 joints[leg+2]=Matrix4x4.TRS(boot+contact-rotation*contact,rotation,Vector3.one);
                 var ankle=joints[leg+2].MultiplyPoint3x4(Vector3.up*.06f);
                 var reach=ankle-hip;
                 var bend=Vector3.ProjectOnPlane(Vector3.forward,reach).normalized;
-                var knee=(hip+ankle)*.5f+bend*Sqrt(Max(.0009f,.237f*.237f-reach.sqrMagnitude*.25f));
+                var knee=(hip+ankle)*.5f+bend*Sqrt(Max(.0009f,.256f*.256f-reach.sqrMagnitude*.25f));
                 Limb(leg,hip,knee);
                 Limb(leg+1,knee,ankle);
-                var shoulder=torso.MultiplyPoint3x4(new Vector3(s*.139f,.808f,0));
+                var shoulder=torso.MultiplyPoint3x4(new Vector3(s*.105f,.829f,0));
                 var hand=loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
-                    : shoulder+new Vector3(s*.041f,-.351f+strike*.19f,.032f-step.x*.87f+strike*.24f);
+                    : shoulder+new Vector3(s*.026f,-.377f+strike*.19f,.032f-step.x*.87f+strike*.24f);
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
-                var elbow=(shoulder+hand)*.5f+new Vector3(s*.039f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
+                var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);

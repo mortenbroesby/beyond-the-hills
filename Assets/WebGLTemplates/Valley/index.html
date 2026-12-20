@@ -75,12 +75,15 @@ observer.observe(surface);
 observer.observe(safe);
 window.addEventListener("resize",updateInsets);
 updateInsets();
+// Let a phone resolve the faces and shingle courses. Limit supersampling
+// on larger displays to about 2.4 million pixels at launch.
+const pixelBudget=Math.sqrt(2400000/(surface.clientWidth*surface.clientHeight));
 createUnityInstance(surface,{
  dataUrl:"Build/{{{ DATA_FILENAME }}}",
  frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
  codeUrl:"Build/{{{ CODE_FILENAME }}}",
  companyName:"Broesby-Olsen",productName:"Beyond the Hills",productVersion:"{{{ PRODUCT_VERSION }}}",
- devicePixelRatio:Math.min(devicePixelRatio,1.5)
+ devicePixelRatio:Math.min(devicePixelRatio,2.25,Math.max(1,pixelBudget))
 },n=>{
  progress.style.transform="scaleX("+n+")";
  statusText.textContent=n>=1?"Entering the valley…":"Opening the valley · "+Math.round(n*100)+"%";

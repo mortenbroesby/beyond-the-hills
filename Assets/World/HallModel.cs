@@ -6,15 +6,16 @@ namespace Hills
 {
     // One joined mesh. X spans the parcel, the gate is on the -Z side
     // and the last walking row remains outside the walls.
-    internal sealed class HallModel
+    internal sealed partial class BuildingModel
     {
-        internal static readonly Vector3 Flue=new Vector3(.73f,2.77f,.84f);
+        static readonly Vector3 Chimney=new Vector3(.73f,2.77f,.84f);
+        internal static Vector3 Flue=>Chimney+Vector3.up*.16f;
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
         readonly List<int> triangles=new List<int>();
         readonly System.Random random=new System.Random(184);
         static Color Dye(int hex) => new Color32((byte)(hex>>16),(byte)(hex>>8),(byte)hex,255);
-        static readonly Color Red=Dye(0xc03f27),Trim=Dye(0xffedcb),Pine=Dye(0xc98140),
+        static readonly Color Red=Dye(0xa53522),Trim=Dye(0xffedcb),Pine=Dye(0xc98140),
             Gold=Dye(0xffbf55),Blue=Dye(0x20539d),
             Tar=Dye(0x48362c),Iron=Dye(0x33302c),Stone=Dye(0x867c6d);
         // Alpha marks panes so the shared daylight clock can warm them.
@@ -189,10 +190,10 @@ namespace Hills
                     for(int i=0;i<14 && start<1.53f;i++)
                     {
                         float width=Min(1.545f-start,i==0 && row%2==1 ? .085f : .166f+Roll()*.032f);
-                        Color slate=Color.Lerp(Dye(0x694839),Dye(0xb39472),Roll());
+                        Color slate=Color.Lerp(Dye(0x554435),Dye(0x987251),.32f+.4f*Roll());
                         float moss=PerlinNoise(row*.31f+side*7,start*1.6f+12);
-                        if(moss+.19f*Roll()>.62f)
-                            slate=Color.Lerp(Dye(0x647429),Dye(0xa5ad39),Roll());
+                        if(moss+.19f*Roll()>.75f)
+                            slate=Color.Lerp(Dye(0x5e622b),Dye(0x899244),Roll());
                         Tile(.094f+.169f*row,.071f+Roll()*.013f,start+width*.5f,
                             .160f,.045f,width-.009f,slate);
                         start+=width;
@@ -211,17 +212,29 @@ namespace Hills
             }
             Block(0,2.584f,.5f,.148f,.104f,2.235f,Weather(Pine));
             for(int i=0;i<7;i++)
-                Block(Flue.x,Flue.y-.14f-i*.106f,Flue.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
-            Block(Flue.x,Flue.y-.052f,Flue.z,.35f,.104f,.387f,Iron);
-            Block(Flue.x,Flue.y+.002f,Flue.z,.17f,.01f,.195f,Dye(0x171816));
+                Block(Chimney.x,Chimney.y-.14f-i*.106f,Chimney.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
+            Block(Chimney.x,Chimney.y-.052f,Chimney.z,.35f,.104f,.387f,Iron);
+            Block(Chimney.x,Chimney.y+.002f,Chimney.z,.17f,.01f,.195f,Dye(0x171816));
         }
 
-        internal Mesh Build()
+        internal Mesh Hall()
         {
             Walls();
             Entry();
             Roof();
-            var mesh=new Mesh {name="Timber hall"};
+            // Lift the eaves and chimney together, leaving the threshold fixed.
+            for(int i=0;i<vertices.Count;i++)
+            {
+                var point=vertices[i];
+                point.y+=.16f*InverseLerp(1.29f,1.58f,point.y);
+                vertices[i]=point;
+            }
+            return Join("Timber hall");
+        }
+
+        Mesh Join(string name)
+        {
+            var mesh=new Mesh {name=name};
             mesh.SetVertices(vertices);
             mesh.SetColors(colours);
             mesh.SetTriangles(triangles,0);

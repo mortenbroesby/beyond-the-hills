@@ -14,7 +14,7 @@ namespace Hills
         float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
-        Material paint, lowPaint, shade, terrain, millPaint, ovenPaint;
+        Material paint, lowPaint, shade, terrain;
         Material[] materials;
         Mesh quad;
         Transform preview;
@@ -54,16 +54,10 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Frames","Workshops","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
+            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Clover","Visitors","StoneTroll","Riverside"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
-            // Clone after the discovery mask is bound. Only workshops pay for
-            // mechanical motion or firelight in the illustration shader.
-            millPaint=Keep(new Material(paint));
-            millPaint.EnableKeyword("MILLWORK");
-            ovenPaint=Keep(new Material(paint));
-            ovenPaint.EnableKeyword("BAKEHOUSE");
-            materials = new[] {terrain,paint,shade,lowPaint,millPaint,ovenPaint};
+            materials = new[] {terrain,paint,shade,lowPaint};
             Figures();
             Refresh(0);
         }
@@ -81,10 +75,10 @@ namespace Hills
             var delta=next*Quaternion.Inverse(View.transform.rotation);
             View.transform.rotation=next;
             Focus(Centre.x,Centre.y);
-            // Keep each illustration's local foot or hub fixed to its plot.
+            // Keep each illustration's local foot fixed to its plot.
             foreach(var part in GetComponentsInChildren<Transform>(true))
             {
-                if(part.name is not ("Paint" or "Detail" or "Axle")) continue;
+                if(part.name is not ("Paint" or "Detail")) continue;
                 part.localPosition=delta*part.localPosition;
                 part.localRotation=next;
             }
@@ -168,12 +162,6 @@ namespace Hills
             props.SetFloat("_Sway",sway);
             if(sheet=="Nordic" && sway>0) props.SetFloat("_Canopy",1);
             props.SetFloat("_Tone",tone);
-            // Window centres in the painted atlas cells, before foundation fitting.
-            if(sheet=="Riverside" && pixels.y<627)
-                props.SetVector("_Windows",pixels.x<627 ? new Vector4(.38f,.47f,.645f,.455f) :
-                    new Vector4(.305f,.508f,.49f,.452f));
-            if(sheet=="Nordic" && pixels==Nordic[2])
-                props.SetVector("_Windows",new Vector4(.17f,.37f,.31f,.33f));
             r.SetPropertyBlock(props);
             if (cast)
             {
@@ -200,21 +188,17 @@ namespace Hills
         Transform Place(string sheet,int tile,float x,float z,float width,float radius)
         {
             var root = Root(sheet,x,z);
-            bool square=sheet=="Yard" || sheet=="Riverside" || sheet=="HarvestMill";
+            bool square=sheet=="Yard" || sheet=="Riverside";
             int cell = square ? 627 : 512, columns = square ? 2 : 3;
             var rect = sheet=="Nordic" ? Nordic[tile] : new Rect(tile%columns*cell+2,tile/columns*cell+2,cell-4,cell-4);
             bool tree = sheet=="Nordic" && tile>=4;
             bool rock=square && tile==3;
             var cast=rock ? null : SunShadow(root,width);
             float tone=tree ? PerlinNoise(61+x*.47f,35+z*.47f)*2-1 : 0;
-            // Run the long side of the farm fence down the long parcel axis.
-            bool flip=sheet=="Workshops" && tile==2 || (tree || rock) && Repeat(x*31+z*13,2)>1;
-            bool surveyed=Eaves.ContainsKey((sheet,tile)) || (sheet=="Riverside" && tile<2);
-            var pivot=surveyed ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
+            bool flip=(tree || rock) && Repeat(x*31+z*13,2)>1;
+            var pivot=new Vector2(.5f,tree ? .055f : .155f);
             if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
-            var ink=sheet=="Nordic" && tile==1 ? millPaint :
-                sheet=="Nordic" && tile==2 ? ovenPaint : rock ? lowPaint : paint;
-            Frame(Draw("Paint",Foundation(sheet,tile,rect),ink,root),sheet,rect,width,
+            Frame(Draw("Paint",quad,rock ? lowPaint : paint,root),sheet,rect,width,
                 pivot,flip:flip,
                 sway:tree ? .012f : 0,cast:cast,tone:tone);
             if (rock && radius>0) Shadow(root,radius);
@@ -305,6 +289,7 @@ namespace Hills
             {
                 if(preview) Destroy(preview.gameObject);
                 preview=FinishedBuilding(kind,x,z);
+                preview.name="Building preview";
                 shownAnchor=new Vector2Int(x,z);
                 shownKind=kind;
             }

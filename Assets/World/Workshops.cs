@@ -1,0 +1,302 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    internal sealed partial class BuildingModel
+    {
+        internal Mesh SiteModel(Kind kind,int stage,int style)
+        {
+            bool cottage=kind==Kind.Cottage, wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
+            bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
+            bool open=saw || lodge || pit;
+            float w=wind ? .77f : cottage ? .96f : barn ? 1.31f : 1.17f;
+            float d=cottage ? .68f : .76f;
+            float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : cottage ? 1.46f : 1.59f;
+            float rise=wind ? .64f : pit ? .45f : barn ? .97f : .81f;
+            Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
+            Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
+            string label=kind+" stage "+stage;
+            if(stage==0)
+            {
+                for(int i=-1;i<=1;i+=2)
+                for(int j=-1;j<=1;j+=2)
+                {
+                    Block(i*w,.16f,Centre+j*d,.062f,.34f,.062f,Weather(Pine));
+                    Block(i*w,.29f,Centre+j*d,.067f,.05f,.067f,Red);
+                    Beam(new Vector3(i*w,.14f,Centre+j*d),new Vector3(j*w,.14f,Centre-i*d),.014f,Heart);
+                }
+                return Join(label);
+            }
+            Sill(w,d);
+            if(stage==1) return Join(label);
+            // Leave an open lifting bay to the left of the quarry shelter.
+            int firstPost=vertices.Count;
+            if(pit) w=.52f;
+            void ShapeFrame()
+            {
+                if(!pit && !wind) return;
+                for(int i=firstPost;i<vertices.Count;i++)
+                {
+                    var v=vertices[i];
+                    if(pit) v.x+=.66f;
+                    else v.x*=Lerp(1.16f,.86f,InverseLerp(.25f,eave,v.y));
+                    vertices[i]=v;
+                }
+            }
+            Frame(w,d,eave,rise,stage==2 ? Pine : open ? Weather(Pine) : Trim);
+            if(stage==2) { ShapeFrame(); return Join(label); }
+            if(!pit) Cladding(w,d,eave,rise,paint,open);
+            if(stage==3)
+            {
+                for(int side=-1;side<=1;side+=2)
+                for(int i=1;i<=3;i++)
+                    Block(w*side*i/4,eave+rise*(1-i*.25f)+.05f,Centre,.079f,.052f,d*2+.18f,Pine);
+                ShapeFrame();
+                return Join(label);
+            }
+            Shingles(w,d,eave,rise,roof,open ? Heart : Trim);
+            if(saw) SawBench(style);
+            if(!pit)
+            {
+                // Mortised barge boards and short exposed rafter tails.
+                for(int side=-1;side<=1;side+=2)
+                {
+                    for(int i=-3;i<=3;i++)
+                        Block(side*(w+.067f),eave-.096f,Centre+i*d/3,.18f,.095f,.073f,Weather(Bark));
+                    for(int end=-1;end<=1;end+=2)
+                    {
+                        float z=Centre+end*(d+.074f);
+                        Beam(new Vector3(side*w,eave,z),new Vector3(side*(w-.38f),eave+.36f*rise/w,z),
+                            .056f,open ? Heart : Trim);
+                        Block(side*w,.303f,Centre+end*d,.155f,.18f,.154f,Tar);
+                    }
+                }
+            }
+            if(lodge) LogStore();
+            if(pit) { ShapeFrame(); Derrick(); }
+            if(barn)
+            {
+                // Barn loft and hay hoist.
+                Block(0,2.04f,-.35f,.54f,.56f,.085f,Bark);
+                for(int i=-2;i<=2;i++) Block(i*.09f,2.04f,-.402f,.082f,.51f,.024f,Weather(Pine));
+                Block(0,2.39f,-.4f,.095f,.095f,.54f,Bark);
+                Block(0,2.01f,-.63f,.018f,.71f,.018f,Heart);
+                for(int i=-1;i<=1;i+=2)
+                    Beam(new Vector3(i*.22f,1.82f,-.433f),new Vector3(-i*.22f,2.24f,-.433f),.034f,Trim);
+            }
+            if(cottage || kind==Kind.Bakery)
+            {
+                float height=cottage ? 2.29f : OvenFlue.y;
+                float x=cottage ? -.48f : OvenFlue.x;
+                for(int i=0;i<10;i++)
+                    Block(x,height-.16f-.1f*i,.76f,.282f,.098f,.29f,Weather(cottage ? Stone : Dye(0x923f26)));
+                Block(x,height-.06f,.76f,.36f,.12f,.37f,Stone);
+                Block(x,height+.003f,.76f,.21f,.01f,.22f,Iron);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Block(w*.67f*side,.56f,Centre-d-.15f,.46f,.106f,.16f,Bark);
+                    for(int i=-2;i<=2;i++)
+                        Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-d-.16f,.076f,.115f,.086f,Weather(Spruce));
+                }
+                if(!cottage) Oven();
+                else
+                {
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Beam(new Vector3(side*.31f,1.08f,-.27f),new Vector3(side*.31f,1.29f,-.56f),.048f,Bark);
+                        for(int i=-2;i<=2;i++)
+                            Block(side*w*.67f+i*.077f,.705f+.03f*Roll(),-.35f,.04f,.05f,.04f,
+                                i%2==0 ? Ochre : Red);
+                    }
+                }
+            }
+            if(wind)
+            {
+                ShapeFrame();
+                Block(0,1.96f,-.36f,.43f,.48f,.23f,Bark);
+                for(int i=0;i<3;i++) Block(0,2.73f+.12f*i,.5f,.19f,.13f,.19f,Bark);
+                Block(0,3.08f,.5f,.4f,.052f,.05f,Iron);
+                Block(.18f,3.08f,.5f,.15f,.127f,.048f,Gold);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Block(side*.89f,1.47f,Centre,.33f,.097f,1.87f,Bark);
+                    Block(side*1.013f,1.79f,Centre,.056f,.062f,1.86f,Trim);
+                    for(int i=-3;i<=3;i++) Block(side*1.013f,1.63f,Centre+i*.29f,.038f,.34f,.038f,Trim);
+                }
+            }
+            return Join(label);
+        }
+
+        void Oven()
+        {
+            Block(-.8f,.55f,-.38f,.76f,.88f,.38f,Stone);
+            Block(-.8f,.64f,-.58f,.52f,.42f,.04f,Iron);
+            for(int i=-4;i<=4;i++)
+            {
+                var r=Quaternion.Euler(0,0,i*20);
+                Board(new Vector3(-.8f,.66f,-.6f)+r*Vector3.up*.29f,new Vector3(.105f,.15f,.102f),Weather(Bark),r);
+            }
+            for(int i=-2;i<=2;i++)
+                Block(-.8f+.074f*i,.54f,-.61f,.07f,.13f+.09f*Roll(),.042f,new Color(1,.38f,.04f,.25f));
+            Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
+        }
+
+        void LogStore()
+        {
+            for(int row=0;row<4;row++)
+            for(int col=0;col<6-row;col++)
+            {
+                float x=-.82f+col*.252f+row*.126f, y=.37f+row*.217f;
+                Log(new Vector3(x,y,-.33f-.085f*Roll()),new Vector3(x,y,1.08f),.123f,Weather(Bark),Weather(Heart));
+            }
+            Block(.8f,.43f,-.12f,.32f,.073f,.64f,Stone);
+            Beam(new Vector3(.78f,.42f,-.27f),new Vector3(.72f,1.34f,.18f),.056f,Pine);
+            Block(.72f,1.25f,.14f,.29f,.17f,.074f,Iron);
+        }
+
+        void Derrick()
+        {
+            for(int i=0;i<13;i++)
+                Board(new Vector3(.32f+Roll()*.54f,.37f+i*.027f,Roll()),new Vector3(.41f,.25f,.38f),
+                    Weather(Stone),Quaternion.Euler(7*i,31*i,0));
+            int rig=vertices.Count;
+            Log(new Vector3(-.6f,.24f,.2f),new Vector3(-.6f,2.33f,.2f),.096f,Bark,Heart);
+            Beam(new Vector3(-.6f,2.23f,.2f),new Vector3(.46f,2.55f,-.39f),.13f,Pine);
+            Beam(new Vector3(-.6f,1.61f,.2f),new Vector3(.12f,2.43f,-.2f),.089f,Bark);
+            Block(.43f,1.78f,-.38f,.024f,1.52f,.024f,Tar);
+            Block(.43f,.92f,-.38f,.43f,.27f,.32f,Stone);
+            Block(.43f,.92f,-.38f,.049f,.302f,.34f,Iron);
+            for(int i=rig;i<vertices.Count;i++) vertices[i]+=new Vector3(-.51f,0,.03f);
+        }
+
+        void SawBench(int bank)
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(.73f*side,.424f,.04f,.128f,.41f,.43f,Bark);
+                Block(0,.614f,.04f+side*.19f,1.98f,.102f,.087f,Iron);
+                Block(0,.93f,.04f+side*.29f,.083f,1.03f,.084f,Tar);
+                for(int i=0;i<4;i++) Block(.78f*side,.289f+i*.082f,.89f,.6f,.074f,.48f,Weather(Heart));
+            }
+            Log(new Vector3(-.94f,.727f,.04f),new Vector3(.96f,.727f,.04f),.145f,Bark,Heart);
+            if(bank==0) return;
+            // A timber outboard bearing and a raised axle cross the dry lip.
+            for(int side=-1;side<=1;side+=2)
+                Block(bank*1.76f,.35f,Centre+side*.19f,.15f,.81f,.13f,Bark);
+            Block(bank*1.76f,.735f,Centre,.28f,.135f,.71f,Weather(Pine));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float z=Centre+side*.36f;
+                Block(bank*1.61f,.16f,z,.9f,.143f,.17f,Weather(Bark));
+                Beam(new Vector3(bank*1.29f,.19f,z),new Vector3(bank*1.78f,.67f,Centre+side*.16f),.093f,Pine);
+            }
+            Log(new Vector3(bank*.8f,.65f,Centre),new Vector3(bank*2.85f,.65f,Centre),.08f,Iron,Iron);
+        }
+
+        internal Mesh Wheel()
+        {
+            const int count=24;
+            for(int i=0;i<count;i++)
+            {
+                var r=Quaternion.Euler(360f*i/count,0,0);
+                void Part(float x,float radius,float w,float h,float d,Color c) =>
+                    Board(r*new Vector3(x,radius,0),new Vector3(w,h,d),c,r);
+                Part(0,.674f,.47f,.158f,.044f,Weather(Pine));
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part(side*.216f,.602f,.06f,.128f,.164f,Weather(Bark));
+                    Part(side*.253f,.595f,.019f,.035f,.163f,Iron);
+                    if(i%3==0)
+                    {
+                        Part(side*.185f,.325f,.075f,.536f,.085f,Weather(Pine));
+                        Part(side*.265f,.595f,.023f,.047f,.045f,Heart);
+                    }
+                }
+            }
+            Log(Vector3.left*.29f,Vector3.right*.29f,.15f,Bark,Iron);
+            return Join("Paddle wheel");
+        }
+
+        internal Mesh Sails()
+        {
+            for(int arm=0;arm<4;arm++)
+            {
+                var r=Quaternion.Euler(0,0,arm*90);
+                void Part(float x,float y,float z,float w,float h,float d,Color c) =>
+                    Board(r*new Vector3(x,y,z),new Vector3(w,h,d),c,r);
+                Part(0,.757f,0,.066f,1.55f,.071f,Bark);
+                Part(.32f,.985f,0,.031f,1.095f,.041f,Bark);
+                Part(.16f,1.03f,.021f,.29f,.95f,.016f,Trim);
+                for(int i=0;i<8;i++) Part(.16f,.48f+.147f*i,-.023f,.36f,.029f,.034f,Weather(Pine));
+            }
+            Log(Vector3.back*.12f,Vector3.forward*.28f,.14f,Iron,Heart);
+            return Join("Linen sails");
+        }
+
+        internal Mesh YardStock(Good item)
+        {
+            if(item==Good.Log)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=.263f*side;
+                    Block(x,.224f,0,.048f,.061f,.76f,Bark);
+                    for(int i=0;i<12;i++)
+                    {
+                        var r=Quaternion.Euler(i*30,0,0);
+                        var hub=new Vector3(side*.31f,.194f,0);
+                        Board(hub+r*Vector3.up*.181f,new Vector3(.048f,.034f,.099f),Iron,r);
+                        if(i%2==0) Beam(hub,hub+r*Vector3.up*.18f,.024f,Pine);
+                    }
+                }
+                Log(new Vector3(-.36f,.194f,0),new Vector3(.36f,.194f,0),.044f,Bark,Heart);
+                for(int i=-1;i<=1;i++)
+                {
+                    float x=.155f*i;
+                    Block(x,.261f,0,.15f,.046f,.64f,Pine);
+                    Log(new Vector3(x,.36f,-.35f),new Vector3(x,.36f,.35f),.074f,Bark,Heart);
+                }
+            }
+            else if(item==Good.Stone)
+            {
+                for(int i=0;i<7;i++)
+                    Board(new Vector3(i%3*.204f-.2f,.081f+i/6*.152f,i/3%2*.24f-.12f),
+                        new Vector3(.19f,.15f,.22f),Weather(Stone),Quaternion.Euler(0,Roll()*13,0));
+            }
+            else if(item==Good.Plank)
+            {
+                for(int i=0;i<4;i++)
+                    Block(.04f*Roll(),.041f+i*.084f,0,.76f,.078f,.34f,Weather(Heart));
+                for(int i=-1;i<=1;i+=2) Block(i*.23f,.17f,0,.023f,.35f,.35f,Bark);
+            }
+            else
+            {
+                for(int i=0;i<10;i++)
+                {
+                    var r=Quaternion.Euler(0,i*36,0);
+                    Board(r*new Vector3(0,.22f,.211f),new Vector3(.134f,.43f,.034f),Weather(Pine),r);
+                    for(int j=-1;j<=1;j+=2)
+                        Board(r*new Vector3(0,.22f+.134f*j,.233f),new Vector3(.153f,.033f,.021f),Iron,r);
+                }
+                Log(Vector3.up*.37f,Vector3.up*.41f,.206f,Ochre,Gold);
+            }
+            return Join("Yard "+item);
+        }
+
+        internal Mesh Blade()
+        {
+            Block(0,0,0,.041f,.685f,.077f,Iron);
+            for(int i=-5;i<=5;i++)
+                Board(new Vector3(.025f,i*.052f,0),new Vector3(.042f,.042f,.074f),Ash,Quaternion.Euler(0,0,45));
+            return Join("Saw teeth");
+        }
+
+        internal Mesh Treadle()
+        {
+            Block(0,0,-.29f,.16f,.054f,.6f,Weather(Pine));
+            Block(0,.265f,-.53f,.042f,.53f,.043f,Iron);
+            return Join("Foot lever");
+        }
+    }
+}
