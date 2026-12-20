@@ -124,7 +124,7 @@ namespace Hills
                 Card(x,y,width,80);
                 Emblem(x+10,y+12,56,7);
                 Label(x+66,y+6,width-175,28,camp.Suspended ? "Found the village" : "Village hall",18,true,Gold);
-                Label(x+66,y+33,width-175,35,camp.Suspended ? "Build the hall · 1 plank" : $"{RoundToInt(100*camp.Progress)}% · {town.Crew(0)} working",15);
+                Label(x+66,y+33,width-175,35,camp.Suspended ? (town.Planning ? town.NextOrder().Detail : "Build the hall · 1 plank") : $"{RoundToInt(100*camp.Progress)}% · {town.Crew(0)} working",15);
                 if(camp.Suspended)
                 {
                     if(Button(x+width-104,y+17,92,"Build",true,size:16)) { Centre(); town.FoundHall(); }
