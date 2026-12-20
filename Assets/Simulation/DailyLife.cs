@@ -2,12 +2,22 @@ using System;
 
 namespace Hills
 {
+    public enum Lesson { Off, Resident, Village, Harvest, Iron }
+
     public partial class Town
     {
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
         public int Day = 1, DayTick, MealsServed, LastSupper;
         public bool PackedSupper;
-        public bool Guidance = true, ForgeGuide, FoundSeeds, DeliveredGrain;
+        public bool FoundSeeds, DeliveredGrain;
+        public Lesson Tutorial;
+        public int LessonPage;
+        public const int RolePages=5;
+        public void SetLesson(Lesson lesson)
+        {
+            Tutorial=lesson;
+            LessonPage=0;
+        }
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
             Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown) &&
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);

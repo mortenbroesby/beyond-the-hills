@@ -1,10 +1,12 @@
 # Beyond the Hills
 
-[Resident roadmap](openspec/resident-roadmap.md) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
+[Player roadmap](Assets/Resources/Roadmap.txt) · [Resident roadmap](openspec/resident-roadmap.md) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
-Grow a Nordic village from a single hall. Follow eight villagers from their first timber delivery to the bakery's first four loaves. Keep building and refine the routes as your settlement grows.
+Spend a day fishing as a resident or plan a Nordic village. Switch roles in the same valley and watch what happens to the supplies you bring home.
+
+**About & roadmap** on the first title screen and in Settings shows [what you can play and where the game may go](Assets/Resources/Roadmap.txt). The game reads this file directly. To update the roadmap, separate pages with one blank line. Each page has five lines in order, a status followed by two heading and paragraph pairs. Keep each paragraph on one line and check the portrait layout. Changes ship with the next build.
 
 ![A working settlement in the Unity player](captures/Nordic-Village.jpg)
 
@@ -21,6 +23,16 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [choose difficulty and role](captures/ChooseRole.png). **Next** reveals Willow Inlet. **Maps** returns to the same page. **Continue** takes you straight back to the same valley and role. A new valley replaces the old save when you start a role.
+
+### Free play and tutorials
+
+**Free play** is selected when you choose a role. Start as a resident and walk into the mist, tap **Fish** or gather seeds on your first day. In Village, plan at your own pace. Difficulty still determines supplies, buildings and supper.
+
+For a guided start, select **Tutorial** before choosing your role. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
+
+- [Life as a resident](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and changing roles.
+- [Run the village](captures/VillageLesson.png) covers the camp or hall, logs, planks, bridges and supper.
+- To start again, open **Tools → Tutorials** as a resident or **More → Tutorials** in Village. Both roles can also tap the day and choose **Tutorials**. Switch roles to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
 
 ### Difficulty
 
@@ -57,7 +69,7 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Follow the first harvest or close it with **×** for one suggested action. [**Tools**](captures/ResidentDrawer.png) holds other jobs and **Pack** shows what you carry.
+- **Resident** puts you in [Marta’s shoes](captures/ResidentWork.png). Liv plans the village. Walk with the stick or tap a path. Tap **Fish** to walk to a nearby fishing spot. Direct actions work with lessons on or off. [**Tools**](captures/ResidentDrawer.png) holds other jobs and **Pack** shows what you carry.
 - **Village** puts [construction first](captures/VillagePlan.png). You decide what to build. Liv waits until you return to personal play. Check free planks, stone, bread and beds compared with population. Tap a stock for details. **Plan site** opens a preview. **Inspect** takes you to the current job.
 
 Use **Village → Manage village** to return a resident to ordinary work. **Keep playing** preserves their selection. **Play as Marta** brings you back and resumes the appointed steward. Pan, zoom and quarter turns keep your role. Tap the day for the daily report. The line under the day shows how far through it you are.
@@ -94,7 +106,7 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Fishing for supper
 
-- **Resident** · Choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
+- **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from eight seconds to as little as five. The resident carries the fish home and stays under your control.
 - **Village** · Choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
 Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
@@ -114,7 +126,7 @@ The first farm delivery wakes the [hill keeper](captures/RiverKeeper.png). Tap t
 
 ### Your first supper
 
-Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as Marta. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
+For a five-step first harvest, choose **Tools → Tutorials → First harvest** as a resident. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
 
 1. Drag the stick, use WASD or tap a path to [take your first steps](captures/FirstSteps.png).
 2. Choose **[Show patch](captures/Lesson.png)**. Tap **Seeds** in the meadow and confirm **Gather**.
@@ -122,9 +134,9 @@ Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as 
 4. When the grain turns gold, **Show crop** selects it for harvest. Choose **To hall** to deliver it or **Pack** to carry it yourself.
 5. If you packed the grain, **Go home** and give it to the hall to release its seed. Open **Village life** to see who needs food and shelter.
 
-These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, tap the day and choose **Show tips**. The setting is saved with the valley.
+These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → Tutorials → First harvest**. The setting is saved with the valley.
 
-**Try working without tips.** Close Liv’s lesson with **×**. Tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel without spending a seed.
+**Try working in [free play](captures/FreeResident.png).** Tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant · 1 seed** starts the walk. Steer away before arrival to cancel without spending a seed.
 
 **Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
 
@@ -202,7 +214,7 @@ At the hall, select a neighbour who is available there to [give, take or swap to
 
 ### Mine and refine
 
-For a guided trip, tap the day and choose [**Iron tips**](captures/IronLesson.png). The prompts follow your supplies and equipment. Hide them with **×**, resume with **Show tips** or switch to **Crop tips** in the day report.
+For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
 2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.

@@ -11,6 +11,7 @@ namespace Hills
             else StartValley(saved);
         }
 
+        bool teachRole;
         Difficulty difficulty=Difficulty.Normal;
 
         void BeginRole(bool village)
@@ -23,6 +24,12 @@ namespace Hills
                 Centre();
                 world.Size=zoom;
             }
+            if(teachRole)
+            {
+                town.SetLesson(village ? Lesson.Village : Lesson.Resident);
+                toast="";
+            }
+            teachRole=false;
             if(replace) Save();
         }
 
@@ -69,7 +76,11 @@ namespace Hills
             }
             if(Choice(false)) { BeginRole(false); return; }
             if(Choice(true)) { BeginRole(true); return; }
-            if(Button(W/2-66,y+height-49,132,"Maps",size:16)) Back();
+            float bottom=y+height-52;
+            if(Button(x+6,bottom,78,"Maps",size:15)) Back();
+            float option=(width-100)/2;
+            if(Button(x+89,bottom,option,"Free play",!teachRole,size:16)) teachRole=false;
+            if(Button(x+94+option,bottom,option,"Tutorial",teachRole,size:16)) teachRole=true;
         }
 
         void RoleHeader()
@@ -107,7 +118,8 @@ namespace Hills
         void ResidentHud()
         {
             bool tending=gardenTool!=PlotKind.Walk;
-            if(!paused && !ShowingNotice && town.Guidance) ValleyLesson();
+            if(!ShowingNotice && town.Tutorial==Lesson.Resident) RoleLesson();
+            if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(CanTurnMap)
             {
                 float row=H-(tending ? 175 : narrow ? 268 : 71);
