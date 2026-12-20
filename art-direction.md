@@ -14,7 +14,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
-**Village knowledge · Unity trial.** The owner chose the original illustrated atlas over the three interface studies and requested a quieter palette. Compare [portrait](captures/KnowledgePhone.png) and [landscape](captures/Knowledge.png). Use the same stone and timber border, Bree Serif lettering and workshop sprites as the village. Keep the centre of the painted meadow open for the branching paths. Pine marks the inspected study and gold marks work in progress. The generated meadow and school icon complement the existing sprites. The [House of Learning](captures/LearningHouse.png) uses a red timber shell, slate roof and an amber lantern to signal occupancy. The text, progress, portraits and buildings are live game elements. Wider adoption awaits review.
+**Village knowledge · Unity trial.** The owner chose the original illustrated atlas over the three interface studies and requested a quieter palette. Compare [portrait](captures/KnowledgePhone.png) and [landscape](captures/Knowledge.png). Use the same stone and timber border, Bree Serif lettering and workshop sprites as the village. Keep the centre of the painted meadow open for the branching paths. Slate marks the inspected study and gold marks work in progress. The generated meadow and school icon complement the existing sprites. The [House of Learning](captures/LearningHouse.png) uses a red timber shell, slate roof and an amber lantern to signal occupancy. The text, progress, portraits and buildings are live game elements. Wider adoption awaits review.
 
 **Garden study · pending review.** Compare [Marta planting](captures/FieldShoot.png), [golden ears from behind the hall](captures/FieldTurn1.png) and [the bundle in her arms](captures/FieldLoad.png). Check whether the green shoots stand apart from the grass and the tied stalks read as grain at normal play size. These are staged player captures for the [garden trial](openspec/changes/grow-resident-garden/tasks.md).
 
@@ -32,7 +32,9 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ### Resident, menu and interface study
 
-[Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. These interface treatments await owner selection. The existing shared interface remains in effect.
+[Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. The owner retained orange actions and rejected brown and studded green controls. Use muted slate on secondary surfaces, leaving the weathered timber and brass on the surround. Use a raised chipped amber face, outlined cream type and visible travel under pressure for Play and primary actions. Keep the existing type and illustrated surrounds. The three study layouts remain proposals.
+
+Use the [1080p study panel](captures/Knowledge.png) to check the scholar against the painted ridge, the benefit, time left and the action. On [narrow screens](captures/KnowledgePhone.png) keep the details below the map and use a compact portrait. Compare the [main action](captures/PortraitTitle.png), [project list](captures/Build.png), [inventory wells](captures/Pack.png) and [metalwork](captures/Forge.png) at their intended sizes. Generate both the control atlas and study backdrop with `uv run Tools/carve-controls.py`. Render lettering at the display scale and keep the hit areas in logical units.
 
 ![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
 
