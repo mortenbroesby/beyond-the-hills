@@ -12,3 +12,7 @@ Unity 6000.3.31f1, Intel Mac, 1280 × 720, v1.0, integrated with ea1523f. Ran `d
 [Log pickup](../../../captures/TimberLog.png) · Restored planks at [2.4](../../../captures/TimberPlank23.png), [7.5](../../../captures/TimberPlank24.png) and [16](../../../captures/TimberPlank25.png).
 
 Planks overlap as the group leaves the hall. At valley scale individual loads are hard to distinguish. Painted hands still lack depth. Review spacing, grip and motion before accepting the silhouette. No claim of production art approval or Windows or physical phone acceptance.
+
+## Web evidence · 20 December 2026
+
+`ValleyBuild.Web` passed. Chrome with touch emulation and software WebGL showed the version on the loader and title in portrait (390 × 844) and landscape (844 × 390). Tapping Play opened Marta’s first harvest. Headless Chrome reported an AudioContext device or renderer error. Web audio, physical phone performance and a web timber journey remain unverified.
