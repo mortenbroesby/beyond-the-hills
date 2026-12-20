@@ -6,6 +6,10 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         const int QuickCount=6;
+        // Grain is the largest stack. Larger values still display in full.
+        static readonly string[] slotNumbers=new string[51];
+        static string SlotNumber(int value) => (uint)value<slotNumbers.Length
+            ? slotNumbers[value] ??= value.ToString() : value.ToString();
         Texture2D packArt;
 
         static string ItemName(PackSlot item) => item.Empty ? "Empty" :
@@ -56,7 +60,7 @@ namespace Hills
             {
                 if(!item.Empty) Box(new Rect(r.x+2,r.y+2,15,17),Ink,4);
                 Label(r.x+(item.Empty ? 0 : 2),r.y+(item.Empty ? -1 : 1),item.Empty ? r.width : 15,
-                    item.Empty ? r.height : 18,(index+1).ToString(),item.Empty ? 17 : 13,true,chosen ? Gold : Cream);
+                    item.Empty ? r.height : 18,SlotNumber(index+1),item.Empty ? 17 : 13,true,chosen ? Gold : Cream);
             }
             if(item.Tool!=Gear.None)
             {
@@ -70,7 +74,7 @@ namespace Hills
             else if(!item.Empty)
             {
                 Box(new Rect(r.xMax-25,r.yMax-22,23,19),Ink,4);
-                Label(r.xMax-25,r.yMax-23,23,20,item.Count.ToString(),15,true,Cream);
+                Label(r.xMax-25,r.yMax-23,23,20,SlotNumber(item.Count),15,true,Cream);
             }
             return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }

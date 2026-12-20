@@ -225,6 +225,12 @@ namespace Hills
                     case 12:
                         StartValley();
                         world.VerifyTerrainWindow();
+                        if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
+                           DayLabel(1,"Midday")!="Day 1 · Midday" || DayLabel(1,"")!="Day 1" ||
+                           DayLabel(2,"")!="Day 2" || DayLabel(2,"Morning")!="Day 2 · Morning")
+                            throw new Exception("Stale day or phase");
+                        if(SlotNumber(1)!="1" || SlotNumber(50)!="50" || SlotNumber(51)!="51")
+                            throw new Exception("Stale slot count");
                         if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
                         break;
                     case 14: Shot("Arrival"); break;

@@ -88,12 +88,25 @@ namespace Hills
             Box(new Rect(x,y+3,w,h),new Color(.06f,.025f,.01f,.55f),5);
             FramePanel(r);
         }
+        // IMGUI's string overload builds whitespace-padded text on every draw.
+        // Reuse a bounded set by draw order and always supply the current text.
+        readonly GUIContent[] mapLabels=new GUIContent[32];
+        int labelIndex;
+
         void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null)
         {
             font.fontSize=size;
             font.normal.textColor=c??Cream;
             font.font=lettering;
-            GUI.Label(new Rect(x,y,w,h),s,font);
+            var rect=new Rect(x,y,w,h);
+            if(panel!=Panel.Map || labelIndex>=mapLabels.Length)
+            {
+                GUI.Label(rect,s,font);
+                return;
+            }
+            var content=mapLabels[labelIndex++] ??= new GUIContent();
+            content.text=s;
+            GUI.Label(rect,content,font);
         }
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44)
         {
@@ -112,6 +125,7 @@ namespace Hills
             if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
             if(Event.current.type==EventType.Repaint) zones.Clear();
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
+            labelIndex=0;
             LayoutHud();
             if(!playing)
             {
