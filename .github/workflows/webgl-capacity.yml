@@ -1,8 +1,5 @@
 name: WebGL capacity
 on:
-  push:
-    branches: [codex/cloud-webgl]
-    paths: [.github/workflows/webgl-capacity.yml]
   workflow_dispatch:
 permissions: {}
 jobs:

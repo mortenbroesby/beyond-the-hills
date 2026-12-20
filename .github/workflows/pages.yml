@@ -1,5 +1,10 @@
 name: Publish valley
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -22,17 +27,39 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools
       - name: Fetch released Web player
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
+          bash Tools/check-release-order.sh "$TAG"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern valley.zip
           unzip -q valley.zip -d site
           test -s site/index.html && test -s site/Build/Web.wasm && test -s site/Build/Web.data
-          jq -e --arg version "$TAG" '.version == $version' site/version.json
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          jq -e --arg version "$TAG" --arg sha "$sha" '.version == $version and .commit == $sha' site/version.json
+          if [[ $GITHUB_EVENT_NAME == push ]]; then test "$sha" = "$GITHUB_SHA"; fi
+          grep -Fq "?v=$sha" site/index.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the deployed release on both domains
+        run: |
+          sha=$(jq -r .commit site/version.json)
+          for base in https://mortenbroesby.github.io/beyond-the-hills https://beyond-the-hills.vercel.app; do
+            for attempt in {1..24}; do
+              if curl -fsSL --max-time 10 "$base/version.json?v=$sha" | cmp - site/version.json &&
+                 curl -fsSL --max-time 10 "$base/?v=$sha" | cmp - site/index.html; then
+                echo "Verified $base at $sha"
+                break
+              fi
+              if [[ $attempt == 24 ]]; then exit 1; fi
+              sleep 5
+            done
+          done
