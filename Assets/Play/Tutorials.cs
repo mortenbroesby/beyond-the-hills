@@ -5,6 +5,16 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        static readonly string SawmillLesson = SawmillHint();
+
+        static string SawmillHint()
+        {
+            var batch=ProductionCatalog.Batch(Good.Plank);
+            string logs=batch.Amount==1 ? "one log" : batch.Amount+" logs";
+            string planks=batch.Yield==1 ? "one plank" : batch.Yield==2 ? "two planks" : batch.Yield+" planks";
+            return $"Place a sawmill on level land. A worker turns {logs} into {planks}.";
+        }
+
         void StartTutorial(Lesson lesson)
         {
             town.SetLesson(lesson);
@@ -107,7 +117,7 @@ namespace Hills
                 var site=town.Sites.Find(s=>s.Kind==kind);
                 string hint=!town.HallReady ? "After the hall is ready, use Build to choose a level site." :
                     site==null ? logs ? "Select Build, then Woodcutter. Tap level land and confirm Build here." :
-                        "Place a sawmill on level land. A worker turns one log into two planks." :
+                        SawmillLesson :
                     !site.Complete ? "Follow the plank from the hall. Tap the site to inspect the job." :
                     logs ? "Tap the woodcutter to check logs and set village haulers. They supply sawmills." :
                         "The sawmill supplies new planks for homes and bridges.";

@@ -100,14 +100,11 @@ namespace Hills
             return true;
         }
 
-        public static int Price(Good good,bool buy) => good switch
+        public static int Price(Good good,bool buy)
         {
-            Good.Log or Good.Stone or Good.Grain => buy ? 2 : 1,
-            Good.Plank or Good.Flour => buy ? 4 : 2,
-            Good.Bread => buy ? 5 : 3,
-            Good.Biscuit => buy ? 7 : 4,
-            _ => 0
-        };
+            var item = ProductionCatalog.Item(good);
+            return buy ? item.Buy : item.Sell;
+        }
 
         public string TradeIssue(Good good,bool buy)
         {

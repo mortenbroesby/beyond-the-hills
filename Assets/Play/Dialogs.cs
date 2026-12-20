@@ -355,14 +355,7 @@ namespace Hills
                 var art=new Rect(row.x+6,row.y+6,88,88);
                 GUI.DrawTexture(Pixels(art),world.BuildChoice(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
-                string job=project switch {
-                    Kind.Cottage=>"House two villagers",
-                    Kind.Fishery=>"Catch fish by the river",
-                    Kind.School=>"Study with one villager",
-                    Kind.Warehouse=>"Store extra supplies",
-                    null=>"Cross the river",
-                    _=>Jobs[(int)project.Value]
-                };
+                string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
                 float left=row.x+96, span=row.width-102;
                 Caption(left,row.y+8,span,26,name,project==Kind.School?17:20,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);

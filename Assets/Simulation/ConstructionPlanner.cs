@@ -109,7 +109,7 @@ namespace Hills
             this.supply = supply;
         }
 
-        public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
+        public static int StoneCost(Kind kind) => ProductionCatalog.Building(kind).Stone;
         uint Preference(int key) => SettlementOrder.Preference(seed, round, key);
 
         static int Fact(Kind kind) => 1 << (int)kind;
