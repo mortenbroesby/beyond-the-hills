@@ -8,6 +8,7 @@ namespace Hills
         void StartTutorial(Lesson lesson)
         {
             town.SetLesson(lesson);
+            if(lesson!=Lesson.Off) Deselect();
             Open(Panel.Map);
             toast="";
         }

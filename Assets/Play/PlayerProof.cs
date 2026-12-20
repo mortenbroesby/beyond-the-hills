@@ -1702,7 +1702,10 @@ namespace Hills
                     case 379:
                         if(!town.FishFromShore()) throw new Exception("Day one free fishing");
                         Advance(1);
+                        site=0;
+                        Open(Panel.Tutorials);
                         StartTutorial(Lesson.Resident);
+                        if(site>=0 || follow>=0 || panel!=Panel.Map) throw new Exception("Inspector hid lesson");
                         TurnLesson(1);
                         if(town.Workers[0].Task!=Work.Fishing || !Save()) throw new Exception("Tutorial interrupted cast");
                         StartValley(saved);
