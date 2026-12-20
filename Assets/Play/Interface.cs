@@ -96,18 +96,29 @@ namespace Hills
 
         void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null)
         {
-            font.fontSize=size;
             font.normal.textColor=c??Cream;
             font.font=lettering;
             var rect=new Rect(x,y,w,h);
-            if(panel!=Panel.Map || labelIndex>=mapLabels.Length)
+            GUIContent content=null;
+            if(panel==Panel.Map && labelIndex<mapLabels.Length)
             {
-                GUI.Label(rect,s,font);
-                return;
+                content=mapLabels[labelIndex++] ??= new GUIContent();
+                content.text=s;
             }
-            var content=mapLabels[labelIndex++] ??= new GUIContent();
-            content.text=s;
-            GUI.Label(rect,content,font);
+            // Rasterize the font at display density. Invert only the extra
+            // glyph scale, leaving the same wrapping and logical hit areas.
+            bool dense=scale>1.1f && Event.current.type==EventType.Repaint;
+            var matrix=GUI.matrix;
+            font.fontSize=dense ? RoundToInt(size*scale) : size;
+            if(dense)
+            {
+                float factor=(float)font.fontSize/size;
+                GUI.matrix=matrix*Matrix4x4.Scale(new Vector3(1/factor,1/factor,1));
+                rect=new Rect(x*factor,y*factor,w*factor,h*factor);
+            }
+            if(content==null) GUI.Label(rect,s,font);
+            else GUI.Label(rect,content,font);
+            if(dense) GUI.matrix=matrix;
         }
         Rect pressedButton;
         int buttonOwner;

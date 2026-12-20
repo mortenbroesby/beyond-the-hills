@@ -5,6 +5,8 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        // A 128-point study icon at phone density can span 288 pixels.
+        static int PortraitPixels => Mathf.Min(Screen.width/390f,Screen.height/560f)>1.5f ? 288 : 192;
         readonly Dictionary<(Kind?,int),RenderTexture> buildPictures=new();
         Material catalogueSurface,unavailable;
         readonly Dictionary<(Texture,Rect),RenderTexture> lockedPictures=new();
@@ -21,7 +23,7 @@ namespace Hills
         {
             var key=(source,pixels);
             if(lockedPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
-            if(!picture) picture=Keep(new RenderTexture(192,192,0));
+            if(!picture) picture=Keep(new RenderTexture(PortraitPixels,PortraitPixels,0));
             if(!unavailable) unavailable=Keep(new Material(Resources.Load<Shader>("Unavailable")));
             unavailable.SetVector("_Region",new Vector4(pixels.x/source.width,1-pixels.yMax/source.height,
                 pixels.width/source.width,pixels.height/source.height));
@@ -77,7 +79,7 @@ namespace Hills
                 }
                 camera.transform.position=camera.transform.rotation*(bounds.center-Vector3.forward*16);
                 camera.orthographicSize=Mathf.Max(bounds.extents.x,bounds.extents.y)*1.06f;
-                if(!picture) picture=Keep(new RenderTexture(192,192,16));
+                if(!picture) picture=Keep(new RenderTexture(PortraitPixels,PortraitPixels,16));
                 camera.targetTexture=picture;
                 camera.Render();
                 buildPictures[key]=picture;

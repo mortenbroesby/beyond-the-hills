@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D meadow,schoolArt;
+        Texture2D meadow,schoolArt,studyHills;
         static readonly Color MutedText=new Color32(205,209,211,255);
         void LockedPanel(Rect r,bool focus=false)
         {
@@ -23,6 +23,7 @@ namespace Hills
         void OpenKnowledge()
         {
             if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
+            if(!studyHills) studyHills=Resources.Load<Texture2D>("StudyHills");
             inspected=town.Topic;
             Open(Panel.Knowledge);
         }
@@ -41,7 +42,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             Label(x+44,y,width-88,46,"Village knowledge",24,true,Cream);
-            if(Dismiss(new Rect(x+width-44,y,44,44))) { Map(); return; }
+            if(Button(x+width-44,y,44,"×",size:24)) { Map(); return; }
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
             GUI.DrawTexture(new Rect(x,y,w,h),meadow,ScaleMode.ScaleAndCrop);
@@ -97,17 +98,20 @@ namespace Hills
                 Study.Milling=>"Each grain yields 2 flour instead of 1.",
                 _=>"3 planks per log · Unlocks warehouse"
             };
-            Inset(new Rect(x,y,width,height),Pine);
+            // The chapter illustration is independent of the action textures.
+            // Leave room for two lines of explanation on wide layouts.
+            Box(new Rect(x,y,width,height),new Color32(87,111,135,255),5);
+            Box(new Rect(x+1,y+1,width-2,height-2),new Color32(30,44,63,255),4);
+            float mid=x+width/2;
             if(!narrow)
             {
-                if(scholar>=0) Portrait(scholar,x+width/2-53,y+26,106);
-                else WorkshopPicture((int)Kind.School,new Rect(x+width/2-53,y+26,106,106));
-                y+=152;
+                GUI.DrawTexture(new Rect(x+2,y+2,width-4,146),studyHills);
+                if(scholar>=0) Portrait(scholar,mid-62,y+20,124);
+                else WorkshopPicture((int)Kind.School,new Rect(mid-62,y+19,124,124));
+                Inlay(x+14,y+144,width-28);
             }
-            float gap=narrow?0:14;
-            Label(x,y+5,width,30,StudyName(inspected),22,true,Gold);
-            Label(x,y+35+gap,width,25,benefit,15);
-            y+=62+2*gap;
+            Label(x+6,y+(narrow?4:154),width-12,30,StudyName(inspected),narrow?21:23,true,Gold);
+            Label(x+8,y+(narrow?32:187),width-16,narrow?28:46,benefit,narrow?15:17);
             int school=town.SchoolIndex;
             Site house=school<0 ? null : town.Sites[school];
             bool ready=house!=null && house.Complete && !house.Suspended;
@@ -116,14 +120,21 @@ namespace Hills
                 house.Suspended?"School suspended":!house.Complete?"School under construction":
                 scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
                 (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
-            if(narrow && scholar>=0 && !done && !locked) Portrait(scholar,x+12,y,36);
-            Label(x+20,y,width-40,34,status,16);
-            y+=38+gap;
-            Box(new Rect(x+18,y,width-36,7),Ink,3);
-            if(work>0) Box(new Rect(x+18,y,(width-36)*work/cost,7),Gold,3);
-            Label(x,y+9,width,22,done?"Study complete":
+            bool showFace=narrow && scholar>=0 && !done && !locked;
+            float statusY=y+(narrow?60:244);
+            if(showFace) Portrait(scholar,x+12,statusY,36);
+            Label(x+(showFace?46:10),statusY,width-(showFace?56:20),36,status,16,true,Cream);
+            float bar=y+(narrow?100:294),span=width-36;
+            Box(new Rect(x+16,bar-2,span+4,12),new Color32(13,23,37,255),5);
+            if(work>0)
+            {
+                float filled=Max(2,span*work/cost);
+                Box(new Rect(x+18,bar,filled,8),new Color32(227,139,37,255),4);
+                Box(new Rect(x+18,bar,filled,3),Gold,2);
+            }
+            Label(x,bar+10,width,22,done?"Study complete":
                 (paused?"Time paused · ":"")+CeilToInt((cost-work)/20f)+" s of study left",15);
-            y+=35+gap;
+            y+=height-(narrow?51:65);
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
             Kind? reward=inspected switch {
                 Study.Practice=>Kind.Fishery,
