@@ -38,3 +38,10 @@ Village road planning SHALL show the route, trip benefit and a separate confirma
 
 - **WHEN** planning from the village on phone or desktop
 - **THEN** projection follows the active camera and the controls leave the route adjustable without an accidental order
+
+#### Scenario: Connecting workplaces
+
+- **WHEN** a player chooses the hall gate shortcut or selects a building body as an endpoint
+- **THEN** the endpoint uses the same gate as carriers, and the player still needs to confirm the proposal
+- **WHEN** an intermediate building blocks the route
+- **THEN** it cannot be paved through

@@ -9,3 +9,7 @@ Compute fastest walk time between the chosen endpoints through the real pathfind
 ## Tradeoff
 
 Unpaved carries stay legal under decision 02. An empty road can still be a poor investment of space. No new economic constraint or dependency on road access is introduced.
+
+## Real journeys
+
+Workers approach a worksite at (X, Z + 1). Let the player start from the hall gate directly, or select a building footprint as an endpoint to use its gate. Only the endpoint snaps. Intermediate buildings still block the line. Leave side access strips selectable. Compare each endpoint trip before confirmation. Use an outline for every cell on the terrain and a broken outline on an invalid proposal.
