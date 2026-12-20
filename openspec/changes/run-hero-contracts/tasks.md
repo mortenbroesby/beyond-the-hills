@@ -1,0 +1,5 @@
+- [ ] 1. Test the first journey on each valley, including refusal, interruption, dawn and reloading.
+- [ ] 2. Add the contract and reputation to the simulation and same-build checkpoint checks.
+- [ ] 3. Connect the post board, directions and explicit hand-in. Verify the player journey on both Mac layouts.
+- [ ] 4. Validate strict OpenSpec, cumulative coverage and Release groups. Record captures and update A8.
+- [ ] 5. Play on a physical phone and assess reward balance and deadline clarity.
