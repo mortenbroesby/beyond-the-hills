@@ -12,12 +12,21 @@ namespace Hills
             Box(r,focus?Color.white:new Color32(112,117,118,255),5);
             Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color32(47,51,53,255),4);
         }
-        static string BuildingName(Kind kind) => kind switch
+        static string BuildingName(Kind kind) => ProductionCatalog.Building(kind).Name;
+        // Build study labels once. Both studies add one unit to the base yield.
+        static readonly string MillingRate = StudyRate(Good.Flour);
+        static readonly string SawingRate = StudyRate(Good.Plank);
+
+        static string StudyRate(Good product, bool announcement=false)
         {
-            Kind.School=>"House of Learning",
-            Kind.Fishery=>"Fisher hut",
-            _=>kind.ToString()
-        };
+            var batch=ProductionCatalog.Batch(product);
+            string input=product==Good.Flour ? "grain" : batch.Amount==1 ? "log" : "logs";
+            if(batch.Amount>1) input=batch.Amount+" "+input;
+            string output=product==Good.Flour ? "flour" : "planks";
+            string count=announcement && batch.Yield==1 ? "Two" : (batch.Yield+1).ToString();
+            return $"{count} {output} per {input}";
+        }
+
         Study inspected;
 
         void OpenKnowledge()
@@ -96,8 +105,8 @@ namespace Hills
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
                 Study.Practice=>"Unlocks the fisher hut and two studies.",
-                Study.Milling=>"Mill 2 flour per grain.",
-                _=>"3 planks per log · Unlocks warehouse"
+                Study.Milling=>"Mill "+MillingRate+".",
+                _=>SawingRate+" · Unlocks warehouse"
             };
             // The chapter illustration is independent of the action textures.
             // Leave room for two lines of explanation on wide layouts.
@@ -117,7 +126,7 @@ namespace Hills
             Site house=school<0 ? null : town.Sites[school];
             bool ready=house!=null && house.Complete && !house.Suspended;
             string status=done?"Learned":locked?"Learn Workshop practice first":
-                !town.HallReady?"Build the hall to begin":house==null?"Needs a House of Learning":
+                !town.HallReady?"Build the hall to begin":house==null?"Needs a "+BuildingName(Kind.School):
                 house.Suspended?"School suspended":!house.Complete?"School under construction":
                 scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
                 (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
@@ -146,7 +155,7 @@ namespace Hills
             if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View Workshop practice";
             else if(!town.HallReady) action="Found the village";
-            else if(house==null) action="Build House of Learning · 1 plank";
+            else if(house==null) action="Build "+BuildingName(Kind.School)+" · 1 plank";
             else if(!ready) action="View school";
             else if(active) action="Pause and release";
             else if(scholar>=0) action="Switch study";

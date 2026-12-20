@@ -343,6 +343,8 @@ Autosave runs every minute of simulation time. Save before closing a browser tab
 
 ## Build and check
 
+See [Tune village production](Economy/README.md) to edit building costs, pack sizes, trading prices and workshop batches.
+
 Use Unity 6000.3.31f1 with Mac and Web support and .NET 8 for the independent simulation tests. Open the repository root in Unity, load Assets/Valley.unity and press Play. The scene starts through [ValleyGame](Assets/Play/ValleyGame.cs). Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected. For unattended builds, close the project in the Editor and set U to the Unity executable.
 
 ```sh
