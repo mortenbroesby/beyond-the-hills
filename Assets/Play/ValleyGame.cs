@@ -78,6 +78,7 @@ namespace Hills
 
         void ClearScene()
         {
+            if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
             town=null;
@@ -125,7 +126,7 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
-            if(panel==Panel.Cottage) { visit=null; Map(); Deselect(); return; }
+            if(panel==Panel.Cottage) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
@@ -279,6 +280,7 @@ namespace Hills
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
             if(panel==Panel.Mine || panel==Panel.Cottage)
             {
+                if(panel==Panel.Cottage) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 Advance(Min(.25f,Time.unscaledDeltaTime));
                 return;
@@ -385,6 +387,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             world.Refresh(paused ? 0 : dt,reduced);
+            if(panel==Panel.Cottage) AdvanceRoom(dt);
         }
 
         Vector2 press,last;

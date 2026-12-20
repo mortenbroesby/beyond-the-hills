@@ -120,6 +120,7 @@ namespace Hills
             {
                 if(panel==Panel.Map) Hud();
             }
+            if(panel==Panel.Cottage) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Roles) RoleChoice();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
@@ -191,7 +192,11 @@ namespace Hills
                 for(int i=0;i<5;i++)
                     Box(new Rect(c.x+direction*i-1,c.y-16+i,2,11-2*i),Cream,0);
             }
-            if(GUI.Button(hit,GUIContent.none,GUIStyle.none)) TurnView(direction);
+            if(GUI.Button(hit,GUIContent.none,GUIStyle.none))
+            {
+                if(panel==Panel.Cottage) world.TurnRoom(direction);
+                else TurnView(direction);
+            }
         }
 
         void WalkControls()

@@ -110,6 +110,20 @@ var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(hous
 Check(restoredHouse.Stool==3 && new Site().Stool==-1,"Layout belongs to the cottage");
 visit.Remove();
 Check(visit.Step(3) && rooms.AtDoor(houseSite) && rooms.Beds==2,"Clear floor, safe exit");
+for(int stool=0;stool<9;stool++)
+{
+    if(stool==CottageVisit.Door) continue;
+    var room=new CottageVisit(new Site());
+    Check(room.Place(stool) && room.NextStep(stool)==-1 && room.NextStep(9)==-1,"No route into furniture or outside");
+    for(int target=0;target<9;target++)
+    {
+        if(target==stool) continue;
+        for(int hops=0;hops<8 && room.Feet!=target;hops++)
+            Check(room.Step(room.NextStep(target)) && room.Feet!=stool,"Every step follows open floor");
+        Check(room.Feet==target && room.NextStep(target)==-1,"Every open tile reachable");
+    }
+}
+Console.WriteLine("Passed cottage routes around every stool position.");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
 foreach(var land in Enum.GetValues<Valley>())
 {

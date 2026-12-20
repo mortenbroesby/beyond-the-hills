@@ -11,6 +11,27 @@ namespace Hills
         public CottageVisit(Site house) { House=house; }
         public bool CanStep(int cell) => cell>=0 && cell<9 && cell!=House.Stool &&
             Math.Abs(cell%3-Feet%3)+Math.Abs(cell/3-Feet/3)==1;
+        // Walk from the destination back to the visitor, one open neighbour at a time.
+        public int NextStep(int destination)
+        {
+            if(destination<0 || destination>=9 || destination==Feet || destination==House.Stool) return -1;
+            var queue=new int[9];
+            queue[0]=destination;
+            int count=1, seen=1<<destination;
+            for(int i=0;i<count;i++)
+            {
+                int cell=queue[i];
+                if(CanStep(cell)) return cell;
+                for(int n=0;n<9;n++)
+                {
+                    if((seen & (1<<n))!=0 || n==House.Stool ||
+                       Math.Abs(cell%3-n%3)+Math.Abs(cell/3-n/3)!=1) continue;
+                    queue[count++]=n;
+                    seen|=1<<n;
+                }
+            }
+            return -1;
+        }
         public bool Step(int cell)
         {
             if(!CanStep(cell)) return false;
