@@ -1,6 +1,6 @@
 # Beyond the Hills
 
-[Player roadmap](Assets/Resources/Roadmap.txt) · [Resident roadmap](openspec/resident-roadmap.md) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
+[Player roadmap](Assets/Resources/Roadmap.txt) · [Resident roadmap](openspec/resident-roadmap.md) · [Exploration roadmap](openspec/adventure-roadmap.md) · [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
 
 [Play Beyond the Hills](https://beyond-the-hills.vercel.app/) in a browser. The web player supports portrait and landscape layouts. For an iPhone launch without Safari toolbars, open the link in Safari, tap **Share → Add to Home Screen**, turn on **Open as Web App**, then tap **Add**. Launch from the sleeping troll icon. [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27) cover the different Safari layouts. The web app still needs an internet connection. Start in the Home Screen app if you plan to keep a save there.
 
@@ -93,6 +93,18 @@ Normal and Hard start with open water. Easy gives you the first crossing. Open *
 **Build bridge** spends one spare plank and sends a free worker from the hall. The woodcutter and sawmill keep their startup reserve. Watch the [posts and deck](captures/BridgeWork.png) appear as the worker fits the span. Taking control of the builder cancels the job and brings the plank back. Only the [finished deck](captures/BridgeDone.png) carries people and roads. Build a second crossing to shorten a long detour.
 
 In **Stone Crown**, walk northwest toward the coast from the hall. The beach near (−12, −28) is reachable without a bridge. Fish from dry sand or explore the river mouth. The sea limits roads and settlement growth. [Phone crossing](captures/PortraitBridgePlan.png) · [Phone beach](captures/PortraitCoast.png)
+
+### Follow a rumour
+
+Play as a **Resident** and open **Tools → Rumours**. Use the arrows to read three leads and choose **Follow the rumour**. Your resident walks there. You can also find the sites yourself by exploring the mist on the starting side of the river. Walking reveals terrain. It never picks a reward.
+
+| What you find | What to do |
+| --- | --- |
+| [The pine stone](captures/TrailRune.png) | Choose **Read carving**. [Reveal land beyond or take one stone](captures/RuneChoice.png). This choice is shared by the valley. |
+| [The red coffer](captures/TrailChest.png) | Inspect the treasure, then decide whether to take the parcel into your pack. |
+| [The lost cabin](captures/TrailCabin.png) | Inspect the door, enter and [search the chest](captures/LostCabin.png). Leave through the same door. This ruin provides no housing. |
+
+A new valley rolls the positions, clue order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. A different resident can finish an unclaimed lead but cannot claim a second reward. Return to the hall to share your supplies.
 
 ### Paths beyond the bridge
 

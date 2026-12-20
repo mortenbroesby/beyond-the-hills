@@ -138,7 +138,7 @@ namespace Hills
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
                 var piece=furniture[used];
-                var model=item==Furnishing.Bed ? bedMesh : chestMesh;
+                var model=item==Furnishing.Bed ? bedMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=Vector3.one*PieceScale(item);

@@ -17,7 +17,13 @@ namespace Hills
         void EnterRoom(Site house)
         {
             if(!town.AtDoor(house)) return;
-            visit=new RoomVisit(house);
+            OpenRoom(new RoomVisit(house));
+        }
+
+        void OpenRoom(RoomVisit room)
+        {
+            if(room==null) return;
+            visit=room;
             CancelPlacement();
             selectedFurniture=-1;
             confirmSleep=false;
@@ -129,16 +135,28 @@ namespace Hills
             var house=visit.House;
             Card(x,8,364,60);
             Portrait(town.Controlled,x+5,10,52);
-            Label(x+57,10,191,28,RoomName(house),19,true,Gold);
+            Label(x+57,10,191,28,visit.Ruin!=null ? "Lost cabin" : RoomName(house),19,true,Gold);
             Label(x+57,36,191,23,"Day "+town.Day+"  ·  "+town.Phase+(paused ? "  ·  Paused" : "  ·  "+speed+"×"),14);
             TurnKey(x+248,10,-1);
             TurnKey(x+304,10,1);
 
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
             bool cottage=house.Kind==Kind.Cottage;
-            bool space=still && visit.Count<RoomVisit.Limit;
+            bool canFurnish=still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
             float y=H-72;
+            if(visit.Ruin!=null)
+            {
+                var find=town.SecretAt(Secret.Cabin);
+                bool space=town.Workers[town.Controlled].Room(find.Loot)>=find.Amount;
+                Label(x,y-34,364,29,roomHint!="" ? roomHint : town.CabinSearched ? "The chest is empty" :
+                    "Under the lid · "+ParcelName(find),16,true,Cream);
+                Card(x,y,364,61);
+                if(Button(x+8,y+8,230,town.CabinSearched ? "Already searched" : !space ?
+                    "Pack full" : "Search chest",true,still && space && !town.CabinSearched,16)) FinishFind(Secret.Cabin);
+                if(Button(x+244,y+8,112,"Outside",size:17)) Back();
+                return;
+            }
             string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
                 roomHint!="" ? roomHint : placing!=Furnishing.None ?
                     (canPlacePiece ? "Tap again to adjust, or confirm below" : "Tap the grid to preview your "+placing.ToString().ToLowerInvariant()) :
@@ -173,9 +191,9 @@ namespace Hills
             }
             else
             {
-                if(cottage && Button(x+8,y+8,102,"Place bed",false,space && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
+                if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
                     { placing=Furnishing.Bed; roomHint=""; }
-                if(Button(x+(cottage?116:8),y+8,cottage?122:230,"Place chest",true,space,16))
+                if(Button(x+(cottage?116:8),y+8,cottage?122:230,"Place chest",true,canFurnish,16))
                     { placing=Furnishing.Chest; roomHint=""; }
             }
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();

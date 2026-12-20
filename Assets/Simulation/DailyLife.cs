@@ -10,6 +10,15 @@ namespace Hills
         public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
+        public readonly Town Ruin;
+        internal RoomVisit(Town town)
+        {
+            Ruin=town;
+            House=new Site { Kind=Kind.Cottage, Complete=true };
+            House.Floor[12]=Furnishing.Chest;
+            IndexFloor();
+        }
+
         public int Count { get; private set; }
         // Floor saves only the first square. Each covered cell points back to its piece.
         readonly int[] anchors=new int[Cells], queue=new int[Cells], parent=new int[Cells];
@@ -100,7 +109,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(!Open(cell) || item==Furnishing.None) return false;
+            if(Ruin!=null || !Open(cell) || item==Furnishing.None) return false;
             House.Floor[cell]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
@@ -113,7 +122,7 @@ namespace Hills
         public void Remove(int cell)
         {
             int anchor=Anchor(cell);
-            if(anchor<0) return;
+            if(Ruin!=null || anchor<0) return;
             House.Floor[anchor]=Furnishing.None;
             IndexFloor();
         }
