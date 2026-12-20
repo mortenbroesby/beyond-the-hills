@@ -24,7 +24,7 @@ namespace Hills
 
         void Reeds(System.Random random,int x,int z)
         {
-            if(!town.FishingSpot(x,z) || Abs(z-town.CrossingZ)<2 || random.Next(3)!=0) return;
+            if(!town.FishingSpot(x,z) || town.Narrow(z) || random.Next(3)!=0) return;
             float side=Sign(x-town.RiverX(z));
             var reed=Place(z%3==0 ? "Yard" : "Riverside",3,x-side*.21f,z,.64f,.22f);
             // Bank cells are reserved, so they bypass the occupied-yard filter.

@@ -66,7 +66,7 @@ namespace Hills
             string hint=ok ? "Site selected" : "Choose open land";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
-                hint=world.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
+                hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :

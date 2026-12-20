@@ -43,12 +43,13 @@ namespace Hills
         int originX=int.MinValue,originZ;
         readonly Vector3[] vertices=new Vector3[(n+1)*(n+1)];
         readonly Color32[] habitats=new Color32[(n+1)*(n+1)];
+        readonly Vector2[] coast=new Vector2[(n+1)*(n+1)];
         readonly Vector2[] channel=new Vector2[(n+1)*(n+1)];
 
         float BankDistance(float x,float z)
         {
             int row=RoundToInt(z);
-            return Abs(x-town.RiverX(row))-town.HalfWidth(row);
+            return Min(town.SeaDistance(RoundToInt(x),row),Abs(x-town.RiverX(row))-town.HalfWidth(row));
         }
 
         // All three passes share this moving window and world-space samples.
@@ -68,11 +69,13 @@ namespace Hills
                     vertices[k]=Ground(col,row);
                     habitats[k]=Habitat(col,row);
                     channel[k]=section;
+                    coast[k]=new Vector2(town.SeaDistance(col,row),0);
                 }
             }
             relief.vertices=vertices;
             relief.colors32=habitats;
             relief.uv=channel;
+            relief.uv2=coast;
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -95,7 +98,6 @@ namespace Hills
                     indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
                 }
             var mesh=relief=Keep(new Mesh { vertices=vertices, triangles=indices });
-            terrain.SetFloat("_Bridge",town.CrossingZ);
             paths=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
             paths.Apply();
@@ -116,7 +118,6 @@ namespace Hills
             // Tint the rendered valley after its upright paintings, before the HUD.
             var evening=Keep(new Material(fog) {renderQueue=3990});
             dusk=Draw("Evening light",mesh,evening);
-            Bridge();
         }
 
         readonly HashSet<Vector2Int> planted=new();
@@ -255,10 +256,34 @@ namespace Hills
             }
         }
 
-        void Bridge()
+        readonly Mesh[] decks=new Mesh[4];
+        int spans,deckStage=-1,workRow;
+        Transform bridgeWork;
+
+        Transform Span(string label,int z,int stage)
         {
-            var root=Root("Bridge",town.CrossingX,town.CrossingZ);
-            Draw("Timber crossing",Keep(BridgeModel.Build()),solidSurface,root);
+            if(!decks[stage]) decks[stage]=Keep(BridgeModel.Build(stage));
+            var root=Root(label,town.RiverX(z),z);
+            Draw("Timber crossing",decks[stage],solidSurface,root);
+            if(town.RiverX(0)<0) root.localRotation=Quaternion.Euler(0,180,0);
+            return root;
+        }
+
+        void Crossings()
+        {
+            while(spans<town.Bridges.Count) Span("Bridge",town.Bridges[spans++],3);
+            var worker=town.BridgeBuilder;
+            int stage=worker==null || worker.Timer==Town.BridgeTicks ? -1 : (Town.BridgeTicks-worker.Timer)*3/Town.BridgeTicks;
+            if(stage==deckStage && (stage<0 || workRow==worker.PickupZ)) return;
+            if(bridgeWork) Destroy(bridgeWork.gameObject);
+            deckStage=stage;
+            if(stage>=0) bridgeWork=Span("Bridge works",workRow=worker.PickupZ,stage);
+        }
+
+        public void PreviewBridge(int z,bool valid)
+        {
+            GuideArea(new GridFootprint((town.RiverX(z)-2)*Town.Subdivisions,z*Town.Subdivisions,
+                5*Town.Subdivisions,Town.Subdivisions),valid);
         }
 
         public static int CottageStyle(int x,int z) => (x+z)&1;

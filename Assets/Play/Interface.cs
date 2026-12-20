@@ -147,6 +147,17 @@ namespace Hills
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
+            if(tool==Tool.Bridge && target.HasValue)
+            {
+                int row=target.Value.y;
+                string issue=town.BridgeIssue(row);
+                StonePanel(new Rect(x,y-60,370,116));
+                Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
+                Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);
+                if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
+                if(Button(x+221,y+4,143,"Cancel")) Map();
+                return;
+            }
             if(tool==Tool.Place)
             {
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y);

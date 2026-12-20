@@ -30,6 +30,7 @@ namespace Hills
             if(Destination!=-1) return "A hero is away";
             if(id==0 && Slate==0 || id==2 && IronSeams==0) return "Deposit exhausted";
             if(id==1 && MillGifts>0) return "Blessed mill loads left · "+MillGifts;
+            if(AcrossRiver(Places[id].X,Places[id].Z)) return "Build a bridge first";
             Good price=Places[id].Price;
             if(price!=Good.None && Available(price)==0)
                 return price==Good.Bread ? "Bake bread first" : "Bake biscuits first";

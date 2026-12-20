@@ -9,14 +9,14 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  float4 _Routes_TexelSize;
- float _Bridge;
  sampler2D _MainTex, _Routes, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; float sea:TEXCOORD5; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
+    o.sea=v.texcoord1.x;
     o.relief=float3(v.texcoord.xy,v.vertex.y);
     o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
@@ -82,6 +82,10 @@ Shader "Valley/Meadow" {
     float river=abs(p.x-i.relief.x+.12*sin(p.y*.82)+.12*sin(p.y*1.7));
     float width=i.relief.y+.69+.08*cos(p.y*.98)+.18*(valleyNoise(p*1.35)-.5);
     float bank=river-width+.14*bend.x+.05*(grit-.5);
+    float beach=i.sea-.48+.21*bend.x+.11*(grit-.5);
+    bank=min(bank,beach);
+    float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
+    land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);
     if(bank<.44) {
         float2 flow=float2(p.x*3.4,(p.y-_Clock*.53)*1.8);
         float eddy=valleyNoise(flow);
@@ -92,12 +96,15 @@ Shader "Valley/Meadow" {
         water+=float3(.04,.085,.12)*eddy+.072*(ripple-.5);
         water+=float3(.44,.55,.54)*glint*(.08+.57*eddy);
         float foam=(1-smoothstep(.015,.23,abs(bank+.12)))*smoothstep(.24,.79,ripple+.25*eddy);
+        float swell=sin(beach*4.3-_Clock*1.6+eddy*2);
+        float blue=1-smoothstep(-8,0,beach);
+        water=lerp(water,float3(.045,.19,.32)+.038*swell+.11*glint,blue);
+        foam+=smoothstep(.76,1,swell)*(1-smoothstep(.25,3,abs(beach)))*(.3+.45*eddy);
         water+=float3(.32,.33,.31)*foam;
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
         land=lerp(land,gravel,1-smoothstep(.03,.24+.19*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
-        float shade=1-smoothstep(.58,.98,abs(p.y-_Bridge-.21));
-        land*=1-.48*shade;
+
     }
     return float4(displayColor(land),1);
  }

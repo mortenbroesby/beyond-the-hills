@@ -12,19 +12,25 @@ namespace Hills
         public int CrossingZ => Map==Valley.Pine ? -5 : Map==Valley.Crown ? 6 : 0;
         public int RiverX(int z) => Land.Stream[Row(z)];
         public int HalfWidth(int z) => Land.Widths[Row(z)];
-        public bool Water(int x,int z) => Abs(x-RiverX(z))<=HalfWidth(z);
+        public int SeaDistance(int x,int z) => z-Land.Coast[Row(x)];
+        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
         static int Row(int n) => Max(0,Min(Width-1,n+Radius));
 
         // One immutable height field per landscape. The two sweeps propagate
         // low points out from the river and cap cardinal grades at one step.
         sealed class Profile
         {
-            public readonly int[] Stream=new int[Width], Widths=new int[Width];
+            public readonly int[] Coast=new int[Width], Stream=new int[Width], Widths=new int[Width];
             public readonly byte[] Heights=new byte[Cells];
 
             public Profile(Town t)
             {
                 bool pine=t.Map==Valley.Pine, crown=t.Map==Valley.Crown;
+                for(int i=0;i<Width;i++)
+                {
+                    int x=i-Radius;
+                    Coast[i]=crown ? -24+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
+                }
                 for(int j=0;j<Width;j++)
                 {
                     int z=j-Radius, d=z-t.CrossingZ;
@@ -36,7 +42,7 @@ namespace Hills
                     for(int i=0;i<Width;i++)
                     {
                         int x=i-Radius, r=Max(Abs(x),Abs(z));
-                        int bank=Max(0,Abs(x-Stream[j])-Widths[j]-1);
+                        int bank=Max(0,Min(z-Coast[i],Abs(x-Stream[j])-Widths[j])-1);
                         double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
                         double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
                         int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);

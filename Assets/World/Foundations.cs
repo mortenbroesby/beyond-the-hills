@@ -9,22 +9,12 @@ namespace Hills
         readonly Dictionary<(Kind,int,int),Mesh> structures=new();
         Mesh wheelMesh,bladeMesh,sailMesh,treadleMesh;
 
-        // The two outer strips of the river reserve are dry banks. The axle
-        // reaches across one of them, leaving both bridge approaches open.
-        public int MillBank(int x,int z)
-        {
-            int dx=town.RiverX(z)-x;
-            if(Abs(dx)!=Town.Parcel/2+2+town.HalfWidth(z) || z==town.CrossingZ || z==town.CrossingZ+1 ||
-               town.RiverX(z)!=town.RiverX(z-1) || town.HalfWidth(z)!=town.HalfWidth(z-1)) return 0;
-            return dx>0 ? 1 : -1;
-        }
-
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
 
         Transform Structure(Kind kind,int x,int z,int stage)
         {
             if(kind==Kind.Hall) return Hall(x,z);
-            int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? MillBank(x,z) : 0;
+            int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
             var key=(kind,stage,style);
             if(!structures.TryGetValue(key,out var model))
             {

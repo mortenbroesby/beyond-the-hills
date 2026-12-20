@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge }
 
     [Serializable]
     public class Recovery
@@ -149,6 +149,7 @@ namespace Hills
         public bool CanPlace(Kind kind, int x, int z)
         {
             if (kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
             var body = Body(x, z);
@@ -501,6 +502,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
+            if(w.Task==Work.Bridge) { FitBridge(w); return; }
             if(w.Task==Work.Fishing) { Cast(w); return; }
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)

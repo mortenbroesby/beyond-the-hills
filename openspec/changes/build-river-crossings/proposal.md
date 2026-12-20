@@ -13,4 +13,4 @@ Start all three valleys without a bridge. Let a player choose narrow sites and o
 
 ## Impact
 
-Decisions 03, 11, 12, 21, 26 and 27. Routing, construction, settlement controls, terrain, map previews and same-build recovery. Preserve the opening timber chain and the existing inland sawmill.
+Decisions 03, 09, 11, 12, 21, 26 and 27. Routing, construction, settlement controls, terrain, map previews and same-build recovery. Preserve the opening timber chain and the existing inland sawmill.

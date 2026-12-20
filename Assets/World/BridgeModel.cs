@@ -9,7 +9,7 @@ namespace Hills
         // Same bank transitions as the worker's foot placement, relative to x=8.
         static float Deck(float x) => SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(x)));
 
-        internal static Mesh Build()
+        internal static Mesh Build(int stage=3)
         {
             var vertices=new List<Vector3>();
             var colours=new List<Color>();
@@ -46,7 +46,7 @@ namespace Hills
             }
 
             const int boards=24;
-            for(int i=0;i<boards;i++)
+            for(int i=0;i<boards*stage/3;i++)
             {
                 float a=-2+i*(4f/boards), b=-2+(i+1)*(4f/boards);
                 // Recessed dark joints hide the water between the boards.
@@ -68,7 +68,7 @@ namespace Hills
                     Beam(x-.051f,x+.051f,-.116f,.37f,z,.102f,Timber());
                     Beam(x-.056f,x+.056f,.31f,.338f,z,.112f,iron);
                     Beam(x-.065f,x+.065f,.365f,.395f,z,.13f,pine);
-                    if(i==2) continue;
+                    if(i==2 || stage<3) continue;
                     // A single low rail leaves the load visible from either bank.
                     Beam(x+.047f,x+.703f,.238f,.296f,z,.064f,Timber());
                     Beam(x,x+.75f,-.105f,-.023f,z,.102f,oak);

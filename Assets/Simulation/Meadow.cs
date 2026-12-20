@@ -148,6 +148,7 @@ namespace Hills
             int x = Parent(gx), z = Parent(gz);
             if (!Inside(x, z)) return "Choose land or the bridge";
             if (tool != PlotKind.Walk && !Known(x,z)) return "Explore this ground first";
+            if (AcrossRiver(x,z)) return "Build a bridge first";
             if (SiteIn(StepArea(x, z), false)) return "Choose ground beside the building";
             if (tool == PlotKind.Walk) return null;
             if (!GardenGround(x,z)) return "Keep building yards, roads and the bridge clear";

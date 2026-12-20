@@ -96,6 +96,45 @@ string Save(Town t) => JsonSerializer.Serialize(t, options);
     Check(t.LastSupper==t.Workers.Count && t.Fish==0 && t.Available(Good.Bread)==4-(t.Workers.Count-1)/2,"Mixed supper saves bread");
     Console.WriteLine("Passed bank fishing, practice, interruption, recovery and mixed supper.");
 }
+{
+    var t=new Town();
+    t.Stock[(int)Good.Bread]=1;
+    Check(!t.Inside(8,0) && !t.SendHero(0,1) && t.Available(Good.Bread)==1 && !t.BuildRoad(6,0,10,0),"No free crossing");
+    Check(!t.BuildBridge(30) && t.BuildBridge(0) && t.BridgeBuilder.Cargo==Good.Plank && t.Available(Good.Plank)==2,"Load at hall");
+    Check(!t.BuildBridge(0) && !t.Inside(8,0),"No duplicate or early crossing");
+    Until(t,()=>t.BridgeBuilder.Timer<Town.BridgeTicks);
+    Check(t.BridgeBuilder.X==7 && !t.Inside(8,0),"Builder reaches the dry bank first");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidBridges(),"Restore work");
+    Until(t,()=>t.Inside(8,0));
+    Check(!t.BuildBridge(5),"Reserve timber chain");
+    t.Stock[(int)Good.Plank]++;
+    float detour=t.TravelTime(7,5,9,5);
+    Check(t.BuildBridge(5),"Order second crossing");
+    Until(t,()=>t.Bridges.Count==2);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidBridges() && t.TravelTime(7,5,9,5)<detour && t.Inside(8,0),"Choose closest deck");
+    Check(t.MillBank(5,5)==0 && t.MillBank(5,6)==0,"Wheel avoids the deck");
+    t.Bridges.Add(5);
+    Check(!t.ValidBridges(),"Reject duplicate spans");
+    Console.WriteLine("Passed bridge delivery, restore, reserve, alternate routes and duplicate rejection.");
+}
+{
+    var t=new Town();
+    Check(t.Place(Kind.Sawmill,5,4) && !t.BuildBridge(4) && !t.BuildBridge(3),"Leave working wheels clear");
+    Check(t.BuildBridge(0),"Order near hall");
+    Until(t,()=>t.BridgeBuilder.Timer<40);
+    Check(t.TakeControl(t.Workers.IndexOf(t.BridgeBuilder)),"Interrupt a builder");
+    Until(t,()=>t.Workers[t.Controlled].Task==Work.Manual);
+    Check(t.Bridges.Count==0 && t.Available(Good.Plank)==2,"Interrupted worker returns the plank");
+    var coast=Town.NewValley(3,Valley.Crown);
+    Check(!coast.Inside(-12,-29) && !coast.CanPlace(Kind.Farm,-12,-30) && coast.Inside(-12,-28),"Dry beach above sea");
+    Explore(coast,-12,-28);
+    Check(coast.FishFromShore() && coast.Workers[coast.Controlled].PickupZ==-28,"Cast into sea");
+    Until(coast,()=>coast.Fish==1);
+    Check(coast.MoveTo(-12,-29)!="" && !coast.BuildRoad(-12,-28,-12,-30),"No sea path");
+    Console.WriteLine("Passed working mill clearance, builder interruption and sea fishing.");
+}
 foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
 {
     var t=Town.NewValley(3,land);
@@ -112,11 +151,14 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     for(int row=-Town.Radius;row<Town.MaxCoord;row++)
     {
         int x=t.RiverX(row);
-        Check(t.Water(x,row) && t.Inside(x,row)==(row==t.CrossingZ),"Bridge only");
+        Check(t.Water(x,row) && !t.Inside(x,row),"No initial bridge");
         Check(Math.Abs(x-t.RiverX(row+1))<=t.HalfWidth(row)+t.HalfWidth(row+1),"Connected channel");
     }
-    Check(t.TravelTime(-345,-345,344,344)>200,"No overflow on a distant journey");
+    Check(t.BuildBridge(t.CrossingZ),"First bridge on "+land);
+    Until(t,()=>t.Bridges.Count==1);
+    Check(t.TravelTime(-345,land==Valley.Crown ? -15 : -345,344,344)>200,"No overflow on a distant journey");
     var far=new Town {Map=land};
+    far.Bridges.Add(far.CrossingZ);
     far.TakeControl(0);
     Check(far.MoveTo(-116,83)=="","Distant walk");
     far.Tick(8);
@@ -134,7 +176,7 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     {
         bool pine=land==Valley.Pine;
         int x=pine ? 0 : 5, z=pine ? -5 : 0;
-        Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==3,"Reject unlevel yard before spending");
+        Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==2,"Reject unlevel yard before spending");
         int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
         var roadPlan=t.PlanRoad(a,b,c,d);
         Check(roadPlan.Issue==null && roadPlan.Before>5*.45f && roadPlan.After<roadPlan.Before &&
@@ -177,6 +219,7 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
 {
     var t=new Town();
     t.Appoint(1);
+    t.Bridges.Add(0);
     Check(!t.SendHero(0,1) && !t.SendHero(0,2),"Missing food");
     t.TakeCharge();
     t.Stock[(int)Good.Bread]=1;
@@ -261,6 +304,7 @@ Check(masonry.Sites[1].Stones==2 && masonry.Workers.Any(w=>w.Task==Work.Processi
 Console.WriteLine("Passed hall dispatch, material shortages, three stages, interruption and builder handoff.");
 
 var stick=Town.NewValley();
+stick.Bridges.Add(0);
 var pilot=stick.Workers[0];
 stick.MoveTo(6,1);
 stick.Tick(.1f);
@@ -298,6 +342,7 @@ Console.WriteLine("Passed analog turns, braking, obstacles, bridge, recovery and
     t.Appoint(1);
     t.Stock[(int)Good.Bread]=1;
     foreach(var w in t.Workers) w.Task=Work.Rest;
+    t.Bridges.Add(0);
     Check(!t.SendHero(0,1) && t.Available(Good.Bread)==1,"No free hero");
     foreach(var w in t.Workers) w.Task=Work.Idle;
     t.Workers[1].Warnings=Town.WarningLimit;
@@ -770,6 +815,7 @@ Until(fields, () => fields.Available(Good.Grain)==1);
 Check(fields.GrainSeeds==1, "Farm harvest returns the sown seed");
 
 var wilds = new Town();
+wilds.Bridges.Add(0);
 wilds.TakeControl(0);
 while (wilds.Finds.Count>0)
 {
@@ -1006,6 +1052,7 @@ Check(village.Recipe, "Recipe survives spending");
 Console.WriteLine("Passed settlement production, bakery unlock, shortage, suspension, roads and save replay.");
 
 var reach = new Town();
+reach.Bridges.Add(0);
 reach.TakeControl(0);
 Explore(reach,20,-14);
 Explore(reach,-33,33);
@@ -1094,6 +1141,7 @@ Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-3, 0), "Building body 
 Check(grid.Occupied(Town.StepArea(-5, 1)) && !grid.Occupied(Town.StepArea(-6, 1)), "Yard occupancy");
 Check(grid.Occupied(new GridFootprint(-12, 0, 3, 1)), "Partial tree collision");
 Check(!grid.GardenGround(7, -2) && !grid.GardenGround(9, 3), "Reserve both banks");
+grid.Bridges.Add(0);
 Check(grid.BuildRoad(6, 0, 10, 0), "Bridge remains connected");
 Check(grid.TakeControl(0) && grid.MoveTo(-4, -1) != "" && grid.MoveTo(-4, 1) == "", "Manual access follows building masks");
 Until(grid, () => !grid.HasTarget);
@@ -1298,6 +1346,7 @@ foreach (int dz in new[]{-1,1})
     Until(walk,()=>!walk.HasTarget);
 }
 Check(Array.TrueForAll(walk.Roads, bits=>bits==0),"Diagonal walks never draw roads");
+walk.Bridges.Add(0);
 Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(1,1,2,0)>.65f,"No corner cuts at bridge or hall");
 var hauling=new Town();
 Check(hauling.Place(Kind.Woodcutter,4,4),"Order a diagonal delivery");

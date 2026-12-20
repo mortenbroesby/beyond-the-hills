@@ -343,6 +343,8 @@ namespace Hills
                         Shot("FarSight");
                         break;
                     case 67:
+                        town.Bridges.Add(0); // Expedition fixture with a completed span.
+                        town.MapRevision++;
                         for(int i=0;i<200 && town.Hero==null;i++)
                         {
                             town.SendHero(town.Workers.FindIndex(town.Eligible),2);
@@ -375,6 +377,7 @@ namespace Hills
                         break;
                     case 74: Shot("Road"); break;
                     case 76:
+                        if(!town.Bridges.Contains(0)) { town.Bridges.Add(0); town.MapRevision++; }
                         if(town.Known(18,-6) || town.CanPlace(Kind.Farm,18,-6)) throw new Exception("Unexplored farm");
                         town.TakeControl(0);
                         Advance(25);
@@ -771,7 +774,7 @@ namespace Hills
                         toast="";
                         break;
                     case 194:
-                        if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing crossing");
+                        if(world.transform.Find("Bridge/Timber crossing")) throw new Exception("Free crossing");
                         var cottage=world.transform.Find("Cottage/Structure");
                         if(!cottage || cottage.GetComponent<MeshFilter>().sharedMesh.bounds.size.z<1)
                             throw new Exception("Cottage missing from settlement");
@@ -1075,6 +1078,7 @@ namespace Hills
                     case 301: case 302: case 303: case 304:
                     case 305: case 306: case 307: case 308:
                         bool crossing=frame>=305;
+                        if(frame==305) { town.Bridges.Add(0); town.MapRevision++; }
                         world.Focus(crossing ? 8 : 0,0);
                         zoom=world.Size=crossing ? 3 : 3.9f;
                         world.Turn(1);
@@ -1543,6 +1547,46 @@ namespace Hills
                         Shot("DistantRidge");
                         return;
                     case 368:
+                        StartValley();
+                        TakeCharge(false);
+                        town.Guidance=false;
+                        toast="";
+                        if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
+                        Open(Panel.Construct);
+                        Shot("BridgeMenu");
+                        return;
+                    case 369:
+                        BridgeMode();
+                        Shot("BridgePlan");
+                        return;
+                    case 370:
+                        ConfirmTool();
+                        if(town.BridgeBuilder==null) throw new Exception("Bridge not ordered");
+                        for(int i=0;i<300 && town.BridgeBuilder.Timer>41;i++) Advance(.05f);
+                        if(town.Inside(8,0) || town.BridgeBuilder.Timer>41 || !Save()) throw new Exception("Unattended bridge");
+                        toast="";
+                        Shot("BridgeWork");
+                        return;
+                    case 371:
+                        StartValley(saved);
+                        Advance(3);
+                        if(!town.Inside(8,0) || !world.transform.Find("Bridge/Timber crossing"))
+                            throw new Exception("Missing crossing after restore");
+                        Shot("BridgeDone");
+                        return;
+                    case 372:
+                        StartValley(null,Valley.Crown);
+                        town.Guidance=false;
+                        if(town.MoveTo(-12,-28)!="") throw new Exception("Beach walk");
+                        Advance(28);
+                        if(!town.Known(-12,-29) || !town.FishFromShore()) throw new Exception("Sea fishing");
+                        Advance(2);
+                        world.Focus(-12,-28);
+                        zoom=world.Size=narrow ? 6.2f : 4.8f;
+                        toast="";
+                        Shot("Coast");
+                        return;
+                    case 373:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
