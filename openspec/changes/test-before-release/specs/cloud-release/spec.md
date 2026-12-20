@@ -13,3 +13,8 @@ The repository SHALL require tests before merge and serialize delivery independe
 
 - **WHEN** a merge reaches main in cloud mode
 - **THEN** build and publish in order without rerunning tests and verify the live version on both domains
+
+#### Scenario: Pages indexing delay
+
+- **WHEN** Pages upload succeeds before its metadata is listed
+- **THEN** wait for the exact artifact of this run with a bounded timeout before requesting deployment
