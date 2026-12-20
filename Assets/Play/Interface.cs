@@ -344,7 +344,8 @@ namespace Hills
                 y+=50;
             }
             if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
-            if(Button(x+(Personal?168:4),y,Personal?156:320,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
+            if(!Personal && Button(x+4,y,156,"Knowledge",size:16)) { OpenKnowledge(); return; }
+            if(Button(x+168,y,156,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
             y+=50;
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
@@ -360,11 +361,11 @@ namespace Hills
             StonePanel(new Rect(x-6,y-3,328,256));
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
 
-            void Heading(string name,string status)
+            void Heading(string name,string status,int size=22)
             {
                 var old=font.alignment;
                 font.alignment=TextAnchor.MiddleLeft;
-                Label(x+87,y+7,176,35,name,22,true,Gold);
+                Label(x+87,y+7,176,35,name,size,true,Gold);
                 Label(x+87,y+40,214,44,status,16);
                 font.alignment=old;
                 Box(new Rect(x+5,y+89,306,1),Brass,0);
@@ -467,7 +468,19 @@ namespace Hills
                     "Haul · "+string.Join(", ",crew.ConvertAll(w=>w.Name)) : $"Village haulers · {crew.Count}";
                 activity+="\n"+names;
             }
-            Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
+            if(s.Kind==Kind.School && s.Complete)
+            {
+                int scholar=town.Scholar;
+                Heading("House of Learning",s.Suspended?"Suspended":scholar<0?"No scholar assigned":
+                    town.Workers[scholar].Name+(town.ScholarPresent?" · Studying":" · On the way"),18);
+                Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
+                if(Button(x,y+150,316,"Village knowledge",true)) OpenKnowledge();
+                if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
+                if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+                return;
+            }
+            Heading(s.Kind==Kind.School?"House of Learning":BuildingName(s.Kind)+" "+(site+1),
+                s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School?18:22);
 
             if(s.Complete && s.Kind==Kind.Warehouse)
             {

@@ -65,6 +65,7 @@ namespace Hills
             Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
             if(kind==Kind.Warehouse) { paint=Dye(0x46635c); roof=Slate; }
+            if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
             string label=kind+" stage "+stage;
             if(stage==0)
             {
@@ -133,6 +134,7 @@ namespace Hills
                 }
                 Block(0,1.36f,-.41f,1.32f,.11f,.17f,Trim);
             }
+            if(kind==Kind.School) SchoolTower(eave+rise,roof);
             if(lodge) ChoppingBlock();
             if(pit) { ShapeFrame(); Derrick(); }
             if(barn)
@@ -186,6 +188,40 @@ namespace Hills
                 }
             }
             return Join(label);
+        }
+
+        // A square roof lantern above the ridge is visible at every bearing.
+        const float LanternHeight=.49f;
+        const float SchoolRise=1.02f, SchoolEave=1.59f;
+        internal static Vector3 SchoolLight => new(0,SchoolEave+SchoolRise+LanternHeight,Centre);
+        void SchoolTower(float ridge,Color slate)
+        {
+            Block(0,ridge-.035f,Centre,.56f,.55f,.56f,Red);
+            Block(0,ridge+.21f,Centre,.69f,.09f,.69f,Trim);
+            Block(0,ridge+LanternHeight,Centre,.45f,.48f,.45f,Tar);
+            for(int i=-1;i<=1;i+=2)
+            for(int j=-1;j<=1;j+=2)
+            {
+                Block(i*.263f,ridge+.48f,Centre+j*.263f,.084f,.51f,.084f,Trim);
+                Beam(new Vector3(i*.415f,ridge+.8f,Centre+j*.415f),
+                    new Vector3(0,ridge+1.23f,Centre),.042f,Heart);
+            }
+            Block(0,ridge+.746f,Centre,.79f,.075f,.79f,Trim);
+            for(int row=0;row<8;row++)
+            {
+                float span=.89f-.103f*row;
+                Block(0,ridge+.815f+.054f*row,Centre,span,.06f,span,Weather(slate));
+            }
+            Block(0,ridge+1.26f,Centre,.055f,.19f,.055f,Iron);
+            Block(0,ridge+1.39f,Centre,.115f,.115f,.115f,Gold);
+        }
+
+        internal Mesh StudyLantern()
+        {
+            // The solid shader treats alpha .2 as self-lit even in deep shade.
+            Block(0,0,0,.525f,.45f,.525f,new Color(1,.65f,.14f,.2f));
+            Block(0,0,0,.531f,.27f,.531f,new Color(1,.87f,.49f,.2f));
+            return Join("Study lantern");
         }
 
         void Oven()
