@@ -13,3 +13,5 @@ Show a full, adjustable route with a trip comparison before committing. Reject o
 ## Impact
 
 Decisions 02, 11, 17, 20, 21, 26, 27. Simulation paths, terrain, map controls, same-build checkpoint, proof, tests and documentation. No forced road access, new material costs, dedicated staffing or changes to expedition rules.
+
+Keep an open road preview accurate as managed firs are cut or planted.

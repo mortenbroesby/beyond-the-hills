@@ -14,3 +14,5 @@
 - After integrating b458bfc, all 24 simulation groups and both Mac orientations passed. The adventure map still marks paved cells and the three landmarks retain their building exclusions.
 - WebGL through Chrome and Playwright at 390 × 844 (touch emulation) and 1000 × 660 (mouse). Choose Village, start at the hall gate, pick (4,1), check 1.8 s → 0.8 s and commit. Repeat, observe disabled confirmation, change to (2,3) to see partial overlap, [flip the bend](../../../captures/RoadBendPhone.png) and lay the second branch. Both input paths produced the same junction. Physical phones, Safari and Windows remain untested.
 - Owner question for decision 02. Can you spot a busy delivery, judge the saving and choose where to pave without instructions?
+
+- [ ] 4.2 Verify an open preview refreshes on felling and replanting.

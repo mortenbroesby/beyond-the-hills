@@ -13,3 +13,5 @@ Unpaved carries stay legal under decision 02. An empty road can still be a poor 
 ## Real journeys
 
 Workers approach a worksite at (X, Z + 1). Let the player start from the hall gate directly, or select a building footprint as an endpoint to use its gate. Only the endpoint snaps. Intermediate buildings still block the line. Leave side access strips selectable. Compare each endpoint trip before confirmation. Use an outline for every cell on the terrain and a broken outline on an invalid proposal.
+
+Cache map, discovery and forestry revisions with each preview. Use a separate forestry counter so cutting a fir does not force workers to recalculate walking routes.

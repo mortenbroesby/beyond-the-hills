@@ -45,3 +45,10 @@ Village road planning SHALL show the route, trip benefit and a separate confirma
 - **THEN** the endpoint uses the same gate as carriers, and the player still needs to confirm the proposal
 - **WHEN** an intermediate building blocks the route
 - **THEN** it cannot be paved through
+
+#### Scenario: Forestry changes during planning
+
+- **WHEN** a managed fir on an open road preview is cut and the route is otherwise clear
+- **THEN** the preview allows confirmation without reselecting endpoints
+- **WHEN** a fir is planted back on that route
+- **THEN** the preview blocks confirmation again
