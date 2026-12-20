@@ -2,3 +2,5 @@
 - [ ] 2. Run both packaged targets. Check phase lengths, saves, crossings and ten restarts.
 - [ ] 3. Verify analysis including incomplete logs and unavailable counters. Check ordinary builds.
 - [ ] 4. Document reproduction, measured evidence, caveats and priorities. Validate cumulative coverage.
+
+- [ ] 5. Correct material property initialization and verify startup in development and ordinary players.

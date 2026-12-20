@@ -18,3 +18,7 @@ Reports SHALL distinguish measured samples from unavailable data.
 #### Scenario: Interrupted run
 - **WHEN** an input is missing a phase or the end marker
 - **THEN** analysis fails instead of publishing a partial baseline
+
+#### Scenario: Initialize a world
+- **WHEN** a development or ordinary player enters a valley
+- **THEN** the world creates material properties during initialization and loads its figures without a constructor exception

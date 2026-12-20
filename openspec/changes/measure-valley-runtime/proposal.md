@@ -9,3 +9,7 @@ Add dedicated instrumented Mac and Web builds, a repeatable camera and settlemen
 ## Impact
 
 Editor build commands, conditional probes in play and world code, local analysis tools and documentation. No release, budget thresholds, gameplay edits or optimization trials.
+
+## Development build startup
+
+Move world material-property allocation into Init to unblock profiling and verify normal packaged startup.
