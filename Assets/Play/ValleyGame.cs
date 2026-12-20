@@ -44,16 +44,8 @@ namespace Hills
             nature=PlayerPrefs.GetInt("nature",1)!=0;
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
-#if VALLEY_PROFILE
-            proof=true; // Suppress normal autosaves and input during the run.
-            ValleySave.Prefix="profile.";
-            Application.runInBackground=true;
-            music=nature=true;
-            reduced=false;
-#else
             StartProofIfRequested();
             saved=ValleySave.Load();
-#endif
         }
 
         void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
@@ -295,9 +287,6 @@ namespace Hills
 
         void Update()
         {
-#if VALLEY_PROFILE
-            if(proof) return;
-#endif
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
             if(panel==Panel.Mine || panel==Panel.Room)
@@ -355,13 +344,9 @@ namespace Hills
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             int route=town.Destination;
             bool returning=town.FindInTransit;
-#if VALLEY_PROFILE
-            double tickStart=Time.realtimeSinceStartupAsDouble;
-#endif
+            BeginTickSample();
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
-#if VALLEY_PROFILE
-            tickTime=Time.realtimeSinceStartupAsDouble-tickStart;
-#endif
+            EndTickSample();
             if(construction.HallCompleted)
                 Notice(town.Steward>=0 && !town.Temporary
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
@@ -416,13 +401,9 @@ namespace Hills
                 world.Focus(next.x,next.y);
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
-#if VALLEY_PROFILE
-            double refreshStart=Time.realtimeSinceStartupAsDouble;
-#endif
+            BeginRefreshSample();
             world.Refresh(paused ? 0 : dt,reduced);
-#if VALLEY_PROFILE
-            refreshTime=Time.realtimeSinceStartupAsDouble-refreshStart;
-#endif
+            EndRefreshSample();
             if(panel==Panel.Room) AdvanceRoom(dt);
         }
 

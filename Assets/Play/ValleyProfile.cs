@@ -5,18 +5,77 @@ using Unity.Profiling;
 using Unity.Profiling.Memory;
 using UnityEngine;
 using UnityEngine.Profiling;
+#endif
 
 namespace Hills
 {
+    // With no implementation, C# removes both the partial methods and their call sites.
+    public sealed partial class ValleyWorld
+    {
+        partial void BeginStreamSample();
+        partial void BeginDiscoverySample();
+        partial void EndDiscoverySample();
+
+#if VALLEY_PROFILE
+        double streamStart, discoveryStart;
+        int previousX, previousZ;
+        internal bool Streamed { get; private set; }
+        internal double StreamTime { get; private set; }
+        internal double DiscoveryTime { get; private set; }
+
+        partial void BeginStreamSample()
+        {
+            previousX=originX;
+            previousZ=originZ;
+            streamStart=Time.realtimeSinceStartupAsDouble;
+        }
+        partial void BeginDiscoverySample()
+        {
+            double end=Time.realtimeSinceStartupAsDouble;
+            Streamed=originX!=previousX || originZ!=previousZ;
+            StreamTime=end-streamStart;
+            discoveryStart=Time.realtimeSinceStartupAsDouble;
+        }
+        partial void EndDiscoverySample() => DiscoveryTime=Time.realtimeSinceStartupAsDouble-discoveryStart;
+#endif
+    }
+
     public sealed partial class ValleyGame
     {
-        double tickTime, refreshTime;
+        partial void FilterProfileInput(ref bool skip);
+        partial void BeginHudSample();
+        partial void EndHudSample();
+        partial void BeginTickSample();
+        partial void EndTickSample();
+        partial void BeginRefreshSample();
+        partial void EndRefreshSample();
+
+#if VALLEY_PROFILE
+        void StartProfile()
+        {
+            proof=true;
+            ValleySave.Prefix="profile.";
+            Application.runInBackground=true;
+            music=nature=true;
+            reduced=false;
+        }
+
+        partial void FilterProfileInput(ref bool skip) => skip=Event.current.type!=EventType.Repaint;
+        double tickStart, refreshStart, tickTime, refreshTime;
+        partial void BeginTickSample() => tickStart=Now;
+        partial void EndTickSample() => tickTime=Now-tickStart;
+        partial void BeginRefreshSample() => refreshStart=Now;
+        partial void EndRefreshSample() => refreshTime=Now-refreshStart;
+#if UNITY_STANDALONE_OSX
+        long beforeHud, hudBytes;
+        partial void BeginHudSample() => beforeHud=GC.GetAllocatedBytesForCurrentThread();
+        partial void EndHudSample() => hudBytes+=GC.GetAllocatedBytesForCurrentThread()-beforeHud;
+#endif
         static double Now => Time.realtimeSinceStartupAsDouble;
 
         // Buffer the whole phase. Logging and sorting stay outside measured frames.
         const int Capacity=90000;
 #if UNITY_STANDALONE_OSX
-        long hudBytes;
         readonly double[] hud=new double[Capacity], advance=new double[Capacity];
 #endif
         readonly double[] frames=new double[Capacity], ticks=new double[Capacity],
@@ -65,7 +124,7 @@ namespace Hills
                     allocations[n]=gc.LastValue;
                     observed |= allocations[n]>0;
                 }
-                if(world.StreamTime>0)
+                if(world.Streamed)
                 {
                     streams[crossed]=world.StreamTime;
                     discovery[crossed]=world.DiscoveryTime;
@@ -146,6 +205,6 @@ namespace Hills
             Application.Quit();
 #endif
         }
+#endif
     }
 }
-#endif

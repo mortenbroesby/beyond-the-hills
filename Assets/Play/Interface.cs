@@ -105,11 +105,9 @@ namespace Hills
         }
         void OnGUI()
         {
-#if VALLEY_PROFILE
-            if(Event.current.type!=EventType.Repaint) return;
-#else
-            if(Event.current.type==EventType.Layout) return;
-#endif
+            bool skip=Event.current.type==EventType.Layout;
+            FilterProfileInput(ref skip);
+            if(skip) return;
             // A pinch that started on a button must not click it on finger-up.
             if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
             if(Event.current.type==EventType.Repaint) zones.Clear();
@@ -120,15 +118,11 @@ namespace Hills
                 GUI.DrawTexture(fullScreen,fjord,ScaleMode.ScaleAndCrop);
                 if(panel==Panel.Title) Landing();
             }
-            else
+            else if(panel==Panel.Map)
             {
-#if VALLEY_PROFILE && UNITY_STANDALONE_OSX
-                long beforeHud=System.GC.GetAllocatedBytesForCurrentThread();
-#endif
-                if(panel==Panel.Map) Hud();
-#if VALLEY_PROFILE && UNITY_STANDALONE_OSX
-                hudBytes+=System.GC.GetAllocatedBytesForCurrentThread()-beforeHud;
-#endif
+                BeginHudSample();
+                Hud();
+                EndHudSample();
             }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
