@@ -136,10 +136,12 @@ namespace Hills
                 {
                     case 2: OpenRoadmap(); break;
                     case 3: Shot("Roadmap"); break;
-                    case 4: page=1; Shot("Today"); break;
-                    case 5: page=2; Shot("Ideas"); break;
-                    case 6: page=roadmap.Length-1; Shot("Vision"); break;
+                    case 4: JumpToChapter(1); Shot("Today"); break;
+                    case 5: JumpToChapter(chapters.Count-3); Shot("Ideas"); break;
+                    case 6: JumpToChapter(chapters.Count-1); Shot("Vision"); break;
                     case 7:
+                        if(readOffset!=chapters[chapters.Count-1].top || readOffset<=0)
+                            throw new Exception("Last chapter did not reach the top");
                         Back();
                         if(panel!=Panel.Title) throw new Exception("Roadmap return");
                         break;
@@ -150,9 +152,9 @@ namespace Hills
                         Debug.Log("VALLEY version "+VersionLabel);
                         Shot("Title"); break;
                     case 9: Settings(); Shot("TitleSettings"); break;
-                    case 10: OpenRoadmap(); break;
+                    case 10: OpenRoadmap(); contents=true; Shot("RoadmapContents"); break;
                     case 11:
-                        if(page!=0) throw new Exception("Roadmap did not restart");
+                        if(readOffset!=0) throw new Exception("Roadmap did not restart");
                         Back();
                         if(panel!=Panel.Settings) throw new Exception("Lost settings");
                         Back();
@@ -1522,7 +1524,7 @@ namespace Hills
                         return;
                     case 410:
                         StartValley();
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         var owner=town.Workers[0];
                         town.Iron=1;
                         town.Stock[(int)Good.Plank]=6;

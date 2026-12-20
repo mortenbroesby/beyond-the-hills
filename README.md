@@ -6,7 +6,9 @@
 
 Spend a day fishing as a resident or plan a Nordic village. Switch roles in the same valley and watch what happens to the supplies you bring home.
 
-**About & roadmap** on the first title screen and in Settings shows [what you can play and where the game may go](Assets/Resources/Roadmap.txt). The game reads this file directly. To update the roadmap, separate pages with one blank line. Each page has five lines in order, a status followed by two heading and paragraph pairs. Keep each paragraph on one line and check the portrait layout. Changes ship with the next build.
+**About & roadmap** on the first title screen and in Settings opens [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](captures/PortraitRoadmap.png).
+
+The game reads that file directly. Use `#` for a status, `##` for a chapter and `###` for a subheading. Each other nonempty line is a paragraph. When a feature lands, describe the playable version and move it out of the future chapters. Check both orientations. Changes ship with the next build.
 
 ![A working settlement in the Unity player](captures/Nordic-Village.jpg)
 

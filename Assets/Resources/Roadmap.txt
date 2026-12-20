@@ -1,23 +1,141 @@
-Playable now
-A life in the valley
-Beyond the Hills is an open-ended village game. You can spend the morning fishing as Marta while Liv plans the village.
-One world, two roles
-Take charge of the village whenever you like. The fish you caught can feed someone tonight. The road you build might shorten your walk home.
+# Playable now
+## A life in the valley
+Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Marta, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-Playable now
-A place of your own
-Three valleys range from river meadows to steep hills and the coast. On Easy you inherit a hall and a bridge. On Normal and Hard you start at camp.
-From forest to village
-Follow a log to the sawmill and watch a crew fit the plank into a new home. Or grow grain, bake bread and save enough to make biscuits.
+There are eight people in your first settlement. When you take charge of one of them, the other seven carry on. When you step back to plan the whole village, the fish you caught and the timber they cut are still there.
 
-Exploring next
-Life beyond a day’s work
-We want residents to have more of a life of their own. We’re exploring personal storage and crafting so you can keep what you make and share it by choice.
-Journeys by water
-We’re considering harbours. What if a boat could bring stone down the coast to a village cut off by hills? These ideas are still open.
+### What makes a good day?
+For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
 
-Long-term vision
-What you bring home
-Imagine finding a forgotten mill beyond the bridge. You come back with a recipe that gives the village baker a new way to feed the next expedition.
-A valley through winter
-One day, a winter journey might depend on what you stored in autumn and who knows the way. Seasons and these expeditions are ideas for the future.
+This guide starts with the valley you can play today. The last chapters describe work in development, questions we’re exploring and a longer-term vision. Those sections don’t promise a release date or a fixed order.
+
+## Choosing a home
+### Three different starts
+River Meadow has room for a compact settlement. Short, level journeys make it easy to follow supplies from one building to the next. Stone is scarce enough that the second workshop that needs it can send you looking for another source.
+
+Pine Steps starts you with three logs. The sawmill has work waiting as soon as it opens. The awkward choice is where to put it. A shelf above the river leaves the level ground free, but every load has farther to travel.
+
+Stone Crown gives you two extra stone. Together with the two at camp, that covers a windmill and a bakery. From the high ground, follow the river north towards the sea. The coast, the slopes and the water all shape where you can build.
+
+### What difficulty changes
+Easy gives you a hall, a finished bridge and the first supper. It’s a good place to watch how people move between the two banks.
+
+Normal starts with a supply camp, three planks and supper for the first night. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
+
+Hard starts at camp too, but the first meal is up to you. Fishing is possible before the hall goes up. That makes a day on the river a practical alternative to rushing through the whole chain from grain to bread.
+
+## Two ways to spend a day
+### Living here
+As a resident you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
+
+A planted grain seed gives you time to do something else. When the crop turns gold you can take the grain with you or bring it to the hall. Giving it to the village releases a seed for the next planting.
+
+### Who makes decisions while you’re away?
+Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. Her council plan shows the yard she has in mind and what she’s waiting for. Looking at a proposal reserves no supplies.
+
+In Village you can take over new orders while jobs already in motion continue. You might pause expansion long enough to finish the bakery, then leave Liv in charge again. You can also keep control and appoint another steward later.
+
+### Learning at your own pace
+Free play is the default. Optional tutorials cover each role, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
+
+## How a village grows
+### Follow a single plank
+A woodcutter brings in a log. The sawmill turns it into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
+
+The hall holds the supplies for construction. A worker has to fetch the material and carry it to the site. Watch the floor go down, the frame rise and the roof take shape. If nobody is there to do the work, the building waits.
+
+### When more hands help
+A project can have up to three builders. The carrier who brings the last load counts towards that number. Extra hands join once the materials arrive. Sending more people won’t bring a missing plank into existence.
+
+Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. Better tools shorten the work at the site, but a long walk to the hall still takes just as long.
+
+### When production stops
+The camp has space for four of each listed good. The hall holds twelve of each. When a store fills, production of that good can wait even with an idle worker and raw materials nearby. A warehouse adds another twelve spaces per good for one plank.
+
+## Roads, rivers and crossings
+### A shortcut you can see
+Suppose the bakery is close to the mill but the route back to the hall winds around a workshop. Follow the carrier home with a loaf. A road on the busiest stretch may save more walking than a second bakery would.
+
+A route can bend around different sides of a building. The useful comparison is the trip between the gates. A path that looks straight from above can leave the worker with a long walk at either end.
+
+### A bridge is a village project
+Rivers bend and change width. A crossing needs a straight, narrow channel with room to approach on both banks. A tempting spot across a wide pool may mean a walk upstream to find a suitable span.
+
+A bridge takes a spare plank and a worker from the hall. The village protects the timber needed to get its first woodcutter and sawmill going. Until the deck is finished, a discovery across the water can be visible and still out of reach.
+
+## Supper and shelter
+### A catch today or bread tomorrow?
+A fish feeds one person. A first cast takes eight seconds. With practice the same resident can get that down to five. A fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
+
+The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
+
+A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loaf feeds two people. With eight mouths to feed, four loaves cover a meal. That same stock also unlocks a new use for the oven.
+
+### The cost of a biscuit
+Once the hall has held four loaves, the bakery can make biscuits. Each batch uses two loaves for one biscuit. The recipe stays available when the bread runs low. Spending half of tonight’s bread on a trip for ore is a choice the village will feel.
+
+### Where everyone sleeps
+A cottage adds two beds. Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
+
+## Packs, trades and iron
+### What travels with a person
+Each resident has a pack with 24 slots. The first six double as quick slots. Grain in Marta’s pack can go with her on a walk. A mill waiting for village grain can’t use it until she gives it to the hall.
+
+Tools can change hands at the hall. An upgraded hammer stays iron when you give it away. The builder’s practice stays with the builder. Giving a good tool to a neighbour can change the pace of work long after you switch roles.
+
+### A project of your own
+At the camp or hall entrance each person has a private chest with another 24 slots. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
+
+Suppose you want a pickaxe. The recipe costs a plank and a stone. You can check the price out in the woods. The crafting view shows what your pack can cover, what the hall would contribute and what you still lack.
+
+That plank you put in the chest stays out of the calculation. Bring it back into your pack and you can use it at the entrance. The choice to spend your own timber or draw from the hall has a real consequence for the next job.
+
+### Below the quarry
+A working quarry gives a resident with a pickaxe a way into the mine. The first level yields one ore per haul, the second two and the third three. Each descent needs a packed log for a brace. The village clock keeps running underground.
+
+A deeper trip brings more ore per swing, but all quarries draw on the same limited deposits. A second quarry doesn’t refill a seam. Leaving room in your pack can matter as much as taking an extra log.
+
+### Back at the forge
+Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron axe can fell a fir in one strike. An iron pickaxe shortens the next haul. The best use for the first piece depends on where your village is waiting.
+
+## Beyond the familiar paths
+### Sending someone away
+The adventure map offers short journeys today. A traveller is also a pair of hands missing from the village. Someone sent for stone won’t be carrying flour at the same time. A destination on the far bank needs a crossing first.
+
+Slate ridge costs no provisions and offers one stone on each of three trips. That first stone might let you finish a workshop before you can spare a plank for a quarry.
+
+Whispering grove takes a loaf. Its blessing makes the next three sawmill loads yield three planks each instead of two. That’s three extra planks, provided the mill has three logs to cut.
+
+Iron tor takes a biscuit and brings home two ore, enough for a single smelt. There are three such trips. The mine offers a different way to get that iron if bread is scarce.
+
+### Returning to a valley
+A checkpoint can bring you back to the same valley within this build. A new release starts fresh. If you’re experimenting with a long journey, allow time to see the traveller come home before switching builds.
+
+# Planned work
+## Trade and a public mine
+### Starting again without a tool
+The next resident milestone asks a simple question. If you have no pickaxe, no money and nothing to spare in the hall, can you earn your way back into a trade?
+
+The plan is to give every valley an independent shop and a public mine. A resident could sell a harvest, buy a replacement tool and work for ore even after the rich seams have run dry. Shops, prices and renewable mining are outside the current game.
+
+### A week as one person
+We want the choices you make on the first morning to matter several days later. One test will be whether a resident can prepare for a journey, discover something useful and come home to see how the village changes because of it. Another will be whether a village planner can reach the same improvement by other means.
+
+# Under consideration
+## Water as a route
+### A harbour on the coast
+Today a bridge helps people cross a river. We’re interested in what it would mean to travel along the water. A village hemmed in by steep ground might have a good landing place and a poor route to the nearest stone.
+
+A boat could carry stone down the coast. Someone would still have to get it to the landing, load it and carry it uphill at the other end. Would that save enough time to justify a harbour? Boats, cargo rules and harbour sites are still open questions.
+
+# Long-term vision
+## What a journey leaves behind
+### A mill beyond the bridge
+Picture an abandoned mill in a valley you haven’t visited. Inside is a recipe. A traveller who brings it home gives the baker a new way to provision the next expedition. The village gains something that lasts after the last sack has been emptied.
+
+That’s the kind of connection we’d like between exploration and village life. The short trips you can take today bring home supplies or a temporary blessing. Discovering and teaching recipes on expeditions is a future possibility.
+
+### A valley through winter
+Imagine deciding in autumn whether the last cart of timber should go into another cottage or a store on the far bank. A winter journey might depend on that store, a neighbour who knows the pass and the bread you can spare.
+
+Seasons, those longer expeditions and knowledge passed between generations are part of the vision. A peaceful life close to home should remain as worthwhile as setting off into the hills.

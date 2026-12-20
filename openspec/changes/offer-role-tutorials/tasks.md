@@ -17,12 +17,14 @@
 - [x] 5. Replace the instructions with one player roadmap linked from the manual and rendered in the game.
 - [x] 6. Check page navigation and return to title and Settings in portrait and landscape.
 
-- [Player roadmap](../../../Assets/Resources/Roadmap.txt) · [Introduction](../../../captures/PortraitRoadmap.png) · [Playable today](../../../captures/PortraitToday.png) · [Ideas](../../../captures/PortraitIdeas.png) · [Vision](../../../captures/PortraitVision.png)
-- Repeated the Release simulation (34 groups) and Mac proof in both sizes. Both logged `VALLEY PASS 23.9`. Frames 2–11 load the resource, capture all four pages, return to title, reopen from Settings on page one and return through both panels. Checked all four pages for wrapping in portrait. Added trackpad momentum filtering after the Mac captures.
-
-- [ ] 7. Check that opening a lesson clears the inspector while fishing continues.
+- [x] 7. Check that opening a lesson clears the inspector while fishing continues.
 
 ## Long-form revision
 
-- [ ] 8. Expand the shared source from overview to detailed chapters on current play, development and vision.
-- [ ] 9. Verify continuous scrolling, jumps, wrapping and return navigation at both sizes.
+- [x] 8. Expand the shared source from overview to detailed chapters on current play, development and vision.
+- [x] 9. Verify continuous scrolling, jumps, wrapping and return navigation at both sizes.
+
+- [Player roadmap](../../../Assets/Resources/Roadmap.txt) · [Landscape](../../../captures/Roadmap.png) · [Portrait](../../../captures/PortraitRoadmap.png) · [Contents](../../../captures/PortraitRoadmapContents.png) · [Today](../../../captures/PortraitToday.png) · [Planned work](../../../captures/PortraitIdeas.png) · [Vision](../../../captures/PortraitVision.png)
+- Replaced four summary pages with 11 continuous chapters. Includes personal storage and crafting from #21. Trade and renewable mining are planned. Harbours and the winter journey remain possibilities.
+- On the #20 and #21 integration, `dotnet run --project Tests -c Release` passed 36 simulation groups. In case 410 the merged chest test still set the retired Guidance field. Changed it to `SetLesson(Lesson.Off)` so the Mac player compiles.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` followed by `-valleyProof` at 1280 × 720 and 390 × 844 logged `VALLEY PASS 23.9` twice on the final reader. Frames 2–11 check the chapter jumps, final heading alignment and return paths. Case 379 checks the inspector while fishing. Checked paragraph wrapping and contents in both layouts. The first portrait pass showed the penultimate status above the last chapter, now corrected. See the PR for browser input evidence. Physical phones and owner readability review remain open.
