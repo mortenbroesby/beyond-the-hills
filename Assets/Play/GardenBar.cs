@@ -76,11 +76,88 @@ namespace Hills
             world.ShowSpot(spot.x,spot.y,gardenTool,spotIssue==null);
         }
 
+        // The two shortcuts only locate work. A separate garden button issues it.
+        void PreviewCrop(Plot crop)
+        {
+            Choose(PlotKind.Harvest);
+            world.Focus(Town.FineCentre(crop.GX),Town.FineCentre(crop.GZ));
+            SelectSpot(new Vector2Int(crop.GX,crop.GZ));
+        }
+
+        bool SelectHarvest(Vector2Int cell,Vector2 ground)
+        {
+            if(town.Guidance || paused || !town.Known(cell.x,cell.y) ||
+                town.Workers[town.Controlled].Task!=Work.Manual || town.HasTarget) return false;
+            if(town.FindAt(cell.x,cell.y)!=null)
+            {
+                Choose(PlotKind.Gather);
+                SelectSpot(new Vector2Int(Town.Fine(cell.x),Town.Fine(cell.y)));
+                return true;
+            }
+            int gx=Town.Fine(ground.x), gz=Town.Fine(ground.y);
+            var crop=town.Plots.Find(p=>p.Kind==PlotKind.Plant && p.GX==gx && p.GZ==gz);
+            if(crop==null) return false;
+            PreviewCrop(crop);
+            return true;
+        }
+
+        void HarvestShortcuts()
+        {
+            if(town.Guidance || paused) return;
+            var worker=town.Workers[town.Controlled];
+            float x=W-240,y=H-150;
+            if(worker.Task!=Work.Manual || town.HasTarget)
+            {
+                if(town.Tool==PlotKind.Walk && worker.Task==Work.Manual) return;
+                Card(x,y,228,58);
+                string task=worker.Cargo==Good.Grain ? "Taking grain to the hall" :
+                    town.HasTarget ? town.Tool switch {
+                        PlotKind.Plant=>"Walking to the soil", PlotKind.Gather=>"Walking to the seeds",
+                        PlotKind.Harvest=>town.PackHarvest ? "Picking for the pack" : "Picking for the hall",
+                        _=>worker.Status
+                    } : worker.Status;
+                Label(x+6,y+5,216,48,task,16,true,Cream);
+                return;
+            }
+            var crop=town.Plots.Find(p=>p.Kind==PlotKind.Plant && p.Ripe) ??
+                town.Plots.Find(p=>p.Kind==PlotKind.Plant);
+            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z));
+            bool seeds=town.GrainSeeds>0;
+            if(crop==null && patch==null && !seeds) return;
+            if(crop==null && patch==null)
+            {
+                Card(x+110,y,118,58);
+                if(Button(x+116,y+6,106,$"Sow  ·  {town.GrainSeeds}",false,true,16,46)) SuggestPlot();
+                return;
+            }
+            Card(x,y,228,58);
+            bool showPatch=patch!=null && (crop==null || !crop.Ripe && !seeds);
+            string find=showPatch ? "Find seeds" :
+                crop.Ripe ? "Harvest" : $"Grain {Mathf.FloorToInt(crop.Growth*100)}%";
+            if(Button(x+6,y+6,106,find,crop!=null && crop.Ripe,showPatch || crop!=null,16,46))
+            {
+                if(showPatch)
+                {
+                    ShowPatch();
+                    SelectSpot(new Vector2Int(Town.Fine(patch.X),Town.Fine(patch.Z)));
+                }
+                else PreviewCrop(crop);
+            }
+            if(Button(x+116,y+6,106,$"Sow  ·  {town.GrainSeeds}",false,seeds,16,46)) SuggestPlot();
+        }
+
         void ConfirmSpot(bool pack=false)
         {
             if(!gardenCell.HasValue || spotIssue!=null) return;
             var cell=gardenCell.Value;
-            if(Personal) Notice(town.Tend(cell.x,cell.y,gardenTool,pack));
+            if(Personal)
+            {
+                string result=town.Tend(cell.x,cell.y,gardenTool,pack);
+                if(!town.Guidance && result=="" &&
+                   (gardenTool==PlotKind.Gather || gardenTool==PlotKind.Plant || gardenTool==PlotKind.Harvest))
+                    Choose(PlotKind.Walk);
+                Notice(result);
+            }
             else if(!town.Decorate(cell.x,cell.y,gardenTool)) return;
             gardenCell=null;
             world.HideGarden();
@@ -111,6 +188,10 @@ namespace Hills
             bool ready=gardenCell.HasValue && spotIssue==null;
             string action=gardenTool==PlotKind.Clear?"Clear":direct?"Place":GardenTools[(int)gardenTool];
             string detail=spotIssue ?? (ready?"Tap another spot to move": "Tap the ground to choose a spot");
+            if(Personal && !town.Guidance && ready && gardenTool==PlotKind.Plant)
+                action="Plant  ·  1 seed";
+            if(Personal && !town.Guidance && ready && gardenTool==PlotKind.Harvest)
+                detail="Harvest grain for the hall or your pack";
             if(FirstHarvest && ready)
             {
                 if(gardenTool==PlotKind.Gather) detail="Gather wild grain and fir seeds here.";

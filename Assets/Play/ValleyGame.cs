@@ -270,6 +270,7 @@ namespace Hills
             Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
+            bool delivering=Personal && !town.Guidance && town.Workers[town.Controlled].PersonalGrain;
             bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
             bool sowing=FirstHarvest && town.HasTarget && town.Tool==PlotKind.Plant && !town.Plots.Exists(p=>p.Kind==PlotKind.Plant);
             int before=town.Sites.Count;
@@ -288,6 +289,8 @@ namespace Hills
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
+            if(delivering && !town.Workers[town.Controlled].PersonalGrain)
+                Notice("Grain delivered   ·   1 seed returned");
             if(gathering && !town.HasTarget)
             {
                 if(FirstHarvest && town.FoundSeeds && gardenTool==PlotKind.Gather) Choose(PlotKind.Walk);
@@ -309,7 +312,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if(walking && !dragging)
+            if((walking || delivering) && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
@@ -447,7 +450,10 @@ namespace Hills
             }
             if(Personal || tool==Tool.Decorate)
             {
-                if(Personal && gardenTool==PlotKind.Walk) Notice(town.MoveTo(cell.x,cell.y));
+                if(Personal && gardenTool==PlotKind.Walk)
+                {
+                    if(!SelectHarvest(cell,at)) Notice(town.MoveTo(cell.x,cell.y));
+                }
                 else SelectSpot(SpotAt(point,at));
                 return;
             }

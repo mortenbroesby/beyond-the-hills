@@ -919,6 +919,34 @@ namespace Hills
                         return;
                     case 310:
                         Debug.Log("VALLEY solid hall depth, Marta eight directions and rotating timber passed");
+                        StartValley();
+                        town.Guidance=false;
+                        var patch=town.Finds[0];
+                        world.Focus(patch.X,patch.Z);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(patch.X,patch.Z)));
+                        if(gardenTool!=PlotKind.Gather || !gardenCell.HasValue || town.HasTarget || orders)
+                            throw new Exception("Selecting seeds must preview without walking or gathering");
+                        ConfirmSpot();
+                        Advance(8);
+                        if(!town.FoundSeeds || !WalkingMode) throw new Exception("Direct gather");
+                        int supply=town.GrainSeeds;
+                        SuggestPlot();
+                        ConfirmSpot();
+                        Steer(Vector2.right*36);
+                        Advance(.1f);
+                        if(town.HasTarget || town.GrainSeeds!=supply || town.Plots.Count!=0)
+                            throw new Exception("Steering should cancel planting without spending");
+                        SuggestPlot();
+                        ConfirmSpot();
+                        Advance(33);
+                        var grain=town.Plots.Find(p=>p.Kind==PlotKind.Plant && p.Ripe);
+                        if(grain==null || town.GrainSeeds!=supply-1) throw new Exception("Direct sow");
+                        Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(grain.GX),Town.FineCentre(grain.GZ))));
+                        if(gardenTool!=PlotKind.Harvest || town.HasTarget) throw new Exception("Select ripe grain");
+                        ConfirmSpot();
+                        Advance(12);
+                        if(!town.DeliveredGrain || orders || town.Guidance) throw new Exception("Direct delivery");
+                        Debug.Log("VALLEY direct selection, interruption and harvest passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

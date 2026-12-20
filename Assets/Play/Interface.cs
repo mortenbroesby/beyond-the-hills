@@ -181,7 +181,7 @@ namespace Hills
             }
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
-            else if(WalkingMode) WalkControls();
+            else if(WalkingMode) { WalkControls(); HarvestShortcuts(); }
         }
 
         void TurnKey(float x,int direction)

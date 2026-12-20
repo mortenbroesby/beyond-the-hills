@@ -208,9 +208,7 @@ namespace Hills
             else if(ripe!=null)
             {
                 if(!Offer("Golden grain! Pick it for the hall or your pack.","Show crop")) return;
-                Choose(PlotKind.Harvest);
-                world.Focus(Town.FineCentre(ripe.GX),Town.FineCentre(ripe.GZ));
-                SelectSpot(new Vector2Int(ripe.GX,ripe.GZ));
+                PreviewCrop(ripe);
             }
             else if(needSeed || (!gathered && growing==null))
             {
