@@ -1,0 +1,4 @@
+- [ ] 1. Default to free play and remove lesson restrictions on world actions.
+- [ ] 2. Add opt-in role lessons, dismissal, saved state and re-entry.
+- [ ] 3. Check simulation, phone and mouse play, restore and role-specific captures.
+- [ ] 4. Owner playtest of pacing and readability.
