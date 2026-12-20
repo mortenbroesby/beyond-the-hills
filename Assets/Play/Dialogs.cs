@@ -173,7 +173,7 @@ namespace Hills
                     town.SetPlanning(!town.Planning);
                 Label(x,y+242,width,60,"Existing projects continue. You can always order buildings yourself.",16);
             }
-            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({town.PlanningInterval/20}s)",size:16))
+            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({Town.NormalSeconds(town.PlanningInterval)}s)",size:16))
             {
                 town.TogglePace();
                 return;
