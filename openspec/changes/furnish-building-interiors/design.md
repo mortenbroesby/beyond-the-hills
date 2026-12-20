@@ -9,3 +9,6 @@ Use the existing floor, private chest mesh and transfer operations. A placed che
 
 ## Risks / Trade-offs
 Test overlapping targets, room and chest navigation, uncompleted sites and same-build recovery. Owner review for sleep and building scope.
+
+## Owner choice for beds
+Cottages start unfurnished. Allow up to two usable beds, independent of automatic two-place housing. A confirmed sleep advances the ordinary village simulation to next dawn, including supper, work and home review. No free food, stat buff or economic shortcut. Cancel costs no time beyond normal play. The resident wakes inside. Beds and the chest can be repositioned without changing building costs.

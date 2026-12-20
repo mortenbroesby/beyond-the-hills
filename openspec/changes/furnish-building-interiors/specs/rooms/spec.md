@@ -19,3 +19,12 @@ The grid SHALL accept useful furniture without blocking passage or altering hous
 #### Scenario: Invalid placement
 - **WHEN** a space is occupied, reserved or would leave floor unreachable
 - **THEN** placement is refused
+
+### Requirement: Sleep
+A resident SHALL explicitly confirm sleeping in a placed cottage bed.
+#### Scenario: Confirm
+- **WHEN** a resident selects a bed and confirms sleep
+- **THEN** normal work and daily events run until next morning and the resident wakes inside the same room
+#### Scenario: Cancel
+- **WHEN** a resident cancels or walks without confirming
+- **THEN** no time is skipped and no housing or belongings change
