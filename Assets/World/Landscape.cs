@@ -71,7 +71,7 @@ namespace Hills
             paint.SetTexture("_Survey",knowledge);
             solidSurface=Keep(new Material(Resources.Load<Shader>("ValleySolid")));
             solidSurface.SetTexture("_Survey",knowledge);
-            hall=Keep(new HallModel().Build());
+            hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             // Tint the rendered valley after its upright paintings, before the HUD.
@@ -172,9 +172,7 @@ namespace Hills
             float night=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
             dusk.enabled=night>0;
             if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",night);
-            paint.SetFloat("_Lamps",night);
             solidSurface.SetFloat("_Lamps",night);
-            ovenPaint.SetFloat("_Lamps",night);
             // The sun is highest around noon. Keep the contact shade at night.
             float low=Abs(Clamp01(town.DayTick/(float)Town.SupperTick)*2-1);
             var sun=new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0);
@@ -228,19 +226,6 @@ namespace Hills
             Kind.Bakery => .79f, Kind.Cottage => .62f, _ => .8f
         });
 
-        Transform Construction(Site site,float width)
-        {
-            int tile=3*((int)site.Kind-1)+site.Stage-1;
-            var root=Root("Construction",site.X,site.Z);
-            var cell=new Rect(tile%5*400,tile/5*400,400,400);
-            // Tools/frames.swift centres each deck at (200,274). Leave the near
-            // half step clear for the builder, as in FloorPivot.
-            float apron=.5f/Sqrt(2)/width;
-            Frame(Draw("Paint",quad,paint,root),"Frames",cell,width,
-                new Vector2(.5f+apron,.315f-apron/Sqrt(3)),cast:SunShadow(root,width));
-            return root;
-        }
-
         Transform Fir(float x,float z,float scale)
         {
             var root=Root("Fir",x,z);
@@ -268,43 +253,7 @@ namespace Hills
             return root;
         }
 
-        Transform FinishedBuilding(Kind kind,int x,int z)
-        {
-            float width=BuildingWidth(kind);
-            float radius=width*.38f;
-            return kind switch {
-                Kind.Hall => Hall(x,z),
-                Kind.Woodcutter => Place("Nordic",0,x,z,width,radius),
-                Kind.Sawmill => Place("Nordic",1,x,z,width,radius),
-                Kind.Quarry => Place("Workshops",1,x,z,width,radius),
-                Kind.Cottage => Place("Riverside",CottageStyle(x,z),x,z,width,radius),
-                Kind.Farm => Place("Workshops",2,x,z,width,radius),
-                Kind.Windmill => Windmill(x,z,width),
-                _ => Place("Nordic",2,x,z,width,radius)
-            };
-        }
-
-        Transform Windmill(int x,int z,float width)
-        {
-            var tower=Root("Windmill",x,z);
-            Frame(Draw("Paint",quad,paint,tower),"HarvestMill",new Rect(2,0,622,646),width,
-                new Vector2(.51f,.106f),cast:SunShadow(tower,width));
-            // The hub is fixed to the painted axle. Project the whole vertical
-            // rotor plane once, then spin the sails within that plane.
-            var axle=new GameObject("Axle").transform;
-            axle.SetParent(tower,false);
-            axle.localRotation=View.transform.rotation;
-            axle.localPosition=axle.localRotation*new Vector3(0,width*((646-222)/622f-.106f*646/622),-.06f);
-            axle.localScale=new Vector3(1,Sqrt(2f/3),1);
-            var hub=new GameObject("Hub").transform;
-            hub.SetParent(axle,false);
-            hub.localRotation=Quaternion.Euler(0,0,36);
-            var blades=Draw("Sails",quad,paint,hub);
-            Frame(blades,"HarvestMill",new Rect(630,2,622,622),width*1.03f,new Vector2(302/622f,306/622f));
-            blades.transform.localPosition=new Vector3(-302,-306,0)*(width*1.03f/622);
-            blades.transform.localRotation=Quaternion.identity;
-            return tower;
-        }
+        readonly List<float> cranks=new();
 
         void RunMills(float dt)
         {
@@ -323,18 +272,22 @@ namespace Hills
                         working=true;
                         break;
                     }
+                var house=houses[i];
                 if(!cutting)
                 {
-                    if(working) houses[i].Find("Axle/Hub").Rotate(0,0,-38*dt);
+                    if(working) house.Find("Sails").Rotate(0,0,-38*dt);
                     continue;
                 }
-                // The race keeps flowing between orders. Engage the blade
-                // only during a cut and leave each wheel at its own angle.
-                var face=houses[i].Find("Paint").GetComponent<MeshRenderer>();
-                face.GetPropertyBlock(props);
-                props.SetFloat("_WheelTime",Repeat(props.GetFloat("_WheelTime")+dt,240));
-                if(working) props.SetFloat("_CutTime",Repeat(props.GetFloat("_CutTime")+dt,12));
-                face.SetPropertyBlock(props);
+                var wheel=house.Find("Waterwheel");
+                if(wheel) wheel.Rotate(30*dt,0,0);
+                if(!working) continue;
+                // Keep the crank phase per mill. It holds its last stroke between orders.
+                var blade=house.Find("Blade");
+                float phase=Repeat(cranks[i]+dt*2,1);
+                cranks[i]=phase;
+                float stroke=Sin(phase*2*PI);
+                blade.localPosition=new Vector3(0,.965f+.123f*stroke,.04f);
+                if(!wheel) house.Find("Treadle").localRotation=Quaternion.Euler(12*stroke,0,0);
             }
         }
 
@@ -347,6 +300,7 @@ namespace Hills
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
                 stages.RemoveAt(last);
+                cranks.RemoveAt(last);
             }
             for (int i=0;i<town.Sites.Count;i++)
             {
@@ -365,19 +319,14 @@ namespace Hills
                 if (i<houses.Count)
                 {
                     if (stages[i]==key && houses[i].position==Ground(x,z)) continue;
+                    houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
-                else { houses.Add(null); stages.Add(-1); }
+                else { houses.Add(null); stages.Add(-1); cranks.Add(0); }
                 changes=true;
                 stages[i]=key;
-                float width=BuildingWidth(site.Kind);
-                float radius=width*.38f;
-                houses[i]=stage switch {
-                    0 => Place("Yard",0,x,z,width,radius),
-                    4 => FinishedBuilding(site.Kind,x,z),
-                    _ => Construction(site,width)
-                };
-                houses[i].name=site.Kind.ToString();
+                houses[i]=Structure(site.Kind,x,z,stage);
+                cranks[i]=0;
                 Outfit(houses[i],site);
             }
             if (changes || roadChanged)

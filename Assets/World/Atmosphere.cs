@@ -53,9 +53,8 @@ namespace Hills
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
                     plume.enabled = true;
-                    // Only the bakery still needs a measured atlas position.
                     float width = BuildingWidth(site.Kind);
-                    var flue = hall ? HallModel.Flue : View.transform.rotation*new Vector3(.255f,.66f,-.015f)*width;
+                    var flue = hall ? BuildingModel.Flue : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
                     plume.transform.position = Ground(site.X,site.Z)

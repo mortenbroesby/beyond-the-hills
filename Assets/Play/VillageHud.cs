@@ -63,10 +63,13 @@ namespace Hills
         {
             Card(x,y-86,370,142);
             WorkshopPicture((int)blueprint,new Rect(x+10,y-78,55,55));
+            string hint=ok ? "Site selected" : "Choose open land";
+            if(blueprint==Kind.Sawmill && ok)
+                hint=ValleyWorld.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,slope ? "Slope · Choose level ground" :
-                blueprint+(ok ? "  ·  Site selected" : "  ·  Choose open land"),17,true,Gold);
+                blueprint+"  ·  "+hint,17,true,Gold);
             int stone=Town.StoneCost(blueprint);
             void Supply(float left,Good good,int need,string name)
             {

@@ -9,7 +9,7 @@ Shader "Valley/Patch" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float _Pool, _Bed, _Fade;
+ float _Bed, _Fade;
  sampler2D _MainTex;
  float4 _Cast, _Rect, _Sun;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -28,15 +28,6 @@ Shader "Valley/Patch" {
         soil*=.9+.1*sin(i.uv.y*11+grit);
         if (_Bed<1.5) return float4(displayColor(soil*.6),.61*(1-smoothstep(.19,.99,length(i.uv))));
         return float4(displayColor(soil),.94*(1-smoothstep(.25,.42,radius+grit*.04)));
-    }
-    if (_Pool>.5) {
-        float grit=valleyNoise(i.uv*13);
-        float radius=length(i.uv)+.18*grit;
-        float foam=sin(26*radius-4*_Clock+grit);
-        float3 water=lerp(float3(.12,.37,.45),float3(.37,.69,.78),grit);
-        water+=.33*smoothstep(.72,1,foam);
-        water=lerp(water,float3(.33,.31,.22)+.27*grit,smoothstep(.77,.85,radius));
-        return float4(displayColor(water),1-smoothstep(.86,1,radius));
     }
     if (_Cast.x!=0) {
         // Invert the projection of the illustration onto the ground. A low

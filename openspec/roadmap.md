@@ -8,6 +8,10 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.
+
+**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and all eight building types. Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
+
 **[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. Owner review of route clarity and usefulness remains open.
 
 **Two ways to play · M2 interface trial.** [Choose a role](changes/distinguish-play-modes/tasks.md), plan a workshop, then return to Marta. Check whether the player can tell who builds next, find another personal tool and switch back without losing an order. Layout review remains open.
@@ -30,6 +34,14 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 - [ ] **M5 · Prove reuse and performance** (08, 11, 20, 26). Build a second workshop and compare effort with the mill. Replay the same busy village on baseline and candidate at matched resolution, zoom and population. Record frame times, simulation cost, memory and download size on Mac and WebGL including a phone. Agree budgets with the owner before scaling.
 - [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, wildlife and folklore. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
 - [ ] **M7 · Accept the playable migration** (26–30). Recheck [release conditions](../README.md#build-and-check), controls, same-build recovery, foreign-build rejection, loading and Settings versions, portrait and landscape. Record Mac, Windows and WebGL results separately. Archive only accepted work.
+
+## Valley terrain and next map experiments
+
+[Three selectable valleys](changes/choose-valley-terrain/tasks.md) establish the baseline for decision 21. River Meadow, Pine Steps and Stone Crown share a river and support level yards, uphill travel and same-build recovery. The sawmill drive changes with its site. Both drives have the same production rules.
+
+For new river layouts, derive wheel clearance from the local bank. Check cursor picking, feet and delivery times after camera rotation and on a phone. Keep a working inland mill available.
+
+A seeded generator remains a proposal. Require replayable terrain, crossings and opening resources. Test access to timber and the first planks and keep failing seeds as regression cases.
 
 ## Later terrain decisions
 
