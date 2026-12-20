@@ -2,12 +2,13 @@
 
 ## Required session delivery
 
-Every session that produces useful repository changes must finish with its work in an open pull request or on remote `main`. This includes code, tests, assets, OpenSpec, documentation and agent instructions. Read-only sessions need no empty commit or PR.
+A session that changes this repository is done when its pull request is merged and the delivered changes are verified on remote `main`. This applies to code, tests, assets, OpenSpec, documentation and agent instructions. Read-only sessions need no PR.
 
-1. Check the starting branch and working tree. Coordinate with other sessions. The integrating agent owns delivery of delegated work. Preserve unrelated edits.
-2. Run the relevant checks, review the diff, commit all session changes and push. Open or update a PR against `main` by default. Use a draft PR for valuable unfinished work and record remaining checks, blockers and the next step. Merge or push directly to `main` only when authorized.
-3. Before ending, check `git status --short` in each worktree used for delivery. Verify that no session changes remain uncommitted and that the open PR contains the latest pushed commit or remote `main` contains the delivered changes. Report the PR link or main commit and check results. A stash, local commit or pushed branch alone is insufficient.
-4. Only an explicit decision with the user permits leaving work uncommitted or outside a PR or `main`. If blocked, try safe recovery, preserve the work and ask for that decision before stopping. Record the agreed exception, location, outstanding changes and next step. Silence is never approval.
+1. Check the starting branch, worktree and active owners. Each session owns its PR through integration, including work delegated to other agents. Preserve unrelated edits.
+2. Run the relevant checks, review the diff, commit and push. Open or update a PR against `main`. For stacked work, land dependencies first, retarget the remaining PRs to `main` and verify the combined result.
+3. Monitor the PR. Address review findings, resolve conflicts and rerun required checks on the current head. Respect branch protection and required approvals. The owner authorizes routine merges of verified, in-scope PRs by default. Honor any explicit hold or narrower instruction. Do not bypass checks, push directly to `main` or manually release or deploy without separate authorization.
+4. Merge the reviewed head, verify GitHub reports the PR merged and confirm the result on remote `main`. Check `git status --short` in each delivery worktree. Report the PR link, merge commit, checks and any remaining acceptance work.
+5. A draft, open PR, queued merge, local commit or pushed branch is work in progress. If blocked, pursue safe recovery, preserve useful changes in a PR and involve the owner for the specific decision or access needed. Record the blocker, work location and next step. Only an explicit owner decision permits stopping with unfinished work, uncommitted changes or a branch outside a PR. Silence is never approval.
 
 ## Reading order
 
