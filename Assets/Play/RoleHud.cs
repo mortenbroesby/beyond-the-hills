@@ -11,35 +11,28 @@ namespace Hills
             else StartValley(saved);
         }
 
-        bool teachRole;
         Difficulty difficulty=Difficulty.Normal;
+        bool autoBuild=true;
 
-        void BeginRole(bool village)
+        void BeginValley()
         {
             bool replace=saved!=null;
             StartValley(terrain:chosenValley,mode:difficulty);
-            if(village)
-            {
-                ManageVillage();
-                Centre();
-                world.Size=zoom;
-            }
-            if(teachRole)
-            {
-                town.SetLesson(village ? Lesson.Village : Lesson.Resident);
-                toast="";
-            }
-            teachRole=false;
+            town.SetPlanning(autoBuild);
+            town.CarryOn();
+            Village();
+            Centre();
+            world.Size=zoom;
             if(replace) Save();
         }
 
-        void RoleChoice()
+        void ValleySetup()
         {
-            float width=narrow ? 326 : 636, height=narrow ? 512 : 460;
+            float width=narrow ? 326 : 452, height=364;
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
-            Label(x,y,width,40,"How will you begin?",25,true,Gold);
-            Label(x,y+40,width,32,ValleyName(chosenValley)+"  ·  Switch roles as you play.",16);
+            Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
+            Label(x,y+42,width,30,"Starting conditions",16);
             float segment=(width-22)/3;
             for(int i=0;i<3;i++)
             {
@@ -54,33 +47,13 @@ namespace Hills
                 _ => "No buildings or bridges.\nFind food for the first supper."
             };
             Label(x+4,y+123,width-8,53,supplies,16,true,Cream);
-            float span=narrow ? width-12 : width/2-12;
-            bool Choice(bool village)
-            {
-                float left=x+6+(village && !narrow ? width/2 : 0);
-                float top=y+181+(village && narrow ? 136 : 0);
-                var r=new Rect(left,top,span,narrow ? 130 : 222);
-                Inset(r,village ? Pine : Walnut);
-                float art=narrow ? 84 : 96;
-                var picture=new Rect(narrow ? left+9 : r.center.x-art/2,top+(narrow ? 20 : 6),art,art);
-                if(village) Sprite(picture,workshops,new Rect(2,2,508,508));
-                else Sprite(picture,folk[0],ValleyWorld.PortraitRegion(0));
-                float a=narrow ? left+96 : left+10, b=r.xMax-a-10;
-                Label(a,top+(narrow ? 6 : 102),b,62,village ?
-                    "Plan roads and workshops.\nYou decide where to build." :
-                    "Walk, gather and grow crops.\nLiv plans the village.",16);
-                var button=new Rect(a,r.yMax-56,b,46);
-                Inset(button,r.Contains(Event.current.mousePosition) && !Input.touchSupported ? Cream : Gold);
-                Label(a,button.y,b,46,village ? "Village" : "Resident  ·  Marta",18,true,Ink);
-                return GUI.Button(r,GUIContent.none,GUIStyle.none);
-            }
-            if(Choice(false)) { BeginRole(false); return; }
-            if(Choice(true)) { BeginRole(true); return; }
-            float bottom=y+height-52;
-            if(Button(x+6,bottom,78,"Maps",size:15)) Back();
-            float option=(width-100)/2;
-            if(Button(x+89,bottom,option,"Free play",!teachRole,size:16)) teachRole=false;
-            if(Button(x+94+option,bottom,option,"Tutorial",teachRole,size:16)) teachRole=true;
+            if(Button(x+12,y+184,width-24,"Automatic building  ·  "+(autoBuild?"On":"Off"),size:17))
+                autoBuild=!autoBuild;
+            Label(x+12,y+232,width-24,62,autoBuild ?
+                "Liv plans new buildings while you play. You can place your own at any time." :
+                "Only you order buildings. Change this anytime in Settings.",16);
+            if(Button(x+12,y+304,90,"Maps",size:16)) Back();
+            if(Button(x+110,y+304,width-122,"Start village",true)) BeginValley();
         }
 
         void RoleHeader()
@@ -101,10 +74,11 @@ namespace Hills
             Box(new Rect(x+53,55,labelWidth-12,3),Ink,1);
             Box(new Rect(x+53,55,(labelWidth-12)*town.DayTick/(Town.DaySeconds*20f),3),Gold,1);
             if(GUI.Button(new Rect(x+4,13,labelWidth+43,46),GUIContent.none,GUIStyle.none)) Open(Panel.Daily);
-            if(Button(switchX,15,92,resident ? "Village  ›" : "Play as "+town.Workers[town.Player].Name,size:15))
+            int focus=town.Controlled>=0 ? town.Controlled : town.Player;
+            if(Button(switchX,15,92,resident ? "Village  ›" : town.Workers[focus].Name+"  ›",size:15))
             {
                 if(resident) RequestVillage();
-                else { follow=town.Player; PlayAs(); }
+                else { follow=focus; PlayAs(); }
                 return;
             }
             if(paused) Label(end-139,15,44,44,"Play",15,true,Gold);

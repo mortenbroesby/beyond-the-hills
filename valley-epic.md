@@ -8,7 +8,7 @@ This is the delivery checklist for the [game manual](game-design.md). The number
 
 ## One valley, two scales
 
-*Design proposal for owner review · 20 December 2026. This describes the experience we want to try. [Play today](game-design.md#play-today) describes the current build.*
+*Owner-approved direction · 20 December 2026. The [first trial](openspec/changes/guide-one-valley/tasks.md) covers the village opening, zoom, automatic building and one shared garden routine. Distinct interests for each resident and longer personal plans remain ambitions. [Play today](game-design.md#play-today) describes the current build.*
 
 **The valley should be interesting to watch, rewarding to guide and happy to carry on when you look away.** You decide how close to get and how involved to be. Those are two separate choices.
 
@@ -66,11 +66,9 @@ For the first trial, let residents use seed they gather themselves on clear, unc
 - During a delivery or a requested planting, repeatedly zoom, rotate and return through the portrait on a phone and with a mouse. The same person, task and load should survive. Following the steward must leave the appointment intact.
 - Try both a player who wants precise movement all day and one who gives a single suggestion then looks away. Can each predict who acts next and explain how to change that?
 
-### How this changes the design
+### What changed
 
-The current [role choice](Assets/Play/RoleHud.cs) makes the two sets of controls discoverable. [Village management](Assets/Play/ValleyGame.cs) pauses the steward and [taking control](Assets/Simulation/Meadow.cs) can recall a worker, leave them awaiting input or end their appointment. Those handoffs protect deliberate actions, but they make it hard to watch someone lead their own life while staying involved.
-
-This proposal revisits [01](game-design.md#decision-01) and [30](game-design.md#decision-30) for the opening, [26](game-design.md#decision-26) and [27](game-design.md#decision-27) for focus and control, and [08](game-design.md#decision-08) and [19](game-design.md#decision-19) for personal initiative. Preserve the protection against accidental dismissal, real [construction work](game-design.md#decision-12), [ownership](game-design.md#decision-16) and the [shared clock](game-design.md#decision-28). The first playtest should settle how players give back control and how much freedom a resident has to choose planting ground before amending the numbered decisions.
+The owner chose to open on building tools every time. The [manual](game-design.md#decision-26) separates view from authority. This trial uses **Hold** and **Carry on gardening**, with an explicit **Tend here** choice for a guided bed. Test these gestures on a phone before settling the controls.
 
 ## Starting point
 

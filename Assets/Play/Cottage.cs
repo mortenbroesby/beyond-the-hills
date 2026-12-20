@@ -22,6 +22,7 @@ namespace Hills
         void OpenRoom(RoomVisit room)
         {
             if(room==null) return;
+            town.Hold();
             visit=room;
             placing=Furnishing.None;
             selectedFurniture=-1;

@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Rumour, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Rumour, Daily, Trades }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -52,6 +52,7 @@ namespace Hills
         {
             ClearScene();
             back.enabled=false;
+            overview=restore?.Overview ?? false;
             town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain,mode);
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
@@ -91,7 +92,7 @@ namespace Hills
         bool Save()
         {
             if(!playing) return false;
-            var slot=new ValleySave { Town=town, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
+            var slot=new ValleySave { Town=town, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
             if(!slot.Write()) { Notice("Could not save. Check local storage."); return false; }
             saved=ValleySave.Load();
             nextSave=age+60;
@@ -124,8 +125,7 @@ namespace Hills
         {
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
-            if(panel==Panel.Roles) { Open(Panel.Maps); return; }
-            if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
+            if(panel==Panel.Setup) { Open(Panel.Maps); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
             if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
@@ -178,15 +178,17 @@ namespace Hills
         float PersonalZoom => Max(2.45f,1.85f/Aspect);
         PlotKind gardenTool;
         Vector2Int? gardenCell;
-        bool Personal => playing && town.Controlled>=0;
+        bool overview;
+        bool Personal => playing && !overview && town.Controlled>=0;
 
         void PlayAs()
         {
+            bool changed=town.Controlled!=follow;
             if(!town.TakeControl(follow)) { Notice("Choose an available villager."); return; }
             Map();
             Deselect();
             FocusResident();
-            if(town.Steward>=0) Notice(town.Workers[town.Steward].Name+" is planning the village.");
+            if(changed) town.CarryOn();
         }
 
         // Leave headroom for the resident at every bearing.
@@ -204,50 +206,28 @@ namespace Hills
             fieldResult="";
             gardenTool=PlotKind.Walk;
             gardenCell=null;
+            overview=false;
             zoom=PersonalZoom;
-            paused=false;
-            speed=1;
             var w=town.Workers[town.Controlled];
             world.Focus(w.X+Headroom.x,w.Z+Headroom.y);
         }
 
-        void TakeCharge(bool temporary)
-        {
-            town.TakeCharge(temporary);
-            Map();
-            Deselect();
-            Village();
-            Notice(temporary ? "Steward paused until you play as a villager." : "You run the village until you appoint a steward.");
-        }
-
-        // Only a confirmed handoff may return a resident to automatic work.
-        Action afterDismissal;
         void RequestVillage(Action next=null)
         {
-            if(!Personal) { next?.Invoke(); return; }
-            afterDismissal=next;
-            returnPanel=panel;
-            Open(Panel.DismissResident);
-        }
-
-        void ConfirmDismissal()
-        {
-            var next=afterDismissal;
-            afterDismissal=null;
-            ManageVillage();
+            if(Personal)
+            {
+                Map();
+                Deselect();
+                Village();
+            }
             next?.Invoke();
-        }
-
-        void ManageVillage()
-        {
-            TakeCharge(true);
-            toast="";
         }
 
         void Village()
         {
             orders=false;
-            town.ReleaseControl();
+            overview=true;
+            gardenTool=PlotKind.Walk;
             gardenCell=null;
             world.HideGarden();
             zoom=7.5f;
@@ -329,7 +309,7 @@ namespace Hills
             bool had=town.Recipe;
             Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
             stickInput=Vector2.zero;
-            bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
+            bool walking=drive!=Vector2.zero || (WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
             var resident=Personal ? town.Workers[town.Controlled] : null;
             bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
@@ -346,7 +326,7 @@ namespace Hills
             bool returning=town.FindInTransit;
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
             if(construction.HallCompleted)
-                Notice(town.Steward>=0 && !town.Temporary
+                Notice(town.Planning
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
                     : "Hall ready · Build a woodcutter and sawmill for more planks");
             else if(construction.HallOrdered && town.Steward>=0)
@@ -392,7 +372,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering || fishing) && !dragging && site<0)
+            if((walking || delivering || fishing) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
@@ -536,6 +516,13 @@ namespace Hills
         void Magnify(float factor)
         {
             zoom=Clamp(zoom/factor,Personal ? .75f : 2.4f,24);
+            // Separate thresholds keep a small pinch reversal from flipping the controls.
+            if(tool!=Tool.Inspect || orders || site>=0 || follow>=0 || gardenTool!=PlotKind.Walk ||
+               town.Controlled<0 || gardenCell.HasValue) return;
+            if(Personal && factor<1 && zoom>=Max(6,PersonalZoom+1.5f)) overview=true;
+            else if(overview && factor>1 && zoom<=PersonalZoom+.35f &&
+                Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))<=1.8f)
+                overview=false;
         }
         static Vector2Int Anchor(Vector2 at) =>
             new Vector2Int(Town.Parent(Town.Fine(at.x)),Town.Parent(Town.Fine(at.y)));

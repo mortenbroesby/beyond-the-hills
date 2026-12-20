@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Marta, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-There are eight people in your first settlement. When you take charge of one of them, the other seven carry on. When you step back to plan the whole village, the fish you caught and the timber they cut are still there.
+You arrive above a village of eight people. Liv is planning the next building. Marta is looking for wild seed. Tap her name to follow her down to the garden. Pull back to lay out a road and she carries on with her day.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -30,15 +30,15 @@ Hard starts at camp too, but the first meal is up to you. Fishing is possible be
 ### Living here
 As a resident you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
 
-A planted grain seed gives you time to do something else. When the crop turns gold you can take the grain with you or bring it to the hall. Giving it to the village releases a seed for the next planting.
+Leave Marta to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Carry on gardening gives her the next choice. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
 Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. Her council plan shows the yard she has in mind and what she’s waiting for. Looking at a proposal reserves no supplies.
 
-In Village you can take over new orders while jobs already in motion continue. You might pause expansion long enough to finish the bakery, then leave Liv in charge again. You can also keep control and appoint another steward later.
+Automatic building starts on. Turn it off before starting a village or later in Settings to order every building yourself. Existing jobs continue. You can guide Liv herself without changing who plans the village.
 
 ### Learning at your own pace
-Free play is the default. Optional tutorials cover each role, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
+Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
 
 ## How a village grows
 ### Follow a single plank
