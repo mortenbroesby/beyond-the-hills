@@ -118,11 +118,9 @@ namespace Hills
                 GUI.DrawTexture(fullScreen,fjord,ScaleMode.ScaleAndCrop);
                 if(panel==Panel.Title) Landing();
             }
-            else if(panel==Panel.Map)
+            else
             {
-                BeginHudSample();
-                Hud();
-                EndHudSample();
+                if(panel==Panel.Map) Hud();
             }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();

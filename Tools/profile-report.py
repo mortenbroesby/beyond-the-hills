@@ -35,7 +35,7 @@ def parse(text, platform):
         elif kind in ("missing", "metric"):
             require(name not in metrics, "duplicate metric " + name)
             if kind == "missing":
-                require(name in ("idle.gc", "travel.gc"), "missing " + name)
+                require(name.endswith(".gc"), "missing " + name)
                 metrics[name] = None
             else:
                 count, median, p95, worst = map(int, args[1:])
@@ -49,15 +49,15 @@ def parse(text, platform):
         gc = metrics[phase+".gc"]
         require(count == metrics[phase+".refresh"][0] and (gc is None or gc[0] == count)
                 and metrics[phase+".tick"][0] <= count, "inconsistent frame counts")
-        if platform == "OSXPlayer":
-            for suffix in (".advance.bytes", ".hud.bytes"):
-                require(metrics[phase+suffix][0] == count, "missing allocation samples")
     require(metrics["travel.stream"][0] == metrics["travel.discovery"][0] ==
             metrics["travel.crossing"][0] == 20,
             "expected two return trips across five boundaries")
     require(metrics["save"][0] == 20, "expected 20 saves")
     if platform == "OSXPlayer":
-        require(metrics["save.bytes"][0] == 20, "missing save allocations")
+        for key in ("frozen", "hud", "advance", "save"):
+            control = metrics[key+".gc"]
+            require(control is None or control[0] == (20 if key == "save" else 180),
+                    "wrong control length " + key)
         require(snapshots == {"0": "True", "10": "True"}, "native snapshot failure")
     return phases, metrics, memory
 
@@ -65,13 +65,13 @@ def parse(text, platform):
 def report(platform, result):
     phases, metrics, memory = result
     print(platform, "phase ms / steps / residents / sites", phases)
-    print("sample       count   median      p95    worst  (ms except .gc and .bytes)")
+    print("sample       count   median      p95    worst  (ms except .gc in bytes)")
     for name, stats in metrics.items():
         if stats is None:
             print(name, "unavailable")
             continue
         count, *values = stats
-        scale = 1 if name.endswith((".gc", ".bytes")) else 1000
+        scale = 1 if name.endswith(".gc") else 1000
         print(f"{name:16}{count:5}", *(f"{v/scale:9.3f}" for v in values))
     print("MiB after collection (restart 0 through 10)")
     for i, label in enumerate(["managed", "Unity used", "Unity reserved"]):
