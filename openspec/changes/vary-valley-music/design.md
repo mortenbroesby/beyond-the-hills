@@ -1,0 +1,1 @@
+Keep music on the game object that survives opening and restoring a valley. Fade between a menu theme and a rotating set of original village tracks using two stereo sources. Use real playback time. Keep bird and brook loops in the world. Reuse the offline score generator and match loudness to Rowan at the Ford.

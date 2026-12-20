@@ -60,22 +60,25 @@ namespace Hills
 
         int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
 
-        public bool CanTransfer(Good good,bool toPack)
+        public bool CanOpenStores(RoomVisit room) => room==null ? AtHall :
+            room.Ruin==null && room.House.HasStore && AtDoor(room.House);
+
+        public bool CanTransfer(Good good,bool toPack,RoomVisit room=null)
         {
-            if (!AtHall || good<=Good.None || good>Good.Biscuit) return false;
+            if (!CanOpenStores(room) || good<=Good.None || good>Good.Biscuit) return false;
             Worker w=Workers[Controlled];
             return toPack ? w.Room(good)>0 && Transferable(good)>0 : w.Count(good)>0;
         }
 
-        public bool Transfer(Good good,bool toPack,bool stack=false)
+        public bool Transfer(Good good,bool toPack,bool stack=false,RoomVisit room=null)
         {
-            if (!CanTransfer(good,toPack)) return false;
+            if (!CanTransfer(good,toPack,room)) return false;
             Worker w=Workers[Controlled];
             if (!toPack)
             {
                 // World harvest shortcut gives fresh produce first, even after sorting.
                 int i=Array.FindIndex(w.Slots,s=>s.Good==good && s.Fresh>0);
-                return GiveSlot(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack);
+                return GiveSlot(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack,room);
             }
             int limit=stack ? new PackSlot {Good=good}.Limit : 1;
             int amount=Math.Min(limit,Math.Min(Transferable(good),w.Room(good)));
@@ -103,9 +106,9 @@ namespace Hills
             }
         }
 
-        public bool GiveSlot(int index,bool stack=false)
+        public bool GiveSlot(int index,bool stack=false,RoomVisit room=null)
         {
-            if (!AtHall || index<0 || index>=PackSize) return false;
+            if (!CanOpenStores(room) || index<0 || index>=PackSize) return false;
             ref var slot=ref Workers[Controlled].Slots[index];
             if (slot.Empty || slot.Tool!=Gear.None) return false;
             Receive(slot.Remove(stack ? slot.Count : 1));
@@ -186,7 +189,7 @@ namespace Hills
         {
             if (!AtHall || other<0 || other>=Workers.Count || other==Controlled) return false;
             Worker a=Workers[Controlled], b=Workers[other];
-            return b.Task==Work.Idle && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
+            return (b.Task==Work.Idle || b.Task==Work.Standby) && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
                 (a.Gear!=b.Gear || a.IronTool!=b.IronTool) && ToolSlot(a)>=0 && ToolSlot(b)>=0;
         }
 

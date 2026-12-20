@@ -2,12 +2,12 @@ using System;
 
 namespace Hills
 {
-    public enum Furnishing { None, Bed, Chest }
+    public enum Furnishing { None, Bed, Chest, Store }
 
     // Only the furnishing persists. The walker remains at the gate in world space.
     public sealed class RoomVisit
     {
-        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9;
+        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public readonly Town Ruin;
@@ -41,7 +41,7 @@ namespace Hills
                 {
                     if(House.Kind!=Kind.Cottage || ++beds>2) return false;
                 }
-                else if(item!=Furnishing.Chest) return false;
+                else if(item!=Furnishing.Chest && !(i==StoreCell && House.HasStore)) return false;
                 for(int row=0;row<Height(item);row++)
                 for(int col=0;col<2;col++)
                 {
@@ -88,7 +88,7 @@ namespace Hills
 
         public static bool Valid(Site house)
         {
-            if(house.Floor?.Length!=Cells) return false;
+            if(house.Floor?.Length!=Cells || (house.NeedsStore && !house.HasStore)) return false;
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
             var room=new RoomVisit(house);
             return room.IndexFloor() && room.Accessible();
@@ -109,7 +109,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(Ruin!=null || !Open(cell) || item==Furnishing.None) return false;
+            if(Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest)) return false;
             House.Floor[cell]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
@@ -122,7 +122,7 @@ namespace Hills
         public void Remove(int cell)
         {
             int anchor=Anchor(cell);
-            if(Ruin!=null || anchor<0) return;
+            if(Ruin!=null || anchor<0 || House.Floor[anchor]==Furnishing.Store) return;
             House.Floor[anchor]=Furnishing.None;
             IndexFloor();
         }
@@ -167,7 +167,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Workers.Count-Fish+1)/2;
+        public int SupperCost => Math.Max(0,Villagers-Fish+1)/2;
         public int Beds
         {
             get
@@ -181,7 +181,7 @@ namespace Hills
         public Site HomeOf(Worker w)
         {
             int resident = Workers.IndexOf(w);
-            if (resident < 0) return null;
+            if (resident < 0 || w.Adventurer) return null;
             foreach (Site s in Sites)
             {
                 if (s.Kind != Kind.Cottage || !s.Complete) continue;
@@ -194,8 +194,8 @@ namespace Hills
         public const int WarningLimit=3;
         public string LastDeparture="";
         public int DepartureDay, LastDiners;
-        public int Happiness(Worker w) => (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
-        public string Mood(Worker w) => Happiness(w)==100 ? "Happy" :
+        public int Happiness(Worker w) => w.Adventurer ? 100 : (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
+        public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
         int VillageWork(Worker w,int ticks) => Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
 
@@ -208,7 +208,7 @@ namespace Hills
             for(int i=0;i<Workers.Count;i++)
             {
                 Worker w=Workers[i];
-                if(Happiness(w)==100 || i==Controlled || i==Player || Workers.Count<=2)
+                if(Happiness(w)==100 || i==Controlled || i==Player || Villagers<=2)
                 {
                     w.Warnings=0;
                     continue;
@@ -229,7 +229,7 @@ namespace Hills
             if(Controlled>leaving) Controlled--;
             if(Steward==leaving)
             {
-                Steward=Workers.FindIndex(w=>!Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
+                Steward=Workers.FindIndex(w=>!w.Adventurer && !Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
                 if(Steward<0) Temporary=false;
             }
             else if(Steward>leaving) Steward--;
@@ -327,16 +327,16 @@ namespace Hills
             }
             if (DayTick == SupperTick)
             {
-                LastDiners=Workers.Count;
+                LastDiners=Villagers;
                 int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
-                int portions=PackedSupper ? 0 : Math.Min(Fish,Workers.Count);
+                int portions=PackedSupper ? 0 : Math.Min(Fish,Villagers);
                 Fish-=portions;
                 Take(Good.Bread, loaves);
-                LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, portions+loaves*2);
+                LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.
-                var diners = new System.Collections.Generic.List<Worker>(Workers);
+                var diners = Workers.GetRange(0,Villagers);
                 diners.Sort((a,b) => b.MissedMeals.CompareTo(a.MissedMeals));
                 for (int i=0; i<diners.Count; i++)
                     diners[i].MissedMeals = i < LastSupper ? 0 : diners[i].MissedMeals+1;
@@ -352,7 +352,7 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if (w.Task != Work.Idle || (i+Day)%Workers.Count < 2) continue;
+                if (w.Task != Work.Idle || (i+Day)%Villagers < 2) continue;
                 Site home = HomeOf(w);
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;

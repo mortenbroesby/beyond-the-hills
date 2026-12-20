@@ -18,7 +18,8 @@ namespace Hills
             atlas=true;
             journey=Max(0,town.Destination);
             candidateFace=-1;
-            NextHero();
+            if(town.Adventurer>=0 && town.Eligible(town.Workers[town.Adventurer])) candidateFace=Worker.HeroFace;
+            else NextHero();
             toast="";
         }
 
@@ -129,10 +130,12 @@ namespace Hills
             string price=journey==0 ? "Free scouting trip" : $"1 {place.Price.ToString().ToLowerInvariant()}  ·  {town.Available(place.Price)} in hall";
             if(journey==1) price+="  ·  Supper "+town.SupperCost;
             Label(x,y+289,316,26,price,16);
-            Label(x,y+315,316,26,blocked!="" ? blocked : ready ? "One less worker until your hero returns" : "Choose a free villager",15,true,Gold);
+            Label(x,y+315,316,26,blocked!="" ? blocked : ready ?
+                index==town.Adventurer ? "Hero · No village worker needed" : "One less worker until your scout returns" :
+                "Choose a free scout",15,true,Gold);
             if(index>=0) Portrait(index,x,y+354,42);
             if(Button(x+44,y+353,116,index<0 ? "Waiting" : town.Workers[index].Name+"  ›",size:16)) NextHero();
-            if(Button(x+167,y+353,149,"Send hero",true,ready && blocked=="",16))
+            if(Button(x+167,y+353,149,index>=0 && index==town.Adventurer ? "Send hero" : "Send scout",true,ready && blocked=="",16))
                 town.SendHero(index,journey);
         }
     }

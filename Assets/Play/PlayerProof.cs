@@ -38,20 +38,40 @@ namespace Hills
         {
             var tracks=world.GetComponents<AudioSource>();
             AudioSource Track(string name) => Array.Find(tracks,s=>s.clip && s.clip.name==name);
-            var tune=Track("Rowan"); var trees=Track("Birches"); var water=Track("Brook");
-            if(tracks.Length!=3 || !tune || !trees || !water) throw new Exception("Music assets");
+            var trees=Track("Birches"); var water=Track("Brook");
+            if(tracks.Length!=2 || !trees || !water) throw new Exception("Nature assets");
             world.Focus(8,0);
-            world.UpdateAtmosphere(2,false,true,true);
+            world.UpdateAtmosphere(2,false,true);
             foreach(var track in tracks)
                 if(!track.loop || !track.isPlaying || track.volume<=0) throw new Exception("Loop "+track.name);
-            world.UpdateAtmosphere(2,false,false,true);
-            if(tune.isPlaying || !trees.isPlaying) throw new Exception("Music control");
+            // The first piece was selected on entry, before this proof frame.
+            if(!music) UpdateMusic(.5f,true,true);
+            if(!tune.isPlaying || tune.loop || tune.volume<=0) throw new Exception("Village music");
+            if(music && (!outgoing.isPlaying || outgoing.clip.name!="FjordLights" || outgoing.volume<=0))
+                throw new Exception("Opening fade");
+            var heard=new System.Collections.Generic.HashSet<string>();
+            for(int i=0;i<4;i++)
+            {
+                UpdateMusic(FadeSeconds,true,true);
+                if(!tune.isPlaying || tune.loop || outgoing.isPlaying)
+                    throw new Exception("Playback after fade "+tune.clip.name);
+                if(!heard.Add(tune.clip.name)) throw new Exception("Playlist repeated "+tune.clip.name);
+                var last=tune.clip;
+                tune.time=last.length-1;
+                UpdateMusic(.1f,true,true);
+                if(tune.clip==last) throw new Exception("Track transition "+last.name);
+            }
+            if(!heard.SetEquals(pieces)) throw new Exception("Missing piece");
+            UpdateMusic(1,true,false);
+            if(tune.isPlaying || outgoing.isPlaying || !trees.isPlaying) throw new Exception("Muted during fade");
             world.Focus(0,0);
-            world.UpdateAtmosphere(2,false,true,true);
-            if(water.volume>0 || !tune.isPlaying) throw new Exception("Distance mix");
-            world.UpdateAtmosphere(2,false,true,false);
-            if(trees.isPlaying || !tune.isPlaying) throw new Exception("Nature control");
-            Debug.Log("VALLEY independent music and nature, distance mix passed");
+            world.UpdateAtmosphere(2,false,true);
+            if(water.volume>0) throw new Exception("Distance mix");
+            world.UpdateAtmosphere(2,false,false);
+            UpdateMusic(FadeSeconds,false,true);
+            if(trees.isPlaying || !tune.isPlaying || tune.clip.name!="FjordLights") throw new Exception("Nature control");
+            UpdateMusic(1,true,false);
+            Debug.Log("VALLEY title, four village pieces, crossfade, music and nature controls passed");
         }
         void StartProofIfRequested()
         {
@@ -196,7 +216,12 @@ namespace Hills
                 if(frame==349) Back();
                 switch(++frame)
                 {
-                    case 2: OpenRoadmap(); break;
+                    case 2:
+                        if(music && (!tune || !tune.isPlaying || tune.clip.name!="FjordLights" || !tune.loop))
+                            throw new Exception("Title music");
+                        if(!music && tune && tune.isPlaying) throw new Exception("Muted title");
+                        OpenRoadmap();
+                        break;
                     case 3: Shot("Roadmap"); break;
                     case 4: JumpToChapter(1); Shot("Today"); break;
                     case 5: JumpToChapter(chapters.Count-3); Shot("Ideas"); break;
@@ -1961,6 +1986,21 @@ namespace Hills
                         return;
                     case 394:
                         StartValley();
+                        EnterRoom(town.Sites[0]);
+                        if(panel!=Panel.Room || !visit.House.HasStore) throw new Exception("Hall starter stores");
+                        Shot("VillageChest");
+                        return;
+                    case 395:
+                        RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
+                        if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Blue chest lid");
+                        UseFurniture();
+                        if(panel!=Panel.Stores) throw new Exception("Village exchange");
+                        Shot("VillageStores");
+                        return;
+                    case 396:
+                        Back();
+                        Back();
+                        StartValley();
                         TakeCharge(false);
                         if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
                         Advance(30);
@@ -1972,10 +2012,12 @@ namespace Hills
                         Advance(15);
                         EnterRoom(town.Sites[1]);
                         if(panel!=Panel.Room || world.View.enabled) throw new Exception("Room entry");
-                        Shot("CottageEmpty");
+                        if(visit.Count!=3) throw new Exception("Cottage furnishings");
+                        Shot("CottageFurnished");
                         frame=419;
                         return;
                     case 420:
+                        for(int cell=0;cell<RoomVisit.Cells;cell++) visit.Remove(cell);
                         if(!visit.Place(40,Furnishing.Chest) || !visit.Place(32,Furnishing.Chest))
                             throw new Exception("Adjacent chest layout");
                         bool overlappingPick=false;
@@ -2152,6 +2194,14 @@ namespace Hills
                             EnterRoom(door);
                             if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
                                 throw new Exception("Visit "+door.Kind);
+                            if(door.HasStore)
+                            {
+                                RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
+                                if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
+                                UseFurniture();
+                                if(panel!=Panel.Stores) throw new Exception("Store access");
+                                Back();
+                            }
                             Back();
                         }
                         Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
@@ -2240,6 +2290,56 @@ namespace Hills
                         ScoutSecret(Secret.Cabin);
                         return;
                     case 457:
+                        StartValley();
+                        town.SetPlanning(false);
+                        Village();
+                        ShowPost();
+                        VisitPost();
+                        Advance(28);
+                        if(!town.AtPost) throw new Exception("Post walk");
+                        FrameWorkshop(town.PostX,Town.PostZ+.12f,2.7f);
+                        for(int turnPost=0;turnPost<4;turnPost++)
+                        {
+                            world.Turn(1);
+                            Pick(world.PostPixel);
+                            if(panel!=Panel.Post) throw new Exception("Post pick "+turnPost);
+                            Back();
+                        }
+                        toast="";
+                        Shot("TradingPost");
+                        frame=459;
+                        return;
+                    case 460:
+                        ShowPost();
+                        town.Stock[(int)Good.Log]=3;
+                        town.Stock[(int)Good.Stone]=0;
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Log,false);
+                        Exchange(Good.Stone,true);
+                        if(Purse!="1 coin" || town.Available(Good.Stone)!=1) throw new Exception("Timber trade");
+                        Shot("PostPrices");
+                        return;
+                    case 461:
+                        MeetRuna();
+                        if(!Personal || town.Adventurer<0 || town.Controlled!=town.Adventurer) throw new Exception("Runa");
+                        StartValley(saved);
+                        if(town.Coins!=1 || town.Adventurer<0 || town.Controlled!=town.Adventurer ||
+                            !world.HeroPortrait || town.InviteHero() || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
+                        Advance(28);
+                        if(!town.AtHall) throw new Exception("Guest walk");
+                        toast="";
+                        Shot("Runa");
+                        return;
+                    case 462:
+                        RequestVillage();
+                        OpenAtlas();
+                        if(candidateFace!=Worker.HeroFace || town.Workers[town.Adventurer].Task!=Work.Standby || !Save())
+                            throw new Exception("Guest release");
+                        Shot("HeroOrders");
+                        return;
+                    case 463:
+                        Debug.Log("VALLEY trading post, coins, hero and lodging passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

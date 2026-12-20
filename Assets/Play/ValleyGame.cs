@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Rumour, Daily, Trades }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -127,7 +127,7 @@ namespace Hills
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
-            if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
+            if((panel==Panel.Chest || panel==Panel.Stores) && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
             if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
@@ -190,7 +190,7 @@ namespace Hills
             Map();
             Deselect();
             FocusResident();
-            if(changed) town.CarryOn();
+            if(changed && !town.Workers[town.Controlled].Adventurer) town.CarryOn();
         }
 
         // Leave headroom for the resident at every bearing.
@@ -227,6 +227,7 @@ namespace Hills
 
         void Village()
         {
+            if(town.Controlled>=0 && town.Controlled==town.Adventurer) town.ReleaseControl();
             orders=false;
             overview=true;
             gardenTool=PlotKind.Walk;
@@ -302,7 +303,9 @@ namespace Hills
         // Keep fades responsive while a panel has paused the simulation.
         void LateUpdate()
         {
-            if (playing) world.UpdateAtmosphere(Min(.1f,Time.unscaledDeltaTime),reduced,music,nature);
+            float dt=Min(.1f,Time.unscaledDeltaTime);
+            UpdateMusic(dt,playing,music);
+            if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
 
         void Advance(float dt)
@@ -355,14 +358,14 @@ namespace Hills
             }
             if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
-                Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");
+                Notice($"Supper · {town.LastSupper} of {town.LastDiners} fed. Open the day menu for details.");
             if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a hill keeper. Visit from the hall.");
             if(!Personal && gift!=town.OfferingDay)
                 Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground in the hills is open.");
             if(route>=0 && !Personal)
             {
                 var place=Town.Places[route];
-                if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Hero returned to the hall");
+                if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else if(!returning && town.FindInTransit) Notice(place.Name+" found · Heading home");
             }
             age+=seconds;
@@ -550,6 +553,9 @@ namespace Hills
                 target=new Vector2Int(town.RiverX(cell.y),cell.y);
                 return;
             }
+            if(tool==Tool.Inspect && (!Personal || gardenTool==PlotKind.Walk) && town.Known(town.PostX,Town.PostZ) &&
+                Vector2.Distance(point,world.PostPixel)<Max(20*scale,Screen.height/(2*world.Size)))
+            { ShowPost(); return; }
             if(!town.Known(cell.x,cell.y) && !(Personal && gardenTool==PlotKind.Walk))
             {
                 Notice("Walk here as a villager to lift the mist.");

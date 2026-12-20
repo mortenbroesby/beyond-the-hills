@@ -110,9 +110,17 @@ A new valley rolls the positions, clue order and supplies. A parcel contains bre
 
 One lantern exists per valley. You can store it in your personal chest or exchange it with another resident at the hall. Only the resident you control can use its scouting bonus. If the owner leaves the settlement, return to the cabin to recover it.
 
+### Trade timber and recruit Runa
+
+Open **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+
+**Try a logging village.** Turn automatic building off if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
+
+**Invite Runa & play** is free. [Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
+
 ### Paths beyond the bridge
 
-Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers. If the destination lies on the other bank, build a bridge first. **Send hero** commits the provision. One person leaves the workforce for the round trip. You can close the map and build while they travel.
+Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
 
 | Destination | Pack | What arrives home |
 | --- | --- | --- |
@@ -170,11 +178,15 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
 
+The village furnishes each building when it opens. A [new cottage](captures/CottageFurnished.png) comes with two beds and a private chest. The woodcutter and sawmill each get a private chest too.
+
+The [hall and warehouses](captures/VillageChest.png) have two kinds of chest. **Blue** holds the village’s shared goods. Tap it and choose **[Open village stores](captures/VillageStores.png)**. Select a good, then give or take one item or a stack. Workers, meals and trade draw on that same stock. Reserved planks stay with the village. The hall stores 12 of each good and each warehouse adds 12. Excess goods stay in outdoor crates. **Red** opens the visiting resident’s private storage.
+
 Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Place chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
 
 - In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
-- **Place chest** works as often as space allows in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). A chest covers two squares side by side. Tap either and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every chest.
-- Tap furniture and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
+- **Place chest** works as often as space allows in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). A chest covers two squares side by side. Tap either and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every red chest.
+- The blue chest is fixed. Tap a bed or red chest and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings
 
@@ -263,7 +275,11 @@ For a bug report, include the version shown on the web loading screen, at the bo
 
 Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.
 
-[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. The original score *Rowan at the Ford* begins when you enter the valley. Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
+[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. *Lights on the Fjord* plays over the main menu and map selection. In a browser you may need to tap or click before you hear it. The loader stays quiet until the game reads your preferences.
+
+Entering the valley fades into a shuffled set of four original pieces. *The Weaver’s Waltz*, *Turning Tide* and *Hearth Embers* join *Rowan at the Ford*. Each plays once per round. Zoom, pause, game speed and restoring a checkpoint leave the music running.
+
+Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
@@ -325,11 +341,11 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 
-Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

@@ -4,7 +4,7 @@ A resident should be able to set out without a shopping list and come home with 
 
 ## What already works
 
-Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-expeditions/tasks.md) send one free villager on an automatic trip to three landmarks. [The keeper](changes/tend-village-fields/tasks.md) rewards a delivered loaf. [Rooms](changes/furnish-building-interiors/tasks.md) and [personal belongings](changes/store-personal-belongings/tasks.md) provide places to search and a way to carry finds. A hero on an errand still costs the village a worker.
+Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-expeditions/tasks.md) send a scout or [Runa](changes/visit-trading-post/tasks.md) to one of three landmarks. [The keeper](changes/tend-village-fields/tasks.md) rewards a delivered loaf. [Rooms](changes/furnish-building-interiors/tasks.md) and [personal belongings](changes/store-personal-belongings/tasks.md) provide places to search and a way to carry finds. Only a village scout leaves the workforce. Runa can instead explore under direct control. A logging village can trade for stone at her post.
 
 ## Playable order
 

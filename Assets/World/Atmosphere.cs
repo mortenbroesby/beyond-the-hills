@@ -5,13 +5,13 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        AudioSource rowan, birches, brook;
+        AudioSource birches, brook;
         Material smoke;
         readonly List<MeshRenderer> chimneys = new List<MeshRenderer>();
 
         public void BeginAtmosphere()
         {
-            if (rowan) return;
+            if (birches) return;
             AudioSource Loop(string name)
             {
                 var source = gameObject.AddComponent<AudioSource>();
@@ -22,13 +22,12 @@ namespace Hills
                 source.clip = Resources.Load<AudioClip>(name);
                 return source;
             }
-            rowan = Loop("Rowan");
             birches = Loop("Birches");
             brook = Loop("Brook");
             smoke = Keep(new Material(Resources.Load<Shader>("Hearth")));
         }
 
-        public void UpdateAtmosphere(float dt, bool reduced, bool music, bool nature)
+        public void UpdateAtmosphere(float dt, bool reduced, bool nature)
         {
             void Mix(AudioSource source, float target)
             {
@@ -36,7 +35,6 @@ namespace Hills
                 source.volume = Mathf.MoveTowards(source.volume,target,dt*(target>0 ? .8f : 4));
                 if (source.volume == 0 && source.isPlaying) source.Stop();
             }
-            Mix(rowan,music ? 1 : 0);
             Mix(birches,nature ? 1 : 0);
             float distance = Mathf.Max(0,Mathf.Abs(Centre.x-town.RiverX(Mathf.RoundToInt(Centre.y)))-town.HalfWidth(Mathf.RoundToInt(Centre.y)));
             float reach = Mathf.Clamp(Size,3,9);

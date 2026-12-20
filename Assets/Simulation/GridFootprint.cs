@@ -66,6 +66,7 @@ namespace Hills
 
         bool SiteIn(GridFootprint area, bool includeFront)
         {
+            if(area.Overlaps(includeFront ? Yard(PostX,PostZ) : Body(PostX,PostZ))) return true;
             for(int i=0;i<3;i++)
             {
                 var place=Lead(i);

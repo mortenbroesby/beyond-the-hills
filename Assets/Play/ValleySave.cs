@@ -37,7 +37,7 @@ namespace Hills
                 if(save==null || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
-                    t.Sites[0].Kind!=Kind.Hall || t.Workers.Count==0 || t.Stock?.Length!=8 ||
+                    t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Stock?.Length!=8 ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
@@ -91,8 +91,11 @@ namespace Hills
                 int faces=0;
                 foreach(var w in t.Workers)
                 {
-                    if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    if(w.Face<0 || w.Face>Worker.HeroFace || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     if(!w.ValidPack()) return null;
+                    if(w.Adventurer && (t.Adventurer<0 || t.Workers[t.Adventurer]!=w || t.Steward==t.Adventurer ||
+                        w.Task==Work.Idle || w.MissedMeals!=0 || w.Warnings!=0)) return null;
+                    if(w.Task==Work.Standby && (!w.Adventurer || w.Cargo!=Good.None)) return null;
                     bool stacking=w.Task==Work.Out && w.Product==Good.Log && w.Cargo==Good.Log &&
                         w.SiteIndex>0 && w.SiteIndex<t.Sites.Count && t.Sites[w.SiteIndex].Complete &&
                         t.Sites[w.SiteIndex].Kind==Kind.Woodcutter && t.Sites[w.SiteIndex].Logs<Site.LogCapacity;
