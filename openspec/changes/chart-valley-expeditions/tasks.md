@@ -18,7 +18,7 @@ At b211cb8 the fields, keeper and personal exploration worked. Biscuits ended th
 
 ## 4. Prove the two openings
 - [x] 4.1 Run the simulation and packaged Mac player in portrait and landscape. Capture scout-first and bakery-first evidence.
-- [ ] 4.2 Update the manual and controls, validate OpenSpec, recheck main ancestry and CI. Exercise published touch controls where feasible.
+- [x] 4.2 Update the manual and controls, validate OpenSpec, recheck main ancestry and CI. Exercise published touch controls where feasible.
 - [ ] 4.3 Owner playtest on phone. Can you tell what you give up by sending the baker away and where to spend the reward? Record balance feedback before archive.
 
 ## Evidence and handoff
@@ -27,4 +27,5 @@ At b211cb8 the fields, keeper and personal exploration worked. Biscuits ended th
 - The [simulation](../../../Assets/Simulation/Expeditions.cs) owns the trip. The [chart](../../../Assets/Play/Expeditions.cs) reads its state. Directions stay fixed as the village turns. The traveller remains the same villager across a roster change. Only idle workers can be dispatched. Future work could let players queue a busy specialist after the current load.
 - Manual balance review stays open. Look for an incentive to choose the grove over supper, whether the ore trip makes the personal mine redundant, and whether the player recognises the three landmarks at phone scale. Separate hero careers, multiple parties and combat remain outside this trial.
 - `Tools/unity-batch.sh` with `ValleyBuild.Mac`, then the packaged game with `-valleyProof` at 390 × 844 and 1280 × 720 passed both openings. [Pick a hero](../../../captures/AdventureMap.png), [watch stone return](../../../captures/SlateRidge.png) and [restore ore in transit](../../../captures/IronTor.png). The player rejected a changed pack and a foreign build, preserved both journey legs, paused through four turns, resumed personal play and checked the keeper and first harvest.
-- `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Next check the public build with touch input after publication.
+- `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed.
+- [Main CI](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50626881207) and [publication](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50627674876) passed at `b458bfc`. On v1.0.32, Chrome at 390 × 844 with emulated touch reached Village → More → Adventure map. [Missing bread](../../../captures/GroveCost.png) disabled dispatch. Switched from Marta to Erik, recalled him with three seams intact, then dispatched again. [Followed Erik home](../../../captures/ScoutReturn.png) and checked hall stone rose from two to three. A fir partly covered him near the ridge. Confirm the sightline and touch targets on a physical phone before acceptance.
