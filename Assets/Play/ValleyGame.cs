@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -126,6 +126,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
@@ -318,6 +319,7 @@ namespace Hills
             float seconds=paused ? 0 : dt*speed;
             bool had=town.Recipe;
             bool studying=town.Scholar>=0;
+            Study currentStudy=town.Topic;
             Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
@@ -339,8 +341,8 @@ namespace Hills
             BeginTickSample();
             var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
             EndTickSample();
-            if(studying && town.Learned(town.Topic))
-                Notice(town.Topic switch {
+            if(studying && town.Learned(currentStudy))
+                Notice(currentStudy switch {
                     Study.Practice=>"Fisher hut unlocked · Find it in Build",
                     Study.Sawing=>"Warehouse unlocked · Find it in Build",
                     _=>"Milling improved · Two flour per grain"

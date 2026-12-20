@@ -2666,6 +2666,14 @@ namespace Hills
                         Shot("VillageKnowledge");
                         return;
                     case 491:
+                        inspected=Study.Sawing;
+                        if(!town.QueueStudy(inspected) || !Save() || saved.Town.QueuedStudy!=(int)inspected)
+                            throw new Exception("Research queue checkpoint");
+                        Shot("QueuedStudy");
+                        return;
+                    case 492:
+                        town.QueuedStudy=-1;
+                        inspected=Study.Milling;
                         Advance(40);
                         if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
                             || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
@@ -2673,7 +2681,7 @@ namespace Hills
                             throw new Exception("Lit empty school");
                         Shot("MillingLearned");
                         return;
-                    case 492:
+                    case 493:
                         Open(Panel.Construct);
                         buildOffset=BuildLimit;
                         if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
@@ -2681,7 +2689,25 @@ namespace Hills
                             throw new Exception("Only learned projects return to colour");
                         Shot("StudyUnlock");
                         return;
-                    case 493:
+                    case 494:
+                        if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
+                        if(!town.Place(Kind.Bakery,5,0)) throw new Exception("Bakery yard");
+                        town.Sites[town.Sites.Count-1].Complete=true;
+                        town.Stock[(int)Good.Flour]=2;
+                        Advance(43);
+                        if(town.Today.Baked==0 || !Save() || saved.Town.Today.Baked!=town.Today.Baked)
+                            throw new Exception("Bread balance checkpoint");
+                        Open(Panel.Goods);
+                        Shot("DailyGoods");
+                        return;
+                    case 495:
+                        OpenBread();
+                        Shot("BreadReport");
+                        return;
+                    case 496:
+                        Back();
+                        if(panel!=Panel.Goods) throw new Exception("Back to goods");
+                        Debug.Log("VALLEY bread report and daily stock passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

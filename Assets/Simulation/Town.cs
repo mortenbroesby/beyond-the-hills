@@ -147,6 +147,7 @@ namespace Hills
             Stock[(int)Good.Stone] = 2;
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
                 Workers.Add(new Worker { Name = name, Face = Workers.Count });
+            OpenDay();
             Reveal(0,0,13);
             SpaceWorkers(true);
         }
@@ -503,7 +504,11 @@ namespace Hills
                 if (!school.Complete || school.Suspended) { w.GoHome(); return; }
                 if (!Walk(w,school.X,school.Z+1)) return;
                 w.Status="Studying";
-                if (++StudyProgress[(int)Topic]==StudyCost(Topic)) w.GoHome();
+                if (++StudyProgress[(int)Topic]==StudyCost(Topic))
+                {
+                    if(QueuedStudy<0) w.GoHome();
+                    else { Topic=(Study)QueuedStudy; QueuedStudy=-1; }
+                }
                 return;
             }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
@@ -674,6 +679,8 @@ namespace Hills
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
             if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
                 (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
+            if(w.Product==Good.Bread) Today.Baked+=s.ReadyCount;
+            if(w.Product==Good.Biscuit) Today.Biscuits+=2;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }
