@@ -10,8 +10,9 @@ namespace Hills
         string[] manuscript;
         readonly List<(string status,string title,float top)> chapters=new();
         readonly List<(Rect rect,GUIStyle style,GUIContent text)> paragraphs=new();
-        float readOffset,documentHeight,columnWidth,dragY,dragOffset;
-        bool contents,draggingText,draggingThumb;
+        float readOffset,documentHeight,columnWidth,dragOffset;
+        Vector2 scrollStart;
+        bool contents,draggingList,draggingThumb,scrolled;
 
         void OpenRoadmap()
         {
@@ -23,7 +24,7 @@ namespace Hills
 
         void JumpToChapter(int index)
         {
-            contents=draggingText=draggingThumb=false;
+            contents=draggingList=draggingThumb=false;
             readOffset=index==0 ? 0 : chapters[index].top;
         }
 
@@ -106,7 +107,8 @@ namespace Hills
                 return;
             }
 
-            ScrollManuscript(area,limit);
+            ScrollInput(area,limit,ref readOffset,Event.current);
+            ScrollBar(area,limit,readOffset);
             GUI.BeginGroup(area);
             foreach(var line in paragraphs)
             {
@@ -126,38 +128,52 @@ namespace Hills
                 JumpToChapter(last?0:current+1);
         }
 
-        void ScrollManuscript(Rect area,float limit)
+        static float ThumbHeight(Rect area,float limit) => Max(36,area.height*area.height/(limit+area.height));
+
+        // A press on a card remains a possible scroll until release.
+        bool ScrollInput(Rect area,float limit,ref float offset,Event e)
         {
-            if(limit<=0) return;
-            float grip=Max(36,area.height*area.height/(limit+area.height));
+            offset=Clamp(offset,0,limit);
+            float grip=ThumbHeight(area,limit);
             float track=area.height-grip;
-            var e=Event.current;
             var pos=e.mousePosition;
             if(e.type==EventType.ScrollWheel && area.Contains(pos))
             {
-                readOffset+=e.delta.y*22;
+                offset=Clamp(offset+e.delta.y*22,0,limit);
+                draggingList=draggingThumb=false;
                 e.Use();
             }
-            if(e.type==EventType.MouseDown && area.Contains(pos))
+            if(e.type==EventType.MouseDown && e.button==0 && area.Contains(pos))
             {
-                draggingThumb=pos.x>area.xMax-20;
-                draggingText=!draggingThumb;
-                dragY=pos.y;
+                draggingThumb=limit>0 && pos.x>area.xMax-20;
+                draggingList=!draggingThumb;
+                scrollStart=pos;
+                scrolled=false;
                 float relative=pos.y-area.y-grip/2;
-                if(draggingThumb && Abs(relative-track*readOffset/limit)>grip/2)
-                    readOffset=relative*limit/track;
-                dragOffset=readOffset;
+                if(draggingThumb && Abs(relative-track*offset/limit)>grip/2)
+                    offset=Clamp(relative*limit/track,0,limit);
+                dragOffset=offset;
                 e.Use();
             }
-            if((e.type==EventType.MouseDrag || e.type==EventType.MouseUp) && (draggingThumb || draggingText))
+            if((e.type==EventType.MouseDrag || e.type==EventType.MouseUp) && (draggingThumb || draggingList))
             {
-                readOffset=dragOffset+(pos.y-dragY)*(draggingThumb?limit/track:-1);
-                if(e.type==EventType.MouseUp) draggingThumb=draggingText=false;
+                bool released=e.type==EventType.MouseUp;
+                scrolled|=draggingThumb || (pos-scrollStart).sqrMagnitude>36;
+                if(scrolled)
+                    offset=Clamp(dragOffset+(pos.y-scrollStart.y)*(draggingThumb?limit/track:-1),0,limit);
+                if(released) draggingThumb=draggingList=false;
                 e.Use();
+                return released && !scrolled && area.Contains(pos);
             }
-            readOffset=Clamp(readOffset,0,limit);
+            return false;
+        }
+
+        void ScrollBar(Rect area,float limit,float offset)
+        {
+            if(limit<=0) return;
+            float grip=ThumbHeight(area,limit);
             Box(new Rect(area.xMax-7,area.y,3,area.height),Walnut,0);
-            Box(new Rect(area.xMax-10,area.y+track*readOffset/limit,9,grip),Gold,4);
+            Box(new Rect(area.xMax-10,area.y+(area.height-grip)*offset/limit,9,grip),Gold,4);
         }
     }
 }
