@@ -275,7 +275,11 @@ For a bug report, include the version shown on the web loading screen, at the bo
 
 Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.
 
-[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. The original score *Rowan at the Ford* begins when you enter the valley. Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
+[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. *Lights on the Fjord* plays over the main menu and map selection. In a browser you may need to tap or click before you hear it. The loader stays quiet until the game reads your preferences.
+
+Entering the valley fades into a shuffled set of four original pieces. *The Weaver’s Waltz*, *Turning Tide* and *Hearth Embers* join *Rowan at the Ford*. Each plays once per round. Zoom, pause, game speed and restoring a checkpoint leave the music running.
+
+Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
@@ -337,7 +341,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 
