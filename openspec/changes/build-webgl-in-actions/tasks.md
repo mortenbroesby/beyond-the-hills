@@ -8,6 +8,7 @@
 
 - [ ] 2a. Verify the isolated runner login and seat return before considering cutover.
 - [ ] 4a. Verify stale-run refusal, idempotent retry, restricted publishing permissions and the Mac fallback switch.
+- [ ] 2b. Test file and entitlement cleanup paths, fail closed without return confirmation.
 ## Evidence
 
 - [First image pull](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50637608907) took 110 seconds. The image reported 15,486,224,878 bytes. After removing unused SDKs and pulling, 89,603 MiB remained. Capacity varies by runner.
