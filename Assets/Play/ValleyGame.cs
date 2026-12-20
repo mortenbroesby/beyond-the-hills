@@ -48,11 +48,11 @@ namespace Hills
             saved=ValleySave.Load();
         }
 
-        void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow)
+        void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
         {
             ClearScene();
             back.enabled=false;
-            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain);
+            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain,mode);
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
@@ -301,7 +301,9 @@ namespace Hills
             stickInput=Vector2.zero;
             bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
             var resident=Personal ? town.Workers[town.Controlled] : null;
+            bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
+            bool founding=!town.HallReady;
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
@@ -317,6 +319,7 @@ namespace Hills
             bool returning=town.FindInTransit;
             int spans=town.Bridges.Count;
             if(seconds>0) town.Tick(seconds,drive.x,drive.y);
+            if(founding && town.HallReady) Notice("Hall ready · Build a woodcutter and sawmill for more planks");
             if(town.Bridges.Count>spans) Notice("Bridge ready · The far bank is open");
             if(town.Day!=day)
             {
@@ -365,7 +368,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering) && !dragging)
+            if((walking || delivering || fishing) && !dragging)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);

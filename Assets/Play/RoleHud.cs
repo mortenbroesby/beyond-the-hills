@@ -11,10 +11,12 @@ namespace Hills
             else StartValley(saved);
         }
 
+        Difficulty difficulty=Difficulty.Normal;
+
         void BeginRole(bool village)
         {
             bool replace=saved!=null;
-            StartValley(terrain:chosenValley);
+            StartValley(terrain:chosenValley,mode:difficulty);
             if(village)
             {
                 ManageVillage();
@@ -26,16 +28,30 @@ namespace Hills
 
         void RoleChoice()
         {
-            float width=narrow ? 326 : 636, height=narrow ? 412 : 360;
+            float width=narrow ? 326 : 636, height=narrow ? 512 : 460;
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             Label(x,y,width,40,"How will you begin?",25,true,Gold);
             Label(x,y+40,width,32,ValleyName(chosenValley)+"  ·  Switch roles as you play.",16);
+            float segment=(width-22)/3;
+            for(int i=0;i<3;i++)
+            {
+                var choice=(Difficulty)i;
+                if(Button(x+6+i*(segment+5),y+77,segment,choice.ToString(),difficulty==choice,size:17))
+                    difficulty=choice;
+            }
+            string supplies=difficulty switch
+            {
+                Difficulty.Easy => "Village hall and bridge built.\nFirst supper packed.",
+                Difficulty.Normal => "No buildings or bridges.\nFirst supper packed.",
+                _ => "No buildings or bridges.\nFind food for the first supper."
+            };
+            Label(x+4,y+123,width-8,53,supplies,16,true,Cream);
             float span=narrow ? width-12 : width/2-12;
             bool Choice(bool village)
             {
                 float left=x+6+(village && !narrow ? width/2 : 0);
-                float top=y+81+(village && narrow ? 136 : 0);
+                float top=y+181+(village && narrow ? 136 : 0);
                 var r=new Rect(left,top,span,narrow ? 130 : 222);
                 Inset(r,village ? Pine : Walnut);
                 float art=narrow ? 84 : 96;

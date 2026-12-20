@@ -159,7 +159,7 @@ namespace Hills
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
-                bool building=w.Task==Work.Processing && w.SiteIndex>0 &&
+                bool building=w.Task==Work.Processing && w.SiteIndex>=0 &&
                     !town.Sites[w.SiteIndex].Complete;
                 if (chopping)
                 {

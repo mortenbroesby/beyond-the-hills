@@ -27,6 +27,8 @@ static void Explore(Town valley, int x, int z)
     Check(valley.Known(x,z),"Arrival discovers the destination");
 }
 
+static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewValley(seed,map,Difficulty.Easy);
+
 var scout = new Town();
 Check(Town.Width==690 && scout.Inside(-345,-345) && scout.Inside(344,344) && !scout.Inside(345,0) && !scout.Inside(0,-346), "Expanded bounds");
 Check(scout.Known(0,0) && !scout.Known(-30,20) && !scout.CanPlace(Kind.Farm,-30,20) &&
@@ -66,6 +68,34 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var easy=EasyStart(2,land);
+    Check(easy.HallReady && easy.Bridges.Single()==easy.CrossingZ && easy.ValidBridges() &&
+        easy.Inside(easy.CrossingX,easy.CrossingZ) && !easy.FoundHall(),"Easy comes equipped");
+    var normal=Town.NewValley(2,land);
+    normal.TakeCharge(true);
+    normal.Tick(40);
+    Check(normal.Mode==Difficulty.Normal && normal.PackedSupper && normal.Sites.All(s=>!s.Complete) &&
+        normal.Bridges.Count==0 && !normal.BuildBridge(normal.CrossingZ) && normal.SparePlanks==0 &&
+        !normal.CanPlace(Kind.Farm,5,0),"Manual opening waits and protects materials");
+    Check(normal.FoundHall() && !normal.FoundHall(),"Commission once");
+    Until(normal,()=>normal.Sites[0].Progress>.1f);
+    int builderId=normal.Workers.FindIndex(w=>w.SiteIndex==0);
+    Check(normal.TakeControl(builderId),"Interrupt founding");
+    normal=JsonSerializer.Deserialize<Town>(Save(normal),options);
+    Until(normal,()=>normal.HallReady);
+    Check(normal.Available(Good.Plank)==2 && normal.Bridges.Count==0 && !normal.FoundHall(),"Replacement builder and one plank");
+    var hard=Town.NewValley(2,land,Difficulty.Hard);
+    Check(!hard.PackedSupper && !hard.HallReady && hard.Bridges.Count==0 && hard.FishFromShore(),"Hard must find food");
+    Until(hard,()=>hard.HallReady && hard.Fish==1);
+    hard.DayTick=Town.SupperTick-1;
+    normal.DayTick=Town.SupperTick-1;
+    hard.Tick(.05f);
+    normal.Tick(.05f);
+    Check(hard.LastSupper==1 && normal.LastSupper==normal.Workers.Count,"Hard serves earned meals only");
+}
+Console.WriteLine("Passed all difficulty starts, founding, interruption and first suppers.");
 {
     var t=new Town();
     t.TakeControl(0);
@@ -127,7 +157,7 @@ string Save(Town t) => JsonSerializer.Serialize(t, options);
     Check(t.TakeControl(t.Workers.IndexOf(t.BridgeBuilder)),"Interrupt a builder");
     Until(t,()=>t.Workers[t.Controlled].Task==Work.Manual);
     Check(t.Bridges.Count==0 && t.Available(Good.Plank)==2,"Interrupted worker returns the plank");
-    var coast=Town.NewValley(3,Valley.Crown);
+    var coast=EasyStart(3,Valley.Crown);
     Check(!coast.Inside(-12,-29) && !coast.CanPlace(Kind.Farm,-12,-30) && coast.Inside(-12,-28),"Dry beach above sea");
     Explore(coast,-12,-28);
     Check(coast.FishFromShore() && coast.Workers[coast.Controlled].PickupZ==-28,"Cast into sea");
@@ -137,7 +167,7 @@ string Save(Town t) => JsonSerializer.Serialize(t, options);
 }
 foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
 {
-    var t=Town.NewValley(3,land);
+    var t=EasyStart(3,land);
     Check(t.Map==land && t.LevelYard(0,0) && t.Rise(t.CrossingX,t.CrossingZ)==0,"Stable hall and crossing");
     Check(t.Available(Good.Log)==(land==Valley.Pine ? 3 : 0) &&
         t.Available(Good.Stone)==(land==Valley.Crown ? 4 : 2),"Opening trade-off");
@@ -147,7 +177,7 @@ foreach(var land in new[]{Valley.Meadow,Valley.Pine,Valley.Crown})
     Check(t.FishFromShore(),"Opening cast "+land);
     Until(t,()=>t.Fish==1);
     Check(t.Workers[t.Controlled].Task==Work.Manual,"Fishing returns control");
-    t=Town.NewValley(3,land);
+    t=new Town {Map=land};
     for(int row=-Town.Radius;row<Town.MaxCoord;row++)
     {
         int x=t.RiverX(row);
@@ -303,8 +333,8 @@ Check(masonry.Sites[1].Stones==2 && masonry.Workers.Any(w=>w.Task==Work.Processi
     w.SiteIndex==1 && w.X==5 && w.Z==5),"Last delivery starts foundation work at the gate");
 Console.WriteLine("Passed hall dispatch, material shortages, three stages, interruption and builder handoff.");
 
-var stick=Town.NewValley();
-stick.Bridges.Add(0);
+var stick=EasyStart();
+
 var pilot=stick.Workers[0];
 stick.MoveTo(6,1);
 stick.Tick(.1f);
@@ -389,7 +419,7 @@ var offGrid=false;
 var yards=new System.Collections.Generic.HashSet<(int,int)>();
 for(int seed=0;seed<8;seed++)
 {
-    var seeded=Town.NewValley(seed);
+    var seeded=EasyStart(seed);
     var preview=seeded.NextOrder();
     yards.Add((preview.X,preview.Z));
     seeded.Tick(17);
@@ -407,7 +437,7 @@ for(int seed=0;seed<8;seed++)
     Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,"Houses and local bread across layouts");
 }
 Check(offGrid && plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
-var quick=Town.NewValley(3);
+var quick=EasyStart(3);
 quick.Tick(7);
 quick.TogglePace();
 quick=JsonSerializer.Deserialize<Town>(Save(quick),options);
@@ -416,18 +446,18 @@ quick.Tick(4);
 Check(quick.Sites.Count==2,"Brisk pace finishes the remaining four seconds");
 quick.Tick(159);
 Check(quick.Recipe && quick.Beds==2,"Brisk can still bake and house a pair by supper");
-var packed=Town.NewValley();
+var packed=EasyStart();
 packed.TakeCharge();
 packed.Tick(410);
 Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
     "The packed supper cannot feed a second night or unlock biscuits");
-var stalled=Town.NewValley();
+var stalled=EasyStart();
 Check(stalled.Place(Kind.Farm,5,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
 Console.WriteLine("Passed seeded construction planning, expansion pace, packed supper and manual dependencies.");
 
-var agenda=Town.NewValley();
+var agenda=EasyStart();
 var unchanged=Save(agenda);
 var forecast=agenda.NextOrder();
 Check(forecast.Ready && forecast.Project==Kind.Woodcutter && Save(agenda)==unchanged, "Council preview is read-only");
@@ -448,7 +478,7 @@ agenda.TakeCharge(true);
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"), "Pause council");
 agenda.TakeCharge();
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("steward"), "Explain manual rule");
-var week = Town.NewValley();
+var week = EasyStart();
 Check(week.Day==1 && week.Guidance && week.Beds==0 && week.Phase=="Morning", "Open with guidance at dawn");
 week.Tick(0);
 Check(week.DayTick==0, "Pause freezes daily routines");
@@ -482,7 +512,7 @@ var cottage = new Town();
 Check(cottage.Place(Kind.Cottage,5,4), "Manual cottage order");
 Until(cottage, () => cottage.Beds==2);
 Check(cottage.Available(Good.Plank)==2 && cottage.Sites[1].Planks==1, "Cottage uses delivered timber");
-var lesson = Town.NewValley();
+var lesson = EasyStart();
 for(int i=0;i<4;i++)
 {
     Check(lesson.Tend(5+i,5,PlotKind.Plant)=="", "Sow starting seeds");
@@ -500,7 +530,7 @@ Until(lesson, () => lesson.Recipe);
 Check(lesson.Beds>=2, "Housing while the farm waits for seeds");
 Console.WriteLine("Passed seven days, supper shortages, housing, night routines and replay.");
 
-var home = Town.NewValley();
+var home = EasyStart();
 Check(home.Player==0 && home.Controlled==home.Player && home.Steward==1, "Start as Marta with Liv in charge");
 home.TakeCharge(true);
 home = JsonSerializer.Deserialize<Town>(Save(home), options);
@@ -517,7 +547,7 @@ Check(home.TakeControl(2) && home.Player==0 && home.MakeMine() && home.Player==2
 home.TakeControl(0);
 Check(home.Player==2, "One persistent personal character");
 
-var kit = Town.NewValley();
+var kit = EasyStart();
 var hero = kit.Workers[0];
 Check(!kit.Transfer(Good.None,true) && !kit.Transfer(Good.Log,true), "No imaginary goods");
 Check(kit.Transfer(Good.Plank,true) && hero.Pack[2]==1 && kit.Available(Good.Plank)==2, "Pack removes hall stock");
@@ -537,7 +567,7 @@ kit.MoveTo(0,1);
 kit.Tick(4);
 int remaining = kit.Available(Good.Plank); // Liv may have started construction.
 Check(kit.Recycle() && !kit.Recycle() && kit.Available(Good.Plank)==remaining+1 && kit.Available(Good.Stone)==2, "Return gear materials exactly once");
-kit = Town.NewValley();
+kit = EasyStart();
 kit.Stock[(int)Good.Plank]=4;
 Check(kit.Equip(Gear.Hammer), "Craft hammer");
 kit.TakeCharge();
@@ -545,7 +575,7 @@ kit.Tick(1);
 kit.Place(Kind.Woodcutter,5,0);
 Until(kit, () => kit.Workers[0].Task==Work.Processing);
 Check(kit.Workers[0].Timer==80, "Hammer speeds up city construction");
-var lumber = Town.NewValley();
+var lumber = EasyStart();
 lumber.Equip(Gear.Axe);
 lumber.Tend(-6,6,PlotKind.Fell);
 Until(lumber, () => lumber.ChopTicks==1);
@@ -553,7 +583,7 @@ lumber.Tick(23*.05f);
 Check(lumber.Carried(Good.Log)==1, "Axe fells a fir in two strikes");
 Console.WriteLine("Passed personal opening, steward handoff, packs and gear.");
 
-var outing = Town.NewValley();
+var outing = EasyStart();
 Check(outing.Tend(-6,6,PlotKind.Fell,true)=="", "Pack a fresh log");
 Until(outing, () => outing.Workers[0].Packed==1);
 Check(outing.FirSeeds==3 && outing.Available(Good.Log)==0 && outing.Workers[0].Task==Work.Manual, "Keep log and seed outside the hall");
@@ -566,7 +596,7 @@ outing.Stock[(int)Good.Bread]=7;
 for (int i=0; i<Town.PackSize; i++) Check(outing.Transfer(Good.Bread,true), "Fill pack");
 Check(!outing.Transfer(Good.Bread,true) && outing.Tend(-10,6,PlotKind.Fell,true)!="" && outing.Available(Good.Bread)==1, "Full pack prevents collection");
 
-var pit = Town.NewValley();
+var pit = EasyStart();
 Check(!pit.HeadToMine(), "Need a pickaxe and quarry");
 Check(pit.Equip(Gear.Pickaxe) && !pit.HeadToMine(), "No entry without a quarry");
 pit.Stock[(int)Good.Log]=3;
@@ -640,7 +670,7 @@ pit.MoveTo(0,1);
 Until(pit, () => pit.AtHall);
 Check(pit.Recycle() && pit.Iron==1 && !pit.Workers[0].IronTool, "Recover iron from old pickaxe");
 Check(pit.Equip(Gear.Hammer) && pit.Upgrade(), "Use recovered iron on hammer");
-var neighbours=Town.NewValley();
+var neighbours=EasyStart();
 neighbours.Iron=1;
 Check(neighbours.Equip(Gear.Axe) && neighbours.Upgrade(), "Prepare iron axe for a neighbour");
 var neighbour=neighbours.Workers[3];
@@ -693,7 +723,7 @@ Check(trained.Place(Kind.Cottage,-20,0),"Trained project");
 Until(trained,()=>apprentice.Task==Work.Processing);
 Check(apprentice.WorkTicks(Gear.Hammer,80)==72 && apprentice.Timer==62 && apprentice.Practice[(int)Gear.Axe]==0, "Happy builders gain a bonus on top of trade practice across saves");
 Console.WriteLine("Passed neighbour tools and persistent training.");
-var builder = Town.NewValley();
+var builder = EasyStart();
 builder.Stock[(int)Good.Plank]=4;
 builder.Iron=1;
 Check(builder.Equip(Gear.Hammer) && builder.Upgrade(), "Equip iron hammer before first job");
@@ -702,7 +732,7 @@ builder.Tick(1);
 Check(builder.Place(Kind.Woodcutter,5,0), "Build with iron hammer");
 Until(builder, () => builder.Workers[0].Task==Work.Processing);
 Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==60, "Iron hammer builds in three seconds");
-var sharp = Town.NewValley();
+var sharp = EasyStart();
 sharp.Iron=1;
 Check(sharp.Equip(Gear.Axe) && sharp.Upgrade(), "Upgrade axe");
 sharp.Tend(-6,6,PlotKind.Fell);
@@ -1280,7 +1310,7 @@ foreach(bool paved in new[]{false,true})
     returningGuest.Tick(5);
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
-var stroll = Town.NewValley();
+var stroll = EasyStart();
 stroll.Tick(2*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
 Town replayWalk=null;
@@ -1307,7 +1337,7 @@ Until(stroll, () => stroll.AtHall);
 stroll.Tick(60);
 Check(stroll.Workers.All(w=>w.Task!=Work.Visit), "Back before night");
 
-var steps = Town.NewValley();
+var steps = EasyStart();
 float peakStep=0;
 for(int tick=0; tick<7*20*Town.DaySeconds; tick++)
 {
@@ -1365,7 +1395,7 @@ Check(!crossing.CanPlace(Kind.Farm,5,4),"Protect the inside corner of an in-prog
 foreach(bool villageFirst in new[]{false,true})
 foreach(bool tips in new[]{false,true})
 {
-    var valley=Town.NewValley();
+    var valley=EasyStart();
     valley.Guidance=tips;
     if(villageFirst)
     {

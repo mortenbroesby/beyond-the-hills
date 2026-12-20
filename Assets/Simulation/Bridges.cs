@@ -30,6 +30,7 @@ namespace Hills
 
         public string BridgeIssue(int z)
         {
+            if(!HallReady) return "Build the village hall first";
             if(!Narrow(z)) return "Choose a narrow, straight stretch";
             if(Bridges.Exists(row=>Math.Abs(row-z)<2)) return "Too close to a bridge";
             if(Sites.Exists(s=>s.Kind==Kind.Sawmill && (s.Z==z || s.Z==z+1) && MillBank(s.X,s.Z)!=0))

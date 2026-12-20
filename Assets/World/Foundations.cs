@@ -13,7 +13,7 @@ namespace Hills
 
         Transform Structure(Kind kind,int x,int z,int stage)
         {
-            if(kind==Kind.Hall) return Hall(x,z);
+            if(kind==Kind.Hall && stage==4) return Hall(x,z);
             int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
             var key=(kind,stage,style);
             if(!structures.TryGetValue(key,out var model))

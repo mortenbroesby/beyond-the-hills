@@ -361,8 +361,16 @@ namespace Hills
             {
                 if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
-                Heading("Village hall",town.Workers.Count+" villagers");
-                if(town.KeeperAwake)
+                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Workers.Count+" villagers");
+                if(!town.HallReady)
+                {
+                    if(s.Suspended)
+                    {
+                        if(Button(x,y+95,316,"Build hall · 1 plank",true)) town.FoundHall();
+                    }
+                    else Label(x,y+95,316,44,s.Status+" · "+RoundToInt(100*s.Progress)+"%",17);
+                }
+                else if(town.KeeperAwake)
                 {
                     if(Button(x,y+95,316,"Visit the hill keeper")) MeetKeeper();
                 }

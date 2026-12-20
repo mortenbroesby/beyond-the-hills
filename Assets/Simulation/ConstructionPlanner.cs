@@ -81,6 +81,7 @@ namespace Hills
         {
             if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
+            if(!HallReady) { FoundHall(); return; }
             var order = NextOrder();
             if (order.Ready && Place(order.Project,order.X,order.Z)) PlanningRound++;
         }
@@ -92,6 +93,8 @@ namespace Hills
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
+            if(!HallReady) return (Kind.Hall,0,0,0,Sites[0].Suspended,
+                Sites[0].Suspended ? $"Hall · 1 plank in {(PlanningInterval-PlanningTicks+19)/20}s" : Sites[0].Status);
             int facts=0, pending=0;
             for(int i=1;i<Sites.Count;i++)
             {

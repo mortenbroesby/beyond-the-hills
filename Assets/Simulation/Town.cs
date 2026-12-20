@@ -148,7 +148,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Fishery || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
@@ -302,6 +302,7 @@ namespace Hills
                     w.PickupZ = r.Z;
                     w.Revision = -1;
                 }
+                if (!HallReady) Assign(0);
                 if (Priority > 0) Assign(Priority);
                 for (int i = 1; i < Sites.Count; i++)
                     if (i != Priority) Assign(i);
@@ -595,6 +596,7 @@ namespace Hills
                 w.Learn(Gear.Hammer);
                 s.Progress = 1;
                 s.Complete = true;
+                if(s.Kind==Kind.Hall) s.Status="Headquarters";
                 w.GoHome();
                 return;
             }
