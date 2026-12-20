@@ -20,3 +20,10 @@ The game SHALL expose economy, knowledge and market directions from play without
 #### Scenario: Portrait navigation
 - **WHEN** a player taps food, inspects a chain, opens the trading post on the map and returns
 - **THEN** the sheet preserves context, the post offers Visit and no movement, role change or spending occurs without a command.
+
+### Requirement: First daily comparison
+Goods SHALL show daily net movement across stock, carried and held goods. Bread SHALL distinguish baking, supper, biscuit use and remaining net changes for today and the previous day, with links to the chain, studies and market.
+
+#### Scenario: Supper interrupted by dawn
+- **WHEN** a player checks the report after supper and again after restoring past dawn
+- **THEN** yesterday retains its totals, today's opening equals the preceding close and unfinished deliveries do not count as new production.

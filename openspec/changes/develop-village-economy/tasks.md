@@ -50,3 +50,9 @@
 Planning evidence on ce6a861 is linked in [Starting point](design.md#starting-point). No gameplay trial has been run for this proposal. The first open question is whether players can identify the correct remedy using the existing three studies and a daily report.
 
 Planning checks passed on the staged proposal with `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --cached --check`. All 23 relative links in the proposal directory resolved, including section anchors.
+
+## First playable slice within 1 and 2
+
+- [ ] A. Check bakery shortages and distinguish delivery, output, processing, full stores, suspension and staffing in the simulation. Record daily net goods and a bread breakdown across save and dawn.
+- [ ] B. Use existing Goods and school controls for a bread report, workplace navigation, market access, two study previews and one explicit follow-up study. Keep Liv's research discretion, new recipes and the wider navigation redesign open.
+- [ ] C. Verify in simulation and both packaged orientations. Record captures, commands and remaining acceptance.
