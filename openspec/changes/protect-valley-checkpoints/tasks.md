@@ -1,7 +1,7 @@
 - [x] 1. Measure real and stress pairs and reproduce damaged marker recovery in isolation.
 - [x] 2. Harden storage and validation, compare capacity alternatives and test failed writes.
 - [x] 3. Verify both checkpoints across packaged Mac and Web restarts, including fallback and build isolation.
-- [ ] 4. Run checks and record limits, instructions and follow-up evidence.
+- [x] 4. Run checks and record limits, instructions and follow-up evidence.
 - [x] 5. Confirm the current opening and validate 20 ordinary save timings on Mac and Web.
 
 ## Recovery decision
@@ -52,3 +52,7 @@ Follow the [profile workflow](../measure-valley-runtime/baseline.md) with the cu
 | Web, whole milliseconds | 26 | 62 | 101 |
 
 These figures measure ordinary saves, not the 750-site stress case. Mac allocated a median 2,345,540 bytes per save control frame in both runs. Web lacks that counter. Background load varied on this shared laptop and the opening has changed since the original baseline. The runs establish no controlled speedup. Next measure the cost of reading the active slot, encoding and validating the replacement, and flushing preferences separately. Keep the restart and damage trials as acceptance checks before reducing the work.
+
+After merging metalworking at `13b4914`, reran ValleyCapacity.Run and the ordinary ValleyBuild.Mac player with `-valleyProof` at 1280×720 and 390×844. Both passed mid-smelt recovery, different-build rejection and current-build restore. The cold Web and timed runs above predate that merge.
+
+Passed `dotnet build Tests -c Release`, `DOTNET_TieredCompilation=0 dotnet Tests/bin/Release/net8.0/Tests.dll`, `python3 Tools/valleys.py --check`, `python3 Tools/production.py --check`, `python3 -B Tools/test_production.py`, `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --check origin/main`.
