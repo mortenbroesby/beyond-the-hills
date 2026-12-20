@@ -19,14 +19,13 @@ jobs:
           df -BM /
           free -m
           nproc
-          # These SDKs are unnecessary on this disposable WebGL-only runner.
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
-          df -BM /
           time docker pull -q "$IMAGE"
           docker image inspect --format 'Image bytes {{.Size}}' "$IMAGE"
           docker run --rm --network none --entrypoint bash "$IMAGE" -ec '
             cd /opt/unity/Editor
             test -x Unity
+            timeout 60 ./Unity -batchmode -nographics -version | tee /tmp/version
+            grep -F 6000.3.31f1 /tmp/version
             ls -ld Unity Data/PlaybackEngines/WebGLSupport
             find Data/PlaybackEngines/WebGLSupport -name emcc -print -quit | grep emcc
           '

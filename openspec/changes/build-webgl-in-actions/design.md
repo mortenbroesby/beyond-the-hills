@@ -1,6 +1,6 @@
 ## Migration
 
-Use a digest-pinned WebGL editor matching ProjectVersion. Measure disk before and after pulling on a disposable standard runner. Remove only unnecessary preinstalled toolchains there. No credentials or publication for the probe.
+Use a digest-pinned WebGL editor matching ProjectVersion. Measure disk before and after pulling on a disposable standard runner. Keep preinstalled toolchains if disk measurements permit. No credentials or publication for the probe.
 
 Separate unprivileged tests from a main-only licensed build using a restricted GitHub environment. Keep secrets out of PRs, logs, artifacts and publishing jobs. Confirm entitlement and obtain owner consent before storing credentials. Run ValleyBuild.Web, forwarding the existing valley workflow number as VALLEY_RELEASE inside the container. Package the explicit web assets on Linux with version.json and cache keys. Fail on mismatches and smoke-test actual WebGL in portrait and landscape.
 
