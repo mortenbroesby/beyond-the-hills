@@ -16,3 +16,9 @@ The game SHALL carry the owner's chipped amber button direction from the landing
 #### Scenario: Cancel
 - **WHEN** the player releases outside the button
 - **THEN** the face returns to rest and the action does not fire
+
+### Requirement: Quiet project cards
+The Build list SHALL keep the existing equal entries, information and scroll controls while reducing repeated decoration.
+#### Scenario: Choosing construction
+- **WHEN** a player opens Build or scrolls to the bridge and warehouse
+- **THEN** the illustrations, names and costs sit on quiet surfaces without thick carved borders and taps still open a preview
