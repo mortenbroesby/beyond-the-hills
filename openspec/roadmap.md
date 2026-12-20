@@ -1,5 +1,6 @@
 # A three-dimensional valley
 
+[Engineering roadmap](engineering.md) · [Capacity checks](changes/measure-valley-capacity/tasks.md)
 **M2 in review.** The owner expanded the trial to [all eight residents, warm hall and lush firs](changes/restore-painted-valley/tasks.md) and [four bearings with a solid bridge](changes/rotate-village/tasks.md). Compare the gate and reverse view before M3. M1 cargo approval and the [menu and interface review](changes/refresh-3d-identity/tasks.md) remain open. [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
 
 Follow one log from Marta’s hands across the bridge, through a working sawmill and out as a plank delivered to a building site. Let the player take over, zoom out and back in without losing the worker or the load. This is the first acceptance journey for the new world.
