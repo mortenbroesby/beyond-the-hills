@@ -79,6 +79,7 @@ namespace Hills
         void ClearScene()
         {
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
+            if(chart) Destroy(chart);
             town=null;
             Deselect();
             toast="";
@@ -124,7 +125,7 @@ namespace Hills
             else Settings();
         }
 
-        void Deselect() { follow=site=-1; atKeeper=false; }
+        void Deselect() { follow=site=-1; atKeeper=atlas=false; }
         void Centre()
         {
             Map();
@@ -291,6 +292,8 @@ namespace Hills
             int dayTick=town.DayTick, day=town.Day;
             Worker tracked=follow>=0 ? town.Workers[follow] : null;
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
+            int route=town.Destination;
+            bool returning=town.FindInTransit;
             if(seconds>0) town.Tick(seconds,drive.x,drive.y);
             if(town.Day!=day)
             {
@@ -322,6 +325,12 @@ namespace Hills
             if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a river keeper. Visit from the hall.");
             if(!Personal && gift!=town.OfferingDay)
                 Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground beyond the bridge is open.");
+            if(route>=0 && !Personal)
+            {
+                var place=Town.Places[route];
+                if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Hero returned to the hall");
+                else if(!returning && town.FindInTransit) Notice(place.Name+" found · Heading home");
+            }
             age+=seconds;
             if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
             if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");

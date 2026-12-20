@@ -81,6 +81,7 @@ namespace Hills
             Worker w = Workers[index];
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
             if (w.Task == Work.Recover) return true;
+            if (Travelling(w)) { RecallHero(); return true; }
             w.GoHome();
             if (w.Cargo == Good.None) BeginManual(w);
             return true;

@@ -2,7 +2,7 @@
 
 **Grow a village, stock the hall with four loaves and put the bakery to work making biscuits.**
 
-The village is open-ended. Hero travel and combat are deferred. The longer-term vision is to supply an expedition and bring home a discovery that changes what you build next.
+The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to find stone, mill magic or ore. Combat remains deferred.
 
 ## A day in the valley
 
@@ -61,6 +61,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Try **R**, select two points along a busy route and confirm. Compare the travel times, then watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper by the bridge. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
+
+**Send a hero.** Open [More → Adventure map](README.md#paths-beyond-the-bridge) in Village. Scout the western cliffs before construction, or pack a biscuit and send a free worker beyond the bridge. The worker must bring the find home to change the stock. Compare a loaf sent to the grove for three extra planks with one kept for supper.
 
 **Share the work.** [The steward](README.md#leave-someone-in-charge) plans homes and workshops while you play or watch. Every 35 waking seconds on Relaxed or five on Brisk, they weigh construction sequences against available suppliers, materials and housing needs. Every automatic order refreshes the saved preferences for the next project and nearby clear yards. Inspecting the council preserves that choice. The steward can add a missing supplier when a manual project stalls. Suspending work pauses orders. You keep control of roads, priorities and recipes. Take over until you return to personal play or until you appoint someone. Existing orders continue.
 
@@ -565,17 +567,17 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-The [role trial](openspec/changes/distinguish-play-modes/tasks.md) integrates settlement farming at `b211cb8`.
+The [expedition trial](openspec/changes/chart-valley-expeditions/tasks.md) builds on the merged role controls at `c826e53`. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) integrates settlement farming at `b211cb8`.
 The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) builds on `90db508`. Camera and cast review covers the [quarter-turn build](openspec/changes/rotate-village/tasks.md) based on `2882c69`. Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
 | [01 · Opening](#decision-01) | Marta under personal control, Liv as steward, eight villagers in total. [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, traffic and faster roads. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
-| [03 · Hero travel](#decision-03) | Deferred. The village has worker routes only. |
+| [03 · Hero travel](#decision-03) | Choose one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
-| [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. The expedition proposal is deferred. [Town](Assets/Simulation/Town.cs) |
-| [06 · Low fantasy](#decision-06) | A [river keeper](README.md#the-first-sheaf) trades one loaf at the bridge for far sight or sunlight. One gift per day. No spell tree. |
+| [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
+| [06 · Low fantasy](#decision-06) | A [river keeper](README.md#the-first-sheaf) trades one loaf at the bridge for far sight or sunlight. One keeper gift per day. A separate grove blessing improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | One meadow with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
@@ -583,7 +585,7 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Deliver from the hall, build in three visible phases, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Pairs share cottages. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
-| [14 · Hero histories](#decision-14) | Deferred with hero travel. |
+| [14 · Hero histories](#decision-14) | The traveller keeps their existing name, skills and equipment. Hero careers remain open. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
 | [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |

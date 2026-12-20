@@ -29,6 +29,18 @@ The [mist](captures/Habitats.png) marks unexplored land. It fades into black [be
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
+### Paths beyond the bridge
+
+Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers. **Send hero** commits the provision. One person leaves the workforce for the round trip. You can close the map and build while they travel.
+
+| Destination | Pack | What arrives home |
+| --- | --- | --- |
+| [Slate ridge](captures/SlateRidge.png) west of the hall | Free | One stone per trip, three trips. Try this before building a quarry. |
+| Whispering grove across the bridge | One loaf | The next three sawmill loads each yield three planks instead of two. Use all three before returning for another blessing. |
+| [Iron tor](captures/IronTor.png) on the far bank | One biscuit | Two ore per trip, three trips. A resident can [smelt the pair](#mine-and-refine) with one log. |
+
+The question mark disappears when someone uncovers the ground. **Follow** takes you to the traveller. Open the map again to **Recall** before arrival. The pack stays with them until they reach the hall. After discovery they bring their find home even if you choose to play as them. Pause stops the journey. Compare the [trial plan and evidence](openspec/changes/chart-valley-expeditions/tasks.md).
+
 ### The first sheaf
 
 In village view, inspect a [working farm](captures/VillageFields.png). The woodcutter fells firs. Farmers sow two beds and come back when the shoots need care. A harvester cuts the ripe grain and carries it to the hall. Anyone free can take the next job. A sown bed holds one seed until the grain arrives home or the farm is dismantled. The two counters show the next change in each bed. A road across the entrance hides the planting on that strip, so use the inspector to read both beds.
@@ -193,7 +205,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-One fixed valley, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. Heroes and expeditions are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+One fixed valley, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [hero](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

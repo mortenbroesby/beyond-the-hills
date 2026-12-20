@@ -270,6 +270,30 @@ namespace Hills
                         Shot("FarSight");
                         break;
                     case 67:
+                        for(int i=0;i<200 && town.Hero==null;i++)
+                        {
+                            town.SendHero(town.Workers.FindIndex(town.Eligible),2);
+                            Advance(.05f);
+                        }
+                        if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit");
+                        string journeyKey=ValleySave.Prefix+PlayerPrefs.GetInt(ValleySave.Prefix+"head");
+                        string intact=PlayerPrefs.GetString(journeyKey);
+                        saved.Town.Hero.Cargo=Good.Bread;
+                        PlayerPrefs.SetString(journeyKey,JsonUtility.ToJson(saved));
+                        if(ValleySave.Load()?.Town.Hero!=null) throw new Exception("Accepted wrong provision");
+                        PlayerPrefs.SetString(journeyKey,intact);
+                        saved=ValleySave.Load();
+                        StartValley(saved);
+                        for(int i=0;i<800 && !town.FindInTransit;i++) Advance(.05f);
+                        if(!town.FindInTransit || town.Ore!=0 || !Save()) throw new Exception("Ore before home");
+                        StartValley(saved);
+                        OpenAtlas();
+                        Shot("IronTor");
+                        return;
+                    case 68:
+                        Advance(40);
+                        if(town.Hero!=null || town.Ore!=2) throw new Exception("Ore delivery");
+                        Debug.Log("VALLEY journey with bakery provisions and both legs restored passed");
                         StartValley(beforeGift);
                         beforeGift=null;
                         Centre();
@@ -1216,6 +1240,32 @@ namespace Hills
                         Debug.Log("VALLEY material preview cancellation passed");
                         return;
                     case 342:
+                        OpenAtlas();
+                        if(town.Destination!=-1 || town.Known(-17,5)) throw new Exception("Preview revealed ridge");
+                        Shot("AdventureMap");
+                        return;
+                    case 343:
+                        if(!town.SendHero(town.Workers.FindIndex(town.Eligible),0)) throw new Exception("Free scouting");
+                        paused=true;
+                        for(int turn=0;turn<4;turn++) TurnView(1);
+                        Advance(60);
+                        if(town.Known(-17,5)) throw new Exception("Paused exploration");
+                        paused=false;
+                        for(int i=0;i<500 && !town.FindInTransit;i++) Advance(.05f);
+                        if(!town.FindInTransit || town.Available(Good.Stone)!=0) throw new Exception("Stone custody");
+                        toast="";
+                        Shot("SlateRidge");
+                        return;
+                    case 344:
+                        Advance(30);
+                        if(town.Available(Good.Stone)!=1 || town.Hero!=null) throw new Exception("Stone delivery");
+                        Deselect();
+                        follow=town.Player;
+                        PlayAs();
+                        if(!Personal) throw new Exception("Return from adventure");
+                        Debug.Log("VALLEY hero-first opening, pause and delivery passed");
+                        return;
+                    case 345:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

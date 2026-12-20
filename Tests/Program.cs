@@ -66,6 +66,57 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+{
+    var t=new Town();
+    Check(!t.Known(-17,5) && t.SendHero(0,0) && !t.Known(-17,5),"Scout before building");
+    Check(!t.SendHero(1,0) && !t.Appoint(0) && t.Place(Kind.Woodcutter,-7,4),"One hero away");
+    Until(t,()=>t.FindInTransit);
+    Check(t.Known(-17,5) && !t.CanPlace(Kind.Farm,-17,5) && t.Available(Good.Stone)==2 &&
+        t.Sites[1].Progress>0,"Labour continues and stone must come home");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidJourney() && !t.RecallHero(),"Cannot cancel a find");
+    Until(t,()=>t.Hero==null);
+    Check(t.Available(Good.Stone)==3,"Stone delivered once");
+    for(int n=0;n<2;n++){
+        Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),0),"Scout again");
+        Until(t,()=>t.Hero==null);
+    }
+    Check(t.Available(Good.Stone)==5 && !t.SendHero(0,0),"Ridge depleted");
+}
+{
+    var t=new Town();
+    t.Appoint(1);
+    Check(!t.SendHero(0,1) && !t.SendHero(0,2),"Missing food");
+    t.TakeCharge();
+    t.Stock[(int)Good.Bread]=1;
+    Check(t.SendHero(0,1) && t.Available(Good.Bread)==0,"Pack loaf");
+    t.Tick(2);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    t.Hero.Cargo=Good.Biscuit;
+    Check(!t.ValidJourney(),"Reject a swapped provision");
+    t.Hero.Cargo=Good.Bread;
+    Check(t.ValidJourney() && t.RecallHero() && !t.RecallHero() && t.Available(Good.Bread)==0,"Keep pack on recall");
+    Until(t,()=>t.Hero==null);
+    Check(t.Available(Good.Bread)==1 && t.SendHero(0,1),"Recover and retry");
+    Until(t,()=>t.FindInTransit);
+    Check(t.MillGifts==0 && t.TakeControl(0),"Blessing pending");
+    Until(t,()=>t.Hero==null);
+    Check(t.MillGifts==3 && t.Workers[0].Task==Work.Manual && t.Available(Good.Bread)==0,"Safe takeover");
+    t.ReleaseControl();
+    t.Stock[(int)Good.Bread]=1;
+    Check(!t.SendHero(2,1) && t.Available(Good.Bread)==1,"No stacked magic");
+    Check(t.Place(Kind.Sawmill,-4,-1),"Test mill");
+    t.Stock[(int)Good.Log]=4;
+    Until(t,()=>t.Available(Good.Plank)==13);
+    Check(t.MillGifts==0 && t.Available(Good.Log)==0,"3 enchanted loads plus one ordinary load");
+    t.Stock[(int)Good.Biscuit]=1;
+    Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),2),"Biscuit opens the tor");
+    Until(t,()=>t.FindInTransit);
+    Check(t.Ore==0 && t.Available(Good.Biscuit)==0,"Ore in transit");
+    Until(t,()=>t.Hero==null);
+    Check(t.Ore==2 && t.ValidJourney(),"Ore pair delivered");
+}
+
 var placement=new Town();
 var sideStep=placement.Workers[0];
 sideStep.X=-3;
@@ -150,6 +201,24 @@ stick.ReleaseControl();
 Until(stick,()=>pilot.Task!=Work.Back);
 Check(stick.Controlled<0,"Dismiss off-grid and return to work");
 Console.WriteLine("Passed analog turns, braking, obstacles, bridge, recovery and handoff.");
+
+{
+    var t=new Town();
+    t.Appoint(1);
+    t.Stock[(int)Good.Bread]=1;
+    foreach(var w in t.Workers) w.Task=Work.Rest;
+    Check(!t.SendHero(0,1) && t.Available(Good.Bread)==1,"No free hero");
+    foreach(var w in t.Workers) w.Task=Work.Idle;
+    t.Workers[1].Warnings=Town.WarningLimit;
+    t.DayTick=Town.DaySeconds*20-1;
+    Check(!t.SendHero(1,1) && t.SendHero(0,1),"Leave the steward at home");
+    t.Tick(.05f);
+    Check(t.Workers.Count==7 && t.ValidJourney() && t.Hero.Face==0,"Steward succession keeps the traveller away");
+    Check(t.TakeControl(0) && t.Hero.Task==Work.Homeward,"Taking over recalls the hero");
+    Until(t,()=>t.Hero==null);
+    Check(t.Available(Good.Bread)==1 && t.MillGifts==0,"Return the entire provision");
+}
+Console.WriteLine("Passed hero scouting, departure, custody, takeover, depletion and enchanted milling.");
 
 var moodTown=new Town();
 Check(moodTown.Mood(moodTown.Workers[2])!="Happy","A floor is not a bed");

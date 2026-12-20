@@ -76,7 +76,11 @@ namespace Hills
             Workers.RemoveAt(leaving);
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
-            if(Steward==leaving) Steward=Controlled==0 ? 1 : 0;
+            if(Steward==leaving)
+            {
+                Steward=Workers.FindIndex(w=>!Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
+                if(Steward<0) Temporary=false;
+            }
             else if(Steward>leaving) Steward--;
         }
 

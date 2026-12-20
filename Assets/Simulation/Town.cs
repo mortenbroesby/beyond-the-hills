@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward }
 
     [Serializable]
     public class Recovery
@@ -157,6 +157,8 @@ namespace Hills
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz) || RiverStrip(px)) return false;
+            foreach(var place in Places)
+                if(body.Overlaps(StepArea(place.X,place.Z))) return false;
             foreach (Recovery r in Recoveries)
                 if (body.Overlaps(StepArea(r.X, r.Z))) return false;
             foreach (Worker w in Workers)
@@ -188,7 +190,7 @@ namespace Hills
         public int PlanningTicks;
         public bool Appoint(int index)
         {
-            if (index < 0 || index >= Workers.Count || index == Controlled) return false;
+            if (index < 0 || index >= Workers.Count || index == Controlled || Travelling(Workers[index])) return false;
             Temporary = false;
             Steward = index;
             PlanningTicks = 0;
@@ -495,9 +497,11 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if (w.Task == Work.Back || w.Task == Work.StrollHome)
+            if(w.Task==Work.Explore) { ExploreValley(w); return; }
+            if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
                 if (!Walk(w, 0, 1)) return;
+                if(w.Task==Work.Homeward) DeliverFind();
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.
@@ -591,6 +595,7 @@ namespace Hills
             if (input != Good.None) s.Stores[(int)input] -= w.Product == Good.Biscuit ? 2 : 1;
             s.Ready = w.Product;
             s.ReadyCount = w.Product == Good.Plank || w.Product == Good.Bread ? 2 : 1;
+            if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
             Collect(w, s);
         }
 

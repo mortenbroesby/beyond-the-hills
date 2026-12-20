@@ -235,7 +235,7 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? 304 : 166,y=H-height-38;
+            float x=(W-328)/2,height=Personal ? 304 : 216,y=H-height-38;
             StonePanel(new Rect(x,y,328,height));
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
@@ -281,6 +281,8 @@ namespace Hills
                 if(Command(x+164,y,7,"Home")) Centre();
                 if(Command(x+246,y,2,"Daily life")) Open(Panel.Daily);
                 y+=70;
+                if(Button(x+4,y,320,"Adventure map")) { OpenAtlas(); return; }
+                y+=50;
             }
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
@@ -289,6 +291,7 @@ namespace Hills
 
         void Inspector()
         {
+            if(atlas) { AdventureMap(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && (atKeeper || (site>0 && town.Sites[site].Kind==Kind.Farm && town.Sites[site].Complete)))
                 x=24;
@@ -320,6 +323,11 @@ namespace Hills
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(Button(x,y+150,316,"Play as "+worker.Name,true)) { PlayAs(); return; }
+                if(Town.Travelling(worker))
+                {
+                    if(Button(x,y+200,316,"Adventure map")) OpenAtlas();
+                    return;
+                }
                 bool steward=town.Steward==follow;
                 if(Button(x,y+200,201,steward?"Take over":"Appoint steward",size:17))
                 {
@@ -343,7 +351,8 @@ namespace Hills
                     if(Button(x,y+95,316,"Visit the river keeper")) MeetKeeper();
                 }
                 else Detail(15,"Village stores");
-                if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
+                if(Button(x,y+150,152,"Inventory")) Open(Panel.Goods);
+                if(Button(x+158,y+150,158,"Adventure map",true,size:16)) OpenAtlas();
                 if(Button(x,y+200,316,"Meals and homes")) Open(Panel.Daily);
                 return;
             }
@@ -364,6 +373,8 @@ namespace Hills
             bool bakery=s.Complete && s.Kind==Kind.Bakery;
             bool farm=s.Complete && s.Kind==Kind.Farm;
             if(farm) FieldReport(s,x,y);
+            else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
+                Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
             {
                 bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
