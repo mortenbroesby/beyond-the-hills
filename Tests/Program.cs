@@ -273,6 +273,70 @@ for(int chestCell=0;chestCell<9;chestCell++)
 }
 Console.WriteLine("Passed five building interiors, walking, chest and sleep.");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var locations=new System.Collections.Generic.HashSet<(int,int)>();
+    var firstLeads=new System.Collections.Generic.HashSet<Secret>();
+    var loot=new System.Collections.Generic.HashSet<Good>();
+    foreach(int seed in new[]{0,1,7,9,25,91,486,int.MaxValue})
+    {
+        var trail=Town.NewValley(seed,land,Difficulty.Hard);
+        firstLeads.Add(trail.Lead(0).Kind);
+        var order=new System.Collections.Generic.HashSet<Secret>();
+        for(int i=0;i<3;i++)
+        {
+            var clue=trail.Lead(i);
+            Check(order.Add(clue.Kind) && !trail.Known(clue.X,clue.Z) && !trail.AcrossRiver(clue.X,clue.Z)
+                && trail.TravelTime(0,1,clue.X,clue.Z+1)>=0,"Three unique reachable secrets");
+            if(clue.Kind!=Secret.Rune) loot.Add(clue.Loot);
+        }
+        int x=trail.RuneX,z=trail.RuneZ;
+        locations.Add((x,z));
+        Check(!trail.Known(x,z) && !trail.AcrossRiver(x,z) && !trail.Bank(x,z) &&
+            !trail.ChooseRune(RuneGift.Cache) && !trail.ChooseRune(RuneGift.Sight),"Hidden on the home bank");
+        Check(trail.MoveTo(x,z+1)=="" && !trail.Known(x,z),"Orders do not scout or collect");
+        Until(trail,()=>trail.AtRune);
+        Check(trail.Known(x,z) && trail.Rune==RuneGift.None && !trail.CanRoad(x,z) &&
+            !trail.GardenGround(x,z) && !trail.CanPlace(Kind.Cottage,x,z),"Discover by walking and protect the carving");
+        if(seed!=0) continue;
+        var scoutCopy=JsonSerializer.Deserialize<Town>(Save(trail),options);
+        int revision=scoutCopy.DiscoveryRevision;
+        Check(scoutCopy.ChooseRune(RuneGift.Sight) && scoutCopy.DiscoveryRevision>revision &&
+            scoutCopy.Workers[scoutCopy.Controlled].Count(Good.Stone)==0 && !scoutCopy.ChooseRune(RuneGift.Cache),"Sight only");
+        var walker=trail.Workers[trail.Controlled];
+        int stones=trail.Available(Good.Stone);
+        Array.Fill(walker.Slots,new PackSlot {Good=Good.Log,Count=1});
+        Check(!trail.ChooseRune(RuneGift.Cache) && trail.Rune==RuneGift.None,"Full pack leaves the discovery intact");
+        walker.Slots[0]=default;
+        Check(trail.ChooseRune(RuneGift.Cache) && walker.Count(Good.Stone)==1 &&
+            trail.Available(Good.Stone)==stones && !trail.ChooseRune(RuneGift.Sight),"One stone, no free sight");
+        var revisit=JsonSerializer.Deserialize<Town>(Save(trail),options);
+        Check(revisit.Rune==RuneGift.Cache && revisit.AtRune && !revisit.ChooseRune(RuneGift.Cache),"No repeat after restore");
+        foreach(var kind in new[]{Secret.Cabin,Secret.Chest})
+        {
+            var secret=revisit.SecretAt(kind);
+            Check(!revisit.SearchSecret(kind,null),"No remote treasure");
+            Explore(revisit,secret.X,secret.Z+1);
+            var roomSearch=kind==Secret.Cabin ? revisit.EnterRuin() : null;
+            if(kind==Secret.Cabin) Check(roomSearch!=null && !revisit.SearchSecret(kind,null) &&
+                !roomSearch.Place(0,Furnishing.Bed),"Enter a ruin without claiming it");
+            var seeker=revisit.Workers[revisit.Controlled];
+            Array.Fill(seeker.Slots,new PackSlot {Good=Good.Log,Count=1});
+            Check(!revisit.SearchSecret(kind,roomSearch) && !revisit.ClaimedSecret(kind),"No loss when full");
+            seeker.Slots[0]=default;
+            Check(revisit.SearchSecret(kind,roomSearch) && seeker.Count(secret.Loot)==secret.Amount &&
+                !revisit.SearchSecret(kind,roomSearch),"One parcel per landmark");
+            revisit=JsonSerializer.Deserialize<Town>(Save(revisit),options);
+            Check(revisit.SecretAt(kind).Equals(secret) && revisit.ClaimedSecret(kind),"Same cache after restore");
+        }
+        revisit.TakeControl(1);
+        Explore(revisit,x,z+1);
+        Check(revisit.AtRune && !revisit.ChooseRune(RuneGift.Sight),"Outcome belongs to the valley");
+    }
+    Check(locations.Count>=3 && firstLeads.Count>1 && loot.Count>1,"Layout seed changes the trail");
+}
+Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and recovery.");
 ValleyTests.Run();
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(var land in Enum.GetValues<Valley>())

@@ -11,6 +11,13 @@ namespace Hills
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public RoomVisit(Site house) { House=house; }
+        public readonly Town Ruin;
+        internal RoomVisit(Town town)
+        {
+            Ruin=town;
+            House=new Site { Kind=Kind.Cottage };
+            House.Floor[1]=Furnishing.Chest;
+        }
         public bool Open(int cell) => cell>=0 && cell<9 && House.Floor[cell]==Furnishing.None;
         public static bool Valid(Site house)
         {
@@ -68,7 +75,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item)
         {
-            if(!Open(cell) || cell==Door || cell==Feet || item==Furnishing.None) return false;
+            if(Ruin!=null || !Open(cell) || cell==Door || cell==Feet || item==Furnishing.None) return false;
             House.Floor[cell]=item;
             if(Valid(House)) return true;
             House.Floor[cell]=Furnishing.None;
@@ -76,7 +83,7 @@ namespace Hills
         }
         public void Remove(int cell)
         {
-            if(cell>=0 && cell<9) House.Floor[cell]=Furnishing.None;
+            if(Ruin==null && cell>=0 && cell<9) House.Floor[cell]=Furnishing.None;
         }
     }
     public enum Lesson { Off, Resident, Village, Harvest, Iron }

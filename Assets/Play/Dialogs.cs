@@ -50,6 +50,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }

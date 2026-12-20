@@ -1,0 +1,117 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    internal sealed partial class BuildingModel
+    {
+        internal Mesh Waystone(bool quiet)
+        {
+            var moss=Dye(0x687746);
+            Block(0,.06f,0,.98f,.15f,.96f,Slate);
+            Block(0,.18f,0,.85f,.14f,.84f,Stone);
+            Block(0,.89f,0,.67f,1.31f,.67f,Dye(0x58626a));
+            Block(0,1.59f,0,.72f,.12f,.72f,Stone);
+            Block(0,1.71f,0,.54f,.13f,.54f,Slate);
+            Block(0,1.79f,0,.35f,.08f,.36f,moss);
+            for(int i=0;i<4;i++)
+            {
+                var turn=Quaternion.Euler(0,90*i,0);
+                Vector3 Face(float x,float y) => turn*new Vector3(x,y,-.342f);
+                var ink=quiet ? Stone : Gold;
+                Beam(Face(0,.43f),Face(0,1.35f),.048f,ink);
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Beam(Face(0,1.35f),Face(sign*.19f,1.12f),.051f,ink);
+                    Beam(Face(0,.97f),Face(sign*.19f,1.12f),.051f,ink);
+                    Beam(Face(0,.71f),Face(sign*.17f,.87f),.052f,ink);
+                    Board(Face(sign*.293f,.89f),new Vector3(.048f,1.29f,.038f),Slate,turn);
+                }
+                Board(turn*new Vector3(.2f,.27f,.34f),new Vector3(.29f,.074f,.17f),moss,turn);
+            }
+            return Join("The pine stone");
+        }
+
+        internal Mesh OldTimbers(float depth,float threshold)
+        {
+            // Sink courses into the slope under the sill, leaving the gate accessible.
+            for(float y=-.09f;y> -depth-.18f;y-=.18f)
+            {
+                for(int i=0;i<5;i++)
+                    Block((i-2)*.39f,y,Centre,.385f,.177f,1.39f,Weather(Slate));
+            }
+            int steps=CeilToInt(threshold/.18f);
+            for(int i=0;i<steps;i++)
+            {
+                float height=threshold*(steps-i)/steps;
+                Block(0,-threshold+height/2,-.33f-i*.145f,.92f,height,.16f,Weather(Stone));
+            }
+            // Crossed planks over the two side windows distinguish the deserted cabin.
+            for(int i=-1;i<=1;i+=2)
+            {
+                Beam(new Vector3(i*1.04f,.65f,-.21f),new Vector3(i*1.04f,1.4f,.82f),.12f,Bark);
+                Beam(new Vector3(i*1.05f,1.41f,-.21f),new Vector3(i*1.05f,.79f,.82f),.09f,Pine);
+                Board(new Vector3(i*.66f,.2f,-.66f),new Vector3(.51f,.28f,.42f),Dye(0x64743f),Quaternion.Euler(0,18*i,0));
+            }
+            return Join("Boarded windows");
+        }
+    }
+
+    public sealed partial class ValleyWorld
+    {
+        readonly Transform[] secrets=new Transform[3];
+        bool quietRune,emptyCache;
+        Mesh openCache;
+        Mesh OpenCache => openCache ? openCache : openCache=Keep(new BuildingModel().PersonalChest(true));
+        public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
+            View.transform.up*(clue.Kind==Secret.Cabin ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
+
+        void ShowSecrets()
+        {
+            for(int i=0;i<3;i++)
+            {
+                var clue=town.Lead(i);
+                if(!town.Known(clue.X,clue.Z)) continue;
+                if(!secrets[i])
+                {
+                    if(clue.Kind==Secret.Cabin)
+                    {
+                        secrets[i]=FinishedBuilding(Kind.Cottage,clue.X,clue.Z);
+                        secrets[i].name="Lost cabin";
+                        float low=Height(clue.X,clue.Z),high=low;
+                        for(int dz=-1;dz<=1;dz++)
+                            for(int dx=-1;dx<=1;dx++)
+                            {
+                                float h=Height(clue.X+dx,clue.Z+dz);
+                                low=Min(low,h);
+                                high=Max(high,h);
+                            }
+                        secrets[i].position=new Vector3(clue.X,high,-clue.Z);
+                        var model=new BuildingModel().OldTimbers(high-low,high-Height(clue.X,clue.Z+1));
+                        Draw("Old boards",Keep(model),solidSurface,secrets[i]);
+                    }
+                    else
+                    {
+                        bool rune=clue.Kind==Secret.Rune;
+                        var root=Root(rune ? "Carved stone" : "Hidden cache",clue.X,clue.Z);
+                        if(rune) quietRune=town.Rune!=RuneGift.None;
+                        var model=new BuildingModel();
+                        var mesh=rune ? model.Waystone(quietRune) : model.PersonalChest();
+                        secrets[i]=Draw("Find",Keep(mesh),solidSurface,root).transform;
+                        if(!rune) secrets[i].localScale=Vector3.one*1.35f;
+                    }
+                }
+                if(clue.Kind==Secret.Rune && !quietRune && town.Rune!=RuneGift.None)
+                {
+                    quietRune=true;
+                    secrets[i].GetComponent<MeshFilter>().sharedMesh=Keep(new BuildingModel().Waystone(true));
+                }
+                if(clue.Kind==Secret.Chest && !emptyCache && town.TreasureTaken)
+                {
+                    emptyCache=true;
+                    secrets[i].GetComponent<MeshFilter>().sharedMesh=OpenCache;
+                }
+            }
+        }
+    }
+}

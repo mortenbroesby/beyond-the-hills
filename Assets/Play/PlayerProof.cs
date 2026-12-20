@@ -92,6 +92,27 @@ namespace Hills
             if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
         }
 
+        void ScoutSecret(Secret kind)
+        {
+            int index=0;
+            while(town.Lead(index).Kind!=kind) index++;
+            ReadRumour(index);
+            var clue=CurrentClue;
+            FollowLead();
+            Advance(42);
+            if(!town.AtSecret(kind) || town.ClaimedSecret(kind)) throw new Exception("Discovery walk "+kind);
+            FrameWorkshop(clue.X,clue.Z+.12f,2.7f);
+            for(int i=0;i<4;i++)
+            {
+                world.Turn(1);
+                Pick(world.SecretPixel(clue));
+                if(panel!=Panel.Rumour || CurrentClue.Kind!=kind) throw new Exception("Pick "+kind+" bearing "+i);
+                Back();
+            }
+            toast="";
+            Shot("Trail"+kind+(town.Map==Valley.Meadow ? "" : town.Map.ToString()));
+        }
+
         void CheckRack(int count,string shot)
         {
             FrameWorkshop(-7,3.5f,2.4f);
@@ -2081,6 +2102,67 @@ namespace Hills
                         Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
                         break;
                     case 437:
+                        StartValley();
+                        ReadRumour();
+                        if(town.Known(CurrentClue.X,CurrentClue.Z)) throw new Exception("Early reveal");
+                        Shot("Rumour");
+                        return;
+                    case 438:
+                        ScoutSecret(Secret.Rune);
+                        return;
+                    case 439:
+                        ReadRumour(rumour);
+                        Shot("RuneChoice");
+                        frame=449;
+                        return;
+                    case 450:
+                        int seen=town.DiscoveryRevision;
+                        FinishFind(Secret.Rune,RuneGift.Sight);
+                        if(town.DiscoveryRevision==seen || saved?.Town.Rune!=RuneGift.Sight)
+                            throw new Exception("Rune discovery");
+                        StartValley(saved);
+                        ScoutSecret(Secret.Chest);
+                        return;
+                    case 451:
+                        ReadRumour(rumour);
+                        var prize=CurrentClue;
+                        int inPack=town.Workers[town.Controlled].Count(prize.Loot);
+                        FinishFind(Secret.Chest);
+                        if(town.Workers[town.Controlled].Count(prize.Loot)!=inPack+prize.Amount || !saved.Town.TreasureTaken)
+                            throw new Exception("Outdoor chest");
+                        Pick(world.SecretPixel(prize));
+                        if(panel!=Panel.Rumour || !town.ClaimedSecret(CurrentClue.Kind)) throw new Exception("Revisit coffer");
+                        Back();
+                        Shot("EmptyCoffer");
+                        return;
+                    case 452:
+                        ScoutSecret(Secret.Cabin);
+                        frame=457;
+                        return;
+                    case 458:
+                        OpenRoom(town.EnterRuin());
+                        if(visit?.Ruin!=town || town.CabinSearched) throw new Exception("Cabin entry");
+                        frame=452;
+                        Shot("LostCabin");
+                        return;
+                    case 453:
+                        FinishFind(Secret.Cabin);
+                        Advance(.05f);
+                        Shot("CabinFind");
+                        return;
+                    case 454:
+                        Back();
+                        StartValley(saved);
+                        if(!town.CabinSearched || !town.TreasureTaken || town.Rune!=RuneGift.Sight ||
+                            !town.AtSecret(Secret.Cabin) || town.SearchSecret(Secret.Cabin,town.EnterRuin()))
+                            throw new Exception("Discovery restore");
+                        Debug.Log("VALLEY three discoveries, four bearings and single rewards passed");
+                        break;
+                    case 455: case 456:
+                        StartValley(null,frame==455 ? Valley.Pine : Valley.Crown);
+                        ScoutSecret(Secret.Cabin);
+                        return;
+                    case 457:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
