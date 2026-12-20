@@ -2490,6 +2490,11 @@ namespace Hills
                         if(!Save()) throw new Exception("Search checkpoint");
                         StartValley(saved);
                         MeetRuna();
+                        if(town.Survey!=SurveyState.Searching) throw new Exception("Search restore");
+                        return;
+                    case 476:
+                        if(!OverInterface(new Vector2(Screen.width-128*scale,214*scale)))
+                            throw new Exception("Trail shortcut must block terrain taps");
                         ReadTrail();
                         FollowSurveyor();
                         Advance(45);
@@ -2498,13 +2503,15 @@ namespace Hills
                         OpenRoom(town.EnterRuin());
                         Shot("SurveyShelter");
                         return;
-                    case 476:
+                    case 477:
+                        if(!OverInterface(new Vector2(Screen.width/2f,136*scale)))
+                            throw new Exception("Cabin action must block floor taps");
                         HelpSurveyor();
                         if(town.Survey!=SurveyState.Charted || town.CabinSearched || town.Coins!=7)
                             throw new Exception("Rescue without touching chest");
                         Shot("SurveyRescue");
                         return;
-                    case 477:
+                    case 478:
                         Back();
                         StartValley(saved);
                         var shelter=town.SecretAt(Secret.Cabin);
@@ -2514,7 +2521,7 @@ namespace Hills
                         ReadTrail();
                         Shot("SurveyChart");
                         return;
-                    case 478:
+                    case 479:
                         Debug.Log("VALLEY Trusted courier search and chart recovery passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;

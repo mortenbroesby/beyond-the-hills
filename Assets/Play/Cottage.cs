@@ -61,7 +61,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0))
             {
                 float y=HudPoint(point).y;
-                dragging=y>70 && y<H-104;
+                dragging=y>70 && y<H-104 && !OverInterface(point);
                 press=point;
             }
             if(!dragging) return;
@@ -164,7 +164,7 @@ namespace Hills
             if(visit.Ruin!=null)
             {
                 if(town.GuidingHero && town.Survey==SurveyState.Searching &&
-                    Button(x+30,y-86,304,"Show the surveyor the way home",true,still,16))
+                    TrailButton(x+30,y-86,304,"Show the surveyor the way home",true,still))
                     HelpSurveyor();
                 var find=town.SecretAt(Secret.Cabin);
                 var finder=town.Workers[town.Controlled];
