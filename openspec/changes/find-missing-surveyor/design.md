@@ -3,3 +3,5 @@ Use the existing seeded ruin as shelter even in valleys that have exhausted its 
 Persist only an enum alongside reputation. Check standing, hero, location and room identity at action time. Reuse normal travel and allow a fresh attempt after an interruption. Only follow the trail after a separate command.
 
 Protect both competing directions shortcuts and the cabin help action from click-through. Check the input regions in the Mac proof.
+
+The first landscape capture showed only an action in an empty room. Reuse an existing villager model as a temporary visitor beside the chest in the search room. Keep them out of village workers and housing. Free the cell and hide the model on rescue.

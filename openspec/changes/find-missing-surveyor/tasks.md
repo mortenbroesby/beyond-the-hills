@@ -3,3 +3,4 @@
 - [ ] 3. Connect the post, interrupted directions and cabin action. Prove the journey on both Mac layouts.
 - [ ] 4. Update A9, evidence and player instructions. Check cumulative coverage and strict validation.
 - [ ] 5. Assess discovery, reward usefulness and readability on a physical phone with the owner.
+- [ ] 6. Verify a visible surveyor, route around their cell and release it after help.
