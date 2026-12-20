@@ -52,7 +52,11 @@ namespace Hills
                 string value=housing ? $"{town.Beds}/{town.Villagers}" : town.Available(good).ToString();
                 Label(left+34,y+10,slot-34,18,title,14,true,Cream);
                 Label(left+34,y+27,slot-34,24,value,18,true,Gold);
-                if(GUI.Button(hit,GUIContent.none,GUIStyle.none)) Open(housing ? Panel.Daily : Panel.Goods);
+                if(GUI.Button(hit,GUIContent.none,GUIStyle.none))
+                {
+                    if(good==Good.Bread) OpenBread();
+                    else Open(housing ? Panel.Daily : Panel.Goods);
+                }
             }
             Stock(0,Good.Plank,"Planks");
             Stock(1,Good.Stone,"Stone");

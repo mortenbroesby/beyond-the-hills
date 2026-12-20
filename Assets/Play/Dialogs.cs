@@ -57,13 +57,13 @@ namespace Hills
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
-                Panel.Daily=>$"Day {town.Day} · {town.Phase}",
+                Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 Panel.Council=>"Village council",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods=>12,Panel.Settings=>14,
+                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods or Panel.Bread=>12,Panel.Settings=>14,
                 Panel.StartOver=>8,Panel.Remove=>10,_=>7
             };
             if(panel!=Panel.Settings) Lintel(x,y+1,width);
@@ -110,23 +110,8 @@ namespace Hills
                         else Open(Panel.Maps);
                     }
                     break;
-                case Panel.Goods:
-                    float col=(width-116)/3;
-                    for(int i=0;i<3;i++)
-                        Label(x+116+i*col,y,col,42,i==0?"Stock":i==1?"Carried":"Held",16,true,Gold);
-                    for(int i=1;i<=7;i++)
-                    {
-                        float row=y+42+(i-1)*50;
-                        if(i%2==1) Box(new Rect(x,row,width,50),Walnut,4);
-                        Icon(x+3,row+5,40,i-1);
-                        Label(x+42,row,74,50,((Good)i).ToString(),16,true);
-                        Label(x+116,row,col,50,$"{town.Stock[i]}/{town.BinLimit}",16,true,Gold);
-                        Label(x+116+col,row,col,50,town.Carried((Good)i).ToString());
-                        Label(x+116+2*col,row,col,50,town.Reserved((Good)i).ToString());
-                    }
-                    Label(x,y+392,width,32,$"Seeds · {town.GrainSeeds} grain · {town.FirSeeds} fir",15,true,Gold);
-                    Label(x,y,116,42,$"{town.FreeHammers}/2 hammers\n{town.Overflow} overflow",13,true,Gold);
-                    break;
+                case Panel.Goods: GoodsReport(x,y,width); break;
+                case Panel.Bread: BreadReport(x,y,width); break;
                 default:
                     DirectoryRows(x,y,width,panel==Panel.People);
                     break;

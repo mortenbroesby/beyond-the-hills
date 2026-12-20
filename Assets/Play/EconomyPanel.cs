@@ -1,0 +1,90 @@
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        static string Signed(int n) => n.ToString("+0;-0;0");
+
+        void GoodsReport(float x,float y,float width)
+        {
+            float col=(width-104)/4;
+            Label(x,y,104,40,$"{town.FreeHammers}/2 hammers\n{town.Overflow} overflow",13,true,Gold);
+            for(int i=0;i<4;i++)
+                Label(x+104+i*col,y,col,40,i switch {0=>"Stock",1=>"Carried",2=>"Held",_=>page==0?"Today":"Y'day"},14,true,Gold);
+            for(int i=1;i<=7;i++)
+            {
+                Good good=(Good)i;
+                float row=y+40+(i-1)*43;
+                if(i%2==1) Box(new Rect(x,row,width,43),Walnut,4);
+                Icon(x+2,row+5,32,i-1);
+                Label(x+34,row,70,43,good.ToString(),15,true);
+                Label(x+104,row,col,43,$"{town.Stock[i]}/{town.BinLimit}",15,true,Gold);
+                Label(x+104+col,row,col,43,town.Carried(good).ToString(),15,true);
+                Label(x+104+2*col,row,col,43,town.Reserved(good).ToString(),15,true);
+                Label(x+104+3*col,row,col,43,Signed(town.Balance(good,page==1)),16,true,Gold);
+                if(good==Good.Bread && GUI.Button(new Rect(x,row,width,43),GUIContent.none,GUIStyle.none))
+                { OpenBread(page); return; }
+            }
+            Label(x,y+342,width,32,$"Seeds · {town.GrainSeeds} grain · {town.FirSeeds} fir",15,true,Gold);
+            float third=(width-8)/3;
+            if(Button(x,y+377,third,page==0?"Yesterday":"Today",false,town.Day>1,15)) page=1-page;
+            if(Button(x+third+4,y+377,third,"Bread report",true,size:15)) OpenBread(page);
+            if(Button(x+2*third+8,y+377,third,"Trading post",size:15)) ShowPost();
+        }
+
+        void OpenBread(int day=0)
+        {
+            Open(Panel.Bread);
+            page=day;
+        }
+
+        void BreadReport(float x,float y,float width)
+        {
+            float half=(width-6)/2;
+            if(Button(x,y,half,"Today",page==0)) page=0;
+            if(Button(x+half+6,y,half,"Yesterday",page==1,town.Day>1)) page=1;
+            EconomyDay day=page==0 ? town.Today : town.Yesterday;
+            int change=town.Balance(Good.Bread,page==1);
+            int opening=day.Opening[(int)Good.Bread];
+            int other=change-day.Baked+day.Supper+day.Biscuits;
+            Icon(x+5,y+51,36,(int)Good.Bread-1);
+            Label(x+42,y+47,width-46,42,$"Day {town.Day-page}    {opening} → {opening+change} loaves   ({Signed(change)})",18,true,Gold);
+            Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}   ·   For biscuits {day.Biscuits}",15);
+            Label(x,y+113,width,24,$"Other changes {Signed(other)}   ·   Includes deliveries",14);
+            Inlay(x,y+141,width);
+
+            int Seconds(Oven activity) => Town.NormalSeconds(day.Ticks(activity));
+            Oven longest=Oven.Flour;
+            for(int i=1;i<day.Time.Length;i++)
+                if(i!=(int)Oven.Baking && day.Time[i]>day.Ticks(longest)) longest=(Oven)i;
+            string reason=longest switch {
+                Oven.Flour=>"No flour available", Oven.Labour=>"No free worker",
+                Oven.Delivery=>"Bringing flour", Oven.Collection=>"Worker travelling",
+                Oven.Full=>"Storage full", _=>"Bakery paused"
+            };
+            Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(Oven.Baking)}s",16,true,Gold);
+            Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest delay · {reason} ({Seconds(longest)}s)" :
+                day.Ticks(Oven.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
+            Label(x,y+205,width,25,$"No flour {Seconds(Oven.Flour)}s   ·   Delivery {Seconds(Oven.Delivery)}s   ·   No staff {Seconds(Oven.Labour)}s",14);
+            Inlay(x,y+236,width);
+            Label(x,y+242,width,28,"Find a workplace · current hall stock",15,true,Gold);
+            float third=(width-8)/3;
+            void Find(int slot,Kind kind,Good good)
+            {
+                int index=town.Sites.FindIndex(s=>s.Kind==kind && s.Complete && !s.Suspended);
+                if(index<0) index=town.Sites.FindIndex(s=>s.Kind==kind);
+                if(Button(x+slot*(third+4),y+272,third,$"{kind}\n{town.Available(good)} {good}",false,index>=0,14,h:49))
+                    SelectSite(index,true);
+            }
+            Find(0,Kind.Farm,Good.Grain);
+            Find(1,Kind.Windmill,Good.Flour);
+            Find(2,Kind.Bakery,Good.Bread);
+            Label(x,y+328,width,36,"Compare studies · one scholar",16,true,Gold);
+            if(Button(x,y+366,half,"Milling\n2 flour per grain",size:15,h:54))
+            { OpenKnowledge(); inspected=Study.Milling; }
+            if(Button(x+half+6,y+366,half,"Sawing\n3 planks per log",size:15,h:54))
+            { OpenKnowledge(); inspected=Study.Sawing; }
+        }
+    }
+}

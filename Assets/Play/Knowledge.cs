@@ -69,13 +69,14 @@ namespace Hills
                 Label(plaque.x,plaque.y,span,30,StudyName(study),15,true,locked?Color.white:chosen?Cream:Ink);
                 bool done=town.Learned(study);
                 bool active=town.Scholar>=0 && town.Topic==study;
-                if(done || active || locked)
+                bool queued=town.QueuedStudy==(int)study;
+                if(done || active || locked || queued)
                 {
                     float top=plaque.y-27;
                     var badge=new Rect(center+9,top,64,26);
-                    if(locked) LockedPanel(badge);
+                    if(locked && !queued) LockedPanel(badge);
                     else Inset(badge,done?Moss:Gold);
-                    Label(center+9,top,64,24,done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active?Ink:Cream);
+                    Label(center+9,top,64,24,queued?"Next":done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active || queued?Ink:Cream);
                 }
                 if(GUI.Button(new Rect(plaque.x,plaque.y-size+6,span,size+26),GUIContent.none,GUIStyle.none))
                     inspected=study;
@@ -151,7 +152,21 @@ namespace Hills
             else if(scholar>=0) action="Switch study";
             else if(!available) action="Waiting for a villager";
             else action=work>0?"Resume study":"Assign a villager";
-            if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
+            bool offer=scholar>=0 && !done && !active && inspected!=Study.Practice;
+            if(offer)
+            {
+                bool queued=town.QueuedStudy==(int)inspected;
+                float actionWidth=(width-30)/2;
+                if(Button(x+18+actionWidth,y,actionWidth,queued?"Clear next":town.QueuedStudy<0?"Study next":"Replace next",queued,size:15))
+                {
+                    if(queued) town.QueuedStudy=-1;
+                    else town.QueueStudy(inspected);
+                    return;
+                }
+                if(locked) action="View practice";
+                if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
+            }
+            else if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
             if(done && reward.HasValue) PlaceMode(reward.Value);
             else if(done) Map();
             else if(locked) inspected=Study.Practice;

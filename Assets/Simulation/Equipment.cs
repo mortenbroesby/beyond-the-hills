@@ -31,6 +31,7 @@ namespace Hills
             else valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
             valley.Stock[(int)Good.Log]+=valley.Definition.Logs;
             valley.Stock[(int)Good.Stone]+=valley.Definition.Stone;
+            valley.OpenDay();
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
             valley.Appoint(1);

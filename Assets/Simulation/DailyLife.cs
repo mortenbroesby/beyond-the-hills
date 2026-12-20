@@ -379,6 +379,9 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
+                Yesterday=Today;
+                Today=new EconomyDay();
+                OpenDay();
                 Contract=ContractState.Open;
                 ReviewHomes();
                 RenewWildSeeds();
@@ -392,6 +395,7 @@ namespace Hills
                 int portions=PackedSupper ? 0 : Math.Min(Fish,Villagers);
                 Fish-=portions;
                 Take(Good.Bread, loaves);
+                Today.Supper+=loaves;
                 LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);
                 PackedSupper = false;
                 MealsServed += LastSupper;

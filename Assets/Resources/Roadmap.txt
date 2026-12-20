@@ -58,8 +58,14 @@ Two hammers are available to borrow. A builder with a personal hammer leaves bot
 ### When production stops
 The camp has space for four of each listed good. The hall holds twelve of each. When a store fills, production of that good can wait even with an idle worker and raw materials nearby. After Efficient sawing, a warehouse adds twelve spaces per good for one plank.
 
+Goods shows what changed since dawn. Choose Yesterday to compare the previous day. The last column counts supplies at the hall, on the road and held at workplaces together. A delivery moves flour without changing the total.
+
+Tap Bread to see how many loaves went to supper or biscuits. If the bakery waited for flour, check the windmill. If flour spent a long time on the road, follow the route. If there was no free worker, another mill may sit idle too.
+
 ### House of Learning
 Build a House of Learning for one plank. Open Village knowledge at the school and assign a villager. The tower lights up when your scholar arrives. Study stops when they leave. You can switch studies without losing work.
+
+While a scholar is working, select another branch and choose Study next. Your scholar continues with it once the current study finishes. Pause to keep the queue for later. Switching immediately clears the queue.
 
 Workshop practice opens the fisher hut and two more studies. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
 
@@ -121,7 +127,7 @@ One carving offers a choice between a loose stone and a view beyond the mist. A 
 Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
 
 ### A visitor at the trading post
-Choose Trading post in More or Tools. Visit the striped awning to meet Runa. She can join for free and keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
+Choose Trading post in Goods, More or Tools. Visit the striped awning to meet Runa. She can join for free and keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
 
 The post trades directly with village stores. Sell a spare plank for two coins, then spend those coins on one stone. Try building a windmill with planks from your own sawmill and stone bought at the post.
 
