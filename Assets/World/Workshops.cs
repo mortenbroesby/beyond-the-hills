@@ -5,6 +5,26 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        void Crate(float x,float y,float z)
+        {
+            Block(x,y+.195f,z,.48f,.38f,.46f,Ochre);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(x,y+.196f+side*.16f,z,.51f,.056f,.49f,Heart);
+                Block(x+side*.212f,y+.195f,z,.052f,.38f,.49f,Bark);
+                Beam(new Vector3(x-.19f,y+.05f,z+side*.24f),new Vector3(x+.19f,y+.34f,z+side*.24f),.048f,Pine);
+                Block(x+side*.137f,y+.394f,z,.047f,.024f,.45f,Pine);
+            }
+        }
+
+        internal Mesh SupplyCrates()
+        {
+            Crate(0,0,0);
+            Crate(0,.4f,0);
+            Crate(.54f,0,0);
+            return Join("Supply crates");
+        }
+
         internal Mesh SiteModel(Kind kind,int stage,int style)
         {
             bool cottage=kind==Kind.Cottage, wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
@@ -16,6 +36,7 @@ namespace Hills
             float rise=wind ? .64f : pit ? .45f : barn ? .97f : .81f;
             Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
+            if(kind==Kind.Warehouse) { paint=Dye(0x46635c); roof=Slate; }
             string label=kind+" stage "+stage;
             if(stage==0)
             {
@@ -72,6 +93,17 @@ namespace Hills
                         Block(side*w,.303f,Centre+end*d,.155f,.18f,.154f,Tar);
                     }
                 }
+            }
+            if(kind==Kind.Warehouse)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    for(int i=0;i<5;i++) Block(side*(.062f+.12f*i),.735f,-.39f,.114f,1.14f,.08f,Weather(Heart));
+                    Beam(new Vector3(side*.06f,.23f,-.45f),new Vector3(side*.55f,1.23f,-.45f),.06f,Pine);
+                    Block(side*.07f,.71f,-.46f,.08f,.095f,.07f,Gold);
+                    Crate(side*.91f,0,-.55f);
+                }
+                Block(0,1.36f,-.41f,1.32f,.11f,.17f,Trim);
             }
             if(lodge) LogStore();
             if(pit) { ShapeFrame(); Derrick(); }

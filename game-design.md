@@ -579,6 +579,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Construction crews and stores](openspec/changes/staff-construction-crews/tasks.md) extend the difficulty starts from `6657ebe`. See [player controls and current tuning](README.md#crews-and-storage). Decisions 11, 12, 17, 19 and 26 still apply. The crew limit influences automatic assignments. Warehouses currently extend shared capacity without individual routes or filters.
+
 Coast and crossings checked against `c4fbb6f` on top of `238862c`. See the [build and route checks](openspec/changes/build-river-crossings/tasks.md).
 
 The [expedition trial](openspec/changes/chart-valley-expeditions/tasks.md) builds on the merged role controls at `c826e53`. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) integrates settlement farming at `b211cb8`.
@@ -597,7 +599,7 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 | [09 · World](#decision-09) | Three [starting maps](README.md#first-valley), including a [highland coast](captures/Coast.png), with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. A [riverbank or inland sawmill](README.md#build-a-sawmill) previews its drive. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
-| [12 · Construction](#decision-12) | Deliver from the hall, build in three [solid phases](Assets/World/Workshops.cs), suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
+| [12 · Construction](#decision-12) | Deliver from camp or hall, borrow tools, request up to three workers and build in three [solid phases](Assets/World/Workshops.cs), suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Pairs share cottages. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
 | [14 · Hero histories](#decision-14) | The traveller keeps their existing name, skills and equipment. Hero careers remain open. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |

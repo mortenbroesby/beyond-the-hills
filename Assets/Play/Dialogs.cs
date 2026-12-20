@@ -130,18 +130,19 @@ namespace Hills
                 case Panel.Goods:
                     float col=(width-116)/3;
                     for(int i=0;i<3;i++)
-                        Label(x+116+i*col,y,col,42,i==0?"Hall":i==1?"Carried":"Held",16,true,Gold);
+                        Label(x+116+i*col,y,col,42,i==0?"Stock":i==1?"Carried":"Held",16,true,Gold);
                     for(int i=1;i<=7;i++)
                     {
                         float row=y+42+(i-1)*50;
                         if(i%2==1) Box(new Rect(x,row,width,50),Walnut,4);
                         Icon(x+3,row+5,40,i-1);
                         Label(x+42,row,74,50,((Good)i).ToString(),16,true);
-                        Label(x+116,row,col,50,town.Stock[i].ToString(),19,true,Gold);
+                        Label(x+116,row,col,50,$"{town.Stock[i]}/{town.BinLimit}",16,true,Gold);
                         Label(x+116+col,row,col,50,town.Carried((Good)i).ToString());
                         Label(x+116+2*col,row,col,50,town.Reserved((Good)i).ToString());
                     }
-                    Label(x,y+392,width,32,$"Seeds available   ·   Grain {town.GrainSeeds}   Fir {town.FirSeeds}",16,true,Gold);
+                    Label(x,y+392,width,32,$"Seeds · {town.GrainSeeds} grain · {town.FirSeeds} fir",15,true,Gold);
+                    Label(x,y,116,42,$"{town.FreeHammers}/2 hammers\n{town.Overflow} overflow",13,true,Gold);
                     break;
                 default:
                     DirectoryRows(x,y,width,panel==Panel.People);
@@ -271,6 +272,11 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest,Site building=null)
         {
+            if(i==(int)Kind.Warehouse)
+            {
+                Emblem(dest.x,dest.y,dest.width,12);
+                return;
+            }
             if(i==(int)Kind.Fishery)
             {
                 Emblem(dest.x,dest.y,dest.width,7);
@@ -331,7 +337,8 @@ namespace Hills
             }
             if(Button(x,y+326,w,"Cottage · 1 plank",size:16)) PlaceMode(Kind.Cottage);
             if(Button(x+w+8,y+326,w,"Fisher hut · 1 plank",size:16)) PlaceMode(Kind.Fishery);
-            if(Button(x,y+377,width,"Bridge · 1 plank",size:17)) BridgeMode();
+            if(Button(x,y+377,w,"Bridge · 1 plank",size:16)) BridgeMode();
+            if(Button(x+w+8,y+377,w,"Warehouse · 1 plank",size:14)) PlaceMode(Kind.Warehouse);
         }
 
         void DirectoryRows(float x,float y,float width,bool people)

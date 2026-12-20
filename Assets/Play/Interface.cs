@@ -368,7 +368,11 @@ namespace Hills
                     {
                         if(Button(x,y+95,316,"Build hall · 1 plank",true)) town.FoundHall();
                     }
-                    else Label(x,y+95,316,44,s.Status+" · "+RoundToInt(100*s.Progress)+"%",17);
+                    else
+                    {
+                        Label(x,y+95,160,44,$"{town.Crew(0)} working · {RoundToInt(100*s.Progress)}%",16);
+                        CrewButton(0,x+161,y+95,155);
+                    }
                 }
                 else if(town.KeeperAwake)
                 {
@@ -385,6 +389,13 @@ namespace Hills
             string activity=s.Suspended?"Suspended":s.Status;
             Heading(s.Kind+" "+(site+1),s.Phase=="" ? activity : s.Phase+"\n"+activity);
 
+            if(s.Complete && s.Kind==Kind.Warehouse)
+            {
+                Label(x,y+94,316,46,$"Capacity · {town.BinLimit} of each good",17,true,Gold);
+                if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
+                if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
+                return;
+            }
             if(s.Complete && s.Kind==Kind.Cottage)
             {
                 string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
@@ -424,13 +435,29 @@ namespace Hills
             }
             if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
             if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended)) town.Suspend(site);
-            if(Button(x,y+200,(bakery || forestry || farm)?110:316,s.Complete?"Demolish":"Cancel construction")) Open(Panel.Remove);
+            if(!s.Complete)
+            {
+                CrewButton(site,x,y+200,155);
+                if(Button(x+161,y+200,155,"Cancel build",size:16)) Open(Panel.Remove);
+                return;
+            }
+            if(Button(x,y+200,(bakery || forestry || farm)?110:316,"Demolish")) Open(Panel.Remove);
             if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
                 s.SowFirst=!s.SowFirst;
             if(forestry && Button(x+116,y+200,200,"Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
                 s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;
+        }
+
+        void CrewButton(int index,float x,float y,float width)
+        {
+            int count=town.Sites[index].CrewLimit;
+            if(Button(x,y,width,$"Crew {count}/3",size:16))
+            {
+                town.SetCrew(index,count%3+1);
+                Notice($"Up to {count%3+1} builders · {town.FreeHammers} hammers free");
+            }
         }
     }
 }
