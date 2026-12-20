@@ -320,6 +320,7 @@ namespace Hills
             bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
             bool founding=!town.HallReady;
+            bool waitingAtCamp=founding && town.Sites[0].Suspended;
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
@@ -334,7 +335,12 @@ namespace Hills
             bool returning=town.FindInTransit;
             int spans=town.Bridges.Count;
             if(seconds>0) town.Tick(seconds,drive.x,drive.y);
-            if(founding && town.HallReady) Notice("Hall ready · Build a woodcutter and sawmill for more planks");
+            if(founding && town.HallReady)
+                Notice(town.Steward>=0 && !town.Temporary
+                    ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
+                    : "Hall ready · Build a woodcutter and sawmill for more planks");
+            else if(waitingAtCamp && !town.Sites[0].Suspended && town.Steward>=0)
+                Notice(town.Workers[town.Steward].Name+" ordered the village hall.");
             if(town.Bridges.Count>spans) Notice("Bridge ready · The far bank is open");
             if(town.Day!=day)
             {

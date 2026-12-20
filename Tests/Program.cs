@@ -93,6 +93,44 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+foreach(var mode in Enum.GetValues<Difficulty>())
+foreach(var land in Enum.GetValues<Valley>())
+{
+    var growing=Town.NewValley(3,land,mode);
+    growing.Tick(5);
+    Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
+        growing.Available(Good.Plank)==2 && growing.Workers.Any(w=>w.SiteIndex==0)),
+        $"Steward commissions a staffed hall within five seconds on {land} {mode}");
+    growing.Tick(25);
+    Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first relaxed workshop");
+    var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
+    managed.TakeCharge(true);
+    managed.Tick(40);
+    Check(managed.Sites.Count==1 && !managed.NextOrder().Ready,"Manual planning freezes orders");
+    managed=JsonSerializer.Deserialize<Town>(Save(managed),options);
+    Check(managed.TakeControl(managed.Player) && managed.NextOrder().Ready,"Resume the steward");
+    managed.Tick(6);
+    Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
+    growing.Tick(30);
+    Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion in the first minute");
+    growing.Tick(4*Town.DaySeconds);
+    Check(growing.Workers.Count==8 && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
+        growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
+}
+var appointed=Town.NewValley();
+appointed.TakeCharge();
+appointed.Tick(45);
+Check(appointed.Sites[0].Suspended && appointed.Appoint(2) && appointed.NextOrder().Ready,
+    "A new steward can take over a manual camp");
+appointed.Tick(.05f);
+Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall on the next live tick");
+appointed.Tick(28);
+appointed.TakeCharge(true);
+Check(appointed.Appoint(2),"Council resumes the same steward");
+appointed.Tick(7);
+Check(appointed.Sites.Count==2,"Council resume also keeps elapsed planning time");
+Console.WriteLine("Passed delegated founding, handoff and growth across maps and difficulties.");
+
 foreach(var land in Enum.GetValues<Valley>())
 {
     var easy=EasyStart(2,land);

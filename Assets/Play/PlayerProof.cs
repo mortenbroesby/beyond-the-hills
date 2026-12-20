@@ -1522,7 +1522,7 @@ namespace Hills
                         return;
                     case 410:
                         StartValley();
-                        town.Guidance=false;
+                        town.SetLesson(Lesson.Off);
                         var owner=town.Workers[0];
                         town.Iron=1;
                         town.Stock[(int)Good.Plank]=6;
@@ -1726,12 +1726,14 @@ namespace Hills
                         for(int i=0;i<110;i++) Advance(.05f);
                         if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                             throw new Exception("Camera left the fisherman");
+                        if(town.Sites[0].Progress<=0 || town.Available(Good.Plank)!=2)
+                            throw new Exception("Hall crew did not get started while fishing");
                         toast="";
                         Shot("HardFishing");
                         return;
                     case 376:
                         Advance(42);
-                        if(!town.HallReady || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
+                        if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                             throw new Exception("Hard steward opening");
                         difficulty=Difficulty.Easy;
                         BeginRole(true);
@@ -1762,7 +1764,8 @@ namespace Hills
                         StartTutorial(Lesson.Resident);
                         if(site>=0 || follow>=0 || panel!=Panel.Map) throw new Exception("Inspector hid lesson");
                         TurnLesson(1);
-                        if(town.Workers[0].Task!=Work.Fishing || !Save()) throw new Exception("Tutorial interrupted cast");
+                        if(town.Workers[0].Task!=Work.Fishing || town.Sites[0].Suspended || !Save())
+                            throw new Exception("Fishing and delegated founding must coexist");
                         StartValley(saved);
                         if(town.LessonPage!=1 || town.Tutorial!=Lesson.Resident) throw new Exception("Tutorial page restore");
                         toast="";
