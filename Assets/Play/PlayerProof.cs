@@ -633,14 +633,15 @@ namespace Hills
                         gardenTool=PlotKind.Walk;
                         Pick(world.View.WorldToScreenPoint(world.Ground(2,3)));
                         Magnify(.1f);
-                        if(!town.HasTarget || town.Controlled!=0) throw new Exception("Zoom cancelled walking");
-                        Magnify(zoom/PersonalZoom);
+                        if(!WalkingMode || !town.HasTarget || town.Controlled!=0) throw new Exception("Zoom cancelled walking");
+                        world.Size=zoom;
                         Advance(6);
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
                         break;
                     case 95:
                         var pilot=town.Workers[town.Controlled];
-                        town.MoveTo(6,1);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(6,1)));
+                        if(!town.HasTarget || !WalkingMode || world.Size!=24) throw new Exception("Wide tap to walk");
                         Steer(Vector2.right*36);
                         Advance(.5f);
                         if(town.HasTarget || pilot.X<=2.6f || pilot.Z<=3.6f) throw new Exception("stick right");
@@ -685,15 +686,23 @@ namespace Hills
                         break;
                     case 97:
                         Magnify(.01f);
-                        if(zoom!=24 || Personal || town.Controlled!=0) throw new Exception("Zoom out lost control");
+                        if(zoom!=24 || !WalkingMode || town.Controlled!=0) throw new Exception("Zoom out lost control");
                         world.Size=zoom;
                         toast="";
+                        if(!Save()) throw new Exception("Wide checkpoint");
                         Shot("PersonalWide");
-                        break;
+                        return;
                     case 98:
+                        StartValley(saved);
+                        if(!WalkingMode || zoom!=24 || town.Controlled!=0) throw new Exception("Wide role restore");
+                        RequestVillage();
                         world.Focus(town.Workers[0].X,town.Workers[0].Z);
                         Magnify(100);
-                        if(!Personal) throw new Exception("Close zoom");
+                        if(Personal || WalkingMode || zoom!=2.4f) throw new Exception("Village close zoom changed role");
+                        follow=0;
+                        PlayAs();
+                        if(!WalkingMode) throw new Exception("Explicit character return");
+                        Magnify(100);
                         Magnify(4);
                         if(zoom!=.75f || town.Controlled!=0) throw new Exception("Zoom in lost control");
                         zoom=world.Size=PersonalZoom;
@@ -743,7 +752,7 @@ namespace Hills
                         if(town.Plots.Count!=35 || town.Available(Good.Grain)!=1) throw new Exception("harvest");
                         var selectedTool=gardenTool;
                         Magnify(.1f);
-                        if(Personal || gardenTool!=selectedTool || town.Controlled!=0) throw new Exception("Pullback after harvest");
+                        if(!Personal || gardenTool!=selectedTool || town.Controlled!=0) throw new Exception("Pullback after harvest");
                         RequestVillage(RoadMode);
                         if(Personal || tool!=Tool.Road || town.Controlled!=0) throw new Exception("Direct road access");
                         Map();
@@ -1532,7 +1541,7 @@ namespace Hills
                         return;
                     case 339:
                         Magnify(.1f);
-                        if(Personal || !town.Planning || !town.Independent || !town.HasTarget) throw new Exception("Lost gathering");
+                        if(!Personal || !town.Planning || !town.Independent || !town.HasTarget) throw new Exception("Lost gathering");
                         Advance(60);
                         if(!town.DeliveredGrain || town.Sites.Count<2) throw new Exception("Garden while building");
                         follow=town.Steward;
@@ -1963,7 +1972,7 @@ namespace Hills
                         for(int turn=0;turn<4;turn++)
                         {
                             Magnify(.2f);
-                            if(Personal || !town.Planning || town.Workers[0].Task!=Work.Fishing) throw new Exception("Fishing pullback");
+                            if(!Personal || !town.Planning || town.Workers[0].Task!=Work.Fishing) throw new Exception("Fishing pullback");
                             TurnView(1);
                             Magnify(zoom/PersonalZoom);
                             if(!Personal || !paused || speed!=3) throw new Exception("Zoom changed clock or focus");
@@ -2452,7 +2461,11 @@ namespace Hills
                         Shot("Runa");
                         return;
                     case 462:
+                        Magnify(.01f);
+                        if(!WalkingMode || !town.GuidingHero || zoom!=24) throw new Exception("Wide hero control");
                         RequestVillage();
+                        if(Personal || town.GuidingHero) throw new Exception("Explicit hero handoff");
+                        Debug.Log("VALLEY wide steering, tap, restore and explicit role switches passed");
                         OpenAtlas();
                         if(candidateFace!=Worker.HeroFace || town.Workers[town.Adventurer].Task!=Work.Standby || !Save())
                             throw new Exception("Guest release");
@@ -2690,6 +2703,11 @@ namespace Hills
         // Independent, uncropped reference for both sides of the fog frontier.
         internal void VerifyDiscovery()
         {
+            if(parked.Count>GroveLimit) throw new Exception("Woodland retention limit");
+            foreach(var pair in parked)
+                if(planted.Contains(pair.Key) || !Nearby(pair.Key) || pair.Value.root.gameObject.activeSelf ||
+                   pair.Value.root.parent!=transform || BankDistance(pair.Key.x,pair.Key.y)<1.5f)
+                    throw new Exception($"Invalid inactive decoration {pair.Key}");
             var pixels=knowledge.GetPixels32();
             var full=new float[pixels.Length];
             int count=0;
@@ -2735,7 +2753,27 @@ namespace Hills
         {
             var start=Centre;
             var known=(int[])town.Discovered.Clone();
+            RefreshGroves();
             var original=groves.ConvertAll(g=>(g.area,g.tree,g.root.position));
+            var trees=groves.FindAll(g=>g.tree);
+            var visible=trees.ConvertAll(g=>g.root.gameObject.activeSelf);
+            Focus(-120,0);
+            StreamLandscape();
+            Discovery();
+            Focus(start.x,start.y);
+            StreamLandscape();
+            Discovery();
+            RefreshGroves();
+            int reused=0;
+            for(int i=0;i<trees.Count;i++)
+            {
+                var old=trees[i];
+                if(Town.Parent(old.area.GX)<=-16 || !groves.Contains(old)) continue;
+                if(old.root.gameObject.activeSelf!=visible[i]) throw new Exception("Stale tree visibility");
+                reused++;
+            }
+            if(reused==0) throw new Exception("No evicted tree reused");
+            Debug.Log($"VALLEY reused {reused} trees with current visibility");
             foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
                                      (96,0),(120,0),(-120,0),(0,120),(0,-120),(120,120),
                                      (192,192),(-240,-240),(-216,-264),(336,336)})

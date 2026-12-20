@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Marta, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You arrive above a village of eight people. Liv is planning the next building. Marta is looking for wild seed. Tap her name to follow her down to the garden. Pull back to lay out a road and she carries on with her day.
+You arrive above a village of eight people. Liv is planning the next building. Marta is looking for wild seed. Tap her name to follow her down to the garden. Zoom out to see her path. Tap Village at the top to lay out a road.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.

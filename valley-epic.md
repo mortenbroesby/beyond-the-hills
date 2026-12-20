@@ -6,6 +6,8 @@ This is the delivery checklist for the [game manual](game-design.md). The number
 
 [Next resident milestones](openspec/resident-roadmap.md) cover personal storage, crafting and the first week.
 
+[Proposed village economy](openspec/changes/develop-village-economy/proposal.md) follows this epic, from understanding shortages and choosing research to winter and regional trade.
+
 ## One valley, two scales
 
 *Owner-approved direction · 20 December 2026. The [first trial](openspec/changes/guide-one-valley/tasks.md) covers the village opening, zoom, automatic building and one shared garden routine. Distinct interests for each resident and longer personal plans remain ambitions. [Play today](game-design.md#play-today) describes the current build.*

@@ -20,6 +20,8 @@ namespace Hills
 
 #if VALLEY_PROFILE
         double streamStart, discoveryStart, woodlandStart;
+        internal int GroveCount => groves.Count;
+        internal int ParkedCount => parked.Count;
         internal double WoodlandTime { get; private set; }
         partial void BeginWoodlandSample() => woodlandStart=Time.realtimeSinceStartupAsDouble;
         partial void EndWoodlandSample() => WoodlandTime=Time.realtimeSinceStartupAsDouble-woodlandStart;
@@ -184,10 +186,78 @@ namespace Hills
         }
 #endif
 
+#if UNITY_STANDALONE_OSX
+        // Alternate adjacent windows at the far end of the travel route.
+        // No simulation steps, so every pair removes and restores the same roots.
+        IEnumerator WoodlandTrial()
+        {
+            const int pairs=40;
+            world.Focus(-96,0);
+            world.Refresh(0);
+            int home=world.GroveCount;
+            for(int i=-2;i<pairs;i++)
+            {
+                double start=Now;
+                world.Focus(-120,0);
+                world.Refresh(0);
+                int away=world.GroveCount;
+                if(!world.Streamed || away>=home) throw new Exception("No woodland evicted");
+                if(i>=0) streams[i]=world.WoodlandTime;
+                yield return null;
+                if(i>=0) frames[i]=Now-start;
+                if(i==-1 || i==pairs-1)
+                {
+                    GC.Collect();
+                    Debug.Log($"PROFILE grove {i+1} {home} {away} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
+                }
+                start=Now;
+                world.Focus(-96,0);
+                world.Refresh(0);
+                if(!world.Streamed || world.GroveCount!=home) throw new Exception("Woodland return mismatch");
+                if(i>=0) woodland[i]=world.WoodlandTime;
+                yield return null;
+                if(i>=0) crossingFrames[i]=Now-start;
+            }
+            Report("grove.leave",streams,pairs);
+            Report("grove.return",woodland,pairs);
+            Report("grove.leaveFrame",frames,pairs);
+            Report("grove.returnFrame",crossingFrames,pairs);
+
+            for(int i=0;i<=10;i++)
+            {
+                world.Focus(-120,0);
+                world.Refresh(0);
+                yield return null;
+                if(world.ParkedCount==0) throw new Exception("No decorations retained");
+                GC.Collect();
+                Debug.Log($"PROFILE retained {i} {world.ParkedCount} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
+                if(i==10) break;
+                var previous=world;
+                yield return Restart(-1);
+                if(previous || world.ParkedCount!=0) throw new Exception("Woodland survived restart");
+            }
+            world.Focus(-240,0);
+            world.Refresh(0);
+            yield return null;
+            if(world.ParkedCount!=0) throw new Exception("Distant decorations retained");
+            GC.Collect();
+            Debug.Log($"PROFILE released {world.ParkedCount} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
+        }
+#endif
+
         IEnumerator Start()
         {
             Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
             yield return Restart(-1);
+#if UNITY_STANDALONE_OSX
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-woodlandProfile")>=0)
+            {
+                yield return WoodlandTrial();
+                Debug.Log("PROFILE done");
+                Application.Quit();
+                yield break;
+            }
+#endif
             Debug.Log($"PROFILE scene {town.Workers.Count} {town.Sites.Count}");
             yield return Measure("idle",300,false);
             yield return Measure("travel",60,true);

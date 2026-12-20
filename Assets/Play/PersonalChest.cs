@@ -48,6 +48,7 @@ namespace Hills
             float width=narrow ? 344 : 680;
             float x=(W-width)/2,y=(H-492)/2;
             StonePanel(new Rect(x,y,width,492));
+            Lintel(x,y,width);
             Portrait(town.Controlled,x+5,y+2,46);
             Label(x+50,y,width-100,47,visit==null ? w.Name+"’s chest" : "Private chest",22,true,Gold);
             if(Button(x+width-49,y+2,44,"×",size:24)) { if(visit!=null) Back(); else Map(); return; }
@@ -91,6 +92,7 @@ namespace Hills
                 }
                 Label(x,y+336,width,40,"Private   ·   No goods go to the hall",15);
             }
+            Inlay(x,y+375,width);
             if(Button(x,y+381,width,visit==null ? "Back to pack" : "Back to room",size:17)) Back();
         }
 

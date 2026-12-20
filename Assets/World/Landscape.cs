@@ -143,16 +143,40 @@ namespace Hills
         }
 
         readonly HashSet<Vector2Int> planted=new();
+        // Keep at most 192 roots within two window shifts of the mesh.
+        // Roots remain children of this world and never cross a restart.
+        const int GroveLimit=192;
+        readonly Dictionary<Vector2Int,(Transform root,GridFootprint area,bool tree)> parked=new();
+        readonly List<Vector2Int> expired=new();
+
+        bool Nearby(Vector2Int cell) =>
+            Abs(cell.x-originX)<=n/2+48 && Abs(cell.y-originZ)<=n/2+48;
+
         void Woodland(bool moved,int left,int bottom,int right,int top)
         {
             // Exploration only adds cells. Eviction is needed only after a move.
             if(moved)
             {
+                expired.Clear();
+                foreach(var cell in parked.Keys)
+                    if(!Nearby(cell)) expired.Add(cell);
+                foreach(var cell in expired)
+                {
+                    Destroy(parked[cell].root.gameObject);
+                    parked.Remove(cell);
+                }
                 for(int i=groves.Count-1;i>=0;i--)
                 {
-                    var cell=groves[i].area;
-                    if(Abs(Town.Parent(cell.GX)-originX)<=n/2 && Abs(Town.Parent(cell.GZ)-originZ)<=n/2) continue;
-                    Destroy(groves[i].root.gameObject);
+                    var grove=groves[i];
+                    var cell=new Vector2Int(Town.Parent(grove.area.GX),Town.Parent(grove.area.GZ));
+                    if(Abs(cell.x-originX)<=n/2 && Abs(cell.y-originZ)<=n/2) continue;
+                    // Reeds depend on current bridge work. Only reuse dry land.
+                    if(parked.Count<GroveLimit && Nearby(cell) && BankDistance(cell.x,cell.y)>=1.5f)
+                    {
+                        grove.root.gameObject.SetActive(false);
+                        parked.Add(cell,grove);
+                    }
+                    else Destroy(grove.root.gameObject);
                     groves.RemoveAt(i);
                 }
                 planted.RemoveWhere(p=>Abs(p.x-originX)>n/2 || Abs(p.y-originZ)>n/2);
@@ -166,7 +190,11 @@ namespace Hills
             {
                 if(distance[j*SightSide+i]<0) continue;
                 int x=originX+i-SightSide/2,z=originZ+j-SightSide/2;
-                if(planted.Add(new Vector2Int(x,z))) Populate(x,z);
+                var cell=new Vector2Int(x,z);
+                if(!planted.Add(cell)) continue;
+                // RefreshGroves applies current occupancy before rendering.
+                if(parked.Remove(cell,out var grove)) groves.Add(grove);
+                else Populate(x,z);
             }
         }
 

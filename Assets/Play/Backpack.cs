@@ -30,6 +30,7 @@ namespace Hills
             float width=narrow ? 344 : 650;
             float x=(W-width)/2, y=(H-492)/2;
             StonePanel(new Rect(x,y,width,492));
+            Lintel(x,y,width);
             Portrait(town.Controlled,x+5,y+2,46);
             bool compass=w.Adventurer && town.HasCompass;
             Label(x+50,y,width-100,compass ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
@@ -55,6 +56,7 @@ namespace Hills
             if(!narrow || hallPage) Stores(w,narrow ? x : x+344,y+49,narrow ? 324 : 286);
             if(panel!=Panel.Pack) return;
 
+            Inlay(x,y+375,width-20);
             float top=y+381, pitch=(width-14)/3;
             if(Button(x,top,pitch-6,"Craft",size:16)) Open(Panel.Forge);
             if(Button(x+pitch,top,pitch-6,"Skills",size:16))
@@ -155,7 +157,9 @@ namespace Hills
         {
             float x=W/2-172,y=H/2-209;
             StonePanel(new Rect(x,y,344,418));
-            Label(x+10,y+5,275,40,"Village stores",22,true,Gold);
+            Lintel(x,y+1,344);
+            Emblem(x+5,y+4,42,12);
+            Label(x+50,y+5,244,40,"Village stores",21,true,Gold);
             if(Button(x+294,y+4,44,"×",size:24)) { Back(); return; }
             Label(x+10,y+47,324,28,$"Work and trade  ·  Capacity {town.BinLimit} per good",16);
             Stores(town.Workers[town.Controlled],x+10,y+80,324,visit);
@@ -176,7 +180,7 @@ namespace Hills
             {
                 var good=(Good)(i+1);
                 var r=new Rect(x+(i%4)*pitch,y+70*(i/4),pitch-3,67);
-                Inset(r,good==hallGood ? Moss : Walnut);
+                Well(r,good==hallGood ? Moss : Walnut,i);
                 Icon(r.center.x-20,r.y+2,40,i);
                 Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none))
@@ -187,7 +191,7 @@ namespace Hills
                 }
             }
             var oreRect=new Rect(x+3*pitch,y+70,pitch-3,67);
-            Inset(oreRect,Ink);
+            Well(oreRect,Ink,7);
             ItemPicture(new PackSlot {IsOre=true,Count=1},oreRect.center.x-19,y+73,38);
             Label(oreRect.x,y+110,oreRect.width,23,town.Ore+" ore",14,true);
             int spare=hallGood==Good.Plank ? town.SparePlanks : town.Available(hallGood);
