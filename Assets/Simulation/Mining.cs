@@ -38,9 +38,7 @@ namespace Hills
         {
             if (Depth < 1 || Depth >= Veins.Length || MiningTicks > 0) return false;
             Worker w = Workers[Controlled];
-            if (w.Pack[(int)Good.Log] == 0) return false;
-            w.Pack[(int)Good.Log]--;
-            if (w.FreshLogs > 0) w.FreshLogs--;
+            if (w.Spend(Good.Log,1)!=0) return false;
             Depth++;
             return true;
         }
@@ -51,7 +49,7 @@ namespace Hills
             get
             {
                 if (Depth == 0 || Controlled < 0 || Workers[Controlled].Gear != Gear.Pickaxe) return 0;
-                int room = PackSize - Workers[Controlled].Packed;
+                int room = Workers[Controlled].OreRoom;
                 int left = Veins[Depth-1];
                 if (room <= 0 || left <= 0) return 0;
                 return room >= Depth && left >= Depth ? Depth : 1;
@@ -80,9 +78,9 @@ namespace Hills
             if (!AtEntrance(w)) { Surface(); return; }
             if (MiningTicks == 0 || --MiningTicks > 0) return;
             int amount = MiningYield;
+            if (!w.AddOre(amount)) return;
             Veins[Depth-1] -= amount;
-            w.Ore += amount;
-            if (amount>0) w.Learn(Gear.Pickaxe);
+            w.Learn(Gear.Pickaxe);
         }
 
         public void Surface()
@@ -96,8 +94,7 @@ namespace Hills
         public bool UnloadOre()
         {
             if (!AtHall || Workers[Controlled].Ore == 0) return false;
-            Ore += Workers[Controlled].Ore;
-            Workers[Controlled].Ore = 0;
+            for(int i=0;i<PackSize;i++) if(Workers[Controlled].Slots[i].IsOre) GiveSlot(i,true);
             return true;
         }
 
@@ -115,7 +112,7 @@ namespace Hills
             Worker w = Workers[Controlled];
             if (w.Gear == Gear.None || w.IronTool) return false;
             Iron--;
-            w.IronTool = true;
+            w.Slots[w.Equipped].Iron = true;
             return true;
         }
     }

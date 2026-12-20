@@ -98,7 +98,7 @@ A worker, a destination and an item answer different questions. The town finds s
 
 **Check the handoff.** Pause with a loaf on the road. Change the route, resume and inspect both ends. The same loaf must reach the hero once, even if the carrier takes a detour. Ownership of money and physical custody of the loaf are different questions.
 
-**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker carries one job load at a time. [Personal packs](README.md#packs-and-tools) hold up to six items separately. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. Packed goods become available for communal use when given to the hall.
+**Boundary today.** [The hall](Assets/Simulation/Town.cs) records free stock separately from cargo, workshop inputs, waiting outputs and recoveries. A worker carries one job load at a time. [Personal packs](README.md#packs-and-tools) hold 24 ordered slots for stacks and individual tools. An unfinished site tracks staged planks and stone separately. Completed buildings cannot be cancelled. Packed goods become available for communal use when given to the hall.
 
 ## Getting started and exploring
 
@@ -418,6 +418,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays.
 
+**Resident inventory trial · 20 December 2026.** The owner requested 20–30 slots so residents could carry supplies and change tools. The previous six-item limit kept transfers simple but forced frequent trips home. Try [six quick slots](captures/QuickSlots.png) over the existing contextual controls and a [24-slot pack](README.md#packs-and-tools). Keep personal ownership under [16](#decision-16). Slot density and stack limits await playtesting. Clothing is deferred.
+
 Look away from the figures in the panel. Can you tell whether grain is arriving, the mill is working and flour is leaving? Then select the mill and reconcile that impression with its counts. If the sails turn through a shutdown or a painted heap always looks full, the picture can mislead. The [three district studies](#reading-the-valley) specify what to look for.
 
 **Interaction amendment · 19 December 2026.** The earlier stock strip and proposed minimap put information within reach but competed with watching the valley. The owner asked to hide resources until needed, remove the map and give the expanded panels the character of a classic strategy game with Scandinavian materials. Keep one badge visible at rest. Select a subject directly or open the [command panel](captures/Commands.png). Keep stock in Goods, hall inspection and construction planning. Navigation uses pan, zoom and Home.
@@ -603,7 +605,7 @@ The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows
 | [13 · Population](#decision-13) | Pairs share cottages. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
 | [14 · Hero histories](#decision-14) | The traveller keeps their existing name, skills and equipment. Hero careers remain open. |
 | [15 · Research](#decision-15) | A stock threshold unlocks the recipe. No research queue. [Town](Assets/Simulation/Town.cs) |
-| [16 · Ownership](#decision-16) | Shared stores, individual packs and equipment exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
+| [16 · Ownership](#decision-16) | Shared stores, [personal stacks and tools](Assets/Simulation/Backpack.cs) exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. No direct workshop trade. [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Fish feeds one and bread feeds two per loaf. Hard skips the packed first supper. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
 | [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |

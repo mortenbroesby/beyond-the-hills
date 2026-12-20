@@ -122,25 +122,14 @@ namespace Hills
             if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(CanTurnMap)
             {
-                float row=H-(tending ? 175 : 71);
-                TurnKey(W-(tending ? 142 : 244),row,-1);
-                TurnKey(W-(tending ? 84 : 188),row,1);
+                float row=H-(tending ? 175 : narrow ? 268 : 71);
+                TurnKey(!tending && narrow ? 18 : W-(tending ? 142 : 244),row,-1);
+                TurnKey(!tending && narrow ? 76 : W-(tending ? 84 : 188),row,1);
             }
             if(tending) { GardenBar(); return; }
             WalkControls();
             HarvestShortcuts();
-            float x=W-132,y=H-78;
-            Card(x,y,124,72);
-            if(CommandSlot(x+5,y+4,15,"Pack "+town.Workers[town.Controlled].Packed)) Open(Panel.Pack);
-            if(CommandSlot(x+63,y+4,7,"Tools")) orders=true;
-        }
-
-        bool CommandSlot(float x,float y,int icon,string title)
-        {
-            var hit=new Rect(x,y,56,64);
-            Icon(x+9,y+2,38,icon);
-            Label(x,y+38,56,23,title,14,true,Cream);
-            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+            QuickBar();
         }
     }
 }

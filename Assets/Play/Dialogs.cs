@@ -47,6 +47,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.Pack) { Backpack(); return; }
             bool confirm=panel==Panel.DismissResident || panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
             float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
             float height=confirm ? 208 : panel==Panel.Settings && !playing ? 354 : 492;
@@ -56,7 +57,7 @@ namespace Hills
                 Panel.Trades=>"Skills and tools",Panel.DismissResident=>"Manage village",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
                 Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Hall forge",Panel.Mine=>"Iron mine",
-                Panel.Pack=>town.Workers[town.Controlled].Name+"’s pack",Panel.Council=>"Village council",
+                Panel.Council=>"Village council",
                 Panel.Guide=>"How to play",_=>panel.ToString()
             };
             int emblem=panel switch {
@@ -81,9 +82,6 @@ namespace Hills
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
-                case Panel.Pack:
-                    Pack(x,y,width);
-                    break;
                 case Panel.Council:
                     Council(x,y,width);
                     break;
@@ -202,63 +200,6 @@ namespace Hills
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }
-        }
-
-        Good selectedGood=Good.Plank;
-        void Pack(float x,float y,float width)
-        {
-            Worker w=town.Workers[town.Controlled];
-            bool mine=town.Controlled==town.Player;
-            Label(x,y,width,32,$"{w.Packed} / {Town.PackSize} packed   ·   Seeds   {town.GrainSeeds} grain   {town.FirSeeds} fir",15,true,Gold);
-            float slot=width/7;
-            for(int i=1;i<=7;i++)
-            {
-                var cell=new Rect(x+(i-1)*slot,y+34,slot-2,66);
-                Inset(cell,selectedGood==(Good)i?Moss:Walnut);
-                Icon(cell.center.x-17,cell.y+4,34,i-1);
-                Label(cell.x,cell.y+38,cell.width,23,w.Pack[i].ToString(),16,true);
-                if(GUI.Button(cell,GUIContent.none,GUIStyle.none)) selectedGood=(Good)i;
-            }
-            Label(x,y+104,width,31,$"{selectedGood}   ·   Hall {town.Available(selectedGood)}   ·   Pack {w.Pack[(int)selectedGood]}",17,true);
-            float half=width/2-3;
-            if(town.AtHall)
-            {
-                if(Button(x,y+138,half,"Take one",false,town.CanTransfer(selectedGood,true))) town.Transfer(selectedGood,true);
-                if(Button(x+half+6,y+138,half,"Give one",false,town.CanTransfer(selectedGood,false))) town.Transfer(selectedGood,false);
-            }
-            else if(Button(x,y+138,width,"Walk to the hall",true))
-            {
-                Map();
-                Choose(PlotKind.Walk);
-                Notice(town.MoveTo(0,1));
-                return;
-            }
-            string gear=w.Gear==Gear.None?"No tool":(w.IronTool?"Iron ":"")+w.Gear;
-            Label(x,y+187,width,40,$"{gear}   ·   {w.Ore} ore in pack",17,true,Gold);
-            if(Button(x,y+231,half,"Forge",true)) Open(Panel.Forge);
-            bool pick=w.Gear==Gear.Pickaxe;
-            if(Button(x+half+6,y+231,half,"Go to mine",false,pick && town.Entrance!=null && w.Task==Work.Manual))
-            {
-                if(town.HeadToMine())
-                {
-                    Map();
-                    Choose(PlotKind.Walk);
-                    paused=false;
-                    speed=1;
-                    Notice("Walking to the quarry.");
-                }
-            }
-            Label(x+4,y+280,width-8,56,!pick?"Craft a pickaxe at the hall to mine." :
-                town.Entrance==null?"Finish or resume a quarry to enter the mine." :
-                "Pack logs for deeper seams. Unload ore at the forge.",15);
-            Box(new Rect(x+6,y+345,width-12,1),Brass,0);
-            if(Button(x,y+363,half,"Skills and tools",size:16))
-            {
-                neighbour=town.Controlled;
-                Open(Panel.Trades);
-            }
-            if(mine) Label(x+half+6,y+363,half,44,"You · "+w.Name,17,true,Gold);
-            else if(Button(x+half+6,y+363,half,"Make "+w.Name+" mine",size:15)) town.MakeMine();
         }
 
         int neighbour;

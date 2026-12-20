@@ -78,13 +78,13 @@ namespace Hills
                         return (12,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
                     if(w.Task==Work.Fishing)
                         return (12,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
-                    return (12,"Fish from shore","Choose Fish beside the seed button. You’ll walk to a nearby shore.",false);
+                    return (12,"Fish from shore","Choose Fish to walk to a nearby shore. You can cast before the hall is built.",false);
                 case 2:
-                    return (5,"Wild seeds",town.FoundSeeds ? "You found seeds. Choose Sow to preview a planting spot." :
+                    return (5,"Wild seeds",town.FoundSeeds ? "You found seeds. Choose Sow in Tools to preview a planting spot." :
                         "Choose Find seeds, then Gather. Walking past a patch leaves it alone.",town.FoundSeeds);
                 case 3:
-                    return (7,"Carry a load",w.Packed>0 ? "Your pack holds six items. Return home to give supplies to the village." :
-                        "At home, open Pack. Try taking one stone, then give it back.",w.Packed>0);
+                    return (7,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
+                        "At home, open Pack. Choose stone in Hall stores and take one.",w.Packed>0);
                 default:
                     return (11,"Choose your day","Keep exploring, or tap Village to manage the settlement. Tools holds more tutorials.",true);
             }

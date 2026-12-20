@@ -665,7 +665,7 @@ namespace Hills
                         if(!town.Transfer(Good.Stone,true) || !town.Equip(Gear.Axe) || !town.Transfer(Good.Stone,true)) throw new Exception("equip");
                         if(!Save()) throw new Exception("save equipped");
                         StartValley(saved);
-                        if(town.Workers[0].Gear!=Gear.Axe || town.Workers[0].Packed!=1 || !town.Transfer(Good.Stone,false)) throw new Exception("restore equipment");
+                        if(town.Workers[0].Gear!=Gear.Axe || town.Workers[0].Packed!=2 || !town.Transfer(Good.Stone,false)) throw new Exception("restore equipment");
                         Open(Panel.Council);
                         break;
                     case 168: Shot("Leadership"); break;
@@ -914,7 +914,9 @@ namespace Hills
                         Advance(3);
                         if(!town.Descend() || !town.MineOre()) throw new Exception("Lower seam");
                         Advance(3);
-                        if(!town.CanChip || town.Workers[0].Ore!=5) throw new Exception("Partial haul");
+                        if(town.Workers[0].Ore!=5) throw new Exception("Two hauls");
+                        town.Veins[2]=1;
+                        if(!town.CanChip) throw new Exception("Partial haul");
                         break;
                     case 258: Shot("Chip"); break;
                     case 259:
@@ -923,7 +925,7 @@ namespace Hills
                         if(!Save()) throw new Exception("Save partial swing");
                         StartValley(saved);
                         Advance(3);
-                        if(town.Tutorial!=Lesson.Iron || town.Workers[0].Ore!=6 || town.Veins[2]!=14 || town.MiningDuration!=54)
+                        if(town.Tutorial!=Lesson.Iron || town.Workers[0].Ore!=6 || town.Veins[2]!=0 || town.MiningDuration!=54)
                             throw new Exception("Restore partial swing");
                         Back();
                         town.MoveTo(0,1);
@@ -1216,12 +1218,12 @@ namespace Hills
                         return;
                     case 330:
                         var picker=town.Workers[town.Controlled];
-                        int space=picker.Pack[(int)Good.Grain];
-                        picker.Pack[(int)Good.Grain]=Town.PackSize;
+                        var previousSlots=(PackSlot[])picker.Slots.Clone();
+                        if(!picker.Add(Good.Grain,picker.Room(Good.Grain))) throw new Exception("Fill backpack");
                         PreviewCrop(town.Plots[0]);
                         ConfirmSpot(true);
                         if(town.HasTarget || town.Plots.Count!=1) throw new Exception("Full pack accepted");
-                        picker.Pack[(int)Good.Grain]=space;
+                        picker.Slots=previousSlots;
                         PreviewCrop(town.Plots[0]);
                         ConfirmSpot();
                         for(int tick=0;tick<150 && town.HasTarget;tick++) Advance(.05f);
@@ -1247,7 +1249,7 @@ namespace Hills
                     case 332:
                         StartValley();
                         var returner=town.Workers[town.Controlled];
-                        returner.FreshGrain=returner.Pack[(int)Good.Grain]=1;
+                        if(!returner.Add(Good.Grain,1,true)) throw new Exception("Pack a sheaf");
                         town.MoveTo(2,3);
                         Advance(6);
                         GiveGrain();
@@ -1456,7 +1458,50 @@ namespace Hills
                         world.Focus(2.42f,2.58f);
                         world.Size=zoom=narrow ? 3.9f : .985f;
                         Shot("VillageCast");
-                        frame=358; // Skip simulation ticks on the staged, jobless cast.
+                        return;
+                    case 352:
+                        StartValley();
+                        town.Stock[(int)Good.Plank]=9;
+                        town.Stock[(int)Good.Stone]=6;
+                        town.Iron=1;
+                        var packer=town.Workers[town.Controlled];
+                        if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Equip(Gear.Pickaxe) ||
+                           !town.Equip(Gear.Hammer) || !packer.Add(Good.Log,7,true) || !packer.Add(Good.Grain,16,true) ||
+                           !packer.Add(Good.Bread,3) || !packer.AddOre(8) || !packer.Add(Good.Stone,11) ||
+                           !packer.Add(Good.Plank,4) || !packer.Add(Good.Flour,6) || !packer.Add(Good.Biscuit,2))
+                            throw new Exception("Resident supplies");
+                        QuickSelect(0);
+                        if(packer.Gear!=Gear.Axe || !packer.IronTool) throw new Exception("Quick axe");
+                        toast="";
+                        Advance(.1f);
+                        Shot("QuickSlots");
+                        return;
+                    case 353:
+                        Open(Panel.Pack);
+                        Shot("Backpack");
+                        return;
+                    case 354:
+                        hallPage=narrow;
+                        Shot("PackStores");
+                        return;
+                    case 355:
+                        if(!town.MoveSlot(4,23,true) || !town.MoveSlot(1,5) || !town.SelectSlot(5) || !Save())
+                            throw new Exception("Move split and save");
+                        StartValley(saved);
+                        var equipped=town.Workers[town.Controlled];
+                        if(equipped.Selected!=5 || equipped.Equipped!=5 || equipped.Gear!=Gear.Pickaxe ||
+                           !equipped.Slots[0].Iron || equipped.Slots[23].Fresh!=8 || equipped.Slots[4].Count!=8)
+                            throw new Exception("Backpack checkpoint");
+                        int oldSeeds=town.GrainSeeds;
+                        if(!town.DepositAll() || equipped.Packed!=3 || town.GrainSeeds!=oldSeeds+16 || town.DepositAll())
+                            throw new Exception("Bulk deposit and tool custody");
+                        ManageVillage();
+                        follow=town.Player;
+                        PlayAs();
+                        if(!Personal || town.Workers[town.Controlled]!=equipped || equipped.Gear!=Gear.Pickaxe || equipped.Selected!=5)
+                            throw new Exception("Gear during handoff");
+                        Debug.Log("VALLEY pack slots, upgraded tools, split, deposit, restore and role switch passed");
+                        frame=358;
                         return;
                     case 359:
                         ClearScene();
