@@ -47,12 +47,18 @@ namespace Hills
                 foreach (var site in town.Sites)
                 {
                     bool hall = site.Kind == Kind.Hall;
-                    if ((!hall && site.Kind != Kind.Bakery) || !site.Complete || site.Suspended) continue;
+                    if(!site.Complete || site.Suspended) continue;
+                    bool furnace=Town.Furnace(site.Kind);
+                    if(furnace)
+                    {
+                        if(!town.Firing(site)) continue;
+                    }
+                    else if(!hall && site.Kind!=Kind.Bakery) continue;
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
                     plume.enabled = true;
                     float width = BuildingWidth(site.Kind);
-                    var flue = hall ? BuildingModel.Flue : BuildingModel.OvenFlue;
+                    var flue = hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
                     plume.transform.position = Ground(site.X,site.Z)

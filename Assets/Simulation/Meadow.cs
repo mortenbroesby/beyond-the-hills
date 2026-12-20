@@ -83,7 +83,7 @@ namespace Hills
             if (w.Task == Work.Recover) return true;
             if (Travelling(w)) { RecallHero(); return true; }
             w.GoHome();
-            if (w.Cargo == Good.None && !w.Catch && !w.BorrowedHammer) BeginManual(w);
+            if (w.Cargo == Good.None && w.Metal==MetalLoad.None && !w.Catch && !w.BorrowedHammer) BeginManual(w);
             return true;
         }
 

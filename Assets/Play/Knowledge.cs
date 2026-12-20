@@ -73,7 +73,8 @@ namespace Hills
             Study.Sawing=>"Efficient sawing",
             Study.Smoking=>"Fish smoking",
             Study.Nursery=>"Tree nursery",
-            _=>"Handcarts"
+            Study.Handcarts=>"Handcarts",
+            _=>"Metalworking"
         };
 
         void KnowledgeMap()
@@ -99,7 +100,7 @@ namespace Hills
 
         void PracticalStudies(float x,float y,float width,float height)
         {
-            float row=height/3;
+            float row=height/4;
             void Entry(int index,Study study,Kind building)
             {
                 float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
@@ -117,6 +118,7 @@ namespace Hills
             Entry(0,Study.Smoking,Kind.Fishery);
             Entry(1,Study.Nursery,Kind.Woodcutter);
             Entry(2,Study.Handcarts,Kind.Sawmill);
+            Entry(3,Study.Metalworking,Kind.Blacksmith);
         }
 
         void Foundations(float x,float y,float w,float h)
@@ -170,12 +172,13 @@ namespace Hills
             Study required=Town.Prerequisite(inspected) ?? Study.Practice;
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
-                Study.Practice=>"Opens fishing huts and three studies.",
+                Study.Practice=>"Opens fishing huts and four studies.",
                 Study.Milling=>"Mill "+MillingRate+".",
                 Study.Sawing=>SawingRate+" · Unlocks warehouse",
                 Study.Smoking=>"2 fish + 1 log make 3 supper portions.",
                 Study.Nursery=>"Foresters tend up to 6 firs.",
-                _=>"Haul 2 logs from rack to mill."
+                Study.Handcarts=>"Haul 2 logs from rack to mill.",
+                _=>"Unlocks charcoal kiln and blacksmith."
             };
             // The chapter illustration is independent of the action textures.
             // Leave room for two lines of explanation on wide layouts.
@@ -221,7 +224,8 @@ namespace Hills
                 _=>(Kind?)null
             };
             string action;
-            if(done && inspected==Study.Smoking) action="View recipe";
+            if(done && inspected==Study.Metalworking) action="View both workshops";
+            else if(done && inspected==Study.Smoking) action="View recipe";
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
@@ -246,7 +250,12 @@ namespace Hills
                 if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
             }
             else if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
-            if(done && inspected==Study.Smoking) OpenSmoking();
+            if(done && inspected==Study.Metalworking)
+            {
+                Open(Panel.Construct);
+                buildOffset=Min(BuildLimit,System.Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));
+            }
+            else if(done && inspected==Study.Smoking) OpenSmoking();
             else if(done && reward.HasValue) PlaceMode(reward.Value);
             else if(done) Map();
             else if(locked) inspected=required;

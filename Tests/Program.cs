@@ -189,6 +189,71 @@ Until(town, () => town.Carried(Good.Log) > 0);
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 {
     var t=new Town();
+    Check(!t.Place(Kind.Kiln,-5,0) && !t.Place(Kind.Blacksmith,5,0),"Metalwork pair starts locked");
+    t.Sites.Add(new Site {Kind=Kind.School,Complete=true,Z=-5});
+    Check(!t.StartStudy(Study.Metalworking) && t.StartStudy(Study.Practice) &&
+        t.QueueStudy(Study.Metalworking),"Metalworking follows practice");
+    Until(t,()=>t.Learned(Study.Metalworking));
+    Check(t.ValidStudy() && t.Demolish(1),"Retain both plans after school demolition");
+    t.Stock[(int)Good.Plank]++; // Both starter planks stay protected for the timber chain.
+    Check(t.Place(Kind.Kiln,-5,0) && t.Place(Kind.Blacksmith,5,0),"Place both workshops");
+    Until(t,()=>t.Sites[1].Complete && t.Sites[2].Complete);
+    Check(!t.OrderBatch(1) && !t.OrderBatch(2),"Missing inputs block orders");
+    t.Ore=4;
+    t.Stock[(int)Good.Log]=1;
+    Check(t.OrderBatch(1) && !t.OrderBatch(1),"Only one firing");
+    Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Fire));
+    Check(t.Carried(Good.Log)==1 && t.Charcoal==0 && t.ValidIndustry(),"Real log leaves hall");
+    t.Suspend(1);
+    Until(t,()=>t.Available(Good.Log)==1);
+    Check(t.Charcoal==0,"Interrupted kiln returns log");
+    t.Suspend(1);
+    Check(t.OrderBatch(1),"Restart kiln");
+    Until(t,()=>t.Workers.Exists(w=>w.Metal==MetalLoad.Charcoal));
+    Check(t.Charcoal==0 && !t.OrderBatch(2),"No spending charcoal in transit");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.ValidIndustry(),"Save mid-delivery");
+    Until(t,()=>t.Charcoal==2);
+    Check(t.OrderBatch(2),"Order iron");
+    Until(t,()=>t.Workers.Exists(w=>w.Metal==MetalLoad.Charge));
+    t.TakeControl(t.Workers.FindIndex(w=>w.Metal==MetalLoad.Charge));
+    Until(t,()=>t.Ore==4);
+    Check(t.Charcoal==2 && t.Iron==0,"Takeover returns raw materials");
+    t.ReleaseControl();
+    for(int i=1;i<=2;i++)
+    {
+        Check(t.OrderBatch(2),"One smelt");
+        Until(t,()=>t.Workers.Exists(w=>w.Metal==MetalLoad.Iron));
+        if(i==2) Check(t.Demolish(2),"Clear smithy during return");
+        Until(t,()=>t.Iron==i);
+    }
+    Check(t.Charcoal==0 && t.Ore==0 && t.Available(Good.Log)==0 && t.ValidIndustry(),"One log and four ore give two iron");
+    var hall=EasyStart();
+    hall.Ore=4;
+    hall.Stock[(int)Good.Log]=2;
+    Check(hall.Refine() && hall.Refine() && hall.Iron==t.Iron && hall.Available(Good.Log)==0,"Original forge takes two logs");
+}
+{
+    var t=new Town();
+    SeedResearch(t,Study.Metalworking);
+    foreach(int x in new[]{-5,5}) t.Sites.Add(new Site {Kind=Kind.Kiln,Complete=true,X=x});
+    t.Stock[(int)Good.Log]=1;
+    foreach(var w in t.Workers) w.Task=Work.Standby;
+    Check(t.OrderBatch(1) && t.OrderBatch(2),"Competing requests");
+    t.Tick(2);
+    Check(t.Available(Good.Log)==1 && t.Charcoal==0,"No unstaffed firing");
+    t.Workers[0].Task=t.Workers[1].Task=Work.Idle;
+    t.Tick(.05f);
+    Check(t.Carried(Good.Log)==1 && t.Sites[2].BatchOrdered && t.ValidIndustry(),"One exclusive load");
+    t.CancelBatch(2);
+    Check(!t.Sites[2].BatchOrdered && t.Demolish(1),"Cancel pending and recover dispatched");
+    Until(t,()=>t.Available(Good.Log)==1);
+    t.Charcoal=-1;
+    Check(!t.ValidIndustry(),"Reject negative charcoal");
+}
+Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and interruptions.");
+{
+    var t=new Town();
     t.Sites.Add(new Site {Kind=Kind.School,Complete=true,X=-5});
     Check(t.StartStudy(Study.Practice) && !t.QueueStudy(Study.Smoking) && t.QueueStudy(Study.Milling),"One reachable prerequisite at a time");
     Until(t,()=>t.Learned(Study.Practice));

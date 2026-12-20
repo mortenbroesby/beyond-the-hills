@@ -57,7 +57,7 @@ namespace Hills
         {
             bool cottage=kind==Kind.Cottage, wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
             bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
-            bool open=saw || lodge || pit;
+            bool open=saw || lodge || pit || Town.Furnace(kind);
             float w=wind ? .77f : cottage ? .96f : barn ? 1.31f : 1.17f;
             float d=cottage ? .68f : .76f;
             float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : cottage ? 1.46f : 1.59f;
@@ -65,6 +65,7 @@ namespace Hills
             Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
             if(kind==Kind.Warehouse) { paint=Dye(0x46635c); roof=Slate; }
+            if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
             if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
             string label=kind+" stage "+stage;
             if(stage==0)
@@ -107,6 +108,7 @@ namespace Hills
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim);
             if(saw) SawBench(style);
+            if(Town.Furnace(kind)) Metalworks(kind);
             if(!pit)
             {
                 // Mortised barge boards and short exposed rafter tails.
