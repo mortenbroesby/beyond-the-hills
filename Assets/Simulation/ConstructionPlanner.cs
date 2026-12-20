@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    // One result per advance, even when a frame contains several simulation steps.
+    public struct ConstructionChanges
+    {
+        public bool HallOrdered { get; internal set; }
+        public bool HallCompleted { get; internal set; }
+        public bool BridgeCompleted { get; internal set; }
+        public Kind? FirstProject { get; internal set; }
+    }
+
     public partial class Town
     {
         public int LayoutSeed, PlanningRound;
@@ -16,16 +25,24 @@ namespace Hills
             PlanningTicks = PlanningTicks * PlanningInterval / interval;
         }
 
-        void PlanConstruction()
+        void PlanConstruction(ref ConstructionChanges changes)
         {
             if (Steward < 0 || Temporary || DayTick >= NightTick) return;
             // Found the camp on the first live tick, after the player has chosen
             // a role. The workshop clock then runs while the crew builds the hall.
-            if (!HallReady && Sites[0].Suspended) { FoundHall(); return; }
+            if (!HallReady && Sites[0].Suspended)
+            {
+                if (FoundHall()) changes.HallOrdered = true;
+                return;
+            }
             if (++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
             var order = NextOrder();
-            if (order.Ready && Place(order.Project,order.X,order.Z)) PlanningRound++;
+            if (order.Ready && Place(order.Project,order.X,order.Z))
+            {
+                PlanningRound++;
+                changes.FirstProject ??= order.Project;
+            }
         }
 
         // The council reads the same decision the steward will execute. Looking

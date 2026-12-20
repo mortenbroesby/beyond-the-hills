@@ -322,12 +322,9 @@ namespace Hills
             var resident=Personal ? town.Workers[town.Controlled] : null;
             bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
-            bool founding=!town.HallReady;
-            bool waitingAtCamp=founding && town.Sites[0].Suspended;
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
-            int before=town.Sites.Count;
             bool asleep=!town.KeeperAwake;
             int gift=town.OfferingDay;
             bool seedShortage=town.FarmNeedsSeed;
@@ -336,15 +333,14 @@ namespace Hills
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             int route=town.Destination;
             bool returning=town.FindInTransit;
-            int spans=town.Bridges.Count;
-            if(seconds>0) town.Tick(seconds,drive.x,drive.y);
-            if(founding && town.HallReady)
+            var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
+            if(construction.HallCompleted)
                 Notice(town.Steward>=0 && !town.Temporary
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
                     : "Hall ready · Build a woodcutter and sawmill for more planks");
-            else if(waitingAtCamp && !town.Sites[0].Suspended && town.Steward>=0)
+            else if(construction.HallOrdered && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered the village hall.");
-            if(town.Bridges.Count>spans) Notice("Bridge ready · The far bank is open");
+            if(construction.BridgeCompleted) Notice("Bridge ready · The far bank is open");
             if(town.Day!=day)
             {
                 if(tracked!=null) follow=town.Workers.IndexOf(tracked);
@@ -353,8 +349,8 @@ namespace Hills
                 else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
-            if(town.Sites.Count>before && town.Steward>=0)
-                Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
+            if(construction.FirstProject is Kind project && town.Steward>=0)
+                Notice(town.Workers[town.Steward].Name+" ordered a "+project.ToString().ToLowerInvariant()+".");
             if(resident!=null && Personal && resident==town.Workers[town.Controlled])
             {
                 if(!town.HasTarget && drive==Vector2.zero)

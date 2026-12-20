@@ -35,9 +35,46 @@ static class SettlementChecks
         Check(stock[(int)Good.Plank] == 2 && sites.Count == 2, "Planning spent stock or placed a site");
     }
 
+    static void CheckConstructionChanges()
+    {
+        static void Quiet(ConstructionChanges changes)
+        {
+            Check(!changes.HallOrdered && !changes.HallCompleted && !changes.BridgeCompleted &&
+                changes.FirstProject == null, "Replayed a construction notice");
+        }
+
+        var town = Town.NewValley();
+        Quiet(town.Tick(0));
+        Quiet(town.Tick(.025f));
+        var order = town.Tick(.025f);
+        Check(order.HallOrdered && !order.HallCompleted, "Steward founding order");
+        Quiet(town.Tick(.05f));
+        var finish = town.Tick(30);
+        Check(finish.HallCompleted && !finish.HallOrdered, "Hall completion");
+        var restored = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(town, Fields), Fields);
+        Quiet(restored.Tick(.05f));
+        var batched = Town.NewValley();
+        var changes = batched.Tick(160);
+        Check(changes.HallOrdered && changes.HallCompleted && batched.Sites.Count > 2 &&
+            changes.FirstProject == batched.Sites[1].Kind, "Lost first order in a long advance");
+
+        var manual = Town.NewValley();
+        manual.TakeCharge();
+        Check(manual.FoundHall(), "Manual founding");
+        Quiet(manual.Tick(.05f));
+        Check(manual.Tick(30).HallCompleted, "Manual hall completion");
+        Quiet(Town.NewValley(0, Valley.Meadow, Difficulty.Easy).Tick(.05f));
+        var bridge = new Town();
+        Check(bridge.BuildBridge(bridge.CrossingZ), "Commission bridge");
+        Quiet(bridge.Tick(.05f));
+        Check(bridge.Tick(30).BridgeCompleted, "Missing bridge completion");
+        Quiet(bridge.Tick(.05f));
+    }
+
     public static void Verify()
     {
         CheckPlanner();
+        CheckConstructionChanges();
         foreach (var map in Enum.GetValues<Valley>())
         {
             var a = Town.NewValley(3, map, Difficulty.Easy);

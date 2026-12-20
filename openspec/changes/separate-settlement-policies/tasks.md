@@ -4,4 +4,4 @@
 - [x] 4. Separate the steward's planning calculations from scheduling, validation and execution.
 - [x] 5. Enforce an engine-free Unity assembly and verify transient interpolation access.
 - [ ] 6. Compare traces, run full simulation and packaged proof, document boundaries and validate cumulative coverage.
-- [ ] 7. Check transient construction outcomes across pause, batching, player orders and restore. Replace construction snapshots in Advance and repeat replay and player checks.
+- [x] 7. Check transient construction outcomes across pause, batching, player orders and restore. Replace construction snapshots in Advance and repeat replay and player checks.

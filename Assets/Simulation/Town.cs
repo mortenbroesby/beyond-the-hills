@@ -290,9 +290,10 @@ namespace Hills
             MapRevision++;
         }
 
-        public void Tick(float seconds,float steerX=0,float steerZ=0)
+        public ConstructionChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
             if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+            var changes = new ConstructionChanges();
             Fraction += seconds * 20f;
             while (Fraction >= 1)
             {
@@ -300,12 +301,12 @@ namespace Hills
                 DailyLife();
                 GrowPlots();
                 GrowFields();
-                PlanConstruction();
+                PlanConstruction(ref changes);
                 foreach (Worker w in Workers)
                 {
                     w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
                     float x = w.X, z = w.Z;
-                    Step(w,steerX,steerZ);
+                    Step(w,steerX,steerZ,ref changes);
                     w.DeltaX = w.X - x;
                     w.DeltaZ = w.Z - z;
                 }
@@ -331,6 +332,7 @@ namespace Hills
                     if (i != Priority) Assign(i);
                 StartVisit();
             }
+            return changes;
         }
 
         static Good Output(Kind kind) => kind switch
@@ -492,7 +494,7 @@ namespace Hills
             return true;
         }
 
-        void Step(Worker w,float steerX,float steerZ)
+        void Step(Worker w,float steerX,float steerZ,ref ConstructionChanges changes)
         {
             if (w.Task == Work.Manual)
             {
@@ -518,7 +520,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if(w.Task==Work.Bridge) { FitBridge(w); return; }
+            if(w.Task==Work.Bridge) { FitBridge(w,ref changes); return; }
             if(w.Task==Work.Fishing) { Cast(w); return; }
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
@@ -612,7 +614,11 @@ namespace Hills
                 if(s.Progress<.99999f) return;
                 s.Progress=1;
                 s.Complete=true;
-                if(s.Kind==Kind.Hall) s.Status="Headquarters";
+                if(s.Kind==Kind.Hall)
+                {
+                    s.Status="Headquarters";
+                    changes.HallCompleted=true;
+                }
                 int finished=w.SiteIndex;
                 foreach(var builder in Workers)
                 {

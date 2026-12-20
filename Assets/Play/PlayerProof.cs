@@ -1697,6 +1697,7 @@ namespace Hills
                     case 371:
                         StartValley(saved);
                         Advance(3);
+                        if(!toast.StartsWith("Bridge ready")) throw new Exception("Missing bridge notice after restore");
                         if(!town.Inside(8,0) || !world.transform.Find("Bridge/Timber crossing"))
                             throw new Exception("Missing crossing after restore");
                         Shot("BridgeDone");
@@ -1733,6 +1734,7 @@ namespace Hills
                     case 375:
                         StartValley(saved);
                         Advance(5);
+                        if(!toast.StartsWith("Hall ready")) throw new Exception("Missing hall notice after restore");
                         if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Founding recovery");
                         difficulty=Difficulty.Hard;
