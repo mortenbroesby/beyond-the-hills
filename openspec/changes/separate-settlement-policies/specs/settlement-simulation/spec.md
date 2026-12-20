@@ -31,3 +31,15 @@ Stock queries SHALL account for current deliveries, recoveries and warehouse cap
 #### Scenario: Capacity and custody
 - **WHEN** goods move between a site, a recovery and a carrier or a warehouse closes
 - **THEN** the counts reflect each current location and overflow remains spendable
+
+### Requirement: Construction notices
+Simulation advancement SHALL report construction transitions exactly for the current call without changing the existing player messages.
+
+#### Scenario: Multiple steps in one frame
+- **WHEN** a steward orders and finishes a hall, commissions sites or workers finish a bridge during an advance
+- **THEN** the result records the corresponding transitions and identifies the first commissioned site
+- **AND** the UI prefers hall completion to the founding order if both occurred
+
+#### Scenario: No stale announcements
+- **WHEN** the player pauses, advances less than a tick, restores after completion or starts with a finished hall
+- **THEN** no previous order or completion is announced again

@@ -9,3 +9,7 @@ Extract immutable geography, construction planning and shared supply accounting 
 ## Impact
 
 Keep Town as checkpoint owner, command surface and tick coordinator. Preserve all serialized fields, controls, art, gameplay, worker dispatch and time step order. No new framework, cache of mutable answers, migration, hauling changes or new features. Adapt the existing proof and interpolation access only as needed for assembly isolation.
+
+## Construction notice trial
+
+Complete the [simulation roadmap](../../engineering.md) trial by returning typed construction outcomes to the existing notices. No new UI or notice wording.
