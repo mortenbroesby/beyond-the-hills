@@ -21,3 +21,7 @@ The first delivered farm grain SHALL reveal an optional map encounter with a dai
 #### Scenario: No supplies
 - **WHEN** the hall lacks bread or an available carrier
 - **THEN** no offering, discovery or crop change occurs
+
+#### Scenario: Tend a later crop in sunlight
+- **WHEN** a farmer tends a second crop on the day of a sunlight offering
+- **THEN** it ripens immediately but still needs a harvester, and ordinary growth returns at dawn

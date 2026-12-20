@@ -13,3 +13,5 @@ Persist each bed and job. Prefer ripe grain by default. Allow sowing first witho
 ## Risks / Trade-offs
 
 More trips can delay supper. Verify the established chain and tune timing. Test interruption, demolition and restore to prevent seed or bread loss. Leave balance and legibility open for play review.
+
+The first player run exposed a six-second window for sunlight on each tended bed. Keep sunlight until dawn so later tending has the same benefit. A sown, active farm must exist on dispatch and arrival. Untended seedlings still wait for care. The field trips can leave no idle trading neighbour. Check the first genuine handoff opportunity with a bounded wait. Move the inspector clear of the encounter.
