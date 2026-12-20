@@ -18,3 +18,8 @@ The player SHALL be able to rotate in quarter turns while retaining centre, scal
 
 - **WHEN** a resident is controlled during a turn
 - **THEN** screen-relative steering follows the new direction, the camera reveals no land and no command is issued
+
+#### Scenario: Reverse view in personal play
+
+- **WHEN** the hall or a solid fir blocks the controlled resident
+- **THEN** the player can still follow the resident through the foreground without a selection marker, and village management shows normal occlusion
