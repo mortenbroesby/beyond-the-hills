@@ -20,6 +20,7 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
+        public int Stool=-1;
         public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;
@@ -235,8 +236,8 @@ namespace Hills
         {
             if (index < 0 || index >= Workers.Count || index == Controlled || Travelling(Workers[index])) return false;
             Temporary = false;
+            if (Steward != index) PlanningTicks = 0;
             Steward = index;
-            PlanningTicks = 0;
             return true;
         }
 
@@ -244,8 +245,11 @@ namespace Hills
         {
             ReleaseControl();
             Temporary = temporary && Steward >= 0;
-            if (!Temporary) Steward = -1;
-            PlanningTicks = 0;
+            if (!Temporary)
+            {
+                Steward = -1;
+                PlanningTicks = 0;
+            }
         }
 
         public void Prioritize(int site)
