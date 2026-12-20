@@ -15,7 +15,20 @@ namespace Hills
         void ItemPicture(PackSlot item,float x,float y,float side)
         {
             if(item.Empty) return;
-            if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
+            if(item.Tool==Gear.Lantern)
+            {
+                float u=side/20;
+                void Bar(float a,float b,float w,float h,Color color) =>
+                    Box(new Rect(x+a*u,y+b*u,w*u,h*u),color,1);
+                Bar(7,1,6,6,Brass);
+                Bar(8,2,4,4,Ink);
+                Bar(4,6,12,12,Ink);
+                Bar(6,7,8,9,Gold);
+                Bar(9,9,2,6,Cream);
+                Bar(3,5,14,2,Brass);
+                Bar(3,16,14,2,Brass);
+            }
+            else if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
             else
             {
                 int tile=item.IsOre ? 3 : (int)item.Tool-1;
@@ -67,7 +80,8 @@ namespace Hills
             var w=town.Workers[town.Controlled];
             if(!town.SelectSlot(index)) { Notice("Finish your task before switching."); return; }
             var item=w.Slots[index];
-            Notice(item.Empty ? "Empty slot  ·  Move items here in Pack" :
+            Notice(item.Tool==Gear.Lantern ? "Lantern equipped  ·  Sight 7 → 10 tiles" :
+                item.Empty ? "Empty slot  ·  Move items here in Pack" :
                 item.Tool!=Gear.None ? ItemName(item)+" equipped" : $"{ItemName(item)}  ·  {item.Count} in this stack");
         }
 

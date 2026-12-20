@@ -122,7 +122,8 @@ namespace Hills
             Box(new Rect(x+6,y+130,width-12,1),Brass,0);
             string active=w.Gear==Gear.None ? "Craft a tool to equip it" : ItemName(w.Slots[w.Equipped])+" equipped";
             Label(x,y+143,width,40,active,18,true,Gold);
-            if(w.Gear!=Gear.None)
+            if(w.Gear==Gear.Lantern) Label(x,y+191,width,43,"The lantern cannot be reforged.",15);
+            else if(w.Gear!=Gear.None)
             {
                 if(Button(x,y+191,half,w.IronTool?"Upgraded":"Upgrade · 1 iron",true,town.AtHall && !w.IronTool && town.Iron>0,15)) town.Upgrade();
                 if(Button(x+half+6,y+191,half,"Recycle tool",false,town.AtHall,15)) town.Recycle();

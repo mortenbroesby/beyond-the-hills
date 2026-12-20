@@ -67,6 +67,7 @@ namespace Hills
                         (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return null;
                 }
                 if(!Enum.IsDefined(typeof(RuneGift),t.Rune)) return null;
+                if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
                 for(int i=0;i<3;i++)
                 {
                     var clue=t.Lead(i);

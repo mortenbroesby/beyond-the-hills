@@ -100,7 +100,18 @@ namespace Hills
             if(Button(x+165,y+234,159,"Split",false,item.Count>1 && town.CanArrangePack,16))
             { movingSlot=splitSlot=true; packResult=""; confirmDeposit=false; }
 
-            if(item.Tool==Gear.Pickaxe)
+            if(item.Tool==Gear.Lantern)
+            {
+                bool lit=w.Equipped==w.Selected;
+                if(Button(x,y+282,324,lit ? "Put away  ·  Sight 10 → 7 tiles" :
+                    "Equip  ·  Sight 7 → 10 tiles",true,town.CanArrangePack,16))
+                {
+                    if(lit) town.PutAwayLantern();
+                    else town.SelectSlot(w.Selected);
+                    packResult="";
+                }
+            }
+            else if(item.Tool==Gear.Pickaxe)
             {
                 bool enter=town.Entrance!=null && town.CanArrangePack && w.Equipped==w.Selected;
                 if(Button(x,y+282,324,town.Entrance==null ? "Build a quarry to mine" : "Go to mine",true,enter,16) && town.HeadToMine())

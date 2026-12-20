@@ -2204,7 +2204,26 @@ namespace Hills
                             !town.AtSecret(Secret.Cabin) || town.SearchSecret(Secret.Cabin,town.EnterRuin()))
                             throw new Exception("Discovery restore");
                         Debug.Log("VALLEY three discoveries, four bearings and single rewards passed");
-                        break;
+                        OpenRoom(town.EnterRuin());
+                        RecoverLantern();
+                        if(town.LanternCount()!=1) throw new Exception("Cabin lantern");
+                        Shot("LanternFound");
+                        frame=458;
+                        return;
+                    case 459:
+                        Back();
+                        var finder=town.Workers[town.Controlled];
+                        if(!town.SelectSlot(finder.Selected) || town.ScoutRange(finder)!=10 || !Save())
+                            throw new Exception("Equip lantern");
+                        StartValley(saved);
+                        var scout=town.Workers[town.Controlled];
+                        if(town.ScoutRange(scout)!=10 || town.TakeLantern(town.EnterRuin()))
+                            throw new Exception("Lantern recovery");
+                        Open(Panel.Pack);
+                        Shot("LanternPack");
+                        frame=454;
+                        Debug.Log("VALLEY lantern equip and recovery passed");
+                        return;
                     case 455: case 456:
                         StartValley(null,frame==455 ? Valley.Pine : Valley.Crown);
                         ScoutSecret(Secret.Cabin);

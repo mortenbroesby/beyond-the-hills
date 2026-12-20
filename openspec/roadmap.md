@@ -12,7 +12,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
-[Exploration roadmap](adventure-roadmap.md) · [Three resident discoveries](changes/discover-valley-secrets/tasks.md) use the live valley, ordinary walking and private pack. Later stages cover ruins, artifacts and village improvements.
+[Exploration roadmap](adventure-roadmap.md) · [Three resident discoveries](changes/discover-valley-secrets/tasks.md) use the live valley, ordinary walking and private pack. The [cabin lantern](changes/carry-scouting-lantern/tasks.md) tests personal scouting. Later stages cover ruins and village improvements.
 
 [Usable rooms](changes/furnish-building-interiors/tasks.md) · [Visit five buildings](../README.md#go-inside), place private chests and use beds in cottages. The original stool trial is historical.
 

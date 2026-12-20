@@ -147,7 +147,7 @@ namespace Hills
                 {
                     if(Offer("Unload your ore at the hall.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
                 }
-                else if(town.Iron>0 && w.Gear!=Gear.None)
+                else if(town.Iron>0 && w.Gear!=Gear.None && w.Gear!=Gear.Lantern)
                 {
                     if(Offer("Spend one iron to upgrade your tool.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
                 }

@@ -106,6 +106,10 @@ Play as a **Resident** and open **Tools → Rumours**. Use the arrows to read th
 
 A new valley rolls the positions, clue order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. A different resident can finish an unclaimed lead but cannot claim a second reward. Return to the hall to share your supplies.
 
+**The cabin lantern.** After searching the chest, choose **Take lantern**. Keep one slot free or follow the rumour back later. Outside, open **Pack** and tap the lantern. Walking now reveals a radius of 10 tiles instead of 7. Select **Put away** or equip a different tool to stop using it. Explored land stays visible.
+
+One lantern exists per valley. You can store it in your personal chest or exchange it with another resident at the hall. Only the resident you control can use its scouting bonus. If the owner leaves the settlement, return to the cabin to recover it.
+
 ### Paths beyond the bridge
 
 Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers. If the destination lies on the other bank, build a bridge first. **Send hero** commits the provision. One person leaves the workforce for the round trip. You can close the map and build while they travel.
