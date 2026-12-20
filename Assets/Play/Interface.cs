@@ -400,6 +400,17 @@ namespace Hills
             {
                 string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
                 Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
+                if(Personal)
+                {
+                    bool ready=town.AtDoor(s);
+                    if(Button(x,y+150,316,ready?"Enter cottage":"Walk to door",true))
+                    {
+                        if(ready) EnterCottage(s);
+                        else Notice(town.MoveTo(s.X,s.Z+1));
+                    }
+                    if(Button(x,y+200,316,"Close")) Deselect();
+                    return;
+                }
                 if(Button(x,y+150,316,"Meals and homes",true)) Open(Panel.Daily);
                 if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
                 return;

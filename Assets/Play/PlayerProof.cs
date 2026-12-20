@@ -1723,6 +1723,29 @@ namespace Hills
                         Shot("Warehouse");
                         return;
                     case 394:
+                        StartValley();
+                        TakeCharge(false);
+                        if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
+                        Advance(30);
+                        if(!town.Sites[1].Complete || !town.TakeControl(0)) throw new Exception("Room construction");
+                        town.MoveTo(-5,1);
+                        Advance(15);
+                        EnterCottage(town.Sites[1]);
+                        if(panel!=Panel.Cottage || !visit.Step(4) || !visit.Place(3) || !Save())
+                            throw new Exception("Room entry and furnishing");
+                        Shot("CottageFloor");
+                        return;
+                    case 395:
+                        StartValley(saved);
+                        EnterCottage(town.Sites[1]);
+                        if(panel!=Panel.Cottage || visit.House.Stool!=3) throw new Exception("Room restore");
+                        visit.Remove();
+                        Back();
+                        if(panel!=Panel.Map || !town.AtDoor(town.Sites[1]) || town.Sites[1].Stool!=-1)
+                            throw new Exception("Room exit");
+                        Debug.Log("VALLEY cottage visit passed");
+                        break;
+                    case 396:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

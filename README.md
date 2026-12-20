@@ -133,6 +133,8 @@ During quiet hours, watch for [villagers heading out from the hall](captures/Cas
 
 Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
 
+**Try a cottage room.** In Resident, tap a finished cottage while walking. Choose **Walk to door**, then **Enter cottage** once you arrive. Tap a neighbouring square to step there. Choose **Place stool** and tap a free square. **Remove stool** clears the floor. **Outside** returns you to the gate. Time continues at the map speed. A saved game restores the furniture and puts you outside. Both beds still count.
+
 ### Happiness and warnings
 
 Open the day report to see each villager’s happiness. A bed is worth 50 points. Keeping up with supper is worth another 50. At 100%, village construction, forestry and workshop jobs take about 15% less time. This stacks with tools and practice. Travel, personal actions and the cost of goods stay the same.

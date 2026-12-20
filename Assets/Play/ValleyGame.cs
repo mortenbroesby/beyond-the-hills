@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -122,6 +122,7 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
+            if(panel==Panel.Cottage) { visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
@@ -272,7 +273,7 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine)
+            if(panel==Panel.Mine || panel==Panel.Cottage)
             {
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 Advance(Min(.25f,Time.unscaledDeltaTime));
@@ -462,7 +463,7 @@ namespace Hills
             if(touch && finger.phase==TouchPhase.Canceled) { dragging=steering=false; return; }
             bool down=touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0);
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
-            if(touch && WalkingMode)
+            if(touch && WalkingMode && site<0)
             {
                 var delta=HudPoint(point)-StickCentre;
                 if(down && delta.magnitude<61) { steering=true; dragging=false; }
@@ -553,6 +554,18 @@ namespace Hills
             {
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
+                    // Only intercept taps on the cottage itself. Keep open ground walkable.
+                    float reach=Screen.height/(2*world.Size);
+                    int cottage=-1;
+                    for(int i=1;i<town.Sites.Count;i++)
+                    {
+                        var house=town.Sites[i];
+                        if(house.Kind!=Kind.Cottage || !house.Complete) continue;
+                        float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
+                        if(distance<reach) { cottage=i; reach=distance; }
+                    }
+                    if(cottage>=0) { SelectSite(cottage,false); return; }
+                    Deselect();
                     if(!SelectHarvest(cell,at,point)) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));

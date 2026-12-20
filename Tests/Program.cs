@@ -67,6 +67,24 @@ town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
+var rooms = new Town();
+Check(rooms.Place(Kind.Cottage,-5,0),"Cottage order");
+var houseSite=rooms.Sites[1];
+rooms.TakeControl(0);
+Check(!rooms.AtDoor(houseSite),"No entry during construction");
+houseSite.Complete=true;
+Check(!rooms.AtDoor(houseSite),"No entry from hall");
+Explore(rooms,-5,1);
+Check(rooms.AtDoor(houseSite) && rooms.Beds==2,"Walk to the door");
+var visit=new CottageVisit(houseSite);
+Check(!visit.Step(0) && !visit.Place(7) && !visit.Place(-1) && visit.Step(4) && !visit.Place(4),"Reserve door and feet");
+Check(visit.Place(3) && !visit.Place(5) && !visit.Step(3),"One solid stool");
+rooms.Tick(1);
+Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit");
+var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
+Check(restoredHouse.Stool==3 && new Site().Stool==-1,"Layout belongs to the cottage");
+visit.Remove();
+Check(visit.Step(3) && rooms.AtDoor(houseSite) && rooms.Beds==2,"Clear floor, safe exit");
 string Save(Town t) => JsonSerializer.Serialize(t, options);
 foreach(var land in Enum.GetValues<Valley>())
 {

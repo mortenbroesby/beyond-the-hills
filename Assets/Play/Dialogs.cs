@@ -44,6 +44,44 @@ namespace Hills
 #endif
         }
 
+        CottageVisit visit;
+        bool placingStool;
+
+        void EnterCottage(Site house)
+        {
+            if(!town.AtDoor(house)) return;
+            visit=new CottageVisit(house);
+            placingStool=false;
+            Deselect();
+            Open(Panel.Cottage);
+        }
+
+        void CottageFloor(float x,float y,float width)
+        {
+            Label(x,y,width,46,placingStool?"Choose a free square":"Walk one square at a time",17);
+            float left=x+(width-282)/2;
+            for(int cell=0;cell<9;cell++)
+            {
+                float a=left+95*(cell%3), b=y+50+82*(cell/3);
+                bool feet=visit.Feet==cell, door=cell==CottageVisit.Door;
+                bool stool=visit.House.Stool==cell;
+                string caption=feet?"":door?"Door":stool?"Stool":"";
+                if(Button(a,b,92,caption,feet,placingStool ? !feet && !door : visit.CanStep(cell),h:79))
+                {
+                    if(placingStool) placingStool=!visit.Place(cell);
+                    else visit.Step(cell);
+                }
+                if(feet) Portrait(town.Controlled,a+14,b+7,64);
+            }
+            bool furnished=visit.House.Stool>=0;
+            if(Button(x,y+308,width,furnished?"Remove stool":placingStool?"Cancel":"Place stool",true))
+            {
+                if(furnished) visit.Remove();
+                else placingStool=!placingStool;
+            }
+            if(Button(x,y+364,width,"Outside")) Back();
+        }
+
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
@@ -80,6 +118,7 @@ namespace Hills
                     break;
                 case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
+                case Panel.Cottage: CottageFloor(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
                 case Panel.Council:
