@@ -2,7 +2,7 @@
 
 **Suggested order · 20 December 2026.** Start by giving Marta a place to leave things. Then help her decide what to make. By the end of the week she should be able to recognise a change in the village that she helped bring about.
 
-[Design decisions](../game-design.md#contents) govern the game. This plan continues [A life in the valley](../valley-epic.md) alongside the [3D migration](roadmap.md). Only R0 has landed. R1 and R2 have draft OpenSpec changes. Later rows describe candidates for separate changes. No dates, costs or capacity increases are agreed.
+[Design decisions](../game-design.md#contents) govern the game. This plan continues [A life in the valley](../valley-epic.md) alongside the [3D migration](roadmap.md). R0 has landed. R1 and R2 are in [implementation review](https://github.com/mortenbroesby/beyond-the-hills/pull/21). Later rows describe candidates for separate changes. No dates, costs or capacity increases are agreed.
 
 ## Playable milestones
 

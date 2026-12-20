@@ -185,7 +185,13 @@ In the [backpack](captures/BackpackPhone.png), select a slot, choose **Move**, t
 
 At the hall, open [Hall stores](captures/PackStores.png) on a phone or use the right pane on desktop. Select a supply to take one or up to a stack. Select a packed stack to give one or the stack. Confirm **Deposit all goods** to unload goods and ore while keeping your tools. Fresh grain and logs return seeds once. Planks reserved for timber production stay at the hall.
 
-Open **Pack → Forge** at the hall. Crafting spends packed supplies first and draws the balance from the hall. An axe or pickaxe costs one plank and one stone. A hammer costs two planks. Carry several tools and upgrade them individually. Return tool materials to recover them at the hall, including any iron upgrade.
+**Private storage.** At the camp or hall entrance, tap the [red chest](captures/ChestGate.png) from the front at close zoom, or choose **Pack → My chest** from any angle. Each resident has a [private 24-slot chest](captures/PersonalChest.png). On a [phone](captures/ChestPhone.png), switch between Pack and Chest. Select a stack to store or retrieve one or the displayed amount. Select an equipped tool and choose **Unequip first** before storing it. Retrieved tools keep their upgrades. Select one in the pack to equip it again.
+
+Storing a harvest keeps its seed with it. **Give** at the hall returns the seed. Village workers cannot spend private items. A permanent departure returns belongings and tool materials to the village.
+
+**Crafting.** Open **Pack → Craft** anywhere to [browse recipes](captures/Recipes.png). Choose a tool to see [its cost](captures/PickaxeRecipe.png). **Pack** and **Hall** show what each will contribute. **Short** shows how many you still need. Retrieve any chest supplies first. At the entrance, confirm the craft to pay and equip the result. If the supplies have changed, refresh the cost and review it again.
+
+An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The camp protects its planks until the hall is built. **Metalwork** lets you unload ore, smelt iron, upgrade your equipped tool or recycle it to recover the materials.
 
 Open **Pack → Skills** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 
@@ -197,7 +203,7 @@ For a guided trip, tap the day and choose [**Iron tips**](captures/IronLesson.pn
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
 2. A first haul takes three seconds. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
-3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall** and reopen the [forge](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
+3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall**. On arrival, open [Craft → Metalwork](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
 4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.5 seconds, an axe fells in one strike instead of two, and a hammer cuts construction work from four seconds to three. Deliveries still take time.
 
 ### Settings and saves
