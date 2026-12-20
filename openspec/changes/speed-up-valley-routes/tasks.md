@@ -1,0 +1,4 @@
+- [ ] 1. Freeze ordered route and cost expectations from the sorted set, including ties, obstacles, bridges, roads and mixed queries.
+- [ ] 2. Run the same warmed local and distant workload across three valleys on the baseline, framework queue and reusable heap.
+- [ ] 3. Adopt only a qualifying Unity-compatible frontier and verify the full simulation and Unity checks.
+- [ ] 4. Record the decision, limitations, commands and cumulative OpenSpec validation.
