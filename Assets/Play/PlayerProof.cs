@@ -1049,7 +1049,7 @@ namespace Hills
                         foreach(bool near in new[]{true,false})
                         {
                             passer.Cargo=load;
-                            passer.HasPreviousFoot=false;
+                            passer.ClearPreviousFoot();
                             passer.OffsetX=passer.OffsetZ=0;
                             passer.X=-5+(near ? 1.25f : -1.25f);
                             passer.Z=near ? .75f : -1.75f;
@@ -1089,9 +1089,7 @@ namespace Hills
                         marta.Z-=direction.z*.15f;
                         marta.OffsetX=marta.OffsetZ=0;
                         marta.Task=Work.Out;
-                        marta.HasPreviousFoot=true;
-                        marta.PreviousFootX=marta.X-direction.x*.06f;
-                        marta.PreviousFootZ=marta.Z+direction.z*.06f;
+                        marta.SetPreviousFoot(marta.X-direction.x*.06f, marta.Z+direction.z*.06f);
                         marta.Cargo=sampleIndex<8 ? Good.None : Good.Log;
                         world.Focus(marta.X+.5f,marta.Z-.5f);
                         zoom=world.Size=.85f;
@@ -1106,7 +1104,7 @@ namespace Hills
                     case 297: case 298: case 299:
                         // Reuse the staged carrier to exercise both sides of the solid hall.
                         var carrier=town.Workers[0];
-                        carrier.HasPreviousFoot=false;
+                        carrier.ClearPreviousFoot();
                         carrier.X=frame==299 ? -2 : 0;
                         carrier.Z=frame==297 ? 1 : -2;
                         world.Focus(0,0);
@@ -1497,9 +1495,7 @@ namespace Hills
                             actor.Z=3+along;
                             actor.OffsetX=actor.OffsetZ=0;
                             actor.Task=Work.Out;
-                            actor.HasPreviousFoot=true;
-                            actor.PreviousFootX=actor.X+.04f;
-                            actor.PreviousFootZ=actor.Z-.04f;
+                            actor.SetPreviousFoot(actor.X+.04f, actor.Z-.04f);
                         }
                         world.Refresh(0);
                         world.Focus(2.42f,2.58f);
@@ -1725,6 +1721,7 @@ namespace Hills
                     case 371:
                         StartValley(saved);
                         Advance(3);
+                        if(!toast.StartsWith("Bridge ready")) throw new Exception("Missing bridge notice after restore");
                         if(!town.Inside(8,0) || !world.transform.Find("Bridge/Timber crossing"))
                             throw new Exception("Missing crossing after restore");
                         Shot("BridgeDone");
@@ -1761,6 +1758,7 @@ namespace Hills
                     case 375:
                         StartValley(saved);
                         Advance(5);
+                        if(!toast.StartsWith("Hall ready")) throw new Exception("Missing hall notice after restore");
                         if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Founding recovery");
                         difficulty=Difficulty.Hard;

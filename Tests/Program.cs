@@ -3,6 +3,8 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+SettlementChecks.Verify();
 RouteChecks.Verify();
 if (args.Contains("--routes")) { RouteChecks.Measure(); return; }
 
