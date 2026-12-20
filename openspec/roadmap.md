@@ -8,6 +8,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+**Combined playtest · 20 December 2026.** The [direct first harvest](changes/try-resident-harvest/tasks.md) now shares the map with [quarter turns](changes/rotate-village/tasks.md). With tips closed, turn the camera, find seeds and cancel the preview. Check that the seed count stays unchanged. Confirm planting, then turn again and follow the ripe crop back to the hall. The packaged player checks the harvest at each bearing. Player review of the shortcuts and visual direction remains open.
+
 Check a milestone only after its exit test passes. Link the active OpenSpec tasks when starting each slice, then link archived evidence when it closes. Each row depends on the preceding one. The owner requested an early hall and fir trial to judge the character in context. This leaves M3 and M4 open. Plans below are sequencing guidance, never implementation authority on their own.
 
 - [x] **M0 · Establish the baseline.** At `ad79927`, compare the [settlement](../captures/Settlement.png), [residents](../captures/Folk.png) and [crossing](../captures/Crossing.png) with [historical Nordic references 02 and 03](../art-direction.md#reference-order). Terrain and camera already use 3D. Building baselines are measured in pixels. Workers combine painted bodies with modelled legs. Cargo is painted. Keep the baseline in Git.
