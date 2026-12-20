@@ -5,3 +5,5 @@
 
 - [ ] 5. Correct material property initialization and verify startup in development and ordinary players.
 - [ ] 6. Repeat on the integrated gameplay revision with crossing discovery and scoped Mac allocation evidence.
+
+- [ ] 7. Isolate HUD input in profile builds after review and retain normal controls in the ordinary build.

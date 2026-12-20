@@ -5,3 +5,5 @@ The first packaged development run raised CreateImpl in the ValleyWorld field in
 ## Updated main comparison
 
 The first Mac run showed a 74 ms median crossing, 38 ms median mesh work and 2,136 bytes allocated per median idle frame. On the integrated timber, construction and room revision, also time Discovery during crossings, and on Mono compare thread allocation around Advance, HUD drawing and explicit saves. Keep frame recorder values independent. A scope ends before returning control to the engine. Do not treat different counters or quantiles as additive.
+
+Guard the profile HUD against input events during measurement. Only draw repaint events.

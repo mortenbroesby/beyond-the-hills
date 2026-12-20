@@ -26,3 +26,7 @@ Reports SHALL distinguish measured samples from unavailable data.
 #### Scenario: Investigate crossing and allocation costs
 - **WHEN** the current settlement crosses a boundary and draws the map
 - **THEN** report discovery time separately from mesh work and distinguish native player managed allocations in HUD, advance and save calls
+
+#### Scenario: Profile input isolation
+- **WHEN** a pointer or keyboard event reaches a profiling build
+- **THEN** the HUD remains visible without accepting gameplay or preference changes
