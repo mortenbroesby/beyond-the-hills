@@ -81,9 +81,44 @@ for row, color in enumerate(([29,73,58],[67,105,72],[233,181,96],[63,42,29],[39,
     for offset,width in (() if row==4 else ((0,100),(104,190),(298,384))):
         rgb,mask = carve(width,color,row==2)
         paste(rgb,offset+2,100*row+2,mask)
+    if row==2:  # Reserved for the amber action below.
+        continue
     for variant in range(3):
         rgb,mask = carve(100,color,row==1,True)
         paste(rgb,688+variant*112,100*row+2,mask)
+
+# A raised amber action, cut on a two-pixel grid. Only its centre stretches.
+# The last seven rows are the foot, hidden as the face is pressed down.
+amber = Image.new("RGBA",(162,48))
+pen = ImageDraw.Draw(amber)
+
+
+def bevel(inset, top, bottom, cut, color):
+    for line in range(top,bottom+1):
+        step = max(0,cut-min(line-top,bottom-line))
+        pen.line((inset+step,line,161-inset-step,line),color)
+
+
+bevel(0,0,47,7,"#251511")
+bevel(2,3,45,5,"#653424")
+bevel(3,5,43,5,"#844026")
+bevel(1,0,41,6,"#4e291c")
+bevel(2,1,39,5,"#ba6327")
+bevel(3,1,37,5,"#ffd78a")
+bevel(4,3,36,5,"#ec982c")
+bevel(6,5,34,4,"#ed9f32")
+pen.line((10,2,151,2),"#ffe699")
+pen.line((10,35,151,35),"#f8b952")
+pen.line((9,42,152,42),"#9c5028")
+for x,y,dx,dy in [(6,11,1,-1),(155,31,-1,1),(150,2,1,1),(18,36,-1,-1)]:
+    for i in range(5):
+        u,v = x+i*dx,y+i*dy
+        pen.rectangle((u,v,u+1,v+1),"#a45522")
+        pen.point((u-dx,v),"#ffda80")
+for x,y in [(4,21),(15,2),(142,36),(156,15),(10,36)]:
+    pen.rectangle((x,y,x+2,y+1),"#bc6b29")
+    pen.line((x,y+2,x+2,y+2),"#ffd786")
+sheet.paste(amber.resize((324,96), Image.Resampling.NEAREST),(688,202))
 
 # A carved lintel with two sprays of gold leaf, inspired by Nordic
 # painted furniture. The centre is left quiet for the live title.

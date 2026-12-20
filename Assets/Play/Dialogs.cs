@@ -23,15 +23,8 @@ namespace Hills
             }
             Text(titleY,"Beyond the Hills",narrow?30:34,Cream);
             Box(new Rect(centre-57,titleY+52,114,1),new Color(.97f,.78f,.48f,.65f),0);
-            bool Entry(float dy,string text,bool primary=false)
-            {
-                var r=new Rect(centre-108,y+dy,216,48);
-                bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
-                if(primary || hot) Box(r,hot?Cream:Gold,5);
-                Box(new Rect(r.x+1,r.y+1,r.width-2,46),new Color(.025f,.105f,.115f,primary||hot?1:.86f),4);
-                Text(r.y,text,primary?23:19,primary&&!hot?Gold:Cream);
-                return GUI.Button(r,GUIContent.none,GUIStyle.none);
-            }
+            bool Entry(float dy,string text,bool primary=false) =>
+                Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
             if(Entry(12,saved==null?"Play":"Continue",true)) { EnterValley(); return; }
             if(Entry(66,saved==null?"About & roadmap":"New valley"))
             {

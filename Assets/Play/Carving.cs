@@ -137,6 +137,26 @@ namespace Hills
             Sprite(r,carved,new Rect(688+112*(index%3),2+100*Finish(fill),100,96));
         }
 
+        static readonly Color Umber=new Color32(99,49,16,255);
+
+        void AmberAction(Rect r,string text,int size,bool held)
+        {
+            // Sink the face into its foot without scaling the corner cuts.
+            float travel=held ? r.height/8 : 0;
+            float y=r.y+travel,h=r.height-travel,sourceH=held ? 84 : 96;
+            float cap=Min(r.width*.19f,r.height*.47f);
+            Sprite(new Rect(r.x+cap-1,y,r.width-2*cap+2,h),carved,new Rect(730,202,240,sourceH));
+            Sprite(new Rect(r.x,y,cap,h),carved,new Rect(688,202,44,sourceH));
+            Sprite(new Rect(r.xMax-cap,y,cap,h),carved,new Rect(968,202,44,sourceH));
+
+            float top=y-r.height*.075f,stroke=Max(1.25f,size*.075f);
+            Label(r.x-stroke,top,r.width,r.height,text,size,true,Umber);
+            Label(r.x+stroke,top,r.width,r.height,text,size,true,Umber);
+            Label(r.x,top-stroke,r.width,r.height,text,size,true,Umber);
+            Label(r.x,top+stroke*1.35f,r.width,r.height,text,size,true,Umber);
+            Label(r.x,top,r.width,r.height,text,size,true,Cream);
+        }
+
         void Inset(Rect r,Color fill)
         {
             if(Event.current.type!=EventType.Repaint) return;

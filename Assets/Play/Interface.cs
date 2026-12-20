@@ -109,13 +109,33 @@ namespace Hills
             content.text=s;
             GUI.Label(rect,content,font);
         }
+        Rect pressedButton;
+        int buttonOwner;
+
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44)
         {
             var r=new Rect(x,y,w,h);
-            bool hot=enabled && r.Contains(Event.current.mousePosition);
-            Inset(r,!enabled?Walnut:active?Gold:hot?Moss:Pine);
-            Label(x,y,w,h,s,size,true,!enabled ? new Color32(194,157,113,255) : active ? Ink : Cream);
-            return enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
+            var e=Event.current;
+            bool hot=enabled && r.Contains(e.mousePosition);
+            bool down=hot && e.type==EventType.MouseDown && GUIUtility.hotControl==0;
+            // Keep the original IMGUI hit area even while the face moves.
+            bool clicked=enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
+            if(down && GUIUtility.hotControl!=0)
+            {
+                pressedButton=r;
+                buttonOwner=GUIUtility.hotControl;
+            }
+            if(e.type!=EventType.Repaint) return clicked;
+            bool held=hot && pressedButton==r && buttonOwner!=0 && buttonOwner==GUIUtility.hotControl;
+            if(enabled && active)
+            {
+                AmberAction(r,s,size,held);
+                return clicked;
+            }
+            if(held) { r.y+=2; r.height-=2; }
+            Inset(r,!enabled?Walnut:hot?Moss:Pine);
+            Label(x,r.y,w,r.height,s,size,true,enabled ? Cream : new Color32(194,157,113,255));
+            return clicked;
         }
         void OnGUI()
         {
