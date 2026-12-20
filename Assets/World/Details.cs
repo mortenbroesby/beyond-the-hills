@@ -26,7 +26,7 @@ namespace Hills
         {
             // Small colonies share a species and leave gaps between patches.
             int extent=(Town.Radius+1)*Town.Subdivisions;
-            for(int i=0;i<270;i++)
+            for(int i=0;i<420;i++)
             {
                 int gx=random.Next(-extent,extent),gz=random.Next(-extent,extent);
                 int tile=random.Next(8,12), count=random.Next(2,5);
@@ -47,7 +47,7 @@ namespace Hills
             for(int gz=-extent;gz<=extent;gz++)
             {
                 float z=Town.FineCentre(gz);
-                if(Abs(z)<1) continue;
+                if(Abs(z)<1.02f) continue;
                 float bend=8-.18f*Sin(z*.82f)-.12f*Sin(z*1.7f);
                 float bank=1.08f+.14f*Cos(z*.98f);
                 for(int side=-1;side<=1;side+=2)
@@ -56,8 +56,15 @@ namespace Hills
                     var area=new GridFootprint(gx,gz,1,1);
                     if(!Reserve(used,area)) continue;
                     float width=Width*(.85f+.39f*(float)random.NextDouble());
+                    // Group stones into outcrops and leave stretches of open water.
+                    float bankMix=PerlinNoise(11+side*7,z*.63f+46);
+                    if(bankMix<.37f) continue;
                     if(random.Next(3)==0) Detail(gz%4==0 ? 8 : 10,area.CentreX,z,width);
-                    else Place("Yard",3,area.CentreX,z,width,width*.32f);
+                    else
+                    {
+                        width*=.60f+1.62f*InverseLerp(.36f,.81f,bankMix);
+                        Place(gz%3==0 ? "Yard" : "Riverside",3,area.CentreX+side*(.4f*bankMix-.15f),z,width,width*.35f);
+                    }
                 }
             }
         }
@@ -74,6 +81,12 @@ namespace Hills
                 var area=new GridFootprint(yard.GX+col,yard.GZ+row,span,1);
                 if (RouteAt(Town.Parent(area.GX),Town.Parent(area.GZ))) return;
                 Detail(tile,area.CentreX,area.CentreZ,Width*(span==1 ? .94f : 1.65f),house);
+            }
+            void Equipment(int tile)
+            {
+                if(RouteAt(site.X-1,site.Z+1)) return;
+                var prop=Place("HarvestMill",tile,site.X-1,site.Z+1,.96f,0);
+                prop.SetParent(house,true);
             }
             if(!site.Complete)
             {
@@ -93,7 +106,7 @@ namespace Hills
                     Add(15,4,5,2);
                     Add(13,0,2);
                     break;
-                case Kind.Woodcutter: Add(0,0,5,2); break;
+                case Kind.Woodcutter: Equipment(2); break;
                 case Kind.Sawmill:
                     Add(1,4,5,2);
                     var pool=Draw("Millpond",quad,shade,house);
@@ -106,15 +119,10 @@ namespace Hills
                     Add(10,0,3);
                     break;
                 case Kind.Quarry: Add(2,0,5,2); break;
-                case Kind.Cottage:
-                    Add(12,0,1,2);
-                    Add(9,4,5);
-                    Add(8,5,4);
-                    break;
                 case Kind.Farm:
                     Add(12,0,1,2);
                     Add(13,0,2);
-                    Add(3,4,5,2);
+                    Equipment(3);
                     break;
                 case Kind.Windmill: Add(4,4,5,2); break;
                 case Kind.Bakery: Add(9,4,5); break;

@@ -159,9 +159,13 @@ namespace Hills
 
         void Discovery()
         {
-            float shade=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
-            dusk.enabled=shade>0;
-            if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",shade);
+            float night=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
+            dusk.enabled=night>0;
+            if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",night);
+            paint.SetFloat("_Lamps",night);
+            // The sun is highest around noon. Keep the contact shade at night.
+            float low=Abs(Clamp01(town.DayTick/(float)Town.SupperTick)*2-1);
+            shade.SetVector("_Sun",new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0));
             fog.SetFloat("_Clock",clock);
             if(seenRevision==town.DiscoveryRevision) return;
             seenRevision=town.DiscoveryRevision;
@@ -197,33 +201,28 @@ namespace Hills
 
         void Bridge()
         {
-            var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
-            void Beam(float x,float y,float z,float w,float h,float d,int tone)
-            {
-                var block=GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(block.GetComponent<BoxCollider>());
-                block.name="Bridge";
-                block.transform.SetParent(transform,false);
-                block.transform.position=new Vector3(x,y,-z);
-                block.transform.localScale=new Vector3(w,h,d);
-                var r=block.GetComponent<MeshRenderer>();
-                r.sharedMaterial=wood;
-                props.Clear();
-                props.SetFloat("_Tone",tone*.08f);
-                r.SetPropertyBlock(props);
-            }
-            for (int i=0;i<17;i++) Beam(6.56f+i*.18f,.035f,0,.172f,.095f,1.37f,i%3);
-            foreach (float z in new[]{-.62f,.62f})
-            {
-                Beam(8,.29f,z,3.14f,.065f,.06f,-2);
-                for (int i=0;i<5;i++) Beam(6.52f+i*.74f,.199f,z,.105f,.425f,.105f,-1);
-            }
+            // The deck runs from (122,1106) to (524,812) in the painting.
+            // Match that span to the 30° travel axis. Draw below passing feet.
+            var root=Root("Bridge",8,0);
+            var deck=Draw("Timber crossing",quad,lowPaint,root);
+            const float span=3.12f;
+            float width=span/Sqrt(2)*623/402;
+            float height=span/Sqrt(6)*623/294;
+            Frame(deck,"Riverside",new Rect(2,629,623,623),width,Vector2.zero);
+            deck.transform.localScale=new Vector3(width,height,1);
+            deck.transform.localPosition=Vector3.up*.105f-
+                View.transform.rotation*new Vector3(width*321/623,height*293/623,0);
+            // Give the deck a small depth bias away from the viewer, so that
+            // walkers at the far end of the crossing stay in front too.
+            deck.transform.localPosition+=View.transform.forward*1.17f;
         }
+
+        public static int CottageStyle(int x,int z) => (x+z)&1;
 
         // A square parcel projects to its diagonal at the fixed isometric bearing.
         public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {
             Kind.Hall => .96f, Kind.Woodcutter => .69f, Kind.Sawmill => .84f,
-            Kind.Quarry => .80f, Kind.Farm => .79f, Kind.Windmill => .95f,
+            Kind.Quarry => .80f, Kind.Farm => .79f, Kind.Windmill => .8f,
             Kind.Bakery => .79f, Kind.Cottage => .62f, _ => .8f
         });
 
@@ -236,11 +235,45 @@ namespace Hills
                 Kind.Woodcutter => Place("Nordic",0,x,z,width,radius),
                 Kind.Sawmill => Place("Nordic",1,x,z,width,radius),
                 Kind.Quarry => Place("Workshops",1,x,z,width,radius),
-                Kind.Cottage => Place("Workshops",2,x,z,width,radius),
+                Kind.Cottage => Place("Riverside",CottageStyle(x,z),x,z,width,radius),
                 Kind.Farm => Place("Workshops",2,x,z,width,radius),
-                Kind.Windmill => Place("Workshops",3,x,z,width,radius),
+                Kind.Windmill => Windmill(x,z,width),
                 _ => Place("Nordic",2,x,z,width,radius)
             };
+        }
+
+        Transform Windmill(int x,int z,float width)
+        {
+            var tower=Root("Windmill",x,z);
+            Frame(Draw("Paint",quad,paint,tower),"HarvestMill",new Rect(2,0,622,646),width,
+                new Vector2(.51f,.106f),cast:SunShadow(tower,width));
+            // The hub is fixed to the painted axle. Project the whole vertical
+            // rotor plane once, then spin the sails within that plane.
+            var axle=new GameObject("Axle").transform;
+            axle.SetParent(tower,false);
+            axle.localRotation=View.transform.rotation;
+            axle.localPosition=axle.localRotation*new Vector3(0,width*((646-222)/622f-.106f*646/622),-.06f);
+            axle.localScale=new Vector3(1,Sqrt(2f/3),1);
+            var hub=new GameObject("Hub").transform;
+            hub.SetParent(axle,false);
+            hub.localRotation=Quaternion.Euler(0,0,36);
+            var blades=Draw("Sails",quad,paint,hub);
+            Frame(blades,"HarvestMill",new Rect(630,2,622,622),width*1.03f,new Vector2(302/622f,306/622f));
+            blades.transform.localPosition=new Vector3(-302,-306,0)*(width*1.03f/622);
+            blades.transform.localRotation=Quaternion.identity;
+            return tower;
+        }
+
+        void TurnSails(float dt)
+        {
+            if(dt<=0) return;
+            foreach(var worker in town.Workers)
+            {
+                if(worker.Task!=Work.Processing || worker.Product!=Good.Flour || worker.SiteIndex<0) continue;
+                var mill=town.Sites[worker.SiteIndex];
+                if(mill.Kind==Kind.Windmill && mill.Complete && !mill.Suspended)
+                    houses[worker.SiteIndex].Find("Axle/Hub").Rotate(0,0,-38*dt);
+            }
         }
 
         void Buildings()

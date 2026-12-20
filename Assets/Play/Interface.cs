@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
-        Texture2D vista,morning,logo,harvest,nordic,workshops,wash;
+        Texture2D vista,morning,logo,harvest,nordic,workshops,riverside,wash;
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
@@ -34,6 +34,7 @@ namespace Hills
             logo=Resources.Load<Texture2D>("Logo");
             harvest=Resources.Load<Texture2D>("Harvest");
             nordic=Resources.Load<Texture2D>("Nordic");
+            riverside=Resources.Load<Texture2D>("Riverside");
             workshops=Resources.Load<Texture2D>("Workshops");
         }
 
@@ -142,16 +143,22 @@ namespace Hills
                 if(panel==Panel.Map) Hud();
             }
             if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
-            if(Time.unscaledTime<toastUntil && toast.Length>0 && (panel==Panel.Map || panel==Panel.Settings))
+            if(ShowingNotice && (panel==Panel.Map || panel==Panel.Settings))
             {
-                float width=Min(W-24,520);
-                float y=FirstHarvest && panel==Panel.Map ? 106 : 72;
-                FramePanel(new Rect((W-width)/2,y,width,46));
-                Label((W-width)/2+6,y,width-12,46,toast,16,true,Cream);
+                font.font=lettering;
+                font.fontSize=16;
+                var text=new GUIContent(toast);
+                float width=Min(W-24,Min(520,Max(192,font.CalcSize(text).x+38)));
+                float height=Max(44,font.CalcHeight(text,width-32)+18);
+                float y=panel==Panel.Map && !orders && !paused ? 10 : 72;
+                float x=(W-width)/2;
+                FramePanel(new Rect(x,y,width,height));
+                Label(x+16,y,width-32,height,toast,16,true,Cream);
             }
 
         }
 
+        bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
         static readonly string[] Jobs={"Village stores","Cut logs","Saw logs into planks","Gather stone","Grow grain","Mill grain into flour","Bake flour into bread"};
         void Hud()
         {
@@ -188,7 +195,7 @@ namespace Hills
             }
             if(site>=0 || follow>=0) { Inspector(); return; }
             if(orders) { Orders(); return; }
-            if(Personal && !paused && town.Guidance) ValleyLesson();
+            if(Personal && !paused && !ShowingNotice && town.Guidance) ValleyLesson();
             bool tending=Personal && gardenTool!=PlotKind.Walk;
             if(Badge(W-76,H-(tending?178:80))) orders=true;
             if(tending) GardenBar();
@@ -356,7 +363,7 @@ namespace Hills
                 return;
             }
 
-            WorkshopPicture(id,new Rect(x+2,y+6,78,78));
+            WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
             Heading(s.Kind+" "+(site+1),s.Suspended?"Suspended":s.Status);
 
             if(s.Complete && s.Kind==Kind.Cottage)

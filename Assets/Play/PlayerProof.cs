@@ -153,6 +153,25 @@ namespace Hills
                     case 60: world.Focus(5,4); break;
                     case 61: Shot("Bakery"); break;
                     case 62:
+                        int elapsed=0;
+                        while(!town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Flour) && elapsed<160)
+                        {
+                            Advance(1);
+                            elapsed++;
+                        }
+                        var rotor=world.transform.Find("Windmill/Axle/Hub");
+                        if(!rotor || elapsed>=160) throw new Exception("No milling");
+                        var still=rotor.localRotation;
+                        world.Refresh(.5f,true);
+                        if(rotor.localRotation!=still) throw new Exception("Sails moved in reduced motion");
+                        world.Refresh(.5f);
+                        if(Quaternion.Angle(still,rotor.localRotation)<18) throw new Exception("Stationary sails");
+                        Debug.Log("VALLEY milling turns sails and reduced motion holds them still");
+                        world.Focus(5.85f,-4.85f); world.Size=zoom=narrow?4.8f:3.1f;
+                        toast="";
+                        Shot("Milling");
+                        break;
+                    case 63:
                         Advance(160);
                         if(!town.Recipe || town.Available(Good.Bread)<4) throw new Exception("bread");
                         town.BakeBiscuits=true;
@@ -167,6 +186,14 @@ namespace Hills
                         town.TakeControl(0);
                         Advance(25);
                         if(town.MoveTo(18,-6)!="") throw new Exception("Scout east");
+                        int steps=0;
+                        while(town.Workers[0].X<7.9f && steps++<500) Advance(.05f);
+                        if(steps>=500) throw new Exception("Missing crossing");
+                        world.Focus(8,0); world.Size=zoom=narrow?3.7f:2.4f;
+                        toast="";
+                        Shot("BridgeWalk");
+                        break;
+                    case 77:
                         Advance(25);
                         if(!town.Known(18,-6) || !Save() || !saved.Town.Known(18,-6) || saved.Town.Known(-17,10))
                             throw new Exception("Discovery checkpoint");
@@ -178,6 +205,9 @@ namespace Hills
                         zoom=21; world.Focus(0,0); toast="";
                         break;
                     case 88: Shot("Valley"); break;
+                    case 89:
+                        world.Focus(8,0); world.Size=zoom=narrow?4.1f:2.6f;
+                        Shot("Crossing"); break;
                     case 90:
                         if(!town.Sites[7].Complete || !town.Sites[8].Complete) throw new Exception("distant delivery");
                         StartValley(); Village(); Open(Panel.People);
@@ -490,6 +520,12 @@ namespace Hills
                         Map();
                         SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Cottage),true);
                         toast="";
+                        break;
+                    case 194:
+                        if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing crossing");
+                        var cottage=world.transform.Find("Cottage/Paint");
+                        if(!cottage || !cottage.GetComponent<MeshFilter>().sharedMesh.name.StartsWith("Riverside"))
+                            throw new Exception("Cottage missing from settlement");
                         break;
                     case 195: Shot("Cottage"); break;
                     case 196:
