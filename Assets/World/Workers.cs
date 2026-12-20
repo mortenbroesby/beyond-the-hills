@@ -104,11 +104,11 @@ namespace Hills
                 camera.clearFlags=CameraClearFlags.SolidColor;
                 camera.backgroundColor=Color.clear;
                 camera.orthographic=true;
-                camera.orthographicSize=.155f;
+                camera.orthographicSize=.177f;
                 camera.nearClipPlane=.1f;
                 camera.farClipPlane=2;
                 camera.transform.rotation=Quaternion.Euler(4,158,0);
-                camera.transform.position=actor.Root.position+Vector3.up*.963f-camera.transform.forward;
+                camera.transform.position=actor.Root.position+Vector3.up*.948f-camera.transform.forward;
                 HeroPortrait=Keep(new RenderTexture(160,160,16));
                 camera.targetTexture=HeroPortrait;
                 camera.Render();
