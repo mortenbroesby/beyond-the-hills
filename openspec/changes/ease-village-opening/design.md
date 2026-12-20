@@ -1,1 +1,3 @@
 Run five simulation seconds per six real seconds at 1×. Keep fixed simulation steps, costs, input response and speed ratios. The existing daylight planning interval applies to the hall too, with saved progress and a manual override. Keep Easy's hall and bridge. Reserve extra space around automatic cottage yards without changing manual placement. Check settled food and housing across difficulties so waiting at the start does not leave workers hungry later.
+
+The earlier cottage-only margin left too few choices on narrow shelves. Rank clear placements using distance, map spacing and the existing seeded tie-breaker. Retain the same collision and player placement rules. Fade decorative tree density with distance from the hall, keeping managed firs and distant forest intact.

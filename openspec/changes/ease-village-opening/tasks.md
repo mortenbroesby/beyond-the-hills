@@ -1,3 +1,4 @@
 - [ ] 1. Check elapsed time, automatic founding, manual founding, handoff and cottage spacing.
 - [ ] 2. Slow the clock, defer founding, update forecasts and separate cottage sites.
 - [ ] 3. Check growth and food across maps and modes, run the packaged proof and document the new pacing.
+- [ ] 4. Check roomy and constrained choices for all steward projects, inspect the clearing and compare seeded outcomes.

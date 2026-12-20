@@ -11,6 +11,10 @@ The game SHALL run walking and the economy together at five sixths of their prev
 - **WHEN** the player orders the hall early or pauses the steward
 - **THEN** the manual order starts immediately or the countdown holds until resumed, including across saves
 
-#### Scenario: Space for homes
-- **WHEN** the steward places a cottage or builds beside one
-- **THEN** the new yard preserves extra space around homes while players may still place buildings closer
+#### Scenario: Space around buildings
+- **WHEN** the steward looks for any building site
+- **THEN** the steward prefers room around nearby buildings but can still choose an adjacent legal yard, and manual placement is unchanged
+
+#### Scenario: An open meadow
+- **WHEN** a player looks around a starting settlement
+- **THEN** the scenic forest starts farther out, with the three working firs still available and distant stands preserved
