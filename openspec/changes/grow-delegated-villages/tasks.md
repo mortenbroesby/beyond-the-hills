@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce opening delays and check longer runs across all difficulties.
+- [ ] 2. Make delegated expansion reliable and preserve the manual handoff and save behaviour.
+- [ ] 3. Check simulation, combined player proof and council timing. Update player guidance.
