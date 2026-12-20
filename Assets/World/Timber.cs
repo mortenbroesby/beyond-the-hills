@@ -50,7 +50,7 @@ namespace Hills
             return mesh;
         }
 
-        internal void VerifyTimber(Good expected)
+        internal void VerifyTimber(Good expected, int worker=-1)
         {
             bool found=false;
             foreach(var actor in walkers)
@@ -60,7 +60,7 @@ namespace Hills
                 if(actor.Solid.enabled!=(shape!=null) || actor.Bundle.enabled!=(shape==null && cargo!=Good.None)
                     || (shape && (actor.Filter.sharedMesh!=shape || shape.bounds.size.z<=0)))
                     throw new System.Exception("Wrong load for "+actor.Resident.Name);
-                if(cargo==expected) found=true;
+                if(cargo==expected && (worker<0 || actor.Resident==town.Workers[worker])) found=true;
             }
             if(!found) throw new System.Exception("Missing proof load "+expected);
         }

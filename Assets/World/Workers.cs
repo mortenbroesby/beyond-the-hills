@@ -80,7 +80,7 @@ namespace Hills
         // Upright paintings have a single depth at the plot centre. Near a
         // corner that can put a walker on the wrong side of an entire wall.
         // Shift only the figure and pack along the orthographic sight line.
-        Vector3 WallDepth(Vector2 feet,Vector3 ground)
+        Vector3 WallDepth(Vector2 feet,Vector3 ground,float clearance)
         {
             Vector3 axis=View.transform.forward;
             foreach(var site in town.Sites)
@@ -91,7 +91,7 @@ namespace Hills
                 float depth=Vector3.Dot(ground-Ground(site.X,site.Z),axis);
                 // The camera looks towards increasing X and decreasing map Z.
                 bool front=x < -1.5f || z > 1;
-                float shift=front ? Min(0,-.10f-depth) : Max(0,.10f-depth);
+                float shift=front ? Min(0,-clearance-depth) : Max(0,clearance-depth);
                 if(shift!=0) return axis*shift;
             }
             return Vector3.zero;
@@ -181,9 +181,11 @@ namespace Hills
                     float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
                     actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
                 }
-                Vector3 depthShift=WallDepth(pos,actor.Root.position);
-                actor.Body.transform.position+=depthShift;
                 bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
+                // At fixed isometry either load projects at most .31 units
+                // along the sight line, plus .15 for the near grip.
+                Vector3 depthShift=WallDepth(pos,actor.Root.position,timber ? .47f : .35f);
+                actor.Body.transform.position+=depthShift;
                 actor.Solid.enabled=timber;
                 actor.Bundle.enabled=!timber && w.Cargo!=Good.None;
                 if (w.Cargo!=Good.None)

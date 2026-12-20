@@ -441,12 +441,12 @@ namespace Hills
                     case 157: Shot("Chopping"); break;
                     case 158:
                         for(int i=0;i<240 && town.Workers[town.Controlled].Cargo!=Good.Log;i++) Advance(.05f);
-                        world.VerifyTimber(Good.Log);
+                        world.VerifyTimber(Good.Log,town.Controlled);
                         Shot("TimberLog");
                         break;
                     case 159:
                         Advance(12);
-                        world.VerifyTimber(Good.None);
+                        world.VerifyTimber(Good.None,town.Controlled);
                         Debug.Log("VALLEY solid plank restore, log pickup and handoff");
                         if(town.Trees.Count!=2 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
                         Choose(PlotKind.Sapling);
@@ -794,19 +794,25 @@ namespace Hills
                     case 280:
                         // Check the whole figure and load on either side of the cottage.
                         var passer=town.Workers[0];
-                        passer.Cargo=Good.Plank;
                         var person=world.transform.Find(passer.Name);
+                        foreach(var load in new[]{Good.Plank,Good.Log,Good.Grain})
                         foreach(bool near in new[]{true,false})
                         {
+                            passer.Cargo=load;
                             passer.HasPreviousFoot=false;
                             passer.OffsetX=passer.OffsetZ=0;
                             passer.X=-5+(near ? 1.25f : -1.25f);
                             passer.Z=near ? .75f : -1.75f;
                             world.Refresh(0);
-                            foreach(string part in new[]{"Walk","Bundle"})
+                            foreach(string part in new[]{"Walk",load==Good.Grain ? "Bundle" : "Timber"})
                             {
-                                float offset=Vector3.Dot(person.Find(part).position-world.Ground(-5,0),world.View.transform.forward);
-                                if(near ? offset>=0 : offset<=0) throw new Exception("Wall clipping "+part);
+                                var piece=person.Find(part);
+                                if(!piece.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden "+part);
+                                foreach(var vertex in piece.GetComponent<MeshFilter>().sharedMesh.vertices)
+                                {
+                                    float offset=Vector3.Dot(piece.TransformPoint(vertex)-world.Ground(-5,0),world.View.transform.forward);
+                                    if(near ? offset>=0 : offset<=0) throw new Exception("Wall clipping "+part+" "+load+" "+offset);
+                                }
                             }
                         }
                         Debug.Log("VALLEY cottage stages and wall depth passed");
