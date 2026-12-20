@@ -816,8 +816,43 @@ namespace Hills
                             }
                         }
                         Debug.Log("VALLEY cottage stages and wall depth passed");
+                        break;
+                    case 281: case 282: case 283: case 284:
+                    case 285: case 286: case 287: case 288:
+                    case 289: case 290: case 291: case 292:
+                    case 293: case 294: case 295: case 296:
+                        // Exercise the real world renderer after the economy proof.
+                        Deselect();
+                        var marta=town.Workers[0];
+                        var model=world.transform.Find(marta.Name).Find("Walk");
+                        var mesh=model.GetComponent<MeshFilter>().sharedMesh;
+                        if(mesh.name!="Marta" || mesh.bounds.size.z<.2f) throw new Exception("Flat resident");
+                        int sampleIndex=frame-281;
+                        int bearing=sampleIndex%8;
+                        var direction=Quaternion.Euler(0,45*bearing,0)*Vector3.back;
+                        if(sampleIndex==0) { marta.X=2; marta.Z=3; }
+                        marta.X+=direction.x*.15f;
+                        marta.Z-=direction.z*.15f;
+                        marta.OffsetX=marta.OffsetZ=0;
+                        marta.Task=Work.Out;
+                        marta.HasPreviousFoot=true;
+                        marta.PreviousFootX=marta.X-direction.x*.06f;
+                        marta.PreviousFootZ=marta.Z+direction.z*.06f;
+                        marta.Cargo=sampleIndex<8 ? Good.None : Good.Log;
+                        world.Focus(marta.X+.5f,marta.Z-.5f);
+                        zoom=world.Size=.85f;
+                        world.Refresh(.1f);
+                        if(Vector3.Dot(model.forward,direction)<.999f) throw new Exception("Resident facing "+bearing+" "+model.forward+" expected "+direction);
+                        var carried=model.parent.Find("Timber");
+                        if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||
+                            Vector3.Distance(model.InverseTransformPoint(carried.position),new Vector3(0,.64f,.245f))>.045f))
+                            throw new Exception("Timber lost grip");
+                        Shot("Marta"+sampleIndex);
+                        return;
+                    case 297:
+                        Debug.Log("VALLEY Marta eight directions and rotating timber passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
-                        Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
+                        Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
                 if(frame>=197 && frame<=236 && Environment.GetEnvironmentVariable("VALLEY_WALK_FRAMES")=="1")
                     Shot($"Walk{frame}");

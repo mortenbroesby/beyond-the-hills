@@ -14,6 +14,8 @@ namespace Hills
             public MeshFilter Filter;
             public Vector2 Previous;
             public WalkingRig Rig;
+            public ResidentRig Model;
+            public Vector3 Heading=Vector3.back;
             public float Cycle, Weight;
             public Vector3 Forward;
             public bool Rear,Flip;
@@ -43,18 +45,20 @@ namespace Hills
             log=Keep(Timber(true));
             plank=Keep(Timber(false));
             var wood=Keep(new Material(Resources.Load<Shader>("Timber")));
+            var knit=Keep(new Material(Resources.Load<Shader>("Resident")));
             foreach (var w in town.Workers)
             {
                 var root=Root(w.Name,w.X,w.Z);
-                var rig=new WalkingRig();
-                Keep(rig.Skin);
+                var model=w.Face==0 ? new ResidentRig() : null;
+                var rig=model==null ? new WalkingRig() : null;
+                var skin=Keep(model?.Skin ?? rig.Skin);
                 var solid=Draw("Timber",log,wood,root);
                 solid.enabled=false;
                 walkers.Add(new Walker {
                     Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Flip=walkers.Count%4>=2,
                     Solid=solid, Filter=solid.GetComponent<MeshFilter>(),
-                    Rig=rig, Body=Draw("Walk",rig.Skin,paint,root),
-                    Shadow=SunShadow(root,Heights[w.Face]),
+                    Model=model, Rig=rig, Body=Draw("Walk",skin,model==null ? paint : knit,root),
+                    Shadow=model==null ? SunShadow(root,Heights[w.Face]) : Shadow(root,.23f),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
             }
@@ -122,6 +126,7 @@ namespace Hills
                     if (Abs(stride.x-stride.y)>.01f) actor.Rear=stride.x>stride.y;
                     if (Abs(stride.x+stride.y)>.01f) actor.Flip=stride.x+stride.y<0;
                     actor.Forward=WalkingRig.ProjectStep(stride);
+                    actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
                     actor.Cycle=Repeat(actor.Cycle+WalkCycle(Vector2.Distance(pos,actor.Previous),delta,stroll),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
@@ -160,8 +165,48 @@ namespace Hills
                 float bridge=Abs(pos.y)<.7f ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-8))) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
-                var rect=FolkFrame(w.Face,actor.Rear,out float stance);
                 float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
+                bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
+                actor.Solid.enabled=timber;
+                actor.Bundle.enabled=!timber && w.Cargo!=Good.None;
+                if(timber) actor.Filter.sharedMesh=w.Cargo==Good.Log ? log : plank;
+                if(actor.Model!=null)
+                {
+                    float strike=0;
+                    if(chopping)
+                    {
+                        actor.Heading=new Vector3(1,0,-1).normalized;
+                        int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
+                        if(!reduced) strike=Pow(Sin(PI*(town.ChopTicks%ticks)/ticks),2);
+                    }
+                    if(building)
+                    {
+                        var site=town.Sites[w.SiteIndex];
+                        var toward=new Vector3(site.X-pos.x,0,pos.y-site.Z);
+                        if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
+                        if(!reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
+                    }
+                    actor.Model.Pose(actor.Cycle,weight,w.Cargo,strike);
+                    var facing=Quaternion.LookRotation(actor.Heading);
+                    // The head is above the wall pivot. Keep the whole model
+                    // on its assigned side of the remaining painted buildings.
+                    var shift=WallDepth(pos,actor.Root.position,.88f);
+                    actor.Body.transform.localRotation=facing;
+                    actor.Body.transform.localPosition=shift;
+                    var centre=shift+facing*actor.Model.Grip;
+                    if(timber)
+                    {
+                        actor.Solid.transform.localPosition=centre;
+                        actor.Solid.transform.localRotation=facing;
+                    }
+                    else if(actor.Bundle.enabled)
+                    {
+                        Frame(actor.Bundle,"Harvest",HarvestCell((int)w.Cargo-1),.38f,new Vector2(.5f,.5f));
+                        actor.Bundle.transform.localPosition+=centre;
+                    }
+                    continue;
+                }
+                var rect=FolkFrame(w.Face,actor.Rear,out float stance);
                 float transition=reduced || chopping ? 0 : 4*weight*(1-weight);
                 Vector3 shoulders=actor.Rig.Pose(actor.Cycle,weight,
                     actor.Rear,w.Face,w.Cargo!=Good.None,actor.Forward,transition);
@@ -181,13 +226,10 @@ namespace Hills
                     float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
                     actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
                 }
-                bool timber=w.Cargo==Good.Log || w.Cargo==Good.Plank;
                 // At fixed isometry either load projects at most .31 units
                 // along the sight line, plus .15 for the near grip.
                 Vector3 depthShift=WallDepth(pos,actor.Root.position,timber ? .47f : .35f);
                 actor.Body.transform.position+=depthShift;
-                actor.Solid.enabled=timber;
-                actor.Bundle.enabled=!timber && w.Cargo!=Good.None;
                 if (w.Cargo!=Good.None)
                 {
                     float sign=actor.Flip ? -1 : 1;
@@ -195,7 +237,6 @@ namespace Hills
                     var grip=new Vector3(sign*(offset+height*shoulders.x),height*(.39f+stance+shoulders.y),actor.Rear ? .04f : -.05f);
                     if(timber)
                     {
-                        actor.Filter.sharedMesh=w.Cargo==Good.Log ? log : plank;
                         // The torso is still flat. Keep the near cut end clear
                         // of its plane while the far end passes behind it.
                         grip.z=actor.Rear ? .015f : -.15f;

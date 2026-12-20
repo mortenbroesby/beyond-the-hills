@@ -48,6 +48,9 @@ namespace Hills
                 return new Vector2(SmoothStep(-.158f,.158f,t),.074f*Sin(PI*t)*(1.3f-.6f*t));
             }
 
+            internal static float BootRoll(float phase,float weight) => weight*(.22f*(1-SmoothStep(0,1,phase/.09f))
+                    -.46f*SmoothStep(0,1,InverseLerp(.4f,.56f,phase))*(1-SmoothStep(0,1,InverseLerp(.56f,.85f,phase))));
+
             // Frame mirrors the horizontal component.
             internal static Vector3 ProjectStep(Vector2 travel)
             {
@@ -92,8 +95,7 @@ namespace Hills
                 Vector3 lane=lateral*(sign*.086f);
                 Vector3 hip=pelvis+lane;
                 // Rotate about the heel on landing, about the toe at push-off.
-                float roll=weight*(.22f*(1-SmoothStep(0,1,phase/.09f))
-                    -.46f*SmoothStep(0,1,InverseLerp(.4f,.56f,phase))*(1-SmoothStep(0,1,InverseLerp(.56f,.85f,phase))));
+                float roll=BootRoll(phase,weight);
                 Vector3 toe=forward*Cos(roll)+Up*Sin(roll);
                 Vector3 bootUp=Up*Cos(roll)-forward*Sin(roll);
                 const float heel=.061f, soleRadius=.091f;
