@@ -13,12 +13,15 @@ namespace Hills
         public readonly string Name, Benefit, Cost;
         public readonly int? Coast;
         public readonly int CrossingX, CrossingZ, Straight, Spacing, Logs, Stone;
+        readonly System.Lazy<ValleyTerrain> terrain;
+        internal ValleyTerrain Terrain => terrain.Value;
         readonly double amplitude, frequency, ripple, rippleFrequency;
 
         ValleyDefinition(Relief shape, string name, string benefit, string cost, int? coast,
             int x, int z, int straight, double amplitude, double frequency, double ripple,
             double rippleFrequency, int spacing, int logs, int stone)
         {
+            terrain=new System.Lazy<ValleyTerrain>(() => new ValleyTerrain(this));
             Shape=shape;
             Name=name;
             Benefit=benefit;
@@ -39,72 +42,20 @@ namespace Hills
         public int Bend(int u) => (int)Round(amplitude*Sin(u*frequency)+ripple*Sin(u*rippleFrequency));
     }
 
-    public partial class Town
+    // Bridges, roads and discovery belong to the settlement. Only this ground is shared.
+    internal sealed class ValleyTerrain
     {
-        public Valley Map;
+        internal const int Radius = 345, Width = 2*Radius, Cells = Width*Width;
+        readonly int[] coast=new int[Width], stream=new int[Width], widths=new int[Width];
+        readonly byte[] heights=new byte[Cells];
 
-        public ValleyDefinition Definition => ValleyDefinition.For(Map);
-        public int CrossingX => Definition.CrossingX;
-        public int CrossingZ => Definition.CrossingZ;
-        public int RiverX(int z) => Land.Stream[Row(z)];
-        public int HalfWidth(int z) => Land.Widths[Row(z)];
-        public int SeaDistance(int x,int z) => z-Land.Coast[Row(x)];
-        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
         static int Row(int n) => Max(0,Min(Width-1,n+Radius));
-
-        // One immutable height field per landscape. The two sweeps propagate
-        // low points out from the river and cap cardinal grades at one step.
-        sealed class Profile
-        {
-            public readonly int[] Coast=new int[Width], Stream=new int[Width], Widths=new int[Width];
-            public readonly byte[] Heights=new byte[Cells];
-
-            public Profile(ValleyDefinition t)
-            {
-                bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
-                for(int i=0;i<Width;i++)
-                {
-                    int x=i-Radius;
-                    Coast[i]=t.Coast.HasValue ? t.Coast.Value+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
-                }
-                for(int j=0;j<Width;j++)
-                {
-                    int z=j-Radius, d=z-t.CrossingZ;
-                    int u=Sign(d)*Max(0,Abs(d)-t.Straight);
-                    Stream[j]=t.CrossingX+t.Bend(u);
-                    Widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
-                    for(int i=0;i<Width;i++)
-                    {
-                        int x=i-Radius, r=Max(Abs(x),Abs(z));
-                        int bank=Max(0,Min(z-Coast[i],Abs(x-Stream[j])-Widths[j])-1);
-                        double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
-                        double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
-                        int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);
-                        int h=pine ? Min(3,Max(0,Abs(z)-3))+Max(0,r-12)
-                            : crown ? 6+Max(0,-x-9)+Max(0,Abs(z)-10) : Max(0,r-22);
-                        if(!pine && !crown) h=Min(h,4+Max(0,r-35));
-                        h=Min(h,outer+(crown ? 6 : 4));
-                        if(crown && x>Stream[j]) h=Min(h,Max(0,r-14));
-                        int k=j*Width+i;
-                        h=Min(bank,Min(48,h));
-                        if(i>0) h=Min(h,Heights[k-1]+1);
-                        if(j>0) h=Min(h,Heights[k-Width]+1);
-                        Heights[k]=(byte)h;
-                    }
-                }
-                for(int k=Cells-1;k>=0;k--)
-                {
-                    int h=Heights[k];
-                    if(k%Width<Width-1) h=Min(h,Heights[k+1]+1);
-                    if(k+Width<Cells) h=Min(h,Heights[k+Width]+1);
-                    Heights[k]=(byte)h;
-                }
-            }
-        }
-
-        static readonly Profile[] Profiles=new Profile[ValleyDefinition.Count];
-        Profile Land => Profiles[(int)Map] ??= new Profile(Definition);
-        public int Rise(int x,int z) => Land.Heights[Row(x)+Row(z)*Width];
+        public int RiverX(int z) => stream[Row(z)];
+        public int HalfWidth(int z) => widths[Row(z)];
+        public int ShoreZ(int x) => coast[Row(x)]+1;
+        public int SeaDistance(int x,int z) => z-coast[Row(x)];
+        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
+        public int Rise(int x,int z) => heights[Row(x)+Row(z)*Width];
 
         public bool LevelYard(int x,int z)
         {
@@ -115,7 +66,66 @@ namespace Hills
             return true;
         }
 
-        int Climb(int x,int z,int nextX,int nextZ,bool paved) =>
+        public int Climb(int x,int z,int nextX,int nextZ,bool paved) =>
             Max(0,Rise(nextX,nextZ)-Rise(x,z))*(paved ? 2 : 5);
+
+        // Two sweeps propagate low points from water and cap cardinal grades.
+        internal ValleyTerrain(ValleyDefinition t)
+        {
+            bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
+            for(int i=0;i<Width;i++)
+            {
+                int x=i-Radius;
+                coast[i]=t.Coast.HasValue ? t.Coast.Value+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
+            }
+            for(int j=0;j<Width;j++)
+            {
+                int z=j-Radius, d=z-t.CrossingZ;
+                int u=Sign(d)*Max(0,Abs(d)-t.Straight);
+                stream[j]=t.CrossingX+t.Bend(u);
+                widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
+                for(int i=0;i<Width;i++)
+                {
+                    int x=i-Radius, r=Max(Abs(x),Abs(z));
+                    int bank=Max(0,Min(z-coast[i],Abs(x-stream[j])-widths[j])-1);
+                    double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
+                    double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
+                    int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);
+                    int h=pine ? Min(3,Max(0,Abs(z)-3))+Max(0,r-12)
+                        : crown ? 6+Max(0,-x-9)+Max(0,Abs(z)-10) : Max(0,r-22);
+                    if(!pine && !crown) h=Min(h,4+Max(0,r-35));
+                    h=Min(h,outer+(crown ? 6 : 4));
+                    if(crown && x>stream[j]) h=Min(h,Max(0,r-14));
+                    int k=j*Width+i;
+                    h=Min(bank,Min(48,h));
+                    if(i>0) h=Min(h,heights[k-1]+1);
+                    if(j>0) h=Min(h,heights[k-Width]+1);
+                    heights[k]=(byte)h;
+                }
+            }
+            for(int k=Cells-1;k>=0;k--)
+            {
+                int h=heights[k];
+                if(k%Width<Width-1) h=Min(h,heights[k+1]+1);
+                if(k+Width<Cells) h=Min(h,heights[k+Width]+1);
+                heights[k]=(byte)h;
+            }
+        }
+    }
+
+    public partial class Town
+    {
+        public Valley Map;
+
+        public ValleyDefinition Definition => ValleyDefinition.For(Map);
+        public int CrossingX => Definition.CrossingX;
+        public int CrossingZ => Definition.CrossingZ;
+        ValleyTerrain Land => Definition.Terrain;
+        public int RiverX(int z) => Land.RiverX(z);
+        public int HalfWidth(int z) => Land.HalfWidth(z);
+        public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
+        public bool Water(int x,int z) => Land.Water(x,z);
+        public int Rise(int x,int z) => Land.Rise(x,z);
+        public bool LevelYard(int x,int z) => Land.LevelYard(x,z);
     }
 }

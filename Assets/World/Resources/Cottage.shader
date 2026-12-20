@@ -8,7 +8,7 @@ Shader "Valley/Cottage" {
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; };
  float _Arrange;
- float4 _Feet, _Seat, _Goal;
+ float4 _Feet, _Chest, _BedA, _BedB, _Goal;
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
@@ -38,13 +38,15 @@ Shader "Valley/Cottage" {
         float2 beam=1-smoothstep(float2(.64,.42),float2(.75,.53),abs(pane));
         beam*=smoothstep(.0,.068,abs(float2(abs(pane.x)-.24,pane.y)));
         c+=beam.x*beam.y*float3(.19,.15,.07);
-        float2 a=f-_Feet.xz,b=f-_Seat.xz;
-        c*=1-.42*exp(-dot(a,a)*9)-.38*exp(-dot(b,b)*7);
+        float2 a=f-_Feet.xz,b=f-_Chest.xz;
+        float2 d=(f-_BedA.xz)*float2(1,.7),e=(f-_BedB.xz)*float2(1,.7);
+        c*=1-.42*exp(-dot(a,a)*9)-.38*exp(-dot(b,b)*7)-.38*exp(-min(dot(d,d),dot(e,e))*5);
         float2 local=abs(frac(f/1.5+.5)-.5)*1.5;
         float edge=max(local.x,local.y);
         if(_Arrange>.5) {
             float2 tile=round(f/1.5);
-            bool locked=length(tile-_Feet.xz/1.5)<.2 || length(tile-float2(0,-1))<.2;
+            bool locked=length(tile-_Feet.xz/1.5)<.2 || length(tile-float2(0,-1))<.2 ||
+                length(tile-_Chest.xz/1.5)<.2 || length(tile-_BedA.xz/1.5)<.2 || length(tile-_BedB.xz/1.5)<.2;
             float3 tone=locked?float3(.36,.14,.08):float3(.81,1,.65);
             c=lerp(c,tone,.14+.72*smoothstep(.71,.74,edge));
             if(!locked && min(local.x,local.y)<.018 && edge<.118) c=tone;

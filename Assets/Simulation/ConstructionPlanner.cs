@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    // One result per advance, even when a frame contains several simulation steps.
+    public struct ConstructionChanges
+    {
+        public bool HallOrdered { get; internal set; }
+        public bool HallCompleted { get; internal set; }
+        public bool BridgeCompleted { get; internal set; }
+        public Kind? FirstProject { get; internal set; }
+    }
+
     public partial class Town
     {
         public int LayoutSeed, PlanningRound;
@@ -16,18 +25,92 @@ namespace Hills
             PlanningTicks = PlanningTicks * PlanningInterval / interval;
         }
 
+        void PlanConstruction(ref ConstructionChanges changes)
+        {
+            if (Steward < 0 || Temporary || DayTick >= NightTick) return;
+            // Found the camp on the first live tick, after the player has chosen
+            // a role. The workshop clock then runs while the crew builds the hall.
+            if (!HallReady && Sites[0].Suspended)
+            {
+                if (FoundHall()) changes.HallOrdered = true;
+                return;
+            }
+            if (++PlanningTicks < PlanningInterval) return;
+            PlanningTicks = 0;
+            var order = NextOrder();
+            if (order.Ready && Place(order.Project,order.X,order.Z))
+            {
+                PlanningRound++;
+                changes.FirstProject ??= order.Project;
+            }
+        }
+
+        // The council reads the same decision the steward will execute. Looking
+        // ahead never reserves supplies or advances the planning clock.
+        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
+        {
+            if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
+            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
+            if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
+            if(!HallReady)
+            {
+                if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
+                bool ready=CanSpendPlank(Kind.Hall);
+                return (Kind.Hall,0,0,0,ready,ready ? "Build the hall now · 1 plank" : "Hall needs one spare plank.");
+            }
+
+            var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
+            var choice = planner.Choose(Sites, Beds, Workers.Count, Day);
+            if (choice.Site >= 0)
+            {
+                var site = Sites[choice.Site];
+                return (choice.Project, choice.Site, site.X, site.Z, false, choice.Detail);
+            }
+            if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
+
+            var yard = planner.FindYard(choice.Project, Definition.Spacing, ClearForSteward);
+            if (!yard.HasValue)
+                return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
+            int seconds = (PlanningInterval-PlanningTicks+19)/20;
+            return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project} in {seconds}s");
+        }
+
+        bool ClearForSteward(Kind kind, int x, int z) =>
+            (!HasTarget || !Yard(x,z).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z);
+    }
+
+    // Home reviews and construction use the same deterministic tie breaker.
+    internal static class SettlementOrder
+    {
         // Stable tie breaks for one valley. Opening the council, looking ahead
         // and restoring a checkpoint never consume random numbers.
-        uint Preference(int key)
+        public static uint Preference(int seed, int round, int key)
         {
             unchecked
             {
-                uint h = (uint)LayoutSeed + (uint)PlanningRound * 0x85ebca6bu + (uint)key * 0x9e3779b9u;
+                uint h = (uint)seed + (uint)round * 0x85ebca6bu + (uint)key * 0x9e3779b9u;
                 h = (h ^ (h >> 16)) * 0x7feb352du;
                 h = (h ^ (h >> 15)) * 0x846ca68bu;
                 return h ^ (h >> 16);
             }
         }
+    }
+
+    // Only the caller can validate a footprint, advance time or commit an order.
+    internal readonly struct ConstructionPlanner
+    {
+        readonly int seed, round;
+        readonly HallSupply supply;
+
+        public ConstructionPlanner(int seed, int round, HallSupply supply)
+        {
+            this.seed = seed;
+            this.round = round;
+            this.supply = supply;
+        }
+
+        public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
+        uint Preference(int key) => SettlementOrder.Preference(seed, round, key);
 
         static int Fact(Kind kind) => 1 << (int)kind;
 
@@ -56,13 +139,13 @@ namespace Hills
                     {
                         Kind.Woodcutter => 0,
                         Kind.Sawmill => wood,
-                        Kind.Cottage => SparePlanks>0 ? 0 : timber,
+                        Kind.Cottage => supply.SparePlanks>0 ? 0 : timber,
                         Kind.Windmill => timber|Fact(Kind.Farm),
                         Kind.Bakery => timber|Fact(Kind.Windmill),
                         _ => timber
                     };
                     if((p.Facts & needs)!=needs) continue;
-                    int stone=Available(Good.Stone);
+                    int stone=supply.Available(Good.Stone);
                     if((p.Facts & ~start & Fact(Kind.Windmill))!=0) stone-=StoneCost(Kind.Windmill);
                     if(StoneCost(kind)>0 && stone<StoneCost(kind) && (p.Facts & Fact(Kind.Quarry))==0) continue;
                     int next=p.Facts|bit;
@@ -77,36 +160,14 @@ namespace Hills
             return Kind.Hall;
         }
 
-        void PlanConstruction()
+        public (Kind Project, int Site, bool Ready, string Detail) Choose(
+            IReadOnlyList<Site> sites, int beds, int population, int day)
         {
-            if (Steward < 0 || Temporary || DayTick >= NightTick) return;
-            // Found the camp on the first live tick, after the player has chosen
-            // a role. The workshop clock then runs while the crew builds the hall.
-            if (!HallReady && Sites[0].Suspended) { FoundHall(); return; }
-            if (++PlanningTicks < PlanningInterval) return;
-            PlanningTicks = 0;
-            var order = NextOrder();
-            if (order.Ready && Place(order.Project,order.X,order.Z)) PlanningRound++;
-        }
-
-        // The council reads the same decision the steward will execute. Looking
-        // ahead never reserves supplies or advances the planning clock.
-        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
-        {
-            if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
-            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
-            if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
-            if(!HallReady)
-            {
-                if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
-                bool ready=CanSpendPlank(Kind.Hall);
-                return (Kind.Hall,0,0,0,ready,ready ? "Build the hall now · 1 plank" : "Hall needs one spare plank.");
-            }
             int facts=0, pending=0;
-            for(int i=1;i<Sites.Count;i++)
+            for(int i=1;i<sites.Count;i++)
             {
-                Site s=Sites[i];
-                if(s.Suspended) return (s.Kind,i,s.X,s.Z,false,$"{s.Kind} paused");
+                Site s=sites[i];
+                if(s.Suspended) return (s.Kind,i,false,$"{s.Kind} paused");
                 if(!s.Complete)
                 {
                     if(pending==0) pending=i;
@@ -115,40 +176,50 @@ namespace Hills
             }
             int timber=Fact(Kind.Woodcutter)|Fact(Kind.Sawmill);
             int food=timber|Fact(Kind.Farm)|Fact(Kind.Windmill)|Fact(Kind.Bakery)|Fact(Kind.Quarry);
-            int goal=Beds==0 ? timber|Fact(Kind.Cottage) : food;
+            int goal=beds==0 ? timber|Fact(Kind.Cottage) : food;
             if(pending>0)
             {
                 // A manual blueprint can be waiting on the very supplier we
                 // need to order. Never duplicate an existing or paused yard.
-                Site s=Sites[pending];
-                bool plank=s.Planks==0 && !CanSpendPlank(s.Kind);
-                bool stone=s.Planks>0 && s.Stones<StoneCost(s.Kind) && Available(Good.Stone)==0;
+                Site s=sites[pending];
+                bool plank=s.Planks==0 && !supply.CanSpendPlank(s.Kind);
+                bool stone=s.Planks>0 && s.Stones<StoneCost(s.Kind) && supply.Available(Good.Stone)==0;
                 Kind supplier=plank ? PlanBuild(facts,timber) : stone ? Kind.Quarry : Kind.Hall;
-                if(supplier!=Kind.Hall && !Sites.Exists(site=>site.Kind==supplier))
-                    return OrderNearHall(supplier,$"For {s.Kind}");
-                return (s.Kind,pending,s.X,s.Z,false,$"{s.Kind} · {s.Status}");
+                if(supplier!=Kind.Hall && !HasSite(sites,supplier))
+                    return Propose(supplier,$"For {s.Kind}");
+                return (s.Kind,pending,false,$"{s.Kind} · {s.Status}");
             }
-            if((facts & food)==food && Beds>0)
+            if((facts & food)==food && beds>0)
             {
-                if(Beds>=Workers.Count) return (Kind.Hall,-1,0,0,false,"Everyone is housed. All workshops are open.");
-                if(Beds>=2*Day) return (Kind.Cottage,-1,0,0,false,"Next cottage tomorrow. Two beds per home.");
+                if(beds>=population) return (Kind.Hall,-1,false,"Everyone is housed. All workshops are open.");
+                if(beds>=2*day) return (Kind.Cottage,-1,false,"Next cottage tomorrow. Two beds per home.");
                 goal|=Fact(Kind.Cottage);
             }
             Kind project=PlanBuild(facts,goal);
-            if(project==Kind.Hall) return (project,-1,0,0,false,"No feasible construction plan.");
+            if(project==Kind.Hall) return (project,-1,false,"No feasible construction plan.");
             string purpose=project==Kind.Cottage ? "Two beds" : (facts & timber)!=timber ? "Timber" : "Supper";
-            return OrderNearHall(project,purpose);
+            return Propose(project,purpose);
         }
 
-        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) OrderNearHall(Kind kind,string purpose)
+        static bool HasSite(IReadOnlyList<Site> sites, Kind kind)
         {
-            if (!CanSpendPlank(kind)) return (kind,-1,0,0,false,Available(Good.Plank)==0 ?
+            for (int i=1; i<sites.Count; i++)
+                if (sites[i].Kind==kind) return true;
+            return false;
+        }
+
+        (Kind Project, int Site, bool Ready, string Detail) Propose(Kind kind, string purpose)
+        {
+            if (!supply.CanSpendPlank(kind)) return (kind,-1,false,supply.Available(Good.Plank)==0 ?
                 $"{kind} needs one hall plank." : $"{kind} waits while planks are saved for timber.");
             int stones = StoneCost(kind);
-            if (Available(Good.Stone)<stones)
-                return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
-            // Each mountain shelf has room for workshops four steps apart.
-            int spacing=Definition.Spacing;
+            if (supply.Available(Good.Stone)<stones)
+                return (kind,-1,false,$"{kind} needs stone · {supply.Available(Good.Stone)}/{stones} at hall");
+            return (kind, -1, true, purpose);
+        }
+
+        public (int X, int Z)? FindYard(Kind kind, int spacing, Func<Kind,int,int,bool> clear)
+        {
             for(int ring=spacing;ring<34;ring+=spacing)
             {
                 int bx=0,bz=0;
@@ -164,11 +235,9 @@ namespace Hills
                         if(rank>=best) continue;
                         uint offset=Preference(-key);
                         int left=x+(int)(offset%3)-1, top=z+(int)(offset/3%3)-1;
-                        bool Clear(int a,int b) => (!HasTarget || !Yard(a,b).Contains(TargetGX,TargetGZ)) &&
-                            CanPlace(kind,a,b);
-                        if(!Clear(left,top))
+                        if(!clear(kind,left,top))
                         {
-                            if(!Clear(x,z)) continue;
+                            if(!clear(kind,x,z)) continue;
                             left=x;
                             top=z;
                         }
@@ -176,10 +245,9 @@ namespace Hills
                         bx=left;
                         bz=top;
                     }
-                if(best<long.MaxValue)
-                    return (kind,-1,bx,bz,true,$"{purpose} · {kind} in {(PlanningInterval-PlanningTicks+19)/20}s");
+                if(best<long.MaxValue) return (bx,bz);
             }
-            return (kind,-1,0,0,false,$"No clear yard for a {kind}. Choose a site manually.");
+            return null;
         }
     }
 }

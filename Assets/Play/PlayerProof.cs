@@ -63,6 +63,27 @@ namespace Hills
             world.Size=zoom=narrow ? size*1.52f : size;
         }
 
+        void PackMineLogs(int braces)
+        {
+            var shed=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Logs>braces);
+            if(shed==null || town.MoveTo(shed.X,shed.Z+1)!="") throw new Exception("Find stocked rack");
+            Advance(24);
+            for(int i=0;i<=braces;i++)
+                if(!town.TakeLog(shed)) throw new Exception("Take log from rack");
+            town.MoveTo(0,1);
+            Advance(24);
+            if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
+        }
+
+        void CheckRack(int count,string shot)
+        {
+            FrameWorkshop(-7,3.5f,2.4f);
+            toast="";
+            int shown=Array.FindAll(world.GetComponentsInChildren<MeshRenderer>(),r=>r.name=="Stored fir").Length;
+            if(town.Sites[1].Logs!=count || shown!=count) throw new Exception($"Rack {shot}: {shown} visible, {town.Sites[1].Logs} stored");
+            Shot(shot);
+        }
+
         void ProofStep()
         {
             try
@@ -365,12 +386,13 @@ namespace Hills
                         Shot("FarSight");
                         break;
                     case 67:
-                        for(int i=0;i<200 && town.Hero==null;i++)
+                        // Hauling can occupy both night workers. Allow the next shift to arrive.
+                        for(int i=0;i<1400 && town.Hero==null;i++)
                         {
                             town.SendHero(town.Workers.FindIndex(town.Eligible),2);
                             Advance(.05f);
                         }
-                        if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit");
+                        if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit: "+town.BlockedJourney(2)+" at "+town.DayTick);
                         string journeyKey=ValleySave.Prefix+PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                         string intact=PlayerPrefs.GetString(journeyKey);
                         saved.Town.Hero.Cargo=Good.Bread;
@@ -712,7 +734,8 @@ namespace Hills
                         StartValley();
                         if(!town.Equip(Gear.Pickaxe)) throw new Exception("craft pickaxe");
                         Advance(600);
-                        if(!town.Transfer(Good.Log,true) || !town.HeadToMine()) throw new Exception("pack brace");
+                        PackMineLogs(1);
+                        if(!town.HeadToMine()) throw new Exception("pack brace");
                         Advance(24);
                         if(panel!=Panel.Mine || !town.Descend() || !town.MineOre()) throw new Exception("mine entry");
                         Advance(1);
@@ -930,7 +953,8 @@ namespace Hills
                         town.Suspend(1);
                         Map();
                         Advance(600);
-                        if(!town.Transfer(Good.Log,true) || !town.Transfer(Good.Log,true) || !town.HeadToMine())
+                        PackMineLogs(2);
+                        if(!town.HeadToMine())
                             throw new Exception("Two braces");
                         Advance(24);
                         if(!town.Descend() || !town.MineOre()) throw new Exception("Middle seam");
@@ -1025,7 +1049,7 @@ namespace Hills
                         foreach(bool near in new[]{true,false})
                         {
                             passer.Cargo=load;
-                            passer.HasPreviousFoot=false;
+                            passer.ClearPreviousFoot();
                             passer.OffsetX=passer.OffsetZ=0;
                             passer.X=-5+(near ? 1.25f : -1.25f);
                             passer.Z=near ? .75f : -1.75f;
@@ -1065,9 +1089,7 @@ namespace Hills
                         marta.Z-=direction.z*.15f;
                         marta.OffsetX=marta.OffsetZ=0;
                         marta.Task=Work.Out;
-                        marta.HasPreviousFoot=true;
-                        marta.PreviousFootX=marta.X-direction.x*.06f;
-                        marta.PreviousFootZ=marta.Z+direction.z*.06f;
+                        marta.SetPreviousFoot(marta.X-direction.x*.06f, marta.Z+direction.z*.06f);
                         marta.Cargo=sampleIndex<8 ? Good.None : Good.Log;
                         world.Focus(marta.X+.5f,marta.Z-.5f);
                         zoom=world.Size=.85f;
@@ -1082,7 +1104,7 @@ namespace Hills
                     case 297: case 298: case 299:
                         // Reuse the staged carrier to exercise both sides of the solid hall.
                         var carrier=town.Workers[0];
-                        carrier.HasPreviousFoot=false;
+                        carrier.ClearPreviousFoot();
                         carrier.X=frame==299 ? -2 : 0;
                         carrier.Z=frame==297 ? 1 : -2;
                         world.Focus(0,0);
@@ -1473,9 +1495,7 @@ namespace Hills
                             actor.Z=3+along;
                             actor.OffsetX=actor.OffsetZ=0;
                             actor.Task=Work.Out;
-                            actor.HasPreviousFoot=true;
-                            actor.PreviousFootX=actor.X+.04f;
-                            actor.PreviousFootZ=actor.Z-.04f;
+                            actor.SetPreviousFoot(actor.X+.04f, actor.Z-.04f);
                         }
                         world.Refresh(0);
                         world.Focus(2.42f,2.58f);
@@ -1701,6 +1721,7 @@ namespace Hills
                     case 371:
                         StartValley(saved);
                         Advance(3);
+                        if(!toast.StartsWith("Bridge ready")) throw new Exception("Missing bridge notice after restore");
                         if(!town.Inside(8,0) || !world.transform.Find("Bridge/Timber crossing"))
                             throw new Exception("Missing crossing after restore");
                         Shot("BridgeDone");
@@ -1737,6 +1758,7 @@ namespace Hills
                     case 375:
                         StartValley(saved);
                         Advance(5);
+                        if(!toast.StartsWith("Hall ready")) throw new Exception("Missing hall notice after restore");
                         if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
                             throw new Exception("Founding recovery");
                         difficulty=Difficulty.Hard;
@@ -1874,8 +1896,8 @@ namespace Hills
                         if(site!=1 || panel!=Panel.Map) throw new Exception("Cottage selection");
                         town.MoveTo(-5,1);
                         Advance(15);
-                        EnterCottage(town.Sites[1]);
-                        if(panel!=Panel.Cottage || world.View.enabled) throw new Exception("Room entry");
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || world.View.enabled) throw new Exception("Room entry");
                         Shot("CottageEmpty");
                         frame=419;
                         return;
@@ -1883,19 +1905,23 @@ namespace Hills
                         RoomTap(world.RoomPixel(4));
                         Advance(.4f);
                         Advance(.05f);
-                        placingStool=true;
+                        placing=Furnishing.Bed;
                         RoomTap(Vector2.zero);
-                        RoomTap(world.RoomPixel(CottageVisit.Door));
-                        if(!placingStool || visit.House.Stool!=-1 || visit.Feet!=4) throw new Exception("Room bounds");
+                        RoomTap(world.RoomPixel(RoomVisit.Door));
+                        if(placing!=Furnishing.Bed || !visit.Open(7) || visit.Feet!=4) throw new Exception("Room bounds");
                         Advance(.05f);
                         Shot("CottageGrid");
                         return;
                     case 421:
                         RoomTap(world.RoomPixel(3));
+                        placing=Furnishing.Bed;
+                        RoomTap(world.RoomPixel(2));
+                        placing=Furnishing.Chest;
+                        RoomTap(world.RoomPixel(8));
                         int enteredAt=town.DayTick;
                         RoomTap(world.RoomPixel(0));
                         for(int tick=0;tick<12;tick++) Advance(.1f);
-                        if(placingStool || visit.House.Stool!=3 || visit.Feet!=0 || !world.AtRoomCell(0) ||
+                        if(placing!=Furnishing.None || visit.House.Floor[3]!=Furnishing.Bed || visit.Feet!=0 || !world.AtRoomCell(0) ||
                            enteredAt==town.DayTick || !town.AtDoor(visit.House) || !Save())
                             throw new Exception("Room furnishing, clock and walking");
                         Shot("CottageFloor");
@@ -1908,18 +1934,124 @@ namespace Hills
                         return;
                     case 426:
                         StartValley(saved);
-                        EnterCottage(town.Sites[1]);
-                        if(panel!=Panel.Cottage || visit.House.Stool!=3) throw new Exception("Room restore");
-                        visit.Remove();
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || visit.House.Floor[3]!=Furnishing.Bed || visit.House.Floor[8]!=Furnishing.Chest)
+                            throw new Exception("Room restore");
+                        RoomTap(world.RoomPixel(3));
+                        UseFurniture();
+                        Back();
+                        if(confirmSleep || town.Day!=1 || panel!=Panel.Room) throw new Exception("Cancel sleep");
+                        UseFurniture();
+                        Shot("SleepPrompt");
+                        frame=439;
+                        return;
+                    case 440:
+                        WakeAtDawn();
+                        if(town.Day!=2 || town.DayTick!=0 || !town.AtDoor(visit.House)) throw new Exception("Sleep to dawn");
+                        RoomTap(world.RoomPixel(8));
+                        UseFurniture();
+                        var visitor=town.Workers[town.Controlled];
+                        if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
+                            !town.TransferChest(true,0,true,visit) || visitor.Chest[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                        Shot("RoomChest");
+                        return;
+                    case 441:
+                        Back();
+                        if(panel!=Panel.Room || !town.TransferChest(false,0,true,visit)) throw new Exception("Return from chest");
+                        visit.Remove(3);
                         var outsideRotation=world.View.transform.rotation;
                         world.TurnRoom(1);
-                        RoomTap(world.RoomPixel(CottageVisit.Door));
+                        RoomTap(world.RoomPixel(RoomVisit.Door));
                         if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
-                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Stool!=-1)
+                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[3]!=Furnishing.None)
                             throw new Exception("Room exit");
                         Debug.Log("VALLEY cottage visit passed");
+                        frame=426;
                         break;
                     case 427:
+                        StartValley();
+                        TakeCharge(false);
+                        if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Lodge placement");
+                        for(int tick=0;tick<2000 && town.Carried(Good.Log)==0;tick++) town.Tick(.05f);
+                        world.Refresh(0);
+                        if(town.Carried(Good.Log)!=1 || !Save() || saved==null) throw new Exception("Save incoming log");
+                        CheckRack(0,"RackEmpty");
+                        return;
+                    case 428:
+                        StartValley(saved);
+                        for(int tick=0;tick<600 && town.Sites[1].Logs==0;tick++) town.Tick(.05f);
+                        world.Refresh(.15f);
+                        CheckRack(1,"RackLanding");
+                        return;
+                    case 429:
+                        world.Refresh(.5f);
+                        CheckRack(1,"RackOne");
+                        return;
+                    case 430:
+                        for(int tick=0;tick<1800 && town.Sites[1].Logs<2;tick++) town.Tick(.05f);
+                        world.Refresh(.5f);
+                        CheckRack(2,"RackTwo");
+                        return;
+                    case 431:
+                        for(int tick=0;tick<24000 && town.Sites[1].Logs<Site.LogCapacity;tick++) town.Tick(.05f);
+                        world.Refresh(0,true);
+                        if(!Save() || saved==null) throw new Exception("Full rack save");
+                        StartValley(saved);
+                        CheckRack(Site.LogCapacity,"RackFull");
+                        return;
+                    case 432:
+                        if(!town.Place(Kind.Sawmill,-4,-1)) throw new Exception("Rack mill placement");
+                        for(int tick=0;tick<2000 && town.Sites[1].Logs==Site.LogCapacity;tick++) town.Tick(.05f);
+                        world.Refresh(0);
+                        if(!town.Workers.Exists(w=>w.Task==Work.HaulLog && w.Cargo==Good.Log) || !Save() || saved==null)
+                            throw new Exception("Sawmill pickup");
+                        CheckRack(Site.LogCapacity-1,"RackPickup");
+                        Debug.Log("VALLEY timber rack passed");
+                        return;
+                    case 433:
+                        SelectSite(1,true);
+                        Shot("VillageRack");
+                        return;
+                    case 434:
+                        Deselect();
+                        town.TakeControl(0);
+                        Advance(14);
+                        FrameRack(town.Sites[1]);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-7,4)+world.View.transform.up*1.15f));
+                        if(site!=1 || !Personal) throw new Exception("Resident rack picking");
+                        town.MoveTo(-7,5);
+                        Advance(20);
+                        if(!town.AtGate(town.Sites[1]) || !town.TakeLog(town.Sites[1])) throw new Exception("Resident rack pickup");
+                        world.Refresh(0);
+                        Shot("ResidentRack");
+                        return;
+                    case 435:
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || visit.House.Kind!=Kind.Woodcutter) throw new Exception("Shed visit");
+                        placing=Furnishing.Chest;
+                        RoomTap(world.RoomPixel(1));
+                        Advance(.05f);
+                        Shot("InsideWoodcutter");
+                        return;
+                    case 436:
+                        Back();
+                        if(!town.Place(Kind.Warehouse,5,0)) throw new Exception("Room warehouse site");
+                        Advance(40);
+                        foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
+                        {
+                            FrameWorkshop(door.X,door.Z,3.25f);
+                            Pick(world.View.WorldToScreenPoint(world.Ground(door.X,door.Z)+world.View.transform.up*1.15f));
+                            if(site!=town.Sites.IndexOf(door)) throw new Exception("Pick "+door.Kind);
+                            town.MoveTo(door.X,door.Z+1);
+                            Advance(25);
+                            EnterRoom(door);
+                            if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
+                                throw new Exception("Visit "+door.Kind);
+                            Back();
+                        }
+                        Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
+                        break;
+                    case 437:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }

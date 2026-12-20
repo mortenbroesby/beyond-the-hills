@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog }
 
     [Serializable]
     public class Recovery
@@ -20,7 +20,9 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public bool Complete, Suspended;
-        public int Stool=-1;
+        public Furnishing[] Floor=new Furnishing[9];
+        public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
+            Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
         public int CrewLimit=1;
         public bool Forester = true;
         public const int NeedsCare=120, Ripe=240;
@@ -37,6 +39,8 @@ namespace Hills
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
         public Good Ready;
         public int ReadyCount;
+        public const int LogCapacity=18;
+        public int Logs => Stores[(int)Good.Log];
         public int[] Stores = new int[8];
     }
 
@@ -51,8 +55,20 @@ namespace Hills
         public float FootX => X + OffsetX;
         public float FootZ => Z + OffsetZ;
         internal float DeltaX, DeltaZ;
-        internal float PreviousFootX, PreviousFootZ;
-        internal bool HasPreviousFoot;
+        // Interpolation samples are transient, outside the serialized worker fields.
+        public float PreviousFootX { get; private set; }
+        public float PreviousFootZ { get; private set; }
+        public bool HasPreviousFoot { get; private set; }
+
+        public void SetPreviousFoot(float x, float z, bool visible = true)
+        {
+            PreviousFootX = x;
+            PreviousFootZ = z;
+            HasPreviousFoot = visible;
+        }
+
+        public void ClearPreviousFoot() => HasPreviousFoot = false;
+
         public Work Task;
         public Good Cargo, Product;
         public int Field, FishingSkill;
@@ -94,6 +110,7 @@ namespace Hills
         public List<Recovery> Recoveries = new List<Recovery>();
         public int[] Stock = new int[8];
         public int Priority;
+        public int Haulers=1;
         public bool Recipe, BakeBiscuits;
         public double Fraction;
 
@@ -108,7 +125,15 @@ namespace Hills
             SpaceWorkers(true);
         }
 
+        HallSupply Supply => new HallSupply(Stock, Sites, Workers, Recoveries);
         public int Available(Good g) => Stock[(int)g];
+        public int Carried(Good g) => Supply.Carried(g);
+        public int Reserved(Good g) => Supply.Reserved(g);
+        public int BinLimit => Supply.BinLimit;
+        public int Overflow => Supply.Overflow;
+        public int SparePlanks => Supply.SparePlanks;
+        bool CanSpendPlank(Kind kind) => Supply.CanSpendPlank(kind);
+
         public int FreeHammers
         {
             get
@@ -125,25 +150,6 @@ namespace Hills
             foreach(var w in Workers)
                 if(w.SiteIndex==index && (w.Task==Work.Processing || w.Task==Work.Out)) count++;
             return count;
-        }
-
-        public int BinLimit
-        {
-            get
-            {
-                int limit=HallReady ? 12 : 4;
-                foreach(var s in Sites) if(s.Kind==Kind.Warehouse && s.Complete) limit+=12;
-                return limit;
-            }
-        }
-        public int Overflow
-        {
-            get
-            {
-                int count=0,limit=BinLimit;
-                foreach(int n in Stock) count+=Math.Max(0,n-limit);
-                return count;
-            }
         }
 
         public bool SetCrew(int index,int count)
@@ -165,27 +171,7 @@ namespace Hills
             return true;
         }
 
-        public int Carried(Good g)
-        {
-            int count = 0;
-            foreach (Worker w in Workers) if (w.Cargo == g) count++;
-            return count;
-        }
-
-        public int Reserved(Good g)
-        {
-            int count = 0;
-            foreach (Site site in Sites)
-            {
-                count += site.Stores[(int)g];
-                if (site.Ready == g) count += site.ReadyCount;
-            }
-            foreach (Recovery r in Recoveries) if (r.Good == g) count++;
-            foreach (Worker w in Workers) if (w.Task == Work.Recover && w.Product == g) count++;
-            return count;
-        }
-
-        public static int StoneCost(Kind kind) => kind == Kind.Bakery || kind == Kind.Windmill ? 2 : 0;
+        public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
 
         public bool CanPlace(Kind kind, int x, int z)
         {
@@ -309,9 +295,10 @@ namespace Hills
             MapRevision++;
         }
 
-        public void Tick(float seconds,float steerX=0,float steerZ=0)
+        public ConstructionChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
             if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+            var changes = new ConstructionChanges();
             Fraction += seconds * 20f;
             while (Fraction >= 1)
             {
@@ -319,14 +306,12 @@ namespace Hills
                 DailyLife();
                 GrowPlots();
                 GrowFields();
-                PlanConstruction();
+                PlanConstruction(ref changes);
                 foreach (Worker w in Workers)
                 {
-                    w.PreviousFootX = w.FootX;
-                    w.PreviousFootZ = w.FootZ;
-                    w.HasPreviousFoot = w.Task != Work.Sleeping;
+                    w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
                     float x = w.X, z = w.Z;
-                    Step(w,steerX,steerZ);
+                    Step(w,steerX,steerZ,ref changes);
                     w.DeltaX = w.X - x;
                     w.DeltaZ = w.Z - z;
                 }
@@ -346,33 +331,17 @@ namespace Hills
                     w.PickupZ = r.Z;
                     w.Revision = -1;
                 }
+                DispatchTimber();
+                reserveCrew=Haulers>0 && Workers.Count>(Controlled>=0 ? 2 : 1) &&
+                    Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended) &&
+                    Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete && !s.Suspended);
                 if (!HallReady) Assign(0);
                 if (Priority > 0) Assign(Priority);
                 for (int i = 1; i < Sites.Count; i++)
                     if (i != Priority) Assign(i);
                 StartVisit();
             }
-        }
-
-        bool Secured(Kind kind)
-        {
-            for (int i = 1; i < Sites.Count; i++)
-            {
-                Site s = Sites[i];
-                if (s.Kind != kind) continue;
-                if (s.Complete || (!s.Suspended && s.Planks > 0)) return true;
-                foreach (Worker w in Workers)
-                    if (w.SiteIndex == i && w.Cargo == Good.Plank) return true;
-            }
-            return false;
-        }
-
-        bool CanSpendPlank(Kind kind)
-        {
-            int floor = 0;
-            if (kind != Kind.Woodcutter && !Secured(Kind.Woodcutter)) floor++;
-            if (kind != Kind.Sawmill && !Secured(Kind.Sawmill)) floor++;
-            return Available(Good.Plank) > floor;
+            return changes;
         }
 
         static Good Output(Kind kind) => kind switch
@@ -394,6 +363,98 @@ namespace Hills
             _ => Good.None
         };
 
+        public int HaulerLimit => Math.Max(1,Workers.Count-(Controlled>=0 ? 1 : 0)-1);
+
+        public bool IsHauler(Worker worker)
+        {
+            int remaining=Math.Min(Haulers,HaulerLimit);
+            for(int i=Workers.Count-1;i>=0 && remaining>0;i--)
+            {
+                if(i==Controlled) continue;
+                if(Workers[i]==worker) return true;
+                remaining--;
+            }
+            return false;
+        }
+
+        Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
+            s.Kind==Kind.Woodcutter && s.Complete);
+
+        void DispatchTimber()
+        {
+            if(Haulers==0 || Available(Good.Log)>0 || Available(Good.Plank)>=BinLimit) return;
+            int free=Math.Min(Haulers,HaulerLimit);
+            foreach(var w in Workers)
+                if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
+            for(int i=1;i<Sites.Count && free>0;i++)
+            {
+                var mill=Sites[i];
+                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>0 || mill.Ready!=Good.None) continue;
+                bool busy=false;
+                foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
+                if(busy) continue;
+                var porter=Workers.Find(w=>w.Task==Work.Idle && IsHauler(w));
+                if(porter==null) return;
+                Site source=null;
+                int distance=int.MaxValue;
+                foreach(var shed in Sites)
+                {
+                    if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
+                    int available=shed.Logs;
+                    foreach(var w in Workers)
+                        if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+                    int trip=Math.Abs(shed.X-mill.X)+Math.Abs(shed.Z-mill.Z);
+                    if(available>0 && trip<distance) { source=shed; distance=trip; }
+                }
+                if(source==null) return;
+                porter.Task=Work.FetchLog;
+                porter.SiteIndex=i;
+                porter.PickupX=source.X;
+                porter.PickupZ=source.Z;
+                porter.Revision=-1;
+                mill.Status=porter.Status="Collecting a log";
+                free--;
+            }
+        }
+
+        public bool CanDeliverLog(Site s)
+        {
+            if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
+            if(s.Kind==Kind.Warehouse)
+            {
+                int spaceLeft=BinLimit-Available(Good.Log);
+                foreach(var carrier in Workers)
+                    if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft--;
+                return spaceLeft>0;
+            }
+            if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
+            int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : 1)-s.Logs;
+            int index=Sites.IndexOf(s);
+            foreach(var w in Workers)
+                if(w.SiteIndex==index && (w.Task==Work.Chop || w.Task==Work.FetchLog || w.Cargo==Good.Log)) space--;
+            return space>0;
+        }
+
+        public bool DeliverLog(Site s)
+        {
+            if(!CanDeliverLog(s)) return false;
+            var slots=Workers[Controlled].Slots;
+            int i=Array.FindIndex(slots,p=>p.Good==Good.Log && p.Fresh>0);
+            if(i<0) i=Array.FindIndex(slots,p=>p.Good==Good.Log);
+            FirSeeds+=slots[i].Remove(1).Fresh;
+            if(s.Kind==Kind.Warehouse) Stock[(int)Good.Log]++;
+            else s.Stores[(int)Good.Log]++;
+            return true;
+        }
+
+        public bool TakeLog(Site s)
+        {
+            if(!AtGate(s) || s.Kind!=Kind.Woodcutter || s.Logs<=0 || !Workers[Controlled].Add(Good.Log)) return false;
+            s.Stores[(int)Good.Log]--;
+            return true;
+        }
+
+        bool reserveCrew;
         void Assign(int index)
         {
             Site s = Sites[index];
@@ -417,7 +478,7 @@ namespace Hills
             {
                 if(w.SiteIndex==index && w.Task!=Work.Visit && w.Task!=Work.Sleeping && w.Task!=Work.Rest &&
                     (!staged || ++assigned>=s.CrewLimit)) return;
-                if (w.Task == Work.Idle && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
+                if (w.Task == Work.Idle && (!reserveCrew || !IsHauler(w)) && (free == null || (fishing ? w.FishingSkill>free.FishingSkill : w.Suitability(trade)>free.Suitability(trade)))) free = w;
             }
 
             if(fishing) { StaffHut(s,index,free); return; }
@@ -442,7 +503,7 @@ namespace Hills
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;
-                    if (Available(product) >= BinLimit)
+                    if (product!=Good.Log && Available(product) >= BinLimit)
                     {
                         s.Status = "Store full";
                         return;
@@ -462,6 +523,7 @@ namespace Hills
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
+            if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
             if (product == Good.Log && !ForestJob(s, free))
             {
                 s.Status = Trees.Count > 0 ? "Waiting for mature firs" :
@@ -534,7 +596,7 @@ namespace Hills
             return true;
         }
 
-        void Step(Worker w,float steerX,float steerZ)
+        void Step(Worker w,float steerX,float steerZ,ref ConstructionChanges changes)
         {
             if (w.Task == Work.Manual)
             {
@@ -560,7 +622,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if(w.Task==Work.Bridge) { FitBridge(w); return; }
+            if(w.Task==Work.Bridge) { FitBridge(w,ref changes); return; }
             if(w.Task==Work.Fishing) { Cast(w); return; }
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
@@ -595,6 +657,26 @@ namespace Hills
 
             if(w.Task==Work.Offering) { VisitKeeper(w); return; }
             Site s = Sites[w.SiteIndex];
+            if(w.Task==Work.FetchLog)
+            {
+                var shed=LogSource(w);
+                if(shed==null || shed.Suspended || shed.Logs==0) { w.GoHome(); return; }
+                if(!Walk(w,shed.X,shed.Z+1)) return;
+                shed.Stores[(int)Good.Log]--;
+                w.Cargo=Good.Log;
+                w.Task=Work.HaulLog;
+                w.Revision=-1;
+                s.Status=w.Status="Hauling to sawmill";
+                return;
+            }
+            if(w.Task==Work.HaulLog)
+            {
+                if(!Walk(w,s.X,s.Z+1)) return;
+                s.Stores[(int)Good.Log]++;
+                w.Cargo=Good.None;
+                w.GoHome();
+                return;
+            }
             if(w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) { WorkField(w,s); return; }
             if (w.Task == Work.Chop || w.Task == Work.Replant)
             {
@@ -608,15 +690,26 @@ namespace Hills
                     return;
                 }
                 if (!Walk(w,x,z) || --w.Timer > 0) return;
-                if (plant) PlantFir(x,z);
-                else FellFir(w,x,z);
-                w.GoHome();
+                if (plant) { PlantFir(x,z); w.GoHome(); return; }
+                FellFir(w,x,z);
+                w.Task=Work.Out;
+                w.Revision=-1;
+                s.Status=w.Status="Carrying to rack";
                 return;
             }
             if (w.Task == Work.Out)
             {
                 if(w.HammerPickup>0) { w.HammerPickup--; return; }
                 if (!Walk(w, s.X, s.Z + 1)) return;
+                if(s.Complete && s.Kind==Kind.Woodcutter)
+                {
+                    s.Stores[(int)Good.Log]++;
+                    w.Cargo=Good.None;
+                    if(w.CarriesSeed) FirSeeds++;
+                    w.CarriesSeed=false;
+                    w.GoHome();
+                    return;
+                }
                 if (!s.Complete)
                 {
                     if (w.Cargo == Good.Plank) s.Planks++;
@@ -654,7 +747,11 @@ namespace Hills
                 if(s.Progress<.99999f) return;
                 s.Progress=1;
                 s.Complete=true;
-                if(s.Kind==Kind.Hall) s.Status="Headquarters";
+                if(s.Kind==Kind.Hall)
+                {
+                    s.Status="Headquarters";
+                    changes.HallCompleted=true;
+                }
                 int finished=w.SiteIndex;
                 foreach(var builder in Workers)
                 {

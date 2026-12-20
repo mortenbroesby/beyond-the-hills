@@ -5,7 +5,7 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int Radius = 345, MaxCoord=Radius-1, Width = 2*Radius, Cells = Width * Width;
+        public const int Radius = ValleyTerrain.Radius, MaxCoord=Radius-1, Width = ValleyTerrain.Width, Cells = ValleyTerrain.Cells;
         // Shared memory of the valley. Only arrival, never issuing a route or
         // moving the camera, uncovers ground. Include water in the sight radius.
         public const int SightWords=(Cells+31)/32, RoadWords=(Cells+7)/8;
@@ -159,7 +159,7 @@ namespace Hills
             if(to<from) bit++;
             bool paved=!diagonal && (EdgesAt(roads,from)&(1<<bit))!=0;
             int flat=diagonal ? (stroll ? 21 : 13) : stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
-            return flat+Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
+            return flat+Land.Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
         }
         // Searches on a thread are serial. Keep only the backing array between trips.
         [ThreadStatic] static RouteFrontier frontier;
@@ -298,7 +298,7 @@ namespace Hills
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
             bool paved=Road(x,z);
             float length=MathF.Sqrt(dx*dx+dz*dz);
-            int uphill=Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length),paved);
+            int uphill=Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length),paved);
             float divisor=((paved ? 4 : 9)+uphill)*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.

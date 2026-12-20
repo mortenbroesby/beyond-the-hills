@@ -70,14 +70,14 @@ namespace Hills
                 foreach(var find in t.Finds)
                     if(find==null || !t.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(s==null || s.Stool < -1 || s.Stool>=9 || s.Stool==CottageVisit.Door ||
-                        (s.Stool>=0 && (!s.Complete || s.Kind!=Kind.Cottage)) ||
+                    if(s==null || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
-                if(t.FreeHammers<0) return null;
+                if(t.Haulers<0 || t.Haulers>8 || t.FreeHammers<0) return null;
                 for(int i=0;i<t.Sites.Count;i++)
                 {
                     var site=t.Sites[i];
+                    if(site.Kind==Kind.Woodcutter && (site.Logs<0 || site.Logs>(site.Complete ? Site.LogCapacity : 0))) return null;
                     if(site.CrewLimit<1 || site.CrewLimit>3 || (!site.Complete && t.Crew(i)>site.CrewLimit)) return null;
                 }
                 int faces=0;
@@ -85,6 +85,15 @@ namespace Hills
                 {
                     if(w.Face<0 || w.Face>=8 || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     if(!w.ValidPack()) return null;
+                    bool stacking=w.Task==Work.Out && w.Product==Good.Log && w.Cargo==Good.Log &&
+                        w.SiteIndex>0 && w.SiteIndex<t.Sites.Count && t.Sites[w.SiteIndex].Complete &&
+                        t.Sites[w.SiteIndex].Kind==Kind.Woodcutter && t.Sites[w.SiteIndex].Logs<Site.LogCapacity;
+                    if(w.Task==Work.FetchLog || w.Task==Work.HaulLog)
+                    {
+                        if(w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count ||
+                            t.Sites[w.SiteIndex].Kind!=Kind.Sawmill || !t.Sites[w.SiteIndex].Complete ||
+                            w.Cargo!=(w.Task==Work.FetchLog ? Good.None : Good.Log)) return null;
+                    }
                     bool construction=w.SiteIndex>=0 && w.SiteIndex<t.Sites.Count && !t.Sites[w.SiteIndex].Complete;
                     if(w.HammerPickup<0 || w.HammerPickup>Worker.PickupDuration ||
                         (w.HammerPickup>0 && (!w.BorrowedHammer || w.Task!=Work.Out))) return null;
@@ -109,7 +118,7 @@ namespace Hills
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
-                        (w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
+                        (w.CarriesSeed && !stacking && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }

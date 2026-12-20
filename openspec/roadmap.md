@@ -12,6 +12,10 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+[Usable rooms](changes/furnish-building-interiors/tasks.md) · [Visit five buildings](../README.md#go-inside), place private chests and use beds in cottages. The original stool trial is historical.
+
+[Woodcutter deliveries](changes/stack-woodcutter-logs/tasks.md) · The rack shows actual timber from the first deposit through sawmill pickup. Review [the two roles](../README.md#follow-a-log) on a phone.
+
 **[Enter a cottage](changes/enter-cottages/tasks.md)** · Check the black surround, four cutaway views, walking and furniture placement. Verify the same gate on exit and the existing beds in Village.
 
 [Resident implementation roadmap](resident-roadmap.md) · Personal storage, crafting and the first week. Next up are [permanent shops and mines](changes/sustain-valley-resources/design.md) on every map, with blank building interiors in parallel.

@@ -2,19 +2,47 @@ using System;
 
 namespace Hills
 {
+    public enum Furnishing { None, Bed, Chest }
+
     // Only the furnishing persists. The walker remains at the gate in world space.
-    public sealed class CottageVisit
+    public sealed class RoomVisit
     {
         public const int Door=7;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
-        public CottageVisit(Site house) { House=house; }
-        public bool CanStep(int cell) => cell>=0 && cell<9 && cell!=House.Stool &&
+        public RoomVisit(Site house) { House=house; }
+        public bool Open(int cell) => cell>=0 && cell<9 && House.Floor[cell]==Furnishing.None;
+        public static bool Valid(Site house)
+        {
+            var floor=house.Floor;
+            if(floor?.Length!=9 || floor[Door]!=Furnishing.None) return false;
+            int beds=0,chests=0;
+            foreach(var item in floor)
+            {
+                if(item==Furnishing.None) continue;
+                if(!house.Enterable) return false;
+                if(item==Furnishing.Chest) { if(++chests>1) return false; }
+                else if(item!=Furnishing.Bed || house.Kind!=Kind.Cottage || ++beds>2) return false;
+            }
+            if(beds+chests==0) return true;
+            var room=new RoomVisit(house);
+            for(int i=0;i<9;i++)
+            {
+                if(room.Open(i))
+                {
+                    if(i!=Door && room.NextStep(i)<0) return false;
+                }
+                else if(!(i%3>0 && room.Open(i-1)) && !(i%3<2 && room.Open(i+1)) &&
+                    !room.Open(i-3) && !room.Open(i+3)) return false;
+            }
+            return true;
+        }
+        public bool CanStep(int cell) => Open(cell) &&
             Math.Abs(cell%3-Feet%3)+Math.Abs(cell/3-Feet/3)==1;
         // Walk from the destination back to the visitor, one open neighbour at a time.
         public int NextStep(int destination)
         {
-            if(destination<0 || destination>=9 || destination==Feet || destination==House.Stool) return -1;
+            if(!Open(destination) || destination==Feet) return -1;
             var queue=new int[9];
             queue[0]=destination;
             int count=1, seen=1<<destination;
@@ -24,7 +52,7 @@ namespace Hills
                 if(CanStep(cell)) return cell;
                 for(int n=0;n<9;n++)
                 {
-                    if((seen & (1<<n))!=0 || n==House.Stool ||
+                    if((seen & (1<<n))!=0 || !Open(n) ||
                        Math.Abs(cell%3-n%3)+Math.Abs(cell/3-n/3)!=1) continue;
                     queue[count++]=n;
                     seen|=1<<n;
@@ -38,24 +66,40 @@ namespace Hills
             Feet=cell;
             return true;
         }
-        public bool Place(int cell)
+        public bool Place(int cell,Furnishing item)
         {
-            if(cell<0 || cell>=9 || cell==Door || cell==Feet || House.Stool!=-1) return false;
-            House.Stool=cell;
-            return true;
+            if(!Open(cell) || cell==Door || cell==Feet || item==Furnishing.None) return false;
+            House.Floor[cell]=item;
+            if(Valid(House)) return true;
+            House.Floor[cell]=Furnishing.None;
+            return false;
         }
-        public void Remove() => House.Stool=-1;
+        public void Remove(int cell)
+        {
+            if(cell>=0 && cell<9) House.Floor[cell]=Furnishing.None;
+        }
     }
     public enum Lesson { Off, Resident, Village, Harvest, Iron }
 
     public partial class Town
     {
-        public bool AtDoor(Site house)
+        public bool AtDoor(Site house) => house.Enterable && AtGate(house);
+
+        public bool SleepUntilMorning(RoomVisit room,int cell)
         {
-            if(Controlled<0 || HasTarget || Depth!=0 || house.Kind!=Kind.Cottage ||
+            if(room==null || !AtDoor(room.House) || room.House.Kind!=Kind.Cottage ||
+                cell<0 || cell>=9 || room.House.Floor[cell]!=Furnishing.Bed) return false;
+            int day=Day;
+            while(Day==day) Tick(.05f);
+            return true;
+        }
+
+        public bool AtGate(Site house)
+        {
+            if(!CanArrangePack ||
                 !house.Complete || !Sites.Contains(house)) return false;
             var w=Workers[Controlled];
-            return w.Task==Work.Manual && w.Steps==0 && w.X==house.X && w.Z==house.Z+1;
+            return w.X==house.X && w.Z==house.Z+1;
         }
 
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
@@ -123,7 +167,7 @@ namespace Hills
                 }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
                 if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
-                uint rank=Preference(Day*17+w.Face);
+                uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Day*17+w.Face);
                 if(leaving<0 || rank<best) { best=rank; leaving=i; }
             }
             if(leaving<0) return;
@@ -156,7 +200,7 @@ namespace Hills
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
                 if (w.Task==Work.Visit || w.Task==Work.StrollHome) visiting++;
-                if (w.Task!=Work.Idle) continue;
+                if (w.Task!=Work.Idle || (reserveCrew && IsHauler(w))) continue;
                 idle++;
                 if (guest==null) guest=w;
             }

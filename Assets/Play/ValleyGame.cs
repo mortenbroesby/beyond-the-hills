@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -134,7 +134,9 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Roles) { Open(Panel.Maps); return; }
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
-            if(panel==Panel.Cottage) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
+            if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
+            if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
+            if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
@@ -161,8 +163,17 @@ namespace Hills
             Map(); Deselect();
             site=index;
             Site s=town.Sites[index];
-            if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
+            if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
+            else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
             else if(focus) world.Focus(s.X,s.Z);
+        }
+
+        void FrameRack(Site shed)
+        {
+            world.Focus(shed.X,shed.Z);
+            world.Size=zoom=narrow ? 4.6f : 3.4f;
+            world.Pan(narrow ? Vector2.up*(Screen.height*.055f) :
+                Vector2.right*(Screen.width*.18f)-Vector2.up*(Screen.height*.09f));
         }
 
         void SelectWorker(int index)
@@ -289,9 +300,9 @@ namespace Hills
 #endif
             if(proof) { ProofStep(); return; }
             if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine || panel==Panel.Cottage)
+            if(panel==Panel.Mine || panel==Panel.Room)
             {
-                if(panel==Panel.Cottage) InputRoom();
+                if(panel==Panel.Room) InputRoom();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 Advance(Min(.25f,Time.unscaledDeltaTime));
                 return;
@@ -333,12 +344,9 @@ namespace Hills
             var resident=Personal ? town.Workers[town.Controlled] : null;
             bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
             bool delivering=resident!=null && resident.PersonalGrain;
-            bool founding=!town.HallReady;
-            bool waitingAtCamp=founding && town.Sites[0].Suspended;
             var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
             int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
             bool packing=town.PackHarvest;
-            int before=town.Sites.Count;
             bool asleep=!town.KeeperAwake;
             int gift=town.OfferingDay;
             bool seedShortage=town.FarmNeedsSeed;
@@ -347,21 +355,20 @@ namespace Hills
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
             int route=town.Destination;
             bool returning=town.FindInTransit;
-            int spans=town.Bridges.Count;
 #if VALLEY_PROFILE
             double tickStart=Time.realtimeSinceStartupAsDouble;
 #endif
-            if(seconds>0) town.Tick(seconds,drive.x,drive.y);
+            var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
 #if VALLEY_PROFILE
             tickTime=Time.realtimeSinceStartupAsDouble-tickStart;
 #endif
-            if(founding && town.HallReady)
+            if(construction.HallCompleted)
                 Notice(town.Steward>=0 && !town.Temporary
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
                     : "Hall ready · Build a woodcutter and sawmill for more planks");
-            else if(waitingAtCamp && !town.Sites[0].Suspended && town.Steward>=0)
+            else if(construction.HallOrdered && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered the village hall.");
-            if(town.Bridges.Count>spans) Notice("Bridge ready · The far bank is open");
+            if(construction.BridgeCompleted) Notice("Bridge ready · The far bank is open");
             if(town.Day!=day)
             {
                 if(tracked!=null) follow=town.Workers.IndexOf(tracked);
@@ -370,8 +377,8 @@ namespace Hills
                 else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
-            if(town.Sites.Count>before && town.Steward>=0)
-                Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
+            if(construction.FirstProject is Kind project && town.Steward>=0)
+                Notice(town.Workers[town.Steward].Name+" ordered a "+project.ToString().ToLowerInvariant()+".");
             if(resident!=null && Personal && resident==town.Workers[town.Controlled])
             {
                 if(!town.HasTarget && drive==Vector2.zero)
@@ -402,7 +409,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering || fishing) && !dragging)
+            if((walking || delivering || fishing) && !dragging && site<0)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
@@ -416,7 +423,7 @@ namespace Hills
 #if VALLEY_PROFILE
             refreshTime=Time.realtimeSinceStartupAsDouble-refreshStart;
 #endif
-            if(panel==Panel.Cottage) AdvanceRoom(dt);
+            if(panel==Panel.Room) AdvanceRoom(dt);
         }
 
         Vector2 press,last;
@@ -586,17 +593,17 @@ namespace Hills
                     // A ripe crop can project over the chest when the camera turns.
                     if(SelectHarvest(cell,at,point)) return;
                     if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
-                    // Only intercept taps on the cottage itself. Keep open ground walkable.
+                    // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
-                    int cottage=-1;
-                    for(int i=1;i<town.Sites.Count;i++)
+                    int building=-1;
+                    for(int i=0;i<town.Sites.Count;i++)
                     {
                         var house=town.Sites[i];
-                        if(house.Kind!=Kind.Cottage || !house.Complete) continue;
+                        if(!house.Enterable) continue;
                         float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
-                        if(distance<reach) { cottage=i; reach=distance; }
+                        if(distance<reach) { building=i; reach=distance; }
                     }
-                    if(cottage>=0) { SelectSite(cottage,false); return; }
+                    if(building>=0) { SelectSite(building,false); return; }
                     Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));

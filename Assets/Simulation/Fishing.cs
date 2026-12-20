@@ -28,7 +28,7 @@ namespace Hills
             for(int j=z-range;j<=z+range;j++)
                 Consider(RiverX(j)+side*(HalfWidth(j)+1),j);
             if(Definition.Coast.HasValue)
-                for(int i=x-range;i<=x+range;i++) Consider(i,Land.Coast[Row(i)]+1);
+                for(int i=x-range;i<=x+range;i++) Consider(i,Land.ShoreZ(i));
             px=sx;
             pz=sz;
             return best<=range*range;
