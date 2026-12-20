@@ -1,0 +1,3 @@
+- [ ] 1. Capture packaged removal and return work with a repeatable camera route.
+- [ ] 2. Check behavior and trial bounded reuse if supported by measurements.
+- [ ] 3. Compare timings and memory, verify ordinary players, document limitations and validate scope.
