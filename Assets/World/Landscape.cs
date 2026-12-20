@@ -163,6 +163,7 @@ namespace Hills
             dusk.enabled=night>0;
             if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",night);
             paint.SetFloat("_Lamps",night);
+            ovenPaint.SetFloat("_Lamps",night);
             // The sun is highest around noon. Keep the contact shade at night.
             float low=Abs(Clamp01(town.DayTick/(float)Town.SupperTick)*2-1);
             shade.SetVector("_Sun",new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0));
@@ -264,15 +265,35 @@ namespace Hills
             return tower;
         }
 
-        void TurnSails(float dt)
+        void RunMills(float dt)
         {
             if(dt<=0) return;
-            foreach(var worker in town.Workers)
+            for(int i=0;i<town.Sites.Count;i++)
             {
-                if(worker.Task!=Work.Processing || worker.Product!=Good.Flour || worker.SiteIndex<0) continue;
-                var mill=town.Sites[worker.SiteIndex];
-                if(mill.Kind==Kind.Windmill && mill.Complete && !mill.Suspended)
-                    houses[worker.SiteIndex].Find("Axle/Hub").Rotate(0,0,-38*dt);
+                var mill=town.Sites[i];
+                if(!mill.Complete || mill.Suspended ||
+                    (mill.Kind!=Kind.Sawmill && mill.Kind!=Kind.Windmill)) continue;
+                bool cutting=mill.Kind==Kind.Sawmill;
+                bool working=false;
+                foreach(var worker in town.Workers)
+                    if(worker.SiteIndex==i && worker.Task==Work.Processing &&
+                        worker.Product==(cutting ? Good.Plank : Good.Flour))
+                    {
+                        working=true;
+                        break;
+                    }
+                if(!cutting)
+                {
+                    if(working) houses[i].Find("Axle/Hub").Rotate(0,0,-38*dt);
+                    continue;
+                }
+                // The race keeps flowing between orders. Engage the blade
+                // only during a cut and leave each wheel at its own angle.
+                var face=houses[i].Find("Paint").GetComponent<MeshRenderer>();
+                face.GetPropertyBlock(props);
+                props.SetFloat("_WheelTime",Repeat(props.GetFloat("_WheelTime")+dt,240));
+                if(working) props.SetFloat("_CutTime",Repeat(props.GetFloat("_CutTime")+dt,12));
+                face.SetPropertyBlock(props);
             }
         }
 

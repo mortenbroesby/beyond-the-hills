@@ -103,6 +103,8 @@ The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. 
 
 The [riverside sheet](Assets/Resources/Riverside.png) pairs red and blue cottages with the timber crossing and granite outcrops. Keep both stone landings on the bridge path. The feet of a [traveller crossing](captures/BridgeWalk.png) should follow the deck. Carry diagonal paths through corners and leave strips of grass between separate routes.
 
+The [sawmill wheel](captures/Waterwheel.gif) turns with the water between orders. The blade follows the rail only while someone cuts planks. The [illustration shader](Assets/World/Resources/Illustration.shader) uses the 537 × 470 Nordic crop before the building is fitted to the ground. Keep the hub at (91, 326) and check the bucket lip against the falling water in [portrait](captures/PortraitWheel.png). Keep oven light local to the bread and stone arch.
+
 The [mill sheet](Assets/Resources/HarvestMill.png) separates the tower, sail assembly, wood cart and drying rack. Keep the hub on the tower axle. Turn the sails during flour production and hold them still with reduced motion. Check the [working mill](captures/Milling.png) at walking and village scale. Compare [evening windows](captures/Night.png) with daylight. Keep cottage gardens and stored goods clear of the entrance.
 
 ### What the camera test showed

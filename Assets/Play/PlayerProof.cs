@@ -9,7 +9,7 @@ namespace Hills
         bool proof;
 #if UNITY_STANDALONE_OSX
         string folder;
-        int frame;
+        int frame, wheelFrame;
         readonly float[] soundSamples=new float[1024];
         float peak;
         bool playerError;
@@ -58,6 +58,13 @@ namespace Hills
                 {
                     AudioListener.GetOutputData(soundSamples,0);
                     foreach(float sample in soundSamples) peak=Mathf.Max(peak,Mathf.Abs(sample));
+                }
+                if(frame==50 && Environment.GetEnvironmentVariable("VALLEY_WHEEL_FRAMES")=="1")
+                {
+                    if(wheelFrame==40) { Application.Quit(); return; }
+                    Shot($"Waterwheel{wheelFrame++:D2}");
+                    Advance(.05f);
+                    return;
                 }
                 switch(++frame)
                 {
@@ -145,6 +152,34 @@ namespace Hills
                     case 46: Settings(); Shot("Settings"); break;
                     case 47: SelectSite(2,false); Shot("Workshop"); break;
                     case 48: Map(); Deselect(); zoom=3.8f; world.Focus(-4,-1); break;
+                    case 50:
+                        toast="";
+                        world.Focus(narrow?-5.05f:-4.63f,narrow?-1.45f:-1.01f);
+                        world.Size=zoom=narrow?2.45f:1.55f;
+                        Shot("Wheel");
+                        break;
+                    case 51:
+                        var wheel=world.transform.Find("Sawmill/Paint").GetComponent<MeshRenderer>();
+                        var block=new MaterialPropertyBlock();
+                        float WheelTime()
+                        {
+                            wheel.GetPropertyBlock(block);
+                            return block.GetFloat("_WheelTime");
+                        }
+                        float beforeWheel=WheelTime();
+                        world.Refresh(.5f,true);
+                        world.Refresh(0);
+                        if(WheelTime()!=beforeWheel) throw new Exception("Wheel moved during pause or reduced motion");
+                        world.Refresh(.75f);
+                        if(WheelTime()-beforeWheel<.74f) throw new Exception("Stationary waterwheel");
+                        town.Sites[2].Suspended=true;
+                        world.Refresh(.5f);
+                        town.Sites[2].Suspended=false;
+                        if(WheelTime()-beforeWheel>.76f) throw new Exception("Suspended wheel moved");
+                        Debug.Log("VALLEY waterwheel turns and holds on pause, suspension and reduced motion");
+                        Shot("WheelTurning");
+                        break;
+                    case 52: world.Size=zoom=3.8f; world.Focus(-4,-1); break;
                     case 57:
                         foreach(float span in new[]{2.4f,7.5f,16f,24f}) { world.Size=span; world.VerifyFoundations(); }
                         world.Size=zoom; Shot("Mill"); break;

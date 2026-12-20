@@ -14,7 +14,7 @@ namespace Hills
         float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
-        Material paint, lowPaint, shade, terrain;
+        Material paint, lowPaint, shade, terrain, millPaint, ovenPaint;
         Material[] materials;
         Mesh quad;
         Transform preview;
@@ -49,7 +49,7 @@ namespace Hills
             // Shadows, reeds and stones sit under the mist. Upright paintings
             // keep their silhouettes and take their haze from the ground anchor.
             lowPaint=Keep(new Material(paint) {renderQueue=2015});
-            materials = new[] {terrain,paint,shade,lowPaint};
+
             quad = Keep(new Mesh { name = "Illustration" });
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
@@ -57,6 +57,13 @@ namespace Hills
             foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Workshops","VillagersA","VillagersB","Clover","Visitors","StoneTroll","Riverside","HarvestMill"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
+            // Clone after the discovery mask is bound. Only workshops pay for
+            // mechanical motion or firelight in the illustration shader.
+            millPaint=Keep(new Material(paint));
+            millPaint.EnableKeyword("MILLWORK");
+            ovenPaint=Keep(new Material(paint));
+            ovenPaint.EnableKeyword("BAKEHOUSE");
+            materials = new[] {terrain,paint,shade,lowPaint,millPaint,ovenPaint};
             Figures();
             Refresh(0);
         }
@@ -105,7 +112,7 @@ namespace Hills
             Roads();
             Gardens();
             Buildings();
-            TurnSails(reduced ? 0 : delta);
+            RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);
             VillagerMarker();
             Wildlife(reduced);
@@ -182,7 +189,9 @@ namespace Hills
             bool surveyed=Eaves.ContainsKey((sheet,tile)) || (sheet=="Riverside" && tile<2);
             var pivot=surveyed ? FloorPivot(sheet,tile,rect,width,flip) : new Vector2(.5f,tree ? .055f : .155f);
             if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
-            Frame(Draw("Paint",Foundation(sheet,tile,rect),rock ? lowPaint : paint,root),sheet,rect,width,
+            var ink=sheet=="Nordic" && tile==1 ? millPaint :
+                sheet=="Nordic" && tile==2 ? ovenPaint : rock ? lowPaint : paint;
+            Frame(Draw("Paint",Foundation(sheet,tile,rect),ink,root),sheet,rect,width,
                 pivot,flip:flip,
                 sway:tree ? .012f : 0,cast:cast,tone:tone);
             if (rock && radius>0) Shadow(root,radius);
