@@ -13,6 +13,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -21,6 +22,8 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && startsWith(inputs.tag, 'valley-')
+    env:
+      SITE_ARTIFACT: github-pages-${{ github.run_attempt }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -44,11 +47,29 @@ jobs:
           jq -e --arg version "$TAG" --arg sha "$sha" '.version == $version and .commit == $sha' site/version.json
           if [[ $GITHUB_EVENT_NAME == push ]]; then test "$sha" = "$GITHUB_SHA"; fi
           grep -Fq "?v=$sha" site/index.html
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - id: upload
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: ${{ env.SITE_ARTIFACT }}
           path: site
+      - name: Wait for Pages artifact indexing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for attempt in {1..12}; do
+            sleep 5
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE_ARTIFACT" \
+                --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fx "$ARTIFACT_ID"; then
+              exit 0
+            fi
+          done
+          echo "Pages artifact $ARTIFACT_ID was not listed" >&2
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ env.SITE_ARTIFACT }}
       - name: Verify the deployed release on both domains
         run: |
           sha=$(jq -r .commit site/version.json)

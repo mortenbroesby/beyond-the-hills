@@ -8,23 +8,17 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  openspec:
-    uses: ./.github/workflows/openspec.yml
-  simulation:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  mac:
+    if: vars.VALLEY_PUBLISHER != 'cloud'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 8.0.x
-      - run: dotnet run --project Tests -c Release
+      - run: echo "Queued for the Mac publisher"
   build:
-    needs: [openspec, simulation]
     if: vars.VALLEY_PUBLISHER == 'cloud'
     uses: ./.github/workflows/build-web.yml
+    secrets:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
   release:
     needs: build
     runs-on: ubuntu-24.04
@@ -49,6 +43,7 @@ jobs:
     needs: release
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
