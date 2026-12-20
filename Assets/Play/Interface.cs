@@ -145,8 +145,9 @@ namespace Hills
             if(Time.unscaledTime<toastUntil && toast.Length>0 && (panel==Panel.Map || panel==Panel.Settings))
             {
                 float width=Min(W-24,520);
-                FramePanel(new Rect((W-width)/2,72,width,46));
-                Label((W-width)/2+6,72,width-12,46,toast,16,true,Cream);
+                float y=FirstHarvest && panel==Panel.Map ? 106 : 72;
+                FramePanel(new Rect((W-width)/2,y,width,46));
+                Label((W-width)/2+6,y,width-12,46,toast,16,true,Cream);
             }
 
         }
@@ -198,12 +199,6 @@ namespace Hills
         {
             void Disc(Vector2 p,float radius,Color colour) =>
                 Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),colour,radius);
-            if(town.HasTarget && town.Tool==PlotKind.Walk)
-            {
-                var pixel=world.View.WorldToScreenPoint(world.Ground(Town.Parent(town.TargetGX),Town.Parent(town.TargetGZ)));
-                var p=HudPoint(pixel);
-                Disc(p,9,Ink); Disc(p,7,Gold); Disc(p,4,Pine);
-            }
             if(!Input.touchSupported) return;
             var c=StickCentre;
             var knob=steering?c+thumb:c;

@@ -60,6 +60,8 @@ A full swing at depth three extracts three ore. If that much will not fit, [chip
 
 [26 · Camera](game-design.md#decision-26), [28 · Time](game-design.md#decision-28) and [30 · Sandbox](game-design.md#decision-30)
 
+- [x] Teach the [first harvest](README.md#your-first-supper) through walking, a real wild patch, a [suggested plot](captures/FirstSoil.png), harvest and delivery. Keep confirmation and the option to choose a different plot.
+- [x] Steer continuously across the meadow without a destination dot. Verify changes of direction, letting go, crossing the bridge, restoring between cells and returning to a tapped route in the [simulation](Tests/Program.cs) and [player](Assets/Play/PlayerProof.cs).
 - [x] Offer optional, state-aware help beyond the first harvest. Point to a real action, let the player perform it, and stop showing completed advice. Hide and resume help without losing progress.
 - [x] Replay personal-first and settlement-first routes with guidance on and off. Verify the same economy, movement, supper, camera and explicit dismissal across both routes.
 

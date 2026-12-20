@@ -249,7 +249,7 @@ namespace Hills
             MapRevision++;
         }
 
-        public void Tick(float seconds)
+        public void Tick(float seconds,float steerX=0,float steerZ=0)
         {
             if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
             Fraction += seconds * 20f;
@@ -265,7 +265,7 @@ namespace Hills
                     w.PreviousFootZ = w.FootZ;
                     w.HasPreviousFoot = w.Task != Work.Sleeping;
                     float x = w.X, z = w.Z;
-                    Step(w);
+                    Step(w,steerX,steerZ);
                     w.DeltaX = w.X - x;
                     w.DeltaZ = w.Z - z;
                 }
@@ -462,11 +462,11 @@ namespace Hills
             return true;
         }
 
-        void Step(Worker w)
+        void Step(Worker w,float steerX,float steerZ)
         {
             if (w.Task == Work.Manual)
             {
-                StepControl(w);
+                StepControl(w,steerX,steerZ);
                 return;
             }
             if (w.Task == Work.Idle || w.Task == Work.Sleeping) return;

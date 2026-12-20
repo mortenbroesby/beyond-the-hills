@@ -13,6 +13,7 @@ namespace Hills
         {
             var valley = new Town { LayoutSeed=seed, PackedSupper=true };
             valley.TakeControl(valley.Player);
+            valley.SpaceWorkers(true);
             valley.Appoint(1);
             return valley;
         }
@@ -39,7 +40,7 @@ namespace Hills
 
         public const int PackSize = 6;
         public bool AtHall => Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
-            Workers[Controlled].X == 0 && Workers[Controlled].Z == 1 && !HasTarget;
+            Parent(Fine(Workers[Controlled].X)) == 0 && Parent(Fine(Workers[Controlled].Z)) == 1 && !HasTarget && Workers[Controlled].Steps==0;
 
         public int SparePlanks => Math.Max(0, Available(Good.Plank) -
             (Secured(Kind.Woodcutter) ? 0 : 1) - (Secured(Kind.Sawmill) ? 0 : 1));

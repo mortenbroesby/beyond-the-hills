@@ -27,12 +27,17 @@ small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
 .track:before{left:-6px}.track:after{right:-6px}
 #fill{height:100%;background:linear-gradient(#fff6c1,#efab39);box-shadow:0 0 9px #ffa539;transform-origin:left;transform:scaleX(0);transition:transform .3s}
 @media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 3px}strong{font-size:20px}}
-@media(prefers-reduced-motion:reduce){output,#fill{transition:none}}
+/* A handful of lights above the lantern. Keep progress tied to real loading. */
+.glow{position:absolute;left:42%;top:58%;width:4px;height:4px;border-radius:50%;background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 11px 3px #efa72f99;opacity:0;animation:drift 5s ease-in-out infinite;pointer-events:none}
+.glow:nth-child(2){left:55%;top:61%;animation-delay:-2.7s;animation-duration:6s}
+.glow:nth-child(3){left:48%;top:56%;animation-delay:-1.4s;animation-duration:4.7s}
+@keyframes drift{0%{transform:translate(0,8px)}26%{opacity:.9}55%{transform:translate(11px,-10px);opacity:.4}70%{opacity:.85}100%{transform:translate(-5px,-30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){output,#fill{transition:none}.glow{display:none;animation:none}}
 </style>
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small></section></output>
+<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small></section></output>
 </main>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>

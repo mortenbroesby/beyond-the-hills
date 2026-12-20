@@ -193,11 +193,23 @@ namespace Hills
             return "";
         }
 
-        void StepControl(Worker w)
+        void StepControl(Worker w,float steerX,float steerZ)
         {
             if (Depth > 0) { StepMine(w); return; }
+            if(steerX!=0 || steerZ!=0)
+            {
+                HasTarget=HeadingUnderground=PackHarvest=false;
+                ChopTicks=0;
+                Tool=PlotKind.Walk;
+                w.Steps=w.Cursor=0;
+                w.Path.Clear();
+                w.Revision=-1;
+                WalkFree(w,steerX,steerZ);
+                return;
+            }
             if (!HasTarget)
             {
+                if(Tool==PlotKind.Walk) w.Status="Under your control";
                 // Finish a step interrupted during takeover, then wait on the cell.
                 if (w.Steps > 0) Walk(w, CellX(w.Path[w.Cursor]), CellZ(w.Path[w.Cursor]));
                 return;
@@ -205,7 +217,7 @@ namespace Hills
             int x = Parent(TargetGX), z = Parent(TargetGZ);
             if (!Walk(w, x, z))
             {
-                if (w.Steps == 0 && w.Path.Count == 0)
+                if (w.Steps == 0 && w.Path.Count == 0 && w.Revision==MapRevision)
                 {
                     HasTarget = false;
                     HeadingUnderground = false;

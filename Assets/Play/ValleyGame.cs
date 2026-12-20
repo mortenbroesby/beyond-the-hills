@@ -73,7 +73,6 @@ namespace Hills
             {
                 FocusResident();
                 world.Size=zoom;
-                Notice("You’re "+town.Workers[town.Player].Name+". "+town.Workers[town.Steward].Name+" runs the village. Tap your portrait for tools.");
             }
         }
 
@@ -258,14 +257,17 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             bool had=town.Recipe;
-            bool walking=Personal && town.HasTarget && town.Tool==PlotKind.Walk;
+            Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
+            stickInput=Vector2.zero;
+            bool walking=drive!=Vector2.zero || (Personal && town.HasTarget && town.Tool==PlotKind.Walk);
             bool gathering=Personal && town.HasTarget && town.Tool==PlotKind.Gather;
+            bool sowing=FirstHarvest && town.HasTarget && town.Tool==PlotKind.Plant && !town.Plots.Exists(p=>p.Kind==PlotKind.Plant);
             int before=town.Sites.Count;
             bool seedShortage=town.FarmNeedsSeed;
             int dayTick=town.DayTick, day=town.Day;
             Worker tracked=follow>=0 ? town.Workers[follow] : null;
             Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
-            if(seconds>0) town.Tick(seconds);
+            if(seconds>0) town.Tick(seconds,drive.x,drive.y);
             if(town.Day!=day)
             {
                 if(tracked!=null) follow=town.Workers.IndexOf(tracked);
@@ -276,7 +278,13 @@ namespace Hills
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(town.Sites.Count>before && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+town.Sites[before].Kind.ToString().ToLowerInvariant()+".");
-            if(gathering && !town.HasTarget) Notice(town.Workers[town.Controlled].Status);
+            if(gathering && !town.HasTarget)
+            {
+                if(FirstHarvest && town.FoundSeeds && gardenTool==PlotKind.Gather) Choose(PlotKind.Walk);
+                Notice(town.Workers[town.Controlled].Status);
+            }
+            if(sowing && !town.HasTarget && gardenTool==PlotKind.Plant && town.Plots.Exists(p=>p.Kind==PlotKind.Plant))
+                Choose(PlotKind.Walk);
             if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
                 Notice($"Supper · {town.LastSupper} of {town.Workers.Count} fed. Open the day menu for details.");
@@ -307,20 +315,18 @@ namespace Hills
         Vector2 StickCentre => new Vector2(76,H-88);
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
 
-        // Walk one route step per command. Use the actual camera axes, so the
-        // thumb always points along the projected direction on the ground.
+        Vector2 stickInput;
+        // Project the requested bearing onto the level ground plane. A screen
+        // direction keeps its bearing on hills and at every zoom.
         void Steer(Vector2 delta)
         {
             thumb=Vector2.ClampMagnitude(delta,36);
-            if(delta.sqrMagnitude<100 || paused || town.HasTarget) return;
-            var w=town.Workers[town.Controlled];
-            if(w.Task!=Work.Manual) return;
-            var origin=world.Ground(w.X,w.Z);
-            var pixel=world.View.WorldToScreenPoint(origin);
-            var at=world.GroundAt(new Vector2(pixel.x+delta.x*scale,pixel.y-delta.y*scale));
-            var step=new Vector2(at.x-w.X,at.y-w.Z);
-            step/=Max(.0001f,Max(Abs(step.x),Abs(step.y)));
-            town.MoveTo(RoundToInt(w.X)+RoundToInt(step.x),RoundToInt(w.Z)+RoundToInt(step.y));
+            float strength=InverseLerp(6,36,thumb.magnitude);
+            if(strength==0 || paused || town.Workers[town.Controlled].Task!=Work.Manual) return;
+            var view=world.View.transform;
+            var ray=view.right*thumb.x-view.up*thumb.y;
+            var level=ray-view.forward*(ray.y/view.forward.y);
+            stickInput=new Vector2(level.x,-level.z).normalized*strength;
         }
         void InputMap()
         {

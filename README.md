@@ -14,7 +14,7 @@ In this development build, **Play** starts you as [Marta](captures/Arrival.png).
 
 Tap the sleeping troll for [village commands](captures/Commands.png). To plan the whole opening yourself, [take control](#leave-someone-in-charge). Open **Build**, select a workshop, tap the meadow and confirm **Build here**. Drag to move the map. Pinch or scroll to zoom. Wide layouts also show zoom buttons in the command panel. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The 69 × 69 grid extends across the river. Build on either bank and watch workers take the bridge. Roads stay on land except at that crossing.
 
-The [mist](captures/Habitats.png) marks unexplored land. It fades into black [beyond the explored paths](captures/PortraitValley.png). Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
+The [mist](captures/Habitats.png) marks unexplored land. It fades into black [beyond the explored paths](captures/PortraitValley.png). Start with the area within 13 walking steps of the hall. As a villager, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need more stone than you start with. Workers choose jobs, move one load at a time and return products to the hall.
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods. Try **Road** between two busy points. Roads shorten trips and can run along a workshop’s entrance but cannot cross the building itself or planted ground.
@@ -22,7 +22,13 @@ The [mist](captures/Habitats.png) marks unexplored land. It fades into black [be
 
 ### Your first supper
 
-Choose **[Show patch](captures/Lesson.png)** to find wild seeds. Tap the **Seeds** marker and confirm **Gather**. When you arrive, choose **Plant**, tap clear ground and confirm. When the grain turns gold, **Show crop** brings you back. Harvest it and choose **To hall**. If you pack the grain instead, take it home and give it to the hall to release its seed.
+Liv offers a five-step [first harvest](captures/Arrival.png) when you arrive as Marta. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
+
+1. Drag the stick, use WASD or tap a path to [take your first steps](captures/FirstSteps.png).
+2. Choose **[Show patch](captures/Lesson.png)**. Tap **Seeds** in the meadow and confirm **Gather**.
+3. Choose **[Find soil](captures/FirstSoil.png)**. Tap **Plant** to spend one grain seed, or pick another spot. The stick returns while the crop grows. Check **Council** to see what Liv plans next.
+4. When the grain turns gold, **Show crop** selects it for harvest. Choose **To hall** to deliver it or **Pack** to carry it yourself.
+5. If you packed the grain, **Go home** and give it to the hall to release its seed. Open **Village life** to see who needs food and shelter.
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, open your portrait or the troll menu, tap the day at the top left and choose **Show tips**. The setting is saved with the valley.
 
@@ -145,7 +151,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) drives production code with accelera
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The [morning scene](Assets/Resources/Morning.jpg) frames the phone menu. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. Three fireflies drift above the lantern during loading. The lights stay off when the device requests reduced motion. The [morning scene](Assets/Resources/Morning.jpg) frames the phone menu. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the original recordings with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 

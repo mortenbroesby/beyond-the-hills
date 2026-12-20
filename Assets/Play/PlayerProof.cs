@@ -201,21 +201,27 @@ namespace Hills
                         if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("walk");
                         break;
                     case 95:
+                        var pilot=town.Workers[town.Controlled];
+                        town.MoveTo(6,1);
                         Steer(Vector2.right*36);
-                        Advance(2);
-                        if(town.Workers[0].X!=3 || town.Workers[0].Z!=4) throw new Exception("stick right");
+                        Advance(.5f);
+                        if(town.HasTarget || pilot.X<=2.6f || pilot.Z<=3.6f) throw new Exception("stick right");
                         Steer(Vector2.left*36);
-                        Advance(2);
-                        if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick left");
+                        Advance(.5f);
+                        if(Mathf.Abs(pilot.X-2)+Mathf.Abs(pilot.Z-3)>.001f) throw new Exception("stick left");
                         break;
                     case 96:
                         // The touch stick uses GUI coordinates, positive down.
+                        var walker=town.Workers[town.Controlled];
                         Steer(new Vector2(0,-36));
-                        Advance(2);
-                        if(town.Workers[0].X!=3 || town.Workers[0].Z!=2) throw new Exception("stick up");
+                        Advance(.5f);
+                        if(walker.X<=2.6f || walker.Z>=2.4f) throw new Exception("stick up");
                         Steer(new Vector2(0,36));
-                        Advance(2);
-                        if(town.Workers[0].X!=2 || town.Workers[0].Z!=3) throw new Exception("stick down");
+                        Advance(.5f);
+                        float stopped=walker.X;
+                        Advance(.25f);
+                        if(walker.X!=stopped || Mathf.Abs(walker.X-2)+Mathf.Abs(walker.Z-3)>.001f)
+                            throw new Exception("stick down or release");
                         break;
                     case 97:
                         Magnify(.01f);
@@ -428,8 +434,14 @@ namespace Hills
                         break;
                     case 180:
                         StartValley();
-                        ShowPatch();
+                        Steer(Vector2.right*36);
+                        Advance(.5f);
+                        if(!town.Walked || !Save()) throw new Exception("Guided walk");
+                        StartValley(saved);
+                        if(!town.Walked) throw new Exception("Restore guided walk");
                         break;
+                    case 181: toast=""; Shot("FirstSteps"); break;
+                    case 182: ShowPatch(); break;
                     case 183:
                         toast="";
                         Shot("Lesson");
@@ -440,13 +452,20 @@ namespace Hills
                         ConfirmSpot();
                         Advance(8);
                         if(!town.FoundSeeds) throw new Exception("guided gather");
-                        Choose(PlotKind.Plant);
-                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,-3)));
+                        if(!WalkingMode) throw new Exception("Return from gathering");
+                        SuggestPlot();
+                        if(!gardenCell.HasValue || spotIssue!=null) throw new Exception("Suggested soil");
+                        break;
+                    case 185:
+                        Shot("FirstSoil");
+                        break;
+                    case 186:
                         ConfirmSpot();
                         Advance(32);
                         if(town.Plots.Count!=1 || !town.Plots[0].Ripe) throw new Exception("guided sow");
+                        if(!WalkingMode) throw new Exception("Return from sowing");
                         Choose(PlotKind.Harvest);
-                        Pick(world.View.WorldToScreenPoint(world.Ground(-3,-3)));
+                        SelectSpot(new Vector2Int(town.Plots[0].GX,town.Plots[0].GZ));
                         ConfirmSpot();
                         Advance(8);
                         if(!town.DeliveredGrain) throw new Exception("guided grain");

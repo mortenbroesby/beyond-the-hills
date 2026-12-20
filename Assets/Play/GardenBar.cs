@@ -111,6 +111,12 @@ namespace Hills
             bool ready=gardenCell.HasValue && spotIssue==null;
             string action=gardenTool==PlotKind.Clear?"Clear":direct?"Place":GardenTools[(int)gardenTool];
             string detail=spotIssue ?? (ready?"Tap another spot to move": "Tap the ground to choose a spot");
+            if(FirstHarvest && ready)
+            {
+                if(gardenTool==PlotKind.Gather) detail="Gather wild grain and fir seeds here.";
+                if(gardenTool==PlotKind.Plant) detail="Plant 1 seed here or tap another spot.";
+                if(gardenTool==PlotKind.Harvest) detail="To hall delivers the grain and returns its seed.";
+            }
             if(Personal && !gardenCell.HasValue)
             {
                 var worker=town.Workers[town.Controlled];

@@ -136,19 +136,59 @@ namespace Hills
             return cost < 0 ? -1 : cost / 20f;
         }
 
+        // The stick supplies a velocity for this tick only. Sweep each axis
+        // separately so a diagonal push can slide along a wall or riverbank.
+        void WalkFree(Worker w,float dx,float dz)
+        {
+            int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
+            float divisor=(Road(x,z) ? 4 : 9)*Math.Max(1,MathF.Sqrt(dx*dx+dz*dz));
+            float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
+            int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
+            bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);
+            if(a!=x && !Open(a,z)) { a=x; nextX=w.X; }
+            if(b!=z && (!Open(x,b) || !Open(a,b))) { b=z; nextZ=w.Z; }
+            if(x!=a || z!=b)
+            {
+                Link(Cell(x,z),Cell(a,b));
+                Arrive(a,b);
+                Walked=true;
+            }
+            w.X=nextX;
+            w.Z=nextZ;
+        }
+
+        public bool Walked;
+
+        void Arrive(int x,int z)
+        {
+            Reveal(x,z,7);
+            if(Traffic[Cell(x,z)]++ < 6) TrailRevision++;
+        }
+
         bool Walk(Worker w, int x, int z)
         {
             bool stroll = w.Task==Work.Visit || w.Task==Work.StrollHome;
             if (w.Steps == 0)
             {
                 if (w.X == x && w.Z == z) return true;
+                // Rejoin a route from the precise point where the stick stopped.
+                int cx=Parent(Fine(w.X)), cz=Parent(Fine(w.Z));
+                if(w.X!=cx || w.Z!=cz)
+                {
+                    float dx=cx-w.X, dz=cz-w.Z;
+                    float ticks=Math.Max(1,MathF.Ceiling(MathF.Sqrt(dx*dx+dz*dz)*9));
+                    w.X+=dx/ticks;
+                    w.Z+=dz/ticks;
+                    w.Revision=-1;
+                    return w.X==x && w.Z==z;
+                }
                 if (w.Revision != MapRevision || w.Cursor >= w.Path.Count)
                 {
                     w.Cursor = 0;
-                    if (Route(Cell((int)w.X, (int)w.Z), Cell(x, z), w.Path,stroll) < 0) return false;
                     w.Revision = MapRevision;
+                    if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
-                int from=Cell((int)w.X,(int)w.Z);
+                int from=Cell(cx,cz);
                 Link(from,w.Path[w.Cursor]);
                 w.Steps = Cost(from,w.Path[w.Cursor],stroll);
             }
@@ -158,9 +198,9 @@ namespace Hills
             if (--w.Steps > 0) return false;
             w.X = CellX(next);
             w.Z = CellZ(next);
-            Reveal(CellX(next),CellZ(next),7);
+            Arrive(CellX(next),CellZ(next));
+            if(w.Task==Work.Manual && Tool==PlotKind.Walk) Walked=true;
             w.Cursor++;
-            if(Traffic[next]++ < 6) TrailRevision++;
             return w.X == x && w.Z == z;
         }
     }

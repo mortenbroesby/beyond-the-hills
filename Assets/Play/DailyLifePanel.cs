@@ -67,6 +67,26 @@ namespace Hills
             world.Focus(f.X,f.Z);
         }
 
+        void SuggestPlot()
+        {
+            Choose(PlotKind.Plant);
+            var worker=town.Workers[town.Controlled];
+            int x=Town.Fine(worker.X), z=Town.Fine(worker.Z);
+            // Leave room to see the soil beside the villager's boots.
+            for(int ring=2;ring<=6;ring++)
+                for(int j=-ring;j<=ring;j++)
+                    for(int i=-ring;i<=ring;i++)
+                    {
+                        if(Max(Abs(i),Abs(j))!=ring || town.SpotIssue(x+i,z+j,PlotKind.Plant)!=null) continue;
+                        world.Focus(Town.FineCentre(x+i),Town.FineCentre(z+j));
+                        SelectSpot(new Vector2Int(x+i,z+j));
+                        return;
+                    }
+            Notice("Walk to open ground to start a garden.");
+        }
+
+        bool FirstHarvest => Personal && !paused && town.Guidance && !town.ForgeGuide;
+
         void ValleyLesson()
         {
             if(town.HasTarget || town.Workers[town.Controlled].Task!=Work.Manual || gardenCell.HasValue) return;
@@ -82,6 +102,21 @@ namespace Hills
             bool Offer(string hint,string action)
             {
                 float width=Min(W-24,510), left=(W-width)/2;
+                if(!town.ForgeGuide)
+                {
+                    int stage=delivered ? 5 : w.FreshGrain>0 || ripe!=null ? 4 : growing!=null ? 3 :
+                        gathered && !needSeed ? 2 : town.Walked || gardenTool==PlotKind.Gather ? 1 : 0;
+                    Card(left,8,width,94);
+                    int host=town.Steward>=0 ? town.Steward : town.Player;
+                    Portrait(host,left+6,13,38);
+                    Label(left+47,12,width-90,26,town.Workers[host].Name+"  ·  First harvest  "+stage+"/5",16,true,Gold);
+                    float part=(width-96)/5;
+                    for(int i=0;i<5;i++)
+                        Box(new Rect(left+48+i*part,40,part-4,4),i<stage ? Gold : Walnut,2);
+                    if(Dismiss(new Rect(left+width-45,9,44,44))) { town.Guidance=false; return false; }
+                    Label(left+7,47,width-127,50,hint,15,true);
+                    return Button(left+width-114,50,106,action,true,true,15);
+                }
                 Card(left,8,width,58);
                 Label(left+6,10,width-158,54,hint,15,true);
                 if(Dismiss(new Rect(left+width-45,14,44,44))) { town.Guidance=false; return false; }
@@ -166,29 +201,38 @@ namespace Hills
             }
             else if(delivered)
             {
-                if(!Offer("Grain delivered. See who needs food or a home.","Village life")) return;
+                if(!Offer("First harvest delivered! See who you helped.","Village life")) return;
                 town.Guidance=false;
                 Open(Panel.Daily);
             }
             else if(ripe!=null)
             {
-                if(!Offer("Pick golden grain and choose To hall.","Show crop")) return;
+                if(!Offer("Golden grain! Pick it for the hall or your pack.","Show crop")) return;
                 Choose(PlotKind.Harvest);
                 world.Focus(Town.FineCentre(ripe.GX),Town.FineCentre(ripe.GZ));
+                SelectSpot(new Vector2Int(ripe.GX,ripe.GZ));
             }
             else if(needSeed || (!gathered && growing==null))
             {
-                string hint=gardenTool==PlotKind.Gather?"Tap Seeds, then confirm with Gather." :
-                    needSeed?"Out of seed? Gather a wild patch.":"Grow your first grain. Start with wild seeds.";
-                if(Offer(hint,gardenTool==PlotKind.Gather?"Find again":"Show patch")) ShowPatch();
+                if(!town.Walked && gardenTool==PlotKind.Walk && !needSeed)
+                {
+                    string move=Input.touchSupported ? "Drag the stick or tap a path." : "Use WASD or click a path.";
+                    if(Offer("Hi, "+w.Name+"! "+move,"Show patch")) ShowPatch();
+                }
+                else if(gardenTool==PlotKind.Gather)
+                {
+                    if(Offer("Tap Seeds in the meadow, then Gather.","Find again")) ShowPatch();
+                }
+                else if(Offer(needSeed ? "No seed left. Find a wild patch." : "Let's find wild grain for our first harvest.","Show patch")) ShowPatch();
             }
             else if(growing!=null)
             {
-                if(Offer("Grain grows in 30 seconds. Explore while you wait.","Village life")) Open(Panel.Daily);
+                int seconds=CeilToInt((1-growing.Growth)*30);
+                if(Offer($"Grain in {seconds}s. See what the village is building.","Council")) Open(Panel.Council);
             }
             else if(town.GrainSeeds>0)
             {
-                if(Offer("Pick open ground and confirm with Plant.","Plant")) Choose(PlotKind.Plant);
+                if(Offer($"You have {town.GrainSeeds} grain seeds. Sow one nearby.","Find soil")) SuggestPlot();
             }
             else if(Offer("No seeds. Return grain or explore at dawn.","Pack")) Open(Panel.Pack);
         }
