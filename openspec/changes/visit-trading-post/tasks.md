@@ -3,3 +3,4 @@
 - [ ] 3. Connect directions, world selection, trading, recruitment, control and expedition UI.
 - [ ] 4. Verify Release tests, strict specs, coverage and Mac player visits in both orientations. Update design and player guide.
 - [ ] 5. Play on a physical phone and assess long-term prices and hero identity.
+- [ ] 6. Review direct gate access, singular balance and the hero portrait after restore.

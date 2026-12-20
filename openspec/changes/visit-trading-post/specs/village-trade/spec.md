@@ -14,3 +14,7 @@ The game SHALL offer a reachable post per map and require an explicit transactio
 #### Scenario: Find the post
 - **WHEN** a player requests directions or inspects the building
 - **THEN** show a way to visit on foot without crossing the river, buying or recruiting
+
+#### Scenario: Reach the door by steering
+- **WHEN** a resident stops inside the gate cell without snapping to its exact centre
+- **THEN** offer the same visit and show a balance of one as “1 coin”

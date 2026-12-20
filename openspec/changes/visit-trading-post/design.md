@@ -15,3 +15,7 @@ This is village exchange under decision 16. The owner selected shared coins, a p
 ## Later questions
 
 Test prices and ability to locate the post on a phone. Compare logging profits with local quarry output before adding dynamic prices, caravans, more specialists or recruitment fees. Combat remains deferred.
+
+## First player review
+
+The landscape capture showed the village emblem beside Runa and an incorrect singular coin balance. Use one portrait of her existing rig per world and check both the one-coin and zero-coin price board. Keep the village emblem for the settlement. Let direct steering into the gate trade on the same tile as a guided walk.

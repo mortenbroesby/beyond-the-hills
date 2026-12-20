@@ -14,3 +14,7 @@ A visitor SHALL be able to invite one hero for free, guide them and return to ex
 #### Scenario: Delegated travel
 - **WHEN** an available hero or ordinary scout is sent on the adventure map
 - **THEN** keep one trip, its cost, cargo and recall rules and distinguish the hero from the scout
+
+#### Scenario: Recognise Runa after recruiting
+- **WHEN** Runa is controlled or selected on the adventure map
+- **THEN** show her own portrait from the character model and distinguish her from the village button
