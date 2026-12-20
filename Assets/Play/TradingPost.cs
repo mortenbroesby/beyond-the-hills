@@ -50,7 +50,7 @@ namespace Hills
         {
             bool paid=town.Contract==ContractState.Paid, carrying=town.Contract==ContractState.Carrying;
             int rep=town.HeroReputation;
-            string rank=rep>=3 ? "Trusted courier" : rep>0 ? "Courier" : "Newcomer";
+            string next=rep==0 ? "1 for Courier" : rep<3 ? "3 for Trusted" : "";
             Label(x,y+98,336,29,"Day "+town.Day+"  ·  "+(paid ? "Completed" : carrying ? "In Runa’s care" : "Merchant request"),16,true,Gold);
             Label(x,y+128,336,38,town.ParcelTitle,21,true);
             Inset(new Rect(x+15,y+173,306,96),Walnut);
@@ -58,8 +58,8 @@ namespace Hills
             Label(x+16,y+205,304,28,(paid ? "Next notice in " : "Due at dawn  ·  ")+UntilDawn,16);
             Label(x+16,y+233,304,28,(paid ? "Earned " : "")+Town.ParcelPay+" village coins  ·  +1 reputation",16,true,Gold);
             if(town.Adventurer>=0) Portrait(town.Adventurer,x+23,y+280,64);
-            Label(x+84,y+282,231,28,"Runa  ·  "+rank,17,true);
-            Label(x+84,y+311,231,25,"Reputation  "+rep+(rep<3 ? "  /  "+(rep==0 ? 1 : 3) : ""),16,true,Gold);
+            Label(x+84,y+282,231,28,"Runa  ·  "+town.HeroStanding,17,true);
+            Label(x+84,y+311,231,25,"Reputation "+rep+(next=="" ? "" : "  ·  "+next),15,true,Gold);
             string hint=noticeDay!=town.Day ? "Dawn has brought a new posting." :
                 paid ? "The village purse now holds "+Purse+"." :
                 !town.HallReady ? "Finish the village hall first." :

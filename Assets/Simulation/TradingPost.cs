@@ -23,6 +23,8 @@ namespace Hills
         public ContractState Contract;
         public int HeroReputation;
         public const int ParcelPay=2;
+        public string HeroStanding => HeroReputation>=3 ? "Trusted courier" :
+            HeroReputation>0 ? "Courier" : "Newcomer";
         public bool GuidingHero => Controlled>=0 && Controlled==Adventurer;
         public string ParcelTitle => ((Day-1)%3) switch
         {

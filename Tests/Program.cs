@@ -551,7 +551,20 @@ foreach(var land in Enum.GetValues<Valley>())
     t.DayTick=Town.DaySeconds*20-1;
     t.Tick(.05f);
     Check(t.AcceptParcel(t.Day) && t.HeroReputation==1 && t.ValidContract(),"New day keeps reputation");
-    t.HeroReputation=t.Day;
+    Check(t.HeroStanding=="Courier","First delivery grants the courier title");
+    for(int count=2;count<=3;count++)
+    {
+        Explore(t,0,1);
+        Check(t.DeliverParcel() && t.HeroReputation==count && t.Coins==count*2,"Pay once per posting");
+        if(count==3) break;
+        Explore(t,t.PostX,Town.PostZ+1);
+        t.DayTick=Town.DaySeconds*20-1;
+        t.Tick(.05f);
+        Check(t.AcceptParcel(t.Day),"Third posting");
+    }
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Check(t.HeroStanding=="Trusted courier" && t.ValidContract(),"Restore third-delivery title");
+    t.HeroReputation=t.Day+1;
     Check(!t.ValidContract(),"Reject impossible reputation");
 }
 Console.WriteLine("Passed daily hero notices, handoff, payment, expiration and reputation.");
