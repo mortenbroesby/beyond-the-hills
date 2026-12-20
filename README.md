@@ -56,7 +56,7 @@ Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap aga
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
 
-Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall holds twelve. At the limit, new production of that good waits. Choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
+Open **Goods** to check free hammers and stock. The camp holds four of each listed good. The hall’s six starter chests hold twelve of each. Each additional [public chest](#go-inside) adds two. At the limit, new production of that good waits. Choose **Build → Warehouse** to add twelve more of each for one plank. Deliveries and demolition can leave extra goods in outdoor crates. The stock count includes that surplus and you can spend it immediately. Fish, seeds and forge supplies have separate counters.
 
 ### Map trade-offs
 
@@ -202,15 +202,17 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 As a resident, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. The hall’s outdoor chest and timber deliveries still work. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
 
-The village furnishes each building when it opens. A [new cottage](captures/CottageFurnished.png) comes with two beds and a private chest. The woodcutter and sawmill each get a private chest too.
+The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too.
 
-The [hall and warehouses](captures/VillageChest.png) have two kinds of chest. **Blue** holds the village’s shared goods. Tap it and choose **[Open village stores](captures/VillageStores.png)**. Select a good, then give or take one item or a stack. Workers, meals and trade draw on that same stock. Reserved planks stay with the village. The hall stores 12 of each good and each warehouse adds 12. Excess goods stay in outdoor crates. **Red** opens the visiting resident’s private storage.
+**Blue means public.** Each blue chest adds two spaces per good to the same village supply. Tap one and choose **Open** or **[Open village stores](captures/VillageStores.png)**. Select a good, then give or take one item or a stack. Workers, meals and trade draw on that same stock. Reserved planks stay with the village.
 
-Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Place chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
+**Red means private.** Select a movable chest and choose **[Make private](captures/PrivateAccess.png)**. Shared goods stay with the village. Any excess stays available in outdoor crates. Use **Open** to put items in this particular chest’s [24 slots](captures/RoomChest.png). Any character you control can retrieve them here. Villagers cannot spend them. Empty the chest before choosing **Make public**, removing it or demolishing its building. Your personal locker at the camp or hall entrance stays separate.
+
+Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up to nine pieces. Choose **Build chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
 
 - In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
-- **Place chest** works as often as space allows in all five rooms, including the [woodcutter](captures/InsideWoodcutter.png). A chest covers two squares side by side. Tap either and choose **Open chest** to use [your private storage](captures/RoomChest.png). Each resident sees their own existing 24 slots at every red chest.
-- The blue chest is fixed. Tap a bed or red chest and choose **Remove** to free the square. Your belongings stay safe. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
+- **Build chest** costs one spare village plank on confirmation. New chests start public and cover two squares side by side. Tap either square to manage the chest, then **Done** to return to the room controls.
+- Choose **Remove** to free the floor. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings
 

@@ -23,19 +23,29 @@ namespace Hills
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
-        public bool NeedsStore => Complete && (Kind==Kind.Hall || Kind==Kind.Warehouse);
-        public bool HasStore => NeedsStore && Floor[RoomVisit.StoreCell]==Furnishing.Store;
+        public List<PrivateChest> Chests=new List<PrivateChest>();
+        public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
+        public bool HasBelongings => Chests.Exists(c=>!c.Empty);
+        public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==RoomVisit.StoreCell || cell==RoomVisit.SecondStore);
 
         internal void Furnish()
         {
             if(!Enterable) return;
-            if(NeedsStore) Floor[RoomVisit.StoreCell]=Furnishing.Store;
-            if(Kind==Kind.Cottage)
+            if(Kind==Kind.Hall || Kind==Kind.Warehouse)
+            {
+                // Three pairs with clear aisles between the rows.
+                for(int row=0;row<3;row++)
+                {
+                    Floor[RoomVisit.StoreCell+row*18]=Furnishing.Store;
+                    Floor[RoomVisit.SecondStore+row*18]=Furnishing.Store;
+                }
+            }
+            else if(Kind==Kind.Cottage)
             {
                 Floor[18]=Floor[6]=Furnishing.Bed;
-                Floor[79]=Furnishing.Chest;
+                Floor[79]=Furnishing.Store;
             }
-            else Floor[15]=Furnishing.Chest;
+            else Floor[15]=Furnishing.Store;
         }
 
         public int CrewLimit=1;
@@ -292,7 +302,7 @@ namespace Hills
 
         public bool Demolish(int index)
         {
-            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete) return false;
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].HasBelongings) return false;
             RemoveSite(index);
             return true;
         }

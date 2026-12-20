@@ -101,9 +101,9 @@ namespace Hills
                 case Panel.Remove:
                 case Panel.Quit:
                     Label(x,y,width,72,panel==Panel.StartOver?"Replace your saved settlement with a new valley?":
-                        panel==Panel.Remove?(town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
+                        panel==Panel.Remove?(town.Sites[site].HasBelongings ? "Empty the private chests before demolition." : town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
                     if(Button(x,y+86,width/2-4,"Go back")) Back();
-                    else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true))
+                    else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true,panel!=Panel.Remove || !town.Sites[site].HasBelongings))
                     {
                         if(panel==Panel.Quit) Application.Quit();
                         else if(panel==Panel.Remove)
