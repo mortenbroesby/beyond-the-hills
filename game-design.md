@@ -8,9 +8,9 @@ The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to f
 
 *Future design intent, illustrated with one possible journey.*
 
-At dawn the birches cast long shadows across the red boards of the mill. A pale line in the grass catches your eye. It bends round a fir and ends at the sawmill. Yesterday the grass there was knee high. You leave the road tool alone for a moment and watch.
+At dawn the birches cast long shadows across the red boards of the mill. Two porters pass each other beside a fir on the way to the sawmill. A third follows. You leave the road tool alone for a moment and watch.
 
-Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps the path by the fir deserves a proper road.
+Marta comes out of the woods with a log. The end grain flashes as she turns. At the river the saw takes it, and soon a porter steps out with a plank. You follow it past the fork. There are two building sites, and the one you put first has just gained a timber frame. Now you know where the traffic comes from. Perhaps a road past the fir would shorten that trip.
 
 *For the Unity village, see [captures](README.md#captures) and [Play today](#play-today). The expedition below belongs to the longer-term design.*
 
@@ -116,11 +116,13 @@ The first choice is where to put your attention. Commission the woodcutter and f
 
 ### 02 · Do I need roads before anyone can move goods?
 
-**Paths grow into roads (E)**
+**Choose where to lay roads**
 
-Settlers cross accessible ground freely. Repeated journeys wear paths into the grass. Formal roads add junctions, dedicated carriers and greater capacity. Visible foot traffic helps players decide where to invest.
+Settlers cross accessible ground freely. Walking leaves no visible trail. You choose where a road goes and confirm it before paving. Join separate roads or branch toward another gate. Keep at most one paved route between any two points, including building gates. Dedicated carriers and greater capacity remain longer-term goals.
 
 An unplanned walk is information. Watching boots converge at a ford tells you where a junction might pay for itself. Send timber across an unpaved meadow, improve only the busiest stretch, then compare loads arriving over the same period. The last few yards to the customer still work on foot. A road that accelerates an empty trip may do little for a mill starved of logs. Read [distribution](#decision-17) before blaming the surface.
+
+**Amendment · 20 December 2026.** The original choice E used worn paths to highlight frequent journeys. In the owner’s version 36 playtest, automatic tracks looked like overlapping roads and a second bend could duplicate a connection. The owner requested deliberate placement and at most one road between buildings. Watch carriers to spot demand and preview the journey before committing under [11](#decision-11). See the [version 36 review](openspec/changes/plan-deliberate-roads/tasks.md).
 
 <a id="decision-03"></a>
 
@@ -485,7 +487,7 @@ Frame an active neighbourhood with a market, workshops and the selected bakery. 
 
 Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
 
-**Compare today.** The [preview](captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 36 ticks on grass and 16 on stone after the decision. A faster trip helps when delivery is the bottleneck. A sawmill waiting for logs can still stand idle. [Traffic](Assets/Simulation/Routes.cs) wears a dirt path. Only deliberate paving speeds up routed trips along that stretch. Parallel lanes need a connecting segment to speed up travel between them. Dedicated road crews remain a design goal.
+**Compare today.** The [preview](captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 36 ticks on grass and 16 on stone after the decision. A faster trip helps when delivery is the bottleneck. A sawmill waiting for logs can still stand idle. A [second route](captures/SingleRoad.png) between connected points is blocked. Only deliberate paving speeds up routed trips along that stretch. Parallel lanes need a connecting segment to speed up travel between them. Dedicated road crews remain a design goal.
 
 ## Engineering direction
 
@@ -561,7 +563,7 @@ A peaceful player could trade for the knowledge, bring the party back before the
 
 ### One world at two scales
 
-An existing worker can leave the automatic roster to move and tend a garden. Tap a destination for an eight-way route or hold the touch stick for continuous movement at any bearing. Stick displacement controls speed. Steering takes over from a tap, stops on release and follows the camera axes at every zoom. The next routed order rejoins the grid from the saved position. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Worn paths alone never clear a tree or a yard detail. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. The [walking rig](Assets/World/WalkingRig.cs) alternates support and swing with a continuous cycle of about 1.6 steps per second on visits and up to 1.9 on errands. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Confirming **Manage village** returns the worker to the hall to resume automatic work.
+An existing worker can leave the automatic roster to move and tend a garden. Tap a destination for an eight-way route or hold the touch stick for continuous movement at any bearing. Stick displacement controls speed. Steering takes over from a tap, stops on release and follows the camera axes at every zoom. The next routed order rejoins the grid from the saved position. Grid diagonals project straight across the screen. Keep built roads on the two isometric axes. Walking leaves the ground and its details intact. Villagers anticipate passing traffic and step sideways, including around the controlled resident. The camera and walking poses follow the same interpolated foot positions between simulation ticks. The [walking rig](Assets/World/WalkingRig.cs) alternates support and swing with a continuous cycle of about 1.6 steps per second on visits and up to 1.9 on errands. Local spacing leaves delivery times and custody unchanged. A dense crowd can still overlap. If carrying cargo, the worker returns it first. Each building yard covers three walking steps in each direction. Divide each step in two for 36 garden squares in the same area. Select a single square on the ground and confirm placement. Building anchors can shift by a full step. Every square under their yard must be clear of planting. Roads reserve one step of width for access and may follow the front strip of a building yard. Trees and wildflowers yield to occupied ground. The [grid](Assets/Simulation/GridFootprint.cs) defines the bounds for building previews, worker routes, planting and scenery. Decorate lets players place flowers, fences and stones directly without assigning a worker. Its Clear tool protects grain. Planting grain costs one seed. Growth takes 30 simulation seconds. Harvest into a personal pack or carry the grain home. Confirming **Manage village** returns the worker to the hall to resume automatic work.
 
 Later you might follow a daily routine, learn a profession, form relationships or help at a workshop. Returning to strategy leaves the same settlement running. Use the same people, terrain, assets, work orders and stocks. No separate personal game or art set is planned for the first demo.
 
@@ -570,12 +572,12 @@ Once players understand the first expedition, a useful later test is to take con
 ## Implementation index
 
 The [expedition trial](openspec/changes/chart-valley-expeditions/tasks.md) builds on the merged role controls at `c826e53`. The [role trial](openspec/changes/distinguish-play-modes/tasks.md) integrates settlement farming at `b211cb8`.
-The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) builds on `90db508`. Camera and cast review covers the [quarter-turn build](openspec/changes/rotate-village/tasks.md) based on `2882c69`. Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
+The [single road check](openspec/changes/plan-deliberate-roads/tasks.md) follows the owner’s review of `62e40df`. The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) builds on `90db508`. Camera and cast review covers the [quarter-turn build](openspec/changes/rotate-village/tasks.md) based on `2882c69`. Personal controls reviewed against `18ef768` with the selection marker removed in this revision. Broader Unity village scope reviewed against `1d18e98` with [the gameplay epic](valley-epic.md) and its guidance checks. The expedition prototype at `3dc60ee` is historical. Each ID links to its design decision. Compare [build checks](README.md#build-and-check) and [captures](README.md#captures) for runtime evidence. The linked sources show the scope of this implementation. A partial feature can still leave much of the intended decision open.
 
 | Decision | Current implementation and limits |
 | --- | --- |
 | [01 · Opening](#decision-01) | Marta under personal control, Liv as steward, eight villagers in total. [Opening](Assets/Simulation/Equipment.cs) |
-| [02 · Paths](#decision-02) | Free walking, worn paths, timed road previews and paved junctions. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
+| [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
 | [05 · Discovery](#decision-05) | Travel reveals the [69 × 69 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
@@ -609,7 +611,7 @@ The [settlement farming trial](openspec/changes/tend-village-fields/tasks.md) bu
 
 - **Balance.** Try [the proposed quantities](#two-sets-of-numbers) with different starting orders. Which costs create a choice, and which strand a player? How should travel range, encounter costs, research delays and oven time interact?
 - **People and places.** What thresholds govern migration, household hardship, teaching and risk? Which decisions can a delegate make alone? What protects a peaceful settlement on contested land?
-- **Flow.** How should distance, demand, capacity and reserves break ties? When does a path wear in? What does a road carry? What can be recovered after installation?
+- **Flow.** How should distance, demand, capacity and reserves break ties? What does a road carry? What can be recovered after installation?
 - **Environment and time.** Measure depletion and renewal rates, slope limits, the effects of winter, shift patterns and [trial clock settings](#decision-28). The default mode is settled. Its rates are not.
 - **Presentation and personal agency.** Which zoom limits work under crowding? Which jobs should a resident perform directly beyond gardening? See [one world at two scales](#one-world-at-two-scales).
 

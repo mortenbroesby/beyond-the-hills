@@ -9,7 +9,7 @@
 - [x] 5. Owner review of version 36 found layered paths and duplicate connections.
 - [x] 6. Reproduce alternate routes and test direct, staged, intermediate, reversed and restored loops.
 - [x] 7. Enforce a single route and remove automatic tracks from the meadow, chart and checkpoint.
-- [ ] 8. Verify delivery, walking, branches and rejection in simulation and player. Update decision 02 and onboarding.
+- [x] 8. Verify delivery, walking, branches and rejection in simulation and player. Update decision 02 and onboarding.
 - [ ] 9. Owner review of the corrected road network.
 
 ## Evidence
@@ -21,3 +21,9 @@
 - After integrating b458bfc, all 24 simulation groups and both Mac orientations passed. The adventure map still marks paved cells and the three landmarks retain their building exclusions.
 - WebGL through Chrome and Playwright at 390 × 844 (touch emulation) and 1000 × 660 (mouse). Choose Village, start at the hall gate, pick (4,1), check 1.8 s → 0.8 s and commit. Repeat, observe disabled confirmation, change to (2,3) to see partial overlap, [flip the bend](../../../captures/RoadBendPhone.png) and lay the second branch. Both input paths produced the same junction. Physical phones, Safari and Windows remain untested.
 - Owner question for decision 02. Can you spot a busy delivery, judge the saving and choose where to pave without instructions?
+
+## Version 36 correction
+
+- The public manifest identified 62e40df. The alternate elbow regression failed before the fix. After integrating ff4660d, all 27 groups passed with `dotnet run --project Tests -c Release`. Check the reverse elbow, staged detour, two interior crossings, invalid checkpoint, free walking and unchanged delivery comparison in [Program.cs](../../../Tests/Program.cs).
+- Unity Mac `-valleyProof` passed at 1280 × 720 and 390 × 844 including both save checks, forestry, gate delivery, refusal of a second route, terrain and slope costs. See the [busy meadow](../../../captures/ClearMeadow.png) and [blocked workshop loop](../../../captures/SingleRoad.png). The broken red outline is a proposal only. The adventure chart reads confirmed roads directly.
+- Owner review remains open. Check whether branches and the refusal message make the one-route rule clear. Physical devices, Safari and Windows remain unverified.
