@@ -21,3 +21,7 @@ Packaged checks SHALL use isolated local preferences and the ordinary checkpoint
 #### Scenario: Return after closing the browser
 - **WHEN** two developed saves are published and the browser restarts on the same origin
 - **THEN** the latest state restores with its inventory, buildings and roads, the earlier state survives damage to the latest slot and the pair size is recorded
+
+#### Scenario: Check ordinary save latency
+- **WHEN** the current packaged Mac and Web profiles complete the standard workload
+- **THEN** the report requires the same current opening on both platforms and 20 successful timed saves per run

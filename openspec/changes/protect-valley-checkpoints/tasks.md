@@ -2,3 +2,4 @@
 - [x] 2. Harden storage and validation, compare capacity alternatives and test failed writes.
 - [ ] 3. Verify both checkpoints across packaged Mac and Web restarts, including fallback and build isolation.
 - [ ] 4. Run checks and record limits, instructions and follow-up evidence.
+- [ ] 5. Confirm the current opening and validate 20 ordinary save timings on Mac and Web.
