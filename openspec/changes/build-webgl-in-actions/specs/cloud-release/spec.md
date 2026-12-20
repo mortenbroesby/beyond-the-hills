@@ -1,0 +1,24 @@
+## ADDED Requirements
+
+### Requirement: Independent WebGL release
+
+The project SHALL build and publish tested main pushes on standard hosted runners without laptop access or additional paid services.
+
+#### Scenario: Capacity trial
+
+- **WHEN** the unlicensed probe runs
+- **THEN** report disk and check the pinned Unity editor and WebGL tools without credentials or publication
+
+#### Scenario: Protected build
+
+- **WHEN** a pull request or failed check runs
+- **THEN** no Unity credentials or release privileges reach its code
+- **WHEN** a trusted licensed trial succeeds
+- **THEN** the browser loads the versioned WebGL output in both layouts without publishing
+
+#### Scenario: Cutover
+
+- **WHEN** cloud publication is enabled after trial and the local publisher has stopped
+- **THEN** release the tested ZIP once in order and verify the tag, loader, menu, Settings and public version agree
+- **WHEN** a build fails or an older run retries
+- **THEN** preserve the newer working deployment and support a single-publisher rollback
