@@ -21,6 +21,7 @@ namespace Hills
 #if VALLEY_PROFILE
         double streamStart, discoveryStart, woodlandStart;
         internal int GroveCount => groves.Count;
+        internal int ParkedCount => parked.Count;
         internal double WoodlandTime { get; private set; }
         partial void BeginWoodlandSample() => woodlandStart=Time.realtimeSinceStartupAsDouble;
         partial void EndWoodlandSample() => WoodlandTime=Time.realtimeSinceStartupAsDouble-woodlandStart;
@@ -221,6 +222,26 @@ namespace Hills
             Report("grove.return",woodland,pairs);
             Report("grove.leaveFrame",frames,pairs);
             Report("grove.returnFrame",crossingFrames,pairs);
+
+            for(int i=0;i<=10;i++)
+            {
+                world.Focus(-120,0);
+                world.Refresh(0);
+                yield return null;
+                if(world.ParkedCount==0) throw new Exception("No decorations retained");
+                GC.Collect();
+                Debug.Log($"PROFILE retained {i} {world.ParkedCount} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
+                if(i==10) break;
+                var previous=world;
+                yield return Restart(-1);
+                if(previous || world.ParkedCount!=0) throw new Exception("Woodland survived restart");
+            }
+            world.Focus(-240,0);
+            world.Refresh(0);
+            yield return null;
+            if(world.ParkedCount!=0) throw new Exception("Distant decorations retained");
+            GC.Collect();
+            Debug.Log($"PROFILE released {world.ParkedCount} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
         }
 #endif
 

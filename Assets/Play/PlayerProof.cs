@@ -2728,6 +2728,7 @@ namespace Hills
             var start=Centre;
             var known=(int[])town.Discovered.Clone();
             RefreshGroves();
+            var original=groves.ConvertAll(g=>(g.area,g.tree,g.root.position));
             var trees=groves.FindAll(g=>g.tree);
             var visible=trees.ConvertAll(g=>g.root.gameObject.activeSelf);
             Focus(-120,0);
@@ -2747,7 +2748,6 @@ namespace Hills
             }
             if(reused==0) throw new Exception("No evicted tree reused");
             Debug.Log($"VALLEY reused {reused} trees with current visibility");
-            var original=groves.ConvertAll(g=>(g.area,g.tree,g.root.position));
             foreach(var pos in new[]{(24,0),(0,0),(0,-24),(24,24),(-24,48),(0,0),
                                      (96,0),(120,0),(-120,0),(0,120),(0,-120),(120,120),
                                      (192,192),(-240,-240),(-216,-264),(336,336)})
