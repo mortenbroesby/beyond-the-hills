@@ -18,3 +18,8 @@ The repository SHALL require tests before merge and serialize delivery independe
 
 - **WHEN** Pages upload succeeds before its metadata is listed
 - **THEN** wait for the exact artifact of this run with a bounded timeout before requesting deployment
+
+#### Scenario: Deployment retry
+
+- **WHEN** a failed deployment job reruns within the same workflow run
+- **THEN** select only this attempt’s upload even if earlier uploads still exist

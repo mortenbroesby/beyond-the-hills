@@ -8,3 +8,4 @@
 ## Evidence
 
 [Coverage and simulation](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50653314083) took 16s and 25s. [Browser replay](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50653314161) passed in 30s. Main ruleset 30056506 required all three GitHub Actions checks. PR 26 changed from blocked while pending to clean after completion. See [PR 26](https://github.com/mortenbroesby/beyond-the-hills/pull/26) for post-merge evidence.
+- [ ] 5. Isolate upload names across attempts and check the deployment action inputs.
