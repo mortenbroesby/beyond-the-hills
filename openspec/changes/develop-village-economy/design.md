@@ -49,3 +49,13 @@ Spring brings thaw and planting, summer building and travel, autumn harvest and 
 Keep deterministic state in Town, views in Unity and changes to controls reversible before acceptance. Save counters, active orders, study, weather and cargo at the same tick. Restore within a build only. Bound path searches and measure a busy settlement against the existing replay before adding more agents. Roll back an unsuccessful slice by reverting its scoped commit and starting a fresh build. Keep earlier working slices independently playable.
 
 Before changing an agreed rule use the [amendment process](../../../game-design.md#amending-a-decision). Before major rendering changes present captures and a plan for owner review. Open questions include how much discretion Liv should have over research, when to introduce spoilage, and what winter should cost a household that runs out of fuel.
+
+## First three practical studies
+
+Under decisions 15–20, 22 and 24, extend the staffed school, keep the first illustrated chapter, and add a second chapter using existing workplace pictures. This slice teaches techniques at current workplaces. Separate smokehouse, nursery and cart workshop buildings, automatic trade, expedition finds and seasonal spoilage remain future work.
+
+- After Improved milling, Fish smoking allows an explicit order in a separate preparation panel reached from the fisher hut or the learned study. Two village fish and one free hall log make three stored portions. Fresh fish feed people first, then smoked portions, then bread. Neither packed supper nor research spends supplies. Smoke is possible with a personal catch and no fisher hut.
+- After Efficient sawing, Tree nursery raises the shared forester target from three to six living firs. Existing seed, ground, distance and claim checks still apply. The Forester switch controls planting. Personal planting has no new limit.
+- After Workshop practice, Handcarts can take two logs on the direct shed to sawmill trip. Leave a log for each other booked pickup. Use the same accessible paths as ordinary haulers for this first small cart. Persist the extra cargo through interruption and return both logs to the hall if delivery is cancelled.
+
+Validate prerequisites for the selected, queued and completed studies. Allow one follow-up when the current study will satisfy its prerequisite. Keep all six costs and yields visible and verify real carry, supper, planting and save behaviour. Revert this slice as one unit if the new choices prove unhelpful.

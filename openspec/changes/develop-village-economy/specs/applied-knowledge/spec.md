@@ -27,3 +27,29 @@ Players SHALL be able to queue, replace or clear one unfinished branch while ano
 #### Scenario: Queue milling during practice
 - **WHEN** a scholar completes practice with milling queued
 - **THEN** the same scholar continues into milling, unless interrupted, and manual pause cannot restart study without player input.
+
+### Requirement: Practical branches
+The school SHALL offer three new studies, reveal prerequisites, keep interrupted progress and avoid spending resources merely by inspecting a study.
+
+#### Scenario: Sequential study
+- **WHEN** a resident studying milling queues smoking, pauses and resumes
+- **THEN** finishing milling starts smoking once, whereas an unrelated locked topic cannot be queued or restored without its prerequisite.
+
+#### Scenario: Smoke a catch
+- **WHEN** a player confirms two fish and one shared log after Fish smoking
+- **THEN** three portions become available for supper, surplus carries forward and missing inputs leave all balances unchanged.
+
+#### Scenario: Expand the grove
+- **WHEN** an enabled forester learns Tree nursery with seeds and clear ground
+- **THEN** replacement planting can reach six living trees, spends one seed per planted fir and respects the switch and competing jobs.
+
+#### Scenario: A second mill needs timber
+- **WHEN** a trained hauler reaches the rack with another collection booked
+- **THEN** the cart carries a second log only from unclaimed surplus and save, takeover or cancellation never loses or duplicates either log.
+
+### Requirement: Separate food production from the day report
+The day report SHALL show supplies and wellbeing without cooking controls. A completed fisher hut and the learned topic SHALL open a separate smoking panel with the recipe, current stocks and an explicit batch order.
+
+#### Scenario: Check supper without spending
+- **WHEN** a player opens the day report after learning smoking
+- **THEN** the standard Tutorials and Build cottage actions remain, and checking supplies or viewing the recipe cannot spend a fish or log.

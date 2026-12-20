@@ -44,6 +44,7 @@ namespace Hills
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             if(panel==Panel.Knowledge) { KnowledgeMap(); return; }
+            if(panel==Panel.Smoking) { SmokingPanel(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Stores) { VillageStores(); return; }

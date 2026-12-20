@@ -96,6 +96,8 @@ namespace Hills
 
         public Work Task;
         public Good Cargo, Product;
+        public bool CartLog;
+        public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : 1;
         public int Field, FishingSkill;
         public bool Catch, BorrowedHammer;
         public const int PickupDuration=9;
@@ -383,6 +385,8 @@ namespace Hills
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
+        public int MillCapacity => ProductionCatalog.Batch(Good.Plank).Amount+(Learned(Study.Handcarts) ? 1 : 0);
+
         public bool CanDeliverLog(Site s)
         {
             if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
@@ -390,14 +394,19 @@ namespace Hills
             {
                 int spaceLeft=BinLimit-Available(Good.Log);
                 foreach(var carrier in Workers)
-                    if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft--;
+                    if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft-=carrier.LoadCount;
                 return spaceLeft>0;
             }
             if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
-            int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : ProductionCatalog.Batch(Good.Plank).Amount)-s.Logs;
+            int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : MillCapacity)-s.Logs;
             int index=Sites.IndexOf(s);
             foreach(var w in Workers)
-                if(w.SiteIndex==index && (w.Task==Work.Chop || w.Task==Work.FetchLog || w.Cargo==Good.Log)) space--;
+            {
+                if(w.SiteIndex!=index) continue;
+                if(w.Task==Work.FetchLog) return false;
+                if(w.Task==Work.Chop) space--;
+                if(w.Cargo==Good.Log) space-=w.LoadCount;
+            }
             return space>0;
         }
 
@@ -430,6 +439,8 @@ namespace Hills
             return false;
         }
 
+        public int GroveTarget => Learned(Study.Nursery) ? 6 : 3;
+
         bool ForestJob(Site shed, Worker worker)
         {
             void Send(Work task, int x, int z)
@@ -445,7 +456,7 @@ namespace Hills
                 shed.Status = worker.Name + " · " + worker.Status;
             }
 
-            if (shed.Forester && FirSeeds > 0 && Trees.Count < 3)
+            if (shed.Forester && FirSeeds > 0 && Trees.Count < GroveTarget)
                 for (int r = 2; r <= 5; r++)
                     for (int x = shed.X-r; x <= shed.X+r; x++)
                         for (int z = shed.Z-r; z <= shed.Z+r; z++)
@@ -520,7 +531,8 @@ namespace Hills
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Catch) { Fish++; w.Catch=false; }
-                if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;
+                if (w.Cargo != Good.None) Stock[(int)w.Cargo]+=w.LoadCount;
+                w.CartLog=false;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.
                 if (w.CarriesSeed)
@@ -553,17 +565,20 @@ namespace Hills
                 var shed=LogSource(w);
                 if(shed==null || shed.Suspended || shed.Logs==0) { w.GoHome(); return; }
                 if(!Walk(w,shed.X,shed.Z+1)) return;
-                shed.Stores[(int)Good.Log]--;
+                // FreeLogs excludes every booked pickup, including this one.
+                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0;
                 w.Cargo=Good.Log;
+                shed.Stores[(int)Good.Log]-=w.LoadCount;
                 w.Task=Work.HaulLog;
                 w.Revision=-1;
-                s.Status=w.Status="Hauling to sawmill";
+                s.Status=w.Status=w.CartLog ? "Cart · 2 logs to mill" : "Hauling to sawmill";
                 return;
             }
             if(w.Task==Work.HaulLog)
             {
                 if(!Walk(w,s.X,s.Z+1)) return;
-                s.Stores[(int)Good.Log]++;
+                s.Stores[(int)Good.Log]+=w.LoadCount;
+                w.CartLog=false;
                 w.Cargo=Good.None;
                 w.GoHome();
                 return;
@@ -573,7 +588,7 @@ namespace Hills
             {
                 int x = w.PickupX, z = w.PickupZ;
                 bool plant = w.Task == Work.Replant;
-                if ((plant && (!s.Forester || FirSeeds <= 0 || Trees.Count >= 3 || !GardenGround(x,z) || PlotIn(StepArea(x,z)))) ||
+                if ((plant && (!s.Forester || FirSeeds <= 0 || Trees.Count >= GroveTarget || !GardenGround(x,z) || PlotIn(StepArea(x,z)))) ||
                     (!plant && TreeAt(x,z)?.Ripe != true) ||
                     (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z))
                 {

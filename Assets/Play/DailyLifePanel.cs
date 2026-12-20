@@ -7,8 +7,11 @@ namespace Hills
     {
         void DayReport(float x,float y,float width)
         {
+            bool smoking=town.Learned(Study.Smoking);
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
-            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Villagers}",17,true,Gold);
+            if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
+                (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
+            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",smoking?15:17,true,Gold);
             int remaining=Town.NormalSeconds(Town.SupperTick-town.DayTick);
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
