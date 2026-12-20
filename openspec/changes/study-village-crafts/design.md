@@ -9,3 +9,9 @@ Use directed work with retained progress per topic and explicit release. Worksho
 ## Risks
 
 Guard against duplicate labour, blocked workers, hidden pauses and invalid checkpoint combinations. Keep the existing recipe and temporary bonuses intact. Review player captures separately from production art approval.
+
+## Amendment · the workplace
+
+Supersedes hall staffing above. Following the [Inventor](https://timberborn.wiki.gg/wiki/Inventor) example, one buildable House of Learning (Kind.School) takes one plank and a construction crew. One scholar travels from the hall and works at the door. No study ticks in transit or while suspended. Release on closure, dismissal or completion, keep knowledge and partial work. Use a distinct Nordic schoolhouse model with a readable roof silhouette. The map points to construction before the first assignment and Build links locked cards to study.
+
+For the trial, Improved milling also unlocks the fisher hut (food branch), Efficient sawing the warehouse (timber branch). The hall, starter industries, cottages and bridges remain independent. Enforce gates in Town.CanPlace and checkpoint validation, preserve completed knowledge after demolition. Existing focused tests can seed learned studies, but an end-to-end progression must earn both unlocks.

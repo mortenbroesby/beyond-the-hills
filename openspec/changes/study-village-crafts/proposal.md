@@ -14,3 +14,7 @@ Add a Village knowledge panel under More. Dedicate one available worker at the c
 ## Impact
 
 Town, checkpoint validation, Village UI, proof and simulation tests. No new building or population changes.
+
+## Owner amendment · staffed research and progression
+
+Replace the hall trial with a purpose-built House of Learning. Gate the fisher hut and warehouse behind research while preserving the basic food, shelter and construction chains.

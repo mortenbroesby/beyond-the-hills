@@ -10,3 +10,9 @@ The simulation test initially failed to compile without Study. The player check 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac` logged VALLEY PASS at [390 × 844](../../../captures/KnowledgePhone.png) and [844 × 390](../../../captures/Knowledge.png) with `-valleyProof`. The proof rejects early milling, completes practice, verifies the saved scholar and progress, then completes milling and checks release. The UI shows the same cost and output in either orientation.
 
 Open review question for the owner: do the painted workshops and carved frame feel like the same village at phone size? Time costs and yield changes are trial values. Physical device testing remains open.
+
+## Staffed research amendment
+
+- [ ] 5. Test and implement construction, travel, occupation, interruptions, saves and both placement gates.
+- [ ] 6. Model a schoolhouse, show occupancy, connect Build, inspector and Knowledge.
+- [ ] 7. Check both player layouts, build and review a browser preview and record evidence.
