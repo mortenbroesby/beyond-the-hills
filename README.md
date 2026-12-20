@@ -103,18 +103,18 @@ Play as a **Resident** and open **Tools → Rumours**. Use the arrows to read fo
 | [The pine stone](captures/TrailRune.png) | Choose **Read carving**. [Reveal land beyond or take one stone](captures/RuneChoice.png). This choice is shared by the valley. |
 | [The red coffer](captures/TrailChest.png) | Inspect the treasure, then decide whether to take the parcel into your pack. |
 | [The lost cabin](captures/TrailCabin.png) | Inspect the door, enter and [search the chest](captures/LostCabin.png). Leave through the same door. This ruin provides no housing. |
-| The ancient ruins | Guide Runa to the fourth lead and choose **Investigate**. You can leave and return before committing. |
+| [The ancient ruins](captures/TrailRuins.png) | Guide Runa to the fourth lead and choose **Investigate**. You can leave and return before committing. |
 
 A new valley rolls the positions, first three clues’ order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. Any resident can finish the first three leads, once each per valley. Return to the hall to share your supplies.
 
 ### Risk the ruins
 
-Invite Runa at the trading post and guide her. Open **Tools → Rumours** and turn to **4 / 4**. Follow the lead to the arch. No courier rank is required.
+Invite Runa at the trading post and guide her. Open **Tools → Rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](captures/RuinChoice.png). No courier rank is required.
 
 - **Take 2 bread safely** adds both loaves to Runa’s pack. Free up space first if needed.
 - **Risk both** leaves the loaves behind for a 50% chance of a brass compass. Otherwise the vault is empty. Nothing already in your pack is lost.
 
-The result is fixed for this valley. The compass stays with Runa and appears in her pack header. While you guide her, movement uncovers a radius of 12 tiles instead of 7. A lantern still gives other explorers 10 tiles and never stacks with the compass.
+The result is fixed for this valley. The compass stays with Runa and appears in her [pack header](captures/CompassPack.png). While you guide her, movement uncovers a radius of 12 tiles instead of 7. A lantern still gives other explorers 10 tiles and never stacks with the compass.
 
 **The cabin lantern.** After searching the chest, choose **Take lantern**. Keep one slot free or follow the rumour back later. Outside, open **Pack** and tap the lantern. Walking now reveals a radius of 10 tiles instead of 7. Select **Put away** or equip a different tool to stop using it. Explored land stays visible.
 
