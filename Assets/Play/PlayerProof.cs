@@ -1783,6 +1783,9 @@ namespace Hills
                         if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
                         Advance(30);
                         if(!town.Sites[1].Complete || !town.TakeControl(0)) throw new Exception("Room construction");
+                        FrameWorkshop(-5,0,3.25f);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-5,0)+world.View.transform.up*1.15f));
+                        if(site!=1 || panel!=Panel.Map) throw new Exception("Cottage selection");
                         town.MoveTo(-5,1);
                         Advance(15);
                         EnterCottage(town.Sites[1]);
