@@ -18,3 +18,8 @@ Every implementation SHALL have a proposal, design, testable requirement and ord
 
 - **WHEN** only explanatory Markdown changes
 - **THEN** no implementation proposal is required
+
+#### Scenario: Release eligibility
+
+- **WHEN** an implementation has only a whitespace change to existing tasks or lacks coverage
+- **THEN** the release queue SHALL fail even if simulation checks pass

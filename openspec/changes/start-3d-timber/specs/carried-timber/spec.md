@@ -18,3 +18,8 @@ The world SHALL show a solid round log or rectangular plank according to live ca
 
 - **WHEN** a same-build delivery is restored
 - **THEN** the displayed load matches the restored worker without additional inventory
+
+#### Scenario: Wall crossing
+
+- **WHEN** a resident passes a painted building corner carrying timber
+- **THEN** the wall depth adjustment SHALL accommodate the full load on the same side as the resident
