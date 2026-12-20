@@ -314,8 +314,9 @@ namespace Hills
                         if(!town.Appoint(1)) throw new Exception("appoint");
                         SelectWorker(0);
                         PlayAs();
+                        town.TogglePace();
                         Advance(6);
-                        if(!Save() || saved.Town.Steward!=1) throw new Exception("steward save");
+                        if(!Save() || saved.Town.Steward!=1 || !saved.Town.Brisk || saved.Town.Sites.Count!=2) throw new Exception("steward save");
                         StartValley(saved);
                         orders=true;
                         break;
@@ -390,7 +391,7 @@ namespace Hills
                         if(!town.Temporary || town.Sites.Count!=1 || Personal) throw new Exception("temporary takeover");
                         follow=town.Player;
                         PlayAs();
-                        Advance(6);
+                        Advance(36);
                         if(town.Sites.Count!=2 || town.Temporary) throw new Exception("resume planning");
                         TakeCharge(false);
                         follow=town.Player;
@@ -485,7 +486,8 @@ namespace Hills
                             guest=town.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
                         }
                         if(guest<0) throw new Exception("No morning visitor");
-                        zoom=world.Size=5;
+                        Advance(1.25f);
+                        zoom=world.Size=narrow ? 5 : 3.25f;
                         var feet=world.Feet(town.Workers[guest]);
                         var stop=town.Sites[town.Workers[guest].SiteIndex];
                         world.Focus((feet.x+stop.X)*.5f,(feet.y+stop.Z+1)*.5f);
@@ -555,7 +557,7 @@ namespace Hills
                     case 252: Shot("IronLesson"); break;
                     case 253:
                         if(!town.Equip(Gear.Pickaxe)) throw new Exception("Lesson pickaxe");
-                        Advance(6);
+                        Advance(36);
                         town.Suspend(1);
                         if(town.NextOrder().Site!=1 || !Personal) throw new Exception("Council focus");
                         Open(Panel.Council);

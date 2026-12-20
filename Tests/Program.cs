@@ -66,11 +66,53 @@ Until(town, () => town.Carried(Good.Log) > 0);
 
 var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
 string Save(Town t) => JsonSerializer.Serialize(t, options);
+var plans=new System.Collections.Generic.HashSet<string>();
+var yards=new System.Collections.Generic.HashSet<(int,int)>();
+for(int seed=0;seed<8;seed++)
+{
+    var seeded=Town.NewValley(seed);
+    var preview=seeded.NextOrder();
+    yards.Add((preview.X,preview.Z));
+    seeded.Tick(17);
+    var resume=JsonSerializer.Deserialize<Town>(Save(seeded),options);
+    Check(resume.LayoutSeed==seed && resume.NextOrder()==seeded.NextOrder(),"Restore the proposed yard");
+    seeded.Tick(18);
+    Check(seeded.Sites[1].Kind==preview.Project && seeded.Sites[1].X==preview.X && seeded.Sites[1].Z==preview.Z,
+        "Follow the seeded plan");
+    seeded.Tick(25);
+    Check(seeded.Sites.Count==2,"Only one automatic order in the first minute");
+    seeded.Tick(350);
+    plans.Add(string.Join(",",seeded.Sites.Select(s=>s.Kind)));
+    Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,"Houses and local bread across layouts");
+}
+Check(plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
+var quick=Town.NewValley(3);
+quick.Tick(7);
+quick.TogglePace();
+quick=JsonSerializer.Deserialize<Town>(Save(quick),options);
+Check(quick.Brisk && quick.PlanningTicks==20,"Save pace and preserve the elapsed fraction");
+quick.Tick(4);
+Check(quick.Sites.Count==2,"Brisk pace finishes the remaining four seconds");
+quick.Tick(159);
+Check(quick.Recipe && quick.Beds==2,"Brisk can still bake and house a pair by supper");
+var packed=Town.NewValley();
+packed.TakeCharge();
+packed.Tick(410);
+Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
+    "The packed supper cannot feed a second night or unlock biscuits");
+var stalled=Town.NewValley();
+Check(stalled.Place(Kind.Farm,5,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+stalled.Tick(410);
+Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
+Console.WriteLine("Passed seeded construction planning, expansion pace, packed supper and manual dependencies.");
+
 var agenda=Town.NewValley();
 var unchanged=Save(agenda);
 var forecast=agenda.NextOrder();
 Check(forecast.Ready && forecast.Project==Kind.Woodcutter && Save(agenda)==unchanged, "Council preview is read-only");
-agenda.Tick(5);
+agenda.Tick(34.95f);
+Check(agenda.Sites.Count==1,"Wait for the relaxed interval");
+agenda.Tick(.05f);
 Check(agenda.Sites[1].X==forecast.X && agenda.Sites[1].Z==forecast.Z,"Build where the council forecast");
 agenda.Suspend(1);
 Check(agenda.NextOrder().Site==1 && !agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"),"Show paused job");
@@ -90,10 +132,10 @@ Check(week.Day==1 && week.Guidance && week.Beds==0 && week.Phase=="Morning", "Op
 week.Tick(0);
 Check(week.DayTick==0, "Pause freezes daily routines");
 week.Tick(Town.SupperTick/20f-.05f);
-Check(week.MealsServed==0 && week.Recipe, "Food reaches the hall before supper");
+Check(week.MealsServed==0 && week.PackedSupper && !week.Recipe && week.Beds==2, "Shelter and a packed supper before baking");
 week = JsonSerializer.Deserialize<Town>(Save(week),options);
 week.Tick(.05f);
-Check(week.MealsServed==8 && week.Workers.All(w=>w.MissedMeals==0), "All eight share supper");
+Check(week.MealsServed==8 && !week.PackedSupper && week.Workers.All(w=>w.MissedMeals==0), "All eight share supper");
 week.Tick(40);
 Check(week.Phase=="Night" && week.Workers.Any(w=>w.Task==Work.Sleeping), "Idle villagers retire while others finish deliveries");
 Until(week, () => week.Workers.Any(w=>w.Task==Work.Sleeping && w.SiteIndex>0));
@@ -134,7 +176,7 @@ lesson.MoveTo(0,1);
 Until(lesson, () => lesson.AtHall);
 Check(lesson.Transfer(Good.Grain,false) && lesson.DeliveredGrain && !lesson.FarmNeedsSeed, "Donate grain to resolve the shortage");
 Until(lesson, () => lesson.Recipe);
-Check(lesson.Beds==0, "Food before automatic housing");
+Check(lesson.Beds>=2, "Housing while the farm waits for seeds");
 Console.WriteLine("Passed seven days, supper shortages, housing, night routines and replay.");
 
 var home = Town.NewValley();
@@ -493,13 +535,13 @@ veto.Tick(100);
 Check(veto.Sites.Count == 1 && veto.Steward == -1, "Respect cancellation");
 var delegated = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 Until(delegated, () => delegated.Recipe);
-Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count == 7 &&
-    delegated.Sites.All(s => s.Complete) && !delegated.BakeBiscuits, "Grow to bread during personal play");
+Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count >= 8 &&
+    delegated.Sites.Where(s=>s.Kind!=Kind.Cottage).All(s => s.Complete) && !delegated.BakeBiscuits, "Grow to bread during personal play");
 
 var gardener = new Town();
 gardener.TakeControl(0);
 gardener.Appoint(1);
-gardener.Tick(4.95f);
+gardener.Tick(34.95f);
 Check(gardener.Tend(-10, -10, PlotKind.Plant) == "", "Send gardener to first candidate yard");
 gardener.Tick(10);
 Check(gardener.Plots.Count == 1 && gardener.Sites.Count >= 2, "Steward leaves the gardener's destination free");
@@ -818,7 +860,7 @@ for(int tick=0; tick<90*20; tick++)
     var visiting=stroll.Workers.Where(w=>w.Task==Work.Visit).ToArray();
     if(visiting.Length==0) continue;
     if(replayWalk==null) replayWalk=JsonSerializer.Deserialize<Town>(Save(stroll),options);
-    Check(visiting.Length<=3 && visiting.All(w=>w.Cargo==Good.None && w!=stroll.Workers[stroll.Controlled]), "Only spare hands visit");
+    Check(stroll.Workers.Count(w=>w.Task==Work.Visit || w.Task==Work.StrollHome)<=2 && visiting.All(w=>w.Cargo==Good.None && w!=stroll.Workers[stroll.Controlled]), "Only spare hands visit");
     if(visiting.Any(w=>w.Steps>0)) movingTicks++;
     if(visiting.Any(w=>w.Timer>0)) visits++;
 }

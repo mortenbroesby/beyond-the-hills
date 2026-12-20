@@ -180,9 +180,13 @@ namespace Hills
                 }
                 Label(x,y+233,width,38,town.Temporary?"Resume planning immediately.":"Ends when you play as a villager.",15);
                 if(Button(x,y+279,width,"Take control permanently")) { RequestVillage(()=>TakeCharge(false)); return; }
-                Label(x,y+324,width,37,"Lasts until you appoint a steward.",15);
             }
-            if(Button(x,y+370,width,"Choose a steward"))
+            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({town.PlanningInterval/20}s)",size:16))
+            {
+                town.TogglePace();
+                return;
+            }
+            if(Button(x,y+374,width,"Choose a steward"))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }

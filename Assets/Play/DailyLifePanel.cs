@@ -7,7 +7,8 @@ namespace Hills
     {
         void DayReport(float x,float y,float width)
         {
-            Label(x,y,width,34,$"Bread {town.Available(Good.Bread)} / {town.SupperCost} needed   ·   Beds {town.Beds} / {town.Workers.Count}",17,true,Gold);
+            string food=town.PackedSupper ? "Packed supper" : $"Bread {town.Available(Good.Bread)} / {town.SupperCost} needed";
+            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds} / {town.Workers.Count}",17,true,Gold);
             int remaining=(Town.SupperTick-town.DayTick+19)/20;
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.Workers.Count} fed";
@@ -22,7 +23,7 @@ namespace Hills
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Hall":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
-                Label(left+43,top+24,col-44,27,town.Mood(w),15);
+                Label(left+43,top+24,col-44,27,w.Task==Work.Sleeping ? "Asleep" : town.Mood(w),15);
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :

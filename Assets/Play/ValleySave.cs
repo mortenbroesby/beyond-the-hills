@@ -38,6 +38,7 @@ namespace Hills
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
+                    (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
                     t.LastSupper<0 || t.LastSupper>t.Workers.Count ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
@@ -45,7 +46,7 @@ namespace Hills
                     t.MiningTicks<0 || (t.Depth==0 && t.MiningTicks!=0) ||
                     t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && (t.Steward<0 || t.Controlled>=0)) ||
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Steward>=0 && t.Steward==t.Controlled) ||
-                    t.PlanningTicks<0 || t.PlanningTicks>=Town.PlanningInterval ||
+                    t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(t.Discovered?.Length!=Town.Cells || !t.Known(0,0) || t.Roads?.Length!=Town.Cells || t.Traffic?.Length!=Town.Cells || t.Links?.Length!=Town.Cells) return null;
                 for(int i=1;i<=3;i++)

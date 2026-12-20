@@ -6,6 +6,7 @@ namespace Hills
     {
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
         public int Day = 1, DayTick, MealsServed, LastSupper;
+        public bool PackedSupper;
         public bool Guidance = true, ForgeGuide, FoundSeeds, DeliveredGrain;
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
             Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown) &&
@@ -130,9 +131,10 @@ namespace Hills
             }
             if (DayTick == SupperTick)
             {
-                int loaves = Math.Min(Available(Good.Bread), SupperCost);
+                int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
                 Take(Good.Bread, loaves);
-                LastSupper = Math.Min(Workers.Count, loaves*2);
+                LastSupper = PackedSupper ? Workers.Count : Math.Min(Workers.Count, loaves*2);
+                PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.
                 var diners = new System.Collections.Generic.List<Worker>(Workers);

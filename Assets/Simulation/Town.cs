@@ -176,9 +176,6 @@ namespace Hills
 
         public int Steward = -1;
         public int PlanningTicks;
-        public const int PlanningInterval = 5 * 20;
-        static readonly Kind[] Plan = { Kind.Woodcutter, Kind.Sawmill, Kind.Quarry, Kind.Farm, Kind.Windmill, Kind.Bakery };
-
         public bool Appoint(int index)
         {
             if (index < 0 || index >= Workers.Count || index == Controlled) return false;
@@ -194,67 +191,6 @@ namespace Hills
             Temporary = temporary && Steward >= 0;
             if (!Temporary) Steward = -1;
             PlanningTicks = 0;
-        }
-
-        void PlanWorkshop()
-        {
-            // Consider one order every five simulation seconds. Leave lanes between yards.
-            if (Steward < 0 || Temporary || DayTick >= NightTick || ++PlanningTicks < PlanningInterval) return;
-            PlanningTicks = 0;
-            var order = NextOrder();
-            if (order.Ready) Place(order.Project,order.X,order.Z);
-        }
-
-        // The council reads the same decision the steward will execute. Looking
-        // ahead never reserves supplies or advances the planning clock.
-        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
-        {
-            if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
-            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused until you return to personal play.");
-            if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
-            foreach (Kind kind in Plan)
-            {
-                bool built = false;
-                for (int i=1; i<Sites.Count; i++)
-                {
-                    Site site = Sites[i];
-                    if (site.Kind != kind) continue;
-                    if (site.Suspended || !site.Complete)
-                        return (kind,i,site.X,site.Z,false,site.Suspended ? $"{kind} paused" : $"{kind} · {site.Status}");
-                    built = true;
-                }
-                if (!built) return OrderNearHall(kind);
-            }
-            if (!Recipe)
-                return (Kind.Bakery,-1,0,0,false,FarmNeedsSeed ? "Gather grain seeds to restart the farm." :
-                    $"First cottage after four loaves · {Available(Good.Bread)}/4");
-            if (Beds >= Workers.Count) return (Kind.Hall,-1,0,0,false,"Everyone is housed. All workshops are open.");
-            int home = Sites.FindIndex(s => s.Kind == Kind.Cottage && !s.Complete);
-            if (home >= 0)
-            {
-                Site s = Sites[home];
-                return (Kind.Cottage,home,s.X,s.Z,false,s.Suspended ? "Cottage paused" : $"Cottage · {s.Status}");
-            }
-            if (Beds >= 2*Day) return (Kind.Cottage,-1,0,0,false,"Next cottage tomorrow. One new home per day.");
-            return OrderNearHall(Kind.Cottage);
-        }
-
-        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) OrderNearHall(Kind kind)
-        {
-            if (!CanSpendPlank(kind)) return (kind,-1,0,0,false,Available(Good.Plank)==0 ?
-                $"{kind} needs one hall plank." : $"{kind} waits while planks are saved for timber.");
-            int stones = StoneCost(kind);
-            if (Available(Good.Stone)<stones)
-                return (kind,-1,0,0,false,$"{kind} needs stone · {Available(Good.Stone)}/{stones} at hall");
-            for (int ring = 5; ring < Radius; ring += 5)
-                for (int z = -ring; z <= ring; z += 5)
-                    for (int x = -ring; x <= ring; x += 5)
-                    {
-                        if (Math.Abs(x) != ring && Math.Abs(z) != ring) continue;
-                        if (HasTarget && Yard(x, z).Contains(TargetGX, TargetGZ)) continue;
-                        if (CanPlace(kind, x, z)) return (kind,-1,x,z,true,$"Next · {kind} in {(PlanningInterval-PlanningTicks+19)/20}s");
-                    }
-            return (kind,-1,0,0,false,$"No clear yard for a {kind}. Choose a site manually.");
         }
 
         public void Prioritize(int site)
@@ -322,7 +258,7 @@ namespace Hills
                 Fraction--;
                 DailyLife();
                 GrowPlots();
-                PlanWorkshop();
+                PlanConstruction();
                 foreach (Worker w in Workers)
                 {
                     w.PreviousFootX = w.FootX;

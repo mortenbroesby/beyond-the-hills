@@ -52,7 +52,7 @@ namespace Hills
         {
             ClearScene();
             back.enabled=false;
-            town=restore?.Town ?? Town.NewValley();
+            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue));
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
