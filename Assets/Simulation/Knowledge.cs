@@ -1,13 +1,13 @@
 namespace Hills
 {
-    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts }
+    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking }
 
     public partial class Town
     {
         public Study Topic;
         public int QueuedStudy=-1;
 
-        const int StudyCount=(int)Study.Handcarts+1;
+        const int StudyCount=(int)Study.Metalworking+1;
         public static Study? Prerequisite(Study topic) => topic switch
         {
             Study.Practice => null,
@@ -52,6 +52,7 @@ namespace Hills
         {
             Kind.Fishery => Study.Practice,
             Kind.Warehouse => Study.Sawing,
+            Kind.Kiln or Kind.Blacksmith => Study.Metalworking,
             _ => null
         };
 

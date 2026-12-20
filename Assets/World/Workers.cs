@@ -82,6 +82,12 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
+        Mesh charge,coal,bars;
+        Mesh CarriedMesh(Worker w) => w.Metal switch {
+            MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
+            _ => w.CartLog ? cart : SolidLoad(w.Cargo)
+        };
+
         Mesh sheaf,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Grain ? sheaf : null;
@@ -159,6 +165,9 @@ namespace Hills
         {
             cart=Keep(new BuildingModel().Handcart());
             wheels=Keep(new BuildingModel().CartWheels());
+            charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
+            coal=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charcoal));
+            bars=Keep(new BuildingModel().ForgeBundle(MetalLoad.Iron));
             log=Keep(Timber(true));
             plank=Keep(Timber(false));
             hammer=Keep(new BuildingModel().BuilderHammer());
@@ -309,7 +318,7 @@ namespace Hills
                     Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
-                var load=picking ? null : casting ? rod : w.Catch ? trout : fitting ? null : w.CartLog ? cart : SolidLoad(w.Cargo);
+                var load=picking ? null : casting ? rod : w.Catch ? trout : fitting ? null : CarriedMesh(w);
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -336,7 +345,7 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Metal!=MetalLoad.None ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;

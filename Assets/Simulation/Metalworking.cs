@@ -1,0 +1,101 @@
+namespace Hills
+{
+    // One bundle travels with a worker, just like a catch. Logs use normal cargo.
+    public enum MetalLoad { None, Charge, Charcoal, Iron }
+
+    public partial class Town
+    {
+        public int Charcoal;
+        public static bool Furnace(Kind kind) => kind==Kind.Kiln || kind==Kind.Blacksmith;
+        public bool HasFuel(Kind kind) => kind==Kind.Kiln ? Available(Good.Log)>0 :
+            kind==Kind.Blacksmith && Charcoal>0 && Ore>=2;
+
+        public bool OrderBatch(int index)
+        {
+            if(index<=0 || index>=Sites.Count) return false;
+            var s=Sites[index];
+            if(!s.Complete || s.Suspended || s.BatchOrdered || !HasFuel(s.Kind) ||
+                !Unlocked(s.Kind) || Workers.Exists(w=>w.SiteIndex==index && w.Task==Work.Fire)) return false;
+            s.BatchOrdered=true;
+            s.Status="Waiting for a worker";
+            return true;
+        }
+
+        public void CancelBatch(int index)
+        {
+            if(index>0 && index<Sites.Count) Sites[index].BatchOrdered=false;
+        }
+
+        void StaffFurnace(Site s,int index,Worker free)
+        {
+            if(!s.BatchOrdered) { s.Status="Ready for an order"; return; }
+            bool kiln=s.Kind==Kind.Kiln;
+            if(!HasFuel(s.Kind)) { s.Status=kiln?"Needs a hall log":Charcoal<1?"Needs charcoal":"Needs two ore"; return; }
+            if(free==null) { s.Status="Waiting for a worker"; return; }
+            if(kiln)
+            {
+                Take(Good.Log,1);
+                free.Cargo=Good.Log;
+            }
+            else
+            {
+                Ore-=2;
+                Charcoal--;
+                free.Metal=MetalLoad.Charge;
+            }
+            s.BatchOrdered=false;
+            free.SiteIndex=index;
+            free.Task=Work.Fire;
+            free.Revision=-1;
+            free.Timer=VillageWork(free,120);
+            s.Status=free.Status=kiln?"Delivering a log":"Delivering ore and charcoal";
+        }
+
+        public bool Firing(Site site)
+        {
+            foreach(var w in Workers)
+                if(w.Task==Work.Fire && Sites[w.SiteIndex]==site && w.X==site.X && w.Z==site.Z+1) return true;
+            return false;
+        }
+
+        void FireBatch(Worker w)
+        {
+            Site s=Sites[w.SiteIndex];
+            if(!Walk(w,s.X,s.Z+1)) return;
+            bool kiln=s.Kind==Kind.Kiln;
+            s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
+            if(--w.Timer>0) return;
+            w.Cargo=Good.None;
+            w.Metal=kiln ? MetalLoad.Charcoal : MetalLoad.Iron;
+            w.GoHome();
+            w.Status=kiln?"Returning two charcoal":"Returning iron";
+        }
+
+        void UnloadMetal(Worker w)
+        {
+            if(w.Metal==MetalLoad.Charge) { Ore+=2; Charcoal++; }
+            if(w.Metal==MetalLoad.Charcoal) Charcoal+=2;
+            if(w.Metal==MetalLoad.Iron) Iron++;
+            w.Metal=MetalLoad.None;
+        }
+
+        public bool ValidIndustry()
+        {
+            if(Charcoal<0 || (Charcoal>0 && !Learned(Study.Metalworking))) return false;
+            foreach(var s in Sites)
+                if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
+            foreach(var w in Workers)
+            {
+                if(w.Metal!=MetalLoad.None && ((uint)w.Metal>(uint)MetalLoad.Iron ||
+                    !Learned(Study.Metalworking) || w.Cargo!=Good.None || w.Catch ||
+                    (w.Task!=Work.Back && w.Task!=Work.Fire))) return false;
+                if(w.Task!=Work.Fire) continue;
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || w.Timer<1 || w.Timer>120) return false;
+                var s=Sites[w.SiteIndex];
+                if(!s.Complete || s.Suspended || s.BatchOrdered || !Furnace(s.Kind)) return false;
+                if(s.Kind==Kind.Kiln ? w.Cargo!=Good.Log : w.Metal!=MetalLoad.Charge) return false;
+            }
+            return true;
+        }
+    }
+}

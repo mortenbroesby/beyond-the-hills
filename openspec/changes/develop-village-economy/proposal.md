@@ -36,3 +36,7 @@ See the [design and worked example](design.md) and [ordered implementation backl
 Extends [manual decisions](../../../game-design.md#contents) 01–03, 05, 07–09, 11–25 and 26–30. Decisions 15–20 connect study, ownership, deliveries, needs, labour and production. Decisions 21–25 guide later landscape and regional work. The [current epic](../../../valley-epic.md) keeps its existing boundaries.
 
 Future work touches the independent simulation, saves, world feedback, controls, player guide and proofs. This proposal changes no game behaviour. It excludes combat, a new art direction, mandatory quests, full fluid simulation and cross-build migrations. Research costs, branch sizes, winter penalties and prices need trials. No existing decision is amended here.
+
+## Milestone three selection · 20 December 2026
+
+The owner selected five buildings. [The five workplaces](design.md#five-workplaces) start with a playable charcoal kiln and blacksmith together. The nursery, carpenter and tavern are planned next. Other buildings suggested earlier remain ideas. The first pair demonstrates work and deliveries at real sites without requiring a redesign of every store.

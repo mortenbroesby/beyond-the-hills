@@ -30,6 +30,8 @@ namespace Hills
             Kind.Fishery => ("Fisher hut", "Catch fish by the river", 0, Good.None),
             Kind.Warehouse => ("Warehouse", "Store extra supplies", 0, Good.None),
             Kind.School => ("House of Learning", "Study with one villager", 0, Good.None),
+            Kind.Kiln => ("Charcoal kiln", "Burn logs into charcoal", 1, Good.None),
+            Kind.Blacksmith => ("Blacksmith", "Smelt ore with charcoal", 1, Good.None),
             _ => default
         };
 

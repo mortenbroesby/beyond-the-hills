@@ -67,7 +67,7 @@ Build a House of Learning for one plank. Open Village knowledge at the school an
 
 While a scholar is working, select another branch and choose Study next. Your scholar continues with it once the current study finishes. Pause to keep the queue for later. Switching immediately clears the queue.
 
-Workshop practice opens the fisher hut, milling, sawing and handcarts. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
+Workshop practice opens the fisher hut, milling, sawing, handcarts and metalworking. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
 
 ### Practical skills
 Turn to Practical skills in Village knowledge. Each study takes 48 seconds of staffed time at 1×. Handcarts let a hauler take two logs from the rack when the second log is free.
@@ -75,6 +75,14 @@ Turn to Practical skills in Village knowledge. Each study takes 48 seconds of st
 After milling, learn Fish smoking. Choose Fish smoking at the fisher hut or View recipe in the learned study. Smoke one batch spends two fresh fish and a hall log for three supper portions. Fresh fish go first, then smoked portions and finally bread. Leftover portions keep for another day.
 
 After sawing, learn Tree nursery. Foresters with seeds and clear ground can tend six firs instead of three. Turn the forester off at the woodcutter to handle planting yourself.
+
+### Two iron from one log
+For your first iron, take two ore and one log to the hall forge. To save timber, learn Metalworking after Workshop practice. Choose View both workshops. The charcoal kiln and blacksmith each cost a plank and a stone.
+
+Choose Fire kiln to turn one hall log into two charcoal. Once the worker brings them back, choose Smelt iron at the blacksmith. Each order takes two ore and one charcoal. With four ore you can order twice on the same log.
+
+### Further plans
+We plan to grow seedlings at a dedicated tree nursery and send them to foresters. A carpenter could turn spare planks into furniture for homes and benches for a tavern. The tavern would serve spare food after supper. These three buildings are still on the drawing board.
 
 ## Roads, rivers and crossings
 ### A shortcut you can see

@@ -483,6 +483,7 @@ namespace Hills
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
                 int key=stage+8*((int)site.Kind&7);
+                if(Town.Furnace(site.Kind)) key|=1<<21;
                 if(site.Kind==Kind.School) key|=1<<20;
                 if(site.Kind==Kind.Warehouse) key|=1<<18;
                 bool crates=i==0 && (!site.Complete || town.Overflow>0);

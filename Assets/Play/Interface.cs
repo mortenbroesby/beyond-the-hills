@@ -491,6 +491,27 @@ namespace Hills
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School?18:22);
 
+            if(s.Complete && Town.Furnace(s.Kind))
+            {
+                bool kiln=s.Kind==Kind.Kiln;
+                string stock=kiln ? $"Hall · Logs {town.Available(Good.Log)} · Charcoal {town.Charcoal}" :
+                    $"Hall · Ore {town.Ore} · Charcoal {town.Charcoal} · Iron {town.Iron}";
+                Label(x,y+94,316,22,stock,15,true,Gold);
+                Label(x,y+117,316,26,kiln?"1 log makes 2 charcoal":"2 ore + 1 charcoal make 1 iron",16);
+                bool busy=town.Workers.Exists(w=>w.SiteIndex==site && w.Task==Work.Fire);
+                string button=s.BatchOrdered?"Cancel order":busy?"Working":town.HasFuel(s.Kind)?
+                    (kiln?"Fire kiln":"Smelt iron"):kiln?"Need 1 log":town.Charcoal<1?"Need charcoal":"Need 2 ore";
+                if(Button(x,y+150,155,button,!s.BatchOrdered,!s.Suspended && !busy &&
+                    (s.BatchOrdered || town.HasFuel(s.Kind)),16))
+                {
+                    if(s.BatchOrdered) town.CancelBatch(site);
+                    else town.OrderBatch(site);
+                }
+                if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
+                if(Button(x,y+200,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
+                if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+                return;
+            }
             if(s.Complete && s.Kind==Kind.Warehouse)
             {
                 Label(x,y+94,316,46,$"Capacity · {town.BinLimit} of each good",17,true,Gold);

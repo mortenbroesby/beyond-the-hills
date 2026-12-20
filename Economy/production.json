@@ -19,7 +19,9 @@
     "Cottage":    {"name": "Cottage", "job": "House two villagers", "stone": 0, "product": "None"},
     "Fishery":    {"name": "Fisher hut", "job": "Catch fish by the river", "stone": 0, "product": "None"},
     "Warehouse":  {"name": "Warehouse", "job": "Store extra supplies", "stone": 0, "product": "None"},
-    "School":     {"name": "House of Learning", "job": "Study with one villager", "stone": 0, "product": "None"}
+    "School":     {"name": "House of Learning", "job": "Study with one villager", "stone": 0, "product": "None"},
+    "Kiln":       {"name": "Charcoal kiln", "job": "Burn logs into charcoal", "stone": 1, "product": "None"},
+    "Blacksmith": {"name": "Blacksmith", "job": "Smelt ore with charcoal", "stone": 1, "product": "None"}
   },
   "recipes": {
     "Plank":   {"input": "Log",   "amount": 1, "yield": 2, "ticks": 80},
