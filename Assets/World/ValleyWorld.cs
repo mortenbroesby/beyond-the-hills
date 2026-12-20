@@ -20,13 +20,14 @@ namespace Hills
         Transform preview;
         Kind shownKind;
         Vector2Int shownAnchor;
-        readonly MaterialPropertyBlock props = new MaterialPropertyBlock();
+        MaterialPropertyBlock props;
 
         T Keep<T>(T asset) where T : Object { owned.Add(asset); return asset; }
         void OnDestroy() { foreach (var asset in owned) Destroy(asset); }
 
         public void Init(Town town)
         {
+            props = new MaterialPropertyBlock();
             this.town = town;
             View = Camera.main;
             if (!View)

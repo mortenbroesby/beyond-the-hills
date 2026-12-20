@@ -1,4 +1,4 @@
-- [ ] 1. Add isolated builds and a seeded workload with scoped timing and memory probes.
+- [x] 1. Add isolated builds and a seeded workload with scoped timing and memory probes.
 - [ ] 2. Run both packaged targets. Check phase lengths, saves, crossings and ten restarts.
 - [ ] 3. Verify analysis including incomplete logs and unavailable counters. Check ordinary builds.
 - [ ] 4. Document reproduction, measured evidence, caveats and priorities. Validate cumulative coverage.

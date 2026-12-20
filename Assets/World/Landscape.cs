@@ -53,9 +53,16 @@ namespace Hills
         }
 
         // All three passes share this moving window and world-space samples.
+#if VALLEY_PROFILE
+        public double StreamTime { get; private set; }
+#endif
         void StreamLandscape()
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
+#if VALLEY_PROFILE
+            StreamTime=0;
+            double start=Time.realtimeSinceStartupAsDouble;
+#endif
             if(x==originX && z==originZ) return;
             originX=x;
             originZ=z;
@@ -84,6 +91,9 @@ namespace Hills
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
             seenRevision=-1;
+#if VALLEY_PROFILE
+            StreamTime=Time.realtimeSinceStartupAsDouble-start;
+#endif
         }
 
         void Landscape()
