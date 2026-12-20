@@ -1,8 +1,5 @@
 name: Rehearse WebGL delivery
 on:
-  push:
-    branches: [codex/cloud-webgl]
-    paths: [.github/workflows/rehearse-web.yml, Tools/package-web.sh, Tools/smoke-web.cjs]
   workflow_dispatch:
 permissions:
   contents: read
