@@ -6,6 +6,72 @@ This is the delivery checklist for the [game manual](game-design.md). The number
 
 [Next resident milestones](openspec/resident-roadmap.md) cover personal storage, crafting and the first week.
 
+## One valley, two scales
+
+*Design proposal for owner review · 20 December 2026. This describes the experience we want to try. [Play today](game-design.md#play-today) describes the current build.*
+
+**The valley should be interesting to watch, rewarding to guide and happy to carry on when you look away.** You decide how close to get and how involved to be. Those are two separate choices.
+
+### One day with Marta
+
+At dawn you arrive beside the supply camp. Liv has sent a builder to raise the hall. Marta has spotted a patch of wild grain. You lean in. Her portrait says “Gathering seeds for the garden.” You can already see where she’s walking.
+
+You spend the morning with her. She gathers the seeds, finds a clear patch beside the path and starts a little field. You’d rather have the next row by the cottage. You pick the spot. She works out how to get there, plants what she has and heads back for more. You’ve shaped the garden without directing every footstep.
+
+At midday a plank goes past. You pull back to see where it’s going. The sawmill has opened and the builder is taking the long way round the garden. You plan a shorter path. Marta keeps tending the grain. Liv continues planning the next home.
+
+By evening you tap Marta’s portrait. She’s walking home with the harvest. You recognise the field you helped lay out and the path you put beside it. Both choices mattered to the same village.
+
+Staying beside Marta until supper should be just as satisfying. So should spending the entire day laying out roads and workshops without ever following one person.
+
+### What changes when you zoom
+
+Start in the valley after choosing the map and difficulty. Drop the opening Resident or Village question. Tutorials remain optional and available whenever the player wants them.
+
+| Where your attention goes | What comes within reach | What carries on |
+| --- | --- | --- |
+| Close to a resident | Follow their work, see their intention, suggest a task or choose a destination. | The steward plans and workers deliver supplies. |
+| Across the village | Inspect stocks, plan buildings and roads, set priorities. | Residents pursue their own work and finish your requests. |
+| Back to a familiar face | Return through the portrait and see what changed while you were away. | Existing orders, cargo, tools and progress stay with their owners. |
+
+On a phone, try a pinch to reveal more of the village and a tap on the portrait to follow Marta again. With a mouse, try the wheel and the same portrait. Leave both sets of actions reachable near the middle distance. A player inspecting a roof should never accidentally select its occupant, cancel a cast, place a building or dismiss a steward. Keep the four camera bearings and the quiet world view.
+
+### Who makes the decisions
+
+**Village planning is automatic by default.** The appointed steward commissions the hall when needed and expands as supplies, workers and sites allow. You can place one cottage or change a priority without taking responsibility for every future order. The steward counts your cottage towards the housing need and respects your reserved site.
+
+In Settings, offer **Plan new buildings for me**, on by default and accessible before the first day starts. Turn it off to be the only person who orders new construction. Existing crews finish their projects. Hauling, farming, production and personal routines continue. At a fresh camp the hall waits for your order. Keep the choice with the valley through zoom, resident changes and save or restore. Show who is planning beside the build controls, with a shortcut to change it.
+
+**Residents have plans of their own.** Following Marta should reveal her initiative. She still acts when watched. A keen gardener might seek seed, choose suitable ground, plant, return when the crop ripens and bring grain home. An experienced fisher might head to the bank when supper is short. Let practice, interests, unfinished work and local needs explain why two people choose differently. The camera grants no extra resources, speed or knowledge.
+
+Make intent easy to read. A short line such as “Looking for seeds” can become “Planting beside the path” or “Waiting for clear soil.” Give the player a useful way to help when progress stalls. Avoid a stream of requests for permission.
+
+### Guided control to try
+
+The open design question is how much of a job the player wants to direct. Start by testing three levels of involvement within the same activity.
+
+1. **Watch.** Marta chooses to grow grain and starts gathering seed. Following her leaves the job intact.
+2. **Guide.** Ask her to grow grain by the cottage. She chooses a route and handles the ordinary steps. If the site is blocked, show why and offer another spot. A specific request takes priority over her preference.
+3. **Step in.** Steer her around a bend or choose the exact square for the next seed. A deliberate stop must stick. She should never wrestle the controls back because you paused to think.
+
+Try letting her choose the next job after completing a guided request. After direct steering, try a visible **Carry on** action while she waits. Compare that with resuming at the end of one clearly named task. Watch for a character walking away while the player is deciding, or standing idle all afternoon when the player expected initiative. Leave the exact gesture and handback rule open.
+
+For the first trial, let residents use seed they gather themselves on clear, unclaimed garden ground. Keep private stores, reserved construction supplies and the player’s chosen plots protected. Walking alone never authorises cutting, clearing or spending. A worker already carrying a load needs to deliver it or put it somewhere safe before changing jobs.
+
+### What would prove it works
+
+- Spend a day beside Marta without issuing an order. See a complete seed-to-harvest cycle where conditions allow, a reason for her choices and real village construction in the background.
+- Spend a day planning the village. Place a project while automatic planning is on. Confirm the steward accounts for it, Marta progresses independently and the same supplies are never promised twice.
+- Turn automatic construction off before the first order on Normal or Hard. Build the hall yourself. Cross the valley, switch residents and restore a checkpoint. Only your orders should have started new sites. Turn planning back on and watch the steward pick up from the existing hall.
+- During a delivery or a requested planting, repeatedly zoom, rotate and return through the portrait on a phone and with a mouse. The same person, task and load should survive. Following the steward must leave the appointment intact.
+- Try both a player who wants precise movement all day and one who gives a single suggestion then looks away. Can each predict who acts next and explain how to change that?
+
+### How this changes the design
+
+The current [role choice](Assets/Play/RoleHud.cs) makes the two sets of controls discoverable. [Village management](Assets/Play/ValleyGame.cs) pauses the steward and [taking control](Assets/Simulation/Meadow.cs) can recall a worker, leave them awaiting input or end their appointment. Those handoffs protect deliberate actions, but they make it hard to watch someone lead their own life while staying involved.
+
+This proposal revisits [01](game-design.md#decision-01) and [30](game-design.md#decision-30) for the opening, [26](game-design.md#decision-26) and [27](game-design.md#decision-27) for focus and control, and [08](game-design.md#decision-08) and [19](game-design.md#decision-19) for personal initiative. Preserve the protection against accidental dismissal, real [construction work](game-design.md#decision-12), [ownership](game-design.md#decision-16) and the [shared clock](game-design.md#decision-28). The first playtest should settle how players give back control and how much freedom a resident has to choose planting ground before amending the numbered decisions.
+
 ## Starting point
 
 Verified on main at `f15b4d9`. [Play instructions](README.md#first-valley) and [implementation index](game-design.md#implementation-index) describe the controls.

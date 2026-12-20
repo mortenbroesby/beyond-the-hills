@@ -153,8 +153,17 @@ namespace Hills
             Map(); Deselect();
             site=index;
             Site s=town.Sites[index];
-            if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
+            if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
+            else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
             else if(focus) world.Focus(s.X,s.Z);
+        }
+
+        void FrameRack(Site shed)
+        {
+            world.Focus(shed.X,shed.Z);
+            world.Size=zoom=narrow ? 4.6f : 3.4f;
+            world.Pan(narrow ? Vector2.up*(Screen.height*.055f) :
+                Vector2.right*(Screen.width*.18f)-Vector2.up*(Screen.height*.09f));
         }
 
         void SelectWorker(int index)
@@ -381,7 +390,7 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
-            if((walking || delivering || fishing) && !dragging)
+            if((walking || delivering || fishing) && !dragging && site<0)
             {
                 var walker=town.Workers[town.Controlled];
                 var next=Vector2.Lerp(world.Centre,world.Feet(walker)+Headroom,blend);
@@ -559,17 +568,20 @@ namespace Hills
                     // A ripe crop can project over the chest when the camera turns.
                     if(SelectHarvest(cell,at,point)) return;
                     if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
-                    // Only intercept taps on the cottage itself. Keep open ground walkable.
+                    // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
-                    int cottage=-1;
+                    int building=-1;
                     for(int i=1;i<town.Sites.Count;i++)
                     {
                         var house=town.Sites[i];
-                        if(house.Kind!=Kind.Cottage || !house.Complete) continue;
+                        if(!house.Complete) continue;
+                        if(house.Kind!=Kind.Cottage && house.Kind!=Kind.Woodcutter &&
+                           !((house.Kind==Kind.Sawmill || house.Kind==Kind.Warehouse) &&
+                             town.Workers[town.Controlled].Count(Good.Log)>0)) continue;
                         float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
-                        if(distance<reach) { cottage=i; reach=distance; }
+                        if(distance<reach) { building=i; reach=distance; }
                     }
-                    if(cottage>=0) { SelectSite(cottage,false); return; }
+                    if(building>=0) { SelectSite(building,false); return; }
                     Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));

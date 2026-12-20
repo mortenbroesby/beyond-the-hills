@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check delivery selection without publishing
+        run: bash Tools/test-release-head.sh
       - name: Recover the original export from release 39
         run: |
           curl -fsSL --retry 3 https://github.com/mortenbroesby/beyond-the-hills/releases/download/valley-39-238862cc/valley.zip -o original.zip
