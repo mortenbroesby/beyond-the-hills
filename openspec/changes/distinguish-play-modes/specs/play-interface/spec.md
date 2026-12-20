@@ -1,0 +1,45 @@
+## ADDED Requirements
+
+### Requirement: Resident work
+
+The personal map SHALL identify the controlled worker and expose everyday actions directly.
+
+#### Scenario: Working with tips closed
+
+- **WHEN** a resident walks freely with tips off
+- **THEN** the player sees their identity, pack and work choices, can inspect or preview without spending, and can cancel without starting work
+
+#### Scenario: Guided start
+
+- **WHEN** a lesson is visible
+- **THEN** its next step and dismissal remain reachable without covering movement or the role change
+
+### Requirement: Village decisions
+
+The village map SHALL distinguish active stewardship from player planning and expose the reason for the next action.
+
+#### Scenario: Visiting a work site
+
+- **WHEN** a job is paused or under construction
+- **THEN** a live priority identifies the site and leads to its inspection without placing or resuming anything
+
+#### Scenario: Planning
+
+- **WHEN** there is no active site
+- **THEN** show a useful next step alongside village resources, time and direct access to construction, people and goods
+
+### Requirement: Deliberate handoff
+
+The game SHALL make changes of control explicit on touch and desktop.
+
+#### Scenario: Switching roles
+
+- **WHEN** a resident asks to open the village and cancels
+- **THEN** the resident remains controlled with the current tool and selection
+- **WHEN** they confirm and later choose personal play
+- **THEN** the village shows management controls, then the resident view returns with the correct portrait and no stale village targets
+
+#### Scenario: Small display
+
+- **WHEN** using a phone, rotating the map, opening shortcuts or viewing a notice
+- **THEN** controls remain reachable and pressing one never also issues a map order

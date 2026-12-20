@@ -1,0 +1,9 @@
+## Two questions on one map
+
+For residents, answer “What can I do with my hands?” Keep the face and current day readable, give tools stable labelled positions, show pack capacity and keep the target and cost close to the work. [Stardew Valley controls](https://stardewvalleywiki.com/Controls) separate tool selection and interaction. Its [mobile controls](https://wiki.stardewvalley.net/Mobile_Controls) allow touch movement alongside action buttons. Use original artwork and keep explicit confirmation.
+
+For village play, answer “Who is planning and what needs me?” Show the planner, day, stocks and a single changing priority. [Timberborn’s UI notes](https://steamcommunity.com/app/1062090/discussions/0/2953788154269954325/) group resources apart from time. [Factorio alerts](https://wiki.factorio.com/Alerts) lead to the relevant place. Use local stock and actual site status, link to inspection or planning, and keep construction deliberate. A steward can still be active while the player surveys the village.
+
+## Constraints
+
+Keep four bearings, map input exclusion, undo by cancellation, lessons and explicit release. Reuse the illustrated atlas and existing actions. Keep planning searches off the per-frame drawing path. Verify narrow and wide layouts in the actual game.
