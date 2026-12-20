@@ -88,11 +88,7 @@ namespace Hills
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
-                        w.Pack?.Length!=8 || w.Pack[0]!=0 || Array.Exists(w.Pack,n=>n<0 || n>Town.PackSize) ||
-                        w.FreshGrain<0 || w.FreshGrain>w.Pack[(int)Good.Grain] ||
-                        w.FreshLogs<0 || w.FreshLogs>w.Pack[(int)Good.Log] ||
-                        w.Ore<0 || w.Ore>Town.PackSize || (w.IronTool && w.Gear==Gear.None) ||
-                        w.Packed>Town.PackSize || !Enum.IsDefined(typeof(Gear),w.Gear) ||
+                        !w.ValidPack() ||
                         (w.CarriesSeed && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;

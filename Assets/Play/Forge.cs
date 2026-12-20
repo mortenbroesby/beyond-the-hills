@@ -11,47 +11,40 @@ namespace Hills
             Label(x,y,width,32,$"Hall   ·   {town.Ore} ore   ·   {town.Iron} iron   ·   {town.Available(Good.Log)} logs",16,true,Gold);
             if(Button(x,y+35,half,$"Unload {w.Ore} ore",false,town.AtHall && w.Ore>0,16)) town.UnloadOre();
             if(Button(x+half+6,y+35,half,"Smelt iron",false,town.AtHall && town.Ore>=2 && town.Available(Good.Log)>0,16)) town.Refine();
-            Label(x,y+81,width,38,"2 ore + 1 hall log makes 1 iron",16);
-            Box(new Rect(x+6,y+123,width-12,1),Brass,0);
-            if(w.Gear==Gear.None)
+            Label(x,y+80,width,26,"2 ore + 1 hall log makes 1 iron",15);
+            void Recipe(Gear tool,int row)
             {
-                void Recipe(Gear tool,int row,string effect)
-                {
-                    float top=y+134+row*64;
-                    if(Button(x,top,half,"Craft "+tool.ToString().ToLowerInvariant(),false,town.CanEquip(tool),16)) town.Equip(tool);
-                    Label(x+half+4,top-5,half,55,(tool==Gear.Hammer?"2 planks":"1 plank + 1 stone")+"\n"+effect,15,true,Gold);
-                }
-                Recipe(Gear.Pickaxe,0,"Mine ore");
-                Recipe(Gear.Axe,1,"Fell in two strikes");
-                Recipe(Gear.Hammer,2,"Build in 4 seconds");
+                float top=y+109+row*49;
+                ItemPicture(new PackSlot {Tool=tool,Count=1},x+1,top+2,38);
+                Label(x+40,top,half-38,43,tool==Gear.Hammer?"2 planks":"1 plank + 1 stone",15);
+                if(Button(x+half+6,top,half,"Craft "+tool.ToString().ToLowerInvariant(),false,town.CanEquip(tool),16))
+                    town.Equip(tool);
             }
-            else
+            Recipe(Gear.Pickaxe,0);
+            Recipe(Gear.Axe,1);
+            Recipe(Gear.Hammer,2);
+            Box(new Rect(x+6,y+258,width-12,1),Brass,0);
+            string active=w.Gear==Gear.None ? "Craft a tool to equip it" : ItemName(w.Slots[w.Equipped])+" equipped";
+            Label(x,y+261,width,32,active,18,true,Gold);
+            if(w.Gear!=Gear.None)
             {
-                Label(x,y+132,width,35,(w.IronTool?"Iron ":"")+w.Gear+" equipped",20,true,Gold);
-                string benefit=w.Gear==Gear.Axe?"Fell in one strike":w.Gear==Gear.Hammer?"Build in 3 seconds":"Mine twice as fast";
-                Label(x,y+168,width,32,(w.IronTool?"":"Iron upgrade · ")+benefit,16);
-                if(Button(x,y+205,width,w.IronTool?"Fully upgraded":"Upgrade for 1 iron",true,town.AtHall && !w.IronTool && town.Iron>0)) town.Upgrade();
-                if(Button(x,y+261,width,"Return tool materials to hall",false,town.AtHall)) town.Recycle();
+                if(Button(x,y+295,half,w.IronTool?"Upgraded":"Upgrade · 1 iron",true,town.AtHall && !w.IronTool && town.Iron>0,15)) town.Upgrade();
+                if(Button(x+half+6,y+295,half,"Recycle tool",false,town.AtHall,15)) town.Recycle();
             }
+            else Label(x,y+294,width,43,"Keep several tools. Tap one in your pack to switch.",15);
             if(town.AtHall)
             {
-                Label(x,y+324,width,53,$"Spare planks {town.SparePlanks}   ·   Hall stone {town.Available(Good.Stone)}\nCrafting uses packed supplies first.",15);
+                int planks=town.SparePlanks+w.Count(Good.Plank), stone=town.Available(Good.Stone)+w.Count(Good.Stone);
+                Label(x,y+341,width,34,$"{planks} planks · {stone} stone · Uses pack first",15);
                 if(Button(x,y+377,width,"Back to pack")) Back();
             }
-            else
-            {
-                Label(x,y+325,width,48,"Visit the hall to work at the forge.",16);
-                if(Button(x,y+377,width,"Walk to the hall",true))
-                {
-                    Map(); Choose(PlotKind.Walk); Notice(town.MoveTo(0,1));
-                }
-            }
+            else WalkToStores(x,y+377,width);
         }
 
         void Mine(float x,float y,float width)
         {
             Worker w=town.Workers[town.Controlled];
-            int logs=w.Pack[(int)Good.Log];
+            int logs=w.Count(Good.Log);
             Label(x,y,width,35,$"Pack {w.Packed} / {Town.PackSize}   ·   {w.Ore} ore   ·   {logs} logs",17,true,Gold);
             for(int i=1;i<=town.Veins.Length;i++)
             {
@@ -70,7 +63,7 @@ namespace Hills
             bool chip=town.Depth>1 && town.MiningYield==1;
             string detail=busy?(chip?"Chipping one piece…":"Breaking ore…") :
                 leftInSeam==0?"Seam exhausted" :
-                w.Packed==Town.PackSize?"Pack full" :
+                w.OreRoom==0?"Pack full" :
                 chip?(leftInSeam<town.Depth?"Only fragments remain":"Too little space for a full haul") :
                 town.Depth==3?"Lowest level reached":"Each descent uses one packed log";
             Label(x,y+235,width,36,detail,15,true,Gold);

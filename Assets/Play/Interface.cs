@@ -21,6 +21,7 @@ namespace Hills
             folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
             fjord=Resources.Load<Texture2D>("Fjord");
             harvest=Resources.Load<Texture2D>("Harvest");
+            packArt=Resources.Load<Texture2D>("PackTools");
             nordic=Resources.Load<Texture2D>("Nordic");
             riverside=Resources.Load<Texture2D>("Riverside");
             workshops=Resources.Load<Texture2D>("Workshops");

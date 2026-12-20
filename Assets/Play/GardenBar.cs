@@ -301,7 +301,7 @@ namespace Hills
             if(Personal && (gardenTool==PlotKind.Harvest || gardenTool==PlotKind.Fell))
             {
                 if(Button(x+3,y+31,95,"To hall",true,ready)) ConfirmSpot();
-                bool room=town.Workers[town.Controlled].Packed<Town.PackSize;
+                bool room=town.Workers[town.Controlled].Room(gardenTool==PlotKind.Fell ? Good.Log : Good.Grain)>0;
                 if(Button(x+102,y+31,97,room?"Pack":"Pack full",false,ready && room)) ConfirmSpot(true);
             }
             else if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
