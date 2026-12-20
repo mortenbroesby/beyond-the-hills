@@ -1,4 +1,4 @@
-- [ ] 1. Capture the original settlement trace and add authoring validation tests.
-- [ ] 2. Generate definitions, check freshness in CI and document tuning.
+- [x] 1. Capture the original settlement trace and add authoring validation tests.
+- [x] 2. Generate definitions, check freshness in CI and document tuning.
 - [ ] 3. Connect planning, menus, trade, packs and workshop processing. Verify a changed catalog.
 - [ ] 4. Compare default replay, run simulation and packaged checks, validate scope and record limitations.
