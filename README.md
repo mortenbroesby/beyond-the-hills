@@ -143,6 +143,8 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 ## Captures
 
+**3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Start Play and zoom out slightly to see the grove in front of the hall. The opening hall and managed firs use 3D geometry. Workshops and the other seven residents still use illustrated surfaces.
+
 **Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/model-marta/tasks.md). These are staged close-ups from the Mac player. The rest of the cast still uses illustrated bodies. Earlier captures below show the pre-trial baseline.
 
 [Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)

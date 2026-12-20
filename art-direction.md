@@ -1,6 +1,6 @@
 # Beyond the Hills · Nordic art direction
 
-**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). Marta is authorised as a prototype. Hold further character conversion until review.
+**3D transition · 20 December 2026.** The owner retired the five illustrated references. Use this guide for projection, interaction and the current game. The replacement visual identity is [under review](openspec/changes/refresh-3d-identity/tasks.md). The prototype now includes Marta, the hall and firs. Hold further character conversion until review.
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
@@ -18,7 +18,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ![Quieter ground around the mill and crossing](art/references/3d/quiet-crossing.png)
 
-*Owner-selected direction for ground and foliage density. The next step is a provisional Marta prototype. Compare the path from the bank to the frame at settlement scale. Use Unity for projection, travel distances and verification.*
+*Owner-selected direction for ground and foliage density. Compare it with the [playable hall and firs](captures/HallGrove.png). Compare the path from the bank to the frame at settlement scale. Use Unity for projection, travel distances and verification.*
 
 ### Resident, menu and interface study
 
@@ -40,6 +40,8 @@ Existing decisions continue to govern the playable interface during review. A pi
 4. **Historical only.** The [original brief and studies 01–05](art/references/nordic/) document the illustrated build. Their proportions, palettes, layout and sprite production instructions no longer define the 3D target. Keep reference material outside Unity.
 
 ## The valley
+
+**Combined 3D trial.** [The starting clearing](captures/HallGrove.png) shows the current player. The [scene checks](openspec/changes/model-hall-and-firs/tasks.md) cover the doorway, wall depth and managed forestry. Keep the 3D hall distinct from the future operating sawmill.
 
 The following place and clothing notes describe the starting point for review.
 

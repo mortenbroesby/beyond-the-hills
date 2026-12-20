@@ -1,6 +1,6 @@
 # A three-dimensional valley
 
-**M2 · Marta prototype in progress. M1 visual review remains open.** [New visual identity review](changes/refresh-3d-identity/tasks.md) continues alongside the [authorised Marta trial](changes/model-marta/tasks.md). Review Marta before expanding to a second resident. [Delivery tasks](changes/start-3d-timber/tasks.md) · [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
+**M2 · [Hall, firs and Marta](changes/model-hall-and-firs/tasks.md) ready for joint visual review. M1 visual review remains open.** [New visual identity review](changes/refresh-3d-identity/tasks.md) continues alongside the [authorised Marta trial](changes/model-marta/tasks.md). Review Marta before expanding to a second resident. [Delivery tasks](changes/start-3d-timber/tasks.md) · [Implementation rules](../AGENTS.md#mandatory-openspec-workflow) · [Gameplay epic](../valley-epic.md)
 
 Follow one log from Marta’s hands across the bridge, through a working sawmill and out as a plank delivered to a building site. Let the player take over, zoom out and back in without losing the worker or the load. This is the first acceptance journey for the new world.
 
@@ -8,7 +8,7 @@ Keep Unity, the independent simulation and fixed orthographic camera. Preserve t
 
 ## Progress
 
-Check a milestone only after its exit test passes. Link the active OpenSpec tasks when starting each slice, then link archived evidence when it closes. Each row depends on the preceding one. Plans below are sequencing guidance, never implementation authority on their own.
+Check a milestone only after its exit test passes. Link the active OpenSpec tasks when starting each slice, then link archived evidence when it closes. Each row depends on the preceding one. The owner requested an early hall and fir trial to judge the character in context. This leaves M3 and M4 open. Plans below are sequencing guidance, never implementation authority on their own.
 
 - [x] **M0 · Establish the baseline.** At `ad79927`, compare the [settlement](../captures/Settlement.png), [residents](../captures/Folk.png) and [crossing](../captures/Crossing.png) with [historical Nordic references 02 and 03](../art-direction.md#reference-order). Terrain and camera already use 3D. Building baselines are measured in pixels. Workers combine painted bodies with modelled legs. Cargo is painted. Keep the baseline in Git.
 - [ ] **M1 · Carry solid timber** (20, 24, 26). [First change](changes/start-3d-timber/proposal.md). Compare round bark and pale board edges on a turn, at pickup, after restore and at handoff. Review the grip and silhouette at three scales. **Owner review before expanding the visual conversion.**

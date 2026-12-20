@@ -573,7 +573,7 @@ Personal controls reviewed against `18ef768` with the selection marker removed i
 | [06 · Low fantasy](#decision-06) | Nordic visual setting. No magic system. [Art guide](art-direction.md) |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, personal control, jobs, cargo and practice in three trades. [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
-| [09 · World](#decision-09) | One meadow with player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
+| [09 · World](#decision-09) | One meadow with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
 | [10 · Risk](#decision-10) | No encounters or raids. |
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Deliver from the hall, build in three visible phases, suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
@@ -586,7 +586,7 @@ Personal controls reviewed against `18ef768` with the selection marker removed i
 | [19 · Employment](#decision-19) | Automatic assignment. The steward explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | Timber, stone, grain, bread, biscuits and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | Grid routes and road costs. No slope engineering. [Routes](Assets/Simulation/Routes.cs) |
-| [22 · Resources](#decision-22) | Managed firs, renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
+| [22 · Resources](#decision-22) | [Solid managed firs](Assets/World/FirModel.cs), renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
 | [23 · Seasons](#decision-23) | Shared ticks. No seasons or winter. [Town](Assets/Simulation/Town.cs) |
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |

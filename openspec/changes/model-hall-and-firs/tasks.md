@@ -5,3 +5,16 @@
 - [x] 1.3 Verify geometry, route clearance, forestry, simulation and packaged Mac captures.
 - [ ] 1.4 Build WebGL, check portrait and landscape, share the live scene.
 - [ ] 1.5 Review the combined scene with the owner before broader conversion.
+
+## Mac evidence · 20 December 2026
+
+Renderer 355f7a9. Decisions 08, 11, 22 and 26. The [starting hall](../../../Assets/World/HallModel.cs) uses a single generated mesh with red vertical siding, a stone base, mullioned windows and individual shingles. Three seeded [fir meshes](../../../Assets/World/FirModel.cs) serve managed firs and nearby background spruces within 12 walking units of the hall. Trees farther away and birches remain painted. The day clock drives the projected shadows and lit windows. Shadows use the ground height at the model pivot, which approximates sloping land.
+
+- `dotnet run --project Tests -c Release` passed using .NET 8.0.416. The simulation did not change.
+- Ran `ValleyBuild.Mac` and the [packaged proof](../../../README.md#build-and-check) via the audio wrapper, Unity 6000.3.31f1, Intel Mac, 1280 × 720, v1.0. The first shader import failed. Renamed a reserved shader identifier and rebuilt successfully. Final exit 0 with VALLEY PASS including projection, delivery restore, rejection of a different build, felling and regrowth.
+- [Combined opening scene](../../../captures/HallGrove.png) and [Marta chopping](../../../captures/FirWork.png). The proof checks model identity and ground position at the start, after log delivery, during sapling growth and after maturity.
+- Staged a carrier [at the gate](../../../captures/HallGate.png), [behind the hall](../../../captures/HallBehind.png) and [beside it](../../../captures/HallSide.png). The proof checks the old wall offset is absent. Visual inspection confirmed both carrier and load disappear behind the wall and reappear beside it.
+
+## Owner review
+
+Compare the [quieter crossing](../../../art/references/3d/quiet-crossing.png) with the combined scene. Judge whether the doorway, residents, timber and trunks fit one scale. The silhouettes are more angular than the reference. Foliage can cover hands during chopping. The solid hall completely hides a resident directly behind it. The review does not imply approval of the remaining cast, workshop catalogue, water simulation or interface.
