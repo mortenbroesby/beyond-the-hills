@@ -628,6 +628,12 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
 {
     var t=new Town();
     t.Stock[(int)Good.Bread]=1;
+    foreach(var v in t.Workers) v.Task=Work.Rest;
+    var runa=new Worker { Face=Worker.HeroFace,Name="Runa",Task=Work.Standby };
+    t.Workers.Add(runa);
+    Check(!t.BuildBridge(0) && t.Available(Good.Plank)==3 && t.Eligible(runa),
+        "Bridge waits for a villager when only the hero is available");
+    foreach(var v in t.Workers) if(!v.Adventurer) v.Task=Work.Idle;
     Check(!t.Inside(8,0) && !t.SendHero(0,1) && t.Available(Good.Bread)==1 && !t.BuildRoad(6,0,10,0),"No free crossing");
     Check(!t.BuildBridge(30) && t.BuildBridge(0) && t.BridgeBuilder.Cargo==Good.Plank && t.Available(Good.Plank)==2,"Load at hall");
     Check(!t.BuildBridge(0) && !t.Inside(8,0),"No duplicate or early crossing");

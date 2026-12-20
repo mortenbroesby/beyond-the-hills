@@ -11,4 +11,8 @@
 - Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `ValleyBuild.Mac` and `-valleyProof` logged “VALLEY trading post, coins, hero and lodging passed” and “VALLEY PASS 56” at 844×390 and 390×844. Checked projected selection at four bearings and reviewed the [post](../../../captures/TradingPost.png), [price board](../../../captures/PostPrices.png), [Runa after reload](../../../captures/Runa.png) and [adventure orders](../../../captures/HeroOrders.png).
 - `openspec validate --all --strict` passed 45 items. Cumulative `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed. [PR #44](https://github.com/mortenbroesby/beyond-the-hills/pull/44) records integration.
 - Mac automation exercises gameplay handlers. Actual phone taps, WebGL behaviour and long-term balance remain open. Can a player discover Runa through More, remember how to find her again and fund a second workshop through trade?
-- [ ] 7. Reproduce the bridge assignment with only Runa available, keep her available for trips and check normal bridge staffing.
+- [x] 7. Reproduce the bridge assignment with only Runa available, keep her available for trips and check normal bridge staffing.
+
+## Integration and bridge follow-up
+
+With furnished stores integrated at 48a5320, Mac proofs at 844×390 and 390×844 both logged “VALLEY PASS 56” for the rooms and hero journeys. The subsequent simulation-only bridge regression failed with Runa as the sole available builder. After excluding adventurers from bridge work, all 46 Release groups passed, including leaving the plank in stock and staffing the bridge when villagers return. The Mac captures precede this predicate change.

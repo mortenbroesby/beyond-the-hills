@@ -42,7 +42,7 @@ namespace Hills
             return null;
         }
 
-        bool ReadyBuilder(Worker w) => Eligible(w) && w.X==0 && w.Z==1;
+        bool ReadyBuilder(Worker w) => !w.Adventurer && Eligible(w) && w.X==0 && w.Z==1;
 
         public bool BuildBridge(int z)
         {
