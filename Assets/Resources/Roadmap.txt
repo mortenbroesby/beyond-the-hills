@@ -90,7 +90,9 @@ Each resident has a pack with 24 slots. The first six double as quick slots. Gra
 Tools can change hands at the hall. An upgraded hammer stays iron when you give it away. The builder’s practice stays with the builder. Giving a good tool to a neighbour can change the pace of work long after you switch roles.
 
 ### A project of your own
-At the camp or hall entrance each person has a private chest with another 24 slots. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
+Tap a completed cottage, hall, warehouse, woodcutter or sawmill. Walk to its door and choose Enter. Inside a cottage you can place a bed and confirm sleep until morning. The village will keep working while you sleep.
+
+At the camp or hall entrance each person has a private chest with another 24 slots. Place a chest inside any of those five buildings to open the same personal storage there. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
 
 Suppose you want a pickaxe. The recipe costs a plank and a stone. You can check the price out in the woods. The crafting view shows what your pack can cover, what the hall would contribute and what you still lack.
 

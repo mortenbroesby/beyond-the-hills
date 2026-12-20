@@ -4,18 +4,26 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        CottageVisit visit;
-        bool placingStool;
+        RoomVisit visit;
+        Furnishing placing;
+        int selectedFurniture;
+        bool confirmSleep;
+        string roomHint;
+
+        static string RoomName(Site s) => s.Kind==Kind.Hall ? "Village hall" : s.Kind.ToString();
         int roomGoal;
 
-        void EnterCottage(Site house)
+        void EnterRoom(Site house)
         {
             if(!town.AtDoor(house)) return;
-            visit=new CottageVisit(house);
-            placingStool=false;
+            visit=new RoomVisit(house);
+            placing=Furnishing.None;
+            selectedFurniture=-1;
+            confirmSleep=false;
+            roomHint="";
             roomGoal=-1;
             Deselect();
-            Open(Panel.Cottage);
+            Open(Panel.Room);
             world.ShowRoom(town.Workers[town.Controlled]);
             world.RoomFrame(visit,-1,false,0,reduced);
         }
@@ -46,17 +54,42 @@ namespace Hills
 
         void RoomTap(Vector2 point)
         {
+            if(confirmSleep) return;
             int cell=world.FloorCell(point);
             if(cell<0) return;
-            if(placingStool)
+            roomHint="";
+            if(placing!=Furnishing.None)
             {
-                if(visit.Place(cell)) placingStool=false;
+                if(visit.Place(cell,placing)) placing=Furnishing.None;
+                else roomHint="Leave the doorway and a clear path";
+                return;
             }
-            else if(cell!=visit.House.Stool)
+            if(!visit.Open(cell))
             {
-                if(cell==CottageVisit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
-                else roomGoal=cell;
+                selectedFurniture=cell;
+                roomGoal=-1;
+                return;
             }
+            selectedFurniture=-1;
+            if(cell==RoomVisit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
+            else roomGoal=cell;
+        }
+
+        void UseFurniture()
+        {
+            var item=visit.House.Floor[selectedFurniture];
+            if(item==Furnishing.Chest && town.CanOpenChest(visit)) Open(Panel.Chest);
+            else if(item==Furnishing.Bed) confirmSleep=true;
+        }
+
+        void WakeAtDawn()
+        {
+            if(!confirmSleep || !town.SleepUntilMorning(visit,selectedFurniture)) return;
+            confirmSleep=false;
+            selectedFurniture=-1;
+            roomHint="Morning · Day "+town.Day;
+            world.Refresh(0,true);
+            Save();
         }
 
         void AdvanceRoom(float dt)
@@ -65,31 +98,65 @@ namespace Hills
             {
                 if(!visit.Step(visit.NextStep(roomGoal))) roomGoal=-1;
             }
-            world.RoomFrame(visit,roomGoal,placingStool,dt,reduced);
+            world.RoomFrame(visit,roomGoal,placing!=Furnishing.None,dt,reduced);
         }
 
         void RoomHud()
         {
             float x=W/2-182;
+            var house=visit.House;
             Card(x,8,364,60);
             Portrait(town.Controlled,x+5,10,52);
-            Label(x+57,10,191,28,town.Workers[town.Controlled].Name+"  ·  Cottage",19,true,Gold);
+            Label(x+57,10,191,28,RoomName(house),19,true,Gold);
             Label(x+57,36,191,23,"Day "+town.Day+"  ·  "+town.Phase+(paused ? "  ·  Paused" : "  ·  "+speed+"×"),14);
             TurnKey(x+248,10,-1);
             TurnKey(x+304,10,1);
 
-            bool furnished=visit.House.Stool>=0;
-            bool walking=roomGoal>=0;
+            bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
+            bool cottage=house.Kind==Kind.Cottage;
+            bool chest=System.Array.IndexOf(house.Floor,Furnishing.Chest)>=0;
+            bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
             float y=H-72;
-            Label(x,y-34,364,29,placingStool ? "Tap a marked space to place the stool" :
-                walking ? "Walking" : "Tap the floor to walk",16,true,Cream);
+            string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
+                roomHint!="" ? roomHint : placing!=Furnishing.None ? "Tap a free space for the "+placing.ToString().ToLowerInvariant() :
+                selectedFurniture>=0 ? (bed ? "Bed" : "Your private chest") : !still ? "Walking" :
+                house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · {house.Status}" :
+                house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/1 · {house.Status}" :
+                house.Kind==Kind.Warehouse ? $"Shared capacity · {town.BinLimit} per good" :
+                "Tap the floor to walk or furniture to use it";
+            Label(x,y-34,364,29,hint,16,true,Cream);
             Card(x,y,364,61);
-            if(Button(x+9,y+8,185,furnished ? "Remove stool" : placingStool ? "Cancel" : "Place stool",!placingStool,!walking,17))
+            if(confirmSleep)
             {
-                if(furnished) visit.Remove();
-                else placingStool=!placingStool;
+                if(Button(x+8,y+8,213,"Sleep until morning",true)) WakeAtDawn();
+                if(Button(x+227,y+8,129,"Cancel")) confirmSleep=false;
+                return;
             }
-            if(Button(x+202,y+8,153,"Outside",size:17)) { Back(); return; }
+            if(placing!=Furnishing.None)
+            {
+                if(Button(x+8,y+8,230,"Cancel placement")) { placing=Furnishing.None; roomHint=""; }
+            }
+            else if(selectedFurniture>=0)
+            {
+                if(Button(x+8,y+8,122,bed?"Sleep":"Open chest",true,still,16)) UseFurniture();
+                if(Button(x+136,y+8,102,"Remove",false,still,16))
+                {
+                    visit.Remove(selectedFurniture);
+                    selectedFurniture=-1;
+                }
+            }
+            else
+            {
+                if(cottage && Button(x+8,y+8,102,"Place bed",false,still && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
+                    { placing=Furnishing.Bed; roomHint=""; }
+                if(Button(x+(cottage?116:8),y+8,cottage?122:230,chest?"My chest":"Place chest",true,still,16))
+                {
+                    roomHint="";
+                    if(chest) selectedFurniture=System.Array.IndexOf(house.Floor,Furnishing.Chest);
+                    else placing=Furnishing.Chest;
+                }
+            }
+            if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }
     }
 }

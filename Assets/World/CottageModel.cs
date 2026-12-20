@@ -94,14 +94,29 @@ namespace Hills
             return Join("Cottage wall");
         }
 
-        internal Mesh RoomStool()
+        internal Mesh RoomBed()
         {
-            for(int i=-1;i<=1;i+=2)
-                for(int j=-1;j<=1;j+=2)
-                    Beam(new Vector3(i*.22f,0,j*.22f),new Vector3(i*.15f,.42f,j*.15f),.086f,Bark);
-            Log(Vector3.up*.39f,Vector3.up*.49f,.335f,Red,Heart);
-            Log(Vector3.up*.49f,Vector3.up*.51f,.28f,Ochre,Ochre);
-            return Join("Birch stool");
+            // Pine frame with turned knobs, a linen pillow and striped wool cover.
+            foreach(int side in new[]{-1,1})
+            {
+                Block(.446f*side,.265f,0,.068f,.18f,1.31f,Bark);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float top=end>0 ? .78f : .52f;
+                    Block(.445f*side,top/2,.61f*end,.091f,top,.09f,Pine);
+                    Block(.445f*side,top,.61f*end,.113f,.069f,.116f,Ochre);
+                }
+            }
+            Block(0,.46f,.61f,.84f,.38f,.072f,Red);
+            Block(0,.66f,.61f,.89f,.064f,.101f,Heart);
+            Block(0,.346f,0,.84f,.19f,1.16f,Trim);
+            Block(0,.483f,.377f,.62f,.109f,.285f,Dye(0xffedcd));
+            Block(0,.446f,-.176f,.89f,.124f,.816f,Dye(0x507987));
+            for(int i=0;i<3;i++)
+                Block(0,.513f,-.49f+.061f*i,.884f,.012f,.026f,i==1 ? Ochre : Trim);
+            Block(0,.502f,.177f,.91f,.079f,.135f,Trim);
+            Block(0,.33f,-.61f,.84f,.19f,.069f,Red);
+            return Join("Pine bed");
         }
     }
 }

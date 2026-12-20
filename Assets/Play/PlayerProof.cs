@@ -1896,8 +1896,8 @@ namespace Hills
                         if(site!=1 || panel!=Panel.Map) throw new Exception("Cottage selection");
                         town.MoveTo(-5,1);
                         Advance(15);
-                        EnterCottage(town.Sites[1]);
-                        if(panel!=Panel.Cottage || world.View.enabled) throw new Exception("Room entry");
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || world.View.enabled) throw new Exception("Room entry");
                         Shot("CottageEmpty");
                         frame=419;
                         return;
@@ -1905,19 +1905,23 @@ namespace Hills
                         RoomTap(world.RoomPixel(4));
                         Advance(.4f);
                         Advance(.05f);
-                        placingStool=true;
+                        placing=Furnishing.Bed;
                         RoomTap(Vector2.zero);
-                        RoomTap(world.RoomPixel(CottageVisit.Door));
-                        if(!placingStool || visit.House.Stool!=-1 || visit.Feet!=4) throw new Exception("Room bounds");
+                        RoomTap(world.RoomPixel(RoomVisit.Door));
+                        if(placing!=Furnishing.Bed || !visit.Open(7) || visit.Feet!=4) throw new Exception("Room bounds");
                         Advance(.05f);
                         Shot("CottageGrid");
                         return;
                     case 421:
                         RoomTap(world.RoomPixel(3));
+                        placing=Furnishing.Bed;
+                        RoomTap(world.RoomPixel(2));
+                        placing=Furnishing.Chest;
+                        RoomTap(world.RoomPixel(8));
                         int enteredAt=town.DayTick;
                         RoomTap(world.RoomPixel(0));
                         for(int tick=0;tick<12;tick++) Advance(.1f);
-                        if(placingStool || visit.House.Stool!=3 || visit.Feet!=0 || !world.AtRoomCell(0) ||
+                        if(placing!=Furnishing.None || visit.House.Floor[3]!=Furnishing.Bed || visit.Feet!=0 || !world.AtRoomCell(0) ||
                            enteredAt==town.DayTick || !town.AtDoor(visit.House) || !Save())
                             throw new Exception("Room furnishing, clock and walking");
                         Shot("CottageFloor");
@@ -1930,16 +1934,39 @@ namespace Hills
                         return;
                     case 426:
                         StartValley(saved);
-                        EnterCottage(town.Sites[1]);
-                        if(panel!=Panel.Cottage || visit.House.Stool!=3) throw new Exception("Room restore");
-                        visit.Remove();
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || visit.House.Floor[3]!=Furnishing.Bed || visit.House.Floor[8]!=Furnishing.Chest)
+                            throw new Exception("Room restore");
+                        RoomTap(world.RoomPixel(3));
+                        UseFurniture();
+                        Back();
+                        if(confirmSleep || town.Day!=1 || panel!=Panel.Room) throw new Exception("Cancel sleep");
+                        UseFurniture();
+                        Shot("SleepPrompt");
+                        frame=439;
+                        return;
+                    case 440:
+                        WakeAtDawn();
+                        if(town.Day!=2 || town.DayTick!=0 || !town.AtDoor(visit.House)) throw new Exception("Sleep to dawn");
+                        RoomTap(world.RoomPixel(8));
+                        UseFurniture();
+                        var visitor=town.Workers[town.Controlled];
+                        if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
+                            !town.TransferChest(true,0,true,visit) || visitor.Chest[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                        Shot("RoomChest");
+                        return;
+                    case 441:
+                        Back();
+                        if(panel!=Panel.Room || !town.TransferChest(false,0,true,visit)) throw new Exception("Return from chest");
+                        visit.Remove(3);
                         var outsideRotation=world.View.transform.rotation;
                         world.TurnRoom(1);
-                        RoomTap(world.RoomPixel(CottageVisit.Door));
+                        RoomTap(world.RoomPixel(RoomVisit.Door));
                         if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
-                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Stool!=-1)
+                        if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[3]!=Furnishing.None)
                             throw new Exception("Room exit");
                         Debug.Log("VALLEY cottage visit passed");
+                        frame=426;
                         break;
                     case 427:
                         StartValley();
@@ -1999,6 +2026,32 @@ namespace Hills
                         Shot("ResidentRack");
                         return;
                     case 435:
+                        EnterRoom(town.Sites[1]);
+                        if(panel!=Panel.Room || visit.House.Kind!=Kind.Woodcutter) throw new Exception("Shed visit");
+                        placing=Furnishing.Chest;
+                        RoomTap(world.RoomPixel(1));
+                        Advance(.05f);
+                        Shot("InsideWoodcutter");
+                        return;
+                    case 436:
+                        Back();
+                        if(!town.Place(Kind.Warehouse,5,0)) throw new Exception("Room warehouse site");
+                        Advance(40);
+                        foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
+                        {
+                            FrameWorkshop(door.X,door.Z,3.25f);
+                            Pick(world.View.WorldToScreenPoint(world.Ground(door.X,door.Z)+world.View.transform.up*1.15f));
+                            if(site!=town.Sites.IndexOf(door)) throw new Exception("Pick "+door.Kind);
+                            town.MoveTo(door.X,door.Z+1);
+                            Advance(25);
+                            EnterRoom(door);
+                            if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
+                                throw new Exception("Visit "+door.Kind);
+                            Back();
+                        }
+                        Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
+                        break;
+                    case 437:
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;
                 }
