@@ -4,7 +4,7 @@
 - [x] 1.2 Enrich the spruce shapes and palette and bring back meadow colour.
 - [x] 1.3 Replace the hybrid workers with a shared rig and individual clothing, faces and silhouettes.
 - [x] 1.4 Run simulation and player checks and compare the old and new clearing.
-- [ ] 1.5 Verify WebGL at phone and desktop sizes and share the preview.
+- [x] 1.5 Verify WebGL at phone and desktop sizes and share the preview.
 - [ ] 1.6 Review the group with the owner before expanding the workshop catalogue.
 
 ## Playable study · 20 December 2026
@@ -12,3 +12,5 @@
 Compare the [illustrated group](../../../captures/Folk.png) with the [solid cast](../../../captures/PaintedFolk.png) and [four bearings](../rotate-village/tasks.md). The group returns to warm painted trim, grouped green boughs, wool caps, aprons, braids and beards. Faces and clothing use stable resident identifiers. Original portraits remain in the interface. One tree can obscure a villager in the group view. Review silhouette, adult proportions and hand visibility before expanding the catalogue.
 
 `dotnet run --project Tests -c Release` passed all 21 reported groups. The packaged Mac proof passed same-build recovery, foreign-build rejection, departure, harvest and replanting, construction, eight resident meshes, the walking cycle and loaded and empty turns. Inspect [the shared rig](../../../Assets/World/ResidentRig.cs) and [proof](../../../Assets/Play/PlayerProof.cs). Art acceptance and performance budgets stay open.
+
+See the [WebGL controls and limits](../rotate-village/tasks.md#webgl--20-december-2026). The new models are simpler than the old illustration around the doorway and faces. Decide whether to deepen that detail before the sawmill.
