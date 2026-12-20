@@ -67,7 +67,6 @@ namespace Hills
                         (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return null;
                 }
                 if(!Enum.IsDefined(typeof(RuneGift),t.Rune)) return null;
-                if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
                 for(int i=0;i<3;i++)
                 {
                     var clue=t.Lead(i);
@@ -81,6 +80,7 @@ namespace Hills
                     if(s==null || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=8 || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
                 if(t.Haulers<0 || t.Haulers>8 || t.FreeHammers<0) return null;
                 for(int i=0;i<t.Sites.Count;i++)
                 {

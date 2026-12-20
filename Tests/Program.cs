@@ -220,9 +220,22 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
     var t=EasyStart();
     t.SetPlanning(false);
     var hallRoom=new RoomVisit(t.Sites[0]);
-    Check(t.CanOpenStores(hallRoom) && t.CanOpenChest(hallRoom) && RoomVisit.Valid(hallRoom.House),"Easy hall starts with both stores");
-    hallRoom.Remove(RoomVisit.StoreCell+1);
-    Check(t.CanOpenStores(hallRoom) && !hallRoom.Place(40,Furnishing.Store),"Fixed store cannot be stolen or copied");
+    Check(t.CanOpenStores(hallRoom) && hallRoom.Count==6 && t.BinLimit==12 && RoomVisit.Valid(hallRoom.House),"Six public hall crates");
+    foreach(int fixedCell in new[]{10,15})
+    {
+        hallRoom.Remove(fixedCell+1);
+        Check(!hallRoom.Toggle(fixedCell) && t.BinLimit==12,"Permanent hall crates");
+    }
+    Check(!t.BuildChest(hallRoom,10) && t.Available(Good.Plank)==3,"Occupied build is free");
+    Check(t.BuildChest(hallRoom,40) && t.BinLimit==14 && t.Available(Good.Plank)==2 &&
+        !t.BuildChest(hallRoom,63) && hallRoom.Open(63),"Build only with spare timber");
+    t.Stock[(int)Good.Grain]=14;
+    Check(hallRoom.Toggle(41) && t.BinLimit==12 && t.Overflow==2 &&
+        hallRoom.Toggle(40) && t.Overflow==0,"Public goods stay available during access change");
+    hallRoom.Remove(40);
+    Check(t.BinLimit==12 && t.Available(Good.Grain)==14,"Removal conserves stock");
+    t.Stock[(int)Good.Grain]=0;
+    t.Stock[(int)Good.Plank]++;
     Check(t.Transfer(Good.Plank,true,true,hallRoom) && t.Available(Good.Plank)==2 &&
         !t.Transfer(Good.Plank,true,false,hallRoom),"Village chest protects timber");
     Check(t.Transfer(Good.Plank,false,false,hallRoom) && t.Place(Kind.Warehouse,-5,0),"Return timber and order warehouse");
@@ -241,11 +254,7 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
     var badHall=new Site { Kind=Kind.Hall, Complete=true };
     Check(!RoomVisit.Valid(badHall),"Reject a missing shared chest");
     badHall.Floor[RoomVisit.StoreCell]=Furnishing.Store;
-    badHall.Floor[15]=Furnishing.Store;
-    Check(!RoomVisit.Valid(badHall),"Reject a duplicate shared chest");
-    badHall.Floor[15]=Furnishing.None;
-    badHall.Kind=Kind.Cottage;
-    Check(!RoomVisit.Valid(badHall),"Reject a shared chest in private housing");
+    Check(!RoomVisit.Valid(badHall),"Reject a missing second permanent chest");
     var founding=Town.NewValley();
     Check(founding.Sites[0].Floor.All(f=>f==Furnishing.None) && founding.FoundHall(),"Camp starts bare");
     Until(founding,()=>founding.HallReady);
@@ -256,12 +265,12 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
         Check(testVillage.Place(kind,-5,0),"Furnishing fixture");
         Until(testVillage,()=>testVillage.Sites[1].Complete);
         var room=new RoomVisit(testVillage.Sites[1]);
-        int chest=Array.IndexOf(room.House.Floor,Furnishing.Chest);
+        int chest=Array.IndexOf(room.House.Floor,Furnishing.Store);
         Check(chest>=0 && RoomVisit.Valid(room.House) && room.Count==(kind==Kind.Cottage?3:1),"Furnished on completion");
         room.Remove(chest);
         testVillage=JsonSerializer.Deserialize<Town>(Save(testVillage),options);
         testVillage.Tick(1);
-        Check(!testVillage.Sites[1].Floor.Contains(Furnishing.Chest),"Custom layout survives reload");
+        Check(!testVillage.Sites[1].Floor.Contains(Furnishing.Store),"Custom layout survives reload");
     }
 }
 Console.WriteLine("Passed furnished halls, warehouse exchange, private contents and persistent edits.");
@@ -284,21 +293,34 @@ Check(visit.Place(72,Furnishing.Chest) && visit.Anchor(73)==72,"Pick a second ch
 visit.Remove(73);
 Check(visit.Open(72) && visit.Anchor(80)==79,"Remove only the selected piece");
 var roomGuest=rooms.Workers[0];
+visit.SelectChest(79);
 Check(roomGuest.Add(Good.Log,2,true) && !rooms.TransferChest(true,0,true) &&
-    rooms.TransferChest(true,0,true,visit) && roomGuest.Chest[0].Fresh==2,"Private room storage at gate only");
+    rooms.TransferChest(true,0,true,visit) && visit.PrivateSlots[0].Fresh==2 && roomGuest.Chest[0].Empty,"Private room storage at gate only");
 roomGuest.Slots[1]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
 roomGuest.Equipped=1;
 Check(!rooms.Unequip() && !rooms.TransferChest(true,1,true,visit) && rooms.Unequip(visit) &&
-    roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && roomGuest.Chest[1].Iron,
+    roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && visit.PrivateSlots[1].Iron,
     "Unequip at a placed chest, then store the upgraded tool explicitly");
 visit.Remove(79);
-Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(79,Furnishing.Chest) &&
-    rooms.TransferChest(false,0,true,visit) && roomGuest.Count(Good.Log)==2,"Reposition without losing contents");
+Check(!visit.Open(79) && !visit.Toggle(79) && !rooms.Demolish(1),"Protect occupied private storage");
+Check(visit.Place(72,Furnishing.Chest),"Another private chest");
+visit.SelectChest(72);
+Check(!rooms.TransferChest(false,0,true,visit),"Private contents stay in the selected chest");
+visit.SelectChest(79);
+Check(rooms.TransferChest(false,0,true,visit) && roomGuest.Count(Good.Log)==2,"Retrieve stored goods");
 rooms.Tick(1);
 Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit");
 var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
+var restoredRoom=new RoomVisit(restoredHouse);
+restoredRoom.SelectChest(79);
+Check(restoredRoom.PrivateSlots[1].Iron,"Private tool stays in its own chest");
 Check(restoredHouse.Floor[18]==Furnishing.Bed && restoredHouse.Floor[79]==Furnishing.Chest &&
     RoomVisit.Valid(restoredHouse) && new Site().Floor[18]==Furnishing.None,"Layout belongs to this cottage");
+restoredRoom.PrivateSlots[1].Count=2;
+Check(!RoomVisit.Valid(restoredHouse),"Reject an invalid private tool stack");
+restoredRoom.PrivateSlots[1].Count=1;
+restoredHouse.Chests[0].Cell=restoredHouse.Chests[1].Cell;
+Check(!RoomVisit.Valid(restoredHouse),"Reject duplicate private inventories");
 Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,79) && rooms.SleepUntilMorning(visit,18) &&
     rooms.Day==2 && rooms.DayTick==0 && rooms.Sites[2].Complete && rooms.AtDoor(houseSite),"Working village at dawn");
 visit.Remove(18);
@@ -461,10 +483,15 @@ foreach(var land in Enum.GetValues<Valley>())
         t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
         t.FirSeeds==seeds,"Logging village buys stone without mining");
     t.Sites[0].Complete=true;
+    t.Sites[0].Furnish();
     t.Stock[(int)Good.Plank]=3;
     Check(t.Trade(Good.Plank,false) && !t.Trade(Good.Plank,false) && t.Coins==2,"Protect founding planks");
     t.Stock[(int)Good.Stone]=t.BinLimit;
     Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
+    var tradeRoom=new RoomVisit(t.Sites[0]);
+    t.Stock[(int)Good.Stone]=10;
+    Check(tradeRoom.Toggle(28) && t.TradeIssue(Good.Stone,true)=="Stores full" &&
+        tradeRoom.Toggle(28) && t.TradeIssue(Good.Stone,true)=="","Trade uses the updated crate count");
     Check(!t.CanPlace(Kind.Cottage,t.PostX,Town.PostZ),"Keep the public entrance clear");
     foreach(var item in Enum.GetValues<Good>())
     {
@@ -2097,7 +2124,8 @@ foreach(bool paved in new[]{false,true})
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
 var stroll = EasyStart();
-stroll.Tick(2*Town.DaySeconds+50);
+// Allow the larger public stores to fill so there are spare hands to visit.
+stroll.Tick(3*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
 Town replayWalk=null;
 for(int tick=0; tick<90*20; tick++)

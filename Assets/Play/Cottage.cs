@@ -109,11 +109,15 @@ namespace Hills
 
         void ConfirmPiece()
         {
-            if(canPlacePiece && visit.Place(previewCell,placing)) CancelPlacement();
+            if(!canPlacePiece) return;
+            if(placing==Furnishing.Store ? town.BuildChest(visit,previewCell) : visit.Place(previewCell,placing))
+                CancelPlacement();
+            else roomHint="Need one spare village plank";
         }
 
         void UseFurniture()
         {
+            visit.SelectChest(selectedFurniture);
             var item=visit.House.Floor[selectedFurniture];
             if(item==Furnishing.Chest && town.CanOpenChest(visit)) Open(Panel.Chest);
             else if(item==Furnishing.Store && town.CanOpenStores(visit))
@@ -183,15 +187,22 @@ namespace Hills
                 if(Button(x+244,y+8,112,"Outside",size:17)) Back();
                 return;
             }
+            bool fixedChest=house.FixedChest(selectedFurniture);
+            bool editable=visit.CanEdit(selectedFurniture);
+            bool affordable=town.SparePlanks>0;
             string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
-                roomHint!="" ? roomHint : placing!=Furnishing.None ?
+                roomHint!="" ? roomHint : placing==Furnishing.Store ?
+                    (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · +2 per good") :
+                placing!=Furnishing.None ?
                     (canPlacePiece ? "Tap again to adjust, or confirm below" : "Tap the grid to preview your "+placing.ToString().ToLowerInvariant()) :
-                shared ? "Village stores · Shared for work and trade" :
-                selectedFurniture>=0 ? (bed ? "Bed" : "Your private chest") : !still ? "Walking" :
+                fixedChest ? $"Fixed public chest · {town.BinLimit} per good" :
+                shared ? $"Public · Village capacity {town.BinLimit} per good" :
+                selectedFurniture>=0 && !editable ? "Private · Empty before changing or removing" :
+                selectedFurniture>=0 ? (bed ? "Bed" : "Private · Villagers leave these items here") : !still ? "Walking" :
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
                 house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · {house.Status}" :
                 house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/1 · {house.Status}" :
-                house.HasStore ? "Blue · Village stores     Red · Private chest" :
+                house.HasStore ? "Blue · Public     Red · Private" :
                 "Tap the floor to walk or furniture to use it";
             Label(x,y-34,364,29,hint,16,true,Cream);
             Card(x,y,364,61);
@@ -203,8 +214,21 @@ namespace Hills
             }
             if(placing!=Furnishing.None)
             {
-                if(Button(x+8,y+8,174,"Place "+placing.ToString().ToLowerInvariant(),true,canPlacePiece,16)) ConfirmPiece();
+                if(Button(x+8,y+8,174,placing==Furnishing.Store ? "Build · 1 plank" : "Place bed",true,canPlacePiece && (placing!=Furnishing.Store || affordable),16)) ConfirmPiece();
                 if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
+                return;
+            }
+            else if(selectedFurniture>=0 && !bed && !fixedChest)
+            {
+                if(Button(x+8,y+8,68,"Open",true,still,16)) UseFurniture();
+                if(Button(x+81,y+8,111,shared ? "Make private" : "Make public",false,still && editable,15))
+                    visit.Toggle(selectedFurniture);
+                if(Button(x+197,y+8,81,"Remove",false,still && editable,15))
+                {
+                    visit.Remove(selectedFurniture);
+                    selectedFurniture=-1;
+                }
+                if(Button(x+283,y+8,73,"Done",size:15)) selectedFurniture=-1;
                 return;
             }
             else if(shared)
@@ -213,7 +237,7 @@ namespace Hills
             }
             else if(selectedFurniture>=0)
             {
-                if(Button(x+8,y+8,122,bed?"Sleep":"Open chest",true,still,16)) UseFurniture();
+                if(Button(x+8,y+8,122,"Sleep",true,still,16)) UseFurniture();
                 if(Button(x+136,y+8,102,"Remove",false,still,16))
                 {
                     visit.Remove(selectedFurniture);
@@ -224,8 +248,8 @@ namespace Hills
             {
                 if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
                     { placing=Furnishing.Bed; roomHint=""; }
-                if(Button(x+(cottage?116:8),y+8,cottage?122:230,"Place chest",true,canFurnish,16))
-                    { placing=Furnishing.Chest; roomHint=""; }
+                if(Button(x+(cottage?116:8),y+8,cottage?122:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
+                    { placing=Furnishing.Store; roomHint=""; }
             }
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }

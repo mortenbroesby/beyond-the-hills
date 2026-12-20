@@ -25,8 +25,11 @@ namespace Hills
         {
             get
             {
-                int limit=sites[0].Complete ? 12 : 4;
-                foreach(var s in sites) if(s.Kind==Kind.Warehouse && s.Complete) limit+=12;
+                int limit=sites[0].Complete ? 0 : 4;
+                foreach(var s in sites)
+                    if(s.Enterable)
+                        foreach(var piece in s.Floor)
+                            if(piece==Furnishing.Store) limit+=RoomVisit.Capacity;
                 return limit;
             }
         }
