@@ -36,6 +36,8 @@ Retire the red-berry and orange-sun title variants. The three older images direc
 
 **Folklore.** Keep Nordic mythology playful and easy to overlook. The rock troll beside the water in 02, the nisse at the fence in 01 and the quiet carved stone in 05 suggest how to do it. Keep these out of the way of routes, selection marks and stock. A sleeping stone need not promise a quest. [Decision 06](game-design.md#decision-06) governs when the extraordinary changes everyday work.
 
+**The edge of discovery.** Keep the [unexplored valley](captures/Habitats.png) quiet. Fade pine green to pure black eight walking steps beyond the known edge. Let a narrow band of pale, slowly moving vapour trace the [routes people have opened](captures/Valley.png). Low plants disappear into the mist. Judge a tree by where its trunk meets the ground so the crown stays whole. Preserve the same boundary at every zoom.
+
 ## People
 
 ![Wardrobe concept 03. Six valley residents in practical knitwear, overalls, aprons and outdoor layers](art/references/nordic/03-Valley-Folk.png)

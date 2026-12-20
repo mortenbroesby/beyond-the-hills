@@ -138,8 +138,6 @@ namespace Hills
             }
             else
             {
-                float shade=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
-                if(shade>0) Box(new Rect(0,0,W,H),new Color(.035f,.055f,.19f,.32f*shade),0);
                 if(panel==Panel.Map) Hud();
             }
             if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
