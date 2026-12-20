@@ -236,8 +236,8 @@ namespace Hills
         {
             if (index < 0 || index >= Workers.Count || index == Controlled || Travelling(Workers[index])) return false;
             Temporary = false;
+            if (Steward != index) PlanningTicks = 0;
             Steward = index;
-            PlanningTicks = 0;
             return true;
         }
 
@@ -245,8 +245,11 @@ namespace Hills
         {
             ReleaseControl();
             Temporary = temporary && Steward >= 0;
-            if (!Temporary) Steward = -1;
-            PlanningTicks = 0;
+            if (!Temporary)
+            {
+                Steward = -1;
+                PlanningTicks = 0;
+            }
         }
 
         public void Prioritize(int site)

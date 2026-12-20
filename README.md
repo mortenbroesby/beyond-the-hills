@@ -42,7 +42,7 @@ For a guided start, select **Tutorial** before choosing your role. The valley ke
 | [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
 | [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
 
-On Normal and Hard, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. In Resident play, Liv orders the hall at her first planning turn. You can already walk, gather and fish.
+In Village on Normal and Hard, choose **Build** in the **Found the village** card. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. Liv orders the hall as play begins. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, look for the first new workshop or cottage about 35 seconds into the day on any difficulty.
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Queue the fisher hut close to the river so the first new planks go toward supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
@@ -187,7 +187,7 @@ The woodcutter cuts mature managed firs. Inspect the completed shed to switch **
 
 Liv starts as steward and still works ordinary jobs. A Village start puts new orders on hold until you choose a resident or resume stewardship in Council. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and can shift a yard one step along either axis. Looking at her plan or restoring a save keeps the same roll.
 
-In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Switching keeps the fraction already elapsed. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
+In the council, tap **Expansion** to switch between **Relaxed** (default, 35 seconds between planning checks) and **Brisk** (5 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
