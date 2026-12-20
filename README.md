@@ -36,6 +36,8 @@ On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order 
 
 ### Crews and storage
 
+[Tool pickup](captures/ToolPickup.jpg) · [Three builders](captures/HammerStrike.png) · [Goods](captures/CrewGoods.png) · [Warehouse](captures/Warehouse.jpg)
+
 Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 18 seconds by hand, 6 with a loan, 4 with a personal hammer or 3 with an iron hammer. Travel and tool pickup take extra time.
