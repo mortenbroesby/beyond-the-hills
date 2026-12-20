@@ -131,9 +131,9 @@ namespace Hills
         public bool CanArrangePack => Controlled>=0 && Depth==0 && !HasTarget &&
             Workers[Controlled].Task==Work.Manual && Workers[Controlled].Steps==0;
 
-        public bool Unequip()
+        public bool Unequip(RoomVisit room=null)
         {
-            if (!AtHall || Workers[Controlled].Equipped<0) return false;
+            if (!CanOpenChest(room) || Workers[Controlled].Equipped<0) return false;
             Workers[Controlled].Equipped=-1;
             return true;
         }

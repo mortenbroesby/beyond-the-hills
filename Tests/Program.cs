@@ -191,6 +191,11 @@ Check(visit.Place(2,Furnishing.Bed) && !visit.Place(0,Furnishing.Bed) && visit.P
 var roomGuest=rooms.Workers[0];
 Check(roomGuest.Add(Good.Log,2,true) && !rooms.TransferChest(true,0,true) &&
     rooms.TransferChest(true,0,true,visit) && roomGuest.Chest[0].Fresh==2,"Private room storage at gate only");
+roomGuest.Slots[1]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
+roomGuest.Equipped=1;
+Check(!rooms.Unequip() && !rooms.TransferChest(true,1,true,visit) && rooms.Unequip(visit) &&
+    roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && roomGuest.Chest[1].Iron,
+    "Unequip at a placed chest, then store the upgraded tool explicitly");
 visit.Remove(8);
 Check(!rooms.TransferChest(false,0,true,visit) && visit.Place(8,Furnishing.Chest) &&
     rooms.TransferChest(false,0,true,visit) && roomGuest.Count(Good.Log)==2,"Reposition without losing contents");

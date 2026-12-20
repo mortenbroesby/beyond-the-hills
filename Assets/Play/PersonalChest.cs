@@ -80,7 +80,7 @@ namespace Hills
                 Label(x,y+247,width,38,chestReceipt!="" ? chestReceipt : status,16,true,Gold);
                 if(locked)
                 {
-                    if(Button(mid,y+287,324,"Unequip first",false,true,17) && town.Unequip())
+                    if(Button(mid,y+287,324,"Unequip first",false,true,17) && town.Unequip(visit))
                         chestReceipt="Unequipped   ·   ready to store";
                 }
                 else

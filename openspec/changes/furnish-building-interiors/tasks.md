@@ -14,4 +14,5 @@
 - Portrait [gate](../../../captures/ResidentRack.png), [placement](../../../captures/CottageGrid.png), [furnished cottage](../../../captures/CottageFloor.png) and [chest](../../../captures/RoomChest.png). Landscape [sleep confirmation](../../../captures/SleepPrompt.png), [reverse view](../../../captures/CottageReverse.png) and [woodcutter](../../../captures/InsideWoodcutter.png).
 - Strict OpenSpec validation passed 37 items. Coverage passed against both `origin/main` and `e6a85f0`. Valley definitions and whitespace checks passed.
 - The five rooms share a 3×3 cutaway. Private chests are access points for one existing inventory per resident. No extra storage capacity or separate production simulation. Physical phone usability remains open.
-- [ ] 2.4 Resolve the equipped-tool review on #36 with a regression check at a cottage chest.
+- [x] 2.4 Resolve the equipped-tool review on #36 with a regression check at a cottage chest.
+  - Regression reproduced the missing room-aware operation. All 41 Release groups passed after sharing the chest access guard. The test stores an upgraded axe only after explicit unequip and checks remote rejection.
