@@ -25,8 +25,12 @@ namespace Hills
 
         bool ItemSlot(Worker w,int index,Rect r)
         {
-            var item=w.Slots[index];
-            bool chosen=index==w.Selected, quick=index<QuickCount;
+            return DrawSlot(w.Slots[index],index,r,index==w.Selected,index==w.Equipped,true);
+        }
+
+        bool DrawSlot(PackSlot item,int index,Rect r,bool chosen,bool equipped,bool pack)
+        {
+            bool quick=pack && index<QuickCount;
             Inset(r,chosen ? Moss : quick ? Pine : Walnut);
             if(chosen)
             {
@@ -48,7 +52,7 @@ namespace Hills
                     Box(new Rect(r.xMax-20,r.y+2,18,18),Ink,5);
                     Label(r.xMax-20,r.y+1,18,18,"Fe",13,true,Gold);
                 }
-                if(index==w.Equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),Gold,2);
+                if(equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),Gold,2);
             }
             else if(!item.Empty)
             {

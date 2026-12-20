@@ -51,6 +51,7 @@ namespace Hills
     public partial class Worker
     {
         public PackSlot[] Slots = new PackSlot[Town.PackSize];
+        public PackSlot[] Chest = new PackSlot[Town.PackSize];
         public int Selected, Equipped = -1;
         PackSlot Active => Equipped>=0 && Slots!=null && Equipped<Slots.Length ? Slots[Equipped] : default;
         public Gear Gear => Active.Tool;
@@ -80,12 +81,15 @@ namespace Hills
         public bool ValidPack() =>
             Slots?.Length == Town.PackSize && Selected >= 0 && Selected < Slots.Length &&
             (Equipped == -1 || Equipped >= 0 && Equipped < Slots.Length && Slots[Equipped].Tool != Gear.None) &&
-            Array.TrueForAll(Slots,s => s.Valid());
+            Array.TrueForAll(Slots,s => s.Valid()) && Chest?.Length == Town.PackSize &&
+            Array.TrueForAll(Chest,s => s.Valid());
 
-        int Total(PackSlot kind,bool room=false)
+        int Total(PackSlot kind,bool room=false) => Total(Slots,kind,room);
+
+        internal static int Total(PackSlot[] slots,PackSlot kind,bool room)
         {
             int sum=0;
-            foreach(var slot in Slots)
+            foreach(var slot in slots)
                 if (room && slot.Empty) sum+=kind.Limit;
                 else if (slot.Matches(kind)) sum+=room ? slot.Limit-slot.Count : slot.Count;
             return sum;
@@ -94,18 +98,20 @@ namespace Hills
         public bool Add(Good good,int amount=1,bool fresh=false) =>
             AddStack(new PackSlot {Good=good,Count=amount,Fresh=fresh ? amount : 0});
         public bool AddOre(int amount) => AddStack(new PackSlot {IsOre=true,Count=amount});
-        bool AddStack(PackSlot stack)
+        bool AddStack(PackSlot stack) => AddStack(Slots,stack);
+
+        internal static bool AddStack(PackSlot[] slots, PackSlot stack)
         {
             if (stack.Count<=0 || (stack.Fresh>0 && stack.Good!=Good.Log && stack.Good!=Good.Grain) ||
-                Total(stack,true)<stack.Count) return false;
+                Total(slots,stack,true)<stack.Count) return false;
             // Fill partial stacks before taking another slot, even after rearranging.
             for(int pass=0; pass<2; pass++)
-                for(int i=0; i<Slots.Length; i++)
+                for(int i=0; i<slots.Length; i++)
                 {
-                    if (pass==0 ? !Slots[i].Matches(stack) : !Slots[i].Empty) continue;
-                    int amount=Math.Min(stack.Count,stack.Limit-Slots[i].Count);
+                    if (pass==0 ? !slots[i].Matches(stack) : !slots[i].Empty) continue;
+                    int amount=Math.Min(stack.Count,stack.Limit-slots[i].Count);
                     if (amount==0) continue;
-                    Slots[i].Merge(stack.Remove(amount));
+                    slots[i].Merge(stack.Remove(amount));
                     if (stack.Empty) return true;
                 }
             return false;
@@ -124,6 +130,36 @@ namespace Hills
         public const int PackSize=24;
         public bool CanArrangePack => Controlled>=0 && Depth==0 && !HasTarget &&
             Workers[Controlled].Task==Work.Manual && Workers[Controlled].Steps==0;
+
+        public bool Unequip()
+        {
+            if (!AtHall || Workers[Controlled].Equipped<0) return false;
+            Workers[Controlled].Equipped=-1;
+            return true;
+        }
+
+        public int ChestAmount(bool store,int index,bool stack)
+        {
+            if (!AtHall || index<0 || index>=PackSize) return 0;
+            Worker w=Workers[Controlled];
+            if (store && w.Equipped==index) return 0;
+            PackSlot item=(store ? w.Slots : w.Chest)[index];
+            if (item.Empty) return 0;
+            int room=Worker.Total(store ? w.Chest : w.Slots,item,true);
+            return Math.Min(stack ? item.Count : 1,room);
+        }
+
+        public bool TransferChest(bool store,int index,bool stack)
+        {
+            int amount=ChestAmount(store,index,stack);
+            if (amount==0) return false;
+            Worker w=Workers[Controlled];
+            var source=store ? w.Slots : w.Chest;
+            var remainder=source[index];
+            if (!Worker.AddStack(store ? w.Chest : w.Slots,remainder.Remove(amount))) return false;
+            source[index]=remainder;
+            return true;
+        }
 
         public bool SelectSlot(int index)
         {

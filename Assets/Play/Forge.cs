@@ -4,41 +4,132 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        bool metalwork, recipeDetail;
+        Town.RecipeQuote recipe;
+        string craftResult;
+        float craftedUntil;
+
+        void ResetCraft()
+        {
+            metalwork=false;
+            ChooseRecipe(Gear.Pickaxe);
+            recipeDetail=false;
+        }
+
+        void ChooseRecipe(Gear tool)
+        {
+            recipe=town.Quote(tool);
+            recipeDetail=true;
+            craftResult="";
+        }
+
         void Forge(float x,float y,float width)
+        {
+            float half=width/2-3;
+            if(Button(x,y,half,"Recipes",!metalwork))
+            {
+                metalwork=false;
+                ChooseRecipe(recipe.Tool);
+                recipeDetail=false;
+            }
+            if(Button(x+half+6,y,half,"Metalwork",metalwork)) metalwork=true;
+            if(metalwork) Metalwork(x,y+53,width);
+            else
+            {
+                float left=narrow ? width : 234;
+                if(!narrow || !recipeDetail)
+                {
+                    RecipeRow(x,y+55,left,Gear.Pickaxe);
+                    RecipeRow(x,y+141,left,Gear.Axe);
+                    RecipeRow(x,y+227,left,Gear.Hammer);
+                    if(narrow) Label(x,y+316,width,48,"Choose a tool to see its cost.",16);
+                }
+                if(!narrow) Box(new Rect(x+left+7,y+59,1,306),Brass,0);
+                if(!narrow || recipeDetail)
+                    RecipeDetails(narrow ? x : x+left+15,y+50,narrow ? width : width-left-15);
+            }
+            if(Button(x,y+377,width,"Back to pack")) Open(Panel.Pack);
+        }
+
+        void RecipeRow(float x,float y,float width,Gear tool)
+        {
+            var cost=town.Quote(tool);
+            string state=cost.Reserved ? "Timber reserved" :
+                cost.MissingPlanks+cost.MissingStone>0 ? "Needs supplies" :
+                !cost.HasRoom ? "Pack full" : !cost.AtStation ? "At the forge" : "Ready";
+            ItemPicture(new PackSlot {Tool=tool,Count=1},x+2,y+15,46);
+            if(Button(x+52,y,width-52,tool+"\n"+state,!narrow && recipe.Tool==tool,true,17,76))
+                ChooseRecipe(tool);
+        }
+
+        void RecipeDetails(float x,float y,float width)
+        {
+            var tool=recipe.Tool;
+            string use=tool==Gear.Axe ? "Fell firs faster" : tool==Gear.Pickaxe ? "Mine ore at a quarry" : "Speed up building work";
+            Label(x,y,width,34,tool+"   ·   Hall forge",21,true,Gold);
+            Label(x,y+32,width,28,use,16);
+            Box(new Rect(x+5,y+65,width-10,1),Brass,0);
+            Label(x,y+68,width*.37f,29,"Cost",15,true,Gold);
+            Label(x+width*.38f,y+68,width*.2f,29,"Pack",15,true,Gold);
+            Label(x+width*.58f,y+68,width*.2f,29,"Hall",15,true,Gold);
+            Label(x+width*.78f,y+68,width*.2f,29,"Short",15,true,Gold);
+            void Cost(float dy,string name,int pack,int hall,int missing)
+            {
+                Label(x,y+dy,width*.37f,34,name,16,true);
+                Label(x+width*.38f,y+dy,width*.2f,34,pack.ToString(),17);
+                Label(x+width*.58f,y+dy,width*.2f,34,hall.ToString(),17);
+                Label(x+width*.78f,y+dy,width*.2f,34,missing.ToString(),17,missing>0,missing>0 ? Gold : Cream);
+            }
+            Cost(98,tool==Gear.Hammer ? "2 planks" : "1 plank",recipe.PackPlanks,recipe.HallPlanks,recipe.MissingPlanks);
+            if(tool!=Gear.Hammer) Cost(132,"1 stone",recipe.PackStone,recipe.HallStone,recipe.MissingStone);
+            Box(new Rect(x+5,y+168,width-10,1),Brass,0);
+            bool changed=!recipe.Equals(town.Quote(tool));
+            string reason=changed ? "Supplies changed. Review the cost." :
+                recipe.Reserved ? town.HallReady ? "Planks reserved for timber production" : "Camp planks reserved until the hall is built" :
+                recipe.MissingPlanks+recipe.MissingStone>0 ? "Collect the missing materials." :
+                !recipe.HasRoom ? "Free a slot in your pack." :
+                !recipe.AtStation ? "Return to the hall to craft." : "Uses pack first. Equips the new tool.";
+            Label(x,y+171,width,49,!changed && Time.unscaledTime<craftedUntil && craftResult!="" ? craftResult : reason,16,true,Gold);
+            if(changed)
+            {
+                if(Button(x,y+225,width,"Refresh cost",true)) ChooseRecipe(tool);
+            }
+            else if(!recipe.AtStation) WalkToStores(x,y+225,width);
+            else if(Button(x,y+225,width,"Craft "+tool.ToString().ToLowerInvariant(),true,recipe.Ready))
+            {
+                if(town.Craft(recipe))
+                {
+                    recipe=town.Quote(tool);
+                    craftedUntil=Time.unscaledTime+2.5f;
+                    craftResult=tool+" equipped   ·   Slot "+(town.Workers[town.Controlled].Equipped+1);
+                }
+            }
+            if(narrow)
+            {
+                if(Button(x,y+274,width,"All recipes",size:16)) recipeDetail=false;
+            }
+            else Label(x,y+275,width,40,"Withdraw chest supplies before crafting.",15);
+        }
+
+        void Metalwork(float x,float y,float width)
         {
             Worker w=town.Workers[town.Controlled];
             float half=width/2-3;
-            Label(x,y,width,32,$"Hall   ·   {town.Ore} ore   ·   {town.Iron} iron   ·   {town.Available(Good.Log)} logs",16,true,Gold);
-            if(Button(x,y+35,half,$"Unload {w.Ore} ore",false,town.AtHall && w.Ore>0,16)) town.UnloadOre();
-            if(Button(x+half+6,y+35,half,"Smelt iron",false,town.AtHall && town.Ore>=2 && town.Available(Good.Log)>0,16)) town.Refine();
-            Label(x,y+80,width,26,"2 ore + 1 hall log makes 1 iron",15);
-            void Recipe(Gear tool,int row)
-            {
-                float top=y+109+row*49;
-                ItemPicture(new PackSlot {Tool=tool,Count=1},x+1,top+2,38);
-                Label(x+40,top,half-38,43,tool==Gear.Hammer?"2 planks":"1 plank + 1 stone",15);
-                if(Button(x+half+6,top,half,"Craft "+tool.ToString().ToLowerInvariant(),false,town.CanEquip(tool),16))
-                    town.Equip(tool);
-            }
-            Recipe(Gear.Pickaxe,0);
-            Recipe(Gear.Axe,1);
-            Recipe(Gear.Hammer,2);
-            Box(new Rect(x+6,y+258,width-12,1),Brass,0);
+            Label(x,y,width,35,$"Hall   ·   {town.Ore} ore   ·   {town.Iron} iron   ·   {town.Available(Good.Log)} logs",16,true,Gold);
+            if(Button(x,y+41,half,$"Unload {w.Ore} ore",false,town.AtHall && w.Ore>0,16)) town.UnloadOre();
+            if(Button(x+half+6,y+41,half,"Smelt iron",false,town.AtHall && town.Ore>=2 && town.Available(Good.Log)>0,16)) town.Refine();
+            Label(x,y+90,width,30,"2 ore + 1 hall log makes 1 iron",15);
+            Box(new Rect(x+6,y+130,width-12,1),Brass,0);
             string active=w.Gear==Gear.None ? "Craft a tool to equip it" : ItemName(w.Slots[w.Equipped])+" equipped";
-            Label(x,y+261,width,32,active,18,true,Gold);
+            Label(x,y+143,width,40,active,18,true,Gold);
             if(w.Gear!=Gear.None)
             {
-                if(Button(x,y+295,half,w.IronTool?"Upgraded":"Upgrade · 1 iron",true,town.AtHall && !w.IronTool && town.Iron>0,15)) town.Upgrade();
-                if(Button(x+half+6,y+295,half,"Recycle tool",false,town.AtHall,15)) town.Recycle();
+                if(Button(x,y+191,half,w.IronTool?"Upgraded":"Upgrade · 1 iron",true,town.AtHall && !w.IronTool && town.Iron>0,15)) town.Upgrade();
+                if(Button(x+half+6,y+191,half,"Recycle tool",false,town.AtHall,15)) town.Recycle();
             }
-            else Label(x,y+294,width,43,"Keep several tools. Tap one in your pack to switch.",15);
-            if(town.AtHall)
-            {
-                int planks=town.SparePlanks+w.Count(Good.Plank), stone=town.Available(Good.Stone)+w.Count(Good.Stone);
-                Label(x,y+341,width,34,$"{planks} planks · {stone} stone · Uses pack first",15);
-                if(Button(x,y+377,width,"Back to pack")) Back();
-            }
-            else WalkToStores(x,y+377,width);
+            else Label(x,y+191,width,43,"Tap a tool in your pack to switch.",15);
+            if(!town.AtHall) WalkToStores(x,y+262,width);
+            else Label(x,y+253,width,50,"Recycling returns materials to the hall.",15);
         }
 
         void Mine(float x,float y,float width)
