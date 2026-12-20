@@ -43,7 +43,7 @@ namespace Hills
         // their workers. Leave at least two people at the hall for new orders.
         void StartVisit()
         {
-            const int interval = 7*20, margin = 20*20;
+            const int interval = 12*20, margin = 20*20;
             if (DayTick < margin || DayTick >= SupperTick-margin || DayTick%interval != 0 || Sites.Count<2) return;
             int turn = DayTick/interval + Day*3;
             int idle = 0, visiting = 0;
@@ -51,12 +51,12 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
-                if (w.Task==Work.Visit) visiting++;
+                if (w.Task==Work.Visit || w.Task==Work.StrollHome) visiting++;
                 if (w.Task!=Work.Idle) continue;
                 idle++;
                 if (guest==null) guest=w;
             }
-            if (idle<3 || visiting>=3) return;
+            if (idle<3 || visiting>=2) return;
             for (int i=0; i<Sites.Count; i++)
             {
                 int index=(turn+i)%Sites.Count;
@@ -81,12 +81,17 @@ namespace Hills
             }
             if (w.Timer>0)
             {
-                if (--w.Timer==0) w.GoHome();
+                if (--w.Timer==0)
+                {
+                    w.GoHome();
+                    w.Task=Work.StrollHome;
+                    w.Status="Strolling home";
+                }
                 return;
             }
             Site destination=Sites[w.SiteIndex];
             if (Walk(w,destination.X,destination.Z+1))
-                w.Timer=60+DayTick%60;
+                w.Timer=120+DayTick%80;
             else if (w.Steps==0 && w.Path.Count==0) w.GoHome();
         }
 

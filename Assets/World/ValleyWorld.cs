@@ -104,7 +104,7 @@ namespace Hills
             Roads();
             Gardens();
             Buildings();
-            Animate(reduced);
+            Animate(delta,reduced);
             VillagerMarker();
             Wildlife(reduced);
         }

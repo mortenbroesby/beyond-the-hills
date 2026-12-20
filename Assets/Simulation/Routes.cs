@@ -53,10 +53,11 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        int Cost(int from,int to)
+        int Cost(int from,int to,bool stroll=false)
         {
             int run=Math.Abs(to-from);
-            if(run==Width+1 || run==Width-1) return 13; // round(9 * sqrt(2))
+            if(run==Width+1 || run==Width-1) return stroll ? 21 : 13; // A diagonal covers √2 tiles.
+            if (stroll) return Roads[to] ? 12 : 15;
             return Roads[to] ? 4 : 9;
         }
         int Route(int start, int end, List<int> path)
@@ -127,7 +128,7 @@ namespace Hills
                 }
                 int from=Cell((int)w.X,(int)w.Z);
                 Link(from,w.Path[w.Cursor]);
-                w.Steps = Cost(from,w.Path[w.Cursor]);
+                w.Steps = Cost(from,w.Path[w.Cursor],w.Task==Work.Visit || w.Task==Work.StrollHome);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

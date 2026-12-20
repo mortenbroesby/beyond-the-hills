@@ -488,7 +488,13 @@ namespace Hills
                         var end=world.WorkerPoint(guest);
                         if(Vector3.Distance(start,end)<.01f || Vector3.Distance(middle,(start+end)*.5f)>.01f)
                             throw new Exception("Uneven step");
-                        Debug.Log("VALLEY interpolated visitor and stationary frame passed");
+                        // Two planted steps per cycle, even with a road speed bonus.
+                        float stroll=ValleyWorld.WalkCycle(1f/15,.05f,true)*40;
+                        float road=ValleyWorld.WalkCycle(.25f,.05f,false)*40;
+                        if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
+                            ValleyWorld.WalkCycle(0,.05f,false)!=0 || ValleyWorld.WalkCycle(.25f,0,false)!=0)
+                            throw new Exception("Walking cadence");
+                        Debug.Log($"VALLEY interpolated visitor and stationary frame passed, steps/s {stroll} strolling, {road} on road");
                         break;
                     case 198: Shot("VisitStart"); break;
                     case 216: Shot("Visit"); break;
@@ -590,6 +596,8 @@ namespace Hills
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); break;
                 }
+                if(frame>=197 && frame<=236 && Environment.GetEnvironmentVariable("VALLEY_WALK_FRAMES")=="1")
+                    Shot($"Walk{frame}");
                 if(playing) Advance(.05f);
             }
             catch(Exception e) { Debug.LogException(e); Application.Quit(1); }

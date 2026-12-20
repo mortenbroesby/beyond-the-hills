@@ -11,7 +11,7 @@ namespace Hills
             public Transform Root;
             public MeshRenderer Body,Bundle,Shadow;
             public Vector2 Previous;
-            public float Distance;
+            public float Cycle;
             public int Pose=1;
             public bool Rear,Flip;
         }
@@ -66,7 +66,13 @@ namespace Hills
             return Vector2.Lerp(new Vector2(w.PreviousFootX,w.PreviousFootZ),current,(float)town.Fraction);
         }
 
-        void Animate(bool reduced)
+        // The poses alternate between a planted foot and a passing stance.
+        // Match short movements to distance, but keep the cadence relaxed when
+        // road bonuses, gate spacing or fast-forward cover more ground.
+        internal static float WalkCycle(float distance,float seconds,bool stroll) =>
+            Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
+
+        void Animate(float delta,bool reduced)
         {
             for (int i=0;i<walkers.Count;i++)
             {
@@ -83,10 +89,11 @@ namespace Hills
                     // don't flip the sprite back and forth.
                     if (Abs(stride.x-stride.y)>.01f) actor.Rear=stride.x>stride.y;
                     if (Abs(stride.x+stride.y)>.01f) actor.Flip=stride.x+stride.y<0;
-                    actor.Distance=Repeat(actor.Distance+Vector2.Distance(pos,actor.Previous),1.12f);
-                    actor.Pose=FloorToInt(actor.Distance/.28f);
+                    bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
+                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(Vector2.Distance(pos,actor.Previous),delta,stroll),1);
+                    actor.Pose=FloorToInt(actor.Cycle*4+1.5f)%4;
                 }
-                else actor.Pose=1;
+                else { actor.Pose=1; actor.Cycle=0; }
                 actor.Previous=pos;
 
                 bool chopping=town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0;
@@ -121,6 +128,10 @@ namespace Hills
                     float lean=phase<.67f ? SmoothStep(-12,6,phase/.67f) : SmoothStep(6,-12,(phase-.67f)/.33f);
                     actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,lean);
                 }
+                // Transfer weight over the planted boot. The bundle follows the
+                // shoulders while the shadow and the camera stay on the ground.
+                float sway=reduced || chopping ? 0 : 1.65f*Sin(actor.Cycle*2*PI);
+                if(sway!=0) actor.Body.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                 actor.Bundle.enabled=w.Cargo!=Good.None;
                 if (actor.Bundle.enabled)
                 {
@@ -130,6 +141,7 @@ namespace Hills
                     float offset=actor.Rear ? .19f : .075f;
                     pack.transform.localPosition+=View.transform.rotation*new Vector3(
                         actor.Flip ? -offset : offset,height*(.39f+stance),actor.Rear ? .04f : -.05f);
+                    if(sway!=0) pack.transform.RotateAround(actor.Root.position,View.transform.forward,sway);
                 }
             }
         }

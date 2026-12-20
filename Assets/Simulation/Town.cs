@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome }
 
     [Serializable]
     public class Recovery
@@ -546,7 +546,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if (w.Task == Work.Back)
+            if (w.Task == Work.Back || w.Task == Work.StrollHome)
             {
                 if (!Walk(w, 0, 1)) return;
                 if (w.Cargo != Good.None) Stock[(int)w.Cargo]++;

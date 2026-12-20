@@ -20,6 +20,8 @@ namespace Hills
                 float ease = opening ? 1 : .12f;
                 w.OffsetX += ((across - down) * .7071f * gate - w.OffsetX) * ease;
                 w.OffsetZ += ((across + down) * .7071f * gate - w.OffsetZ) * ease;
+                // Pass from a reachable position when leaving a crowded gate.
+                LimitStep(w);
             }
 
             // Stable pair order breaks ties between walkers on exactly the same path.
@@ -31,17 +33,7 @@ namespace Hills
             foreach (Worker w in Workers)
             {
                 if (w.Task==Work.Sleeping) continue;
-                if (w.HasPreviousFoot)
-                {
-                    float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
-                    float distance=MathF.Sqrt(dx*dx+dz*dz);
-                    float limit=Math.Max(.16f,Math.Max(Math.Abs(w.DeltaX),Math.Abs(w.DeltaZ))+.03f);
-                    if (distance>limit)
-                    {
-                        w.OffsetX-=dx*(1-limit/distance);
-                        w.OffsetZ-=dz*(1-limit/distance);
-                    }
-                }
+                LimitStep(w);
                 // A passing offset must not place the boots inside a building.
                 foreach (Site s in Sites)
                 {
@@ -53,6 +45,19 @@ namespace Hills
                         w.OffsetX += (x<0 ? -width-.01f : width+.01f)-x;
                     else w.OffsetZ += (z<0 ? -depth-.01f : depth+.01f)-z;
                 }
+            }
+        }
+
+        static void LimitStep(Worker w)
+        {
+            if (!w.HasPreviousFoot) return;
+            float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
+            float distance=MathF.Sqrt(dx*dx+dz*dz);
+            float limit=Math.Max(.16f,Math.Max(Math.Abs(w.DeltaX),Math.Abs(w.DeltaZ))+.03f);
+            if (distance>limit)
+            {
+                w.OffsetX-=dx*(1-limit/distance);
+                w.OffsetZ-=dz*(1-limit/distance);
             }
         }
 

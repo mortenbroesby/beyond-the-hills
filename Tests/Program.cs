@@ -754,6 +754,24 @@ Check(parallel.Sites[1].Planks == 1, "Delivery on schedule in crowd");
 Until(parallel, () => parallel.Available(Good.Plank) >= 3);
 Console.WriteLine("Passed gate spacing, controlled passing, road timing and shared deliveries.");
 
+foreach(bool paved in new[]{false,true})
+{
+    var outingTown=new Town();
+    Check(outingTown.Place(Kind.Cottage,5,0),"Place a nearby cottage");
+    if(paved) Check(outingTown.BuildRoad(0,1,5,1),"Pave the walk to the cottage");
+    Until(outingTown,()=>outingTown.Workers.Any(w=>w.Task==Work.Visit && w.Steps>0));
+    int guest=outingTown.Workers.FindIndex(w=>w.Task==Work.Visit);
+    var walker=outingTown.Workers[guest];
+    Check(walker.Steps>=11, "Social walks should start at a stroll even on roads");
+    Until(outingTown,()=>walker.Timer>0);
+    Check(walker.Timer>=120,"Linger at the door");
+    Until(outingTown,()=>walker.Steps>0);
+    Check(walker.Steps>=11,"Stroll home too");
+    var returningGuest=JsonSerializer.Deserialize<Town>(Save(outingTown),options);
+    outingTown.Tick(5);
+    returningGuest.Tick(5);
+    Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
+}
 var stroll = Town.NewValley();
 stroll.Tick(2*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
