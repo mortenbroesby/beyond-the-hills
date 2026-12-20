@@ -161,6 +161,51 @@ namespace Hills
             int flat=diagonal ? (stroll ? 21 : 13) : stroll ? (paved ? 11 : 15) : (paved ? 4 : 9);
             return flat+Climb(CellX(from),CellZ(from),CellX(to),CellZ(to),paved);
         }
+        // Searches on a thread are serial. Keep only the backing array between trips.
+        [ThreadStatic] static RouteFrontier frontier;
+
+        sealed class RouteFrontier
+        {
+            long[] keys = new long[64];
+            public int Count { get; private set; }
+
+            public void Reset(long first)
+            {
+                keys[0] = first;
+                Count = 1;
+            }
+
+            public void Push(long key)
+            {
+                if (Count == keys.Length) Array.Resize(ref keys, keys.Length * 2);
+                int i = Count++;
+                while (i > 0)
+                {
+                    int parent = (i - 1) / 2;
+                    if (keys[parent] <= key) break;
+                    keys[i] = keys[parent];
+                    i = parent;
+                }
+                keys[i] = key;
+            }
+
+            public long Pop()
+            {
+                long first = keys[0], last = keys[--Count];
+                int i = 0;
+                while (i < Count / 2)
+                {
+                    int child = 2 * i + 1;
+                    if (child + 1 < Count && keys[child + 1] < keys[child]) child++;
+                    if (keys[child] >= last) break;
+                    keys[i] = keys[child];
+                    i = child;
+                }
+                keys[i] = last;
+                return first;
+            }
+        }
+
         // Reuse scratch space between serial searches. Unvisited cells have
         // a different stamp, so short walks never clear the entire valley.
         [ThreadStatic] static int[] distances, previous, stamp;
@@ -204,11 +249,11 @@ namespace Hills
                 return length*(stroll ? 10 : 4);
             }
             long Key(int cell) => (long)(distances[cell]+Estimate(cell))*Cells+cell;
-            var frontier = new SortedSet<long> { Key(start) };
-            while (frontier.Count > 0)
+            var open = frontier ??= new RouteFrontier();
+            open.Reset(Key(start));
+            while (open.Count > 0)
             {
-                long entry = frontier.Min;
-                frontier.Remove(entry);
+                long entry = open.Pop();
                 int cell = (int)(entry % Cells);
                 if (entry != Key(cell)) continue;
                 if (cell == end)
@@ -233,7 +278,7 @@ namespace Hills
                     stamp[next]=search;
                     previous[next] = cell;
                     distances[next] = distance;
-                    frontier.Add(Key(next));
+                    open.Push(Key(next));
                 }
             }
             return -1;

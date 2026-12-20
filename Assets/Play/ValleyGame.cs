@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
+        enum Panel { Map, Title, Maps, Roles, Settings, StartOver, Construct, Buildings, People, Goods, Guide, Quit, Remove, Pack, Chest, Council, Forge, Mine, Cottage, Daily, Trades, DismissResident }
         enum Tool { Inspect, Place, Road, Decorate, Bridge }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -103,6 +103,8 @@ namespace Hills
         void Open(Panel p)
         {
             if(p==Panel.Pack) ResetPack();
+            if(p==Panel.Chest) ResetChest();
+            if(p==Panel.Forge) ResetCraft();
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -124,7 +126,8 @@ namespace Hills
             if(panel==Panel.DismissResident) { afterDismissal=null; Open(returnPanel); return; }
             if(panel==Panel.Cottage) { visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
-            if(panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
+            if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
+            if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
@@ -554,6 +557,10 @@ namespace Hills
             {
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
+                    Deselect();
+                    // A ripe crop can project over the chest when the camera turns.
+                    if(SelectHarvest(cell,at,point)) return;
+                    if(world.PicksChest(point,scale)) { Open(Panel.Chest); return; }
                     // Only intercept taps on the cottage itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
                     int cottage=-1;
@@ -565,8 +572,7 @@ namespace Hills
                         if(distance<reach) { cottage=i; reach=distance; }
                     }
                     if(cottage>=0) { SelectSite(cottage,false); return; }
-                    Deselect();
-                    if(!SelectHarvest(cell,at,point)) Notice(town.MoveTo(cell.x,cell.y));
+                    Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

@@ -124,29 +124,61 @@ namespace Hills
         public static int PlanksFor(Gear gear) => gear == Gear.Hammer ? 2 : 1;
         public static int StoneFor(Gear gear) => gear == Gear.Hammer ? 0 : 1;
 
-        public bool CanEquip(Gear gear)
+        public readonly struct RecipeQuote
         {
-            if (!AtHall || gear<=Gear.None || gear>Gear.Pickaxe) return false;
-            Worker w=Workers[Controlled];
-            int planks=PlanksFor(gear), stone=StoneFor(gear);
-            if(w.Count(Good.Plank)+SparePlanks<planks || w.Count(Good.Stone)+Available(Good.Stone)<stone) return false;
-            // Payment can free the slot for the tool in an otherwise full pack.
-            bool ClearsStack(Good good,int amount)
+            public readonly Gear Tool;
+            public readonly int PackPlanks, PackStone, HallPlanks, HallStone, MissingPlanks, MissingStone;
+            public readonly bool AtStation, Reserved, HasRoom;
+            // Keep the worker and ingredient stocks in the snapshot so even a
+            // still-affordable change needs a fresh confirmation.
+            readonly Worker owner;
+            readonly int storedPlanks, storedStone, packedPlanks, packedStone;
+            public bool Ready => AtStation && HasRoom && MissingPlanks==0 && MissingStone==0;
+
+            internal RecipeQuote(Town t,Gear tool)
+            {
+                Tool=tool;
+                owner=t.Workers[t.Controlled];
+                AtStation=t.AtHall;
+                int planks=PlanksFor(tool), stone=StoneFor(tool);
+                storedPlanks=t.Available(Good.Plank);
+                storedStone=stone>0 ? t.Available(Good.Stone) : 0;
+                packedPlanks=owner.Count(Good.Plank);
+                packedStone=stone>0 ? owner.Count(Good.Stone) : 0;
+                PackPlanks=Math.Min(planks,packedPlanks);
+                PackStone=Math.Min(stone,packedStone);
+                HallPlanks=Math.Min(planks-PackPlanks,t.SparePlanks);
+                HallStone=Math.Min(stone-PackStone,storedStone);
+                MissingPlanks=planks-PackPlanks-HallPlanks;
+                MissingStone=stone-PackStone-HallStone;
+                Reserved=MissingPlanks>0 && storedPlanks>HallPlanks;
+                HasRoom=owner.Packed<PackSize || Clears(owner,Good.Plank,PackPlanks) ||
+                    Clears(owner,Good.Stone,PackStone);
+            }
+
+            // Payment can free the last slot. Spend consumes the first matching stack first.
+            static bool Clears(Worker w,Good good,int amount)
             {
                 int first=Array.FindIndex(w.Slots,s=>s.Good==good);
                 return first>=0 && w.Slots[first].Count<=amount;
             }
-            return w.Packed<PackSize || ClearsStack(Good.Plank,planks) || ClearsStack(Good.Stone,stone);
         }
 
-        public bool Equip(Gear gear)
+        public RecipeQuote Quote(Gear gear) => Controlled<0 || gear<=Gear.None || gear>Gear.Pickaxe
+            ? default : new RecipeQuote(this,gear);
+        public bool CanEquip(Gear gear) => Quote(gear).Ready;
+        public bool Equip(Gear gear) => Craft(Quote(gear));
+
+        public bool Craft(RecipeQuote cost)
         {
-            if (!CanEquip(gear)) return false;
+            if(!cost.Ready || !cost.Equals(Quote(cost.Tool))) return false;
             Worker w=Workers[Controlled];
-            Stock[(int)Good.Plank]-=w.Spend(Good.Plank,PlanksFor(gear));
-            Stock[(int)Good.Stone]-=w.Spend(Good.Stone,StoneFor(gear));
+            w.Spend(Good.Plank,cost.PackPlanks);
+            w.Spend(Good.Stone,cost.PackStone);
+            Stock[(int)Good.Plank]-=cost.HallPlanks;
+            Stock[(int)Good.Stone]-=cost.HallStone;
             w.Equipped=w.Selected=Array.FindIndex(w.Slots,s=>s.Empty);
-            w.Slots[w.Equipped]=new PackSlot {Tool=gear,Count=1};
+            w.Slots[w.Equipped]=new PackSlot {Tool=cost.Tool,Count=1};
             return true;
         }
 

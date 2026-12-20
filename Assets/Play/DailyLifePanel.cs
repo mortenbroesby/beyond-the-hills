@@ -167,17 +167,17 @@ namespace Hills
                 }
                 else if(w.Ore>0)
                 {
-                    if(Offer("Unload your ore at the hall.","Forge")) Open(Panel.Forge);
+                    if(Offer("Unload your ore at the hall.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
                 }
                 else if(town.Iron>0 && w.Gear!=Gear.None)
                 {
-                    if(Offer("Spend one iron to upgrade your tool.","Forge")) Open(Panel.Forge);
+                    if(Offer("Spend one iron to upgrade your tool.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
                 }
                 else if(town.Ore>=2 && town.Iron==0)
                 {
                     if(town.Available(Good.Log)>0)
                     {
-                        if(Offer("Smelt two ore with one hall log.","Forge")) Open(Panel.Forge);
+                        if(Offer("Smelt two ore with one hall log.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
                     }
                     else if(w.Count(Good.Log)>0)
                     {
@@ -189,11 +189,11 @@ namespace Hills
                 {
                     string tip=town.Iron>0 ? "Craft a tool for your iron upgrade." :
                         town.CanEquip(Gear.Pickaxe) ? "Craft a pickaxe with a plank and stone." : "Check spare planks and stone at the hall.";
-                    if(Offer(tip,"Forge")) Open(Panel.Forge);
+                    if(Offer(tip,"Craft")) { Open(Panel.Forge); ChooseRecipe(Gear.Pickaxe); }
                 }
                 else if(w.Gear!=Gear.Pickaxe)
                 {
-                    if(Offer("Craft a pickaxe to carry alongside your tool.","Forge")) Open(Panel.Forge);
+                    if(Offer("Craft a pickaxe to carry alongside your tool.","Craft")) { Open(Panel.Forge); ChooseRecipe(Gear.Pickaxe); }
                 }
                 else if(town.Entrance==null)
                 {

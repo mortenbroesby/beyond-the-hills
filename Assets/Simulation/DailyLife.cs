@@ -101,6 +101,7 @@ namespace Hills
             LastDeparture=guest.Name+" left · "+Mood(guest);
             DepartureDay=Day;
             foreach(var slot in guest.Slots) if(!slot.Empty) Receive(slot);
+            foreach(var slot in guest.Chest) if(!slot.Empty) Receive(slot);
             Workers.RemoveAt(leaving);
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
