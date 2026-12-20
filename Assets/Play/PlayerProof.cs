@@ -2068,6 +2068,18 @@ namespace Hills
                         return;
                     case 396:
                         Back();
+                        RoomTap(world.ChestLidPixel(28));
+                        if(selectedFurniture!=28 || !visit.Toggle(28) || town.BinLimit!=10) throw new Exception("Mark private");
+                        Advance(.05f);
+                        Shot("PrivateAccess");
+                        return;
+                    case 397:
+                        if(!visit.Toggle(28) || town.BinLimit!=12) throw new Exception("Restore public");
+                        selectedFurniture=-1;
+                        placing=Furnishing.Store;
+                        RoomTap(world.RoomPixel(40));
+                        ConfirmPiece();
+                        if(visit.Count!=7 || town.BinLimit!=14) throw new Exception("Build a public chest");
                         Back();
                         StartValley();
                         TakeCharge(false);
@@ -2165,7 +2177,7 @@ namespace Hills
                         UseFurniture();
                         var visitor=town.Workers[town.Controlled];
                         if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
-                            !town.TransferChest(true,0,true,visit) || visitor.Chest[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                            !town.TransferChest(true,0,true,visit) || visit.PrivateSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
                         Shot("RoomChest");
                         return;
                     case 441:
@@ -2263,7 +2275,7 @@ namespace Hills
                             EnterRoom(door);
                             if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
                                 throw new Exception("Visit "+door.Kind);
-                            if(door.HasStore)
+                            if(door.Kind==Kind.Hall || door.Kind==Kind.Warehouse)
                             {
                                 RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                                 if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");

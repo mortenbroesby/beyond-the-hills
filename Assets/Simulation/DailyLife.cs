@@ -4,10 +4,18 @@ namespace Hills
 {
     public enum Furnishing { None, Bed, Chest, Store }
 
+    [Serializable]
+    public sealed class PrivateChest
+    {
+        public int Cell;
+        public PackSlot[] Slots=new PackSlot[Town.PackSize];
+        public bool Empty => Array.TrueForAll(Slots,s=>s.Empty);
+    }
+
     // Only the furnishing persists. The walker remains at the gate in world space.
     public sealed class RoomVisit
     {
-        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10;
+        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10, SecondStore=15, Capacity=2;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public readonly Town Ruin;
@@ -41,7 +49,7 @@ namespace Hills
                 {
                     if(House.Kind!=Kind.Cottage || ++beds>2) return false;
                 }
-                else if(item!=Furnishing.Chest && !(i==StoreCell && House.HasStore)) return false;
+                else if(item!=Furnishing.Chest && item!=Furnishing.Store) return false;
                 for(int row=0;row<Height(item);row++)
                 for(int col=0;col<2;col++)
                 {
@@ -88,7 +96,16 @@ namespace Hills
 
         public static bool Valid(Site house)
         {
-            if(house.Floor?.Length!=Cells || (house.NeedsStore && !house.HasStore)) return false;
+            if(house.Floor?.Length!=Cells || house.Chests==null || house.Chests.Count>Limit) return false;
+            if(house.Complete && house.Kind==Kind.Hall &&
+                (house.Floor[StoreCell]!=Furnishing.Store || house.Floor[SecondStore]!=Furnishing.Store)) return false;
+            int privateCount=0;
+            foreach(var item in house.Floor) if(item==Furnishing.Chest) privateCount++;
+            if(privateCount!=house.Chests.Count) return false;
+            foreach(var chest in house.Chests)
+                if(chest==null || chest.Cell<0 || chest.Cell>=Cells || house.Floor[chest.Cell]!=Furnishing.Chest ||
+                    house.Chests.Find(c=>c.Cell==chest.Cell)!=chest || chest.Slots?.Length!=Town.PackSize ||
+                    !Array.TrueForAll(chest.Slots,s=>s.Valid())) return false;
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
             var room=new RoomVisit(house);
             return room.IndexFloor() && room.Accessible();
@@ -109,7 +126,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest)) return false;
+            if(Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
             House.Floor[cell]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
@@ -117,12 +134,44 @@ namespace Hills
                 House.Floor[cell]=Furnishing.None;
                 IndexFloor();
             }
+            else if(item==Furnishing.Chest) House.Chests.Add(new PrivateChest {Cell=cell});
             return allowed;
         }
+
+        int selectedChest=-1;
+        public void SelectChest(int cell) => selectedChest=Anchor(cell);
+        public PackSlot[] PrivateSlots => House.Chests.Find(c=>c.Cell==selectedChest)?.Slots;
+
+        public bool CanEdit(int cell)
+        {
+            int anchor=Anchor(cell);
+            return Ruin==null && anchor>=0 && !House.FixedChest(anchor) &&
+                !House.Chests.Exists(c=>c.Cell==anchor && !c.Empty);
+        }
+
+        public bool Toggle(int cell)
+        {
+            if(!CanEdit(cell)) return false;
+            int anchor=Anchor(cell);
+            if(House.Floor[anchor]==Furnishing.Store)
+            {
+                House.Chests.Add(new PrivateChest {Cell=anchor});
+                House.Floor[anchor]=Furnishing.Chest;
+            }
+            else if(House.Floor[anchor]==Furnishing.Chest)
+            {
+                House.Chests.RemoveAll(c=>c.Cell==anchor);
+                House.Floor[anchor]=Furnishing.Store;
+            }
+            else return false;
+            return true;
+        }
+
         public void Remove(int cell)
         {
             int anchor=Anchor(cell);
-            if(Ruin!=null || anchor<0 || House.Floor[anchor]==Furnishing.Store) return;
+            if(!CanEdit(anchor)) return;
+            House.Chests.RemoveAll(c=>c.Cell==anchor);
             House.Floor[anchor]=Furnishing.None;
             IndexFloor();
         }
@@ -131,6 +180,13 @@ namespace Hills
 
     public partial class Town
     {
+        public bool BuildChest(RoomVisit room,int cell)
+        {
+            if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;
+            Stock[(int)Good.Plank]--;
+            return true;
+        }
+
         public bool AtDoor(Site house) => house.Enterable && AtGate(house);
 
         public bool SleepUntilMorning(RoomVisit room,int cell)

@@ -139,16 +139,16 @@ namespace Hills
         }
 
         public bool CanOpenChest(RoomVisit room) => room==null ? AtHall :
-            AtDoor(room.House) && Array.IndexOf(room.House.Floor,Furnishing.Chest)>=0;
+            AtDoor(room.House) && room.PrivateSlots!=null;
 
         public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null)
         {
             if (!CanOpenChest(roomVisit) || index<0 || index>=PackSize) return 0;
             Worker w=Workers[Controlled];
             if (store && w.Equipped==index) return 0;
-            PackSlot item=(store ? w.Slots : w.Chest)[index];
+            PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.PrivateSlots)[index];
             if (item.Empty) return 0;
-            int room=Worker.Total(store ? w.Chest : w.Slots,item,true);
+            int room=Worker.Total(store ? (roomVisit==null ? w.Chest : roomVisit.PrivateSlots) : w.Slots,item,true);
             return Math.Min(stack ? item.Count : 1,room);
         }
 
@@ -157,9 +157,9 @@ namespace Hills
             int amount=ChestAmount(store,index,stack,roomVisit);
             if (amount==0) return false;
             Worker w=Workers[Controlled];
-            var source=store ? w.Slots : w.Chest;
+            var source=store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.PrivateSlots;
             var remainder=source[index];
-            if (!Worker.AddStack(store ? w.Chest : w.Slots,remainder.Remove(amount))) return false;
+            if (!Worker.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.PrivateSlots) : w.Slots,remainder.Remove(amount))) return false;
             source[index]=remainder;
             return true;
         }
