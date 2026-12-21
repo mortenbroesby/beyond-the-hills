@@ -311,7 +311,7 @@ namespace Hills
                 if(smith || quarry)
                 {
                     // Line the striking hand up with the anvil or the suspended block.
-                    var offset=FacingRotation(workplace.Facing)*new Vector3(smith ? .41f : -.22f,0,smith ? .23f : 0);
+                    var offset=FacingRotation(workplace.Facing)*new Vector3(smith ? .41f : -.22f,0,smith ? .31f : 0);
                     pos+=new Vector2(offset.x,-offset.z);
                 }
                 if (chopping)
@@ -376,7 +376,7 @@ namespace Hills
                 if(chopping)
                 {
                     actor.Heading=new Vector3(1,0,-1).normalized;
-                    lift=1;
+                    lift=reduced ? .46f : 1;
                     int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
                     int left=felling ? w.Timer : town.ChopTicks;
                     if(!reduced) strike=Pow(Sin(PI*(left%ticks)/ticks),2);
@@ -386,7 +386,7 @@ namespace Hills
                     actor.Heading=FacingRotation(workplace.Facing)*Vector3.forward;
                     if(quarry || smith)
                     {
-                        lift=1;
+                        lift=reduced ? .46f : 1;
                         float swing=Repeat((w.Timer+w.Face*3)/21f,1);
                         if(!reduced) strike=SmoothStep(0,1,Min(swing*5,(1-swing)*1.6f));
                     }
@@ -410,7 +410,10 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,firing ? Good.None : casting || w.Catch || w.Basket || w.Produce!=Crop.None || w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
+                bool bothHands=casting || w.Catch || w.Basket || w.Produce!=Crop.None ||
+                    w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
+                var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
+                actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift);
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
