@@ -52,7 +52,7 @@ namespace Hills
             Label(x+42,y+47,width-46,42,$"Day {town.Day-page}    {opening} → {opening+change} loaves   ({Signed(change)})",18,true,Gold);
             Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}   ·   For biscuits {day.Biscuits}",15);
             Label(x,y+113,width,24,$"Other changes {Signed(other)}   ·   Includes deliveries",14);
-            Inlay(x,y+141,width);
+            Rule(x,y+141,width);
 
             int Seconds(Oven activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
             Oven longest=Oven.Flour;
@@ -67,7 +67,7 @@ namespace Hills
             Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest delay · {reason} ({Seconds(longest)}s)" :
                 day.Ticks(Oven.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
             Label(x,y+205,width,25,$"No flour {Seconds(Oven.Flour)}s   ·   Delivery {Seconds(Oven.Delivery)}s   ·   No staff {Seconds(Oven.Labour)}s",14);
-            Inlay(x,y+236,width);
+            Rule(x,y+236,width);
             Label(x,y+242,width,28,"Find a workplace · current hall stock",15,true,Gold);
             float third=(width-8)/3;
             void Find(int slot,Kind kind,Good good)

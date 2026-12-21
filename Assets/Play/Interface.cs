@@ -6,8 +6,8 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
-            Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
+        static readonly Color Pine=new Color32(31,55,59,255), Cream=new Color32(239,237,221,255),
+            Moss=new Color32(52,79,79,255), Gold=new Color32(225,199,142,255);
         Texture2D morning,morningWide,harvest,nordic;
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         Texture2D[] folk;
@@ -17,7 +17,7 @@ namespace Hills
         readonly List<Rect> zones=new List<Rect>();
         void LoadArt()
         {
-            LoadCarving();
+            LoadControls();
             folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
             morning=Resources.Load<Texture2D>("Morning");
             morningWide=Resources.Load<Texture2D>("MorningWide");
@@ -79,27 +79,19 @@ namespace Hills
         {
             var bounds=new Rect(x,y,width,height);
             zones.Add(bounds);
-            Box(bounds,new Color32(14,25,32,247),6);
-            Box(new Rect(x+1,y+1,width-2,height-2),new Color32(159,141,104,255),5);
-            Box(new Rect(x+2,y+2,width-4,height-4),new Color32(25,41,50,255),4);
-            if(header<=0) return;
-            Box(new Rect(x+3,y+3,width-6,header-3),new Color32(34,58,68,255),3);
-            Box(new Rect(x+3,y+header,width-6,1),new Color32(113,111,90,255),0);
+            Outline(bounds,Surface,Brass);
+            if(header>0) Rule(x+1,y+header,width-2);
         }
 
-        void Card(float x,float y,float w,float h)
-        {
-            Rect r=new Rect(x,y,w,h);
-            zones.Add(r);
-            Box(new Rect(x,y+3,w,h),new Color(.06f,.025f,.01f,.55f),5);
-            FramePanel(r);
-        }
+        void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
+
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44,bool destructive=false)
         {
             var r=new Rect(x,y,w,h);
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
-            if(enabled) PaintedFace(r,destructive ? 3 : hot ? 1 : active ? 2 : 0);
+            if(enabled) Outline(r,destructive ? Warning : hot ? Moss : active ? Selected : Pine,
+                hot ? Gold : destructive ? new Color32(186,120,105,255) : active ? Brass : Line);
             else Inset(r,Walnut);
             Label(x,y,w,h,s,size,true,!enabled ? new Color32(163,173,189,255) : hot ? new Color32(255,230,167,255) : Cream);
             return clicked;
@@ -127,7 +119,7 @@ namespace Hills
                 float height=Max(44,measured.y+18);
                 float y=72;
                 float x=(W-width)/2;
-                FramePanel(new Rect(x,y,width,height));
+                HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
             }
 
@@ -145,7 +137,7 @@ namespace Hills
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
-                StonePanel(new Rect(x,y-60,370,116));
+                PanelSurface(new Rect(x,y-60,370,116));
                 Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
                 Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);
                 if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
@@ -209,7 +201,7 @@ namespace Hills
             Emblem(knob.x-16,knob.y-16,32,4);
         }
 
-        // Use the same carved mark at both font scales, independent of symbol coverage.
+        // Use the same mark at both font scales, independent of symbol coverage.
         void Mark(Vector2 centre,bool plus,bool cross=false)
         {
             if(cross)

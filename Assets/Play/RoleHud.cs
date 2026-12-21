@@ -27,7 +27,7 @@ namespace Hills
         {
             float width=narrow ? 326 : 452, height=364;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
             Label(x,y+42,width,30,"Starting conditions",16);
             float segment=(width-22)/3;
@@ -76,15 +76,15 @@ namespace Hills
                 HudPanel(end-240,8,240,58);
             }
             bool resident=Personal;
-            float switchX=end-232, labelWidth=narrow ? switchX-x-50 : 138;
+            float switchX=end-232;
+            float dayRight=narrow ? switchX-2 : x+186;
+            float labelLeft=x+(resident ? 48 : 6), labelWidth=dayRight-labelLeft;
             if(resident) Portrait(town.Controlled,x+6,13,44);
-            else
-                Sprite(new Rect(x+10,18,36,36),carved,new Rect(688,202,96,96));
-            Label(x+48,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
-            Label(x+48,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
-            Box(new Rect(x+53,55,labelWidth-12,3),Ink,1);
-            Box(new Rect(x+53,55,(labelWidth-12)*town.DayTick/(Town.DaySeconds*20f),3),Gold,1);
-            if(ActionAt(new Rect(x+4,13,labelWidth+43,46))) Open(Panel.Daily);
+            Label(labelLeft,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
+            Label(labelLeft,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
+            Box(new Rect(labelLeft+6,55,labelWidth-12,3),Ink,1);
+            Box(new Rect(labelLeft+6,55,(labelWidth-12)*town.DayTick/(Town.DaySeconds*20f),3),Gold,1);
+            if(ActionAt(new Rect(x+4,13,dayRight-x-5,46))) Open(Panel.Daily);
             int focus=town.Controlled>=0 ? town.Controlled : town.Player;
             if(Button(switchX,15,92,resident ? "Village  ›" : town.Workers[focus].Name+"  ›",size:15))
             {

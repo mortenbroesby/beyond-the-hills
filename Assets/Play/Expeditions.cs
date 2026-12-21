@@ -69,7 +69,7 @@ namespace Hills
         void AdventureMap()
         {
             float x=narrow ? W/2-158 : 38, y=H-451;
-            StonePanel(new Rect(x-6,y-3,328,420));
+            PanelSurface(new Rect(x-6,y-3,328,420));
             Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
             if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
             var map=new Rect(x,y+47,316,183);

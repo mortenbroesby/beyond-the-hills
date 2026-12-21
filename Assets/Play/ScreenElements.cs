@@ -74,6 +74,23 @@ namespace Hills
             return (T)item;
         }
 
+        sealed class OutlinedSurface : VisualElement
+        {
+            public OutlinedSurface()
+            {
+                style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=1;
+                style.borderTopLeftRadius=style.borderTopRightRadius=3;
+                style.borderBottomLeftRadius=style.borderBottomRightRadius=3;
+            }
+        }
+
+        void Outline(Rect r,Color fill,Color edge)
+        {
+            var style=Visual<OutlinedSurface>(r).style;
+            style.backgroundColor=fill;
+            style.borderLeftColor=style.borderRightColor=style.borderTopColor=style.borderBottomColor=edge;
+        }
+
         void Box(Rect r,Color color,float radius=10)
         {
             if(r.width<=0 || r.height<=0) return;
@@ -113,9 +130,11 @@ namespace Hills
             picture.tintColor=tint??Color.white;
         }
 
-        void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null)
+        void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null,Font font=null)
         {
             var label=Visual<TextLabel>(new Rect(x,y,w,h));
+            label.style.unityFont=font ?? lettering;
+            label.style.unityFontStyleAndWeight=bold && size>=20 && font==null ? FontStyle.Bold : FontStyle.Normal;
             label.style.unityTextAlign=alignment;
             label.style.fontSize=size;
             label.style.color=c??Cream;
@@ -125,6 +144,7 @@ namespace Hills
         Vector2 Measure(string text,int size,float width)
         {
             measure.style.fontSize=size;
+            measure.style.unityFontStyleAndWeight=size>=20 ? FontStyle.Bold : FontStyle.Normal;
             return measure.MeasureTextSize(text,width,VisualElement.MeasureMode.AtMost,0,VisualElement.MeasureMode.Undefined);
         }
 

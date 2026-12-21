@@ -73,7 +73,7 @@ namespace Hills
         {
             float width=Min(W-54,626),height=Min(H-76,900);
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             var area=new Rect(x+10,y+60,width-20,height-118);
             Typeset(area.width-22);
             // Even on a tall screen, the last chapter can align with the top.

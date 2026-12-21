@@ -48,7 +48,7 @@ namespace Hills
         bool DrawSlot(PackSlot item,int index,Rect r,bool chosen,bool equipped,bool pack)
         {
             bool quick=pack && index<QuickCount;
-            Well(r,chosen ? Moss : quick ? Pine : Walnut,index);
+            Well(r,chosen ? Moss : quick ? Pine : Walnut);
             float size=Min(r.width,r.height)-9;
             ItemPicture(item,r.center.x-size/2,r.center.y-size/2-1,size);
             if(quick)

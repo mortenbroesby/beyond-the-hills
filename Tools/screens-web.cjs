@@ -93,6 +93,12 @@ async function journey(browser,phone) {
     assert.ok(!await matches(hero),'switch to village')
     const village=await header()
     await snap('village')
+    // The former icon column now belongs to the text-only day control.
+    await click(31,35)
+    await snap('daily')
+    assert.ok(!await matches(village),'day report from left edge')
+    await click(w/2+(phone?141:282),h/2-220)
+    assert.ok(await matches(village),'return from day report')
     const slot=(Math.min(500,w-16)-18)/5
     await click(w/2-2*slot,h-46)
     await snap('build')

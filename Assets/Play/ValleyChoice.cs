@@ -73,7 +73,7 @@ namespace Hills
             float width=narrow ? 328 : Min(846,W-68);
             float height=narrow ? Min(586,H-76) : 426;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             Label(x,y,width,40,"Choose a valley",26,true,Gold);
             Label(x,y+39,width,25,"Choose a map, then the difficulty",16);
             int first=mapPage*MapsPerPage;

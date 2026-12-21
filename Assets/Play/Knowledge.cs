@@ -9,8 +9,7 @@ namespace Hills
         static readonly Color MutedText=new Color32(205,209,211,255);
         void LockedPanel(Rect r,bool focus=false)
         {
-            Box(r,focus?Color.white:new Color32(112,117,118,255),5);
-            Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),new Color32(47,51,53,255),4);
+            Outline(r,new Color32(42,49,50,255),focus ? Cream : Line);
         }
         static string BuildingName(Kind kind) => ProductionCatalog.Building(kind).Name;
         // Build study labels once. Both studies add one unit to the base yield.
@@ -42,10 +41,10 @@ namespace Hills
         {
             const float width=324,height=298;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             Label(x+40,y,width-80,48,"Fish smoking",23,true,Gold);
             if(Button(x+width-44,y,44,"×",size:24)) { Back(); return; }
-            Inlay(x+6,y+48,width-12);
+            Rule(x+6,y+48,width-12);
             Label(x,y+56,width,32,"2 fish + 1 log make 3 portions",17,true);
             int logs=town.Available(Good.Log);
             Label(x,y+92,width,30,$"Hall stock · Fish {town.Fish} · Logs {logs}",16);
@@ -84,7 +83,7 @@ namespace Hills
             float width=narrow ? Min(W-52,450) : Min(W-60,824);
             float height=narrow ? Min(H-72,694) : 480;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             Label(x+44,y,width-88,46,"Village knowledge",24,true,Cream);
             if(Button(x+width-44,y,44,"×",size:24)) { Map(); return; }
             y+=48;
@@ -202,7 +201,7 @@ namespace Hills
                 Picture(new Rect(x+2,y+2,width-4,146),studyHills);
                 if(scholar>=0) Portrait(scholar,mid-62,y+20,124);
                 else WorkshopPicture(Kind.School,new Rect(mid-62,y+19,124,124));
-                Inlay(x+14,y+144,width-28);
+                Rule(x+14,y+144,width-28);
             }
             Label(x+6,y+(narrow?4:154),width-12,30,StudyName(inspected),narrow?21:23,true,Gold);
             Label(x+8,y+(narrow?32:187),width-16,narrow?28:46,benefit,narrow?15:17);

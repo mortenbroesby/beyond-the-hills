@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Walnut=new Color32(67,43,26,255);
+        static readonly Color Walnut=new Color32(32,45,48,255);
 
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
@@ -16,12 +16,12 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float titleY=narrow ? H*.16f : H*.38f;
             float y=narrow ? H-258 : titleY+80;
-            void Text(float top,string text,int size,Color tint)
+            void Text(float top,string text,int size,Color tint,Font font=null)
             {
-                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f));
-                Label(centre-166,top,332,48,text,size,true,tint);
+                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f),font);
+                Label(centre-166,top,332,48,text,size,true,tint,font);
             }
-            Text(titleY,"Beyond the Hills",narrow?30:34,Cream);
+            Text(titleY,"Beyond the Hills",narrow?30:34,Cream,titleFont);
             Box(new Rect(centre-57,titleY+52,114,1),new Color(.97f,.78f,.48f,.65f),0);
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
@@ -53,7 +53,7 @@ namespace Hills
             float width=narrow ? 330 : 612;
             const float height=492;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
@@ -65,11 +65,10 @@ namespace Hills
                 Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods or Panel.Bread=>12,
                 _=>7
             };
-            Lintel(x,y+1,width);
             Emblem(x+6,y+5,42,emblem);
             Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
-            Inlay(x+6,y+52,width-12);
+            Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)
             {
@@ -264,7 +263,7 @@ namespace Hills
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
                 float left=row.x+96, span=row.width-102;
-                Caption(left,row.y+8,span,26,name,project==Kind.School || project==Kind.Forester || project==Kind.Forager?17:20,locked?Color.white:Gold);
+                Caption(left,row.y+8,span,26,name,18,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {

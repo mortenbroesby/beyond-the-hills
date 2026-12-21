@@ -1,10 +1,11 @@
 .dialog { position: absolute; padding: 69px 15px 0; }
-.caption { color: #fff6da; -unity-text-align: middle-center; }
+.caption { color: #efeddd; -unity-text-align: middle-center; }
 .face { flex-direction: row; align-items: center; justify-content: center; height: 46px; }
-.middle, .left, .right { position: absolute; top: 0; bottom: 0; }
-.middle { left: 11px; right: 11px; }
-.left { left: 0; width: 12px; }
-.right { right: 0; width: 12px; }
+.secondary, .primary, .warning, .track { border-width: 1px; border-radius: 3px; border-color: #546c69; background-color: #1f373b; }
+.primary, .track.on { background-color: #2e5551; border-color: #968663; }
+.warning { background-color: #592f2d; border-color: #ba7869; }
+.secondary:hover, .primary:hover { background-color: #344f4f; }
+.secondary:hover, .primary:hover, .warning:hover, .face:focus { border-color: #e1c78e; }
 .face:disabled { opacity: 0.48; }
 .face:hover > .caption, .face:focus > .caption { color: #ffe6a7; }
 .close { position: absolute; right: 10px; top: 10px; width: 44px; }
@@ -27,5 +28,5 @@
 .status { height: 46px; white-space: normal; }
 .shade { background-color: rgba(3, 11, 22, 0.55); }
 .saves > .face, .pair { margin-bottom: 5px; }
-.dialog { background-color: #192630; border-radius: 6px; border-width: 1px; border-color: #9c8b68; }
-.screen-action:focus { border-width: 1px; border-color: #ffde97; border-radius: 5px; }
+.dialog { background-color: #16272a; border-radius: 3px; border-width: 1px; border-color: #968663; }
+.screen-action:focus { border-width: 1px; border-color: #ffde97; border-radius: 3px; }
