@@ -5,7 +5,7 @@
 Work top to bottom. Before each slice refine edge cases, commit the scope, then verify the playable change. Record the revision, commands and remaining acceptance here. Do not mark a phase complete from a proposal.
 
 ## 1. Persistent occupations
-- [ ] 1.1 Preserve the named forager on takeover, finish a loaded trip to the hut, show the pause, resume on release and test replacement, switching and restore.
+- [x] 1.1 Preserve the named forager on takeover, finish a loaded trip to the hut, show the pause, resume on release and test replacement, switching and restore.
 - [ ] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
 
@@ -32,3 +32,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 ## Across every phase
 - [ ] Replay settlement-first and resident-first journeys, cancellation, pause, same-build restore and foreign-build rejection. Track phone, desktop and web evidence separately.
+
+## 1.1 evidence
+
+The initial regression failed at “Keep workplace during personal play”. After the fix, `dotnet run --project Tests -c Release` passed 57 groups, including the loaded return, single hall credit, roster switch, replacement, suspension and malformed pickup. The packaged Mac player passed the full `-valleyProof` in [portrait](../../../captures/ResumeJob.png) and [landscape](../../../captures/ResumeJobWide.png) including save recovery and foreign build rejection. Replay the focused proof with `-valleyScenario forager`. The proof calls the same handback action as the button. Physical touch and live web acceptance remain open.
+
+Next is 1.2. Retain the current meal cap and shore access while giving a hut a named fisherman. Verify what the appointment does when supper is already covered before generalising it.
