@@ -694,6 +694,86 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckStonePlots(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Plank,8);
+                    ProofPlot(Kind.Cottage,-5,0);
+                    if(town.Sheltered(-5,0)) throw new Exception("Open meadow");
+                    Shot("Open");
+                    break;
+                case 2:
+                    ProofPlot(Kind.Cottage,-4,0);
+                    if(!town.Sheltered(-4,0)) throw new Exception("Hall shelter");
+                    Shot("Shelter");
+                    break;
+                case 3:
+                    ConfirmTool();
+                    Advance(40);
+                    if(town.Beds!=2 || town.HeatDemand!=1) throw new Exception("Occupy shelter");
+                    SelectSite(1,true);
+                    Shot("Home");
+                    break;
+                case 4:
+                    ProofPlot(Kind.Quarry,3,0);
+                    Shot("Plain");
+                    break;
+                case 5:
+                    ProofPlot(Kind.Quarry,5,0,false);
+                    Shot("Blocked");
+                    break;
+                case 6:
+                    Map();
+                    chosenValley=Valley.Crown;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Plank,8);
+                    ProofPlot(Kind.Quarry,-5,0);
+                    if(town.SeamAt(-5,0)!=StoneSeam.Highland) throw new Exception("Highland");
+                    Shot("Seam");
+                    break;
+                case 7:
+                    RotatePlan();
+                    Shot("Turn");
+                    break;
+                case 8:
+                    ConfirmTool();
+                    Advance(50);
+                    if(town.HighlandCuts>=Town.RichCuts || !Save()) throw new Exception("Save after cutting");
+                    SelectSite(1,true);
+                    Shot("Cut");
+                    break;
+                case 9:
+                    int left=town.HighlandCuts;
+                    StartValley(saved);
+                    if(town.HighlandCuts!=left) throw new Exception("Seam changed on restore");
+                    bool found=false;
+                    for(int z=-6;z<=6 && !found;z++)
+                        for(int x=-7;x<=7;x++)
+                            if(town.CanPlace(Kind.Quarry,x,z) && town.SeamAt(x,z)==StoneSeam.Highland)
+                            {
+                                ProofPlot(Kind.Quarry,x,z);
+                                found=true;
+                                break;
+                            }
+                    if(!found || town.CutsLeft(StoneSeam.Highland)!=left) throw new Exception("Share the restored seam");
+                    Shot("Shared");
+                    break;
+                case 10:
+                    Map();
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!town.GuidingHero || town.Sites.Count!=2) throw new Exception("Return to Runa");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSoil(int step)
         {
             switch(step)
@@ -936,6 +1016,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "stoneplots" => (0,12),
                 "soil" => (0,11),
                 "timber" => (0,8),
                 "orientation" => (0,26),
@@ -1103,6 +1184,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "stoneplots" => CheckStonePlots(frame),
                     "soil" => CheckSoil(frame),
                     "timber" => CheckTimber(frame),
                     "orientation" => CheckOrientation(frame),

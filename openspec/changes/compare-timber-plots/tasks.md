@@ -3,7 +3,7 @@
 - [x] 1.1 Characterise a matched pair of mills, timber sources, rotation and tree eligibility.
 - [x] 1.2 Implement water power and source advice. Check actual production, delivery, replay and default Lab controls.
 - [x] 1.3 Check both player sizes, invalid plots, rotation and cancellation. Update the roadmap and validate.
-- [ ] 1.4 Verify review and automatic release.
+- [x] 1.4 Review and [v193 browser verification](https://github.com/mortenbroesby/beyond-the-hills/pull/168) on desktop and emulated phone.
 
 ## Stage 6a.i evidence
 

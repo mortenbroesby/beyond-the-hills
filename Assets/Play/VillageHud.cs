@@ -18,10 +18,20 @@ namespace Hills
             }
         }
 
+        string QuarryYield(int x,int z)
+        {
+            var seam=town.SeamAt(x,z);
+            if(seam==StoneSeam.Plain) return "1 stone per cut";
+            int left=town.CutsLeft(seam);
+            return left==0 ? "Seam spent · 1 stone per cut" : $"+1 stone · {left} shared cuts left";
+        }
+
+        string HeatShare(int x,int z,bool furnished) => $"1/{8/town.HeatEighths(x,z,furnished)} log";
+
         void BuildingPreview(float x,float y,bool ok)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
-            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery;
+            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage;
             int extra=advice ? 29 : 0;
             Card(x,y-86-extra,370,142+extra);
             if(advice)
@@ -48,7 +58,11 @@ namespace Hills
                         int d=town.FoodDistance(cell.x,cell.y,planFacing,kind);
                         return d<0 ? "No open "+name.ToLowerInvariant() : $"{name} {d}";
                     }
-                    if(blueprint==Kind.Windmill)
+                    if(blueprint==Kind.Quarry)
+                        detail=QuarryYield(cell.x,cell.y)+"  ·  "+Near(Kind.Hall,"Hall")+" steps";
+                    else if(blueprint==Kind.Cottage)
+                        detail=(town.HeatingTrial ? "Winter" : "If heating") + " · "+HeatShare(cell.x,cell.y,false)+" per occupied night";
+                    else if(blueprint==Kind.Windmill)
                         detail="Grid steps  ·  "+Near(Kind.Farm,"Farm")+"  ·  "+Near(Kind.Bakery,"Bakery");
                     else if(blueprint==Kind.Bakery)
                         detail="Grid steps  ·  "+Near(Kind.Windmill,"Windmill");
@@ -66,6 +80,11 @@ namespace Hills
                     town.CurrentSeason==Season.Winter ? "No winter bonus" : "+25% growth";
                 hint=$"{fertile}/2 fertile · {rate}";
             }
+            if(blueprint==Kind.Quarry && ok)
+                hint=town.SeamAt(cell.x,cell.y) switch {
+                    StoneSeam.FarBank=>"Far bank seam", StoneSeam.Highland=>"Highland seam", _=>"Ordinary rock" };
+            if(blueprint==Kind.Cottage && ok)
+                hint=town.Sheltered(cell.x,cell.y) ? "Sheltered" : "Exposed";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)

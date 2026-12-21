@@ -1,0 +1,132 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Hills;
+
+static class StonePlotChecks
+{
+    static void Check(bool ok,string detail)
+    {
+        if(!ok) throw new Exception(detail);
+    }
+    static Town ValleyTown(Valley map=Valley.Meadow)
+    {
+        var t=Town.NewValley(7,map,Difficulty.Easy);
+        t.SetPlanning(false);
+        t.ReleaseControl();
+        t.Trees.Clear();
+        Array.Fill(t.Discovered,-1);
+        t.SetStock(Good.Stone,0);
+        return t;
+    }
+    static Town Quarry(int x,int z)
+    {
+        var t=ValleyTown();
+        Check(t.CanPlace(Kind.Quarry,x,z),"Valid quarry "+x+","+z);
+        t.Sites.Add(new Site{Kind=Kind.Quarry,Complete=true,X=x,Z=z});
+        for(int tick=1;tick<=1800;tick++)
+        {
+            t.Tick(.05f);
+            if(t.Sites[1].MadeToday==0) continue;
+            Console.WriteLine($"Quarry {x},{z} first cut at {tick}: {t.Sites[1].MadeToday} stone");
+            return t;
+        }
+        throw new Exception("No quarry production");
+    }
+    static readonly JsonSerializerOptions Fields=new(){IncludeFields=true,IgnoreReadOnlyProperties=true};
+    static Town Copy(Town t) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,Fields),Fields);
+    static void Until(Town t,Func<bool> done)
+    {
+        for(int i=0;i<1800 && !done();i++) t.Tick(.05f);
+        Check(done(),"Work stalled "+t.Sites[1].Status);
+    }
+    static void Stone(Town far)
+    {
+        Check(far.FarBankCuts==7 && far.HighlandCuts==8 && far.Today.Goods[(int)Good.Stone].Made==2 &&
+            far.Available(Good.Stone)==0 && far.Veins.SequenceEqual(new[]{6,12,18}),"Track completed batch only");
+        var replay=Copy(far);
+        far.Tick(18);
+        replay.Tick(18);
+        Check(JsonSerializer.Serialize(far,Fields)==JsonSerializer.Serialize(replay,Fields) &&
+            far.Available(Good.Stone)>=2,"Replay staged stone and carrier");
+        var t=ValleyTown(Valley.Crown);
+        Check(t.CanPlace(Kind.Quarry,-5,0) && t.SeamAt(-5,0)==StoneSeam.Highland,"Crown highland");
+        var quarry=new Site{Kind=Kind.Quarry,X=-5,Complete=true};
+        t.Sites.Add(quarry);
+        Until(t,()=>t.Workers.Any(w=>w.Task==Work.Processing));
+        t.Suspend(1);
+        t.Tick(9);
+        Check(t.HighlandCuts==8 && quarry.MadeToday==0,"No cut spent on interrupted work");
+        t.Suspend(1);
+        for(int cut=1;cut<=Town.RichCuts;cut++)
+        {
+            Until(t,()=>quarry.MadeToday==2*cut);
+            Check(t.HighlandCuts==Town.RichCuts-cut && t.FarBankCuts==8,"Independent seams");
+        }
+        Until(t,()=>t.Available(Good.Stone)>=16);
+        Check(t.Today.Goods[(int)Good.Stone].Made==16,"Sixteen stones delivered from eight cuts");
+        Check(t.Demolish(1),"Retire spent quarry");
+        var replacement=new Site{Kind=Kind.Quarry,X=-6,Complete=true};
+        t.Sites.Add(replacement);
+        Until(t,()=>replacement.MadeToday>0);
+        Check(replacement.MadeToday==1 && t.HighlandCuts==0,"Rebuilding keeps ordinary output");
+        t.HighlandCuts=-1;
+        Check(!t.ValidIndustry(),"Invalid depletion");
+        var gold=ValleyTown(Valley.Crown);
+        gold.Sites.Add(new Site{Kind=Kind.Quarry,X=-5,Complete=true});
+        Until(gold,()=>gold.Workers.Any(w=>w.Task==Work.Processing));
+        var cutter=gold.Workers.First(w=>w.Task==Work.Processing);
+        cutter.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1,Fit=Fitting.Gold};
+        cutter.Equipped=0;
+        Until(gold,()=>gold.Sites[1].MadeToday>0);
+        Check(gold.Sites[1].MadeToday==3 && gold.HighlandCuts==7,"Gold fitting adds one independently");
+    }
+
+    static Town Homes(int spacing)
+    {
+        var t=ValleyTown();
+        foreach(var (x,z) in new[]{(-spacing,0),(0,spacing),(spacing,0),(0,-spacing)})
+            t.Sites.Add(new Site{Kind=Kind.Cottage,Complete=true,X=x,Z=z});
+        t.FillHomes();
+        t.Day=43;
+        t.DayTick=Town.SupperTick-1;
+        t.HeatingTrial=true;
+        t.SetStock(Good.Log,3);
+        t.SetStock(Good.Bread,8);
+        return t;
+    }
+
+    static void Warmth()
+    {
+        var close=Homes(4);
+        var open=Homes(5);
+        Check(open.HeatDemand==2 && open.HeatTarget==6 && close.HeatDemand==1 && close.HeatTarget==3 &&
+            close.WinterOutlook(true).Warm==3 && open.WinterOutlook(true).Warm==1,"Three supper forecast");
+        var off=Copy(close);
+        off.HeatingTrial=false;
+        foreach(var t in new[]{open,close,off}) t.Tick(.05f);
+        Check(open.Available(Good.Log)==1 && close.Available(Good.Log)==2 && off.Available(Good.Log)==3,"Two, one or no logs");
+        Check(close.HeatEighths(4,0,true)==1 && open.HeatEighths(5,0,true)==2,"Furniture stacks");
+        var t2=ValleyTown();
+        var neighbour=new Site{Kind=Kind.Cottage,X=-5,Z=-4};
+        t2.Sites.Add(neighbour);
+        Check(!t2.Sheltered(-5,0),"Incomplete neighbour");
+        neighbour.Complete=true;
+        Check(t2.Sheltered(-5,0) && t2.HeatDemand==0,"Empty house shelters neighbour without heat");
+        Check(t2.Demolish(1) && !t2.Sheltered(-5,0),"Demolition changes exposure");
+        var pine=ValleyTown(Valley.Pine);
+        Check(pine.CanPlace(Kind.Cottage,5,2) && pine.Sheltered(5,2),"Known ridge");
+        Array.Clear(pine.Discovered);
+        Check(!pine.Sheltered(5,2),"No hidden ridge advice");
+    }
+
+    public static void Run()
+    {
+        var plain=Quarry(-13,0);
+        var far=Quarry(13,0);
+        Check(plain.Sites[1].MadeToday==1 && far.Sites[1].MadeToday==2,"Far bank seam");
+        Stone(far);
+        Warmth();
+        Console.WriteLine("Passed shared seams, replacement, gold, shelter and heat reserves.");
+    }
+}

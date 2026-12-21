@@ -166,7 +166,7 @@ namespace Hills
             Label(x,y,width,32,on ? "Winter fires · trial on" : "Winter fires · trial off",20,true,Gold);
             Label(x,y+36,width,34,need==0 ? "No occupied cottages yet" :
                 $"{need} {(need==1 ? "log" : "logs")} per winter supper",18,true);
-            Label(x,y+73,width,48,"One log warms two occupied cottages, or four with insulating furniture.",15);
+            Label(x,y+73,width,48,"Each occupied home uses half a log. Shelter and furniture each halve its share.",15);
             Rule(x,y+127,width);
             Label(x,y+134,width,34,goal>0 ? $"Firewood · {Min(logs,goal)} / {goal} logs" :
                 $"{logs} logs in shared stores",18,true,Gold);

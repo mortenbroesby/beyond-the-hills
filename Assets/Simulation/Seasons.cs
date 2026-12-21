@@ -25,14 +25,31 @@ namespace Hills
         public bool ColdWork => HeatingTrial && CurrentSeason==Season.Winter &&
             Mode!=Difficulty.Easy && LastHeatUsed<LastHeatNeed;
 
+        public bool Sheltered(int x,int z)
+        {
+            int ridge=Rise(x,z)+2;
+            bool Higher(int i,int j) => Known(i,j) && Rise(i,j)>=ridge;
+            if(Higher(x-3,z) || Higher(x+3,z) || Higher(x,z-3) || Higher(x,z+3)) return true;
+            foreach(var neighbour in Sites)
+            {
+                if(!neighbour.Complete || neighbour.Kind is not (Kind.Hall or Kind.Cottage)) continue;
+                int dx=Math.Abs(neighbour.X-x),dz=Math.Abs(neighbour.Z-z);
+                if(Math.Min(dx,dz)<=1 && Math.Max(dx,dz) is 3 or 4) return true;
+            }
+            return false;
+        }
+
+        public int HeatEighths(int x,int z,bool furnished) =>
+            (Sheltered(x,z) ? 1 : 2)*(furnished ? 1 : 2);
+
         public int HeatDemand
         {
             get
             {
-                int quarters=0;
+                int eighths=0;
                 foreach(var s in Sites)
-                    if(s.HomeBeds>0 && s.Occupants>0) quarters+=s.Furnished ? 1 : 2;
-                return (quarters+3)/4;
+                    if(s.HomeBeds>0 && s.Occupants>0) eighths+=HeatEighths(s.X,s.Z,s.Furnished);
+                return (eighths+7)/8;
             }
         }
 

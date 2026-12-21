@@ -3,7 +3,7 @@
 - [x] 1.1 Characterise rotated beds, open chain links, matched growth, winter, care, harvest and replay.
 - [x] 1.2 Include hall distance after the matched delivery trial. Implement shared geography, growth, countdown, placement and expansion feedback.
 - [x] 1.3 Run simulation, Village Lab and both player sizes. Validate scope, record evidence and update roadmap.
-- [ ] 1.4 Verify review and live browser journeys.
+- [x] 1.4 Review and [v193 browser verification](https://github.com/mortenbroesby/beyond-the-hills/pull/168) on desktop and emulated phone.
 
 ## Stage 6a.ii evidence
 

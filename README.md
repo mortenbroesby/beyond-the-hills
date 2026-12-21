@@ -48,7 +48,11 @@ In Village, open the bread report, review winter fires or plan a cottage. As Run
 
 With a completed hall, open **Seasons → Winter fires → Start heating trial** in Village. From autumn, haulers bring logs from woodcutters for up to three nights before sawmills and kilns take their share. No hauling post is needed. With three logs in the reserve you can stop the trial to release them for planks. Personal withdrawals and crafting can still draw on the reserve.
 
-At winter supper one log heats two occupied cottages, or four with insulating furniture. The village rounds up once. A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
+With heating on, each occupied cottage starts at half a log per winter supper. [Shelter](captures/Economy/HallShelter.png) halves its share and furniture halves it again. The village adds the shares and rounds up once. Four sheltered homes use one log instead of two. Empty homes use none.
+
+For shelter, place a home three or four tiles from a completed hall or cottage along either axis, at most one tile off that line. A discovered ridge at least two levels higher exactly three tiles north, south, east or west also works. The preview assumes an occupied home without furniture. Building or removing a neighbour can change the winter forecast.
+
+A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
 
 | Spring | Summer | Autumn | Winter |
 | --- | --- | --- | --- |
@@ -136,6 +140,12 @@ Bars show time at that workplace at normal speed. Today highlights the latest ob
 - Watch a [woodcutter](captures/FellingAxe.png) and follow the log to the mill. A [log on the saw](captures/SawLog.png) means the mill has timber. [Boards out front](captures/CutBoards.png) are waiting for pickup.
 - A [quarry worker](captures/QuarryPick.png) carries the cut stone home. Look for [delivered stone](captures/SecondStone.png) beside the foundation before building begins.
 - The [smith](captures/SmithStrike.png) puts the load on the hearth to work at the anvil. The [iron](captures/CarryIron.png) only becomes available when it gets home.
+
+### Find a rich stone seam
+
+Choose **Build → Quarry**. Compare the hall distance with the extra stone available. Starting-bank ground at elevation three or higher shares the [highland seam](captures/Economy/HighlandSeam.png). Across the river, every quarry shares the separate far bank seam. Each seam gives one extra stone for its first eight completed cuts across all quarries. The inspector shows the remaining cuts. A gold fitting still adds its own stone.
+
+After the bonus runs out, ordinary cutting continues. Rebuilding keeps the same remaining reserve. Runa’s underground ore is separate.
 
 ### Map trade-offs
 
