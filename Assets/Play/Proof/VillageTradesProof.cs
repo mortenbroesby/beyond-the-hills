@@ -93,6 +93,9 @@ namespace Hills
                     Shot("Birches");
                     return ProofAction.Hold;
                 case 518:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
                     BeginValley();
                     town.Trees.Clear();
@@ -117,6 +120,16 @@ namespace Hills
                     Shot("BerryPatch");
                     return ProofAction.Hold;
                 case 520:
+                    var counter=town.Sites[1];
+                    for(int n=0;n<300 && town.WaitingBaskets(counter)==0;n++) town.Tick(.05f);
+                    if(town.WaitingBaskets(counter)!=1 || town.Berries!=0) throw new Exception("Hut counter");
+                    Advance(.05f);
+                    SelectSite(1,true);
+                    FrameWorkshop(5,0,4);
+                    toast="";
+                    Shot("HutPickup");
+                    return ProofAction.Hold;
+                case 521:
                     Advance(20);
                     if(town.Berries<1) throw new Exception("Berry delivery");
                     Debug.Log("VALLEY forager and berry delivery passed");

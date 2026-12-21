@@ -36,7 +36,6 @@ namespace Hills
             {
                 Block(.43f*side,.23f,-.04f,.074f,.46f,.28f,Bark);
                 Block(0,.44f,-.04f+.083f*side,1.1f,.075f,.164f,Weather(Pine));
-                BerryBasket(new Vector3(side*.27f,.569f,-.06f));
             }
             Beam(new Vector3(0,1.26f,-.09f),new Vector3(0,1.54f,-.09f),.055f,Trim);
             for(int i=-1;i<=1;i++)

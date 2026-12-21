@@ -47,6 +47,15 @@ namespace Hills
                 if(hut.ForagerFace==w.Face) hut.ForagerFace=-1;
         }
 
+        public int WaitingBaskets(Site hut)
+        {
+            int count=hut.Baskets;
+            foreach(var w in Workers)
+                if(w.Task==Work.Recover && w.Product==Good.None && w.PickupX==hut.X && w.PickupZ==hut.Z+1)
+                    count++;
+            return count;
+        }
+
         void CollectBaskets()
         {
             int post=PostIndex;
@@ -166,7 +175,7 @@ namespace Hills
             if(w.Basket) { hut.Baskets++; w.Basket=false; }
             if(DayTick>=NightTick) { w.GoHome(); return; }
             w.Timer=40;
-            if(Berries>=Villagers || hut.Baskets>=PatchLimit) { w.Status="Berry baskets full"; return; }
+            if(Berries>=Villagers || WaitingBaskets(hut)>=PatchLimit) { w.Status="Berry baskets full"; return; }
             foreach(var p in hut.Patches)
                 if(p.Ripe && TravelTime(x,z,p.X,p.Z)>=0)
                 {
@@ -197,7 +206,7 @@ namespace Hills
             var used=new HashSet<(int,int)>();
             foreach(var hut in Sites)
             {
-                if(hut.Baskets<0 || hut.Baskets>PatchLimit || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.ForagerFace< -1) return false;
+                if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.ForagerFace< -1) return false;
                 if(hut.Kind!=Kind.Forager || !hut.Complete)
                 {
                     if(hut.Baskets!=0 || hut.ForagerFace!=-1 || hut.Patches.Count!=0) return false;

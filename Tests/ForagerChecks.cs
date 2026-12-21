@@ -69,11 +69,11 @@ static class ForagerChecks
             Until(village,()=>village.Workers.Exists(w=>w.Task==Work.Recover));
             var porter=village.Workers.Find(w=>w.Task==Work.Recover);
             Check(porter!=picker && (!staffed || village.IsHauler(porter)) && porter.PickupX==5 &&
-                porter.PickupZ==1 && !picker.Basket && village.Berries==0,"Hut pickup and Post priority");
+                porter.PickupZ==1 && village.WaitingBaskets(stand)==1 && !picker.Basket && village.Berries==0,"Hut pickup and Post priority");
             village.Suspend(1);
             Until(village,()=>village.Berries>0);
             village.Tick(10);
-            Check(village.Berries==1 && stand.Baskets==0,"Single hall credit");
+            Check(village.Berries==1 && village.WaitingBaskets(stand)==0,"Single hall credit");
         }
 
         var pair=new Town();

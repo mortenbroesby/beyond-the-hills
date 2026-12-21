@@ -10,7 +10,7 @@ namespace Hills
         void ForagerPanel(Site hut,float x,float y)
         {
             int ripe=hut.Patches.FindAll(p=>p.Ripe).Count;
-            Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{hut.Baskets} waiting · {town.Berries} at hall",15,true,Gold);
+            Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
             if(!hut.Suspended)
             {
                 if(!town.CanForage(foragerCandidate)) foragerCandidate=-1;
