@@ -61,7 +61,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 1. Choose [River Meadow](README.md#first-valley) and **Start as Runa**. On Normal, Liv orders the hall using one of three planks. To place orders yourself, turn off **Automatic building** before starting. Walk as Runa, then tap **Village** for construction or select Marta to inspect her work.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
-4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
+4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
 **Trade as a hero.** Visit the [trading post](README.md#trade-timber-as-runa) to trade timber for stone. She can explore under direct control or wait for a journey without displacing a village worker.
@@ -618,6 +618,8 @@ Once players understand the first expedition, a useful later test is to take con
 [Starting as Runa](openspec/changes/start-as-runa/tasks.md) updates the opening at `257070f` for decisions 01, 03, 14 and 26.
 
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
+
+[Field orders](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. The two starter beds still run automatically. Mark up to six more nearby beds and choose repeated sowing, one round or a final harvest. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. A different crop choice affects only future sowings.
 
 [One loaf](openspec/changes/grow-living-village/tasks.md) connects decisions 17, 19, 20 and 27. Producers and post carriers can move grain and flour directly between gates. A harvest or finished batch waits at its source until pickup. Ingredients in transit or held at a workshop are counted once and cannot be spent from the hall. Only delivered loaves can feed the village. Compare the same trip over grass and a marked road at equal walking speed.
 

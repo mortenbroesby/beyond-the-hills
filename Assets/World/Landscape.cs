@@ -23,7 +23,7 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<int> stages = new List<int>();
+        readonly List<(int building,int beds,int x,int z,int width,int depth)> stages = new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
         // and moisture meet at irregular edges, with no tile boundaries.
@@ -492,17 +492,20 @@ namespace Hills
                 if (RouteAt(x+1,z+1)) key|=128;
                 if (!site.Complete && site.Planks>0) key|=256;
                 if (!site.Complete && site.Stones>0) key|=512;
+                int beds=0;
                 if(site.Kind==Kind.Farm && site.Complete)
-                    key|=(FieldStage(site.Beds[0])<<10) | (FieldStage(site.Beds[1])<<13);
+                    for(int bed=0;bed<site.Beds.Length;bed++)
+                        beds|=FieldStage(site,bed)<<(bed*3);
+                var appearance=(key,beds,site.FieldX,site.FieldZ,site.FieldWidth,site.FieldDepth);
                 if (i<houses.Count)
                 {
-                    if (stages[i]==key && houses[i].position==Ground(x,z)) continue;
+                    if (stages[i]==appearance && houses[i].position==Ground(x,z)) continue;
                     houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
-                else { houses.Add(null); stages.Add(-1); cranks.Add(0); }
+                else { houses.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
-                stages[i]=key;
+                stages[i]=appearance;
                 houses[i]=Structure(site.Kind,x,z,stage);
                 cranks[i]=0;
                 Outfit(houses[i],site);

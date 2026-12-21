@@ -10,7 +10,7 @@ namespace Hills
         {
             switch(frame)
             {
-                case 550:
+                case 557:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
@@ -30,7 +30,7 @@ namespace Hills
                     toast="";
                     Shot("NearbyDoor");
                     return ProofAction.Hold;
-                case 551:
+                case 558:
                     var shop=town.Sites[1];
                     Pick(world.View.WorldToScreenPoint(world.Ground(shop.X,shop.Z)+world.View.transform.up*1.15f));
                     if(site!=1) throw new Exception("Pick workshop");
@@ -39,7 +39,7 @@ namespace Hills
                     Advance(.05f);
                     Shot("WorkshopInside");
                     return ProofAction.Hold;
-                case 552:
+                case 559:
                     Back();
                     var hero=town.Workers[town.Controlled];
                     if(hero.X!=-3 || hero.Z!=1 || !Save()) throw new Exception("Exit at original position");
@@ -53,13 +53,13 @@ namespace Hills
                     if(!town.AtPost) throw new Exception("Merchant reach");
                     Shot("NearbyExchange");
                     return ProofAction.Hold;
-                case 553:
+                case 560:
                     OpenRoom(town.EnterPost());
                     if(panel!=Panel.Room || !visit.Merchant || visit.Place(3,Furnishing.Chest))
                         throw new Exception("Merchant room");
                     Shot("MerchantInside");
                     return ProofAction.Hold;
-                case 554:
+                case 561:
                     RoomTap(world.MerchantPixel);
                     if(panel!=Panel.Post || visit!=null || !town.AtPost || !world.View.enabled)
                         throw new Exception("Return to trade");

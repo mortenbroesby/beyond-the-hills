@@ -61,3 +61,7 @@ Decisions 17, 19, 20 and 27. Use the same single workplace appointment and roste
 ## One loaf in play
 
 Decisions 17, 19, 20 and 27. Use one harvest at the farm gate and one recipe batch per workshop, including the milling study bonus. Keep inputs in Stores, outputs in Ready, carried goods on workers and delivered surplus in public stock. An assigned trip reserves one source item and one destination through the worker. A producer may carry directly from the gate. A post sends an available crew member to collect instead. A handoff never creates another balance. Return a seed once when grain is delivered. Show counts and destinations in existing inspectors. Compare routes using ordinary gate movement. Keep private stores and personal harvesting independent.
+
+## 3.1 Field orders
+
+Decisions 17, 19, 20 and 27. Preview a drag or two corners, then explicitly confirm up to six additional beds within six tiles of the farm. Empty ground stays walkable. Reserve it against competing uses. Keep the starter pair and one active job per farm. In expanded fields rotate new sowings and space them at least three simulation seconds apart. Wheat follows the existing care stop. Barley takes twice as long without a tending trip. Both use a grain seed at sowing and deliver a grain with its seed via the farm gate. Crop changes apply to future sowings. Repeat is the default. One round allows a single harvest per bed. Finish stops sowing while keeping care and harvesting active. Only empty, idle extensions can be released.

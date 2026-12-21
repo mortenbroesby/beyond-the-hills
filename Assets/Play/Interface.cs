@@ -144,6 +144,7 @@ namespace Hills
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
+            if(tool==Tool.Field) { FieldControls(x,y); return; }
             if(tool==Tool.Grove) { GroveControls(x,y); return; }
             if(tool==Tool.Place)
             {
@@ -514,6 +515,12 @@ namespace Hills
                 HaulStaffing(x,y,next);
                 return;
             }
+            if(editingField && s.Kind==Kind.Farm && s.Complete)
+            {
+                Heading($"Fields · {s.Beds.Length} beds",s.SowBarley ? "Barley · Slower growth\nNo tending needed" : "Wheat · Faster growth\nNeeds tending",19);
+                FieldOrders(s,x,y);
+                return;
+            }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
@@ -615,8 +622,11 @@ namespace Hills
             if(farm)
             {
                 if(Button(x+116,y+200,72,"Staff",false,!s.Suspended,16)) staffingFarm=true;
-                if(Button(x+194,y+200,122,s.SowFirst?"Sow first":"Harvest first",s.SowFirst,size:15))
-                    s.SowFirst=!s.SowFirst;
+                if(Button(x+194,y+200,122,"Fields",false,!s.Suspended,16))
+                {
+                    editingField=true;
+                    if(s.Extended) FrameField(s);
+                }
             }
             if(foodWorkshop && Button(x+116,y+200,bakery?72:200,"Staff",false,!s.Suspended,16)) staffingWorkshop=true;
             if(bakery && Button(x+194,y+200,122,town.Recipe?"Biscuits · "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe,15))
