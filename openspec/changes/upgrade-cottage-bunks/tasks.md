@@ -1,0 +1,3 @@
+- [ ] 1. Check capacity, occupants, cancellation, restore and recovery.
+- [ ] 2. Add the cottage order and render bunks in the existing footprint.
+- [ ] 3. Check the player and document the upgrade.
