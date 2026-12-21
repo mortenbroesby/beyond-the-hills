@@ -149,7 +149,7 @@ static class BreadRouteChecks
             Until(run,()=>run.DayTick==Town.SupperTick);
             int served=priority ? 8 : 4;
             Check(run.LastSupper==served && run.Today.Fed==served && run.Today.Diners==8 &&
-                run.Today.Baked==2 && run.Today.Supper==served/2 && run.Today.Ticks(BreadWork.Flour)>0,
+                run.Today.Baked==2 && run.Today.Supper==served/2 && run.Today.Ticks(SiteActivity.Flour)>0,
                 "Supper uses delivered loaves only");
             if(pause) Check(run.PlanningTicks==0 && run.SetPlanning(true) && run.Steward==1 &&
                 run.HaulPriority==3 && run.GuidingHero,"Resume without losing the order or Runa");
@@ -157,10 +157,10 @@ static class BreadRouteChecks
             run=Copy(run);
             int left=priority ? 0 : 2;
             Check(run.ValidEconomy() && run.Yesterday.Fed==served && run.Yesterday.Diners==8 &&
-                run.Today.Diners==0 && run.Yesterday.Baked==2 && run.Yesterday.Ticks(BreadWork.Flour)>0 &&
+                run.Today.Diners==0 && run.Yesterday.Baked==2 && run.Yesterday.Ticks(SiteActivity.Flour)>0 &&
                 run.Available(Good.Bread)==left && run.Carried(Good.Bread)==0 && run.Reserved(Good.Bread)==0 &&
                 run.Balance(Good.Bread,true)==left-2,"Late bread rolls into tomorrow exactly once");
-            Console.WriteLine($"Haul first {priority}, pause {pause}: fed {served}/8, baked 2, stored at dawn {left}, flour wait {run.Yesterday.Ticks(BreadWork.Flour)} oven ticks");
+            Console.WriteLine($"Haul first {priority}, pause {pause}: fed {served}/8, baked 2, stored at dawn {left}, flour wait {run.Yesterday.Ticks(SiteActivity.Flour)} oven ticks");
             if(pause)
             {
                 Until(run,()=>run.PlanningRound==1);

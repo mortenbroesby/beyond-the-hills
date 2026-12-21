@@ -160,6 +160,11 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 
 ## Village economy roadmap · 2b.ii
 
-- [ ] 2b.ii.1 Share workplace observation and history for timber, stone and fuel. Test deliveries, shortage, occupancy, limits, orders, output, restore and matched intervention.
-- [ ] 2b.ii.2 Link Projects to Supplies on desktop and phone, retain preview and exact workplace navigation. Recheck bread.
-- [ ] 2b.ii.3 Run replay and Village Lab comparisons, record captures and update guidance, roadmap and evidence.
+- [x] 2b.ii.1 Share workplace observation and history for timber, stone and fuel. Test deliveries, shortage, occupancy, limits, orders, output, restore and matched intervention.
+- [x] 2b.ii.2 Link Projects to Supplies on desktop and phone, retain preview and exact workplace navigation. Recheck bread.
+- [x] 2b.ii.3 Run replay and Village Lab comparisons, record captures and update guidance, roadmap and evidence.
+
+- Release simulation passed including `--shifts`. With one rack log, no trees and 40 seconds, zero haulers gave zero planks and one gave two. Verified target, rack limit, pause, closed shifts, furnace order contention and interrupted batches. Charcoal production was recorded before it was available at the hall.
+- Village Lab compared eight five-day Hard openings against 2b.i. All daily fields including oven ticks matched excluding state digests. Replay verified all eight cases. Five lab unit tests passed.
+- Packaged Mac `supplies`, `projects` and `chain` passed at 390×844 and 1280×720. [Mill without logs](../../../captures/Economy/MillWithoutLog.png) → Logs → View site → Crew + led to a [booked delivery](../../../captures/Economy/MillHaul.png) and two planks. [Compare](../../../captures/Economy/SawDays.png) showed two then zero after exhausting the rack. Preview rotation, destination and project page survived navigation.
+- Verify public navigation after publication. Physical touch and time to diagnose with a human remain open. Next test welcome forecasts with the existing visitor and bed rules.

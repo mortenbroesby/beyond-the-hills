@@ -48,7 +48,7 @@ namespace Hills
             for (int i = 1; i < Sites.Count; i++)
                 if (i != Priority && i!=supply && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
-            RecordBreadShifts();
+            RecordShifts();
             StartVisit(scheduler);
         }
 
@@ -138,7 +138,7 @@ namespace Hills
         {
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
-            if (s.Suspended) { s.Observation=BreadWork.Paused; return; }
+            if (s.Suspended) { s.Observation=SiteActivity.Paused; return; }
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
@@ -156,10 +156,10 @@ namespace Hills
             }
             if(s.Complete && FoodSite(s))
             {
-                if(!GateReachable(s)) { s.Observation=BreadWork.Route; s.Status="No path to gate"; return; }
+                if(!GateReachable(s)) { s.Observation=SiteActivity.Route; s.Status="No path to gate"; return; }
                 if(s.Ready!=Good.None)
                 {
-                    if(BeingFetched(s)) s.Observation=BreadWork.Collection;
+                    if(BeingFetched(s)) s.Observation=SiteActivity.Collection;
                     return;
                 }
             }
@@ -167,12 +167,12 @@ namespace Hills
             if (occupant != null)
             {
                 if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
-                if(s.Complete && FoodSite(s)) s.Observation=AtWork(s,occupant);
+                if(Tracked(s)) s.Observation=AtWork(s,occupant);
                 return;
             }
             if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s))
             {
-                s.Observation=BreadWork.Target;
+                s.Observation=SiteActivity.Target;
                 s.Status="Target reached";
                 return;
             }
@@ -181,10 +181,10 @@ namespace Hills
             {
                 var named=HutWorker(s);
                 free=named?.Task==Work.Idle ? named : null;
-                if(s.Kind==Kind.Woodcutter && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
+                if(s.Kind==Kind.Woodcutter && s.Logs>=Site.LogCapacity) { s.Observation=SiteActivity.Rack; s.Status="Rack full"; return; }
                 if(free==null)
                 {
-                    s.Observation=BreadWork.Labour;
+                    s.Observation=SiteActivity.Labour;
                     s.Status=named?.Task is Work.Rest or Work.Sleeping ? "Resting" : "Finishing another job";
                     return;
                 }
@@ -218,14 +218,14 @@ namespace Hills
                     if(product==Good.Bread && TargetMet(s))
                     {
                         s.Status="Target reached";
-                        s.Observation=BreadWork.Target;
+                        s.Observation=SiteActivity.Target;
                         return;
                     }
                     bool full=product!=Good.Log && !Supply.HasSpace(product);
                     if (product!=Good.Log && (full || Stocked(index,product)) &&
                         (product!=Good.Flour || Customer(s,product)<0))
                     {
-                        s.Observation=full ? BreadWork.Full : BreadWork.Stocked;
+                        s.Observation=full ? SiteActivity.Full : SiteActivity.Stocked;
                         s.Status = full ? "Store full" : "Well stocked";
                         return;
                     }
@@ -235,7 +235,7 @@ namespace Hills
             }
             if (load != Good.None && Available(load) == 0)
             {
-                s.Observation=load==Good.Grain ? BreadWork.Grain : load==Good.Bread ? BreadWork.Bread : BreadWork.Flour;
+                s.Observation=load==Good.Log ? SiteActivity.Logs : load==Good.Grain ? SiteActivity.Grain : load==Good.Bread ? SiteActivity.Bread : SiteActivity.Flour;
                 s.Status = "Needs " + load;
                 return;
             }
@@ -247,18 +247,19 @@ namespace Hills
             if (free == null)
             {
                 if(assigned>0) return;
-                s.Observation=BreadWork.Labour;
+                s.Observation=SiteActivity.Labour;
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
             if(!s.Complete && index!=0 && !GateReachable(s))
             {
-                s.Observation=BreadWork.Route; s.Status="No path to gate";
+                s.Observation=SiteActivity.Route; s.Status="No path to gate";
                 return;
             }
-            if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
+            if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Observation=SiteActivity.Rack; s.Status="Rack full"; return; }
             if (product == Good.Log && !ForestJob(s, free))
             {
+                s.Observation=SiteActivity.Trees;
                 s.Status = Trees.Count > 0 ? "Waiting for mature trees" :
                     s.Forester && !ManagedWoodland && FirSeeds <= 0 ? "Needs fir seeds" : "Needs mature trees";
                 return;
@@ -267,7 +268,7 @@ namespace Hills
             if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
                 free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
             if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
-            if(s.Complete && FoodSite(s)) s.Observation=load!=Good.None ? BreadWork.Delivery : BreadWork.Collection;
+            if(Tracked(s)) s.Observation=load!=Good.None ? SiteActivity.Delivery : SiteActivity.Collection;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;

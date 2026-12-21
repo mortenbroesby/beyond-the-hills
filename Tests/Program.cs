@@ -7,6 +7,7 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+SupplyShiftChecks.Run();
 BreadShiftChecks.Run();
 if(args.Contains("--shifts")) return;
 ConstructionBudgetChecks.Run();
@@ -608,6 +609,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     Check(t.Place(Kind.Kiln,-5,0) && t.Place(Kind.Blacksmith,5,0),"Place both workshops");
     Until(t,()=>t.Sites[1].Complete && t.Sites[2].Complete);
     Check(!t.OrderBatch(1) && !t.OrderBatch(2),"Missing inputs block orders");
+    Check(t.Sites[1].Shift.Last==SiteActivity.Order && t.Sites[2].Shift.Last==SiteActivity.Order,"Unrequested batches");
     t.Ore=4;
     t.SetStock(Good.Log,1);
     Check(t.OrderBatch(1) && !t.OrderBatch(1),"Only one firing");
@@ -623,6 +625,8 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     Check(t.Charcoal==0 && !t.OrderBatch(2),"No spending charcoal in transit");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(t.ValidIndustry(),"Save mid-delivery");
+    Check(t.Sites[1].Shift.Made==2 && t.Sites[1].Shift.Ticks(SiteActivity.Burning)>0 &&
+        t.Sites[1].Shift.Ticks(SiteActivity.Delivery)>0,"Kiln completed two before hall delivery");
     Until(t,()=>t.Charcoal==2);
     Check(t.OrderBatch(2),"Order iron");
     Until(t,()=>t.InsideAtWork(t.Sites[2])?.Task==Work.Fire);
@@ -635,6 +639,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     {
         Check(t.OrderBatch(2),"One smelt");
         Until(t,()=>t.Workers.Exists(w=>w.Metal==MetalLoad.Iron));
+        Check(t.Sites[2].Shift.Made==i && t.Sites[2].Shift.Ticks(SiteActivity.Smelting)>0,"Iron production recorded once");
         if(i==2) Check(t.Demolish(2),"Clear smithy during return");
         Until(t,()=>t.Iron==i);
     }
@@ -652,10 +657,12 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     foreach(var w in t.Workers) w.Task=Work.Standby;
     Check(t.OrderBatch(1) && t.OrderBatch(2),"Competing requests");
     t.Tick(2);
+    Check(t.Sites[1].Shift.Last==SiteActivity.Labour,"Ordered kiln needs labour");
     Check(t.Available(Good.Log)==1 && t.Charcoal==0,"No unstaffed firing");
     t.Workers[0].Task=t.Workers[1].Task=Work.Idle;
     t.Tick(.05f);
     Check(t.Carried(Good.Log)==1 && t.Sites[2].BatchOrdered && t.ValidIndustry(),"One exclusive load");
+    Check(t.Sites[2].Shift.Last==SiteActivity.Logs,"Second order lacks hall fuel");
     t.CancelBatch(2);
     Check(!t.Sites[2].BatchOrdered && t.Demolish(1),"Cancel pending and recover dispatched");
     Until(t,()=>t.Available(Good.Log)==1);
@@ -752,16 +759,16 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
     t.Tick(.05f);
-    Check(t.Today.Ticks(BreadWork.Flour)==1,"No flour at the hall");
+    Check(t.Today.Ticks(SiteActivity.Flour)==1,"No flour at the hall");
     t.SetStock(Good.Flour,1);
     foreach(var person in t.Workers) person.Task=Work.Standby;
     t.Tick(.05f);
-    Check(t.Today.Ticks(BreadWork.Labour)==1,"Flour available without a worker");
+    Check(t.Today.Ticks(SiteActivity.Labour)==1,"Flour available without a worker");
     t.Workers[0].Task=Work.Idle;
     t.Tick(.05f);
-    Check(t.Today.Ticks(BreadWork.Delivery)==1 && t.Balance(Good.Flour)==1 && t.Carried(Good.Flour)==1,"Assigned flour still belongs to village");
+    Check(t.Today.Ticks(SiteActivity.Delivery)==1 && t.Balance(Good.Flour)==1 && t.Carried(Good.Flour)==1,"Assigned flour still belongs to village");
     Until(t,()=>t.Today.Baked==2);
-    Check(t.Today.Ticks(BreadWork.Baking)>0 && t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0,"One batch includes held and carried bread");
+    Check(t.Today.Ticks(SiteActivity.Baking)>0 && t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0,"One batch includes held and carried bread");
     Until(t,()=>t.Available(Good.Bread)==2);
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
@@ -788,7 +795,7 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     t.Tick(.05f);
     oven.Suspended=true;
     t.Tick(.05f);
-    Check(t.Today.Ticks(BreadWork.Full)==1 && t.Today.Ticks(BreadWork.Paused)==1,"Distinct full and suspended oven time");
+    Check(t.Today.Ticks(SiteActivity.Full)==1 && t.Today.Ticks(SiteActivity.Paused)==1,"Distinct full and suspended oven time");
     t.SetStock(Good.Biscuit,0);
     oven.Suspended=false;
     Until(t,()=>t.Today.Biscuits==2);

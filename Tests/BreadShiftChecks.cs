@@ -19,11 +19,11 @@ static class BreadShiftChecks
         t.Sites.Add(b);
         void Step() => t.Tick(.05f);
         Step();
-        Check(a.Shift.Last==BreadWork.Flour && b.Shift.Last==BreadWork.Flour,"No flour in either oven");
+        Check(a.Shift.Last==SiteActivity.Flour && b.Shift.Last==SiteActivity.Flour,"No flour in either oven");
         t.SetStock(Good.Flour,1);
         foreach(var w in t.Workers) w.Task=Work.Standby;
         Step();
-        Check(a.Shift.Last==BreadWork.Labour && b.Shift.Last==BreadWork.Labour,"Ingredient present without staff");
+        Check(a.Shift.Last==SiteActivity.Labour && b.Shift.Last==SiteActivity.Labour,"Ingredient present without staff");
         t.Workers[0].Task=Work.Idle;
         var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         var start=JsonSerializer.Serialize(t,fields);
@@ -35,42 +35,42 @@ static class BreadShiftChecks
         Check(ordered.Sites[1].MadeToday==0 && ordered.Sites[2].MadeToday==2,
             "Work first directs the only flour to the second oven");
         Step();
-        Check(a.Shift.Last==BreadWork.Delivery && b.Shift.Last==BreadWork.Flour,"One load cannot supply both ovens");
+        Check(a.Shift.Last==SiteActivity.Delivery && b.Shift.Last==SiteActivity.Flour,"One load cannot supply both ovens");
         Check(ordinary.Sites[1].MadeToday==2 && ordinary.Sites[2].MadeToday==0,
             "Without intervention the same flour and worker supply the first oven");
         t.Suspend(2);
         t.Tick(16);
-        Check(a.Shift.Ticks(BreadWork.Baking)>0 && b.Shift.Ticks(BreadWork.Paused)==320 &&
+        Check(a.Shift.Ticks(SiteActivity.Baking)>0 && b.Shift.Ticks(SiteActivity.Paused)==320 &&
             t.Today.Time.Sum()==2*t.DayTick,"Each oven sampled once through the handoff");
-        Check(a.Shift.Ticks(BreadWork.Pickup)>0,"Waiting for a spare carrier");
+        Check(a.Shift.Ticks(SiteActivity.Pickup)>0,"Waiting for a spare carrier");
         t=new Town();
         a=new Site{Kind=Kind.Bakery,X=-5,Complete=true,StockTarget=2};
         t.Sites.Add(a);
         t.SetStock(Good.Bread,2);
         Step();
-        Check(a.Shift.Last==BreadWork.Target,"Player target reached");
+        Check(a.Shift.Last==SiteActivity.Target,"Player target reached");
         a.StockTarget=0;
         t.SetStock(Good.Bread,20);
         Step();
-        Check(a.Shift.Last==BreadWork.Stocked,"Automatic limit");
+        Check(a.Shift.Last==SiteActivity.Stocked,"Automatic limit");
         t.SetStock(Good.Bread,t.Available(Good.Bread)+t.SpaceFor(Good.Bread));
         Step();
-        Check(a.Shift.Last==BreadWork.Full,"Physical capacity");
+        Check(a.Shift.Last==SiteActivity.Full,"Physical capacity");
         a.Ready=Good.Bread;
         a.ReadyCount=1;
         Step();
-        Check(a.Shift.Last==BreadWork.Full && a.Shift.Time.Sum()==4,"Output blocked on rack");
+        Check(a.Shift.Last==SiteActivity.Full && a.Shift.Time.Sum()==4,"Output blocked on rack");
         a.ReachableAtRevision=-1;
         a.BlockedAtRevision=t.MapRevision;
         Step();
-        Check(a.Shift.Last==BreadWork.Route,"Unreachable gate");
+        Check(a.Shift.Last==SiteActivity.Route,"Unreachable gate");
         t=BreadRouteChecks.Chain(true);
         Check(t.AssignHut(1,1,true) && t.AssignHut(2,2),"Named harvester and miller");
         t.Tick(60);
         var farm=t.Sites[1];
         var mill=t.Sites[2];
-        Check(farm.Shift.Ticks(BreadWork.Fieldwork)>0 && mill.Shift.Ticks(BreadWork.Milling)>0 &&
-            t.Sites[3].Shift.Ticks(BreadWork.Delivery)>0,"Trace the local bread chain");
+        Check(farm.Shift.Ticks(SiteActivity.Fieldwork)>0 && mill.Shift.Ticks(SiteActivity.Milling)>0 &&
+            t.Sites[3].Shift.Ticks(SiteActivity.Delivery)>0,"Trace the local bread chain");
         for(int i=1;i<=3;i++) Check(t.Sites[i].Shift.Time.Sum()==1200,"One observation per completed site and tick");
         int flour=mill.MadeToday;
         Check(flour>0 && mill.Shift.Working>0 && mill.EarlierShift.Observed==0,"First partial mill day");

@@ -45,11 +45,11 @@ namespace Hills
         {
             if(good!=Good.None) Goods[(int)good].Personal+=count;
         }
-        public int[] Time=new int[BreadShift.Slots];
+        public int[] Time=new int[WorkplaceShift.FoodSlots];
         public int Baked, Supper, Biscuits, Fed, Diners;
 
-        public int Ticks(BreadWork activity) => Time[(int)activity];
-        public bool Valid(int capacity) => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==BreadShift.Slots &&
+        public int Ticks(SiteActivity activity) => Time[(int)activity];
+        public bool Valid(int capacity) => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==WorkplaceShift.FoodSlots &&
             FreshOpening>=0 && Fresh.Valid() && Goods?.Length==ProductionCatalog.GoodSlots &&
             Array.TrueForAll(Goods,m=>m.Valid()) &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
@@ -101,12 +101,12 @@ namespace Hills
         {
             foreach(var s in Sites)
             {
-                if(FoodSite(s))
+                if(Tracked(s))
                 {
-                    s.Shift.Made=s.MadeToday;
+                    if(!Furnace(s.Kind)) s.Shift.Made=s.MadeToday;
                     s.EarlierShift=s.PreviousShift;
                     s.PreviousShift=s.Shift;
-                    s.Shift=new BreadShift();
+                    s.Shift=new WorkplaceShift();
                 }
                 s.MadeToday=0;
             }

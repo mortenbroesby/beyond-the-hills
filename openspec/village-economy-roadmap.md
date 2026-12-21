@@ -44,7 +44,7 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 
 **Pass** when two identical empty bakeries with different causes lead to different successful actions. Reproduce the [late delivery](../captures/SupperLate.png) and [on-time delivery](../captures/SupperRouted.png) with equal inputs. Measure diners fed, delays and time to identify the cause.
 
-The closed-day comparison is live. Trace timber, stone and existing charcoal production next. Winter firewood belongs to stage 4. Measure identification time with a player before accepting this stage.
+The closed-day comparison is live. Verify the supply routes in the public player next. Winter firewood belongs to stage 4. Measure identification time with a player before accepting this stage.
 
 ## 3. Grow a household
 
@@ -95,5 +95,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | v179 | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Live woodcutter preview counted one plank and returned to the unconfirmed plan.
 | 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | v179 | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Live Farm → Compare → Details → Bread report passed. |
 | 2b.i | [Closed days](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bi) | [#154](https://github.com/mortenbroesby/beyond-the-hills/pull/154) · 9b87306 | [v179](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50863766879) | [Second oven](../captures/Economy/SecondOvenDays.png) and [mill](../captures/Economy/MillDays.png). Matched priority test shifted two loaves between bakeries without increasing total output. |
+| 2b.ii | [Construction and fuel](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bii) | In review | Pending | [One rack log and no crew](../captures/Economy/MillWithoutLog.png) produced no planks in 40 seconds. One hauler produced two from the same start. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.
