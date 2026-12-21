@@ -5,13 +5,17 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle }
 
     [Serializable]
     public class Recovery
     {
         public int X, Z;
         public Good Good;
+        public PackSlot Freight;
+        public bool Furniture, Salvage;
+        public int Wait;
+        public int Units => Freight.Empty ? 1 : Freight.Count;
     }
 
     [Serializable]
@@ -31,7 +35,7 @@ namespace Hills
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
-        public bool HasBelongings => Chests.Exists(c=>!c.Empty);
+        public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
         public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==RoomVisit.StoreCell || cell==RoomVisit.SecondStore);
 
         internal void Furnish()
@@ -106,9 +110,10 @@ namespace Hills
 
         public Work Task;
         public Good Cargo, Product;
-        public bool CartLog;
+        public bool CartLog, SalvagedSet, Salvaging;
+        public PackSlot Freight;
         public MetalLoad Metal;
-        public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : 1;
+        public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : Freight.Empty ? 1 : Freight.Count;
         public int Field, FishingSkill;
         public bool Catch, BorrowedHammer;
         public const int PickupDuration=9;
@@ -340,24 +345,15 @@ namespace Hills
 
         void RemoveSite(int site)
         {
-            if (Planning) { Steward = -1; PlanningTicks = 0; } // Veto new orders without recalling the resident.
             Site s = Sites[site];
+            BeginDismantling(s);
             RecallFurniture(s);
             foreach (Worker w in Workers)
             {
                 if (w.SiteIndex == site) w.GoHome();
                 else if (w.SiteIndex > site) w.SiteIndex--;
             }
-            for(int i=0;i<s.Baskets;i++) Recoveries.Add(new Recovery { X=s.X,Z=s.Z+1,Good=Good.None });
-            if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
-            // Salvage staged timber and stone at the former gate, one carry per item.
-            for (int i = 0; i < s.Planks + s.Stones; i++)
-                Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = i < s.Planks ? Good.Plank : Good.Stone });
-            for (int g = 1; g < s.Stores.Length; g++)
-                for (int i = 0; i < s.Stores[g]; i++)
-                    Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = (Good)g });
-            for (int i = 0; i < s.ReadyCount; i++)
-                Recoveries.Add(new Recovery { X = s.X, Z = s.Z + 1, Good = s.Ready });
+            StageSalvage(s);
             Sites.RemoveAt(site);
             if (Priority == site) Priority = 0;
             else if (Priority > site) Priority--;
@@ -524,6 +520,7 @@ namespace Hills
                 if(w.Task==Work.Manual) StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task==Work.Dismantle) { StepDismantling(w); return; }
             if (w.Task==Work.Forage) { Forage(w); return; }
             if (w.Task==Work.Garden) { SharedGarden(w); return; }
             if (w.Task==Work.Joinery || w.Task==Work.DeliverFurniture) { Joinery(w); return; }
@@ -558,7 +555,7 @@ namespace Hills
             if (w.Task == Work.Recover)
             {
                 if (!Walk(w, w.PickupX, w.PickupZ)) return;
-                w.Basket = w.Product==Good.None;
+                w.Basket = w.Product==Good.None && w.Freight.Empty && !w.SalvagedSet;
                 w.Cargo = w.Product;
                 w.GoHome();
                 return;
@@ -575,6 +572,7 @@ namespace Hills
                 if(w.Catch) { Fish++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
                 if (w.Cargo != Good.None) Supply.Deposit(w.Cargo,w.LoadCount);
+                if(w.Salvaging || w.SalvagedSet) UnloadSalvage(w);
                 w.CartLog=false;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.

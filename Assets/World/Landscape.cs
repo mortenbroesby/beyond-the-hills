@@ -465,7 +465,8 @@ namespace Hills
 
         void Buildings()
         {
-            bool changes=houses.Count!=town.Sites.Count;
+            bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
+            ShowDismantling();
             while (houses.Count>town.Sites.Count)
             {
                 int last=houses.Count-1;

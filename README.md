@@ -269,7 +269,7 @@ Each room has a [9×9 placement grid](captures/CottageGrid.png) and space for up
 
 - In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
 - **Build chest** costs one spare village plank on confirmation. New chests start public and cover two squares side by side. Tap either square to manage the chest, then **Done** to return to the room controls.
-- Empty any chest before changing its access, removing it or demolishing the building. Choose **Remove** to free the floor. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
+- Empty a chest before changing its access or removing the chest itself. Choose **Remove** to free the floor. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
 ### Happiness and warnings
 
@@ -291,7 +291,15 @@ Tap **Runa** at the top to return to her. Tap ground to walk there. You and the 
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for Runa to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 36 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **Choose work → Garden** to let available villagers take turns gathering wild seed, sowing and harvesting. Use **Harvest** for hand-planted grain. Farm workers also rotate between trips. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 36 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **Choose work → Garden** to let available villagers take turns gathering wild seed, sowing and harvesting. Use **Harvest** for hand-planted grain. Farm workers also rotate between trips.
+
+### Demolish a building
+
+In village view select a building and choose **[Demolish](captures/Demolition.png)**. Check who will lose a bed or an assignment and what you will recover. The hall stays. If a red private chest still holds anything, use **[Visit chest](captures/PrivateDemolition.png)** to guide Runa to the door. Take the belongings into her pack before trying again. Blue public chests can stay full.
+
+Confirmation releases the staff and beds. A [worker](captures/Dismantle.png) takes down the roof, walls and foundation. The site stays blocked until the last stage finishes. **Cancel build** skips those stages on an unfinished site.
+
+All paid planks and stones, public contents and workshop stock wait [by the gate](captures/Salvage.png). Workers collect them automatically. Tap the pile and choose **Walk to crate**, then **Pack** to take an unclaimed item yourself. A carpenter can reuse a recovered furniture set. If public storage is full, tools wait for space.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
@@ -325,7 +333,7 @@ Open **More → Village council** and tap **Expansion** to switch between **Rela
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
-Open **Settings → Automatic building** or use **Village council → Pause new orders**. Existing construction continues. Planning stays off until you resume it or [appoint a steward](captures/Appoint.png) under **People**. Cancelling or demolishing during active delegation ends it.
+Open **Settings → Automatic building** or use **Village council → Pause new orders**. Existing construction continues. Planning stays off until you resume it or [appoint a steward](captures/Appoint.png) under **People**. Cancelling or demolishing leaves the steward in charge. The steward waits one village day before ordering another building of that kind. You can place one immediately on clear ground.
 
 ### Packs and tools
 

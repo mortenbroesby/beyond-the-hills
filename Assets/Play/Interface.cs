@@ -218,6 +218,12 @@ namespace Hills
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
+            if(salvageGate is Vector2Int gate)
+            {
+                var pile=town.SalvagePiles.Find(p=>p.X==gate.x && p.Z==gate.y);
+                if(pile.Count>0) { SalvageCard(pile); return; }
+                salvageGate=null;
+            }
             if(site>=0 || follow>=0) { Inspector(); return; }
             if(orders) { Orders(); return; }
             if(Personal) ResidentHud();
@@ -363,6 +369,34 @@ namespace Hills
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
             if(Button(x+63,y,202,"Village council",size:16)) Open(Panel.Council);
+        }
+
+        void SalvageCard(SalvagePile pile)
+        {
+            float x=W/2-158,y=H-184;
+            HudPanel(x-10,y-5,336,158,92);
+            if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
+            Label(x,y+6,258,32,"Recovered supplies",21,true,Gold);
+            var load=town.PickableSalvage(pile.X,pile.Z);
+            Label(x,y+50,316,30,$"At gate {pile.Count} · Planks {pile.Planks}",17);
+            bool near=Personal && town.AtSalvage(pile.X,pile.Z);
+            string action=load==null ? "Waiting for haulers" : !near ? "Walk to crate" :
+                "Pack "+(load.Freight.Empty ? load.Good.ToString() : ItemName(load.Freight));
+            if(!Button(x,y+94,316,action,true,load!=null)) return;
+            if(near)
+            {
+                if(!town.PackSalvage(load)) Notice("Make room in your pack.");
+            }
+            else WalkToSalvage(load);
+        }
+
+        void WalkToSalvage(Recovery load)
+        {
+            if(!GuideForRecovery()) return;
+            salvageGate=new Vector2Int(load.X,load.Z);
+            Notice(town.MoveTo(load.X,load.Z));
+            // Give Runa time to reach this stack. Other loads remain available.
+            if(town.HasTarget) load.Wait=240;
         }
 
         void Inspector()

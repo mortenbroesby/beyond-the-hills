@@ -7,19 +7,8 @@ namespace Hills
         // Earlier assignments consume workers and goods before later sites bid.
         void ScheduleWork()
         {
-            foreach (Worker w in Workers)
-            {
-                if (Recoveries.Count == 0) break;
-                if (w.Task != Work.Idle) continue;
-                Recovery r = Recoveries[0];
-                Recoveries.RemoveAt(0);
-                w.Task = Work.Recover;
-                w.Status = r.Good==Good.None ? "Collecting berries" : "Recovering " + r.Good;
-                w.Product = r.Good;
-                w.PickupX = r.X;
-                w.PickupZ = r.Z;
-                w.Revision = -1;
-            }
+            ScheduleDismantling();
+            DispatchRecovery();
             StaffForagers();
             // Give existing appointments first refusal before general jobs claim idle hands.
             var scheduler = DispatchRoster();
