@@ -151,12 +151,13 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        int Cost(int from,int to,bool stroll)
+        static int CardinalCost(bool stroll) => stroll ? 15 : 9;
+        static int Cost(ValleyTerrain land,int from,int to,bool stroll)
         {
             int run=Math.Abs(to-from);
             bool diagonal=run==Width+1 || run==Width-1;
-            int flat=diagonal ? (stroll ? 21 : 13) : stroll ? 15 : 9;
-            return flat+Land.Climb(CellX(from),CellZ(from),CellX(to),CellZ(to));
+            int flat=diagonal ? (stroll ? 21 : 13) : CardinalCost(stroll);
+            return flat+land.Climb(from,to);
         }
         // Queries on a thread are serial. Keep search memory out of saves.
         [ThreadStatic] static RouteSearch navigation;
@@ -228,7 +229,7 @@ namespace Hills
                     if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
                 int from=Cell(cx,cz);
-                w.Steps = Cost(from,w.Path[w.Cursor],stroll);
+                w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

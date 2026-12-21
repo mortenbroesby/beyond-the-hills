@@ -16,7 +16,9 @@ namespace Hills
             {
                 path?.Clear();
                 if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
-                bool Blocked(int i) => (stamp[i]==search && distances[i]<0) || !town.Inside(CellX(i),CellZ(i));
+                var land=town.Land;
+                // Stamped cells are either walls (-1) or already reachable this query.
+                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : !town.Inside(CellX(i),CellZ(i));
                 void Block(GridFootprint body)
                 {
                     for (int z = Parent(body.GZ); z <= Parent(body.MaxGZ); z++)
@@ -27,22 +29,23 @@ namespace Hills
                 Block(Body(town.PostX,PostZ));
                 for(int i=0;i<LeadCount;i++) Block(town.Lead(i).Body);
                 if(Blocked(start) || Blocked(end) || (town.Bridges.Count==0 &&
-                    (CellX(start)-town.RiverX(CellZ(start)))*(CellX(end)-town.RiverX(CellZ(end)))<0)) return -1;
+                    (CellX(start)-land.RiverX(CellZ(start)))*(CellX(end)-land.RiverX(CellZ(end)))<0)) return -1;
                 stamp[start]=search;
                 distances[start] = 0;
                 // Keep the original lower bounds for deterministic route ties. On opposite banks
                 // use the cheapest lower bound over all finished decks.
                 int ex=CellX(end), ez=CellZ(end);
+                int endBank=ex-land.RiverX(ez);
                 int Estimate(int cell)
                 {
                     int x=CellX(cell), z=CellZ(cell);
                     int length=Math.Abs(x-ex)+Math.Abs(z-ez);
-                    if((x-town.RiverX(z))*(ex-town.RiverX(ez))<0)
+                    if((x-land.RiverX(z))*endBank<0)
                     {
                         length=int.MaxValue;
                         foreach(int row in town.Bridges)
                         {
-                            int bx=town.RiverX(row);
+                            int bx=land.RiverX(row);
                             length=Math.Min(length,Math.Abs(x-bx)+Math.Abs(z-row)+Math.Abs(ex-bx)+Math.Abs(ez-row));
                         }
                     }
@@ -64,15 +67,18 @@ namespace Hills
                         }
                         return distances[cell];
                     }
+                    int cheapest=distances[cell]+CardinalCost(stroll);
                     foreach (int direction in Directions)
                     {
                         int next = cell + direction;
-                        if (next < 0 || next >= Cells || Math.Abs(CellX(next) - CellX(cell)) > 1) continue;
-                        if(Blocked(next)) continue;
+                        if ((uint)next>=Cells) continue;
                         int dx=CellX(next)-CellX(cell);
+                        if(Math.Abs(dx)>1 || Blocked(next)) continue;
+                        // All edges cost at least one flat cardinal step, even downhill.
+                        if(stamp[next]==search && distances[next]<=cheapest) continue;
                         if(dx!=0 && Math.Abs(direction)!=1 &&
                             (Blocked(cell+dx) || Blocked(next-dx))) continue;
-                        int distance = distances[cell] + town.Cost(cell,next,stroll);
+                        int distance = distances[cell] + Cost(land,cell,next,stroll);
                         if (stamp[next]==search && distance >= distances[next]) continue;
                         stamp[next]=search;
                         previous[next] = cell;

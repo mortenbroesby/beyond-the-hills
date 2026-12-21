@@ -69,6 +69,9 @@ namespace Hills
         public int Climb(int x,int z,int nextX,int nextZ) =>
             Max(0,Rise(nextX,nextZ)-Rise(x,z))*5;
 
+        // The route grid and terrain share a row stride. Both cells are already in bounds.
+        internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
+
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t)
         {

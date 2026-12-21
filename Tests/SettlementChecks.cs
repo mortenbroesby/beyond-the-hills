@@ -146,6 +146,14 @@ static class SettlementChecks
         var player = new Worker { Task=Work.Manual };
         var guest = new Worker { Task=Work.Standby };
         var workers = new List<Worker> { first, second, porter, player, guest };
+        first.HaulSlot=2;
+        var reserved=new WorkerScheduler(workers,4,3,2);
+        Check(reserved.SlotOf(porter)==1 && reserved.SlotOf(second)==0 && reserved.SlotOf(first)==2,
+            "Named slot survives an earlier automatic assignment");
+        porter.Task=Work.Forage;
+        Check(reserved.SlotOf(second)==1 && reserved.SlotOf(first)==2,"Recheck live eligibility");
+        porter.Task=Work.Idle;
+        first.HaulSlot=0;
         var scheduler = new WorkerScheduler(workers, villagers:4, controlled:3, haulers:1);
         var hut = new Site { Kind=Kind.Fishery, Complete=true };
         Check(scheduler.IsHauler(porter) && !scheduler.IsHauler(player) && !scheduler.IsHauler(guest),
