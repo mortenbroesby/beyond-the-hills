@@ -55,13 +55,6 @@ namespace Hills
             return valley;
         }
 
-        public bool MakeMine()
-        {
-            if (Controlled < 0 || Controlled == Player) return false;
-            Player = Controlled;
-            return true;
-        }
-
         public bool PackHarvest;
         void FinishHarvest(Worker w)
         {

@@ -194,18 +194,12 @@ namespace Hills
         void PlayAs()
         {
             bool changed=town.Controlled!=follow;
-            if(!town.TakeControl(follow)) { Notice("Choose an available villager."); return; }
+            if(!town.TakeControl(follow)) { Notice("Only Runa can be guided."); return; }
             Map();
             Deselect();
             FocusResident();
             if(changed && !town.Workers[town.Controlled].Adventurer && !town.HasHut(town.Workers[town.Controlled]))
                 town.CarryOn();
-        }
-
-        void ResumeJob()
-        {
-            RequestVillage();
-            town.ReleaseControl();
         }
 
         // Leave headroom for the resident at every bearing.

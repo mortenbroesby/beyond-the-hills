@@ -80,7 +80,7 @@ namespace Hills
 
         public bool TakeControl(int index)
         {
-            if (index < 0 || index >= Workers.Count) return false;
+            if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
             if (Controlled == index) return true;
             ReleaseControl();
             Controlled = index;
@@ -186,7 +186,7 @@ namespace Hills
         public string Tend(int gx, int gz, PlotKind tool, bool pack = false)
         {
             if (Depth > 0) return "Return to the surface first";
-            if (Controlled < 0) return "Take control of a villager first";
+            if (Controlled < 0) return "Guide Runa first";
             Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p);
             if (reason != null) return reason;

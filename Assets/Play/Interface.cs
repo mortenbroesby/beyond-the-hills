@@ -400,7 +400,18 @@ namespace Hills
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
-                if(Button(x,y+150,316,"Guide "+worker.Name,true)) { PlayAs(); return; }
+                if(worker.Adventurer)
+                {
+                    if(Button(x,y+150,316,"Guide Runa",true)) { PlayAs(); return; }
+                }
+                else
+                {
+                    // A steward may also hold a hut appointment.
+                    string trade=follow!=town.Steward ? "" : town.HasHut(worker,Kind.Fishery) ? "Fisherman · " :
+                        town.HasHut(worker,Kind.Forager) ? "Forager · " : "";
+                    Label(x,y+147,316,24,trade+ToolName(worker),16,true,Gold);
+                    Label(x,y+170,316,25,$"Build {worker.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {worker.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {worker.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",15,true);
+                }
                 if(worker.Adventurer || Town.Travelling(worker))
                 {
                     if(Button(x,y+200,316,"Adventure map")) OpenAtlas();

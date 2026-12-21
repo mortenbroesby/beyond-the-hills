@@ -43,7 +43,7 @@ namespace Hills
         public bool SetFocus(ResidentFocus focus)
         {
             if(Controlled<0 || Depth>0 || HeadingUnderground || HasTarget ||
-                Workers[Controlled].Task!=Work.Manual || Workers[Controlled].Adventurer ||
+                Workers[Controlled].Task!=Work.Manual ||
                 focus<ResidentFocus.Garden || focus>ResidentFocus.Fish) return false;
             Focus=focus;
             Independent=true;

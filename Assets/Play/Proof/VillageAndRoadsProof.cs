@@ -62,7 +62,7 @@ namespace Hills
                     if(!Personal || !town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
                         throw new Exception("Focus changed the planner");
                     StartGuidedProof();
-                    if(!Personal || town.Controlled!=0 || town.Steward!=1) throw new Exception("Resident opening");
+                    if(!Personal || !town.GuidingHero || town.Steward!=1) throw new Exception("Resident opening");
                     Shot("ResidentGuide");
                     return ProofAction.Hold;
                 case 338:
@@ -72,17 +72,19 @@ namespace Hills
                     if(!Personal || !retained.HasValue || gardenCell!=retained) throw new Exception("Lost the preview");
                     Choose(PlotKind.Walk);
                     FocusResident();
+                    if(!town.SetFocus(ResidentFocus.Gather)) throw new Exception("Runa gathering");
                     Advance(1);
                     Shot("ResidentWork");
                     return ProofAction.Hold;
                 case 339:
                     Magnify(.1f);
                     if(!Personal || !town.Planning || !town.Independent || !town.HasTarget) throw new Exception("Lost gathering");
+                    town.CarryOn();
                     Advance(60);
                     if(!town.DeliveredGrain || town.Sites.Count<2) throw new Exception("Garden while building");
-                    follow=town.Steward;
-                    PlayAs();
-                    if(!Personal || !town.Planning || town.Controlled!=town.Steward || !Save()) throw new Exception("Guide steward");
+                    SelectWorker(town.Steward);
+                    if(!Personal || !town.Planning || town.TakeControl(town.Steward) || !town.GuidingHero || !Save())
+                        throw new Exception("Inspect steward");
                     RequestVillage();
                     Debug.Log("VALLEY village opening, manual planning, inspection, restore and garden passed");
                     return ProofAction.Hold;

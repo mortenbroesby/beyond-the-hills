@@ -139,11 +139,12 @@ namespace Hills
             }
         }
 
+        static string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : (w.IronTool?"Iron ":"")+w.Gear;
+
         int neighbour;
         void Trades(float x,float y,float width)
         {
             Worker own=town.Workers[town.Controlled];
-            string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : (w.IronTool?"Iron ":"")+w.Gear;
             int columns=town.Workers.Count>8 ? 5 : 4;
             float slot=width/columns;
             for(int i=0;i<town.Workers.Count;i++)
