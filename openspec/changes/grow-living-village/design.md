@@ -57,3 +57,7 @@ Check gate reachability before a new construction order spends goods. Reuse vill
 ## 1.3e Mill and bakery staff
 
 Decisions 17, 19, 20 and 27. Use the same single workplace appointment and roster exclusions as forestry. Give a named worker the next available order after their existing duty or rest. An occupied site retains its worker and batch until handoff. Keep the existing processing, stock checks and oven accounting. Allow automatic staffing again at either building. No direct villager takeover.
+
+## One loaf in play
+
+Decisions 17, 19, 20 and 27. Use one harvest at the farm gate and one recipe batch per workshop, including the milling study bonus. Keep inputs in Stores, outputs in Ready, carried goods on workers and delivered surplus in public stock. An assigned trip reserves one source item and one destination through the worker. A producer may carry directly from the gate. A post sends an available crew member to collect instead. A handoff never creates another balance. Return a seed once when grain is delivered. Show counts and destinations in existing inspectors. Compare routes using ordinary gate movement. Keep private stores and personal harvesting independent.

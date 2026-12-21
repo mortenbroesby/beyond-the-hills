@@ -28,6 +28,7 @@ namespace Hills
             }
             if(s.Furnished) Leave(Good.None,set:true);
             for(int i=0;i<s.Baskets;i++) Leave(Good.None);
+            if(s.Kind==Kind.Farm && s.Ready==Good.Grain) GrainSeeds++;
             if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
             for(int i=0;i<s.Planks;i++) Leave(Good.Plank);
             for(int i=0;i<s.Stones;i++) Leave(Good.Stone);

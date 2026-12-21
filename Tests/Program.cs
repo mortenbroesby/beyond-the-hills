@@ -81,6 +81,7 @@ ForestChecks.Run();
 ForagerChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
+BreadRouteChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
 SettlementChecks.Verify();
@@ -2737,7 +2738,8 @@ Check(demolition.Demolish(displaced.SiteIndex) && displaced.Task==Work.Back && d
     "A visitor leaves when the destination is removed");
 Check(stroll.TakeControl(visitor) && stroll.MoveTo(0,1)=="", "Take over during a visit");
 Until(stroll, () => stroll.AtHall);
-stroll.Tick(60);
+// Spare hands can make their next visit on a different day as delivery times change.
+Until(stroll,()=>stroll.DayTick==Town.SupperTick);
 Check(stroll.Workers.All(w=>w.Task!=Work.Visit), "Back before night");
 
 var steps = EasyStart();

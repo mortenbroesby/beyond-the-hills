@@ -70,6 +70,10 @@ Ordinary workshops and farms wait at **Well stocked** once the village has two s
 
 ### Where did the bread go?
 
+Try placing your farm, windmill and bakery close together. The [farm gate](captures/FarmPickup.png) holds one harvest. A reachable [windmill](captures/MillDelivery.png) can take the grain straight from the farm. The [bakery](captures/OvenDelivery.png) takes flour the same way. Each workshop holds one batch at a time. A prioritised customer gets first choice, then the shortest eligible walk wins.
+
+With an active hauling post, an available carrier can collect at the gate. Without one, a producer can make the delivery. If supper is short, an automatic bakery gets spare workers ahead of routine jobs. Your explicit priorities still come first. Watch the building inspector for the carrier, destination and local stock. A closed customer sends a loaded worker home. Surplus and finished loaves go to public storage, where the loaves become available for supper.
+
 Open [Goods](captures/DailyGoods.png) to see how much each supply has changed since dawn. From day two, **Yesterday** switches the last column to the previous day's net change. Stock, carried and held are always live. Unfinished buildings hold their delivered materials until completion. Cancelling returns them without a gain or loss. A porter taking flour to the bakery changes where that flour is, while the village total stays the same. Use **Trading post** on this panel to check prices or choose Visit.
 
 Tap **Bread** at the top of the village or **Goods → Bread report**. The [report](captures/BreadReport.png) shows opening and closing totals, loaves baked, eaten at supper and used for biscuits. Other changes include trade and transfers to or from personal packs. A loaf still travelling counts towards the total but cannot feed anyone at the hall yet.
@@ -222,11 +226,11 @@ Each fish feeds one villager. Save bread for biscuits and expeditions, or feed e
 
 ### The first sheaf
 
-In village view, inspect a [working farm](captures/VillageFields.png). The woodcutter fells firs. Farmers sow two beds and come back when the shoots need care. A harvester cuts the ripe grain and carries it to the hall. By default, free workers rotate through the jobs. A sown bed holds one seed until the grain arrives home or the farm is dismantled. The two counters show the next change in each bed. A road across the entrance hides the planting on that strip, so use the inspector to read both beds.
+In village view, inspect a [working farm](captures/VillageFields.png). The woodcutter fells firs. Farmers sow two beds and come back when the shoots need care. A harvester cuts the ripe grain for the nearest mill that needs it, or sends the surplus to the hall. By default, free workers rotate through the jobs. A sown bed holds one seed until the grain reaches the mill or hall, or the farm is dismantled. The two counters show the next change in each bed. A road across the entrance hides the planting on that strip, so use the inspector to read both beds.
 
 Choose [**Staff**](captures/FarmStaff.png) to name a farmer and a harvester separately. Select **Sow & tend** or **Harvest**, browse with the arrows and tap **Assign**. Choose **Automatic** to put just that role back in rotation. A named worker finishes their current trip or rest before taking the next job. The inspector shows who is working now, even when a [replacement is selected](captures/HarvestStaff.png).
 
-Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspending the farm clears both appointments. Grain already on its way home still arrives. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
+Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspending the farm clears both appointments. Grain already on the road still arrives. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
 
 [Phone farm](captures/PortraitFields.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
 

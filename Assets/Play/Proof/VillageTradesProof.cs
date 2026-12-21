@@ -389,6 +389,69 @@ namespace Hills
                     Shot("BakeryControls");
                     return ProofAction.Hold;
                 case 544:
+                    return ProofAction.Hold;
+                case 545:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    SeedStudy(Study.Handcarts);
+                    if(!town.Place(Kind.Farm,0,-5) || !town.Place(Kind.Windmill,5,-4) ||
+                        !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
+                        throw new Exception("Bread route yards");
+                    foreach(var workplace in town.Sites) workplace.Complete=true;
+                    town.Sites[1].Beds[0]=Site.Ripe;
+                    town.GrainSeeds=0;
+                    town.SetStock(Good.Grain,0);
+                    town.SetStock(Good.Flour,0);
+                    town.SetStock(Good.Bread,0);
+                    if(!town.AssignHauler(1,6)) throw new Exception("Post staffing");
+                    for(int n=0;n<600 && town.Workers[6].Task!=Work.FetchFood;n++) town.Tick(.05f);
+                    if(town.Workers[6].Task!=Work.FetchFood || !Save()) throw new Exception("Save farmhouse pickup");
+                    StartValley(saved);
+                    SelectSite(1,true);
+                    FrameWorkshop(0,-5,3.2f);
+                    toast="";
+                    Shot("FarmPickup");
+                    return ProofAction.Hold;
+                case 546:
+                    for(int n=0;n<600 && town.Workers[6].Task!=Work.DeliverFood;n++) town.Tick(.05f);
+                    if(town.Workers[6].SiteIndex!=2 || town.Workers[6].Cargo!=Good.Grain || !Save())
+                        throw new Exception("Save loaded grain");
+                    StartValley(saved);
+                    town.Suspend(1);
+                    SelectSite(2,true);
+                    FrameWorkshop(5,-4,3.2f);
+                    toast="";
+                    Shot("MillDelivery");
+                    return ProofAction.Hold;
+                case 547:
+                    for(int n=0;n<1000 && town.Sites[3].Stores[(int)Good.Flour]==0;n++) town.Tick(.05f);
+                    if(town.Sites[3].Stores[(int)Good.Flour]!=1 || town.GrainSeeds!=1 || !Save())
+                        throw new Exception("Bakery flour handoff");
+                    StartValley(saved);
+                    SelectSite(3,true);
+                    FrameWorkshop(-4,-1,3.2f);
+                    toast="";
+                    Shot("OvenDelivery");
+                    return ProofAction.Hold;
+                case 548:
+                    for(int n=0;n<1000 && town.Available(Good.Bread)<2;n++) town.Tick(.05f);
+                    if(town.Available(Good.Bread)!=2 || town.Available(Good.Flour)!=0 || town.Available(Good.Grain)!=0)
+                        throw new Exception("Two public loaves");
+                    town.DayTick=Town.SupperTick-1;
+                    town.Tick(.05f);
+                    if(town.PackedSupper || town.Available(Good.Bread)!=2 || town.Today.Supper!=0)
+                        throw new Exception("Packed supper must spare both loaves");
+                    town.DayTick=Town.DaySeconds*20-1;
+                    town.Tick(.05f);
+                    town.DayTick=Town.SupperTick-1;
+                    town.Tick(.05f);
+                    if(town.Today.Supper!=2 || town.Available(Good.Bread)!=0) throw new Exception("Supper delivery");
+                    Debug.Log("VALLEY one harvest fed supper");
+                    return ProofAction.Hold;
+                case 549:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

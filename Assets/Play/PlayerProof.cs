@@ -213,7 +213,7 @@ namespace Hills
                 if(!town.TakeLog(shed)) throw new Exception("Take log from rack");
             town.MoveTo(0,1);
             Advance(24);
-            if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
+            // Keep the extra log in the pack until the ore returns. A sawmill can use public fuel.
         }
 
         void ScoutSecret(Secret kind)
@@ -317,6 +317,7 @@ namespace Hills
                 "demolition" => (529,536),
                 "haul-staff" => (536,540),
                 "bread-staff" => (540,544),
+                "bread-route" => (544,549),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -343,7 +344,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
-            <= 544 => CheckVillageTrades(),
+            <= 549 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

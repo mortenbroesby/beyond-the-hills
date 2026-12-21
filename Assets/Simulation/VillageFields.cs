@@ -30,8 +30,8 @@ namespace Hills
             int ripe=Array.IndexOf(farm.Beds,Site.Ripe);
             int dry=Array.IndexOf(farm.Beds,Site.NeedsCare);
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty;
-            if(SpaceFor(Good.Grain)==0) { farm.Status="Grain store full"; return; }
-            if(Stocked(index,Good.Grain)) { farm.Status="Well stocked"; return; }
+            if(SpaceFor(Good.Grain)==0 && Customer(farm,Good.Grain)<0) { farm.Status="Grain store full"; return; }
+            if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Status="Well stocked"; return; }
             if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : "Needs grain seeds"; return; }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
             // Resolve the role after the bed. Never substitute an idle worker for a busy appointee.
@@ -73,8 +73,10 @@ namespace Hills
             else if(w.Task==Work.Harvest && bed==Site.Ripe)
             {
                 bed=0;
-                w.Cargo=Good.Grain;
-                w.CarriesSeed=true;
+                farm.Ready=Good.Grain;
+                farm.ReadyCount=1;
+                SendFood(farm,w);
+                return;
             }
             w.GoHome();
         }

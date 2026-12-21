@@ -10,6 +10,9 @@ namespace Hills
             ScheduleDismantling();
             DispatchRecovery();
             StaffForagers();
+            foreach(var source in Sites)
+                if(source.Complete && !source.Suspended && source.Ready!=Good.None && FoodSite(source) && GateReachable(source) &&
+                    !Workers.Exists(w=>Fetching(w,source))) SendFood(source);
             // Give existing appointments first refusal before general jobs claim idle hands.
             var scheduler = DispatchRoster();
             void ResumeAppointment(int i)
@@ -29,8 +32,14 @@ namespace Hills
 
             if (!HallReady) Assign(0, scheduler);
             if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
+            // Give the oven spare hands before routine jobs when the next meal is short.
+            bool needsBread=!PackedSupper && Available(Good.Bread)<SupperCost;
+            if(needsBread)
+                for(int i=1;i<Sites.Count;i++)
+                    if(i!=Priority && Sites[i].Complete && Sites[i].Kind==Kind.Bakery) Assign(i,scheduler);
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && (!directed || Sites[i].Complete)) Assign(i, scheduler);
+                if (i != Priority && (!directed || Sites[i].Complete) &&
+                    !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
             StartVisit(scheduler);
         }
 
@@ -108,12 +117,17 @@ namespace Hills
                 s.Status = "Two beds";
                 return;
             }
+            if(s.Complete && FoodSite(s))
+            {
+                if(!GateReachable(s)) { s.Status="No path to gate"; return; }
+                if(s.Ready!=Good.None) return;
+            }
             var (free, assigned, occupant) = scheduler.Staff(s, index, this);
             if (occupant != null)
             {
                 if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
                 RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :
-                    occupant.Cargo == Good.Flour ? Oven.Delivery : Oven.Collection);
+                    occupant.Cargo == Good.Flour || occupant.Task==Work.FetchFood ? Oven.Delivery : Oven.Collection);
                 return;
             }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free,appointment); return; }
@@ -149,13 +163,14 @@ namespace Hills
             else
             {
                 product = ProductionCatalog.Building(s.Kind).Product;
-                bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits;
+                bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0;
                 if (s.Ready != Good.None) product = s.Ready;
                 else
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;
-                    if (product!=Good.Log && (SpaceFor(product)==0 || Stocked(index,product)))
+                    if (product!=Good.Log && (SpaceFor(product)==0 || Stocked(index,product)) &&
+                        (product!=Good.Flour || Customer(s,product)<0))
                     {
                         RecordOven(s,Oven.Full);
                         s.Status = SpaceFor(product)==0 ? "Store full" : "Well stocked";
@@ -183,9 +198,8 @@ namespace Hills
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
-            if(!s.Complete && index!=0 && (s.BlockedAtRevision==MapRevision || TravelTime(0,1,s.X,s.Z+1)<0))
+            if(!s.Complete && index!=0 && !GateReachable(s))
             {
-                s.BlockedAtRevision=MapRevision;
                 s.Status="No path to gate";
                 return;
             }

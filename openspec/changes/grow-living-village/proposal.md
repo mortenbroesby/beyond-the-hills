@@ -21,3 +21,7 @@ Let the player name any member of the shared hauling crew from a finished woodcu
 ## 1.3e Mill and bakery appointments
 
 Let the village appoint a miller at each windmill and a baker at each bakery, or leave either to automatic staffing. Keep existing recipes, supper reserves, travel and stock rules. Local buffers and new delivery policies remain in 2.1.
+
+## 2.1–2.2 Local bread deliveries
+
+Connect existing farm beds, windmill and bakery stores, public stock and supper. Prefer reachable direct deliveries of grain and flour. Use staffed posts when available and let producers carry otherwise. Keep personal crops, timber hauling, recipe choices and the village supper rules.
