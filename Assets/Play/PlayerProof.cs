@@ -30,14 +30,10 @@ namespace Hills
             StartValley(null,Town.NewSettlement(0,terrain,mode));
         }
 
-        // Isolated resident scenarios use Marta and her independent routine.
         void BeginVillageProof()
         {
             BeginValley();
             if(!town.GuidingHero || town.Planning!=autoBuild) throw new Exception("New valley setup");
-            follow=0;
-            PlayAs();
-            town.MakeMine();
             RequestVillage();
             Centre();
             world.Size=zoom;
@@ -47,10 +43,8 @@ namespace Hills
         void StartGuidedProof()
         {
             autoBuild=true;
-            BeginVillageProof();
-            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village handoff");
-            follow=town.Player;
-            PlayAs();
+            BeginValley();
+            if(!Personal || !town.GuidingHero || !town.Planning) throw new Exception("Hero opening");
         }
 
         // Older isolated fishing, hauling and room scenes start after research.

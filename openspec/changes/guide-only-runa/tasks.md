@@ -1,5 +1,5 @@
 ## 1. Control and work
-- [ ] 1.1 Cover control rejection, gathering, felling and work choices in simulation.
+- [x] 1.1 Cover control rejection, gathering, felling and work choices in simulation.
 - [ ] 1.2 Enforce hero assignment and replace takeover with inspection.
 - [ ] 1.3 Update game guidance and player checks for autonomous jobs.
 ## 2. Verify

@@ -196,7 +196,7 @@ namespace Hills
                     for(int turn=0;turn<4;turn++)
                     {
                         Magnify(.2f);
-                        if(!Personal || !town.Planning || town.Workers[0].Task!=Work.Fishing) throw new Exception("Fishing pullback");
+                        if(!Personal || !town.Planning || town.Workers[town.Player].Task!=Work.Fishing) throw new Exception("Fishing pullback");
                         TurnView(1);
                         Magnify(zoom/PersonalZoom);
                         if(!Personal || !paused || speed!=3) throw new Exception("Zoom changed clock or focus");
@@ -242,7 +242,7 @@ namespace Hills
                     StartTutorial(Lesson.Resident);
                     if(site>=0 || follow>=0 || panel!=Panel.Map) throw new Exception("Inspector hid lesson");
                     TurnLesson(1);
-                    if(town.Workers[0].Task!=Work.Fishing || !town.Sites[0].Suspended || !Save())
+                    if(town.Workers[town.Player].Task!=Work.Fishing || !town.Sites[0].Suspended || !Save())
                         throw new Exception("Fishing should start before delegated founding");
                     StartValley(saved);
                     if(town.LessonPage!=1 || town.Tutorial!=Lesson.Resident) throw new Exception("Tutorial page restore");
@@ -251,7 +251,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 380:
                     StartTutorial(Lesson.Off);
-                    if(town.Workers[0].Task!=Work.Fishing || !Save()) throw new Exception("Dismissal interrupted cast");
+                    if(town.Workers[town.Player].Task!=Work.Fishing || !Save()) throw new Exception("Dismissal interrupted cast");
                     StartValley(saved);
                     Advance(21);
                     if(town.Tutorial!=Lesson.Off || town.Fish!=1 || town.MoveTo(-7,1)!="") throw new Exception("Free exploration");

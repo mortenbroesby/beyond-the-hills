@@ -283,7 +283,7 @@ namespace Hills
                 if(Button(x+9,y+42,214,"Trade & contracts",true)) ShowPost();
                 return;
             }
-            if(!worker.Adventurer && !town.HeadingUnderground)
+            if(!town.HeadingUnderground)
             {
                 if(town.Independent)
                 {
@@ -300,9 +300,7 @@ namespace Hills
                 {
                     if(choosingWork) { WorkChoices(x,y-59); return; }
                     Card(x,y-59,232,54);
-                    bool appointed=town.IsForager(worker);
-                    if(Button(x+6,y-54,appointed ? 110 : 220,"Choose work",size:appointed ? 14 : 16)) choosingWork=true;
-                    if(appointed && Button(x+120,y-54,106,"Resume job",true,size:14)) { ResumeJob(); return; }
+                    if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
                 }
             }
             if(worker.Task!=Work.Manual || town.HasTarget)
