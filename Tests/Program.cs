@@ -7,6 +7,7 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 TradeChecks.Run();
 ForestChecks.Run();
+ForagerChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 DispatchChecks.Verify();

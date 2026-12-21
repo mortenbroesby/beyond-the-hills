@@ -11,7 +11,7 @@ OUTPUT = ROOT / "Assets/Simulation/ProductionCatalog.g.cs"
 PRODUCTS = dict(Hall="None", Woodcutter="Log", Sawmill="Plank", Quarry="Stone",
                 Farm="Grain", Windmill="Flour", Bakery="Bread", Cottage="None",
                 Fishery="None", Warehouse="None", School="None", Kiln="None", Blacksmith="None",
-                Carpenter="None", HaulingPost="None", Tavern="None", Forester="None")
+                Carpenter="None", HaulingPost="None", Tavern="None", Forester="None", Forager="None")
 INPUTS = dict(Plank="Log", Stone="None", Flour="Grain", Bread="Flour", Biscuit="Bread")
 
 

@@ -70,6 +70,7 @@ namespace Hills
             if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; rise=.72f; }
             if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.28f; rise=.51f; }
             if(kind==Kind.Tavern) { roof=Dye(0x70382a); eave=1.78f; rise=1.03f; w=1.27f; }
+            if(kind==Kind.Forager) { open=true; paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
             string label=kind+" stage "+stage;
             if(stage==0)
@@ -116,6 +117,7 @@ namespace Hills
             if(kind==Kind.HaulingPost) LoadingBay();
             if(kind==Kind.Tavern) InnFront();
             if(kind==Kind.Forester) SaplingBeds();
+            if(kind==Kind.Forager) BerryStall();
             if(Town.Furnace(kind)) Metalworks(kind);
             if(!pit)
             {

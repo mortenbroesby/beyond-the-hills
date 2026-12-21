@@ -15,7 +15,7 @@ A resident SHALL be able to change seed and see available quantities without reo
 A controlled resident SHALL sustain a selected activity and resume after each delivery without asking where to place each item.
 #### Scenario: Focus on one job
 - **WHEN** a resident chooses Garden, Gather, Harvest or Fish
-- **THEN** the resident repeatedly tends their own garden, gathers discovered wild seed, collects ripe crops or fishes respectively
+- **THEN** the resident repeatedly tends the shared garden in rotation, gathers discovered wild seed, collects ripe crops or fishes respectively
 #### Scenario: Automatic destination
 - **WHEN** a resident chooses a single ripe crop in the meadow
 - **THEN** one Harvest action delivers to the hall or camp without a pack prompt

@@ -36,6 +36,7 @@ namespace Hills
             Kind.HaulingPost => ("Hauling post", "Direct log deliveries", 0, Good.None),
             Kind.Tavern => ("Tavern", "Share a spare loaf", 1, Good.None),
             Kind.Forester => ("Forester’s lodge", "Plant fir or birch", 0, Good.None),
+            Kind.Forager => ("Forager’s hut", "Grow berries for supper", 0, Good.None),
             _ => default
         };
 

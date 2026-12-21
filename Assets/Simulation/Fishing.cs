@@ -68,8 +68,8 @@ namespace Hills
 
         void StaffHut(Site hut,int index,Worker fisher)
         {
-            int supply=Fish+SmokedFish;
-            foreach(var w in Workers) if(w.Catch || w.Task==Work.Fishing) supply++;
+            int supply=Fish+SmokedFish+Berries;
+            foreach(var w in Workers) if(w.Catch || w.Basket || w.Task==Work.Fishing) supply++;
             if(supply>=Villagers) { hut.Status="Supper covered"; return; }
             if(fisher==null) { hut.Status="Needs a fisherman"; return; }
             if(!Shore(hut.X,hut.Z,6,out int x,out int z)) { hut.Status="Explore the shore"; return; }

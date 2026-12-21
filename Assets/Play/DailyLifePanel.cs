@@ -11,7 +11,8 @@ namespace Hills
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
             if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
                 (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
-            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",smoking?15:17,true,Gold);
+            if(town.Berries>0) food=$"{town.Berries} berries · {town.Fish+town.SmokedFish} fish · "+(town.PackedSupper?"Packed":$"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
+            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",town.Berries>0?14:smoking?15:17,true,Gold);
             int remaining=SimulationClock.NormalSeconds(Town.SupperTick-town.DayTick);
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
@@ -26,7 +27,7 @@ namespace Hills
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
-                string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.Mood(w);
+                string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.IsForager(w) ? "Forager" : town.Mood(w);
                 Label(left+41,top+24,col-42,27,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :

@@ -120,6 +120,7 @@ namespace Hills
         {
             ManagedFirs(delta,reduced);
             WoodlandPlots();
+            BerryBeds();
             occupied.Clear();
             foreach (var plot in town.Plots)
             {

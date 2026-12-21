@@ -27,6 +27,7 @@ namespace Hills
             if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : "Needs grain seeds"; return; }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
             if(free==null) { farm.Status=job==Work.Harvest ? "Needs a harvester" : "Needs a farmer"; return; }
+            farm.NextFarmer=(Workers.IndexOf(free)+1)%Workers.Count;
             free.Task=job;
             free.Field=bed;
             free.SiteIndex=index;
