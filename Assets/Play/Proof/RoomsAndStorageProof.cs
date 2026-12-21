@@ -11,7 +11,7 @@ namespace Hills
             switch(frame)
             {
                 case 394:
-                    StartValley();
+                    StartSettlementProof();
                     EnterRoom(town.Sites[0]);
                     if(panel!=Panel.Room || !visit.House.HasStore) throw new Exception("Hall starter stores");
                     Shot("VillageChest");
@@ -41,7 +41,7 @@ namespace Hills
                     ConfirmPiece();
                     if(visit.Count!=7 || town.PublicSlots!=168) throw new Exception("Build a public chest");
                     Back();
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Room site");
                     Advance(30);

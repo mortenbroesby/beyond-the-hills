@@ -13,7 +13,7 @@ namespace Hills
                 case 390:
                     difficulty=Difficulty.Normal;
                     autoBuild=false;
-                    BeginValley();
+                    BeginVillageProof();
                     if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
                     Advance(.25f);
                     FrameWorkshop(0,1.8f,1.95f);

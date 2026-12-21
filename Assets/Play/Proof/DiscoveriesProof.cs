@@ -73,13 +73,18 @@ namespace Hills
                     Debug.Log("VALLEY lantern equip and recovery passed");
                     return ProofAction.Hold;
                 case 455: case 456:
-                    StartValley(null,frame==455 ? Valley.Pine : Valley.Crown);
+                    StartSettlementProof(frame==455 ? Valley.Pine : Valley.Crown);
                     ScoutSecret(Secret.Cabin);
                     return ProofAction.Hold;
                 case 457:
-                    StartValley();
-                    town.SetPlanning(false);
-                    Village();
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginValley();
+                    if(!Save()) throw new Exception("Hero checkpoint");
+                    StartValley(saved);
+                    if(!town.GuidingHero || town.Player!=town.Adventurer || town.Workers.Count!=9)
+                        throw new Exception("Hero opening restore");
+                    RequestVillage();
                     ShowPost();
                     VisitPost();
                     Advance(28);
