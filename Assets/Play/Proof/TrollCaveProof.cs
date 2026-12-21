@@ -201,12 +201,20 @@ namespace Hills
         void CheckCall(string clip)
         {
             foreach(var source in world.GetComponentsInChildren<AudioSource>())
-                if(source.clip && source.clip.name==clip && source.clip.samples>0) return;
-            throw new Exception("Missing monster warning "+clip);
+                if(source.clip && source.clip.name==clip && source.clip.samples>0 && source.isPlaying) return;
+            throw new Exception("Missing cave sound "+clip);
+        }
+
+        void CheckQuietVault()
+        {
+            foreach(var source in world.GetComponentsInChildren<AudioSource>())
+                if(source.transform.name=="Beneath the ruins" && source.isPlaying)
+                    throw new Exception("Vault sound during mute or restore");
         }
 
         Quaternion quakePose;
         int vaultFrame;
+        readonly System.Collections.Generic.HashSet<AudioClip> capturedCalls=new();
 
         Quaternion BossArm()
         {
@@ -354,12 +362,19 @@ namespace Hills
                     if(Environment.GetEnvironmentVariable("VALLEY_VAULT_FRAMES")=="1")
                     {
                         if(vaultFrame==100) return ProofAction.Finish;
+                        var target=town.Cave.Guards[TrollCave.Warden];
+                        if(!target.Quake && target.Recovery==9) town.CaveAction();
                         Advance(.05f);
+                        foreach(var source in world.GetComponentsInChildren<AudioSource>())
+                            if(source.transform.name=="Beneath the ruins" && source.isPlaying && capturedCalls.Add(source.clip))
+                                Debug.Log($"Vault audio {vaultFrame} {source.clip.name} {source.volume}");
                         Shot($"Warden{vaultFrame++:D3}");
                         frame--;
                         break;
                     }
-                    Advance(1.75f);
+                    Advance(.05f);
+                    CheckCall("WardenBellow");
+                    Advance(1.70f);
                     if(!town.Cave.Enemy.Quake || town.Cave.Enemy.Windup==0 || town.CanCaveGuard)
                         throw new Exception("Quake warning");
                     Advance(Mathf.Max(0,town.Cave.Enemy.Windup-8)*.05f);
@@ -373,9 +388,16 @@ namespace Hills
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
                     if(Quaternion.Angle(BossArm(),quakePose)>1) throw new Exception("Lost quake on restore");
                     world.CaveFrame(town.Cave,0,true);
+                    CheckQuietVault();
                     var stillQuake=BossArm();
                     paused=false;
                     var boss=town.Cave.Guards[TrollCave.Warden];
+                    Advance(.05f);
+                    CheckCall("VaultRoar");
+                    Advance(boss.Windup*.05f);
+                    CheckCall("QuakeCrash");
+                    world.CaveFrame(town.Cave,.01f,reduced,false);
+                    CheckQuietVault();
                     for(int i=0;i<100 && (boss.Quake || boss.Windup==0);i++) town.Tick(.05f);
                     Advance(.35f);
                     CheckCall("WardenSnarl");
@@ -387,9 +409,13 @@ namespace Hills
                     break;
                 case 575 when scenario=="vault":
                     Advance(town.Cave.Enemy.Windup*.05f);
+                    CheckCall("ClubThud");
                     Shot("VaultImpact");
                     break;
                 case 576 when scenario=="vault":
+                    if(!town.CaveAction()) throw new Exception("Hit exposed boss");
+                    Advance(.05f);
+                    CheckCall("WardenGrunt");
                     Advance(15);
                     if(world.GetComponentInChildren<SkinnedMeshRenderer>()) throw new Exception("Warden outside cave");
                     var runa=town.Workers[town.Adventurer];
