@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
+    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square }
 
@@ -156,7 +156,7 @@ namespace Hills
         public int WorkTicks(Gear trade,int ticks) =>
             Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
-            Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : 5) : 0);
+            Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : CopperTool ? 8 : 5) : 0);
         public bool Basket;
         // One-based crew position. The trip stays with its carrier through reassignment.
         public int HaulSlot, HaulTrip;
@@ -736,7 +736,7 @@ namespace Hills
                     if (s.Ready != Good.None) { Collect(w, s); return; }
                     var recipe = ProductionCatalog.Batch(w.Product);
                     if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                    w.Timer = recipe.Ticks;
+                    w.Timer = s.Kind==Kind.Quarry ? w.PickTicks(recipe.Ticks) : recipe.Ticks;
                 }
                 w.Task = Work.Processing;
                 w.Timer = VillageWork(w,w.Timer);

@@ -159,12 +159,12 @@ namespace Hills
                 return;
             }
             float pitch=width/4;
-            for(int i=0;i<7;i++)
+            for(int i=0;i<(int)Good.Copper;i++)
             {
                 var good=(Good)(i+1);
                 var r=new Rect(x+(i%4)*pitch,y+70*(i/4),pitch-3,67);
                 Well(r,good==hallGood ? Moss : Walnut);
-                Icon(r.center.x-20,r.y+2,40,i);
+                ItemPicture(new PackSlot {Good=good,Count=1},r.center.x-20,r.y+2,40);
                 Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);
                 if(ActionAt(r))
                 {
@@ -173,10 +173,6 @@ namespace Hills
                     packResult="";
                 }
             }
-            var oreRect=new Rect(x+3*pitch,y+70,pitch-3,67);
-            Well(oreRect,Ink);
-            ItemPicture(new PackSlot {IsOre=true,Count=1},oreRect.center.x-19,y+73,38);
-            Label(oreRect.x,y+110,oreRect.width,23,town.Ore+" ore",14,true);
             int spare=hallGood==Good.Plank ? town.SparePlanks : town.Available(hallGood);
             int amount=Min(new PackSlot {Good=hallGood}.Limit,Min(spare,w.Room(hallGood)));
             Label(x,y+141,width,28,$"{hallGood}   ·   {spare} free   ·   {w.Count(hallGood)} packed",16,true,Gold);

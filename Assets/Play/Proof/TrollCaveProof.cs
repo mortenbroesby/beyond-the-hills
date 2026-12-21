@@ -7,6 +7,78 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckCopper(int step)
+        {
+            void Press(string caption)
+            {
+                RefreshScreen();
+                var action=hitLayer.Q<ScreenAction>(caption);
+                if(action==null) throw new Exception("Missing "+caption);
+                SubmitButton(action);
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof(true);
+                    var hero=town.Workers[town.Adventurer];
+                    hero.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1};
+                    hero.Equipped=0;
+                    BeginExpedition(true);
+                    town.CaveMove(-3,13);
+                    Advance(3);
+                    break;
+                case 2:
+                    Shot("CopperVein");
+                    Press("Mine copper");
+                    Advance(.6f);
+                    if(town.Cave.CopperTicks<=0 || !Save()) throw new Exception("Save swing");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    if(!paused || town.Cave.CopperTicks<=0) throw new Exception("Restore swing");
+                    paused=false;
+                    Advance(4);
+                    break;
+                case 4:
+                    if(town.Cave.MinedMask!=1) throw new Exception("Mine once");
+                    Back();
+                    if(!town.TakeControl(town.Adventurer) || !town.AtHall) throw new Exception("Return to hall");
+                    FocusResident();
+                    town.SetStock(Good.Log,2);
+                    Open(Panel.Forge);
+                    RefreshScreen();
+                    Shot("CopperBook");
+                    break;
+                case 5:
+                    Press("Copper ingot");
+                    Press("Unload 2 copper ore");
+                    Shot("CopperSmelt");
+                    break;
+                case 6:
+                    Press("Smelt 1");
+                    if(narrow) Press("All recipes");
+                    Press("Copper pick");
+                    Shot("CopperUpgrade");
+                    break;
+                case 7:
+                    Press("Upgrade to copper");
+                    if(!Save()) throw new Exception("Save pick");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(!town.Workers[town.Adventurer].CopperTool || town.CopperIngots!=0 ||
+                        town.Available(Good.Copper)!=0) throw new Exception("Recover pick");
+                    Open(Panel.Post);
+                    RefreshScreen();
+                    Shot("CopperTrade");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMapDungeon(int step)
         {
             switch(step)

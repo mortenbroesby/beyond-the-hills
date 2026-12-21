@@ -446,9 +446,13 @@ At the hall, open [Hall stores](captures/PackStores.png) on a phone or use the r
 
 A private chest keeps fresh logs with their seeds. **Give** at the hall returns the seed. Village workers cannot spend private items. A permanent departure returns belongings and tool materials to the village.
 
-**Crafting.** Open **Pack → Craft** anywhere to [browse recipes](captures/Recipes.png). Choose a tool to see [its cost](captures/PickaxeRecipe.png). **Pack** and **Hall** show what each will contribute. **Short** shows how many you still need. Retrieve any chest supplies first. At the entrance, confirm the craft to pay and equip the result. If the supplies have changed, refresh the cost and review it again.
+**Crafting.** Open **Pack → Craft** anywhere to [browse recipes](captures/CopperBook.png). Choose a tool to see [its cost](captures/PickaxeRecipe.png). **Pack** and **Hall** show what each will contribute. **Short** shows how many you still need. Retrieve any chest supplies first. At the entrance, confirm the craft to pay and equip the result. If the supplies have changed, refresh the cost and review it again.
 
-An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The camp protects its planks until the hall is built. **Metalwork** lets you unload ore, smelt iron, upgrade your equipped tool or recycle it to recover the materials.
+An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The camp protects its planks until the hall is built. Choose an ingot to unload ore and smelt at the hall. Choose **Recycle tool** to reclaim the equipped tool’s materials.
+
+**Your first copper pickaxe.** Equip a basic pickaxe before opening **Adventure map → Enter dungeon**. Walk left from the entrance toward the [orange and green vein](captures/CopperVein.png). Choose **Mine copper** with room for two ore. Moving cancels the swing. Each of the two cave veins pays out once. You can also choose copper in the quarry, sharing the remaining seam with iron, or [buy ore for four coins each](captures/CopperTrade.png) at the trading post. Purchases go to village stores.
+
+At the hall, open **Pack → Craft → Copper ingot**. Unload any packed copper. [Choose a batch](captures/CopperSmelt.png) and smelt two copper ore and one hall log per ingot. Equip a basic pickaxe and choose [Copper pick](captures/CopperUpgrade.png) to spend one ingot. Mining takes 2.7 seconds before practice bonuses. Exchange the pickaxe with a worker at the hall to shorten their quarry processing time by 25%. Travel takes the same time. You can go straight to iron, or reforge the copper pickaxe using one iron and recover the copper.
 
 Open **Pack → Skills** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 
@@ -470,8 +474,8 @@ For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLe
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
 2. A first haul takes 3.6 seconds at 1×. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
-3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall**. On arrival, open [Craft → Metalwork](captures/Forge.png). Unload ore and smelt two ore with one hall log into one iron.
-4. Spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.8 seconds at 1×, an axe fells in one strike instead of two, and a hammer cuts construction work from 4.8 seconds to 3.6. Deliveries still take time.
+3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall**. On arrival, open **Craft → Iron ingot**. Unload ore and smelt two ore with one hall log into one iron.
+4. Choose **Iron tool** and spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 1.8 seconds at 1×, an axe fells in one strike instead of two, and a hammer cuts construction work from 4.8 seconds to 3.6. Deliveries still take time.
 
 ### Settings and saves
 

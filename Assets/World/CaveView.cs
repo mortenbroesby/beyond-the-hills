@@ -5,7 +5,8 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        Transform cavern,caveHero,caveSpear,caveTreasure,venom;
+        readonly Transform[] copperSites=new Transform[TrollCave.CopperSites.Length];
+        Transform cavern,caveHero,cavePick,caveSpear,caveTreasure,venom;
         Camera caveCamera;
         Material caveStone;
         ResidentRig caveRig;
@@ -40,6 +41,13 @@ namespace Hills
             caveRig=new ResidentRig(worker.Face,worker.Name);
             caveHero=Actor("Runa",caveRig.Skin,cavern);
             caveHero.localScale=Vector3.one*1.23f;
+            for(int i=0;i<copperSites.Length;i++)
+            {
+                var p=TrollCave.CopperSites[i];
+                copperSites[i]=Actor("Copper",new BuildingModel().CopperVein(),cavern);
+                copperSites[i].localPosition=new Vector3(p.x,0,p.z);
+            }
+            cavePick=Actor("Pickaxe",new BuildingModel().WorkTool(true),caveHero);
             caveSpear=Actor("Wooden spear",new BuildingModel().AshSpear(),caveHero);
             // Bound each mesh to 16-bit indices and cull distant stretches separately.
             for(int z=-20;z<20;z+=8)
@@ -129,14 +137,26 @@ namespace Hills
             var motion=entering ? Vector3.zero : hero-caveHero.localPosition;
             var facing=enemy!=null && (motion.sqrMagnitude<.000001f || c.Thrust>0 || c.Guard>0) ?
                 new Vector3(enemy.X,0,enemy.Z)-hero : motion;
+            for(int i=0;i<copperSites.Length;i++) copperSites[i].gameObject.SetActive((c.MinedMask&(1<<i))==0);
+            float thrust=reduced ? 0 : Sin(c.Thrust*PI/9);
+            bool mining=c.CopperTicks>0;
+            if(mining)
+            {
+                var p=TrollCave.CopperSites[c.Outcrop];
+                facing=new Vector3(p.x-c.X,0,p.z-c.Z);
+                if(!reduced) thrust=.5f+.5f*Mathf.Cos(c.CopperTicks*.43f);
+            }
+            cavePick.gameObject.SetActive(mining);
+            caveSpear.gameObject.SetActive(!mining);
             if(entering) caveHero.localRotation=Quaternion.LookRotation(Vector3.back);
             else if(facing.sqrMagnitude>.000001f)
                 caveHero.localRotation=TurnBody(caveHero.localRotation,facing,dt);
             caveHero.localPosition=hero;
             caveStride=Repeat(caveStride+WalkCycle(motion.magnitude,dt,false),1);
             caveWeight=MoveTowards(caveWeight,motion.sqrMagnitude>.000001f ? 1 : 0,dt*10);
-            float thrust=reduced ? 0 : Sin(c.Thrust*PI/9);
             caveRig.Pose(caveStride,reduced ? 0 : caveWeight,Good.None,thrust,0,.4f+.6f*thrust);
+            cavePick.localPosition=caveRig.ToolGrip;
+            cavePick.localRotation=Quaternion.Euler(82*thrust-19,0,0);
             caveSpear.localPosition=caveRig.ToolGrip+Vector3.forward*(thrust*.32f);
             caveSpear.localRotation=c.Guard>0 ? Quaternion.Euler(-28,-83,0) :
                 Quaternion.Euler(Lerp(-25,-3,thrust),-5,0);

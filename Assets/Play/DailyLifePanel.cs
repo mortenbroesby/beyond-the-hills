@@ -188,17 +188,17 @@ namespace Hills
                 }
                 else if(w.Ore>0)
                 {
-                    if(Offer("Unload your ore at the hall.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
+                    if(Offer("Unload your ore at the hall.","Metalwork")) { Open(Panel.Forge); ChooseMetal(Metal.Iron); }
                 }
                 else if(town.Iron>0 && w.Gear!=Gear.None && w.Gear!=Gear.Lantern)
                 {
-                    if(Offer("Spend one iron to upgrade your tool.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
+                    if(Offer("Spend one iron to upgrade your tool.","Metalwork")) { Open(Panel.Forge); ChooseMetal(Metal.IronTool); }
                 }
                 else if(town.Ore>=2 && town.Iron==0)
                 {
                     if(town.Available(Good.Log)>0)
                     {
-                        if(Offer("Smelt two ore with one hall log.","Metalwork")) { Open(Panel.Forge); metalwork=true; }
+                        if(Offer("Smelt two ore with one hall log.","Metalwork")) { Open(Panel.Forge); ChooseMetal(Metal.Iron); }
                     }
                     else if(w.Count(Good.Log)>0)
                     {

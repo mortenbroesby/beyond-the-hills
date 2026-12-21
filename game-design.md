@@ -354,6 +354,8 @@ Early recipes are short and useful throughout the game. Advanced workshops add i
 
 Work backwards from a hungry party. Is the oven busy, is the flour late or has the farm run short of grain? Each link gives you a different remedy. Add an expedition recipe and check that ordinary customers can still receive bread. A new process earns its complexity when it changes the choice at a familiar workshop. See [05](#decision-05) and [the trial quantities](#two-sets-of-numbers).
 
+**Copper amendment · 21 December 2026.** The original iron route gave every tool a single upgrade. The owner wanted exploration and peaceful trade to support both personal crafting and village work. [Copper](README.md#mine-and-refine) adds an optional pickaxe grade between basic and iron. A shared crafting book shows both smelting routes. A resident can hand the upgraded pickaxe to a quarry worker. Iron remains directly accessible. See [craft-copper-tools](openspec/changes/craft-copper-tools/design.md).
+
 <a id="decision-21"></a>
 
 ### 21 · Can I reshape the landscape?

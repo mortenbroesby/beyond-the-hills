@@ -33,6 +33,18 @@ namespace Hills
                 Nodule(new Vector3(x+i*.17f,2.1f,z),new Vector3(.155f,i==0 ? .43f : .223f,.16f),flame,true,i*21);
         }
 
+        internal Mesh CopperVein()
+        {
+            Nodule(new Vector3(0,.35f,0),new Vector3(.74f,.64f,.7f),Slate,true,23);
+            for(int i=0;i<9;i++)
+            {
+                float a=i*2.4f, r=.23f+.05f*i;
+                Nodule(new Vector3(Cos(a)*r,1.02f-.06f*i,Sin(a)*r),new Vector3(.23f,.22f,.19f),
+                    Dye(i%3==0 ? 0x4ea88e : i%2==0 ? 0xffb665 : 0xd86939),true,i*37);
+            }
+            return Join("Copper seam");
+        }
+
         internal Mesh CaveHall(int row)
         {
             for(int z=row;z<row+8;z++)

@@ -157,6 +157,11 @@ A working quarry gives a resident with a pickaxe a way into the mine. The first 
 
 A deeper trip brings more ore per swing, but all quarries draw on the same limited deposits. A second quarry doesn’t refill a seam. Leaving room in your pack can matter as much as taking an extra log.
 
+### Copper for the quarry
+Equip a pickaxe before entering the troll cave. Look left near the entrance for a copper vein. Choose Mine copper and hold still for two ore. You can also mine copper at a quarry or buy it at the trading post for four coins per ore.
+
+At the hall choose Pack, Craft, then Copper ingot. Unload your ore. Two copper ore and one hall log make one ingot. Choose Copper pick to upgrade a basic pickaxe. Keep it or exchange it with a worker at the hall. Mining swings and quarry batches take a quarter less time.
+
 ### Back at the forge
 Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron axe can fell a fir in one strike. An iron pickaxe shortens the next haul. The best use for the first piece depends on where your village is waiting.
 

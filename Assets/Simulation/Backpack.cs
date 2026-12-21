@@ -7,14 +7,14 @@ namespace Hills
     {
         public Good Good;
         public Gear Tool;
-        public bool Iron, IsOre;
+        public bool Iron, Copper, IsOre;
         public int Count, Fresh; // Harvested pieces that still carry a seed.
         public bool Empty => Count == 0;
         public int Limit => Tool != Gear.None ? 1 : IsOre ? 20 : ProductionCatalog.Item(Good).Stack;
 
         internal bool Valid()
         {
-            if (Good < Good.None || Good > Good.Biscuit || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
+            if (Good < Good.None || Good > Good.Copper || (Copper && (Iron || Tool!=Gear.Pickaxe)) || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
             int kinds = (Good != Good.None ? 1 : 0) + (IsOre ? 1 : 0) + (Tool != Gear.None ? 1 : 0);
             return kinds == (Empty ? 0 : 1) && Count >= 0 && Count <= Limit &&
                 (!Iron || Tool != Gear.None) && Fresh >= 0 && Fresh <= Count &&
@@ -49,6 +49,9 @@ namespace Hills
         public int Selected, Equipped = -1;
         PackSlot Active => Equipped>=0 && Slots!=null && Equipped<Slots.Length ? Slots[Equipped] : default;
         public Gear Gear => Active.Tool;
+        public bool CopperTool => Active.Copper;
+        public int PickTicks(int ticks) => Gear!=Gear.Pickaxe ? ticks :
+            IronTool ? ticks/2 : CopperTool ? ticks*3/4 : ticks;
         public bool IronTool => Active.Iron;
         public int Packed
         {

@@ -13,8 +13,8 @@ namespace Hills
         Texture2D packArt;
 
         static string ItemName(PackSlot item) => item.Empty ? "Empty" :
-            item.Tool!=Gear.None ? (item.Iron ? "Iron " : "")+item.Tool :
-            item.IsOre ? "Ore" : item.Good.ToString();
+            item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool :
+            item.IsOre ? "Iron ore" : item.Good==Good.Copper ? "Copper ore" : item.Good.ToString();
 
         void ItemPicture(PackSlot item,float x,float y,float side)
         {
@@ -31,6 +31,12 @@ namespace Hills
                 Bar(9,9,2,6,Cream);
                 Bar(3,5,14,2,Brass);
                 Bar(3,16,14,2,Brass);
+            }
+            else if(item.Good==Good.Copper)
+            {
+                Box(new Rect(x+side*.12f,y+side*.32f,side*.76f,side*.54f),new Color32(178,84,48,255),7);
+                Box(new Rect(x+side*.23f,y+side*.18f,side*.48f,side*.41f),new Color32(255,168,95,255),5);
+                Box(new Rect(x+side*.56f,y+side*.46f,side*.23f,side*.26f),new Color32(87,167,134,255),3);
             }
             else if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
             else
@@ -59,10 +65,10 @@ namespace Hills
             }
             if(item.Tool!=Gear.None)
             {
-                if(item.Iron)
+                if(item.Iron || item.Copper)
                 {
                     Box(new Rect(r.xMax-20,r.y+2,18,18),Ink,5);
-                    Label(r.xMax-20,r.y+1,18,18,"Fe",13,true,Gold);
+                    Label(r.xMax-20,r.y+1,18,18,item.Copper ? "Cu" : "Fe",13,true,Gold);
                 }
                 if(equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),Gold,2);
             }
