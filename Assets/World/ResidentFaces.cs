@@ -138,7 +138,7 @@ namespace Hills
                     new(s*.051f,.047f+y,.105f),new(s*.088f,.024f+y,.076f),
                     new(s*.105f,-.012f+y,.036f),new(s*.106f,-.026f+y,.012f));
             }
-            if(face==1 || face==3 || face==5 || face==7)
+            if(face==1 || face==3 || face==5 || face==7 || face==Worker.AstridFace)
             {
                 float drop=face==5 ? .115f : .057f;
                 Oval(Head,0,face==1 ? .048f : -.057f,-.122f,.061f,drop,.054f,hair);

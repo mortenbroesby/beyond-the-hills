@@ -390,6 +390,7 @@ namespace Hills
             {
                 "orientation" => (0,26),
                 "hall" => (0,10),
+                "square" => (0,12),
                 "mayor" => (0,17),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
@@ -522,6 +523,7 @@ namespace Hills
                 var action=scenario switch
                 {
                     "hall" => CheckHall(frame),
+                    "square" => CheckSquare(frame),
                     "mayor" => CheckMayor(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),

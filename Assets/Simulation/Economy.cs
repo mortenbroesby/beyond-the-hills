@@ -14,7 +14,7 @@ namespace Hills
         public int Ticks(Oven activity) => Time[(int)activity];
         public bool Valid() => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
-            Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=8;
+            Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=Worker.HeroFace;
     }
 
     public partial class Town

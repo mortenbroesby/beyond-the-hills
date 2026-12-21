@@ -11,7 +11,7 @@ namespace Hills
             for (int i = 0; i < Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if(!opening && Planted(w)) continue;
+                if(!opening && w.Task!=Work.Square && Planted(w)) continue;
                 float gate = Math.Max(0, 1 - MathF.Sqrt(w.X * w.X + (w.Z - 1) * (w.Z - 1)) / 1.35f);
                 gate = i == Controlled ? 0 : gate * gate * (3 - 2 * gate);
                 // Face the camera in two staggered groups when gathering outside the hall.
@@ -19,8 +19,15 @@ namespace Hills
                 float down = .79f + (i / 4) * 1.68f + MathF.Sin(i * 3.4f) * .51f;
                 // Ease into a standing place instead of snapping sideways at the gate.
                 float ease = opening ? 1 : .12f;
-                w.OffsetX += ((across - down) * .7071f * gate - w.OffsetX) * ease;
-                w.OffsetZ += ((across + down) * .7071f * gate - w.OffsetZ) * ease;
+                float targetX=(across-down)*.7071f*gate, targetZ=(across+down)*.7071f*gate;
+                if(w.Task==Work.Square)
+                {
+                    targetX=.26f;
+                    for(int j=0;j<i;j++) if(Workers[j].Task==Work.Square) targetX=-.68f;
+                    targetZ=.42f;
+                }
+                w.OffsetX += (targetX-w.OffsetX)*ease;
+                w.OffsetZ += (targetZ-w.OffsetZ)*ease;
                 if(w.BuildTicks>0)
                 {
                     int slot=0;

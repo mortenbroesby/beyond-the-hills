@@ -7,6 +7,70 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 {
+    var t=Town.NewValley(mode:Difficulty.Easy);
+    t.SetPlanning(false);
+    var runa=t.Workers[t.Player];
+    t.SetStock(Good.Plank,2);
+    Check(!t.BuildSquare() && t.Available(Good.Plank)==2,"Keep timber for first production");
+    t.SetStock(Good.Plank,3);
+    Check(t.BuildSquare() && !t.BuildSquare() && t.Available(Good.Plank)==2,"Pay for one square");
+    var busy=new Town();
+    Check(busy.BuildSquare(),"Square without Runa");
+    busy.Workers.RemoveRange(3,5);
+    busy.DayTick=24*20-1;
+    busy.Tick(.05f);
+    Check(!busy.Workers.Any(w=>w.Task==Work.Square),"Do not take two of three free workers");
+    t.DayTick=24*20-1;
+    t.Tick(.05f);
+    Check(t.Workers.Count(w=>w.Task==Work.Square)==2,"Neighbours gather");
+    t.Tick(12);
+    Check(!t.Workers.Any(w=>w.Task==Work.Square),"Neighbours return to work");
+    t.Trees.Clear();
+    t.SetStock(Good.Plank,8);
+    foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0),(-5,5)})
+        Check(t.Place(Kind.Cottage,x,z),"Place cottages on the near bank");
+    t.Tick(120);
+    Check(t.Beds==10 && t.ValidHomes(),"Five cottages with two spare beds");
+    t.Tick(84);
+    Check(!t.AstridWaiting,"No arrival without food");
+    t.SetStock(Good.Bread,4);
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(!t.AstridWaiting && !t.WelcomeAstrid(false),"Eight portions cannot attract a ninth diner");
+    t.SetStock(Good.Bread,5);
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(t.AstridWaiting && t.Villagers==8,"Visitor waits for consent");
+    t.Tick(26);
+    Check(t.Workers.Count(w=>w.Task==Work.Square)==2 && t.ValidSquare(),"Meet Astrid before the morning house visits");
+    t.SetStock(Good.Bread,4);
+    Check(!t.WelcomeAstrid(false),"Recheck supper");
+    t.SetStock(Good.Bread,5);
+    var spare=t.Sites.Single(s=>s.Kind==Kind.Cottage && s.ResidentFaces==0);
+    t.Sites.Remove(spare);
+    Check(!t.WelcomeAstrid(false),"Recheck spare bed");
+    t.Sites.Add(spare);
+    runa.X=10;
+    Check(!t.WelcomeAstrid(true),"Meet at the hall");
+    var optionsSquare=new JsonSerializerOptions{IncludeFields=true};
+    Town RestoreSquare(Town state)=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(state,optionsSquare),optionsSquare);
+    var planner=RestoreSquare(t);
+    Check(planner.ValidSquare() && planner.WelcomeAstrid(false),"Planner can welcome from afar");
+    runa.X=0;
+    Check(t.WelcomeAstrid(true) && !t.WelcomeAstrid(false) && t.Villagers==9,"One welcome at the gate");
+    Check(t.Workers[t.Controlled]==runa && t.Workers[t.Player]==runa && t.GuidingHero &&
+        t.HomeOf(t.Workers[8])==spare && t.ValidHomes(),"Keep Runa and fill the new bed");
+    t=RestoreSquare(t);
+    Check(t.ValidSquare() && t.GuidingHero && t.Workers[8].Name=="Astrid","Restore newcomer");
+    t.Tick(144);
+    Check(t.LastSupper==9 && t.Available(Good.Bread)==0 && t.ValidEconomy(),"Nine share supper");
+    t.Tick(Town.DaySeconds);
+    Check(!t.AstridWaiting && !t.WelcomeAstrid(false) && t.Villagers==9,"No repeat dawn invitation");
+    t.AstridWaiting=true;
+    Check(!t.ValidSquare(),"Reject duplicate invitation");
+    Console.WriteLine("Passed square, spare labour, invitation, acceptance, recovery and nine diners.");
+}
+{
     var t=new Town();
     foreach(var (tick,hour,phase) in new[]{(0,3,"Morning"),(60*20,9,"Morning"),
         (80*20,11,"Midday"),(90*20,12,"Midday"),
