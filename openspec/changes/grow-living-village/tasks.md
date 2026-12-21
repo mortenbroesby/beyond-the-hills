@@ -21,8 +21,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3c.2 Expose the same crew editor at sheds and the post, preserving quantity and priority controls.
 - [x] 1.3c.3 Verify both player orientations, Release simulation and strict coverage.
 
-- [ ] 1.3d.1 Test camp hiring, optional village limit, priority and blocked work, replacement, cancellation, tool custody and recovery.
-- [ ] 1.3d.2 Surface the shared crew and site priorities in Village and verify both layouts and the automatic opening.
+- [x] 1.3d.1 Test camp hiring, optional village limit, priority and blocked work, replacement, cancellation, tool custody and recovery.
+- [x] 1.3d.2 Surface the shared crew and site priorities in Village and verify both layouts and the automatic opening.
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
 - [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
@@ -79,6 +79,14 @@ Decisions 17, 19 and 27. After integrating #89, `dotnet run --project Tests -c R
 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario haul-staff` at 390×844 and 844×390 on 0c94673. At the [woodcutter](../../../captures/HaulerChange.png), Erik finishes a cart trip while Signe waits. After two logs reach the hall, the [post](../../../captures/HaulerPost.png) shows Signe fetching the third. Suspending the post leaves the last log on the rack. Physical phone comfort and live web play remain unverified.
 
-`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Building, milling and baking remain under 1.3.
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Milling and baking remain under 1.3.
 
 Full Mac player proofs passed at both sizes on 45d6f14. After integrating the building portraits from #91, both sizes passed the hauling scenario again on 57b7a95. Captures above show that final run.
+
+## 1.3d evidence
+
+Decisions 17, 19, 20 and 27. The combined tree at 8ff2227 includes #89, #90 and #91. All 63 groups passed with `dotnet run --project Tests -c Release`. BuilderChecks exercises the camp, automatic cover, competing appointments, changing limits while working, stable ties, missing stone, unreachable gates, cancellation, loan returns and invalid saves.
+
+Full Mac proofs passed before integration at 390×844 and 844×390. Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario crew` at both sizes on the combined tree. [Portrait](../../../captures/VillageBuilders.png) and [landscape](../../../captures/VillageBuildersWide.png) show Marta at the hall after restore with both loans in use. The [warehouse](../../../captures/BuildOrder.png) shows its own crew limit and Very high priority after the hammers return.
+
+Physical device and live WebGL comfort remain unverified. Next under 1.3 are milling and baking.
