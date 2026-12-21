@@ -34,7 +34,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 [Compare Birch, Fjord and Hearth](art/interface-study/README.md) using the same research, pack and village controls. The owner retained orange actions and rejected brown and studded green controls. Use muted slate on secondary surfaces, leaving the weathered timber and brass on the surround. Use a raised chipped amber face, outlined cream type and visible travel under pressure for Play and primary actions. Keep the existing type and illustrated surrounds. The three study layouts remain proposals.
 
-Use the [1080p study panel](captures/Knowledge.png) to check the scholar against the painted ridge, the benefit, time left and the action. On [narrow screens](captures/KnowledgePhone.png) keep the details below the map and use a compact portrait. Compare the [main action](captures/PortraitTitle.png), [project list](captures/Build.png), [inventory wells](captures/Pack.png) and [metalwork](captures/Forge.png) at their intended sizes. Generate both the control atlas and study backdrop with `uv run Tools/carve-controls.py`. Render lettering at the display scale and keep the hit areas in logical units.
+Use the [1080p study panel](captures/Knowledge.png) to check the scholar against the painted ridge, the benefit, time left and the action. On [narrow screens](captures/KnowledgePhone.png) keep the details below the map and use a compact portrait. Compare the [main action](captures/Opening/TitlePhone.png), [project list](captures/Build.png), [inventory wells](captures/Pack.png) and [metalwork](captures/Forge.png) at their intended sizes. Generate both the control atlas and study backdrop with `uv run Tools/carve-controls.py`. Render lettering at the display scale and keep the hit areas in logical units.
 
 ![Marta and two proposed screen treatments](art/references/3d/resident-and-screens.png)
 
@@ -43,7 +43,7 @@ Use the [1080p study panel](captures/Knowledge.png) to check the scholar against
 | Decision for review | Compare in the next prototype |
 | --- | --- |
 | Resident | Does Marta read as an adult at work? Can the player identify her by silhouette and follow her hands during a turn? Test a second build and age on the same rig. |
-| Main menu | Compare the landscape and title against the [current fjord](captures/Title.png). Check version legibility, safe areas and the route into play in both orientations. |
+| Main menu | Compare the landscape and title against the [current fjord](captures/Opening/Title.png). Check version legibility, safe areas and the route into play in both orientations. |
 | In-world controls | Compare the inspection surface with the [existing workshop](captures/Workshop.png). Keep real status, distinct actions, a clear exit and a quiet map when closed. Check touch targets, text contrast and keyboard focus. |
 
 Existing decisions continue to govern the playable interface during review. A pictured action does not add a simulation command. Record each choice separately before implementation.
@@ -63,7 +63,7 @@ The following place and clothing notes describe the starting point for review.
 
 **Landscape.** Mix bright birch trunks with dark spruce, pasture, stone, water, moss and patches of wildflowers. Leave quiet ground beneath busy traffic. Preserve broken banks. Show only placed roads and keep the grass clear of automatic tracks. A handcart, fence opening or worn threshold can explain a delivery route. Follow the eye from source to worker to consumer before adding another building.
 
-**Woodland and folklore.** The owner [retired the temporary sightings](openspec/changes/remove-ambient-animals/tasks.md). Keep the friendly green sleeping troll for the identity and opening artwork.
+**Woodland and folklore.** The owner [retired the temporary sightings](openspec/changes/remove-ambient-animals/tasks.md). Keep the sleeping troll on the app icon and village badge. The opening focuses on the working valley.
 
 **Light and scale.** Use warm daylight, consistent shadow direction and contact shadows where feet, stacks and foundations touch the ground. Use doors, a worker, a board and a cart as shared scale references. At settlement zoom a load must read against the road. At neighbourhood zoom the destination and work area should be apparent. Close up, reveal joinery, stitching and grain without replacing the scene.
 
@@ -102,11 +102,13 @@ These are the current interaction requirements and visual baseline. Menu and int
 
 Keep a controlled resident’s silhouette clear at every zoom. Use the portrait and camera follow for identity. Place temporary feedback on the seed patch, crop or single square being acted on. See [personal controls and the proposed phone trial](game-design.md#decision-27).
 
-![Main menu at dusk beside the fjord](captures/Title.png)
+![Morning over the fields and watermill](captures/Opening/Title.png)
 
-**Loading.** The sleeping troll forms a mountain above a lantern bearer and the village under the northern lights. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep both figures in frame. Let the northern lights shift very slightly in the sky. Keep the horizon still. Respect the device’s reduced-motion preference.
+**Loading.** A traveller holds a lantern on the bridge below the northern lights. The watermill and fields lead the eye into the village. Show real loading progress over the dark foreground. Use the portrait or wide painting to keep the traveller and aurora in frame. Let the northern lights shift very slightly in the sky. Keep the horizon still. Respect the device’s reduced-motion preference.
 
-**Main menu amendment · 20 December 2026.** The owner retired the bright morning landscape and oversized green logo. Use the [fjord at dusk](Assets/Resources/Fjord.png) in both orientations. Preserve the warm windows against the cool lake. Set the title in quiet ivory type like the loader. Leave the picture edge to edge, with the controls inside the safe area. Check [portrait](captures/PortraitTitle.png) separately. Keep the sleeping troll in the loading scene and village badge.
+**Main menu amendment · 20 December 2026 (superseded).** The dusk fjord replaced the bright morning landscape and oversized green logo to echo the loader’s quiet ivory title and warm lights. The troll remained in the loading scene.
+
+**Opening amendment · 21 December 2026.** The owner requested [the same valley at night and by day](openspec/changes/unify-fjord-opening/design.md). The single fjord crop lost the countryside on phones and the troll overshadowed village life. Keep the bridge, fields and watermill in place as the [night loader](captures/Opening/loading390.jpg) gives way to morning. The traveller stands empty-handed, looking out over the valley. Use separate [portrait](captures/Opening/TitlePhone.png) and [wide](captures/Opening/Title.png) paintings. Preserve the ivory title, edge-to-edge picture and safe-area controls.
 
 **Shared interface.** Use the owner’s latest direction for [decision 27](game-design.md#decision-27). Open with village tools and offer a named shortcut to the current resident. Keep personal work and construction visually distinct. Give expanded controls the tactile character of a classic strategy game through Nordic materials. Cut spirals into granite, let moss and small flowers grow along the rim, and use timber over dark soil behind ivory lettering. Reserve warm gold for emphasis and forest green for controls. Keep the art original. Let the same materials frame the title, settings and selection panels.
 
@@ -130,7 +132,7 @@ Compare the [captures](README.md#captures) with the approved target once selecte
 
 | Area | Unity implementation | What to check in motion |
 | --- | --- | --- |
-| First impression | [Fjord painting](Assets/Resources/Fjord.png) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
+| First impression | [Morning paintings](captures/Opening) and [game controls](Assets/Play) | Check smaller displays, focus and keyboard navigation. |
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that frequent walks leave no second track beside a road at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
 | People | [Eight residents on a shared rig](Assets/World/ResidentRig.cs) | Check clothing, cargo recognition and overlapping figures at the hall. |
