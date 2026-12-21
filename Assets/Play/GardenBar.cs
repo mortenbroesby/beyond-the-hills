@@ -319,6 +319,9 @@ namespace Hills
             float x=W-244,y=H-184;
             bool available=!town.HeadingUnderground && !town.Independent && worker.Task==Work.Manual && !town.HasTarget;
             if(available && choosingWork) { WorkChoices(x,H-374); return; }
+            // The post replaces the work controls. In the field, reserve the
+            // extra row above a contextual action for Work or Hold.
+            float trailY=y-(town.AtPost || worker.Task!=Work.Manual || town.HasTarget ? 52 : 111);
             if(town.GuidingHero && town.Contract==ContractState.Carrying)
             {
                 if(town.AtHall)
@@ -328,7 +331,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
                     return;
                 }
-                if(TrailButton(x,y-111,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
+                if(TrailButton(x,trailY,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
             }
             if(town.GuidingHero && town.Survey==SurveyState.Searching)
             {
@@ -339,7 +342,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
                     return;
                 }
-                if(town.Contract!=ContractState.Carrying && TrailButton(x,y-111,232,"Surveyor trail")) ReadTrail();
+                if(town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
             }
             if(town.AtPost)
             {
