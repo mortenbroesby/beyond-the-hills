@@ -65,22 +65,38 @@ async function journey(browser,phone) {
     await click(w/2+50,h/2+144)
     await page.waitForTimeout(3400)
     await snap('resident')
-    const header=()=>region(w-228,24,66,23)
+    // Check the lettering independently of hover and the animated world.
+    const header=async()=>page.evaluate(async source=>{
+      const image=new Image()
+      image.src='data:image/png;base64,'+source
+      await image.decode()
+      const canvas=document.createElement('canvas')
+      canvas.width=image.width
+      canvas.height=image.height
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(image,0,0)
+      const pixels=ctx.getImageData(0,0,image.width,image.height).data
+      let count=0
+      for(let i=0;i<pixels.length;i+=4) if(pixels[i]>165 && pixels[i+1]>165) count++
+      return count
+    },(await region(w-228,24,66,23)).toString('base64'))
     const hero=await header()
+    const matches=async value=>Math.abs(value-await header())<value*.12
+    assert.ok(hero>0,'resident HUD')
     await click(phone?w/2+110:w-100,h-44)
     await snap('pack')
     const pack=await reading()
     await click(w/2+(phone?145:298),h/2-222)
     assert.ok(!pack.equals(await reading()),'close pack')
-    assert.ok(hero.equals(await header()),'return from pack')
+    assert.ok(await matches(hero),'return from pack')
     await click(w-194,37)
-    assert.ok(!hero.equals(await header()),'switch to village')
+    assert.ok(!await matches(hero),'switch to village')
     const village=await header()
     await snap('village')
     const slot=(Math.min(500,w-16)-18)/5
     await click(w/2-2*slot,h-46)
     await snap('build')
-    assert.ok(!village.equals(await header()),'open catalog')
+    assert.ok(!await matches(village),'open catalog')
     const title=()=>region(w/2-64,h/2-235,128,31)
     const catalog=await title(), cards=await reading()
     await scroll()
@@ -91,7 +107,7 @@ async function journey(browser,phone) {
     await click(w/2-2*slot,h-46)
     await click(w/2-(phone?0:145),h/2-140)
     await snap('preview')
-    assert.ok(village.equals(await header()),'return to map for placement')
+    assert.ok(await matches(village),'return to map for placement')
     assert.ok(!catalog.equals(await title()),'project preview')
     await click(w/2+105,h-37)
     await click(w/2+2*slot,h-46)

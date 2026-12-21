@@ -1,5 +1,5 @@
 - [x] 1. Extend hall, roof and side bays within walking clearance.
-- [x] 2. Unify the Village badge and building portraits and remove superseded illustration paths.
+- [x] 2. Use the actual models for building portraits and remove superseded illustration paths. The [grouped interface](../adopt-grouped-interface/tasks.md) keeps the clock for the day control.
 - [x] 3. Check bearings, both roles, locks, variants and phone and desktop layouts in the player.
 - [x] 4. Validate simulation, coverage, OpenSpec and record evidence.
 

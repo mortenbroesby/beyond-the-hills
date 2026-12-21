@@ -11,11 +11,11 @@
 - [x] 1.10 Remove the rejected second row and verify the original five actions and direct Build entry.
 - [x] 1.11 Check the village clock and unchanged resident portrait at both widths.
 ## Following Unity UI Toolkit batches
-- [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
-- [ ] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.
-- [ ] 4. Building — Build catalog, placement, roads, bridges, site inspectors, crews and production. Keep costs and destructive choices explicit.
-- [ ] 5. People and goods — roster, council, daily life, food and stock reports, backpack, chests and indoor furnishings. Verify transfers and capacity.
-- [ ] 6. Progression — learning atlas, trade, contracts, expeditions, discoveries, mine, forge and specialty panels. Preserve artwork, return paths and recovery.
+- [x] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
+- [x] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.
+- [x] 4. Building — Build catalog, placement, roads, bridges, site inspectors, crews and production. Keep costs and destructive choices explicit.
+- [x] 5. People and goods — roster, council, daily life, food and stock reports, backpack, chests and indoor furnishings. Verify transfers and capacity.
+- [x] 6. Progression — learning atlas, trade, contracts, expeditions, discoveries, mine, forge and specialty panels. Preserve artwork, return paths and recovery.
 - [ ] 7. Remove remaining IMGUI controls. Audit every panel, tooltip, notice and loading state at narrow and wide sizes. Remove superseded drawing paths and compare idle and travel costs before closing.
 
 ## Review and verification
@@ -30,5 +30,15 @@ The owner preferred painted blue to the plain blue, grey-green and sandstone tri
 - Packaged Mac views at 390 × 844 and 1280 × 720 show the [village clock](../../../captures/Grouped/Settlement.png), preserved resident portrait, [Settings](../../../captures/Settings.png), [services](../../../captures/Grouped/Commands.png) and [inspector](../../../captures/Grouped/Workshop.png). Keep the clock static and show elapsed time with the existing day bar.
 
 ## Completion checks
-- [ ] 8. Reuse one document and retained controls, remove legacy drawing and input, preserve scroll and clipping.
+- [x] 8. Reuse one document and retained controls, remove legacy drawing and input, preserve scroll and clipping.
 - [ ] 9. Verify native control activation, screen transitions and bounded reuse. Run packaged gameplay, Web input, simulation, and cumulative checks. Record gaps separately.
+
+
+## Retained screens · 21 December 2026
+
+Decisions 11, 12 and 27 keep the same construction, work and personal actions. The original toolbar opens Build directly. The title, gameplay and specialist screens share a UIDocument with Settings and confirmations. Screen layout still runs each frame. Stable elements are reused and Toolkit owns activation, focus and pointer capture. The Web loading page remains HTML until Unity starts.
+
+- Ran the full Mac player proof from README at 390 × 844 and 1280 × 720, with 288 captures per size after the dismantling integration. Checked native title reuse, submit and teardown, harvest at all four bearings, transfer limits, roles, construction, return paths, recovery and foreign-build rejection. Compared the Village button edge on Settlement and AdventureMap at both widths after explicitly repainting changed atlas regions.
+- Ran the Release simulation suite with tiering disabled, including openings with tips on and off. Ran the ordinary Web build with Chrome and Playwright Core on port 8819. Both input scripts passed on desktop and emulated touch. The screen journey uses visible regions to check guide scrolling, pack return, Village, catalog drag versus selection, placement and Knowledge. It does not automate every individual command. Harvest uses the packaged replay, without a separate human mouse or phone playtest.
+- Ran ValleyBuild.ProfileMac at 1280 × 720 on Intel Iris Plus 640 during Web compilation, before the atlas repaint correction and the later main integrations. Median allocations were 1,140 bytes/frame for 300 seconds idle and 60 seconds travel (20 crossings). Median/p95 frame times were 25.36/49.33 ms idle and 19.82/41.02 ms travel. The earlier defa7b1 checkpoint run measured 1,588 and 1,584 bytes/frame and 24.99/50.62 and 23.15/58.02 ms respectively. These different builds and workloads cannot isolate a speedup. The frozen control returned no usable allocation measurement. Mono used memory rose 44 KiB from restart zero to ten. Both snapshots succeeded.
+- Audit with `rg 'OnGUI|IMGUIContainer|GUIStyle|GUIContent|Event.current|\bGUI\.' Assets -g '*.cs'`. No matches. Run `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Keep the exhaustive visual audit open for brief notices, tooltips and physical device acceptance.
