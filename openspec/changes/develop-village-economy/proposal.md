@@ -6,6 +6,8 @@ Give players the pleasure of recognising a problem, trying a change and watching
 
 ## What Changes
 
+Use the [village economy roadmap](../../village-economy-roadmap.md) for the current delivery order and acceptance checks. The original proposal below groups work by capability.
+
 This is a proposal for staged implementation. Start with **one bread shortage and one useful research choice**. Let a player inspect yesterday, follow a delivery, choose a study or leave it to Liv, and compare the next day. Prove this with the existing farm, windmill, bakery and school before expanding the catalogue.
 
 | Order | Player outcome | Acceptance scenarios |
