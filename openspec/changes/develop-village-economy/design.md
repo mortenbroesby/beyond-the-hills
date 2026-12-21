@@ -91,3 +91,9 @@ Decisions 16–18, 20, 23 and 28. Extend EconomyDay with small per-resource coun
 Use edible portions for the food trend. Each loaf counts twice, including the half left by an odd number of diners. Count packed supper separately from ordinary stores. Record roots and catches when added to public food, bread at the bakery and material batches when made. Count processing inputs, construction and service at consumption. Smoking converts two fresh fish into three portions. The food trend includes carried loaves. The supper preview uses only food available now.
 
 Use the current report frame with touch controls, a seven-day table and a selected day's reconciliation. Compare the completed period separately from today. Keep Runa's controls, existing Goods and Bread links and daily stock reports. No simulation step, balance or version policy changes.
+
+## 1c · Before ordering another building
+
+Decisions 11, 12, 16–18 and 27. Derive a read-only projection from shared stock, the existing supplier safeguard, unfinished sites and outbound building cargo. Count staged and travelling units once. A supplier waiting for its own plank uses its protection rather than adding a second commitment. Show the remaining safeguard separately. Count paused sites in the project browser, excluding their outstanding costs from active demand. The unstarted supply camp is not an order. A bridge plank is withdrawn on dispatch and has no competing unpaid demand. Keep it separate from building loads.
+
+Offer Projects from Village Overview and the placement preview. Show hall or camp stock, delivered, on the way, still to send, protection and surplus or shortage. Inspect individual project costs and open their existing site controls. A preview includes its incremental cost without placing a site. Closing returns to the caller with rotation and target intact. No new queue, simulation or saved state. Do not promise dispatch order or timing.

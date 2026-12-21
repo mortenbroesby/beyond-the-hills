@@ -125,3 +125,9 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - Integrated 43470a7. Refined zinc and gold now count as used after trade. The full Release suite passed again (83 output lines). Both `flows` and `supper` passed again on both layouts. Compare [phone](../../../captures/Economy/FoodWeek.png) and [desktop](../../../captures/Economy/PlankWeek.png). The Unity scenario submits bound buttons. Physical touch and public Trends remain open.
 - Village Lab `run`, `compare` and `replay` on opening.json with all three difficulties, seeds 7 and 17 and all four maps. Before the gold-tool correction, all 120 days matched 43470a7 except the expected save fingerprint (`dawn.state`). Replay matched all 24 cases including fingerprints. Merged 3045793 and repeated both layouts including `work-menu` for Runa.
 - Review on [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) found an extra quarry stone awarded after batch accounting. Include the gold pickaxe bonus in the same calculation as milling and sawing. Check both stones at completion and after pickup. See PR checks for the final head. Strict validation and cumulative coverage passed. Public verification remains pending. Next compare pending project demand with free stock before ordering a cottage (1c).
+
+## Village economy roadmap · 1c
+
+- [ ] 1c.1 Derive site and village commitments with protected timber, dispatch, delivery, pause, recovery, cancellation and completion tests.
+- [ ] 1c.2 Show supply consequences before confirmation and open the project browser from Overview and preview. Preserve the plan on return and link to unfinished sites.
+- [ ] 1c.3 Verify the simulated outcomes, save and replay, both player layouts, strict validation and roadmap evidence. Keep public and owner acceptance separate.

@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. Check **1a** and **1b** on the public player when the release queue catches up. Next show construction commitments in **1c**.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. The public player passed **1a** and **1b**. Current focus is **1c**, construction commitments.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -31,8 +31,8 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 
 ## 1. Read the village
 
-- [ ] **1a · Next supper.** One tap from Village shows how many diners can eat, what is missing, full suppers stored and a route to the food chain. Distinguish packed food, food en route and public stores. After 20:00 show the actual meal and the next one separately.
-- [ ] **1b · Daily flows.** Show seven completed days of production, consumption and net change for food and materials. Keep partial days and missing history explicit. Separate trade, gifts and losses. Reconcile transfers and odd portions against the real ledger.
+- [x] **1a · Next supper.** One tap from Village shows how many diners can eat, what is missing, full suppers stored and a route to the food chain. Distinguish packed food, food en route and public stores. After 20:00 show the actual meal and the next one separately.
+- [x] **1b · Daily flows.** Show seven completed days of production, consumption and net change for food and materials. Keep partial days and missing history explicit. Separate trade, gifts and losses. Reconcile transfers and odd portions against the real ledger.
 - [ ] **1c · Construction.** Compare free planks and stone with unfinished demand. Show what is delivered, in transit and still needed before confirming another order. Link shortages to the affected projects.
 
 **Pass** when a player with hints off can explain tonight’s shortfall, the recent trend and the cost of the next cottage from a phone or desktop. Include an example where a stocked village is running down and an empty store is recovering.
@@ -88,7 +88,8 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 
 | Increment | OpenSpec | Main | Live | Acceptance and next action |
 | --- | --- | --- | --- | --- |
-| 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | Pending | [WebGL retry](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50835018431/attempts/2) built v161. Chrome passed locally on both layouts. Pages skipped the superseded commit. Verify the next public release. |
-| 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) in review | Pending | [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png). Both player layouts passed. Verify the public report. |
+| 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | v170 | Easy packed 8/8 on desktop, Hard short 8/8 on phone. Both reached Bread report and Goods. |
+| 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) · 180738f | [v170](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50844501168) | Live Chrome at 1280×720 and 390×844 simulated touch reached Trends, planks and back. [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png) in the Mac scenario. |
+| 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | In progress | Pending | Verify the proposed cost against active orders and timber reserves. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.
