@@ -128,7 +128,7 @@ namespace Hills
             Sprite(new Rect(x,y,side,side),tools,crop);
         }
 
-        // Tools/carve-controls.py lays out slate, highlight, gold, disabled and shadow.
+        // Tools/carve-controls.py lays out slate, highlight, primary, warning and shadow.
         static int Finish(Color fill) => fill==Pine ? 0 : fill==Moss ? 1 : fill==Gold ? 2 : fill==Walnut ? 3 : 4;
 
         void Well(Rect r,Color fill,int index)
@@ -137,33 +137,27 @@ namespace Hills
             Sprite(r,carved,new Rect(688+112*(index%3),2+100*Finish(fill),100,96));
         }
 
-        static readonly Color Umber=new Color32(99,49,16,255);
-
-        void AmberAction(Rect r,string text,int size,bool held)
+        // Clip the same 24 source pixels from either end as the retained dialogs.
+        // Overlap the centre slightly to avoid seams at fractional scales.
+        void PaintedFace(Rect r,int row)
         {
-            // Sink the face into its foot without scaling the corner cuts.
-            float travel=held ? r.height/8 : 0;
-            float y=r.y+travel,h=r.height-travel,sourceH=held ? 84 : 96;
-            float cap=Min(r.width*.19f,r.height*.47f);
-            Sprite(new Rect(r.x+cap-1,y,r.width-2*cap+2,h),carved,new Rect(730,202,240,sourceH));
-            Sprite(new Rect(r.x,y,cap,h),carved,new Rect(688,202,44,sourceH));
-            Sprite(new Rect(r.xMax-cap,y,cap,h),carved,new Rect(968,202,44,sourceH));
-
-            float top=y-r.height*.075f,stroke=Max(1.25f,size*.075f);
-            Label(r.x-stroke,top,r.width,r.height,text,size,true,Umber);
-            Label(r.x+stroke,top,r.width,r.height,text,size,true,Umber);
-            Label(r.x,top-stroke,r.width,r.height,text,size,true,Umber);
-            Label(r.x,top+stroke*1.35f,r.width,r.height,text,size,true,Umber);
-            Label(r.x,top,r.width,r.height,text,size,true,Cream);
+            float v=2+row*100;
+            if(r.width<=r.height*1.35f)
+            {
+                Sprite(r,carved,new Rect(2,v,100,96));
+                return;
+            }
+            float cap=Min(14,r.height*.25f);
+            Sprite(new Rect(r.x+cap-1,r.y,r.width-2*cap+2,r.height),carved,new Rect(322,v,340,96));
+            Sprite(new Rect(r.x,r.y,cap,r.height),carved,new Rect(300,v,24,96));
+            Sprite(new Rect(r.xMax-cap,r.y,cap,r.height),carved,new Rect(660,v,24,96));
         }
 
         void Inset(Rect r,Color fill)
         {
             if(Event.current.type!=EventType.Repaint) return;
-            // The knowledge tree uses an ivory plaque with dark lettering.
             if(fill==Cream) { Box(r,Cream,4); return; }
-            // Information panels need quiet edges at any aspect ratio. Scaling
-            // a button to their height puts the bevel underneath the text.
+            if(fill==Gold) { Box(r,new Color32(217,194,146,255),4); return; }
             if(r.height>=90)
             {
                 bool hot=fill==Moss;
@@ -172,31 +166,28 @@ namespace Hills
                     hot ? new Color32(53,80,106,255) : new Color32(37,52,71,255),4);
                 return;
             }
-            float v=2+100*Finish(fill);
-            if(r.width<136 || r.height>64)
+            if(fill==Walnut)
             {
-                bool square=r.width<r.height*1.5f;
-                Sprite(r,carved,new Rect(square ? 2 : 106,v,square ? 100 : 190,96));
+                Box(r,new Color32(36,47,59,255),5);
                 return;
             }
-            if(r.width<=r.height*5)
-            {
-                Sprite(r,carved,new Rect(300,v,384,96));
-                return;
-            }
-            float cap=Min(12,r.height*.3f);
-            // Overlap two logical pixels so fractional HUD scaling cannot
-            // leave a hairline between the carved ends and the centre.
-            Sprite(new Rect(r.x+cap-2,r.y,r.width-2*cap+4,r.height),carved,new Rect(328,v,328,96));
-            Sprite(new Rect(r.x,r.y,cap,r.height),carved,new Rect(300,v,32,96));
-            Sprite(new Rect(r.xMax-cap,r.y,cap,r.height),carved,new Rect(652,v,32,96));
+            PaintedFace(r,Finish(fill));
+        }
+
+        void ToolFace(Rect r,bool hot,bool selected=false)
+        {
+            if(Event.current.type!=EventType.Repaint) return;
+            Box(r,selected ? Gold : hot ? Cream : new Color32(75,101,110,255),4);
+            float edge=selected ? 2 : 1;
+            var inner=new Rect(r.x+edge,r.y+edge,r.width-2*edge,r.height-2*edge);
+            Sprite(inner,carved,new Rect(20,selected ? 220 : hot ? 120 : 20,64,60));
         }
 
         bool Command(float x,float y,int tile,string title,PlotKind? work=null)
         {
             Rect r=new Rect(x,y,80,68);
             bool hover=r.Contains(Event.current.mousePosition) && !Input.touchSupported;
-            Inset(new Rect(x+3,y+1,74,66),work==gardenTool?Moss:hover?Pine:Walnut);
+            ToolFace(new Rect(x+3,y+1,74,66),hover,work==gardenTool);
             float size=hover ? 44 : 39;
             float left=r.center.x-size*.5f,top=y+24-size*.5f;
             if(work==PlotKind.Sapling) Sprite(new Rect(left,top,size,size),nordic,ValleyWorld.Nordic[5]);

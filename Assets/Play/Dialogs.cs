@@ -50,27 +50,24 @@ namespace Hills
             if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
-            bool confirm=panel==Panel.StartOver || panel==Panel.Remove || panel==Panel.Quit;
-            float width=narrow ? 330 : confirm || panel==Panel.Settings ? 440 : 612;
-            float height=confirm ? 208 : panel==Panel.Settings && !playing ? 354 : 492;
+            float width=narrow ? 330 : 612;
+            const float height=492;
             float x=(W-width)/2,y=(H-height)/2;
             StonePanel(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",Panel.StartOver=>"New valley",Panel.Remove=>"Remove building",
+                Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 Panel.Council=>"Village council",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods or Panel.Bread=>12,Panel.Settings=>14,
-                Panel.StartOver=>8,Panel.Remove=>10,_=>7
+                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods or Panel.Bread=>12,
+                _=>7
             };
-            if(panel!=Panel.Settings) Lintel(x,y+1,width);
+            Lintel(x,y+1,width);
             Emblem(x+6,y+5,42,emblem);
-            bool settings=panel==Panel.Settings;
-            Label(x+48,y,width-96,settings?31:52,title,narrow?22:27,true,Gold);
-            if(settings) Label(x+48,y+29,width-96,21,VersionLabel,15,true);
+            Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
             Inlay(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
@@ -88,27 +85,6 @@ namespace Hills
                     break;
                 case Panel.Tutorials:
                     TutorialMenu(x,y,width);
-                    break;
-                case Panel.Settings:
-                    Preferences(x,y,width);
-                    break;
-                case Panel.StartOver:
-                case Panel.Remove:
-                case Panel.Quit:
-                    Label(x,y,width,72,panel==Panel.StartOver?"Replace your saved settlement with a new valley?":
-                        panel==Panel.Remove?(town.Sites[site].HasBelongings ? "Empty all chests before demolition." : town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
-                    if(Button(x,y+86,width/2-4,"Go back")) Back();
-                    else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true,panel!=Panel.Remove || !town.Sites[site].HasBelongings))
-                    {
-                        if(panel==Panel.Quit) Application.Quit();
-                        else if(panel==Panel.Remove)
-                        {
-                            if(!town.Sites[site].Complete) town.Cancel(site);
-                            else if(!town.Demolish(site)) Notice("Cannot demolish this workshop yet.");
-                            Deselect(); Map();
-                        }
-                        else Open(Panel.Maps);
-                    }
                     break;
                 case Panel.Goods: GoodsReport(x,y,width); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
@@ -206,44 +182,8 @@ namespace Hills
         static void TogglePreference(string key,ref bool value)
         {
             value=!value;
-            if(key==null) return;
             PlayerPrefs.SetInt(key,value?1:0);
             PlayerPrefs.Save();
-        }
-
-        void Preferences(float x,float y,float width)
-        {
-            void Toggle(string name,string key,ref bool value,int i)
-            {
-                var row=new Rect(x,y+i*44,width,44);
-                bool hover=!Input.touchSupported && row.Contains(Event.current.mousePosition);
-                Label(x,row.y,width-96,48,name,18,true,hover?Gold:Cream);
-                float left=row.xMax-90;
-                Inset(new Rect(left,row.y+5,86,39),value?Moss:Walnut);
-                Label(left+(value?2:33),row.y+4,51,39,value?"On":"Off",16,true);
-                Box(new Rect(left+(value?52:5),row.y+10,29,27),value?Gold:Cream,13);
-                if(GUI.Button(row,GUIContent.none,GUIStyle.none))
-                    TogglePreference(key,ref value);
-            }
-            Toggle("Music","music",ref music,0);
-            Toggle("Nature sounds","nature",ref nature,1);
-            Toggle("Reduce motion","less-motion",ref reduced,2);
-            Toggle("Reverse wheel zoom","reverse",ref reverse,3);
-            bool enabled=playing ? town.Planning : autoBuild;
-            Toggle("Automatic building",null,ref enabled,4);
-            if(!playing) autoBuild=enabled;
-            else if(enabled!=town.Planning && !town.SetPlanning(enabled)) Notice("Choose a steward in Council.");
-            Box(new Rect(x+6,y+223,width-12,1),Brass,0);
-            if(playing)
-            {
-                if(Button(x,y+230,width/2-4,"Save now") && Save()) Notice("Valley saved");
-                if(Button(x+width/2+4,y+230,width/2-4,"Restore save",false,saved!=null)) { StartValley(saved); return; }
-                Label(x,y+278,width,38,saved==null?"Autosave every minute of valley time":"Last save   /   "+saved.When,16);
-                if(Button(x,y+320,width,"Save and return to title") && Save()) { ClearScene(); Open(Panel.Title); return; }
-            }
-            float bottom=y+(playing?378:230);
-            if(Button(x,bottom,width/2-4,"About & roadmap",size:narrow?15:17)) OpenRoadmap();
-            if(Button(x+width/2+4,bottom,width/2-4,playing?"Resume valley":"Back",true)) Back();
         }
 
         void WorkshopPicture(int i,Rect dest,Site building=null,bool locked=false)

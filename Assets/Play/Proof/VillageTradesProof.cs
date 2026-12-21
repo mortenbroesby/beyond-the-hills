@@ -228,6 +228,10 @@ namespace Hills
                     Advance(15);
                     if(town.Available(Good.Grain)!=1 || town.GrainSeeds!=1 || !town.ValidForaging())
                         throw new Exception("One grain and seed after suspension");
+                    town.Suspend(1);
+                    SelectSite(1,true);
+                    toast="";
+                    Shot("FarmControls");
                     Debug.Log("VALLEY farm roles, replacement and loaded recovery passed");
                     return ProofAction.Hold;
                 case 529:

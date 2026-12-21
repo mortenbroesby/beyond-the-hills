@@ -51,7 +51,7 @@ namespace Hills
         void ForestryButtons(Site s,float x,float y)
         {
             bool lodge=s.Kind==Kind.Forester;
-            if(Button(x,y+200,100,"Demolish",size:16)) Open(Panel.Remove);
+            if(Button(x,y+200,100,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
             if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingForest=true;
             if(lodge)
             {
@@ -83,7 +83,7 @@ namespace Hills
             if(fishing && Button(x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15))
                 town.Prioritize(site);
             if(Button(x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
-            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16)) Open(Panel.Remove);
+            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
         }
 
         int furnitureTarget;
@@ -159,7 +159,7 @@ namespace Hills
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
             if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-            if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+            if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
         }
     }
 }

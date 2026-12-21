@@ -69,16 +69,17 @@ namespace Hills
         void RoleHeader()
         {
             float x=8, end=W-8;
-            if(narrow) Card(x,8,W-16,58);
+            if(narrow) HudPanel(x,8,W-16,58);
             else
             {
-                Card(x,8,198,58);
-                Card(end-240,8,240,58);
+                HudPanel(x,8,198,58);
+                HudPanel(end-240,8,240,58);
             }
             bool resident=Personal;
             float switchX=end-232, labelWidth=narrow ? switchX-x-50 : 138;
             if(resident) Portrait(town.Controlled,x+6,13,44);
-            else Emblem(x+6,15,42,7);
+            else if(Event.current.type==EventType.Repaint)
+                Sprite(new Rect(x+10,18,36,36),carved,new Rect(688,202,96,96));
             Label(x+48,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
             Label(x+48,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
             Box(new Rect(x+53,55,labelWidth-12,3),Ink,1);

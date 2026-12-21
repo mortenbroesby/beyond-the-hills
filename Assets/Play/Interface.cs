@@ -9,6 +9,7 @@ namespace Hills
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
         Texture2D morning,morningWide,harvest,nordic,workshops,riverside;
+        Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
@@ -83,6 +84,21 @@ namespace Hills
         }
         void Box(Rect r,Color color,float radius=10) =>
             GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,0,radius);
+        // Keep the landscape visible outside the controls. Register the whole
+        // backing so gaps between buttons cannot issue a movement command.
+        void HudPanel(float x,float y,float width,float height,float header=0)
+        {
+            if(Event.current.type!=EventType.Repaint) return;
+            var bounds=new Rect(x,y,width,height);
+            zones.Add(bounds);
+            Box(bounds,new Color32(14,25,32,247),6);
+            Box(new Rect(x+1,y+1,width-2,height-2),new Color32(159,141,104,255),5);
+            Box(new Rect(x+2,y+2,width-4,height-4),new Color32(25,41,50,255),4);
+            if(header<=0) return;
+            Box(new Rect(x+3,y+3,width-6,header-3),new Color32(34,58,68,255),3);
+            Box(new Rect(x+3,y+header,width-6,1),new Color32(113,111,90,255),0);
+        }
+
         void Card(float x,float y,float w,float h)
         {
             Rect r=new Rect(x,y,w,h);
@@ -121,32 +137,16 @@ namespace Hills
             else GUI.Label(rect,content,font);
             if(dense) GUI.matrix=matrix;
         }
-        Rect pressedButton;
-        int buttonOwner;
-
-        bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44)
+        bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44,bool destructive=false)
         {
             var r=new Rect(x,y,w,h);
             var e=Event.current;
             bool hot=enabled && r.Contains(e.mousePosition);
-            bool down=hot && e.type==EventType.MouseDown && GUIUtility.hotControl==0;
-            // Keep the original IMGUI hit area even while the face moves.
             bool clicked=enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
-            if(down && GUIUtility.hotControl!=0)
-            {
-                pressedButton=r;
-                buttonOwner=GUIUtility.hotControl;
-            }
             if(e.type!=EventType.Repaint) return clicked;
-            bool held=hot && pressedButton==r && buttonOwner!=0 && buttonOwner==GUIUtility.hotControl;
-            if(enabled && active)
-            {
-                AmberAction(r,s,size,held);
-                return clicked;
-            }
-            if(held) { r.y+=2; r.height-=2; }
-            Inset(r,!enabled?Walnut:hot?Moss:Pine);
-            Label(x,r.y,w,r.height,s,size,true,enabled ? Cream : new Color32(163,173,189,255));
+            if(enabled) PaintedFace(r,destructive ? 3 : hot ? 1 : active ? 2 : 0);
+            else Inset(r,Walnut);
+            Label(x,y,w,h,s,size,true,!enabled ? new Color32(163,173,189,255) : hot ? new Color32(255,230,167,255) : Cream);
             return clicked;
         }
         void OnGUI()
@@ -160,23 +160,22 @@ namespace Hills
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
             labelIndex=0;
             LayoutHud();
-#if VALLEY_SETTINGS_TRIAL
-            if(toolkitSettings && panel==Panel.Settings && !playing) return;
-#endif
+            if(GroupedPanel) return;
             if(!playing)
             {
-                GUI.DrawTexture(fullScreen,Screen.height>=Screen.width ? morning : morningWide,ScaleMode.ScaleAndCrop);
+                GUI.DrawTexture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
                 if(panel==Panel.Title) Landing();
             }
             else
             {
                 if(panel==Panel.Map) Hud();
             }
+            if(GroupedPanel) return;
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Setup) ValleySetup();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
-            if(ShowingNotice && (panel==Panel.Map || panel==Panel.Settings))
+            if(ShowingNotice && panel==Panel.Map)
             {
                 font.font=lettering;
                 font.fontSize=16;
@@ -298,7 +297,7 @@ namespace Hills
         void Orders()
         {
             float x=(W-328)/2,height=Personal ? 404 : 266,y=H-height-38;
-            StonePanel(new Rect(x,y,328,height));
+            HudPanel(x-8,y-5,344,height+12,49);
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
             Label(x+52,y,224,45,Personal ? town.Workers[town.Controlled].Name+"’s tools" : "Village services",21,true,Gold);
@@ -372,7 +371,7 @@ namespace Hills
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
-            StonePanel(new Rect(x-6,y-3,328,256));
+            HudPanel(x-10,y-5,336,260,94);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
 
             void Heading(string name,string status,int size=22)
@@ -382,7 +381,7 @@ namespace Hills
                 Label(x+87,y+7,176,35,name,size,true,Gold);
                 Label(x+87,y+40,214,44,status,16);
                 font.alignment=old;
-                Box(new Rect(x+5,y+89,306,1),Brass,0);
+
             }
 
             void Detail(int icon,string text)
@@ -519,7 +518,7 @@ namespace Hills
                 Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
                 if(Button(x,y+150,316,"Village knowledge",true)) OpenKnowledge();
                 if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-                if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+                if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
                 return;
             }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
@@ -546,14 +545,14 @@ namespace Hills
                 }
                 if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
                 if(Button(x,y+200,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
-                if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+                if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
                 return;
             }
             if(s.Complete && s.Kind==Kind.Warehouse)
             {
                 Label(x,y+94,316,46,$"Village · {town.PublicSlots} public slots",17,true,Gold);
                 if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
-                if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
+                if(Button(x,y+200,316,"Demolish",destructive:true)) Open(Panel.Remove);
                 return;
             }
             if(s.Complete && s.Kind==Kind.Cottage)
@@ -561,7 +560,7 @@ namespace Hills
                 string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
                 Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
                 if(Button(x,y+150,316,"Meals and homes",true)) Open(Panel.Daily);
-                if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
+                if(Button(x,y+200,316,"Demolish",destructive:true)) Open(Panel.Remove);
                 return;
             }
             bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
@@ -603,11 +602,11 @@ namespace Hills
             if(!s.Complete)
             {
                 CrewButton(site,x,y+200,155);
-                if(Button(x+161,y+200,155,"Cancel build",size:16)) Open(Panel.Remove);
+                if(Button(x+161,y+200,155,"Cancel build",size:16,destructive:true)) Open(Panel.Remove);
                 return;
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
-            if(Button(x,y+200,(bakery || farm)?110:316,"Demolish")) Open(Panel.Remove);
+            if(Button(x,y+200,(bakery || farm)?110:316,"Demolish",destructive:true)) Open(Panel.Remove);
             if(farm)
             {
                 if(Button(x+116,y+200,72,"Staff",false,!s.Suspended,16)) staffingFarm=true;
