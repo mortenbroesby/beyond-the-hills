@@ -523,7 +523,7 @@ namespace Hills
             }
             else if(Personal && gardenTool==PlotKind.Plant)
             {
-                if(Button(x,y+31,63,"Plant",true,ready,15)) ConfirmSpot();
+                if(Button(x,y+31,63,"Plant",true,ready,15)) { ConfirmSpot(); return; }
                 int row=ready ? town.RowLength(gardenCell.Value.x,gardenCell.Value.y,gardenTool,seed) : 0;
                 if(row>1)
                 {

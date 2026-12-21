@@ -1,11 +1,19 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void GardenPress(string name)
+        {
+            RefreshScreen();
+            SubmitButton(hitLayer.Q<ScreenAction>(name) ?? throw new Exception("Missing garden button "+name));
+            RefreshScreen();
+        }
+
         ProofAction CheckResidentsAndCrops()
         {
             switch(frame)
@@ -92,11 +100,11 @@ namespace Hills
                     Shot("SeedChoices");
                     return ProofAction.Hold;
                 case 701:
-                    ChooseCrop(Crop.Turnip);
-                    Choose(PlotKind.Hoe);
+                    GardenPress("Turnip 18s");
+                    GardenPress("Hoe row");
                     Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(6),Town.FineCentre(6))));
                     if(gardenCell!=new Vector2Int(6,6) || town.HasTarget) throw new Exception("Hoe preview");
-                    ConfirmSpot(row:true);
+                    GardenPress("Hoe 3 squares");
                     Advance(10);
                     if(town.Plots.Count!=3 || town.MixedSeeds!=3 || gardenTool!=PlotKind.Plant ||
                         gardenCell!=new Vector2Int(6,6)) throw new Exception("Prepared soil");
@@ -105,7 +113,7 @@ namespace Hills
                     Shot("PreparedRow");
                     return ProofAction.Hold;
                 case 702:
-                    ConfirmSpot(row:true);
+                    GardenPress("Sow 3");
                     for(int i=0;i<200 && town.MixedSeeds==3;i++) town.Tick(.05f);
                     if(!town.HasTarget || town.MixedSeeds!=2 || !Save()) throw new Exception("Save short row");
                     StartValley(saved);
@@ -131,7 +139,13 @@ namespace Hills
                     Advance(55);
                     if(town.Roots!=3 || town.MixedSeeds!=3 || town.Plots.Count!=0)
                         throw new Exception("Finish row by focus");
-                    Debug.Log("VALLEY short row, restore, hand and focus deliveries passed");
+                    town.Hold();
+                    ChooseCrop(Crop.Wheat);
+                    GardenPress("Plant");
+                    if(!WalkingMode || gardenCell.HasValue || !town.HasTarget) throw new Exception("Single plant command");
+                    Advance(10);
+                    if(town.Plots.Count!=1 || town.GrainSeeds!=3) throw new Exception("Single plant arrival");
+                    Debug.Log("VALLEY crop buttons, short row, restore, hand and focus deliveries passed");
                     return ProofAction.Hold;
                 case 705:
                     return ProofAction.Finish;
