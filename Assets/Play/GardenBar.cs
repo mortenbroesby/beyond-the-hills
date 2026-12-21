@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell fir","Gather"};
+        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather"};
         static readonly int[] GardenIcons={4,5,6,8,9,10,10,5,6,12};
         static readonly PlotKind[] Decorations={PlotKind.Flowers,PlotKind.Fence,PlotKind.Stone,PlotKind.Clear};
         string spotIssue;
@@ -343,7 +343,7 @@ namespace Hills
                 if(town.HasTarget || worker.Cargo!=Good.None) detail=worker.Status;
                 else if(gardenTool==PlotKind.Gather) detail=town.Finds.Count==0 ? "Look for a new patch at dawn" :
                     town.FindAt(-3,-3)!=null ? "Look near the hall for Seeds" : "Explore for patches marked Seeds";
-                else if(gardenTool==PlotKind.Fell) detail=town.Trees.Count==0 ? "Plant a fir to start a new grove" : "Tap Fell at the base of a mature fir";
+                else if(gardenTool==PlotKind.Fell) detail=town.Trees.Count==0 ? "Plant a fir to start a new grove" : "Tap Fell at the base of a mature tree";
                 else if(gardenTool==PlotKind.Plant || gardenTool==PlotKind.Sapling)
                     detail=$"Seeds left   ·   Grain {town.GrainSeeds}    Fir {town.FirSeeds}";
             }

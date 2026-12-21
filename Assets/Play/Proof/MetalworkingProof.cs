@@ -58,7 +58,14 @@ namespace Hills
                     Advance(22);
                     if(town.Charcoal!=0 || town.Iron!=2 || town.Ore!=0) throw new Exception("Fuel economy");
                     Debug.Log("VALLEY paired metalworking and mid-smelt recovery passed");
-                    return ProofAction.Finish;
+                    BeginValley();
+                    town.Trees.Clear();
+                    foreach(var lesson in new[]{Study.Sawing,Study.Nursery,Study.Joinery,Study.Hospitality,Study.Handcarts})
+                        SeedStudy(lesson);
+                    OpenKnowledge();
+                    inspected=Study.Joinery;
+                    Shot("VillageTrades");
+                    return ProofAction.Hold;
             }
             return ProofAction.Advance;
         }

@@ -244,7 +244,7 @@ namespace Hills
 
         void WorkshopPicture(int i,Rect dest,Site building=null,bool locked=false)
         {
-            if(Town.Furnace((Kind)i))
+            if(i>=(int)Kind.Kiln)
             {
                 if(Event.current.type==EventType.Repaint) GUI.DrawTexture(dest,world.BuildChoice((Kind)i));
                 return;
@@ -282,7 +282,8 @@ namespace Hills
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.School,Kind.Kiln,Kind.Blacksmith,null,Kind.Fishery,Kind.Warehouse
+            Kind.Bakery,Kind.Cottage,Kind.School,Kind.Kiln,Kind.Blacksmith,
+            Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
         };
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
         float buildOffset;
@@ -307,6 +308,7 @@ namespace Hills
                 if(Projects[i] is Kind kind)
                 {
                     if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
+                    else if(kind==Kind.HaulingPost && town.PostIndex>=0) SelectSite(town.PostIndex,true);
                     else if(kind==Kind.School && town.SchoolIndex>=0) SelectSite(town.SchoolIndex,true);
                     else PlaceMode(kind);
                 }
@@ -363,14 +365,14 @@ namespace Hills
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
                 float left=row.x+96, span=row.width-102;
-                Caption(left,row.y+8,span,26,name,project==Kind.School?17:20,locked?Color.white:Gold);
+                Caption(left,row.y+8,span,26,name,project==Kind.School || project==Kind.Forester?17:20,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
                     Caption(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,Color.white);
                     continue;
                 }
-                if(project==Kind.School && town.SchoolIndex>=0)
+                if((project==Kind.School && town.SchoolIndex>=0) || (project==Kind.HaulingPost && town.PostIndex>=0))
                 {
                     Caption(left,row.y+60,span,34,"View site",16,Gold);
                     continue;

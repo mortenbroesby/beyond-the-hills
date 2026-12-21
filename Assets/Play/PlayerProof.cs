@@ -270,6 +270,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
+            <= 518 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

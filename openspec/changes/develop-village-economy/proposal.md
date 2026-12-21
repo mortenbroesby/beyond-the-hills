@@ -40,3 +40,6 @@ Future work touches the independent simulation, saves, world feedback, controls,
 ## Milestone three selection · 20 December 2026
 
 The owner selected five buildings. [The five workplaces](design.md#five-workplaces) start with a playable charcoal kiln and blacksmith together. The nursery, carpenter and tavern are planned next. Other buildings suggested earlier remain ideas. The first pair demonstrates work and deliveries at real sites without requiring a redesign of every store.
+
+## Four village trades
+Replace the proposed standalone nursery with a forester's lodge. Deliver the carpenter, hauling post, tavern and lodge as the next playable part of milestone three. Defer resin. Preserve the existing seed study, early hauling and the ability to play without these buildings.
