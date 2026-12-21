@@ -143,6 +143,7 @@ namespace Hills
         void OnApplicationPause(bool hidden) { if(hidden && playing && !proof) Save(); }
         void OnApplicationQuit() { if(playing && !proof) Save(); }
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
+        bool growthBread;
         void Open(Panel p)
         {
             requested=default;
@@ -154,6 +155,7 @@ namespace Hills
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
             steering=false; stickInput=Vector2.zero;
+            if(p!=Panel.Bread && p!=Panel.Chain) growthBread=false;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -176,6 +178,7 @@ namespace Hills
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
             if(panel==Panel.Trends) { Open(Panel.Overview); return; }
             if(panel==Panel.Chain) { OpenBread(page); return; }
+            if(panel==Panel.Bread && growthBread) { Open(Panel.Growth); return; }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }

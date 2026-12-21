@@ -102,7 +102,9 @@ namespace Hills
             return true;
         }
 
-        public int GoalSuppers => FullSuppers(BedGoal,false);
+        public int GoalDiners => Math.Max(Villagers,BedGoal);
+        public int GoalSuppers => FullSuppers(GoalDiners,false);
+        public int MissingLoaves(int diners) => Math.Max(0,StoredLoavesNeeded(diners)-Available(Good.Bread));
         public bool CanExpand => BedGoal>0 && SquareOpen && BedGoal>Beds+PlannedBeds() &&
             FullSuppers(Math.Min(Beds+2,BedGoal),false)>0;
 

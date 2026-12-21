@@ -27,6 +27,13 @@ static class GrowthChecks
     {
         var t=Start(false);
         Check(!t.NextOrder().Ready && t.SetBedGoal(0) && t.ValidSquare(),"Manual control");
+        t.SetBedGoal(12);
+        Check(t.PackedSupper && t.GoalSuppers==0 && t.MissingLoaves(12)==6,"Opening pack cannot feed arrivals");
+        t.Fish=1;
+        t.Berries=1;
+        t.Roots=1;
+        t.SetStock(Good.Bread,3);
+        Check(t.MissingLoaves(9)==0 && t.MissingLoaves(12)==2 && t.GoalSuppers==0,"One more diner before the whole goal");
         t.BedGoal=31;
         Check(!t.ValidSquare(),"Reject invalid target");
 
@@ -84,6 +91,15 @@ static class GrowthChecks
                 Check(JsonSerializer.Serialize(copy,fields)==JsonSerializer.Serialize(t,fields),"Replay after restore");
                 t=JsonSerializer.Deserialize<Town>(bytes,fields);
                 Check(t.ValidEconomy() && t.ValidHomes() && t.ValidSquare() && !t.StressTest && t.BedGoal==32,"Restore");
+            }
+            if(t.Villagers==31)
+            {
+                var stalled=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,fields),fields);
+                stalled.SetStock(Good.Bread,13);
+                Check(stalled.Beds==32 && stalled.MissingLoaves(32)==3 && stalled.GoalSuppers==0 &&
+                    !stalled.WelcomeVisitor(false),"Beds alone do not secure a welcome");
+                stalled.SetBedGoal(12);
+                Check(stalled.GoalDiners==31 && stalled.GoalSuppers==0,"Never undercount existing residents");
             }
             if(t.Villagers==32)
             {

@@ -389,7 +389,7 @@ namespace Hills
         int StoredLoavesNeeded(int diners) => SupperPlan.Cost(diners,Fish,SmokedFish,Berries,Roots);
 
         public string WelcomeIssue => Beds<=Villagers ? "Add beds" :
-            StoredLoavesNeeded(Villagers+1)>Available(Good.Bread) ?
+            MissingLoaves(Villagers+1)>0 ?
             $"Store food for {Villagers+1}" : "";
 
         public bool WelcomeVisitor(bool inPerson)

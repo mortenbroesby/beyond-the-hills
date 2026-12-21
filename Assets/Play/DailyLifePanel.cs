@@ -27,6 +27,25 @@ namespace Hills
 
         static readonly int[] bedGoals={12,16,24,32};
 
+        string WelcomeAdvice(int beds,int planned)
+        {
+            if(town.Villagers==town.Capacity) return "Village full · keep a supper in reserve.";
+            int next=town.Villagers+1;
+            if(beds>=next)
+            {
+                int gap=town.MissingLoaves(next);
+                if(gap>0 && next==town.GoalDiners) return "Bed ready · store food before inviting.";
+                if(gap>0) return gap==1 ? "Next guest needs 1 more loaf." : $"Next guest needs {gap} more loaves.";
+                return town.VisitorWaiting ? $"Meet {town.VisitorName} at the hall." : "Bed and food ready for one more.";
+            }
+            if(beds+planned>=next) return "Wait for a bed to be finished.";
+            if(!town.Planning) return "Place a cottage for the next guest.";
+            if(beds<town.Villagers) return "Mayor houses current neighbours first.";
+            if(beds>=town.BedGoal) return "Raise the goal for another home.";
+            return town.CanExpand ? "Mayor plans homes after workshops." :
+                $"Store a supper for {Min(beds+2,town.BedGoal)} first.";
+        }
+
         void GrowthReport(float x,float y,float width)
         {
             int goal=town.BedGoal, beds=town.Beds, planned=town.PlannedBeds();
@@ -48,21 +67,21 @@ namespace Hills
             }
             else
             {
-                Label(x,y+146,width,32,$"Stored suppers for {goal} · {town.GoalSuppers}",18,true,Gold);
-                Label(x,y+183,width,30,town.Villagers==town.Capacity ? "Village full · keep a supper in reserve." :
-                    beds>=goal ? "Goal reached · review visitors at the hall." :
-                    beds+planned>=goal ? "Wait for the planned beds to be ready." :
-                    !town.Planning ? "Place cottages yourself or delegate." :
-                    beds<town.Villagers ? "Mayor houses current neighbours first." :
-                    town.CanExpand ? "Mayor plans homes after workshops." :
-                    $"Store a supper for {Min(beds+2,goal)} first.",15);
+                int diners=town.GoalDiners, gap=town.MissingLoaves(diners);
+                string missing=gap==1 ? "1 more loaf" : $"{gap} more loaves";
+                Label(x,y+139,width,32,gap>0 ? $"For {diners} · {missing}" :
+                    $"Stored suppers for {diners} · {town.GoalSuppers}",18,true,Gold);
+                Label(x,y+171,width,28,WelcomeAdvice(beds,planned),15);
                 var skill=goal switch {12=>Study.Milling,16=>Study.Joinery,24=>Study.Handcarts,_=>Study.Hospitality};
-                Label(x,y+221,width,32,skill switch {
+                Label(x,y+207,width,32,gap>0 ? "Check grain, flour and oven delays." : skill switch {
                     Study.Milling=>"Stretch the grain harvest.",
                     Study.Joinery=>"Fit more beds into each cottage.",
                     Study.Handcarts=>"Move supplies with a hauling post.",
                     _=>"Give neighbours a tavern."},16);
-                if(Button(x,y+268,width,"Explore "+StudyName(skill),size:16))
+                float half=(width-6)/2;
+                if(Button(x,y+250,half,"Bread report",gap>0,size:15,h:59))
+                { OpenBread(); growthBread=true; return; }
+                if(Button(x+half+6,y+250,half,"Explore\n"+StudyName(skill),size:15,h:59))
                 { OpenKnowledge(); inspected=skill; return; }
             }
             Label(x,y+323,width,35,town.Planning ? "Mayor plans homes. You welcome guests." :
