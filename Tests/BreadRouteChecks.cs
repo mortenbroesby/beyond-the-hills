@@ -267,6 +267,14 @@ static class BreadRouteChecks
         var bad=Copy(booked);
         bad.Workers[6].Product=Good.Flour;
         Check(!bad.ValidBreadRoutes(),"Reject a false pickup");
+        bad=Copy(booked);
+        bad.Workers[6].CarriesSeed=true;
+        Check(!bad.ValidBreadRoutes(),"An empty porter cannot already own a seed");
+        var interrupted=Copy(booked);
+        interrupted.Suspend(2);
+        Check(interrupted.Sites[1].ReadyCount==1 && interrupted.Workers[6].Task==Work.Back &&
+            !FoodDelivery.Reserved(interrupted.Workers,2) && interrupted.ValidBreadRoutes(),
+            "Closing the receiver releases the pickup without taking the harvest");
         booked.Suspend(1);
         Check(booked.Reserved(Good.Grain)==1 && booked.Carried(Good.Grain)==0 && booked.Workers[6].HaulTrip==0,"Cancel before pickup");
         Check(booked.Demolish(1) && booked.GrainSeeds==1 && booked.Reserved(Good.Grain)==1,"Recover uncollected harvest once");
