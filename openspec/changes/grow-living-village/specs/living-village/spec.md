@@ -114,3 +114,21 @@ Village players SHALL be able to keep automatic staffing or appoint an eligible 
 #### Scenario: Restore and release
 - **WHEN** a player restores the same build or suspends or removes a workplace
 - **THEN** valid appointments survive restore, duplicate assignments fail validation and the suspended or removed job releases its worker without losing cargo
+
+### Requirement: Optional farmer and harvester
+A completed farm SHALL offer independent automatic or named staffing for sowing and tending versus harvesting and returning grain.
+#### Scenario: Mixed or named crews
+- **WHEN** a player opens Staff and names one or both workers
+- **THEN** the inspector shows both assignments and the current job or blocker, each named worker handles their role and any automatic role keeps rotating
+- **AND** Runa and workers already appointed elsewhere cannot be selected
+#### Scenario: Busy worker, night and shortage
+- **WHEN** the chosen worker is busy or resting, no worker is available, storage is blocked or seeds are missing
+- **THEN** the farm explains the wait without replacing a named worker or spending seed and resumes when the blocker clears
+#### Scenario: Replace, dismiss or suspend
+- **WHEN** staffing changes during a field trip
+- **THEN** the trip finishes once before the replacement handles that role and Automatic removes only the chosen appointment
+- **AND** suspension releases both roles without losing planted seed or grain already travelling home
+#### Scenario: Save during harvest
+- **WHEN** a player restores during field work or a loaded return
+- **THEN** valid appointments survive and each harvested bed yields one physical grain and one returned seed at the hall only
+- **AND** duplicate, missing, hero or invalid workplace assignments are rejected
