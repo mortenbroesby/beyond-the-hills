@@ -1,0 +1,1 @@
+Use the existing field card, preview, stock checks and two-stage orders. Offer grain, fir, ripe grain and wild seeds together. Surface the next nearby bed only after an explicit repeat choice and successful manual work. Steering or leaving clears the transient choice. Keep single planting, independent gardening and both harvest destinations.
