@@ -1,0 +1,3 @@
+- [ ] 1.1 Test and implement adjacent pack transfers with reservation, recipe, capacity, seed and recovery safeguards.
+- [ ] 1.2 Add rack picking, walking, explicit phone controls, feedback and cancellation.
+- [ ] 1.3 Run simulation, both player layouts, OpenSpec and coverage. Record usage and evidence.
