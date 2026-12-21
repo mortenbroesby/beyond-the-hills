@@ -1,0 +1,4 @@
+- [ ] 1. Persist facing and rotate simulation, travel, roads, recovery and save checks.
+- [ ] 2. Turn models, previews and effects around the yard centre and detail opposite faces.
+- [ ] 3. Add touch and keyboard controls and independent camera tests.
+- [ ] 4. Verify simulation, player views, OpenSpec and record evidence and limits.
