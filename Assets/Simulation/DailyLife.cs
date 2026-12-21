@@ -8,6 +8,7 @@ namespace Hills
     public sealed class RoomChest
     {
         public int Cell;
+        public bool Built;
         public PackSlot[] Slots=new PackSlot[Town.PackSize];
         public bool Empty => Array.TrueForAll(Slots,s=>s.Empty);
     }
@@ -190,6 +191,7 @@ namespace Hills
         public bool BuildChest(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;
+            room.House.Chests.Find(c=>c.Cell==cell).Built=true;
             Take(Good.Plank,1);
             Supply.Shelve();
             return true;

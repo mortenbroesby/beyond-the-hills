@@ -98,8 +98,8 @@ namespace Hills
                     }
                     bool construction=w.SiteIndex>=0 && w.SiteIndex<t.Sites.Count && !t.Sites[w.SiteIndex].Complete;
                     if(w.HammerPickup<0 || w.HammerPickup>Worker.PickupDuration ||
-                        (w.HammerPickup>0 && (!w.BorrowedHammer || w.Task!=Work.Out))) return null;
-                    if(w.BorrowedHammer && (w.Gear==Gear.Hammer || (w.Task!=Work.Back &&
+                        (w.HammerPickup>0 && (!w.BorrowedHammer || (w.Task!=Work.Out && w.Task!=Work.Dismantle)))) return null;
+                    if(w.BorrowedHammer && (w.Gear==Gear.Hammer || (w.Task!=Work.Back && w.Task!=Work.Dismantle &&
                         !(construction && (w.Task==Work.Out || w.Task==Work.Processing))))) return null;
                     if(construction && w.Task==Work.Processing)
                     {
@@ -123,7 +123,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
+                if(!t.ValidDismantling() || !t.ValidSalvage() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }

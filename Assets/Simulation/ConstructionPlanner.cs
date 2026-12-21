@@ -51,7 +51,10 @@ namespace Hills
             }
 
             var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
-            var choice = planner.Choose(Sites, Beds, Villagers, Day);
+            int delayed=0;
+            for(Kind k=Kind.Woodcutter;k<=Kind.Cottage;k++)
+                if(RebuildAfter[(int)k]>VillageTime) delayed|=1<<(int)k;
+            var choice = planner.Choose(Sites, Beds, Villagers, Day,delayed);
             if (choice.Site >= 0)
             {
                 var site = Sites[choice.Site];
@@ -108,7 +111,7 @@ namespace Hills
         // A state records working suppliers and whether the current housing
         // target is met. Search the cheapest sequence of builds, then execute
         // only its first order. Actual deliveries stay with the carriers.
-        Kind PlanBuild(int start, int goal)
+        Kind PlanBuild(int start, int goal, int delayed)
         {
             int wood=Fact(Kind.Woodcutter), timber=wood|Fact(Kind.Sawmill);
             var open = new List<(int Facts,int Cost,Kind First)> { (start,0,Kind.Hall) };
@@ -125,7 +128,7 @@ namespace Hills
                 for(Kind kind=Kind.Woodcutter;kind<=Kind.Cottage;kind++)
                 {
                     int bit=Fact(kind);
-                    if((p.Facts & bit)!=0) continue;
+                    if((p.Facts & bit)!=0 || (p.First==Kind.Hall && (delayed & bit)!=0)) continue;
                     int needs=kind switch
                     {
                         Kind.Woodcutter => 0,
@@ -152,7 +155,7 @@ namespace Hills
         }
 
         public (Kind Project, int Site, bool Ready, string Detail) Choose(
-            IReadOnlyList<Site> sites, int beds, int population, int day)
+            IReadOnlyList<Site> sites, int beds, int population, int day, int delayed=0)
         {
             int facts=0, pending=0;
             for(int i=1;i<sites.Count;i++)
@@ -175,7 +178,7 @@ namespace Hills
                 Site s=sites[pending];
                 bool plank=s.Planks==0 && !supply.CanSpendPlank(s.Kind);
                 bool stone=s.Planks>0 && s.Stones<StoneCost(s.Kind) && supply.Available(Good.Stone)==0;
-                Kind supplier=plank ? PlanBuild(facts,timber) : stone ? Kind.Quarry : Kind.Hall;
+                Kind supplier=plank ? PlanBuild(facts,timber,delayed) : stone && (delayed & Fact(Kind.Quarry))==0 ? Kind.Quarry : Kind.Hall;
                 if(supplier!=Kind.Hall && !HasSite(sites,supplier))
                     return Propose(supplier,$"For {s.Kind}");
                 return (s.Kind,pending,false,$"{s.Kind} · {s.Status}");
@@ -186,8 +189,8 @@ namespace Hills
                 if(beds>=2*day) return (Kind.Cottage,-1,false,"Next cottage tomorrow. Two beds per home.");
                 goal|=Fact(Kind.Cottage);
             }
-            Kind project=PlanBuild(facts,goal);
-            if(project==Kind.Hall) return (project,-1,false,"No feasible construction plan.");
+            Kind project=PlanBuild(facts,goal,delayed);
+            if(project==Kind.Hall) return (project,-1,false,delayed!=0 ? "Waiting a day before replacing removed buildings." : "No feasible construction plan.");
             string purpose=project==Kind.Cottage ? "Two beds" : (facts & timber)!=timber ? "Timber" : "Supper";
             return Propose(project,purpose);
         }
