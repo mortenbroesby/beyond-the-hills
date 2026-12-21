@@ -21,6 +21,15 @@ namespace Hills
                 w.Revision = -1;
             }
             StaffForagers();
+            // Give existing appointments first refusal before general jobs claim idle hands.
+            void ResumeFishing(int i)
+            {
+                var hut=Sites[i];
+                if(hut.Kind==Kind.Fishery && hut.HutFace>=0) StaffHut(hut,i,HutWorker(hut));
+            }
+            if(Priority>0) ResumeFishing(Priority);
+            for(int i=1;i<Sites.Count;i++)
+                if(i!=Priority) ResumeFishing(i);
             CollectBaskets();
             DispatchHall();
             DispatchTimber();
@@ -89,7 +98,7 @@ namespace Hills
         void Assign(int index, WorkerScheduler scheduler)
         {
             Site s = Sites[index];
-            if(s.Kind==Kind.Forager && s.Complete) return;
+            if(s.Complete && (s.Kind==Kind.Forager || (s.Kind==Kind.Fishery && s.HutFace>=0))) return;
             if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
@@ -106,7 +115,7 @@ namespace Hills
                 s.Status = "Two beds";
                 return;
             }
-            var (free, assigned, occupant) = scheduler.Staff(s, index);
+            var (free, assigned, occupant) = scheduler.Staff(s, index, this);
             if (occupant != null)
             {
                 RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :

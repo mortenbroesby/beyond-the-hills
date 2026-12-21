@@ -27,7 +27,7 @@ namespace Hills
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
-                string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.IsForager(w) ? "Forager" : town.Mood(w);
+                string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.HasHut(w,Kind.Fishery) ? "Fisherman" : town.HasHut(w,Kind.Forager) ? "Forager" : town.Mood(w);
                 Label(left+41,top+24,col-42,27,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :

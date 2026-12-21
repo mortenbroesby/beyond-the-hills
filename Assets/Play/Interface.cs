@@ -395,7 +395,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsForager(worker)?" · Forager":town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.HasHut(worker,Kind.Fishery)?" · Fisherman":town.HasHut(worker,Kind.Forager)?" · Forager":town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -469,11 +469,11 @@ namespace Hills
             }
 
             WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
-            if(s.Complete && s.Kind==Kind.Forager)
+            if(s.Complete && s.Kind is Kind.Forager or Kind.Fishery)
             {
-                var assigned=town.Forager(s);
+                var assigned=town.HutWorker(s);
                 Heading(BuildingName(s.Kind),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
-                ForagerPanel(s,x,y);
+                HutPanel(s,x,y);
                 return;
             }
             string activity=s.Suspended?"Suspended":s.Status;
@@ -549,14 +549,6 @@ namespace Hills
                 if(Button(x+272,y+94,44,"+",false,town.Haulers<town.HaulerLimit)) town.Haulers++;
             }
             else if(farm) FieldReport(s,x,y);
-            else if(s.Complete && s.Kind==Kind.Fishery)
-            {
-                if(town.Learned(Study.Smoking))
-                {
-                    if(Button(x,y+94,316,$"Fish smoking · {town.SmokedFish} portions",size:16)) OpenSmoking();
-                }
-                else Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
-            }
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
