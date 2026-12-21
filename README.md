@@ -392,6 +392,8 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
+For a focused check, append `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 
 Serve the web export over HTTP. On a trusted network, run `python3 -m http.server 8874 --bind 0.0.0.0 --directory Builds/Web` and open the Mac's LAN address on port 8874. Check both phone orientations. The WebGL player shares the Mac game's C# and art. There is no native iOS package or cloud sync.

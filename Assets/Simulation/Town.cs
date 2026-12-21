@@ -356,19 +356,19 @@ namespace Hills
             MapRevision++;
         }
 
-        // A 1× wall second advances five sixths of a valley second. Keep all
-        // production, travel and hunger on the same deterministic 20 Hz clock.
-        public const float ClockRate = 5f/6f;
-        public static int NormalSeconds(int ticks) => (ticks*6+99)/100;
-
-        public ConstructionChanges Tick(float seconds,float steerX=0,float steerZ=0)
+        public TickChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
-            if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
-            var changes = new ConstructionChanges();
-            Fraction += seconds * 20f;
-            while (Fraction >= 1)
+            var batch = new SimulationClock(Fraction, seconds);
+            Fraction = batch.Fraction;
+            if (batch.Steps == 0) return default;
+            var changes = new TickChanges();
+            Study? study = Scholar >= 0 ? Topic : null;
+            int day = Day, tick = DayTick, gift = OfferingDay, route = Destination;
+            bool recipe = Recipe, awake = KeeperAwake, shortage = FarmNeedsSeed;
+            bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
+
+            for (int step=0; step<batch.Steps; step++)
             {
-                Fraction--;
                 DailyLife();
                 GrowPlots();
                 GrowFields();
@@ -386,22 +386,27 @@ namespace Hills
                 if (Available(Good.Bread) >= 4) Recipe = true;
                 ScheduleWork();
             }
+            // Match the endpoints of the whole advance, even at accelerated speeds.
+            if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;
+            changes.NewDay = day != Day;
+            changes.SupperServed = tick < SupperTick && DayTick >= SupperTick;
+            changes.NeedsSeed = !shortage && FarmNeedsSeed;
+            changes.KeeperWoke = !awake && KeeperAwake;
+            changes.OfferingMade = gift != OfferingDay;
+            changes.ParcelExpired = carrying && changes.NewDay;
+            changes.RecipeUnlocked = !recipe && Recipe;
+            if (route >= 0 && (Destination < 0 || (!returning && FindInTransit)))
+            {
+                changes.JourneyDestination = route;
+                changes.ScoutReturned = Destination < 0;
+                changes.BroughtFind = returning;
+            }
             return changes;
         }
 
         public int HaulerLimit => Math.Max(1,WorkingPopulation-1);
 
-        public bool IsHauler(Worker worker)
-        {
-            int remaining=Math.Min(Haulers,HaulerLimit);
-            for(int i=Villagers-1;i>=0 && remaining>0;i--)
-            {
-                if(i==Controlled) continue;
-                if(Workers[i]==worker) return true;
-                remaining--;
-            }
-            return false;
-        }
+        public bool IsHauler(Worker worker) => Roster(true).IsHauler(worker);
 
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
@@ -503,7 +508,7 @@ namespace Hills
             return true;
         }
 
-        void Step(Worker w,float steerX,float steerZ,ref ConstructionChanges changes)
+        void Step(Worker w,float steerX,float steerZ,ref TickChanges changes)
         {
             if (w.Task == Work.Manual)
             {

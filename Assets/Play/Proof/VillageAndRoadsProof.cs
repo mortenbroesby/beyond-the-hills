@@ -1,0 +1,175 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckVillageAndRoads()
+        {
+            switch(frame)
+            {
+                case 334:
+                    ClearScene();
+                    saved=null;
+                    EnterValley();
+                    if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
+                    Open(Panel.Setup);
+                    if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
+                    Shot("ValleySetup");
+                    return ProofAction.Hold;
+                case 335:
+                    difficulty=Difficulty.Easy;
+                    Back();
+                    if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
+                    Back();
+                    if(panel!=Panel.Title || playing) throw new Exception("Setup back");
+                    autoBuild=false;
+                    BeginValley();
+                    Advance(40);
+                    if(Personal || !town.Temporary || town.Sites.Count!=1 || PrioritySite()!=-1 ||
+                       SuggestedWorkshop()!=Kind.Woodcutter) throw new Exception("Manual opening");
+                    Shot("VillagePlan");
+                    return ProofAction.Hold;
+                case 336:
+                    if(!Save()) throw new Exception("Village checkpoint");
+                    ClearScene();
+                    EnterValley();
+                    if(Personal || !town.Temporary || panel!=Panel.Map) throw new Exception("Restore village");
+                    if(!town.Place(Kind.Cottage,-5,0) || PrioritySite()!=1) throw new Exception("Show construction");
+                    town.Suspend(1);
+                    Advance(.1f);
+                    Shot("VillagePaused");
+                    return ProofAction.Hold;
+                case 337:
+                    SelectSite(PrioritySite(),true);
+                    if(site!=1 || !town.Sites[1].Suspended) throw new Exception("Inspection changed work");
+                    Deselect();
+                    follow=town.Player;
+                    PlayAs();
+                    if(!Personal || !town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
+                        throw new Exception("Focus changed the planner");
+                    StartGuidedProof();
+                    if(!Personal || town.Controlled!=0 || town.Steward!=1) throw new Exception("Resident opening");
+                    Shot("ResidentGuide");
+                    return ProofAction.Hold;
+                case 338:
+                    SuggestPlot();
+                    var retained=gardenCell;
+                    Magnify(.1f);
+                    if(!Personal || !retained.HasValue || gardenCell!=retained) throw new Exception("Lost the preview");
+                    Choose(PlotKind.Walk);
+                    FocusResident();
+                    Advance(1);
+                    Shot("ResidentWork");
+                    return ProofAction.Hold;
+                case 339:
+                    Magnify(.1f);
+                    if(!Personal || !town.Planning || !town.Independent || !town.HasTarget) throw new Exception("Lost gathering");
+                    Advance(60);
+                    if(!town.DeliveredGrain || town.Sites.Count<2) throw new Exception("Garden while building");
+                    follow=town.Steward;
+                    PlayAs();
+                    if(!Personal || !town.Planning || town.Controlled!=town.Steward || !Save()) throw new Exception("Guide steward");
+                    RequestVillage();
+                    Debug.Log("VALLEY village opening, manual planning, inspection, restore and garden passed");
+                    return ProofAction.Hold;
+                case 340:
+                    BeginValley();
+                    town.SetStock(Good.Stone,0);
+                    PlaceMode(Kind.Windmill);
+                    target=new Vector2Int(-5,0);
+                    Shot("VillageCost");
+                    return ProofAction.Hold;
+                case 341:
+                    Back();
+                    if(tool!=Tool.Inspect || target.HasValue || town.Sites.Count!=1 || town.Available(Good.Stone)!=0)
+                        throw new Exception("Preview committed a site or changed stock");
+                    Debug.Log("VALLEY material preview cancellation passed");
+                    return ProofAction.Hold;
+                case 342:
+                    OpenAtlas();
+                    if(town.Destination!=-1 || town.Known(-17,5)) throw new Exception("Preview revealed ridge");
+                    Shot("AdventureMap");
+                    return ProofAction.Hold;
+                case 343:
+                    if(!town.SendHero(town.Workers.FindIndex(town.Eligible),0)) throw new Exception("Free scouting");
+                    paused=true;
+                    for(int turn=0;turn<4;turn++) TurnView(1);
+                    Advance(60);
+                    if(town.Known(-17,5)) throw new Exception("Paused exploration");
+                    paused=false;
+                    for(int i=0;i<500 && !town.FindInTransit;i++) Advance(.05f);
+                    if(!town.FindInTransit || town.Available(Good.Stone)!=0) throw new Exception("Stone custody");
+                    toast="";
+                    Shot("SlateRidge");
+                    return ProofAction.Hold;
+                case 344:
+                    Advance(30);
+                    if(town.Available(Good.Stone)!=1 || town.Hero!=null) throw new Exception("Stone delivery");
+                    Deselect();
+                    follow=town.Player;
+                    PlayAs();
+                    if(!Personal) throw new Exception("Return from adventure");
+                    Debug.Log("VALLEY hero-first opening, pause and delivery passed");
+                    return ProofAction.Hold;
+                case 345:
+                    BeginValley();
+                    if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
+                    world.Size=zoom=5.5f;
+                    world.Focus(2.5f,1);
+                    RoadMode();
+                    RoadPoint(new Vector2Int(0,1));
+                    RoadPoint(new Vector2Int(5,0));
+                    if(target!=new Vector2Int(5,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=6 ||
+                       roadPlan.TripSeconds!=2.25f || town.Road(2,1)) throw new Exception("Workplace route preview");
+                    Advance(.1f);
+                    Shot("GateRoad");
+                    return ProofAction.Hold;
+                case 346:
+                    Back();
+                    if(roadPlan!=null || roadStart.HasValue || town.Road(2,1)) throw new Exception("Cancelled paving");
+                    RoadMode();
+                    RoadPoint(new Vector2Int(0,0));
+                    RoadPoint(new Vector2Int(5,0));
+                    var estimate=roadPlan.TripSeconds;
+                    LayRoad();
+                    if(roadPlan!=null || town.TravelTime(0,1,5,1)!=estimate || !Save()) throw new Exception("Paved trip");
+                    Advance(.2f);
+                    Shot("PavedTrip");
+                    return ProofAction.Hold;
+                case 347:
+                    StartValley(saved);
+                    RoadMode();
+                    RoadPoint(new Vector2Int(5,1));
+                    RoadPoint(new Vector2Int(0,1));
+                    if(roadPlan.Issue==null || town.RoadEdges(2,1)!=3) throw new Exception("Restored paving overlap");
+                    int revision=town.MapRevision;
+                    LayRoad();
+                    if(revision!=town.MapRevision) throw new Exception("Repeated paving");
+                    Shot("RoadOverlap");
+                    return ProofAction.Hold;
+                case 348:
+                    RoadMode();
+                    RoadPoint(new Vector2Int(0,1));
+                    RoadPoint(new Vector2Int(3,3));
+                    if(roadPlan.Issue==null) throw new Exception("Partial overlap accepted");
+                    alternateBend=true;
+                    RefreshRoad();
+                    if(roadPlan.Issue!=null || roadPlan.Cells[1]!=(0,2)) throw new Exception("Other elbow");
+                    Shot("RoadBend");
+                    return ProofAction.Hold;
+                case 349:
+                    LayRoad();
+                    if(town.RoadEdges(0,1)!=5 || !town.Road(3,3)) throw new Exception("Missing junction");
+                    Advance(3);
+                    Shot("RoadJunction");
+                    Debug.Log("VALLEY gate road, cancellation, restore, overlap and alternate bend passed");
+                    return ProofAction.Hold;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif
