@@ -73,7 +73,7 @@ namespace Hills
             float width=narrow ? 328 : Min(846,W-68);
             float height=narrow ? Min(586,H-76) : 426;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             Label(x,y,width,40,"Choose a valley",26,true,Gold);
             Label(x,y+39,width,25,"Choose a map, then the difficulty",16);
             int first=mapPage*MapsPerPage;
@@ -88,19 +88,19 @@ namespace Hills
                 var definition=ValleyDefinition.For(map);
                 float w=narrow ? width-8 : column-8, h=narrow ? row-5 : 295;
                 var r=new Rect(x+4+(narrow ? 0 : position*column),y+69+(narrow ? position*row : 0),w,h);
-                bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
+                bool hot=!Input.touchSupported && r.Contains(pointer);
                 Inset(r,hot ? Moss : Pine);
                 if(!surveys[i]) surveys[i]=Survey(map);
                 float span=narrow ? Min(134,h-10) : w-18;
                 var area=new Rect(r.x+9,narrow ? r.center.y-span*.33f : r.y+10,span,span*.66f);
-                GUI.DrawTexture(area,surveys[i]);
+                Picture(area,surveys[i]);
                 Emblem(area.center.x-12,area.center.y-17,24,7);
                 float left=narrow ? area.xMax+6 : r.x, top=narrow ? r.center.y-48 : r.y+182;
                 float textWidth=narrow ? r.xMax-left-6 : w;
                 Label(left,top,textWidth,30,ValleyName(map),21,true,Gold);
                 Label(left,top+34,textWidth,26,definition.Benefit,17,true);
                 Label(left,top+61,textWidth,29,definition.Cost,16);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
+                if(ActionAt(r,ValleyName(map)))
                 {
                     chosenValley=map;
                     Open(Panel.Setup);

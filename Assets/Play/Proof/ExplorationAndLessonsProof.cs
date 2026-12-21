@@ -124,8 +124,8 @@ namespace Hills
                     var catalog=new Rect(0,0,narrow?320:602,BuildHeight);
                     var crossingCard=BuildCard(Array.IndexOf(Projects,(Kind?)null),catalog.width).center;
                     int planksBefore=town.Available(Good.Plank);
-                    foreach(var gesture in new[]{EventType.MouseDown,EventType.MouseUp})
-                        BuildInput(catalog,new Event {type=gesture,mousePosition=crossingCard});
+                    foreach(var gesture in new[]{GestureType.MouseDown,GestureType.MouseUp})
+                        BuildInput(catalog,new ListGesture {type=gesture,mousePosition=crossingCard});
                     if(tool!=Tool.Bridge || town.Available(Good.Plank)!=planksBefore) throw new Exception("Bridge preview");
                     Debug.Log("VALLEY uniform Build cards, drag, scroll, reopen and previews passed");
                     Shot("BridgePlan");

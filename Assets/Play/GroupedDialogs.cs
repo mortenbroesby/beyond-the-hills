@@ -30,16 +30,18 @@ namespace Hills
             dialogSettings=ScriptableObject.CreateInstance<PanelSettings>();
             dialogSettings.scaleMode=PanelScaleMode.ConstantPixelSize;
             dialogSettings.themeStyleSheet=ScriptableObject.CreateInstance<ThemeStyleSheet>();
-            var host=new GameObject("Village dialogs");
+            var host=new GameObject("Valley interface");
             host.transform.SetParent(transform);
             host.SetActive(false);
             var document=host.AddComponent<UIDocument>();
             document.panelSettings=dialogSettings;
             host.SetActive(true);
-            dialogRoot=document.rootVisualElement;
-            dialogRoot.StretchToParentSize();
-            dialogRoot.pickingMode=PickingMode.Ignore;
-            dialogRoot.styleSheets.Add(Resources.Load<StyleSheet>("Dialogs"));
+            var documentRoot=document.rootVisualElement;
+            documentRoot.StretchToParentSize();
+            documentRoot.pickingMode=PickingMode.Ignore;
+            documentRoot.styleSheets.Add(Resources.Load<StyleSheet>("Dialogs"));
+            CreateScreen(documentRoot);
+            dialogRoot=Layer(documentRoot);
         }
 
         void SyncDialog()
@@ -94,18 +96,10 @@ namespace Hills
             var label=new TextLabel(text) { pickingMode=PickingMode.Ignore };
             label.AddToClassList("caption");
             if(style!=null) label.AddToClassList(style);
-            label.style.unityFont=lettering;
+            label.style.unityFont=style=="heading" ? titleFont : lettering;
             label.style.fontSize=size;
             parent.Add(label);
             return label;
-        }
-
-        Image Artwork(VisualElement parent,Texture2D sheet,Rect crop)
-        {
-            var image=new Image { image=sheet, scaleMode=ScaleMode.StretchToFill,
-                pickingMode=PickingMode.Ignore, sourceRect=crop };
-            parent.Add(image);
-            return image;
         }
 
         Control Face(VisualElement parent,string name,Action action)
@@ -117,18 +111,10 @@ namespace Hills
             return button;
         }
 
-        void ActionArt(Control button,bool primary)
-        {
-            float v=!primary ? 2 : panel==Panel.Settings ? 202 : 302;
-            Artwork(button,carved,new Rect(322,v,340,96)).AddToClassList("middle");
-            Artwork(button,carved,new Rect(300,v,24,96)).AddToClassList("left");
-            Artwork(button,carved,new Rect(660,v,24,96)).AddToClassList("right");
-        }
-
         Control DialogAction(VisualElement parent,string text,Action action,bool primary=false,int size=17)
         {
             var button=Face(parent,text,action);
-            ActionArt(button,primary);
+            button.AddToClassList(!primary ? "secondary" : panel==Panel.Settings ? "primary" : "warning");
             Caption(button,text,size);
             if(parent.childCount==1) button.AddToClassList("leading");
             return button;
@@ -164,7 +150,7 @@ namespace Hills
             else title.style.top=17;
             var close=Face(body,"Close",Back);
             close.AddToClassList("close");
-            Artwork(close,carved,new Rect(2,2,100,96)).StretchToParentSize();
+            close.AddToClassList("secondary");
             Caption(close,"×",24);
             if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
@@ -182,15 +168,12 @@ namespace Hills
             var row=Face(parent,title,toggle);
             Caption(row,title,18,"option");
             var track=Part(row,"track");
-            var paint=Artwork(track,carved,new Rect(106,202,190,96));
-            paint.StretchToParentSize();
             var state=Caption(track,"",16);
             var knob=Part(track,"knob");
             void Refresh()
             {
                 bool on=read();
-                paint.sourceRect=new Rect(106,on?202:2,190,96);
-                paint.tintColor=on ? Color.white : new Color(.72f,.75f,.8f);
+                track.EnableInClassList("on",on);
                 track.style.flexDirection=on ? FlexDirection.Row : FlexDirection.RowReverse;
                 knob.style.backgroundColor=on ? (Color)new Color32(240,213,158,255) : (Color)new Color32(147,164,173,255);
                 state.text=on?"On":"Off";

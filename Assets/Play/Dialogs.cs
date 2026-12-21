@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Walnut=new Color32(67,43,26,255);
+        static readonly Color Walnut=new Color32(32,45,48,255);
 
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
@@ -16,12 +16,12 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float titleY=narrow ? H*.16f : H*.38f;
             float y=narrow ? H-258 : titleY+80;
-            void Text(float top,string text,int size,Color tint)
+            void Text(float top,string text,int size,Color tint,Font font=null)
             {
-                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f));
-                Label(centre-166,top,332,48,text,size,true,tint);
+                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f),font);
+                Label(centre-166,top,332,48,text,size,true,tint,font);
             }
-            Text(titleY,"Beyond the Hills",narrow?30:34,Cream);
+            Text(titleY,"Beyond the Hills",narrow?30:34,Cream,titleFont);
             Box(new Rect(centre-57,titleY+52,114,1),new Color(.97f,.78f,.48f,.65f),0);
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
@@ -53,7 +53,7 @@ namespace Hills
             float width=narrow ? 330 : 612;
             const float height=492;
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
@@ -65,11 +65,10 @@ namespace Hills
                 Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Goods or Panel.Bread=>12,
                 _=>7
             };
-            Lintel(x,y+1,width);
             Emblem(x+6,y+5,42,emblem);
             Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
-            Inlay(x+6,y+52,width-12);
+            Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)
             {
@@ -153,7 +152,7 @@ namespace Hills
                 Inset(cell,i==neighbour ? Moss : Walnut);
                 Portrait(i,cell.center.x-24,cell.y+1,48);
                 Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);
-                if(GUI.Button(cell,GUIContent.none,GUIStyle.none)) neighbour=i;
+                if(ActionAt(cell)) neighbour=i;
             }
             Worker other=town.Workers[neighbour];
             Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold);
@@ -188,9 +187,8 @@ namespace Hills
 
         void WorkshopPicture(Kind kind,Rect dest,Site building=null,bool locked=false)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             var model=world.BuildPortrait(kind,building?.X ?? 0,building?.Z ?? 0);
-            GUI.DrawTexture(dest,locked ? world.LockedPicture(model) : model);
+            Picture(dest,locked ? world.LockedPicture(model) : model);
         }
 
         // A bridge uses a river crossing preview instead of a building yard.
@@ -211,7 +209,7 @@ namespace Hills
                 span-CardGap,CardHeight);
         }
 
-        void BuildInput(Rect area,Event e)
+        void BuildInput(Rect area,ListGesture e)
         {
             var point=e.mousePosition-area.position;
             if(!ScrollInput(area,BuildLimit,ref buildOffset,e)) return;
@@ -236,7 +234,7 @@ namespace Hills
             if(!town.HallReady)
             {
                 var camp=town.Sites[0];
-                GUI.DrawTexture(new Rect(x+width/2-78,y+12,156,156),world.BuildPortrait(Kind.Hall));
+                Picture(new Rect(x+width/2-78,y+12,156,156),world.BuildPortrait(Kind.Hall));
                 Label(x,y+176,width,40,"Village hall",24,true,Gold);
                 Label(x,y+224,width,78,"Raise the hall at camp first.\nSave the next two planks for a\nwoodcutter and sawmill.",17);
                 if(Button(x,y+325,width,camp.Suspended ? "Build at camp · 1 plank" : "View construction",true))
@@ -247,39 +245,25 @@ namespace Hills
                 return;
             }
             var area=new Rect(x,y,width,BuildHeight);
-            BuildInput(area,Event.current);
-            if(panel!=Panel.Construct) return;
             ScrollBar(area,BuildLimit,buildOffset);
-            // Clip and draw the entire catalogue in one coordinate system.
-            // Changing GUI.matrix inside a group also moves its clip origin.
-            if(Event.current.type!=EventType.Repaint) return;
-            var matrix=GUI.matrix;
-            float density=Max(1,scale);
-            Rect Pixels(Rect r) => new Rect(r.position*density,r.size*density);
-            void Caption(float left,float top,float w,float h,string text,int size,Color color)
-            {
-                font.font=lettering;
-                font.fontSize=RoundToInt(size*density);
-                font.normal.textColor=color;
-                GUI.Label(Pixels(new Rect(left,top,w,h)),text,font);
-            }
-            GUI.matrix=matrix*Matrix4x4.Scale(new Vector3(1/density,1/density,1));
-            GUI.BeginGroup(Pixels(area));
+            BeginList(area,BuildLimit);
+            void Caption(float left,float top,float w,float h,string text,int size,Color color) =>
+                Label(left,top,w,h,text,size,true,color);
             for(int i=0;i<Projects.Length;i++)
             {
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
-                bool hot=!Input.touchSupported && Pixels(row).Contains(Event.current.mousePosition);
+                bool hot=!Input.touchSupported && row.Contains(pointer-area.position);
                 var project=Projects[i];
                 bool locked=project.HasValue && !town.Unlocked(project.Value);
-                if(locked) LockedPanel(Pixels(row),hot);
-                else Inset(Pixels(row),hot?Moss:Walnut);
+                if(locked) LockedPanel(row,hot);
+                else Inset(row,hot?Moss:Walnut);
                 var art=new Rect(row.x+6,row.y+6,88,88);
-                GUI.DrawTexture(Pixels(art),world.BuildChoice(project));
+                Picture(art,world.BuildChoice(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
                 float left=row.x+96, span=row.width-102;
-                Caption(left,row.y+8,span,26,name,project==Kind.School || project==Kind.Forester || project==Kind.Forager?17:20,locked?Color.white:Gold);
+                Caption(left,row.y+8,span,26,name,18,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
@@ -293,16 +277,15 @@ namespace Hills
                 }
                 int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
                 float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
-                Icon(costX*density,costY*density,30*density,1);
+                Icon(costX,costY,30,1);
                 Caption(costX+31,costY,22,30,"1",17,Cream);
                 if(stone>0)
                 {
-                    Icon((costX+60)*density,costY*density,30*density,2);
+                    Icon(costX+60,costY,30,2);
                     Caption(costX+91,costY,22,30,stone.ToString(),17,Cream);
                 }
             }
-            GUI.EndGroup();
-            GUI.matrix=matrix;
+            EndList();
         }
 
         void DirectoryRows(float x,float y,float width,bool people)
@@ -313,7 +296,7 @@ namespace Hills
             for(int i=page*perPage;i<Min((page+1)*perPage,count);i++)
             {
                 var row=new Rect(x,y+i%perPage*stride,width,stride-3);
-                bool hot=!Input.touchSupported && row.Contains(Event.current.mousePosition);
+                bool hot=!Input.touchSupported && row.Contains(pointer);
                 Inset(row,hot?Moss:Walnut);
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
                 else WorkshopPicture(town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
@@ -325,7 +308,7 @@ namespace Hills
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);
                 Label(x+split+2,row.y,width-split-5,row.height,status,narrow?14:17);
-                if(GUI.Button(row,GUIContent.none,GUIStyle.none))
+                if(ActionAt(row,name))
                 {
                     if(people) SelectWorker(i); else SelectSite(i,true);
                     return;

@@ -33,7 +33,7 @@ namespace Hills
                 Emblem(x+6,rect.y+16,50,image);
                 Label(x+57,rect.y+5,width-68,30,title,19,true,Gold);
                 Label(x+57,rect.y+33,width-68,44,hint,15);
-                if(GUI.Button(rect,GUIContent.none,GUIStyle.none)) StartTutorial(lesson);
+                if(ActionAt(rect)) StartTutorial(lesson);
             }
             if(Personal)
             {
