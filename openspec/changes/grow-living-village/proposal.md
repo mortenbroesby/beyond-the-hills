@@ -17,3 +17,7 @@ Players can name a farmer for planting and tending and a harvester for cutting a
 ## 1.3c Village hauling
 
 Let the player name any member of the shared hauling crew from a finished woodcutter or hauling post. Keep automatic coverage, the default of one worker, current routes, priorities and goods. No new storage, vehicle, staffing cost or production rule.
+
+## 1.3e Mill and bakery appointments
+
+Let the village appoint a miller at each windmill and a baker at each bakery, or leave either to automatic staffing. Keep existing recipes, supper reserves, travel and stock rules. Local buffers and new delivery policies remain in 2.1.

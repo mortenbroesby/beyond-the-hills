@@ -33,7 +33,7 @@ static class ForestChecks
         Check(t.Carried(Good.Log)==0 && t.HutWorker(rack)==t.Workers[2],"Log arrives once");
         rack.Stores[(int)Good.Log]--;
         Until(t,()=>t.Workers[2].Task==Work.Chop);
-        Check(t.AutomaticForestry(1) && !t.HasHut(t.Workers[2]) && t.Workers[2].Task==Work.Chop,"Release without interrupting");
+        Check(t.AutomaticWorkshop(1) && !t.HasHut(t.Workers[2]) && t.Workers[2].Task==Work.Chop,"Release without interrupting");
         Check(t.AssignHut(1,1),"Appoint before suspension");
         t.Suspend(1);
         Check(!t.HasHut(t.Workers[2]) && !t.HasHut(t.Workers[1]) && t.ValidForaging(),"Suspend releases the cutter");

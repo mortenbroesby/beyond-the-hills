@@ -39,7 +39,7 @@ namespace Hills
         {
             if(site<=0 || site>=Sites.Count || !CanStaffHut(i)) return false;
             Site hut=Sites[site];
-            if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm) || !hut.Complete || hut.Suspended) return false;
+            if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm or Kind.Windmill or Kind.Bakery) || !hut.Complete || hut.Suspended) return false;
             if(harvest)
             {
                 if(hut.Kind!=Kind.Farm) return false;
@@ -57,9 +57,9 @@ namespace Hills
             return true;
         }
 
-        public bool AutomaticForestry(int index)
+        public bool AutomaticWorkshop(int index)
         {
-            if(index<=0 || index>=Sites.Count || Sites[index].Kind is not (Kind.Woodcutter or Kind.Forester)) return false;
+            if(index<=0 || index>=Sites.Count || Sites[index].Kind is not (Kind.Woodcutter or Kind.Forester or Kind.Windmill or Kind.Bakery)) return false;
             Sites[index].HutFace=-1;
             return true;
         }
@@ -71,7 +71,7 @@ namespace Hills
             foreach(var s in Sites)
                 if(s.HarvestFace==worker.Face) return "Harvester";
                 else if(s.HutFace==worker.Face) return s.Kind switch {
-                    Kind.Farm=>"Farmer",
+                    Kind.Farm=>"Farmer", Kind.Windmill=>"Miller", Kind.Bakery=>"Baker",
                     Kind.Fishery=>"Fisherman", Kind.Forager=>"Forager", Kind.Woodcutter=>"Woodcutter",
                     Kind.Forester=>"Forester", _=>null };
             return null;
@@ -269,7 +269,7 @@ namespace Hills
                 if(hut.HutFace>=0)
                 {
                     var w=HutWorker(hut);
-                    if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
+                    if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm or Kind.Windmill or Kind.Bakery) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
                 }
                 if(hut.Kind!=Kind.Forager || !hut.Complete)
                 {
