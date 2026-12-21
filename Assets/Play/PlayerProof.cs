@@ -263,6 +263,104 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckChain(int step)
+        {
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing button: "+caption));
+                RefreshScreen();
+            }
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Bread report");
+                Shot("ChainEntry");
+            }
+            if(step==2)
+            {
+                Press("Trace bread chain");
+                if(panel!=Panel.Chain || town.Tutorial!=Lesson.Off || Personal) throw new Exception("Missing chain");
+                Shot("MissingBakery");
+            }
+            if(step==3)
+            {
+                Map();
+                town.Trees.Clear();
+                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-5)) throw new Exception("Test bakeries");
+                town.Sites[1].Complete=town.Sites[2].Complete=true;
+                town.SetStock(Good.Flour,0);
+                Advance(3);
+                OpenBread();
+                RefreshScreen();
+                Press("Trace bread chain");
+                if(town.Sites[1].Shift.Last!=BreadWork.Flour) throw new Exception("Missing flour");
+                Shot("FlourWait");
+            }
+            if(step==4)
+            {
+                Map();
+                foreach(var worker in town.Workers) worker.Task=Work.Standby;
+                town.SetStock(Good.Flour,1);
+                Advance(2);
+                OpenBread();
+                RefreshScreen();
+                Press("Trace bread chain");
+                if(town.Sites[1].Shift.Last!=BreadWork.Labour) throw new Exception("Missing labour");
+                Shot("LabourWait");
+            }
+            if(step==5)
+            {
+                Map();
+                town.Workers[0].Task=Work.Idle;
+                Advance(.05f);
+                OpenBread();
+                RefreshScreen();
+                Press("Trace bread chain");
+                if(town.Sites[1].Shift.Last!=BreadWork.Delivery || town.Sites[2].Shift.Last!=BreadWork.Flour)
+                    throw new Exception("Competing bakeries");
+                Shot("IncomingFlour");
+            }
+            if(step==6)
+            {
+                Press("›");
+                Press("View site");
+                if(site!=2 || Personal || town.Priority!=0 || town.HaulPriority!=0 || town.Carried(Good.Flour)!=1)
+                    throw new Exception("Wrong workplace or changed order");
+                Shot("SecondBakery");
+            }
+            if(step==7)
+            {
+                BeginVillageProof(true);
+                Advance(3*Town.DaySeconds);
+                if(!Save()) throw new Exception("Save chain");
+                StartValley(saved);
+                OpenBread(1);
+                RefreshScreen();
+                Press("Trace bread chain");
+                if(page!=1 || town.Yesterday.Diners!=8) throw new Exception("Yesterday after restore");
+                Shot("YesterdayOven");
+            }
+            if(step==8)
+            {
+                Press("Farm");
+                Press("Windmill");
+                if(chainKind!=Kind.Windmill || page!=1) throw new Exception("Follow chain");
+                Shot("YesterdayMill");
+            }
+            if(step==9)
+            {
+                Press("Today");
+                Press("Yesterday");
+                Press("×");
+                if(panel!=Panel.Bread || page!=1 || Personal) throw new Exception("Return from chain");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckProjects(int step)
         {
             void Press(string caption)
@@ -586,6 +684,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "chain" => (0,10),
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
@@ -736,6 +835,7 @@ namespace Hills
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
+                    "chain" => CheckChain(frame),
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),

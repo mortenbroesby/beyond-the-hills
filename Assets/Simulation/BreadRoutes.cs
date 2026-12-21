@@ -64,6 +64,7 @@ namespace Hills
                 if(!HallRoom(good) || !GateReachable(source))
                 {
                     producer?.GoHome();
+                    source.Observation=BreadWork.Full;
                     source.Status="Waiting for storage";
                     return;
                 }
@@ -84,7 +85,7 @@ namespace Hills
             {
                 var named=HutWorker(source,source.Kind==Kind.Farm);
                 carrier=named ?? Workers.Find(w=>w.Task==Work.Idle && !w.Adventurer);
-                if(carrier==null || carrier.Task!=Work.Idle) { source.Status="Waiting for pickup"; return; }
+                if(carrier==null || carrier.Task!=Work.Idle) { source.Observation=BreadWork.Pickup; source.Status="Waiting for pickup"; return; }
             }
             if(carrier!=producer) producer?.GoHome();
             FoodDelivery.Begin(carrier,source,Sites,target);

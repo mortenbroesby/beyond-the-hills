@@ -155,27 +155,30 @@ namespace Hills
             Label(x,y+113,width,24,$"{meal}   ·   Other changes {Signed(other)}",14);
             Rule(x,y+141,width);
 
-            int Seconds(Oven activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
-            Oven longest=Oven.Flour;
+            int Seconds(BreadWork activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
+            BreadWork longest=BreadWork.Flour;
             for(int i=1;i<day.Time.Length;i++)
-                if(i!=(int)Oven.Baking && day.Time[i]>day.Ticks(longest)) longest=(Oven)i;
-            string reason=longest switch {
-                Oven.Flour=>"No flour available", Oven.Labour=>"No free worker",
-                Oven.Delivery=>"Bringing flour", Oven.Collection=>"Worker travelling",
-                Oven.Full=>"Stocked or full", _=>"Bakery paused"
-            };
-            Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(Oven.Baking)}s",16,true,Gold);
-            Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest delay · {reason} ({Seconds(longest)}s)" :
-                day.Ticks(Oven.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
-            Label(x,y+205,width,25,$"No flour {Seconds(Oven.Flour)}s   ·   Delivery {Seconds(Oven.Delivery)}s   ·   No staff {Seconds(Oven.Labour)}s",14);
-            Rule(x,y+236,width);
-            Label(x,y+242,width,28,"Find a workplace · current hall stock",15,true,Gold);
+                if(i!=(int)BreadWork.Baking && day.Time[i]>day.Ticks(longest)) longest=(BreadWork)i;
+            string reason=ActivityName(longest);
+            Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(BreadWork.Baking)}s",16,true,Gold);
+            Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest · {reason} ({Seconds(longest)}s)" :
+                day.Ticks(BreadWork.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
+            if(Button(x,y+209,width, "Trace bread chain",true,size:16))
+            {
+                int dayPage=page;
+                Open(Panel.Chain);
+                page=dayPage;
+                chainKind=Kind.Bakery;
+                chainSite=0;
+                return;
+            }
+            Label(x,y+252,width,22,"Find a workplace · current hall stock",14,true,Gold);
             float third=(width-8)/3;
             void Find(int slot,Kind kind,Good good)
             {
                 int index=town.Sites.FindIndex(s=>s.Kind==kind && s.Complete && !s.Suspended);
                 if(index<0) index=town.Sites.FindIndex(s=>s.Kind==kind);
-                if(Button(x+slot*(third+4),y+272,third,$"{kind}\n{town.Available(good)} {good}",false,index>=0,14,h:49))
+                if(Button(x+slot*(third+4),y+276,third,$"{kind}\n{town.Available(good)} {good}",false,index>=0,14,h:49))
                     SelectSite(index,true);
             }
             Find(0,Kind.Farm,Good.Grain);

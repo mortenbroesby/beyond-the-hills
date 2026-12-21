@@ -7,6 +7,8 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+BreadShiftChecks.Run();
+if(args.Contains("--shifts")) return;
 ConstructionBudgetChecks.Run();
 if(args.Contains("--projects")) return;
 FlowChecks.Run();
@@ -750,16 +752,16 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
     t.Tick(.05f);
-    Check(t.Today.Ticks(Oven.Flour)==1,"No flour at the hall");
+    Check(t.Today.Ticks(BreadWork.Flour)==1,"No flour at the hall");
     t.SetStock(Good.Flour,1);
     foreach(var person in t.Workers) person.Task=Work.Standby;
     t.Tick(.05f);
-    Check(t.Today.Ticks(Oven.Labour)==1,"Flour available without a worker");
+    Check(t.Today.Ticks(BreadWork.Labour)==1,"Flour available without a worker");
     t.Workers[0].Task=Work.Idle;
     t.Tick(.05f);
-    Check(t.Today.Ticks(Oven.Delivery)==1 && t.Balance(Good.Flour)==1 && t.Carried(Good.Flour)==1,"Assigned flour still belongs to village");
+    Check(t.Today.Ticks(BreadWork.Delivery)==1 && t.Balance(Good.Flour)==1 && t.Carried(Good.Flour)==1,"Assigned flour still belongs to village");
     Until(t,()=>t.Today.Baked==2);
-    Check(t.Today.Ticks(Oven.Baking)>0 && t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0,"One batch includes held and carried bread");
+    Check(t.Today.Ticks(BreadWork.Baking)>0 && t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0,"One batch includes held and carried bread");
     Until(t,()=>t.Available(Good.Bread)==2);
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
@@ -786,7 +788,7 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     t.Tick(.05f);
     oven.Suspended=true;
     t.Tick(.05f);
-    Check(t.Today.Ticks(Oven.Full)==1 && t.Today.Ticks(Oven.Paused)==1,"Distinct full and suspended oven time");
+    Check(t.Today.Ticks(BreadWork.Full)==1 && t.Today.Ticks(BreadWork.Paused)==1,"Distinct full and suspended oven time");
     t.SetStock(Good.Biscuit,0);
     oven.Suspended=false;
     Until(t,()=>t.Today.Biscuits==2);
