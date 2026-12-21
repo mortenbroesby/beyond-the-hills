@@ -16,17 +16,22 @@ The personal map SHALL identify the controlled worker and expose everyday action
 
 ### Requirement: Village decisions
 
-The village map SHALL distinguish active stewardship from player planning and expose the reason for the next action.
+The village map SHALL keep planning details in the council and inspections, leaving the space above the toolbar available for play.
+
+#### Scenario: Watch or plan
+
+- **WHEN** a player opens the village with automatic building on or off
+- **THEN** the map shows no project row, a tap above the middle of the toolbar reaches the world and More opens services including Village council.
 
 #### Scenario: Visiting a work site
 
 - **WHEN** a job is paused or under construction
-- **THEN** a live priority identifies the site and leads to its inspection without placing or resuming anything
+- **THEN** the map remains free of the planning row and the player can inspect the site without resuming work.
 
-#### Scenario: Planning
+#### Scenario: Found the hall
 
-- **WHEN** there is no active site
-- **THEN** show a useful next step alongside village resources, time and direct access to construction, people and goods
+- **WHEN** a player starts at camp without a hall
+- **THEN** Build offers the hall order and the camp can be inspected without an extra permanent row.
 
 ### Requirement: Deliberate handoff
 
@@ -71,7 +76,7 @@ The game SHALL explain the cost on the placement screen and distinguish tools by
 
 #### Scenario: Direct preview
 
-- **WHEN** choosing a building through Plan site or Build
+- **WHEN** choosing a building through Build
 - **THEN** the preview names the building, required materials and available counts before commitment, including stone for a windmill or bakery
 - **WHEN** a material is short
 - **THEN** flag the shortage without preventing a legal staging order

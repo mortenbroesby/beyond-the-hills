@@ -28,3 +28,13 @@ Clean Unity export with ValleyBuild.Web. Drove the packaged player with Chrome v
 - Mouse, 1000×660. Placed a woodcutter, suspended it, closed inspection and followed the [paused job](../../../captures/PausedJob.png) back to its site. Inspection left it suspended. Resumed work, returned to Marta and delivered a harvest directly. Liv ordered the sawmill.
 
 Physical phone reach, Safari and Windows still need review. The owner should judge whether the resident suggestion stays useful after the first harvest and whether management priorities feel clear. The current suggestion covers gardening and fresh grain. Other personal jobs are in Tools.
+
+## Clear the village view · 21 December 2026
+- [x] 7. Check map hit testing for automatic, manual and suspended work. Preserve site inspection.
+- [x] 8. Remove the entire project row and its unused suggestion logic. Reposition narrow rotation controls and update help.
+- [x] 9. Verify both packaged layouts, the camp, the services drawer and checkpoint recovery. Record evidence and limitations.
+
+### Village view evidence
+- OpenSpec d8620ec preceded implementation on 257070f. Decisions 19, 26 and 27. The [village](../../../captures/Growth.png) and [phone view](../../../captures/PhoneVillagePlan.png) keep the same toolbar. [More](../../../captures/Council.png) includes Village council and Buildings. The [camp](../../../captures/PortraitCamp.png) keeps Build and direct inspection.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` at 1280×720 and 390×844 both reported VALLEY PASS. The former row centre accepts map input and the toolbar centre remains protected during planning, manual control, paused construction and founding. Checked site inspection, harvest, council handoff, same-build restore and foreign checkpoint rejection. All 57 groups passed with `dotnet run --project Tests -c Release`.
+- Reviewed both layouts. No physical phone, manual mouse or new WebGL export in this pass. The remaining owner review concerns thumb reach and discoverability of More.

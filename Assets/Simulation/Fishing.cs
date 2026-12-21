@@ -60,6 +60,7 @@ namespace Hills
         {
             if(Controlled<0 || Workers[Controlled].Task!=Work.Fishing) return false;
             var w=Workers[Controlled];
+            Independent=false;
             w.Timer=0;
             BeginManual(w);
             return true;

@@ -6,6 +6,16 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        // Probe the last repaint in screen coordinates. The toolbar still owns
+        // taps, but the centre of the former planning row belongs to the map.
+        void CheckVillageMapInput()
+        {
+            Vector2 Point(float aboveBottom) =>
+                new Vector2(hudOrigin.x+W*.5f*scale,Screen.height-hudOrigin.y-(H-aboveBottom)*scale);
+            if(!OverInterface(Point(46)) || OverInterface(Point(129)))
+                throw new Exception("Village toolbar or map input blocked at frame "+frame);
+        }
+
         ProofAction CheckVillageAndRoads()
         {
             switch(frame)
@@ -28,22 +38,23 @@ namespace Hills
                     autoBuild=false;
                     BeginValley();
                     Advance(40);
-                    if(Personal || !town.Temporary || town.Sites.Count!=1 || PrioritySite()!=-1 ||
-                       SuggestedWorkshop()!=Kind.Woodcutter) throw new Exception("Manual opening");
+                    if(Personal || !town.Temporary || town.Sites.Count!=1 || town.Planning) throw new Exception("Manual opening");
                     Shot("VillagePlan");
                     return ProofAction.Hold;
                 case 336:
+                    CheckVillageMapInput();
                     if(!Save()) throw new Exception("Village checkpoint");
                     ClearScene();
                     EnterValley();
                     if(Personal || !town.Temporary || panel!=Panel.Map) throw new Exception("Restore village");
-                    if(!town.Place(Kind.Cottage,-5,0) || PrioritySite()!=1) throw new Exception("Show construction");
+                    if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Show construction");
                     town.Suspend(1);
                     Advance(.1f);
                     Shot("VillagePaused");
                     return ProofAction.Hold;
                 case 337:
-                    SelectSite(PrioritySite(),true);
+                    CheckVillageMapInput();
+                    SelectSite(1,true);
                     if(site!=1 || !town.Sites[1].Suspended) throw new Exception("Inspection changed work");
                     Deselect();
                     follow=town.Player;

@@ -44,7 +44,7 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 | [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
 | [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
 
-On Normal and Hard you have [42 seconds at 1×](captures/PortraitCamp.png) to look around before Liv orders the hall. Choose **Build** in **Found the village** to start sooner, or turn off **Automatic building** to stay at camp as long as you like. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, the first workshop or cottage order comes about 1 minute 24 seconds into the day on Normal and Hard, or after 42 seconds on Easy.
+On Normal and Hard you have [42 seconds at 1×](captures/PortraitCamp.png) to look around before Liv orders the hall. Choose **Build → Build at camp** to start sooner, or turn off **Automatic building** to stay at camp as long as you like. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As a resident, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, the first workshop or cottage order comes about 1 minute 24 seconds into the day on Normal and Hard, or after 42 seconds on Easy.
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
@@ -52,7 +52,7 @@ On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order 
 
 [Tool pickup](captures/ToolPickup.jpg) · [Three builders](captures/HammerStrike.png) · [Goods](captures/CrewGoods.png) · [Warehouse](captures/Warehouse.jpg)
 
-Choose **Build** at camp, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
+Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. Travel and tool pickup take extra time.
 
@@ -81,8 +81,8 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Up close**, [watch the garden](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. She waits after a direct order until you choose **Carry on gardening**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Both cost one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
-- Tap **Village** at the top for [construction](captures/VillagePlan.png). Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Plan site** to preview a workshop or **Inspect** for the current job.
+- **Up close**, [watch Marta work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. When she is idle, [**Choose work**](captures/WorkFocus.png) sets a repeating activity. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
+- Tap **Village** at the top for [construction](captures/VillagePlan.png). Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Build** to preview a workshop or a site on the map to inspect it. **More → Buildings** lists sites, including paused work.
 
 Pinch or scroll to change the view. Keep steering or tap a destination at any distance, even as Runa. In Village, tap a character’s name to play as them. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
@@ -220,14 +220,25 @@ For a five-step first harvest, choose **Tools → Tutorials → First harvest** 
 1. Drag the stick, use WASD or tap a path to [take your first steps](captures/FirstSteps.png).
 2. Choose **[Show patch](captures/Lesson.png)**. Tap **Seeds** in the meadow and confirm **Gather**.
 3. Choose **[Find soil](captures/FirstSoil.png)**. Tap **Plant** to spend one grain seed, or pick another spot. The stick returns while the crop grows. Use **View crop** to check growth.
-4. When the grain turns gold, **Show crop** selects it for harvest. Choose **To hall** to deliver it or **Pack** to carry it yourself.
-5. If you packed the grain, **Go home** and give it to the hall to release its seed. Open **Village life** to see who needs food and shelter.
+4. When the grain turns gold, **Show crop** selects it for harvest. Tap **Harvest** once. The resident carries the grain back to camp or hall.
+5. The delivery returns one seed on arrival. Open **Village life** to see who needs food and shelter.
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → Tutorials → First harvest**. The setting is saved with the valley.
 
+**Let a resident choose the next task.** Tap **Hold** to end a routine. When idle, tap **Choose work**.
+
+| Focus | What happens |
+| --- | --- |
+| Garden | Gather wild seeds, find clear soil, plant, wait for ripeness and bring the grain home. |
+| Harvest | Pick reachable ripe meadow grain, deliver it and look for another crop. |
+| Gather | Collect discovered wild seed patches without planting them. Explore to reveal more. |
+| Fish | Walk to a known bank, fish, bring the catch home for supper and go out again. |
+
+Work pauses overnight. Steering interrupts an approach. A load already on its way home finishes its trip. Village farms keep their own workers.
+
 **Try working in [free play](captures/FreeResident.png).** Choose **Hold** to garden by hand. If Marta has already found seed, use **Sow** directly. Otherwise tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant** starts the walk and costs one seed on arrival. Steer away before arrival to cancel without spending a seed.
 
-**Grow a pair.** Choose **Sow next** to preview a neighbouring bed and confirm the second seed. Tap a crop and rotate the view while it grows. When the ears turn gold, **To hall** delivers the grain and returns a seed. **Pack** lets you keep it. If you choose **Go home**, you still decide when to **Give hall 1 grain**. See the [garden playtest](openspec/changes/grow-resident-garden/tasks.md).
+**Grow a pair.** Tap **Seeds** to switch between grain, fir, harvest and gathering. [**Plant + next**](captures/FieldNext.png) previews an adjacent bed after planting one seed. Confirm the second bed or cancel for free. Tap a crop to inspect it. Once the ears turn gold, [**Harvest**](captures/FieldRipe.png) starts a single delivery.
 
 A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fresh fish, then smoked portions, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
@@ -271,7 +282,7 @@ To visit another resident, tap them in the overview or select them in **People**
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 36 seconds at 1×. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** to let available villagers take turns gathering wild seed, sowing and harvesting. You still harvest your own hand-planted grain. Farm workers also rotate between trips. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 36 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **Choose work → Garden** to let available villagers take turns gathering wild seed, sowing and harvesting. Use **Harvest** for hand-planted grain. Farm workers also rotate between trips. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
@@ -299,7 +310,7 @@ The woodcutter cuts mature managed firs and birches. Inspect the completed shed 
 
 Liv starts as steward and still works ordinary jobs. Guiding Liv leaves her appointment intact. She plans for shelter, timber and supper. Each new valley varies which clear yards she prefers and how she orders independent projects. A cottage can come before the sawmill if a plank is spare. Spend that plank on a pickaxe and she must secure timber first. Your buildings count toward her goals. After each order, Liv rolls fresh preferences for the next project and favours open ground between buildings. She weighs the extra walking against the space a garden would gain. When land is tight she can build right next door, and so can you. Looking at her plan or restoring a save keeps the same roll.
 
-In the council, tap **Expansion** to switch between **Relaxed** (default, 42 seconds between planning checks at 1×) and **Brisk** (6 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
+Open **More → Village council** and tap **Expansion** to switch between **Relaxed** (default, 42 seconds between planning checks at 1×) and **Brisk** (6 seconds). Only daytime simulation time counts. Changing pace keeps the fraction already elapsed. Taking over temporarily pauses the countdown. Playing a resident again or resuming the same steward continues it. Manual orders, walking, deliveries and the day clock keep their usual pace. Zoom out to see [the village grow](captures/Growth.png). Changing view alone keeps her in charge.
 
 The [council plan](captures/Plan.png) shows what Liv is waiting for. Choose **Show site** to look at the proposed yard or the workshop already under construction. No supplies are reserved by looking. **Resume work** restarts a suspended site without taking control away from your villager. New orders pause at night.
 
@@ -315,7 +326,7 @@ At the hall, open [Hall stores](captures/PackStores.png) on a phone or use the r
 
 **Private storage.** At the [camp or hall entrance](captures/ChestGate.png), choose **Pack → My chest** from any angle. Each resident has a [private 24-slot chest](captures/PersonalChest.png). On a [phone](captures/ChestPhone.png), switch between Pack and Chest. Select a stack to store or retrieve one or the displayed amount. Select an equipped tool and choose **Unequip first** before storing it. Retrieved tools keep their upgrades. Select one in the pack to equip it again.
 
-Storing a harvest keeps its seed with it. **Give** at the hall returns the seed. Village workers cannot spend private items. A permanent departure returns belongings and tool materials to the village.
+A private chest keeps fresh logs with their seeds. **Give** at the hall returns the seed. Village workers cannot spend private items. A permanent departure returns belongings and tool materials to the village.
 
 **Crafting.** Open **Pack → Craft** anywhere to [browse recipes](captures/Recipes.png). Choose a tool to see [its cost](captures/PickaxeRecipe.png). **Pack** and **Hall** show what each will contribute. **Short** shows how many you still need. Retrieve any chest supplies first. At the entrance, confirm the craft to pay and equip the result. If the supplies have changed, refresh the cost and review it again.
 
