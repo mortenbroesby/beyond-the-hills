@@ -99,7 +99,7 @@ namespace Hills
             string name=leader<0 ? "You" : town.Workers[leader].Name;
             var plan=town.NextOrder();
             Portrait(leader<0?town.Player:leader,x+width/2-29,y,58);
-            Label(x,y+58,width,31,leader<0?"You govern":name+" · Steward",20,true,Gold);
+            Label(x,y+58,width,31,town.Planning ? name+" · Mayor" : "You’re in charge",20,true,Gold);
             Label(x+4,y+88,width-8,46,plan.Detail,16);
             if(plan.Site>0 || plan.Ready)
             {
@@ -121,18 +121,20 @@ namespace Hills
                     return;
                 }
             }
-            if(leader>=0)
+            if(Button(x,y+190,width,town.Planning ? "Take charge" : "Appoint mayor",true))
             {
-                if(Button(x,y+190,width,town.Planning?"Pause new orders":"Resume automatic building",true))
-                    town.SetPlanning(!town.Planning);
-                Label(x,y+242,width,60,"Existing projects continue. You can always order buildings yourself.",16);
+                if(!town.SetPlanning(!town.Planning)) Notice("No villager is available right now.");
+                return;
             }
+            Label(x+6,y+240,width-12,64,town.Planning ?
+                "You can still order buildings. Taking charge keeps current projects going." :
+                "A mayor orders homes and workshops to help the village grow.",16);
             if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({SimulationClock.NormalSeconds(town.PlanningInterval)}s)",size:16))
             {
                 town.TogglePace();
                 return;
             }
-            if(Button(x,y+374,width,"Choose a steward"))
+            if(Button(x,y+374,width,town.Planning ? "Change mayor" : "Choose a villager"))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }
@@ -303,7 +305,7 @@ namespace Hills
                 string name=people?town.Workers[i].Name:BuildingName(town.Sites[i].Kind)+" "+(i+1);
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
-                if(people && i==town.Steward) status=town.Temporary?"Steward on break":"Steward";
+                if(people && i==town.Steward) status=town.Temporary?"Mayor on break":"Mayor";
                 float split=narrow?144:218;
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);

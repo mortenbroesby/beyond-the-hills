@@ -50,7 +50,7 @@ namespace Hills
                 case MapCommand.Guide: PlayAs(); break;
                 case MapCommand.Council: Open(Panel.Council); break;
                 case MapCommand.Appoint:
-                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" will plan new buildings. Review orders in Council." :
+                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" is mayor. Review orders in Village council." :
                         "Choose another resident.");
                     break;
                 case MapCommand.NextResident: SelectWorker((follow+1)%town.Workers.Count); break;

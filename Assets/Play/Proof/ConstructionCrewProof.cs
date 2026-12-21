@@ -21,7 +21,6 @@ namespace Hills
             {
                 case 390:
                     difficulty=Difficulty.Normal;
-                    autoBuild=false;
                     BeginVillageProof();
                     if(!town.AssignBuilder(1,0) || !town.SetBuilderLimit(3)) throw new Exception("Preferred builder");
                     if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");

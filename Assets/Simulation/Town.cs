@@ -286,8 +286,17 @@ namespace Hills
         public bool SetPlanning(bool enabled)
         {
             if (enabled && Steward < 0)
+            {
+                // Prefer Liv even after a departure changes the roster order.
+                if (Appoint(Workers.FindIndex(w => w.Face == 1))) return true;
                 return Appoint(Workers.FindIndex(w => !w.Adventurer && !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
-            Temporary = !enabled && Steward >= 0;
+            }
+            Temporary = false;
+            if (!enabled)
+            {
+                Steward = -1;
+                PlanningTicks = 0;
+            }
             return true;
         }
 
@@ -303,12 +312,8 @@ namespace Hills
         public void TakeCharge(bool temporary = false)
         {
             ReleaseControl();
-            Temporary = temporary && Steward >= 0;
-            if (!Temporary)
-            {
-                Steward = -1;
-                PlanningTicks = 0;
-            }
+            if (temporary && Steward >= 0) Temporary = true;
+            else SetPlanning(false);
         }
 
         public void Prioritize(int site)

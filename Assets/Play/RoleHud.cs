@@ -12,20 +12,20 @@ namespace Hills
         }
 
         Difficulty difficulty=Difficulty.Normal;
-        bool autoBuild=true;
+        bool? appointMayor;
 
-        void BeginValley()
+        void BeginValley(bool mayor)
         {
             bool replace=saved!=null;
             var valley=Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty);
-            valley.SetPlanning(autoBuild);
+            valley.SetPlanning(mayor);
             StartValley(null,valley);
             if(replace) Save();
         }
 
         void ValleySetup()
         {
-            float width=narrow ? 326 : 452, height=364;
+            float width=narrow ? 326 : 452, height=424;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
@@ -44,13 +44,21 @@ namespace Hills
                 _ => "No buildings or bridges.\nFind food for the first supper."
             };
             Label(x+4,y+123,width-8,53,supplies,16,true,Cream);
-            if(Button(x+12,y+184,width-24,"Automatic building  ·  "+(autoBuild?"On":"Off"),size:17))
-                autoBuild=!autoBuild;
-            Label(x+12,y+232,width-24,62,autoBuild ?
-                "Liv plans new buildings while you play. You can place your own at any time." :
-                "Only you order buildings. Change this anytime in Settings.",16);
-            if(Button(x+12,y+304,90,"Maps",size:16)) Back();
-            if(Button(x+110,y+304,width-122,"Start as Runa",true)) BeginValley();
+            Rule(x+12,y+180,width-24);
+            Label(x,y+187,width,32,"Who plans new buildings?",20,true,Gold);
+            float half=(width-32)/2;
+            if(Button(x+12,y+226,half,"I’ll build",appointMayor==false,size:17)) appointMayor=false;
+            if(Button(x+20+half,y+226,half,"Appoint mayor",appointMayor==true,size:17)) appointMayor=true;
+            Label(x+12,y+274,width-24,50,appointMayor switch
+            {
+                true => "Liv will order homes and workshops to help the village grow.",
+                false => "You decide what to build and when.",
+                _ => "Plan construction yourself or let a mayor grow the village."
+            },16);
+            Label(x+6,y+324,width-12,28,"Change anytime in Village council.",15,true,Cream);
+            if(Button(x+12,y+364,90,"Maps",size:16)) Back();
+            if(Button(x+110,y+364,width-122,"Start as Runa",true,appointMayor.HasValue))
+                BeginValley(appointMayor.Value);
         }
 
         int shownDay;
