@@ -45,3 +45,7 @@ Follow the same evidence of work from shore, forest and quarry to hall, building
 ## 5.1 Workshop orders
 
 Let the player distinguish a missing worker from missing inputs or sufficient stock, then change the next production or hauling decision independently without recalling workers. Show today’s output and allow an optional stopping point.
+
+## 5.2 Supper and stewardship
+
+Compare identical late flour deliveries with and without intervention, then verify the village keeps working when the player temporarily takes over building plans. Let players read the actual supper outcome alongside yesterday’s bakery output and delays.

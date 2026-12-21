@@ -55,6 +55,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 5.1b Show today’s output, staff, blockers and controls in the inspector. Preserve same-build settings.
 - [x] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
 - [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
+- [ ] 5.2a Compare a late shipment, commitments and meals in matched towns and observe unattended growth.
+- [ ] 5.2b Allow a council pause without dismissing the mayor and show daily supper coverage beside bakery delays.
+- [ ] 5.2c Verify both handoffs, save and restore, dawn and both player layouts. Record the limits of the comparison.
 
 ## 6. People, regions and magic
 - [ ] 6.1 Balance experience, tools, traits, relationships, happiness and housing against automatic and personal play.
