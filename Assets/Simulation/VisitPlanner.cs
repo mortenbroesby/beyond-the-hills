@@ -49,7 +49,7 @@ namespace Hills
                         Site s = Sites[i];
                         if (!s.Complete || s.Suspended || Math.Abs(s.X)+Math.Abs(s.Z) > 14 ||
                             Workers.Exists(w => w != guest && w.Task == Work.Visit && w.SiteIndex == i)) continue;
-                        int walk = Route(start,Cell(s.X,s.Z+1),null,stroll:true);
+                        int walk = Route(start,Cell(s.GateX,s.GateZ),null,stroll:true);
                         if (walk < 0 || walk + ShortRest > budget) continue;
                         open.Add(new Outing(i,i,0,walk,walk + (home != null && home != s ? 40 : 0)));
                     }
@@ -73,6 +73,6 @@ namespace Hills
             return default;
         }
 
-        int ReturnTicks(Site s) => Route(Cell(s.X,s.Z+1),Cell(0,1),null,stroll:true);
+        int ReturnTicks(Site s) => Route(Cell(s.GateX,s.GateZ),Cell(0,1),null,stroll:true);
     }
 }

@@ -129,14 +129,14 @@ namespace Hills
                     return ProofAction.Hold;
                 case 345:
                     BeginVillageProof();
-                    if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
+                    if(!town.Place(Kind.Woodcutter,3,0)) throw new Exception("Road test workshop");
                     world.Size=zoom=5.5f;
                     world.Focus(2.5f,1);
                     RoadMode();
                     RoadPoint(new Vector2Int(0,1));
-                    RoadPoint(new Vector2Int(5,0));
-                    if(target!=new Vector2Int(5,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=6 ||
-                       roadPlan.TripSeconds!=2.25f || town.Road(2,1)) throw new Exception("Workplace route preview");
+                    RoadPoint(new Vector2Int(3,0));
+                    if(target!=new Vector2Int(3,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=4 ||
+                       Mathf.Abs(roadPlan.TripSeconds-1.35f)>.001f || town.Road(2,1)) throw new Exception("Workplace route preview");
                     Advance(.1f);
                     Shot("GateRoad");
                     return ProofAction.Hold;
@@ -145,17 +145,17 @@ namespace Hills
                     if(roadPlan!=null || roadStart.HasValue || town.Road(2,1)) throw new Exception("Cancelled paving");
                     RoadMode();
                     RoadPoint(new Vector2Int(0,0));
-                    RoadPoint(new Vector2Int(5,0));
+                    RoadPoint(new Vector2Int(3,0));
                     var estimate=roadPlan.TripSeconds;
                     LayRoad();
-                    if(roadPlan!=null || town.TravelTime(0,1,5,1)!=estimate || !Save()) throw new Exception("Paved trip");
+                    if(roadPlan!=null || town.TravelTime(0,1,3,1)!=estimate || !Save()) throw new Exception("Paved trip");
                     Advance(.2f);
                     Shot("PavedTrip");
                     return ProofAction.Hold;
                 case 347:
                     StartValley(saved);
                     RoadMode();
-                    RoadPoint(new Vector2Int(5,1));
+                    RoadPoint(new Vector2Int(3,1));
                     RoadPoint(new Vector2Int(0,1));
                     if(roadPlan.Issue==null || town.RoadEdges(2,1)!=3) throw new Exception("Restored paving overlap");
                     int revision=town.MapRevision;

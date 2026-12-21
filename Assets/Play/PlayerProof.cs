@@ -207,7 +207,7 @@ namespace Hills
         void PackMineLogs(int braces)
         {
             var shed=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Logs>braces);
-            if(shed==null || town.MoveTo(shed.X,shed.Z+1)!="") throw new Exception("Find stocked rack");
+            if(shed==null || town.MoveTo(shed.GateX,shed.GateZ)!="") throw new Exception("Find stocked rack");
             Advance(24);
             for(int i=0;i<=braces;i++)
                 if(!town.TakeLog(shed)) throw new Exception("Take log from rack");
@@ -250,6 +250,79 @@ namespace Hills
         enum ProofAction { Advance, Hold, Finish }
         string scenario;
         int scenarioEnd;
+
+        ProofAction CheckOrientation(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                autoBuild=false;
+                BeginValley();
+                Village();
+                town.Trees.Clear();
+                world.VerifyMillStyles();
+                PlaceMode(Kind.School);
+                target=new Vector2Int(-5,0);
+                PreviewPlan(target.Value);
+                FrameWorkshop(-5,0,3.8f);
+            }
+            if(step<=5)
+            {
+                var view=world.View.transform.rotation;
+                if(step>1) ExecuteMap(MapCommand.RotatePlan,0);
+                if(planFacing!=(step-1)%4 || target!=new Vector2Int(-5,0) || town.Sites.Count!=1 ||
+                    view!=world.View.transform.rotation || !town.CanPlace(blueprint,-5,0,planFacing))
+                    throw new Exception("Rotate plan in place");
+                Shot("Plan"+planFacing);
+            }
+            if(step==6)
+            {
+                RotatePlan();
+                ConfirmTool();
+                if(town.Sites.Count!=2 || town.Sites[1].Facing!=1 || RoadGate(new Vector2Int(-5,0))!=new Vector2Int(-6,0))
+                    throw new Exception("Rotated school entrance");
+                Deselect();
+                Advance(35);
+                if(!town.Sites[1].Complete || !Save() || saved.Town.Sites[1].Facing!=1)
+                    throw new Exception("School construction or save");
+                StartValley(saved);
+                world.VerifyFoundations();
+                FrameWorkshop(-5,0,3.8f);
+                toast="";
+                Shot("TurnedSchool");
+            }
+            if(step==7)
+            {
+                follow=town.Player;
+                PlayAs();
+                if(town.MoveTo(-6,0)!="") throw new Exception("Walk to rotated gate");
+                Advance(16);
+                if(!town.AtGate(town.Sites[1]) || town.Workers[town.Player].X!=-6 || town.Workers[town.Player].Z!=0)
+                    throw new Exception("Reach rotated gate");
+                Village();
+                PlaceMode(Kind.Cottage);
+                target=new Vector2Int(5,0);
+                PreviewPlan(target.Value);
+                if(town.CanPlace(blueprint,5,0) || !town.NearBridge(5,0)) throw new Exception("Bridge landing reserved");
+                FrameWorkshop(5,0,4);
+                toast="";
+                Shot("BridgeClearance");
+            }
+            if(step==8) Map();
+            if(step>=8 && step<26)
+            {
+                var kind=Projects[step-8];
+                if(kind.HasValue)
+                {
+                    world.Preview(5,4,kind.Value,true,2);
+                    FrameWorkshop(5,4,3.9f);
+                    toast="";
+                    Shot("Rear"+kind.Value);
+                }
+            }
+            return ProofAction.Hold;
+        }
 
         ProofAction CheckHall(int step)
         {
@@ -306,6 +379,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "orientation" => (0,26),
                 "hall" => (0,10),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
@@ -411,7 +485,7 @@ namespace Hills
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
-                    RoadPoint(new Vector2Int(5,0));
+                    RoadPoint(new Vector2Int(3,0));
                     if(roadPlan.Issue!="Already connected by road") throw new Exception("Second route to the workshop");
                     int beforeLoop=town.MapRevision;
                     LayRoad();
@@ -421,7 +495,13 @@ namespace Hills
                     return;
                 }
                 if(frame==349) Back();
-                var action=scenario=="hall" ? CheckHall(++frame) : RunProofFrame(++frame);
+                frame++;
+                var action=scenario switch
+                {
+                    "hall" => CheckHall(frame),
+                    "orientation" => CheckOrientation(frame),
+                    _ => RunProofFrame(frame)
+                };
                 if(action==ProofAction.Finish || frame==scenarioEnd)
                 {
                     if(playerError) throw new Exception("Unity reported an error during the player proof");

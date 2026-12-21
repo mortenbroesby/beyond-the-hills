@@ -23,6 +23,9 @@ namespace Hills
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
+        public int Facing;
+        public int GateX => Town.GateX(X,Facing);
+        public int GateZ => Town.GateZ(Z,Facing);
         public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;
@@ -230,15 +233,15 @@ namespace Hills
 
         public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
 
-        public bool CanPlace(Kind kind, int x, int z)
+        public bool CanPlace(Kind kind, int x, int z, int facing=0)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
-            if(AcrossRiver(x,z)) return false;
+            if(AcrossRiver(x,z) || NearBridge(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
-            var body = Body(x, z);
+            var body = Body(x, z, facing);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
@@ -267,10 +270,10 @@ namespace Hills
             return true;
         }
 
-        public bool Place(Kind kind, int x, int z)
+        public bool Place(Kind kind, int x, int z, int facing=0)
         {
-            if (!CanPlace(kind, x, z)) return false;
-            Sites.Add(new Site { Kind = kind, X = x, Z = z });
+            if (!CanPlace(kind, x, z, facing)) return false;
+            Sites.Add(new Site { Kind = kind, X = x, Z = z, Facing = facing });
             MapRevision++;
             return true;
         }
@@ -534,7 +537,7 @@ namespace Hills
             {
                 Site school=Sites[w.SiteIndex];
                 if (!school.Complete || school.Suspended) { w.GoHome(); return; }
-                if (!Walk(w,school.X,school.Z+1)) return;
+                if (!Walk(w,school.GateX,school.GateZ)) return;
                 w.Status="Studying";
                 if (++StudyProgress[(int)Topic]==StudyCost(Topic))
                 {
@@ -548,7 +551,7 @@ namespace Hills
             if (w.Task == Work.Rest)
             {
                 Site home = Sites[w.SiteIndex];
-                if (Walk(w,home.X,home.Z+1))
+                if (Walk(w,home.GateX,home.GateZ))
                 {
                     w.Task = Work.Sleeping;
                     w.Status = w.SiteIndex == 0 ? "Sleeping on the hall floor" : "Asleep at home";
@@ -607,7 +610,7 @@ namespace Hills
             {
                 var shed=LogSource(w);
                 if(shed==null || shed.Suspended || shed.Logs==0) { w.GoHome(); return; }
-                if(!Walk(w,shed.X,shed.Z+1)) return;
+                if(!Walk(w,shed.GateX,shed.GateZ)) return;
                 // FreeLogs excludes every booked pickup, including this one.
                 w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0;
                 w.Cargo=Good.Log;
@@ -619,7 +622,7 @@ namespace Hills
             }
             if(w.Task==Work.HaulLog)
             {
-                if(!Walk(w,s.X,s.Z+1)) return;
+                if(!Walk(w,s.GateX,s.GateZ)) return;
                 s.Stores[(int)Good.Log]+=w.LoadCount;
                 w.CartLog=false;
                 w.Cargo=Good.None;
@@ -649,7 +652,7 @@ namespace Hills
             if (w.Task == Work.Out)
             {
                 if(w.HammerPickup>0) { w.HammerPickup--; return; }
-                if (!Walk(w, s.X, s.Z + 1)) return;
+                if (!Walk(w, s.GateX, s.GateZ)) return;
                 if(s.Complete && s.Kind==Kind.Woodcutter)
                 {
                     s.Stores[(int)Good.Log]++;
@@ -691,7 +694,7 @@ namespace Hills
             if (!s.Complete)
             {
                 if (w.Task!=Work.Processing || s.Suspended || !ConstructionWork.Staged(s)) return;
-                if (!Walk(w,s.X,s.Z+1)) return;
+                if (!Walk(w,s.GateX,s.GateZ)) return;
                 if(!ConstructionWork.Advance(s,w)) return;
                 if(s.HasStore) Supply.Shelve();
                 if(s.Kind==Kind.Hall)

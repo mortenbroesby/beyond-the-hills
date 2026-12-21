@@ -283,20 +283,22 @@ namespace Hills
         // The hall is never a build option. A missing workshop means a road node.
         public void GroveGuide(int x,int z,bool valid) => GuideArea(Town.Yard(x,z),valid);
 
-        public void Preview(int x,int z,Kind kind,bool valid)
+        int shownFacing;
+        public void Preview(int x,int z,Kind kind,bool valid,int facing=0)
         {
             bool building=kind!=Kind.Hall;
             var bounds=building ? Town.Yard(x,z) : Town.StepArea(x,z);
-            GuideArea(bounds,valid);
+            GuideArea(bounds,valid,facing:building ? facing : -1);
             if(!building || !valid)
             {
                 if(preview) preview.gameObject.SetActive(false);
                 return;
             }
-            if(!preview || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
+            if(!preview || shownFacing!=facing || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
             {
                 if(preview) Destroy(preview.gameObject);
-                preview=FinishedBuilding(kind,x,z);
+                shownFacing=facing;
+                preview=Structure(kind,x,z,4,facing);
                 preview.name="Building preview";
                 shownAnchor=new Vector2Int(x,z);
                 shownKind=kind;

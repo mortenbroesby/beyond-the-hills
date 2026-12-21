@@ -14,6 +14,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
+**Building placement · Unity trial.** Compare the House of Learning [entrance](captures/Rotation/Plan0.png) and [opposite elevation](captures/Rotation/Plan2.png) from the same camera. The arrow marks the entrance. Use the [cottage rear](captures/Rotation/RearCottage.png) to check that the quieter wall still looks inhabited.
+
 **Village knowledge · Unity trial.** The owner chose the original illustrated atlas over the three interface studies and requested a quieter palette. Compare [portrait](captures/KnowledgePhone.png) and [landscape](captures/Knowledge.png). Use the same stone and timber border, Bree Serif lettering and workshop sprites as the village. Keep the centre of the painted meadow open for the branching paths. Slate marks the inspected study and gold marks work in progress. The generated meadow and school icon complement the existing sprites. The [House of Learning](captures/LearningHouse.png) uses a red timber shell, slate roof and an amber lantern to signal occupancy. The text, progress, portraits and buildings are live game elements. Wider adoption awaits review.
 
 **Garden study · pending review.** Compare [Marta planting](captures/FieldShoot.png), [golden ears from behind the hall](captures/FieldTurn1.png) and [the bundle in her arms](captures/FieldLoad.png). Check whether the green shoots stand apart from the grass and the tied stalks read as grain at normal play size. These are staged player captures for the [garden trial](openspec/changes/grow-resident-garden/tasks.md).

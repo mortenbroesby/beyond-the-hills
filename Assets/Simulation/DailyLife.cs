@@ -395,7 +395,7 @@ namespace Hills
                 if (!ChooseVisit(w)) { w.GoHome(); return; }
                 destination = Sites[w.SiteIndex];
             }
-            if (Walk(w,destination.X,destination.Z+1))
+            if (Walk(w,destination.GateX,destination.GateZ))
             {
                 // Reconstruct the remaining actions from the gate facts.
                 // No speculative plan is stored in the save.
