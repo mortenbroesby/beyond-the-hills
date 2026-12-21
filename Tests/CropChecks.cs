@@ -10,6 +10,14 @@ static class CropChecks
 
     public static void Run()
     {
+        var shore=Town.NewValley();
+        var runa=shore.Workers[shore.Controlled];
+        Check(shore.FishFromShore() && shore.Tend(6,6,PlotKind.Hoe,row:true)=="" &&
+            runa.Task==Work.Manual && !runa.Catch && shore.Fish==0 && shore.HasTarget,"Hoe replaces a cast");
+        Check(shore.FishFromShore(),"Cast replaces the hoe");
+        for(int i=0;i<1000 && !runa.Catch;i++) shore.Tick(.05f);
+        Check(runa.Catch && shore.Tend(6,6,PlotKind.Hoe,row:true)!="" && !shore.HasTarget &&
+            runa.Task==Work.Back && shore.ValidCrops(),"Respect a loaded fishing trip");
         var t=new Town();
         t.TakeControl(0);
         Check(t.Tend(6,6,PlotKind.Hoe,row:true)=="","Hoe row");
