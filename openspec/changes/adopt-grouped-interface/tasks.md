@@ -1,14 +1,14 @@
 ## Batch 1 · Settings and confirmations
-- [ ] 1.1 Share the retained shell, styles and actions and remove the experiment from normal development.
+- [x] 1.1 Share the retained shell, styles and actions and remove the experiment from normal development.
 - [ ] 1.2 Apply title and in-valley Settings, preserve save, pause, feedback and roadmap behavior.
-- [ ] 1.3 Apply New valley, Quit and removal confirmations. Verify cancellation and protected contents.
+- [x] 1.3 Apply New valley, Quit and removal confirmations. Verify cancellation and protected contents.
 - [ ] 1.4 Verify layout, mouse and touch, packaged proofs, version and build checks. Record captures and limitations.
 - [ ] 1.5 Verify matching flat primary and secondary controls, stable labels and release outside.
-- [ ] 1.6 Compare muted alternatives and both Settings surrounds on the same screens.
-- [ ] 1.7 Obtain owner palette selection before adoption.
-- [ ] 1.8 Compare painted controls against the flat baseline at both sizes.
-- [ ] 1.9 Inspect the village HUD, services and sawmill alongside in-play Settings.
-- [ ] 1.10 Remove the rejected second row and verify the original five actions and direct Build entry.
+- [x] 1.6 Compare muted alternatives and both Settings surrounds on the same screens.
+- [x] 1.7 Obtain owner palette selection before adoption.
+- [x] 1.8 Compare painted controls against the flat baseline at both sizes.
+- [x] 1.9 Inspect the village HUD, services and sawmill alongside in-play Settings.
+- [x] 1.10 Remove the rejected second row and verify the original five actions and direct Build entry.
 
 ## Following Unity UI Toolkit batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
@@ -20,7 +20,7 @@
 
 ## Review and verification
 
-The owner preferred painted blue to the plain blue, grey-green and sandstone trials. Both stationary action styles use the original generated atlas. Keep the controlled movement of the switch thumb. Destructive actions use muted red and still require confirmation. The unchanged five-item toolbar opens Build directly. The second row was rejected and removed from both the preview and player.
+The owner preferred painted blue to the plain blue, grey-green and sandstone trials. Both stationary action styles use the original generated atlas. Switches show state through the thumb position and On or Off text. Destructive actions use muted red and still require confirmation. The unchanged five-item toolbar opens Build directly. The second row was rejected and removed from both the preview and player.
 
 - Ran the packaged Mac dialogs scenario at 390 × 844 and 1280 × 720, including the roadmap return, confirmation cancellation and disabled demolition with chest contents. Checked the menu, toolbar, services, workshop and in-game Settings in both orientations. Phone dimensions are simulated.
 - Regenerate controls with `uv run Tools/carve-controls.py`. Use the README Mac command with `-valleyScenario dialogs` to capture the adopted controls. The comparison-only drawings and palette overrides are absent from normal builds.
