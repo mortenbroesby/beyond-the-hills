@@ -18,6 +18,8 @@ The revised Mac `work-menu` proof failed on the old two-section menu and passed 
 
 ## Camera placement
 
-- [ ] 3.1 Check alignment and both turns in the player with the selector open and closed.
-- [ ] 3.2 Group the controls above the quick slots and keep contextual actions clear.
-- [ ] 3.3 Verify both orientations, update evidence and validate coverage.
+- [x] 3.1 Check alignment and both turns in the player with the selector open and closed.
+- [x] 3.2 Group the controls above the quick slots and keep contextual actions clear.
+- [x] 3.3 Verify both orientations, update evidence and validate coverage.
+
+The Mac `work-menu` proof rejected the previous placement. At 390×844 and 844×390 the new layout passed alignment, separation from stick and quick slots, left and right turns and preserving the open or closed menu. See [portrait](../../../captures/RunaWalkingPhone.png) and [landscape](../../../captures/RunaWork.png). Release simulation passed 79 groups, strict OpenSpec passed 113 items and cumulative coverage passed. Physical phone testing remains open.

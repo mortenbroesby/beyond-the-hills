@@ -1,6 +1,7 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -129,7 +130,9 @@ namespace Hills
                     if(town.Survey!=SurveyState.Searching) throw new Exception("Search restore");
                     return ProofAction.Hold;
                 case 476:
-                    if(!OverInterface(new Vector2(Screen.width-128*scale,214*scale)))
+                    var trail=hitLayer.Q<ScreenAction>("Surveyor trail") ?? throw new Exception("Missing trail shortcut");
+                    var tap=hudOrigin+trail.key.Item1.center*scale;
+                    if(!OverInterface(new Vector2(tap.x,Screen.height-tap.y)))
                         throw new Exception("Trail shortcut must block terrain taps");
                     ReadTrail();
                     FollowSurveyor();

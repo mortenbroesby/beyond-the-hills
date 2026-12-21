@@ -36,8 +36,9 @@ namespace Hills
             if(Button(x+215,y+31,113,"Back")) choosingCrop=false;
         }
 
-        bool WorkKey(float x,float y)
+        bool WorkKey(float x,float doorY)
         {
+            float y=WalkingRow;
             var hit=new Rect(x+178,y,54,54);
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
             Emblem(hit.x+6,hit.y+6,42,6);
@@ -57,7 +58,7 @@ namespace Hills
                 return true;
             }
             var nearby=town.NearbyBuilding();
-            if(nearby==null || !Button(x,y+5,172,"Enter "+RoomName(nearby),true,size:15)) return false;
+            if(nearby==null || !Button(x,doorY,232,"Enter "+RoomName(nearby),true,size:15)) return false;
             EnterRoom(nearby);
             return true;
         }
@@ -298,10 +299,10 @@ namespace Hills
         {
             if(paused) return;
             var worker=town.Workers[town.Controlled];
-            float x=W-244,y=H-184;
+            float x=W-244,y=WalkingRow-102;
             bool available=!town.HeadingUnderground && !town.Independent && worker.Task==Work.Manual && !town.HasTarget;
             // The post replaces the work controls. In the field, reserve the
-            // extra row above a contextual action for Work or Hold.
+            // extra row above a contextual action for Enter or Hold.
             float trailY=y-(town.AtPost || worker.Task!=Work.Manual || town.HasTarget ? 52 : 111);
             if(town.GuidingHero && town.Contract==ContractState.Carrying)
             {
@@ -360,7 +361,7 @@ namespace Hills
             {
                 var place=town.Lead(i);
                 if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind))) continue;
-                if(available && WorkKey(x,y-59)) return;
+                if(available && WorkKey(x,y-51)) return;
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
@@ -374,7 +375,7 @@ namespace Hills
             bool report=age<resultUntil && fieldResult.Length>0;
             if(crop==null && !packed)
             {
-                if(available && WorkKey(x,y+42)) return;
+                if(available && WorkKey(x,y+52)) return;
                 if(report)
                 {
                     Card(x,y,232,40);
@@ -382,7 +383,7 @@ namespace Hills
                 }
                 return;
             }
-            if(available && WorkKey(x,y-59)) return;
+            if(available && WorkKey(x,y-51)) return;
             bool ripe=crop!=null && crop.Ripe;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
                 ripe ? "Ready to harvest" : $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s";

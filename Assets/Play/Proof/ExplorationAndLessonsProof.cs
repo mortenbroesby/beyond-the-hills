@@ -15,6 +15,26 @@ namespace Hills
                 SubmitButton(hitLayer.Q<ScreenAction>(title) ?? throw new Exception("Missing work action "+title));
                 RefreshScreen();
             }
+            void CheckTurns()
+            {
+                var turns=hitLayer.Query<ScreenAction>("TurnKey").ToList();
+                var sickle=hitLayer.Q<ScreenAction>("Choose work").key.Item1;
+                if(turns.Count!=2) throw new Exception("Missing camera controls");
+                var left=turns[0].key.Item1;
+                var right=turns[1].key.Item1;
+                if(left.center.y!=sickle.center.y || right.center.y!=sickle.center.y ||
+                   left.xMax>right.xMin || right.xMax>sickle.xMin || sickle.xMin-right.xMax>12 ||
+                   left.xMin<StickCentre.x+61 || left.yMax>H-78)
+                    throw new Exception("Turn controls must sit beside the sickle");
+                var start=world.View.transform.rotation;
+                bool open=choosingWork;
+                SubmitButton(turns[0]);
+                RefreshScreen();
+                if(Quaternion.Angle(start,world.View.transform.rotation)<89) throw new Exception("Left turn");
+                SubmitButton(turns[1]);
+                RefreshScreen();
+                if(start!=world.View.transform.rotation || open!=choosingWork) throw new Exception("Right turn or work toggle");
+            }
             void Folded()
             {
                 RefreshScreen();
@@ -29,6 +49,7 @@ namespace Hills
                     difficulty=Difficulty.Normal;
                     BeginRunaProof(false);
                     Folded();
+                    CheckTurns();
                     Shot("FreeResident");
                     break;
                 case 2:
@@ -37,6 +58,7 @@ namespace Hills
                        hitLayer.Q<ScreenAction>("Find seeds")!=null || hitLayer.Q<ScreenAction>("Seeds")!=null ||
                        hitLayer.Q<ScreenAction>("Sow")!=null || hitLayer.Q<ScreenAction>("Keep fishing")!=null)
                         throw new Exception("Expected only four jobs");
+                    CheckTurns();
                     Shot("RunaWork");
                     break;
                 case 3:
