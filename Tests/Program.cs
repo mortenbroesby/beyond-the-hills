@@ -1778,6 +1778,7 @@ Check(moodTown.Workers[2].Warnings==3 && moodTown.Happiness(moodTown.Workers[2])
 var rescued=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
 rescued.SetStock(Good.Bread,4);
 foreach(int x in new[]{-10,-5,5,11}) rescued.Sites.Add(new Site {Kind=Kind.Cottage,X=x,Complete=true});
+rescued.FillHomes();
 rescued.Tick(Town.DaySeconds);
 Check(rescued.Workers.Count==8 && rescued.Workers.All(w=>w.Warnings==0 && rescued.Happiness(w)==100),"Supper and housing avert departure");
 moodTown.TakeControl(7);
@@ -1900,7 +1901,9 @@ Check(week.Day==8 && week.MealsServed==56 && week.Beds==8 && week.Controlled==we
     week.Workers.All(w=>week.HomeOf(w)!=null && week.Mood(w)=="Happy"), "A week with Liv, everyone housed and fed");
 Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Mayor recognises full housing");
 int house=week.Sites.FindIndex(s=>s.Kind==Kind.Cottage);
+var intact=week.Workers.Where(w=>week.HomeOf(w)!=week.Sites[house]).Select(w=>(w,home:week.HomeOf(w))).ToArray();
 Check(week.Demolish(house) && week.Beds==6 && week.Workers.Count(w=>week.HomeOf(w)==null)==2, "Loss of housing is visible");
+Check(intact.All(pair=>week.HomeOf(pair.w)==pair.home),"Unaffected households must keep their homes");
 var hungry = new Town();
 hungry.SetStock(Good.Bread,2);
 hungry.Tick(Town.SupperTick/20f);

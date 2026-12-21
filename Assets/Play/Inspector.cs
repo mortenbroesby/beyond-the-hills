@@ -117,6 +117,14 @@ namespace Hills
                 BuilderPanel(x,y);
                 return;
             }
+            string Household()
+            {
+                var people=town.Workers.FindAll(w=>town.HomeOf(w)==s);
+                if(people.Count==0) return "Two spare beds";
+                if(people.Count==1) return people[0].Name+" · One spare bed";
+                return people[0].Name+" and "+people[1].Name;
+            }
+
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             if(Personal && s.Enterable && !workplacePage)
             {
@@ -126,7 +134,7 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
-                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : s.Kind==Kind.Hall ? "Village stores" : s.Status);
+                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);
                 if(gate && timber)
@@ -216,7 +224,9 @@ namespace Hills
             }
             if(s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended)
                 activity=$"Logs · Hall {town.Available(Good.Log)} · In transit {town.Carried(Good.Log)}";
-            if(s.Kind==Kind.Cottage && s.Furnished) activity="Furnished · Table and seats";
+            if(s.Kind==Kind.Cottage && s.Furnished)
+                activity=town.Workers.FindAll(w=>w.Task==Work.Visit && w.SiteIndex==site &&
+                    w.Timer>0 && town.HomeOf(w)==s).Count==2 ? "Resting together" : "Furnished · Table and seats";
             if(s.Kind==Kind.School && s.Complete)
             {
                 int scholar=town.Scholar;
@@ -276,8 +286,7 @@ namespace Hills
             }
             if(s.Complete && s.Kind==Kind.Cottage)
             {
-                string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
-                Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
+                Label(x,y+94,316,46,Household(),18,true,Gold);
                 SiteButton(MapCommand.Daily,x,y+150,316,"Meals and homes",true);
                 SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
                 return;
