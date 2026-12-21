@@ -155,3 +155,7 @@ Players SHALL be able to manage one construction crew across the camp, hall and 
 #### Scenario: Recover or cancel
 - **WHEN** work is paused, restored, suspended, cancelled or completed
 - **THEN** appointments and priorities survive same-build restore, tools and materials remain accounted for once, conflicting appointments fail restore and foreign builds are rejected
+
+#### Scenario: An unreachable gate
+- **WHEN** a queued building has no walkable route to its gate
+- **THEN** it waits without booking a new load or loan, explains the blockage and lets the next feasible project proceed
