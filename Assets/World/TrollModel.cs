@@ -67,40 +67,78 @@ namespace Hills
         internal Mesh CaveSpider()
         {
             var plum=Dye(0x714676);
-            var dusk=Dye(0x403253);
+            var dusk=Dye(0x493552);
             var ink=Dye(0x241e38);
-            var berry=Dye(0xed5546);
+            var copper=Dye(0xe37452);
             var amber=Dye(0xffbf42);
-            void Oval(float x,float y,float z,float w,float h,float d,Color colour,float tilt=0)
-                => Nodule(new Vector3(x,y,z),new Vector3(w,h,d),colour,false,tilt);
-            void Segment(Vector3 a,Vector3 b,float width,Color colour)
-                => Nodule((a+b)*.5f,new Vector3(width,width,(b-a).magnitude*.5f+.045f),
-                    colour,Quaternion.FromToRotation(Vector3.forward,b-a));
+            void Oval(float x,float y,float z,float w,float h,float d,Color colour)
+                => Nodule(new Vector3(x,y,z),new Vector3(w,h,d),colour);
+            // Join two rings along a limb. Joint caps hide the open ends.
+            void Taper(Vector3 a,Vector3 b,float from,float to,Color colour)
+            {
+                var axis=(b-a).normalized;
+                var u=Vector3.Cross(axis,Vector3.up).normalized;
+                var v=Vector3.Cross(axis,u);
+                const int sides=8;
+                int start=vertices.Count;
+                for(int i=0;i<sides;i++)
+                {
+                    float angle=2*PI*i/sides;
+                    var normal=u*Cos(angle)+v*Sin(angle);
+                    vertices.Add(a+from*normal);
+                    vertices.Add(b+to*normal);
+                    colours.Add(colour);
+                    colours.Add(colour);
+                    int p=start+2*i,q=start+2*((i+1)%sides);
+                    triangles.Add(p); triangles.Add(q); triangles.Add(p+1);
+                    if(to==0) continue;
+                    triangles.Add(q); triangles.Add(q+1); triangles.Add(p+1);
+                }
+            }
 
-            Oval(0,.64f,-.29f,.55f,.49f,.59f,plum);
-            Oval(0,.54f,.31f,.49f,.405f,.425f,dusk);
-            Oval(0,1.09f,-.31f,.14f,.065f,.21f,berry);
+            Oval(0,.57f,-.38f,.46f,.37f,.61f,plum);
+            Oval(0,.49f,.31f,.4f,.32f,.45f,dusk);
+            Oval(0,.78f,.29f,.07f,.04f,.23f,plum);
             for(int side=-1;side<=1;side+=2)
             {
-                for(int i=0;i<4;i++)
+                // All four legs fan out from the front body, leaving the abdomen free.
+                void Leg(float rootZ,Vector3 knee,Vector3 foot)
                 {
-                    float row=i-1.5f;
-                    float reach=1-.12f*Abs(row);
-                    var root=new Vector3(.29f*side,.44f,row*.26f);
-                    var knee=new Vector3(reach*.91f*side,.68f-.07f*Abs(row),row*.42f);
-                    var foot=new Vector3(reach*1.14f*side,.049f,row*.59f);
-                    Segment(root,knee,.108f,dusk);
-                    Segment(knee,foot,.101f,ink);
-                    Nodule(knee,Vector3.one*.119f,plum);
+                    var root=new Vector3(.26f*side,.44f,rootZ);
+                    knee.x*=side;
+                    foot.x*=side;
+                    var ankle=Vector3.Lerp(knee,foot,.58f)+new Vector3(.09f*side,0,0);
+                    var band=Vector3.Lerp(knee,ankle,.22f);
+                    Taper(root,knee,.079f,.092f,dusk);
+                    Nodule(knee,Vector3.one*.098f,plum);
+                    Taper(knee,band,.093f,.083f,copper);
+                    Taper(band,ankle,.083f,.06f,dusk);
+                    Nodule(ankle,Vector3.one*.063f,ink);
+                    Taper(ankle,foot,.061f,0,ink);
                 }
-                // Scarlet spots on the back, two wide eyes and stubby milk teeth.
-                Oval(.31f*side,.98f,-.41f,.112f,.073f,.158f,berry,-40*side);
-                Oval(.19f*side,.655f,.65f,.153f,.16f,.091f,ink);
-                Oval(.19f*side,.66f,.689f,.118f,.127f,.079f,amber);
-                Oval(.16f*side,.665f,.75f,.058f,.088f,.037f,ink);
-                Oval(.16f*side-.018f,.69f,.782f,.024f,.026f,.016f,Ivory);
-                Oval(.19f*side,.762f,.705f,.184f,.043f,.068f,ink,23*side);
-                Oval(.13f*side,.407f,.695f,.061f,.099f,.061f,Ivory,-14*side);
+                Leg(.06f,new Vector3(.69f,.71f,-.52f),new Vector3(.94f,0,-1.07f));
+                Leg(.22f,new Vector3(.86f,.76f,-.17f),new Vector3(1.24f,0,-.45f));
+                Leg(.38f,new Vector3(.91f,.74f,.31f),new Vector3(1.29f,0,.4f));
+                Leg(.51f,new Vector3(.72f,.66f,.74f),new Vector3(.93f,0,1.15f));
+
+                // Paired stripes follow the curve of the abdomen.
+                for(int i=0;i<3;i++)
+                {
+                    float z=-.27f-.2f*i;
+                    var stripe=Quaternion.Euler(0,-29*side,-16*side);
+                    Nodule(new Vector3(.126f*side,.914f-.02f*i*i,z),
+                        new Vector3(.17f,.033f,.058f),copper,stripe);
+                }
+
+                // Two large forward eyes, two higher side eyes and four small ones below.
+                Oval(.115f*side,.61f,.694f,.102f,.096f,.069f,ink);
+                Oval(.115f*side,.62f,.724f,.067f,.066f,.047f,amber);
+                Oval(.106f*side,.639f,.755f,.022f,.021f,.02f,Ivory);
+                Oval(.242f*side,.668f,.56f,.049f,.047f,.045f,amber);
+                for(int i=0;i<2;i++)
+                    Oval((.046f+.09f*i)*side,.51f,.752f-.024f*i,.026f,.024f,.024f,copper);
+                Oval(.117f*side,.41f,.723f,.094f,.105f,.088f,ink);
+                Taper(new Vector3(.13f*side,.39f,.767f),new Vector3(.061f*side,.257f,.853f),.053f,0,Ivory);
             }
             return Join("Giant spider");
         }

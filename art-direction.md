@@ -14,7 +14,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
-**Cave spider · owner trial.** The owner found the imported spider too realistic. Use rounded shapes and the cave character material. Check the amber eyes and short ivory teeth in [portrait](captures/CaveSpider.png) and [landscape with reduced motion](captures/CaveSpiderWide.png). The [other bearing](captures/VenomPool.png) shows the scarlet spots on the plum shell beside the green pool.
+**Cave spider · owner trial.** Use the [wolf spider](https://australian.museum/learn/animals/spiders/wolf-spiders/) as a guide for stance and eye placement. Keep the cave character material, plum body and simple copper markings. Check the tapered legs and amber eyes in [portrait](captures/CaveSpider.png) and [landscape with reduced motion](captures/CaveSpiderWide.png). Check the stripes beside the green pool from the [other bearing](captures/VenomPool.png).
 
 **Vault warden · owner trial.** The owner selected the [Mint cave troll](README.md#art-and-sound-sources) for the boss. Compare the [quake](captures/VaultQuake.png) and [club windup](captures/VaultClub.png) in the [packaged encounter](captures/VaultWarden.gif). Check the oak shaft and bronze head against the moss-green hide as the club swings. [Listen to the six boss cues](captures/VaultWarden.mp4). The trial is confined to the vault.
 
