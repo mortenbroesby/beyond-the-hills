@@ -21,10 +21,10 @@ namespace Hills
         void BuildingPreview(float x,float y,bool ok)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
-            bool timber=ok && (blueprint==Kind.Sawmill || blueprint==Kind.Woodcutter);
-            int extra=timber ? 29 : 0;
+            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery;
+            int extra=advice ? 29 : 0;
             Card(x,y-86-extra,370,142+extra);
-            if(timber)
+            if(advice)
             {
                 string detail;
                 if(blueprint==Kind.Sawmill)
@@ -35,16 +35,37 @@ namespace Hills
                     float seconds=town.SawTicks(cell.x,cell.y)/(20f*SimulationClock.ClockRate);
                     detail=$"Base cut {seconds:0.0}s   ·   {logs}";
                 }
-                else
+                else if(blueprint==Kind.Woodcutter)
                 {
                     int distance=town.TreeDistance(cell.x,cell.y,planFacing);
                     detail=distance<0 ? "No known mature tree free" :
                         $"Mature tree · {distance} grid steps from door";
                 }
+                else
+                {
+                    string Near(Kind kind,string name)
+                    {
+                        int d=town.FoodDistance(cell.x,cell.y,planFacing,kind);
+                        return d<0 ? "No open "+name.ToLowerInvariant() : $"{name} {d}";
+                    }
+                    if(blueprint==Kind.Windmill)
+                        detail="Grid steps  ·  "+Near(Kind.Farm,"Farm")+"  ·  "+Near(Kind.Bakery,"Bakery");
+                    else if(blueprint==Kind.Bakery)
+                        detail="Grid steps  ·  "+Near(Kind.Windmill,"Windmill");
+                    else
+                        detail="Grid steps  ·  "+Near(Kind.Hall,"Hall")+"  ·  "+Near(Kind.Windmill,"Mill");
+                }
                 Label(x+5,y-111,360,29,detail,16,true,Cream);
             }
             Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y,planFacing));
             string hint=ok ? "Arrow marks door" : "Choose open land";
+            if(blueprint==Kind.Farm && ok)
+            {
+                int fertile=town.RiverBeds(cell.x,cell.y,planFacing);
+                string rate=fertile==0 ? "Standard soil" :
+                    town.CurrentSeason==Season.Winter ? "No winter bonus" : "+25% growth";
+                hint=$"{fertile}/2 fertile · {rate}";
+            }
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
@@ -53,7 +74,7 @@ namespace Hills
                 !town.LevelYard(target.Value.x,target.Value.y);
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
-                BuildingName(blueprint)+"  ·  "+hint,blueprint==Kind.School?15:17,true,Gold);
+                BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm ? 15 : 17,true,Gold);
             var budget=town.Projects(blueprint);
             string cost=budget.Proposal.Stone==0 ? "1 plank" : $"1 plank · {budget.Proposal.Stone} stone";
             Label(x+64,y-51,196,25,"Cost · "+cost,15,true);

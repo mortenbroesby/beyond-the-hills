@@ -685,16 +685,83 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void ProofPlot(Kind kind,int x,int z,bool valid=true)
+        {
+            PlaceMode(kind);
+            target=new Vector2Int(x,z);
+            PreviewPlan(target.Value);
+            FrameWorkshop(x,z,4);
+            if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
+        }
+
+        ProofAction CheckSoil(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.GrainSeeds=0;
+                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Stone,4);
+                    ProofPlot(Kind.Farm,5,4);
+                    Shot("Mixed");
+                    break;
+                case 2:
+                    ExecuteMap(MapCommand.RotatePlan,0);
+                    if(town.RiverBeds(5,4,planFacing)!=0) throw new Exception("Inland beds");
+                    Shot("Dry");
+                    break;
+                case 3:
+                    RotatePlan();
+                    RotatePlan();
+                    if(town.RiverBeds(5,4,planFacing)!=2) throw new Exception("River beds");
+                    Shot("River");
+                    break;
+                case 4:
+                    ConfirmTool();
+                    Advance(50);
+                    var farm=town.Sites[1];
+                    if(!farm.Complete || farm.Facing!=3) throw new Exception("Build river farm");
+                    SelectSite(1,true);
+                    Shot("Built");
+                    break;
+                case 5:
+                    ProofPlot(Kind.Windmill,-5,4);
+                    Shot("Mill");
+                    break;
+                case 6:
+                    ConfirmTool();
+                    Advance(50);
+                    if(!town.Sites[2].Complete || !Save()) throw new Exception("Mill save");
+                    StartValley(saved);
+                    ProofPlot(Kind.Bakery,-5,0);
+                    if(town.FoodDistance(-5,0,0,Kind.Windmill)!=4) throw new Exception("Bakery distance");
+                    Shot("Bakery");
+                    break;
+                case 7:
+                    ProofPlot(Kind.Farm,5,0,false);
+                    Shot("Blocked");
+                    break;
+                case 8:
+                    town.Day=43;
+                    ProofPlot(Kind.Farm,5,-4);
+                    Shot("WinterFarm");
+                    break;
+                case 9:
+                    Map();
+                    if(town.Sites.Count!=3 || tool==Tool.Place) throw new Exception("Cancel farm");
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!town.GuidingHero) throw new Exception("Runa handoff");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTimber(int step)
         {
-            void Preview(Kind kind,int x,int z,bool valid=true)
-            {
-                PlaceMode(kind);
-                target=new Vector2Int(x,z);
-                PreviewPlan(target.Value);
-                FrameWorkshop(x,z,4);
-                if(town.CanPlace(kind,x,z)!=valid) throw new Exception("Timber plot "+target);
-            }
             switch(step)
             {
                 case 1:
@@ -702,13 +769,13 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     BeginValley(false);
                     Village();
-                    Preview(Kind.Woodcutter,-7,4);
+                    ProofPlot(Kind.Woodcutter,-7,4);
                     if(town.TreeDistance(-7,4,0)<0) throw new Exception("Find mature tree");
                     Shot("Trees");
                     break;
                 case 2:
                     town.SetStock(Good.Log,1);
-                    Preview(Kind.Sawmill,5,4);
+                    ProofPlot(Kind.Sawmill,5,4);
                     if(town.SawTicks(5,4)!=60) throw new Exception("Wrong machine");
                     Shot("Wheel");
                     break;
@@ -718,7 +785,7 @@ namespace Hills
                     Shot("Turn");
                     break;
                 case 4:
-                    Preview(Kind.Sawmill,3,0);
+                    ProofPlot(Kind.Sawmill,3,0);
                     Shot("Treadle");
                     break;
                 case 5:
@@ -727,7 +794,7 @@ namespace Hills
                     Shot("Empty");
                     break;
                 case 6:
-                    Preview(Kind.Sawmill,5,0,false);
+                    ProofPlot(Kind.Sawmill,5,0,false);
                     Shot("Bridge");
                     break;
                 case 7:
@@ -869,6 +936,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "soil" => (0,11),
                 "timber" => (0,8),
                 "orientation" => (0,26),
                 "hall" => (0,10),
@@ -1035,6 +1103,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "soil" => CheckSoil(frame),
                     "timber" => CheckTimber(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),

@@ -341,6 +341,12 @@ Each fish feeds one villager. Save bread for biscuits and expeditions, or feed e
 
 ### The first sheaf
 
+Before building a farm, rotate it and compare the two beds beside its door. Each land tile within three steps of the river along its row is fertile. Outside winter, those beds grow wheat and barley 25% faster. Wheat still needs tending. The bonus pauses in winter, when both crops follow the usual slower schedule. The same rule applies to each tile you add with **Mark field**.
+
+Compare [two standard beds](captures/Economy/InlandBeds.png) with [two fertile beds](captures/Economy/RiverBeds.png) on the same plot. Turning toward the river adds two grid steps to the hall. A longer walk to sow, tend and collect can outweigh faster growth.
+
+The farm preview shows the hall and the nearest open windmill. A windmill shows nearby farms and bakeries, and a bakery shows its nearest open windmill. Grid steps measure horizontal and vertical separation between doors. Actual routes can take diagonals and detours. Workers choose deliveries when goods are ready, using demand, priorities and available space.
+
 In village view, inspect a [working farm](captures/VillageFields.png). The woodcutter fells firs. Farmers sow two beds and come back when the shoots need care. A harvester cuts the ripe grain for the nearest mill that needs it, or sends the surplus to the hall. By default, free workers rotate through the jobs. A sown bed holds one seed until the grain reaches the mill or hall, or the farm is dismantled. The two counters show the next change in each bed. A road across the entrance hides the planting on that strip, so use the inspector to read both beds.
 
 Choose [**Staff**](captures/FarmStaff.png) to name a farmer and a harvester separately. Select **Sow & tend** or **Harvest**, browse with the arrows and tap **Assign**. Choose **Automatic** to put just that role back in rotation. A named worker finishes their current trip or rest before taking the next job. The inspector shows who is working now, even when a [replacement is selected](captures/HarvestStaff.png).
