@@ -143,6 +143,7 @@ namespace Hills
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
+            if(tool==Tool.Field) { FieldControls(x,y); return; }
             if(tool==Tool.Grove) { GroveControls(x,y); return; }
             if(tool==Tool.Place)
             {

@@ -318,6 +318,7 @@ namespace Hills
                 "haul-staff" => (536,540),
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
+                "fields" => (549,556),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -344,7 +345,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
-            <= 549 => CheckVillageTrades(),
+            <= 556 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

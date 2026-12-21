@@ -53,8 +53,9 @@ namespace Hills
         bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || Math.Abs(x-RiverX(z))<=HalfWidth(z)+1;
         public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || SeaDistance(x,z)<=1);
 
-        bool PlotIn(GridFootprint area)
+        bool PlotIn(GridFootprint area,Site except=null)
         {
+            if(FieldIn(area,except)) return true;
             foreach (WildFind find in Finds)
                 if (area.Overlaps(StepArea(find.X, find.Z))) return true;
             foreach (Plot tree in Trees)
@@ -90,9 +91,9 @@ namespace Hills
             return false;
         }
 
-        public bool Occupied(GridFootprint area)
+        public bool Occupied(GridFootprint area,Site except=null)
         {
-            if (SiteIn(area, true) || PlotIn(area)) return true;
+            if (SiteIn(area, true) || PlotIn(area,except)) return true;
             foreach(var s in Sites)
                 if(s.Kind==Kind.Forager)
                     foreach(var patch in s.Patches)
@@ -107,6 +108,6 @@ namespace Hills
             !SiteIn(StepArea(x, z), false) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
-            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !SiteIn(StepArea(x, z), true);
+            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);
     }
 }

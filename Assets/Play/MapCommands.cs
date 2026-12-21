@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, People, More,
-            Priority, BuildPriority, Suspend, Remove, Builders, Crew, Sow, FarmStaff, WorkshopStaff,
+            Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -73,6 +73,18 @@ namespace Hills
                     town.SetCrew(site,count);
                     Notice($"Up to {count} builders · {town.FreeHammers} hammers free");
                     break;
+                case MapCommand.Fields:
+                    editingField=true;
+                    if(s.Extended) FrameField(s);
+                    break;
+                case MapCommand.Grain: s.SowBarley=!s.SowBarley; break;
+                case MapCommand.Planting:
+                    town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
+                    Notice(s.Policy==Planting.Once ? "One harvest per bed" :
+                        s.Policy==Planting.Finish ? "Tend and harvest without sowing" : "Replant after harvest");
+                    break;
+                case MapCommand.Land: ChangeField(s); break;
+                case MapCommand.DoneFields: editingField=false; break;
                 case MapCommand.Sow: s.SowFirst=!s.SowFirst; break;
                 case MapCommand.FarmStaff: staffingFarm=true; break;
                 case MapCommand.WorkshopStaff: staffingWorkshop=true; break;

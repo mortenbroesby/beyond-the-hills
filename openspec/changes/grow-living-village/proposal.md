@@ -25,3 +25,7 @@ Let the village appoint a miller at each windmill and a baker at each bakery, or
 ## 2.1–2.2 Local bread deliveries
 
 Connect existing farm beds, windmill and bakery stores, public stock and supper. Prefer reachable direct deliveries of grain and flour. Use staffed posts when available and let producers carry otherwise. Keep personal crops, timber hauling, recipe choices and the village supper rules.
+
+## 3.1 Field orders
+
+Extend a completed farm with an optional player-marked rectangle. Preserve the two starter beds and existing village and resident controls. Try wheat and barley as grain crops using the same seeds and mill. The personal garden and wider six-crop comparison remain in 3.2.

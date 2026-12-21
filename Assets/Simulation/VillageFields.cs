@@ -9,11 +9,15 @@ namespace Hills
         {
             foreach(var farm in Sites)
                 if(farm.Kind==Kind.Farm && farm.Complete)
+                {
+                    if(farm.SowDelay>0) farm.SowDelay--;
                     for(int i=0;i<farm.Beds.Length;i++)
                     {
                         int n=farm.Beds[i];
-                        if(n>0 && n!=Site.NeedsCare && n<Site.Ripe) farm.Beds[i]++;
+                        if(n<=0 || n>=Site.Ripe) continue;
+                        if(farm.IsBarley(i) ? DayTick%2==0 : n!=Site.NeedsCare) farm.Beds[i]++;
                     }
+                }
         }
 
         public bool AutomaticField(int index,bool harvest)
@@ -26,13 +30,16 @@ namespace Hills
 
         void AssignField(Site farm,int index,Worker free,bool appointment)
         {
-            int empty=GrainSeeds>0 ? Array.IndexOf(farm.Beds,0) : -1;
+            int empty=GrainSeeds>0 && farm.SowDelay==0 ? farm.NextEmpty() : -1;
             int ripe=Array.IndexOf(farm.Beds,Site.Ripe);
-            int dry=Array.IndexOf(farm.Beds,Site.NeedsCare);
+            int dry=-1;
+            for(int i=0;i<farm.Beds.Length;i++)
+                if(farm.Beds[i]==Site.NeedsCare && !farm.IsBarley(i)) { dry=i; break; }
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty;
             if(SpaceFor(Good.Grain)==0 && Customer(farm,Good.Grain)<0) { farm.Status="Grain store full"; return; }
             if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Status="Well stocked"; return; }
-            if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : "Needs grain seeds"; return; }
+            if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : farm.NextEmpty()<0 ? "Field resting" :
+                farm.SowDelay>0 ? "Spacing sowings" : "Needs grain seeds"; return; }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
             // Resolve the role after the bed. Never substitute an idle worker for a busy appointee.
             bool harvest=job==Work.Harvest;
@@ -61,24 +68,54 @@ namespace Hills
 
         void WorkField(Worker w,Site farm)
         {
-            if(!Walk(w,farm.X,farm.Z+1) || --w.Timer>0) return;
+            if(w.Task==Work.CarrySheaf)
+            {
+                if(!Walk(w,farm.X,farm.Z+1)) return;
+                w.Cargo=Good.None;
+                w.CarriesSeed=false;
+                GateHarvest(w,farm);
+                return;
+            }
+            var (x,z)=w.Field<2 ? (farm.X,farm.Z+1) : farm.BedAt(w.Field);
+            if(!Walk(w,x,z) || --w.Timer>0) return;
             ref int bed=ref farm.Beds[w.Field];
-            if(w.Task==Work.Sow && bed==0 && GrainSeeds>0)
+            if(w.Task==Work.Sow && bed==0 && GrainSeeds>0 && farm.Policy!=Planting.Finish)
             {
                 GrainSeeds--;
                 GardenSeeds = System.Math.Min(GardenSeeds,GrainSeeds);
                 bed=1;
+                if(farm.SowBarley) farm.BarleyBeds|=1<<w.Field;
+                if(farm.Extended)
+                {
+                    farm.NextBed=(w.Field+1)%farm.Beds.Length;
+                    farm.SowDelay=60;
+                }
             }
             else if(w.Task==Work.TendField && bed==Site.NeedsCare) bed++;
             else if(w.Task==Work.Harvest && bed==Site.Ripe)
             {
                 bed=0;
-                farm.Ready=Good.Grain;
-                farm.ReadyCount=1;
-                SendFood(farm,w);
+                farm.BarleyBeds&=~(1<<w.Field);
+                if(farm.Policy==Planting.Once) farm.SpentBeds|=1<<w.Field;
+                if(w.Field>=2)
+                {
+                    w.Task=Work.CarrySheaf;
+                    w.Cargo=Good.Grain;
+                    w.CarriesSeed=true;
+                    w.Revision=-1;
+                    farm.Status=w.Status=w.Name+" to farm gate";
+                }
+                else GateHarvest(w,farm);
                 return;
             }
             w.GoHome();
+        }
+
+        void GateHarvest(Worker w,Site farm)
+        {
+            farm.Ready=Good.Grain;
+            farm.ReadyCount=1;
+            SendFood(farm,w);
         }
     }
 }
