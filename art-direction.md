@@ -14,6 +14,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
+**Moss troll · owner trial.** Look for a low jaw, swept horns and a forward lean on the [second trail](captures/MossTroll.png). The [first guard](captures/TrollGuardPortrait.png) should carry its weight through bent knees with a clear club silhouette. Keep the olive hide and iron bands distinct from the larger blue-green vault warden.
+
 **Cave spider · owner trial.** Use the [wolf spider](https://australian.museum/learn/animals/spiders/wolf-spiders/) as a guide for stance and eye placement. Keep the cave character material, plum body and simple copper markings. Check the tapered legs and amber eyes in [portrait](captures/CaveSpider.png) and [landscape with reduced motion](captures/CaveSpiderWide.png). Check the stripes beside the green pool from the [other bearing](captures/VenomPool.png).
 
 **Vault warden · owner trial.** The owner selected the [Mint cave troll](README.md#art-and-sound-sources) for the boss. Compare the [quake](captures/VaultQuake.png) and [club windup](captures/VaultClub.png) in the [packaged encounter](captures/VaultWarden.gif). Check the oak shaft and bronze head against the moss-green hide as the club swings. [Listen to the six boss cues](captures/VaultWarden.mp4). The trial is confined to the vault.

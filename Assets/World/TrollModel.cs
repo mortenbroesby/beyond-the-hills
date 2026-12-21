@@ -143,53 +143,104 @@ namespace Hills
             return Join("Giant spider");
         }
 
+        // Horizontal sections from sole to crown. Offset each centre to carry weight forward.
+        void Contour(Color tone,params (float y,float x,float z,float width,float depth)[] rings)
+        {
+            const int sides=14;
+            for(int j=0;j<rings.Length;j++)
+            {
+                var r=rings[j];
+                int start=vertices.Count;
+                for(int i=0;i<sides;i++)
+                {
+                    float angle=2*PI*i/sides;
+                    vertices.Add(new Vector3(r.x+r.width*Cos(angle),r.y,r.z+r.depth*Sin(angle)));
+                    colours.Add(Color.Lerp(tone*.74f,tone*1.07f,j/(rings.Length-1f)));
+                    if(j==0) continue;
+                    int a=start+i,b=start+(i+1)%sides;
+                    triangles.Add(a-sides); triangles.Add(a); triangles.Add(b);
+                    triangles.Add(a-sides); triangles.Add(b); triangles.Add(b-sides);
+                }
+            }
+        }
+
         internal Mesh TrollTorso()
         {
             void Shape(float x,float y,float z,float w,float h,float d,Color c,float roll=0) =>
                 Nodule(new Vector3(x,y,z),new Vector3(w,h,d),c,false,roll);
-            Shape(0,.84f,0,.49f,.65f,.4f,Hide);
-            Shape(0,1.22f,-.1f,.68f,.53f,.45f,Mane);
-            Shape(0,.56f,0,.49f,.23f,.405f,Bark);
-            Shape(0,.68f,0,.51f,.11f,.41f,Tar);
-            Block(0,.68f,.416f,.19f,.135f,.04f,Ochre);
-            Block(0,.68f,.44f,.11f,.075f,.02f,Iron);
-            Shape(0,1.51f,.214f,.425f,.47f,.38f,Hide);
-            Shape(0,1.27f,.47f,.336f,.206f,.248f,Hide);
-            Shape(0,1.33f,.585f,.25f,.052f,.14f,Tar);
-            Shape(0,1.51f,.62f,.146f,.117f,.146f,Dye(0xb37f58));
+            var ridge=Dye(0x637556);
+            var lip=Dye(0x82795a);
+            Contour(Hide,(.46f,0,0,.32f,.26f),(.76f,0,0,.38f,.31f),
+                (.97f,0,-.02f,.43f,.35f),(1.29f,0,-.04f,.61f,.41f),
+                (1.45f,0,-.07f,.54f,.39f),(1.64f,0,-.04f,.29f,.26f),(1.7f,0,0,0,0));
+            Contour(Bark,(.43f,0,0,0,0),(.48f,0,0,.46f,.34f),(.71f,0,0,.415f,.33f));
+            Shape(0,.71f,0,.435f,.108f,.35f,Tar);
+            Block(0,.71f,.352f,.17f,.12f,.035f,Ochre);
+            Block(0,.71f,.372f,.105f,.068f,.02f,Iron);
+
+            // The jaw projects beyond the chest, with the brow tucked under the horn roots.
+            Contour(Hide,(1.17f,0,.48f,0,0),(1.21f,0,.48f,.205f,.2f),
+                (1.32f,0,.43f,.27f,.274f),(1.53f,0,.34f,.335f,.31f),
+                (1.73f,0,.265f,.323f,.292f),(1.87f,0,.22f,.231f,.229f),(1.94f,0,.18f,0,0));
+            Shape(0,1.35f,.655f,.208f,.041f,.067f,Tar);
+            Shape(0,1.307f,.644f,.195f,.049f,.073f,lip);
+            Shape(0,1.55f,.633f,.083f,.155f,.083f,Hide);
+            Shape(0,1.465f,.706f,.138f,.088f,.1f,lip);
             for(int s=-1;s<=1;s+=2)
             {
-                Shape(.26f*s,.34f,0,.165f,.32f,.187f,Hide);
-                Shape(.28f*s,.113f,.08f,.203f,.121f,.268f,Hide);
-                for(int i=-1;i<=1;i++) Shape(.28f*s+i*.105f,.084f,.303f,.05f,.046f,.067f,Ivory);
-                Shape(.463f*s,1.63f,.19f,.21f,.087f,.08f,Hide,s*31);
-                Shape(.17f*s,1.594f,.552f,.095f,.078f,.052f,Tar);
-                Shape(.17f*s,1.585f,.59f,.059f,.05f,.033f,Gold);
-                Shape(.17f*s,1.585f,.616f,.023f,.037f,.014f,Iron);
-                Shape(.192f*s,1.672f,.537f,.192f,.065f,.076f,Mane,s*21);
-                Shape(.188f*s,1.349f,.674f,.037f,.104f,.039f,Ivory,s*10);
-                for(int i=0;i<5;i++)
-                    Shape(s*(.29f+i*.073f),1.33f,.21f-i*.04f,.092f,.243f,.09f,Mane,s*(8+i*5));
-                Shape(s*.327f,1.887f,.09f,.106f,.213f,.106f,Ivory,-s*35);
-                Shape(s*.421f,2.035f,.09f,.054f,.124f,.06f,Ivory,s*7);
+                Contour(Hide,(.08f,s*.307f,-.04f,.113f,.1f),(.23f,s*.31f,-.046f,.134f,.144f),
+                    (.36f,s*.326f,.075f,.144f,.165f),(.55f,s*.234f,0,.208f,.212f),(.66f,s*.21f,0,.15f,.14f));
+                Shape(s*.32f,.365f,.17f,.112f,.118f,.09f,ridge);
+                Shape(s*.307f,.101f,.07f,.174f,.112f,.25f,Hide);
+                for(int i=0;i<3;i++)
+                {
+                    float x=s*(.21f+i*.096f),z=.284f-.029f*i;
+                    Shape(x,.068f,z,.062f,.066f,.108f,Hide);
+                    Shape(x,.064f,z+.086f,.041f,.031f,.05f,lip);
+                }
+                Shape(s*.22f,1.275f,.28f,.27f,.175f,.122f,Hide,s*12);
+                Shape(s*.258f,1.331f,-.298f,.226f,.313f,.143f,Hide,-s*37);
+                Shape(s*.204f,1.492f,-.205f,.154f,.32f,.187f,Hide,s*52);
+                Shape(s*.39f,1.583f,.23f,.18f,.077f,.073f,Hide,s*29);
+                Shape(s*.4f,1.594f,.28f,.116f,.039f,.028f,lip,s*29);
+                Shape(s*.213f,1.46f,.524f,.113f,.094f,.109f,Hide,s*32);
+                Shape(s*.144f,1.571f,.605f,.086f,.056f,.048f,Mane);
+                Shape(s*.144f,1.566f,.644f,.047f,.032f,.024f,Gold);
+                Shape(s*.14f,1.566f,.665f,.017f,.026f,.011f,Iron);
+                Shape(s*.149f,1.64f,.578f,.167f,.066f,.083f,ridge,s*19);
+                Shape(s*.073f,1.443f,.786f,.031f,.019f,.019f,Mane);
+                Contour(Ivory,(1.287f,s*.142f,.657f,.022f,.021f),(1.33f,s*.158f,.702f,.039f,.036f),
+                    (1.409f,s*.18f,.709f,.02f,.021f),(1.457f,s*.182f,.69f,0,0));
+                Contour(Ivory,(1.688f,s*.217f,.165f,.114f,.127f),(1.825f,s*.311f,.154f,.098f,.105f),
+                    (1.936f,s*.386f,.132f,.069f,.073f),(2.035f,s*.402f,.149f,.039f,.04f),
+                    (2.13f,s*.38f,.205f,0,0));
             }
-            for(int i=-3;i<=3;i++)
-                Shape(.084f*i,1.88f-.013f*i*i,.28f,.09f,.147f,.22f,Mane,i*-13);
+            // Broken moss crest runs down the spine between the shoulder blades.
+            for(int i=0;i<7;i++)
+                Shape(.02f*Sin(4*i),1.9f-.052f*i-.009f*i*i,.22f-.164f*i+.009f*i*i,
+                    .098f-.009f*i,.083f,.131f,ridge);
             return Join("Moss troll");
         }
 
         internal Mesh TrollArm(bool club)
         {
-            Nodule(new Vector3(0,-.17f,0),new Vector3(.21f,.35f,.2f),Hide);
-            Nodule(new Vector3(0,-.502f,.087f),new Vector3(.163f,.311f,.174f),Hide);
-            Nodule(new Vector3(0,-.61f,.13f),new Vector3(.18f,.095f,.174f),Tar);
-            Nodule(new Vector3(0,-.76f,.165f),new Vector3(.177f,.193f,.182f),Hide);
+            int side=club ? 1 : -1;
+            Contour(Hide,(-.84f,0,.16f,.105f,.094f),(-.63f,0,.13f,.123f,.127f),
+                (-.46f,.045f*side,.06f,.178f,.177f),(-.344f,.054f*side,-.037f,.14f,.155f),
+                (-.19f,.032f*side,0,.175f,.192f),(0,0,0,.222f,.224f),
+                (.129f,-.039f*side,0,.18f,.183f),(.202f,-.062f*side,0,0,0));
+            Nodule(new Vector3(0,-.61f,.127f),new Vector3(.157f,.097f,.158f),Tar);
+            Nodule(new Vector3(0,-.595f,.127f),new Vector3(.161f,.033f,.159f),Ochre);
+            Nodule(new Vector3(.047f*side,-.763f,.165f),new Vector3(.125f,.14f,.166f),Hide);
+            for(int i=0;i<4;i++)
+                Nodule(new Vector3(-.03f*side,-.818f,.05f+.076f*i),new Vector3(.109f,.088f,.047f),Hide,false,-side*24);
+            Nodule(new Vector3(-.088f*side,-.715f,.22f),new Vector3(.079f,.072f,.121f),Hide);
             if(club)
             {
                 Log(new Vector3(0,-.76f,-.16f),new Vector3(0,-.76f,.89f),.064f,Pine,Heart);
-                Log(new Vector3(0,-.76f,.51f),new Vector3(0,-.76f,1.02f),.184f,Bark,Heart);
+                Log(new Vector3(0,-.76f,.51f),new Vector3(0,-.76f,1.02f),.163f,Bark,Heart);
                 for(int i=0;i<2;i++)
-                    Log(new Vector3(0,-.76f,.58f+.29f*i),new Vector3(0,-.76f,.65f+.29f*i),.2f,Iron,Iron);
+                    Log(new Vector3(0,-.76f,.555f+.334f*i),new Vector3(0,-.76f,.626f+.334f*i),.179f,Iron,Iron);
             }
             return Join("Troll arm");
         }

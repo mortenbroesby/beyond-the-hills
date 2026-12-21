@@ -623,7 +623,7 @@ namespace Hills
                 "interiors" => (0,82),
                 "copper" => (0,19),
                 "map-dungeon" => (0,5),
-                "troll-cave" => (562,575),
+                "troll-cave" => (562,576),
                 "vault" => (562,578),
                 "crew" => (389,393),
                 "studies" => (483,503),
@@ -654,7 +654,7 @@ namespace Hills
             <= 509 => CheckMetalworking(),
             <= 556 => CheckVillageTrades(),
             <= 562 => CheckNearbyDoors(),
-            <= 575 => CheckTrollCave(),
+            <= 576 => CheckTrollCave(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 
