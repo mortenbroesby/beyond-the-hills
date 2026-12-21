@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D meadow,schoolArt,studyHills;
+        Texture2D meadow,studyHills;
         static readonly Color MutedText=new Color32(205,209,211,255);
         void LockedPanel(Rect r,bool focus=false)
         {
@@ -109,7 +109,7 @@ namespace Hills
             {
                 float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
                 bool locked=!town.CanStudy(study);
-                WorkshopPicture((int)building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
+                WorkshopPicture(building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
                 var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
                 Inset(card,inspected==study ? Moss : Walnut);
                 string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
@@ -150,7 +150,7 @@ namespace Hills
                 float size=Min(128,h*.36f-16), span=root?166:Min(158,w*.47f);
                 var plaque=new Rect(center-span/2,bottom-32,span,32);
                 bool locked=!root && !town.Learned(Study.Practice);
-                WorkshopPicture((int)building,new Rect(center-size/2,plaque.y-size+6,size,size),locked:locked);
+                WorkshopPicture(building,new Rect(center-size/2,plaque.y-size+6,size,size),locked:locked);
                 if(locked) LockedPanel(plaque,chosen);
                 else Inset(plaque,chosen?Pine:Cream);
                 Label(plaque.x,plaque.y,span,30,StudyName(study),15,true,locked?Color.white:chosen?Cream:Ink);
@@ -201,7 +201,7 @@ namespace Hills
             {
                 GUI.DrawTexture(new Rect(x+2,y+2,width-4,146),studyHills);
                 if(scholar>=0) Portrait(scholar,mid-62,y+20,124);
-                else WorkshopPicture((int)Kind.School,new Rect(mid-62,y+19,124,124));
+                else WorkshopPicture(Kind.School,new Rect(mid-62,y+19,124,124));
                 Inlay(x+14,y+144,width-28);
             }
             Label(x+6,y+(narrow?4:154),width-12,30,StudyName(inspected),narrow?21:23,true,Gold);

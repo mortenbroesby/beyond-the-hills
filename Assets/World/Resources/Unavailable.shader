@@ -8,9 +8,8 @@ Shader "Valley/Unavailable" {
  #pragma fragment frag
  #include "UnityCG.cginc"
  sampler2D _MainTex;
- float4 _Region;
  fixed4 frag(v2f_img i):SV_Target {
-    fixed4 art=tex2D(_MainTex,_Region.xy+i.uv*_Region.zw);
+    fixed4 art=tex2D(_MainTex,i.uv);
     fixed grey=dot(art.rgb,fixed3(.2126,.7152,.0722));
     return fixed4(grey,grey,grey,art.a);
  }
