@@ -69,11 +69,11 @@ namespace Hills
         void RoleHeader()
         {
             float x=8, end=W-8;
-            if(narrow) Card(x,8,W-16,58);
+            if(narrow) HudPanel(x,8,W-16,58);
             else
             {
-                Card(x,8,198,58);
-                Card(end-240,8,240,58);
+                HudPanel(x,8,198,58);
+                HudPanel(end-240,8,240,58);
             }
             bool resident=Personal;
             float switchX=end-232, labelWidth=narrow ? switchX-x-50 : 138;

@@ -262,6 +262,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "dialogs" => (0,48),
                 "residents" => (299,333),
                 "forager" => (517,522),
                 "fisher" => (522,525),

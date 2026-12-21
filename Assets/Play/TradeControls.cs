@@ -48,7 +48,7 @@ namespace Hills
             if(fishing && Button(x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15))
                 town.Prioritize(site);
             if(Button(x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
-            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16)) Open(Panel.Remove);
+            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
         }
 
         int furnitureTarget;
@@ -123,7 +123,7 @@ namespace Hills
                 }
             }
             if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-            if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+            if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
         }
     }
 }

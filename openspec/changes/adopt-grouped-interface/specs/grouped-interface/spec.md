@@ -52,9 +52,9 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 - **WHEN** a player views resources, opens services or inspects a sawmill
 - **THEN** action labels remain legible on dark surfaces, icon rows retain their targets, and demolition is visually distinct and still requires confirmation
 
-#### Scenario: Exploring the Build row
-- **WHEN** the comparison shows Build expanded
-- **THEN** the map and original bar stay in view, four shortcuts and the catalog are visible, and the proof issues no construction command
+#### Scenario: Opening Build
+- **WHEN** the player chooses Build from the original five village actions
+- **THEN** the existing construction screen opens directly with its hall prerequisite and full catalog behavior intact, without an extra row of project shortcuts
 
 ### Requirement: Retained game interface
 Each migrated game screen SHALL use Unity UI Toolkit with shared visual styles and existing game commands.
