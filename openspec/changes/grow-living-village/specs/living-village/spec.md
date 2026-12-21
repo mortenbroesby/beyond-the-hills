@@ -132,3 +132,22 @@ A completed farm SHALL offer independent automatic or named staffing for sowing 
 - **WHEN** a player restores during field work or a loaded return
 - **THEN** valid appointments survive and each harvested bed yields one physical grain and one returned seed at the hall only
 - **AND** duplicate, missing, hero or invalid workplace assignments are rejected
+
+### Requirement: Shared hauling crew
+The village SHALL allow independent named or automatic hauling positions from the woodcutter and the hauling post.
+
+#### Scenario: Name one position
+- **WHEN** a player opens the crew from either building, chooses a position and assigns an eligible villager
+- **THEN** both buildings show the same appointment and current activity, other positions retain automatic cover and neither Runa nor another named specialist can be appointed
+
+#### Scenario: Change a crew in motion
+- **WHEN** the player replaces a hauler before pickup or while carrying a load, restores a save or reduces the crew to zero
+- **THEN** the original trip resolves once at its physical destination and replacements cannot double book the position or its goods
+
+#### Scenario: Rest, dismissal and shortages
+- **WHEN** a named hauler rests or finishes another job
+- **THEN** their position waits, other available positions continue, and Automatic, departure and crew reductions release the corresponding appointments
+
+#### Scenario: Keep delivery rules
+- **WHEN** the crew serves mills, hall priority or staffed basket collection
+- **THEN** existing pickup, cargo size, suspension and delivery rules apply and invalid saved appointments or duplicated trip positions are rejected

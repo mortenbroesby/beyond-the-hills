@@ -34,7 +34,7 @@ namespace Hills
         }
 
         WorkerScheduler Roster(bool reserveCrew) =>
-            new WorkerScheduler(Workers, Villagers, Controlled, reserveCrew ? Math.Min(Haulers,HaulerLimit) : 0);
+            new WorkerScheduler(Workers, Villagers, Controlled, reserveCrew ? CrewSize : 0);
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
@@ -64,7 +64,7 @@ namespace Hills
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
-                var porter=Workers.Find(w=>w.Task==Work.Idle && IsHauler(w));
+                var porter=Workers.Find(w=>w.Task==Work.Idle && FreeHaulSlot(w)>0);
                 if(porter==null) return;
                 Site source=null;
                 int distance=int.MaxValue;
@@ -76,6 +76,7 @@ namespace Hills
                     if(available>0 && trip<distance) { source=shed; distance=trip; }
                 }
                 if(source==null) return;
+                porter.HaulTrip=FreeHaulSlot(porter);
                 porter.Task=Work.FetchLog;
                 porter.SiteIndex=i;
                 porter.PickupX=source.X;

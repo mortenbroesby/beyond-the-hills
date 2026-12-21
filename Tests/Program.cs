@@ -93,6 +93,68 @@ static void SeedResearch(Town t, Study branch)
 
 static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement(seed,map,Difficulty.Easy);
 
+{
+    var t=Town.NewValley(mode:Difficulty.Easy);
+    t.SetPlanning(false);
+    t.ReleaseControl();
+    t.Trees.Clear();
+    t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4,Forester=false});
+    t.Sites.Add(new Site {Kind=Kind.Sawmill,Complete=true,X=-4,Z=-1});
+    t.Sites.Add(new Site {Kind=Kind.HaulingPost,Complete=true,Z=-5});
+    t.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5});
+    t.GrainSeeds=0;
+    t.Sites[1].Stores[(int)Good.Log]=3;
+    Check(t.HaulerAt(1)==t.Workers[7] && t.SetHaulers(2) && t.AssignHauler(2,7) &&
+        t.HaulerAt(1)==t.Workers[6] && t.Workers.Count(t.IsHauler)==2,"Automatic cover skips a named position");
+    Check(t.AssignHut(1,1) && t.AssignHut(4,2,true) && !t.AssignHauler(1,1) &&
+        !t.AssignHauler(1,2) && !t.AssignHauler(1,t.Adventurer) && !t.AssignHauler(1,7) &&
+        t.AssignHauler(1,3) && !t.AssignHut(4,3) && t.ValidHauling(),"Exclusive hauling appointments");
+    Check(t.SetHaulers(1) && t.Workers[7].HaulSlot==0 && t.HaulerAt(1)==t.Workers[3],"Remove only last position");
+    var opts=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+    Town CopyCrew() => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,opts),opts);
+    var bad=CopyCrew();
+    bad.Workers[5].HaulSlot=1;
+    Check(!bad.ValidHauling(),"Duplicate position");
+    var rest=CopyCrew();
+    rest.DayTick=Town.NightTick;
+    rest.Tick(2);
+    Check(rest.HaulerAt(1)==rest.Workers[3] && !rest.Workers.Any(w=>w.Task==Work.FetchLog),"No substitute during rest");
+    rest.DayTick=Town.DaySeconds*20-1;
+    Until(rest,()=>rest.Workers[3].Task==Work.FetchLog);
+    var leave=CopyCrew();
+    leave.Workers[3].Warnings=Town.WarningLimit;
+    leave.DayTick=Town.DaySeconds*20-1;
+    leave.Tick(.05f);
+    Check(leave.Villagers==7 && leave.HaulerAt(1).HaulSlot==0 && leave.ValidHauling(),"Departure reopens the position");
+    t.Tick(.05f);
+    Check(t.Workers[3].Task==Work.FetchLog && t.AssignHauler(1,4),"Change before pickup");
+    t.Sites[3].SupplyHall=true;
+    t.Tick(.05f);
+    Check(!t.Workers.Any(w=>w.Task==Work.FetchHall) && t.Sites[1].Logs==3,"One crew position, one pickup");
+    Until(t,()=>t.Workers[3].Task==Work.HaulLog);
+    t=CopyCrew();
+    Check(t.HaulerAt(1)==t.Workers[4] && t.TripCarrier(1)==t.Workers[3] && t.ValidHauling(),"Restore carrier and successor");
+    bad=CopyCrew();
+    bad.Workers[5].Task=Work.FetchHall;
+    bad.Workers[5].HaulTrip=1;
+    Check(!bad.ValidHauling(),"Reject duplicate trips");
+    var paused=CopyCrew();
+    paused.Suspend(2);
+    Check(paused.ValidHauling() && paused.TripCarrier(1)==paused.Workers[3],"Diverted cargo retains its carrier");
+    Until(paused,()=>paused.Available(Good.Log)==1);
+    Check(paused.Sites[2].Logs==0 && paused.Sites[1].Logs==2 && paused.ValidHauling(),"Divert exactly one load");
+    Until(t,()=>t.Sites[2].Logs==1);
+    Check(t.Workers[4].Task==Work.FetchHall && t.Sites[1].Logs==2,"Successor starts after delivery");
+    SeedResearch(t,Study.Handcarts);
+    Until(t,()=>t.Workers[4].CartLog);
+    Check(t.AssignHauler(1,5) && t.SetHaulers(0) && !t.Workers.Any(t.IsHauler),"Stop crew during loaded return");
+    t=CopyCrew();
+    Until(t,()=>t.Available(Good.Log)==2);
+    Check(t.Sites[1].Logs==0 && t.TripCarrier(1)==null && t.ValidHauling(),"Two logs arrive once at the hall");
+    Check(t.SetHaulers(1) && t.AssignHauler(1,5) && t.AutomaticHauler(1) && t.HaulerAt(1)==t.Workers[7],"Dismiss to automatic");
+    Console.WriteLine("Passed named haulers, automatic coverage, rest and physical custody through reassignment.");
+}
+
 var scout = new Town();
 Check(Town.Width==690 && scout.Inside(-345,-345) && scout.Inside(344,344) && !scout.Inside(345,0) && !scout.Inside(0,-346), "Expanded bounds");
 Check(scout.Known(0,0) && !scout.Known(-30,20) && !scout.CanPlace(Kind.Farm,-30,20) &&

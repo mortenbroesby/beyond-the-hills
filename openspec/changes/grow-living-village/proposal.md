@@ -13,3 +13,7 @@ Extends [A life in the valley](../../../valley-epic.md) and uses the existing [e
 ## 1.3b Farm appointments
 
 Players can name a farmer for planting and tending and a harvester for cutting and returning grain. Both start on automatic rotation. Keep the two existing beds, stock rules, seed cost, one active field job and physical delivery. Field drawing, crops, logistics and milling are outside this slice.
+
+## 1.3c Village hauling
+
+Let the player name any member of the shared hauling crew from a finished woodcutter or hauling post. Keep automatic coverage, the default of one worker, current routes, priorities and goods. No new storage, vehicle, staffing cost or production rule.

@@ -17,6 +17,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
 - [x] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
 - [x] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
+- [x] 1.3c.1 Verify named and automatic crew, rest, departure, replacement, in-flight saves and physical delivery.
+- [x] 1.3c.2 Expose the same crew editor at sheds and the post, preserving quantity and priority controls.
+- [x] 1.3c.3 Verify both player orientations, Release simulation and strict coverage.
 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
@@ -67,3 +70,13 @@ Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, 
 `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The wider 1.3 remains open for hauling, building, milling and baking. Field drawing and crops remain in 3.1.
 
 After integrating #86, repeated the farm-staff scenario in both orientations. The [farm inspector](../../../captures/FarmControls.png) keeps the demolition warning separate from Staff and shows one delivered seed and one grain.
+
+## 1.3c evidence
+
+Decisions 17, 19 and 27. After integrating #89, `dotnet run --project Tests -c Release` passed 62 groups. The crew tests cover mixed automatic and named positions, appointment conflicts, rest, departure, changing jobs before pickup, saving a loaded trip, duplicate bookings, a suspended mill, hall delivery after downsizing to zero and staffed berry collection.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario haul-staff` at 390×844 and 844×390 on 0c94673. At the [woodcutter](../../../captures/HaulerChange.png), Erik finishes a cart trip while Signe waits. After two logs reach the hall, the [post](../../../captures/HaulerPost.png) shows Signe fetching the third. Suspending the post leaves the last log on the rack. Physical phone comfort and live web play remain unverified.
+
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Building, milling and baking remain under 1.3.
+
+Full Mac player proofs passed at both sizes on 45d6f14. After integrating the building portraits from #91, both sizes passed the hauling scenario again on 57b7a95. Captures above show that final run.

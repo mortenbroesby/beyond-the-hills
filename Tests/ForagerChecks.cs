@@ -245,7 +245,11 @@ static class ForagerChecks
             var village=new Town();
             var stand=new Site { Kind=Kind.Forager,X=5,Complete=true };
             village.Sites.Add(stand);
-            if(staffed) village.Sites.Add(new Site { Kind=Kind.HaulingPost,X=-5,Complete=true });
+            if(staffed)
+            {
+                village.Sites.Add(new Site { Kind=Kind.HaulingPost,X=-5,Complete=true });
+                Check(village.AssignHauler(1,1),"Appoint basket carrier");
+            }
             village.Tick(.05f);
             var picker=village.HutWorker(stand);
             Until(village,()=>picker.Basket);
@@ -260,7 +264,7 @@ static class ForagerChecks
             }
             Until(village,()=>village.Workers.Exists(w=>w.Task==Work.Recover));
             var porter=village.Workers.Find(w=>w.Task==Work.Recover);
-            Check(porter!=picker && (!staffed || village.IsHauler(porter)) && porter.PickupX==5 &&
+            Check(porter!=picker && (!staffed || (porter==village.Workers[1] && village.TripCarrier(1)==porter && village.ValidHauling())) && porter.PickupX==5 &&
                 porter.PickupZ==1 && village.WaitingBaskets(stand)==1 && !picker.Basket && village.Berries==0,"Hut pickup and Post priority");
             village.Suspend(1);
             Until(village,()=>village.Berries>0);
