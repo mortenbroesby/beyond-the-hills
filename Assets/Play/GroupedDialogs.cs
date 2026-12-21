@@ -125,7 +125,7 @@ namespace Hills
             bool settings=panel==Panel.Settings;
             bool columns=settings && playing && !narrow;
             float width=columns ? 666 : narrow ? 330 : 450;
-            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 562 : 396;
+            float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
             dialogSettings.scale=unit;
@@ -142,7 +142,7 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Settings=>"Settings", Panel.StartOver=>"New valley",
+                Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var title=Caption(body,heading,settings ? 29 : narrow ? 21 : 25,"heading");
@@ -196,18 +196,19 @@ namespace Hills
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;
-                Group(saves,"CHECKPOINT");
+                Group(saves,town.StressTest ? "TEST SAVE" : "CHECKPOINT");
                 saveStatus=Caption(saves,"",16,"status");
                 var buttons=columns ? saves : Part(saves,"pair");
                 DialogAction(buttons,"Save now",()=> { if(Save()) Notice("Valley saved"); });
                 if(columns) buttons.AddToClassList("saves");
                 restoreButton=DialogAction(buttons,"Restore save",()=> { if(saved!=null) StartValley(saved); });
-                DialogAction(saves,"Save and return to title",()=>
-                {
-                    if(!Save()) return;
-                    ClearScene();
-                    Open(Panel.Title);
-                });
+                DialogAction(saves,"Save and return to title",ReturnToTitle);
+                if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
+            }
+            else
+            {
+                Group(options,"SEPARATE SAVE");
+                DialogAction(options,"Load 32-resident test",()=>LoadCrowd(false));
             }
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
@@ -239,7 +240,9 @@ namespace Hills
             bool removal=panel==Panel.Remove;
             var building=removal ? town.Sites[site] : null;
             bool blocked=removal && (site==0 || building.HasBelongings);
-            string message=panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
+            string message=panel==Panel.StartOver && town?.StressTest==true ?
+                "Replace only the test save with a fresh village of 32 residents?" :
+                panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
                 !removal ? "Leave Beyond the Hills?" :
                 site==0 ? "The village hall is protected." :
                 blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
@@ -259,6 +262,7 @@ namespace Hills
             DialogAction(footer,"Confirm",()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
+                else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
                 else if(panel==Panel.StartOver) Open(Panel.Maps);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.HasBelongings)
                 {

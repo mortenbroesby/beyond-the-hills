@@ -26,7 +26,7 @@ namespace Hills
         public int Facing;
         public int GateX => Town.GateX(X,Facing);
         public int GateZ => Town.GateZ(Z,Facing);
-        public int ResidentFaces; // One bit per stable villager face.
+        public long ResidentFaces; // One bit per stable villager face.
         public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;

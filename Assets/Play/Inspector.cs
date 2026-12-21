@@ -174,7 +174,7 @@ namespace Hills
                 else if(!town.SquareOpen)
                     SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
                 else if(town.VisitorWaiting) WelcomeButton();
-                else if(town.Villagers<Town.PopulationLimit)
+                else if(town.Villagers<town.Capacity)
                     Label(x,y+94,316,46,town.WelcomeIssue=="" ? "Expect a visitor at dawn" : "Square · "+town.WelcomeIssue,16,true,Gold);
                 else Detail(15,"Village square");
                 SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");

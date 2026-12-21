@@ -480,7 +480,9 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
-The game keeps two local checkpoints. If the newest is unreadable, Continue tries the previous one. Clearing browser storage removes both. A save warning means your latest changes may be missing.
+For a [32-resident stress test](captures/CrowdedValley.jpg), open [Settings](captures/CrowdSettings.jpg) on the title screen and choose **Load 32-resident test**. The first visit starts at 09:00 with Liv as mayor, Runa, 16 cottages and working trades. Later visits resume that test. Use **Restart 32-resident test** in its settings for a fresh run. **Save and return to title** puts you back at the ordinary Play or Continue button. Ordinary valleys still have room for 16 neighbours plus Runa.
+
+Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both valleys. A save warning means your latest changes may be missing.
 
 | Key | Action |
 | --- | --- |
