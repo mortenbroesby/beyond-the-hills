@@ -94,6 +94,31 @@ namespace Hills
             return Priority!=index && Available(good)>=2*ProductionCatalog.Item(good).Stack;
         }
 
+        Site TimberRack(int gateX,int gateZ)
+        {
+            Site source=null;
+            int distance=int.MaxValue;
+            for(int j=1;j<Sites.Count;j++)
+            {
+                var shed=Sites[j];
+                if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
+                int available=FreeLogs(shed);
+                int trip=Math.Abs(shed.GateX-gateX)+Math.Abs(shed.GateZ-gateZ);
+                if(available<=0 || !GateReachable(shed)) continue;
+                if(j==HaulPriority) { source=shed; break; }
+                if(trip<distance) { source=shed; distance=trip; }
+            }
+            return source;
+        }
+
+        public (Kind source,int distance) LogDistance(int x,int z,int facing)
+        {
+            int gx=GateX(x,facing),gz=GateZ(z,facing);
+            var source=WorkshopLogs>0 ? Sites[0] : TimberRack(gx,gz);
+            return source==null ? (Kind.Woodcutter,-1) :
+                (source.Kind,Math.Abs(source.GateX-gx)+Math.Abs(source.GateZ-gz));
+        }
+
         void DispatchTimber()
         {
             if(Haulers==0 || WorkshopLogs>0 || !Supply.HasSpace(Good.Plank)) return;
@@ -110,18 +135,7 @@ namespace Hills
                 if(busy) continue;
                 var porter=Workers.Find(w=>w.Task==Work.Idle && FreeHaulSlot(w)>0);
                 if(porter==null) return;
-                Site source=null;
-                int distance=int.MaxValue;
-                for(int j=1;j<Sites.Count;j++)
-                {
-                    var shed=Sites[j];
-                    if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
-                    int available=FreeLogs(shed);
-                    int trip=Math.Abs(shed.GateX-mill.GateX)+Math.Abs(shed.GateZ-mill.GateZ);
-                    if(available<=0 || !GateReachable(shed)) continue;
-                    if(j==HaulPriority) { source=shed; break; }
-                    if(trip<distance) { source=shed; distance=trip; }
-                }
+                Site source=TimberRack(mill.GateX,mill.GateZ);
                 if(source==null) continue;
                 porter.HaulTrip=FreeHaulSlot(porter);
                 porter.Task=Work.FetchLog;

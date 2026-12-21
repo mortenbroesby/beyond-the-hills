@@ -16,6 +16,10 @@ The game reads that file directly. Use `#` for a status, `##` for a chapter and 
 
 Place a sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge clear. Bends without wheel clearance use a treadle. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
 
+At 1× speed the [waterwheel](captures/Economy/WaterPower.png) takes 3.6 seconds to cut a log and the foot treadle takes 4.8 before worker bonuses. Both use the same recipe. A nearby treadle can deliver the first plank sooner. [Rotate the door](captures/Economy/ShortHaul.png) and compare the distance to the hall or a stocked log rack. The hall takes precedence when public logs are available for work. Racks respect hauling priority and reservations. **No logs ready** means the mill would need to wait for supply.
+
+A woodcutter shows the distance from its door to the mature tree it would target for cutting. The shed chooses by distance from the plot centre, skipping claimed trees and the far bank before a bridge. A forester can plant first. Distances count horizontal and vertical grid steps. Actual walks can cross diagonally or detour around obstacles. Selecting a plot reserves nothing.
+
 Farther inland the preview says **Foot treadle**. This workshop uses a lever to drive the saw. Both designs accept the same deliveries and make the same number of planks. Neither needs fuel. [Compare the two drives](#captures).
 
 Zoom out to see the [woodland and riverbanks](captures/Habitats.png).

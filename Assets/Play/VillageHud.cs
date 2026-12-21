@@ -20,8 +20,29 @@ namespace Hills
 
         void BuildingPreview(float x,float y,bool ok)
         {
-            Card(x,y-86,370,142);
             var cell=ok ? target.Value : Vector2Int.zero;
+            bool timber=ok && (blueprint==Kind.Sawmill || blueprint==Kind.Woodcutter);
+            int extra=timber ? 29 : 0;
+            Card(x,y-86-extra,370,142+extra);
+            if(timber)
+            {
+                string detail;
+                if(blueprint==Kind.Sawmill)
+                {
+                    var (source,distance)=town.LogDistance(cell.x,cell.y,planFacing);
+                    string logs=distance<0 ? "No logs ready" :
+                        (source==Kind.Hall ? "Hall" : "Log rack")+$" · {distance} grid steps";
+                    float seconds=town.SawTicks(cell.x,cell.y)/(20f*SimulationClock.ClockRate);
+                    detail=$"Base cut {seconds:0.0}s   ·   {logs}";
+                }
+                else
+                {
+                    int distance=town.TreeDistance(cell.x,cell.y,planFacing);
+                    detail=distance<0 ? "No known mature tree free" :
+                        $"Mature tree · {distance} grid steps from door";
+                }
+                Label(x+5,y-111,360,29,detail,16,true,Cream);
+            }
             Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y,planFacing));
             string hint=ok ? "Arrow marks door" : "Choose open land";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
