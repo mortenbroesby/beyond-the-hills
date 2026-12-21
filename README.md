@@ -349,6 +349,8 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
+The game keeps two local checkpoints. If the newest is unreadable, Continue tries the previous one. Clearing browser storage removes both. A save warning means your latest changes may be missing.
+
 | Key | Action |
 | --- | --- |
 | WASD or arrows | Walk while controlling a villager in Walk mode |
