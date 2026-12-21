@@ -247,3 +247,22 @@ A farm SHALL keep its starter pair and offer optional extra beds with explicit p
 #### Scenario: Follow the work
 - **WHEN** a player inspects an expanded farm
 - **THEN** the inspector and world show crop progress, policy and actual trips to marked ground in portrait and landscape
+
+### Requirement: Prepare and sow a short garden row
+Runa SHALL be able to choose six crops and order a short row with real seed and shared land checks.
+
+#### Scenario: Prepare then plant
+- **WHEN** Runa hoes nearby clear ground and chooses a crop
+- **THEN** the garden shows the prepared cells, seed cost, duration and use, and only explicit planting consumes matching seed as each cell is reached
+
+#### Scenario: Interrupted row
+- **WHEN** movement interrupts sowing, a cell becomes unavailable or seed runs out
+- **THEN** completed plots remain, unused seed stays available and no occupied or farm ground is overwritten
+
+#### Scenario: Six harvests
+- **WHEN** wheat, barley, turnips, potatoes, flax and herbs mature
+- **THEN** grain feeds milling, roots feed supper, bedding and medicinal herbs defer matching warnings, and one matching seed returns per delivered crop
+
+#### Scenario: Resume an order
+- **WHEN** saving during sowing or a return trip
+- **THEN** same-build restore preserves the order and cargo without duplication and invalid crop state or another build is rejected

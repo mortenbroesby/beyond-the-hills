@@ -37,6 +37,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 3.1a Verify boundaries, staggered jobs, crop changes, finite rounds, seed custody and recovery.
 - [x] 3.1b Add field orders, preview and visible beds and verify both player layouts and the existing opening.
 - [ ] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
+- [ ] 3.2a Check row custody, crop timing, competing ground, delivery and village uses.
+- [ ] 3.2b Show seed choices and row actions and verify both layouts and restore.
 
 ## 4. Visible production
 - [ ] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
