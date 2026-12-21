@@ -220,3 +220,7 @@ The village SHALL keep one harvest or batch at each gate and supply reachable lo
 #### Scenario: Supplies shared with other trades
 - **WHEN** delivery schedules change the moment a sawmill draws a public log
 - **THEN** a resident can keep forge fuel in their pack through a mining trip and deposit it with the ore before refining, with no free fuel or change to sawmill rules
+
+#### Scenario: Supper takes precedence among automatic jobs
+- **WHEN** public loaves fall short of the next supper and a completed automatic bakery can work
+- **THEN** it gets first access to spare hands after explicit priorities and appointments, preserving the guided opening's 56 meals over seven days
