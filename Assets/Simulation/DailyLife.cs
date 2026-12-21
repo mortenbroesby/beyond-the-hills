@@ -338,15 +338,44 @@ namespace Hills
 
         public Site HomeOf(Worker w)
         {
-            int resident = Workers.IndexOf(w);
-            if (resident < 0 || w.Adventurer) return null;
-            foreach (Site s in Sites)
-            {
-                if (s.Kind != Kind.Cottage || !s.Complete) continue;
-                if (resident < 2) return s;
-                resident -= 2;
-            }
+            if(w.Adventurer) return null;
+            foreach(var s in Sites)
+                if((s.ResidentFaces & (1<<w.Face))!=0) return s;
             return null;
+        }
+
+        internal void FillHomes()
+        {
+            foreach(var w in Workers)
+            {
+                if(w.Adventurer || HomeOf(w)!=null) continue;
+                foreach(var s in Sites)
+                {
+                    if(s.Kind!=Kind.Cottage || !s.Complete) continue;
+                    int mask=s.ResidentFaces;
+                    if((mask & (mask-1))!=0) continue; // Both beds occupied.
+                    s.ResidentFaces |= 1<<w.Face;
+                    break;
+                }
+            }
+        }
+
+        public bool ValidHomes()
+        {
+            int eligible=0, housed=0;
+            foreach(var w in Workers) if(!w.Adventurer) eligible |= 1<<w.Face;
+            foreach(var s in Sites)
+            {
+                int mask=s.ResidentFaces;
+                if(mask==0) continue;
+                if(s.Kind!=Kind.Cottage || !s.Complete || (mask & ~eligible)!=0) return false;
+                eligible &= ~mask;
+                int count=0;
+                for(;mask!=0;mask &= mask-1) count++;
+                if(count>2) return false;
+                housed+=count;
+            }
+            return housed==Math.Min(Beds,Villagers);
         }
 
         public const int WarningLimit=3;
@@ -385,7 +414,10 @@ namespace Hills
             foreach(var slot in guest.Slots) if(!slot.Empty) Receive(slot);
             foreach(var slot in guest.Chest) if(!slot.Empty) Receive(slot);
             ReleaseHut(guest);
+            var home=HomeOf(guest);
+            if(home!=null) home.ResidentFaces &= ~(1<<guest.Face);
             Workers.RemoveAt(leaving);
+            if(home!=null) FillHomes();
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
             if(Haulers>HaulerLimit) SetHaulers(HaulerLimit);
@@ -415,12 +447,20 @@ namespace Hills
                 if (guest==null) guest=w;
             }
             if (idle<3 || visiting>=2) return;
-            ChooseVisit(guest);
+            if(!ChooseVisit(guest) || visiting!=0 || idle<4) return;
+            var home=Sites[guest.SiteIndex];
+            if(!home.Furnished || HomeOf(guest)!=home) return;
+            foreach(var other in Workers)
+                if(scheduler.Available(other) && HomeOf(other)==home)
+                {
+                    ChooseVisit(other,guest.SiteIndex);
+                    break;
+                }
         }
 
-        bool ChooseVisit(Worker w)
+        bool ChooseVisit(Worker w,int sharedHome=0)
         {
-            Outing plan = PlanVisit(w);
+            Outing plan = PlanVisit(w,sharedHome:sharedHome);
             if (plan.Gate == 0) return false;
             w.Task = Work.Visit;
             w.SiteIndex = plan.Gate;
