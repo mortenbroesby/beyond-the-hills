@@ -525,7 +525,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 **Adult resident models** · [All eight at one scale](captures/VillageCast.jpg) · [Marta in portrait](captures/ResidentPortrait.png) · [Walking and carrying](captures/ResidentHeadings.gif) · [Checks and limitations](openspec/changes/refine-village-detail/tasks.md). These are staged player captures. The menu portraits still use the illustrated sheets.
 
-**Earlier Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/model-marta/tasks.md). These are staged close-ups from the Mac player. The other seven residents now use the same rig. Earlier captures below show the pre-trial baseline.
+**Earlier Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/archive/2026-12-21-model-marta/tasks.md). These are staged close-ups from the Mac player. The other seven residents now use the same rig. Earlier captures below show the pre-trial baseline.
 
 [Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)
 
