@@ -159,6 +159,9 @@ namespace Hills
             if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
             labelIndex=0;
             LayoutHud();
+#if VALLEY_SETTINGS_TRIAL
+            if(toolkitSettings && panel==Panel.Settings && !playing) return;
+#endif
             if(!playing)
             {
                 GUI.DrawTexture(fullScreen,fjord,ScaleMode.ScaleAndCrop);
