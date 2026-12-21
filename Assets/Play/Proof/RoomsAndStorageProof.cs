@@ -45,7 +45,7 @@ namespace Hills
                     if(enter==null || enter.text!="Enter Carpenter") throw new Exception("Nearby inspector");
                     SubmitButton(enter);
                     ConsumeMapCommand();
-                    if(panel!=Panel.Room || visit.Count!=0 || !town.BuildChest(visit,10)) throw new Exception("Workshop chest");
+                    if(panel!=Panel.Room || visit.Count!=0 || !town.BuildChest(visit,visit.House.StoreCell)) throw new Exception("Workshop chest");
                     Advance(.05f);
                     Shot("WorkshopInside");
                     return ProofAction.Hold;
@@ -90,8 +90,8 @@ namespace Hills
                     Shot("VillageChest");
                     return ProofAction.Hold;
                 case 395:
-                    RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
-                    if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Blue chest lid");
+                    RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                    if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Blue chest lid");
                     UseFurniture();
                     if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Village exchange");
                     if(visit.ChestSlots[0].Good!=Good.Plank || !town.TransferChest(false,0,false,visit) ||
@@ -101,16 +101,16 @@ namespace Hills
                     return ProofAction.Hold;
                 case 396:
                     Back();
-                    RoomTap(world.ChestLidPixel(28));
-                    if(selectedFurniture!=28 || !visit.Toggle(28) || town.PublicSlots!=120) throw new Exception("Mark private");
+                    RoomTap(world.ChestLidPixel(visit.House.StoreCell+2*visit.Width));
+                    if(selectedFurniture!=visit.House.StoreCell+2*visit.Width || !visit.Toggle(visit.House.StoreCell+2*visit.Width) || town.PublicSlots!=120) throw new Exception("Mark private");
                     Advance(.05f);
                     Shot("PrivateAccess");
                     return ProofAction.Hold;
                 case 397:
-                    if(!visit.Toggle(28) || town.PublicSlots!=144) throw new Exception("Restore public");
+                    if(!visit.Toggle(visit.House.StoreCell+2*visit.Width) || town.PublicSlots!=144) throw new Exception("Restore public");
                     selectedFurniture=-1;
                     placing=Furnishing.Store;
-                    RoomTap(world.RoomPixel(40));
+                    RoomTap(world.RoomPixel(visit.Cells/2));
                     ConfirmPiece();
                     if(visit.Count!=7 || town.PublicSlots!=168) throw new Exception("Build a public chest");
                     Back();

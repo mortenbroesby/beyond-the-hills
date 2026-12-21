@@ -5,62 +5,116 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal Mesh RoomFloor()
+        // Floor, lower panelling and woven trim echo the materials outside.
+        static (Color floor,Color paint,Color trim) RoomColours(RoomVisit room)
         {
-            // Three 1.5-unit bays. Stagger the joints so only furnishing mode reads as a grid.
-            Block(0,-.17f,0,4.7f,.28f,4.7f,Bark);
-            for(int i=0;i<18;i++)
+            if(room.Merchant) return (Heart,Dye(0x356066),Ochre);
+            if(room.Ruin!=null) return (Ash,Dye(0x405046),Dye(0x956244));
+            return room.House.Kind switch {
+                Kind.Hall => (Dye(0xc89359),Dye(0x274b62),Red),
+                Kind.Cottage => (Dye(0xc98950),Spruce,Red),
+                Kind.Bakery => (Dye(0xe4b878),Dye(0x9b4833),Ochre),
+                Kind.Tavern => (Dye(0xa56643),Dye(0x6e2930),Dye(0x973b3c)),
+                Kind.School => (Heart,Dye(0x265453),Dye(0x386281)),
+                Kind.Farm => (Dye(0xc59655),Red,Dye(0x707839)),
+                Kind.Forester or Kind.Forager => (Dye(0xb78a58),Spruce,Dye(0x7f943e)),
+                Kind.Fishery => (Dye(0xb0a081),Dye(0x356378),Dye(0x377889)),
+                Kind.Windmill => (Heart,Slate,Dye(0xa37741)),
+                Kind.Quarry => (Dye(0x938a7b),Slate,Ochre),
+                Kind.Kiln => (Dye(0x99624d),Bark,Red),
+                Kind.Blacksmith => (Dye(0x777878),Iron,Dye(0xb5522e)),
+                Kind.Warehouse or Kind.HaulingPost => (Dye(0xb38456),Dye(0x3e5e65),Ochre),
+                Kind.Carpenter => (Heart,Ochre,Red),
+                Kind.Sawmill => (Dye(0xb07950),Bark,Dye(0x3d7680)),
+                _ => (Dye(0xb67d48),Bark,Red)
+            };
+        }
+
+        static bool Masonry(Kind kind) => kind is Kind.Quarry or Kind.Blacksmith or Kind.Kiln;
+        static bool Workshop(Kind kind) => kind is Kind.Quarry or Kind.Windmill or Kind.Woodcutter or
+            Kind.Sawmill or Kind.Kiln or Kind.Blacksmith or Kind.Carpenter or Kind.HaulingPost or Kind.Forester;
+
+        internal Mesh RoomStation(RoomVisit room)
+        {
+            Kind kind=room.House.Kind;
+            // A contrasting plinth marks the exact reserved rectangle from any bearing.
+            Block(0,.01f,0,1.49f,.026f,.99f,Masonry(kind)?Iron:Tar);
+            Block(0,.027f,0,1.43f,.018f,.93f,Masonry(kind)?Slate:RoomColours(room).trim);
+            if(Workshop(kind)) WorkshopStation(kind);
+            else LifeStation(kind,room.Merchant);
+            return Join("Permanent work area");
+        }
+
+        internal Mesh RoomFloor(RoomVisit room)
+        {
+            float x=room.Width*.25f,z=room.Rows*.25f;
+            var colours=RoomColours(room);
+            bool stone=Masonry(room.House.Kind);
+            Block(0,-.17f,0,x*2+.2f,.28f,z*2+.2f,Bark);
+            int rows=stone ? room.Rows : room.Rows*2;
+            float depth=2*z/rows;
+            for(int i=0;i<rows;i++)
             {
-                float z=-2.125f+i*.25f, joint=-1.42f+i*1.17f%2.85f;
-                void Plank(float a,float b)
+                float centre=-z+(i+.5f)*depth;
+                float start=-x, end=stone ? start+(i%2==0?.5f:1f) : -1.32f+i*1.17f%2.64f;
+                while(start<x)
                 {
-                    Block((a+b)/2,-.038f,z,b-a-.012f,.076f,.24f,Weather(Dye(0xc98950)));
-                    for(int j=0;j<2;j++) Block(j==0 ? a+.054f : b-.054f,.001f,z,.021f,.005f,.021f,Heart);
+                    Block((start+end)/2,-.038f,centre,end-start-.012f,.076f,depth-.012f,Weather(colours.floor));
+                    if(!stone) for(int j=0;j<2;j++)
+                        Block(j==0 ? start+.054f : end-.054f,.001f,centre,.021f,.005f,.021f,Heart);
+                    start=end;
+                    end=stone ? Min(x,end+1) : x;
                 }
-                Plank(-2.25f,joint);
-                Plank(joint,2.25f);
             }
             for(int side=-1;side<=1;side+=2)
             {
-                Block(side*2.33f,-.065f,0,.16f,.16f,4.82f,Tar);
-                Block(0,-.065f,side*2.33f,4.5f,.16f,.16f,Tar);
-                for(int i=-3;i<=3;i++)
-                {
-                    Block(i*.68f,-.31f,side*2.29f,.667f,.26f,.2f,Weather(Slate));
-                    Block(side*2.29f,-.31f,i*.68f,.2f,.26f,.667f,Weather(Slate));
-                }
+                Block(side*(x+.08f),-.065f,0,.16f,.16f,z*2+.32f,Tar);
+                Block(0,-.065f,side*(z+.08f),x*2,.16f,.16f,Tar);
+                for(int i=0;i<room.Width;i++)
+                    Block((i-room.Width/2)*.5f,-.31f,side*(z+.04f),.49f,.26f,.2f,Weather(Slate));
+                for(int i=0;i<room.Rows;i++)
+                    Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
             }
-            // Woven threshold runner, always at the same end of the house.
-            Block(0,.01f,-1.96f,1.18f,.022f,.56f,Red);
+            float entry=.29f-z;
+            Block(0,.01f,entry,1.18f,.022f,.56f,colours.trim);
             for(int i=-1;i<=1;i+=2)
             {
-                Block(.51f*i,.026f,-1.96f,.041f,.014f,.56f,Heart);
-                Block(0,.025f,-1.96f+i*.20f,1.18f,.012f,.03f,Heart);
+                Block(.51f*i,.026f,entry,.041f,.014f,.56f,Heart);
+                Block(0,.025f,entry+i*.20f,1.18f,.012f,.03f,Heart);
             }
             for(int i=-2;i<=2;i++)
-                Board(new Vector3(i*.18f,.027f,-1.96f),new Vector3(.105f,.014f,.105f),Trim,Quaternion.Euler(0,45,0));
-            return Join("Pine floor");
+                Board(new Vector3(i*.18f,.027f,entry),new Vector3(.105f,.014f,.105f),Trim,Quaternion.Euler(0,45,0));
+            return Join("Room floor");
         }
 
-        internal Mesh RoomWall(bool doorway,bool curtains)
+        internal Mesh RoomWall(RoomVisit room,int side)
         {
-            // Local -Z faces the room. All four walls share the same frame.
-            Block(0,1.06f,.08f,4.63f,2.16f,.12f,Tar);
+            bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern || room.Merchant;
+            float half=(side%2==0 ? room.Width : room.Rows)*.25f;
+            var colours=RoomColours(room);
+            Kind kind=room.House.Kind;
+            Block(0,1.06f,.08f,2*half+.13f,2.16f,.12f,Tar);
             for(int i=0;i<12;i++)
-                Block(0,.09f+i*.18f,0,4.52f,.171f,.085f,Weather(i<4 ? Spruce : Dye(0xb8784b)));
-            Block(0,.1f,-.065f,4.52f,.17f,.11f,Bark);
-            Block(0,.72f,-.065f,4.52f,.07f,.09f,Heart);
-            Block(0,2.14f,0,4.78f,.15f,.23f,Tar);
-            Block(0,2.21f,0,4.76f,.05f,.24f,Red);
+                Block(0,.09f+i*.18f,0,2*half+.02f,.171f,.085f,Weather(i<4 ? colours.paint :
+                    Masonry(kind) ? Stone : Color.Lerp(colours.floor,Bark,.28f)));
+            Block(0,.1f,-.065f,2*half+.02f,.17f,.11f,Bark);
+            Block(0,.72f,-.065f,2*half+.02f,.07f,.09f,Heart);
+            Block(0,2.14f,0,2*half+.28f,.15f,.23f,Tar);
+            Block(0,2.21f,0,2*half+.26f,.05f,.24f,colours.trim);
             for(int i=-1;i<=1;i+=2)
             {
-                Block(i*2.24f,1.07f,0,.2f,2.18f,.21f,Bark);
-                Beam(new Vector3(i*2.2f,1.6f,-.08f),new Vector3(i*1.72f,2.07f,-.08f),.11f,Bark);
+                Block(i*half,1.07f,0,.2f,2.18f,.21f,Bark);
+                Beam(new Vector3(i*(half-.05f),1.6f,-.08f),new Vector3(i*(half-.53f),2.07f,-.08f),.11f,Bark);
             }
-            if(doorway)
+            if(side%2==1)
+            {
+                if(Workshop(kind)) WorkshopFitting(kind,side==1);
+                else LifeFitting(kind,side==1,room.Merchant,room.Ruin!=null);
+            }
+            else if(doorway)
             {
                 Block(0,.92f,-.11f,1.37f,1.84f,.14f,Tar);
-                for(int i=-3;i<=3;i++) Block(i*.16f,.86f,-.2f,.151f,1.72f,.06f,Weather(Red));
+                for(int i=-3;i<=3;i++) Block(i*.16f,.86f,-.2f,.151f,1.72f,.06f,Weather(colours.trim));
                 Block(.41f,.84f,-.27f,.10f,.12f,.1f,Gold);
                 for(int i=-1;i<=1;i+=2) Block(-.4f,.91f+i*.6f,-.24f,.32f,.06f,.05f,Iron);
             }
@@ -76,7 +130,7 @@ namespace Hills
                     Block(0,1.95f,-.23f,2.12f,.055f,.065f,Tar);
                     for(int i=-1;i<=1;i+=2)
                     {
-                        for(int j=0;j<4;j++) Block(i*(.66f+.09f*j),1.37f,-.25f-.04f*(j%2),.106f,1.13f,.069f,Weather(Red));
+                        for(int j=0;j<4;j++) Block(i*(.66f+.09f*j),1.37f,-.25f-.04f*(j%2),.106f,1.13f,.069f,Weather(colours.trim));
                         Block(.79f*i,1.22f,-.32f,.4f,.062f,.064f,Gold);
                     }
                 }
