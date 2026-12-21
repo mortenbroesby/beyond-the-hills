@@ -198,6 +198,22 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckSpiders(int expected)
+        {
+            Mesh shared=null;
+            var count=0;
+            foreach(var filter in world.GetComponentsInChildren<MeshFilter>())
+            {
+                if(filter.name!="Giant spider") continue;
+                if(!filter.sharedMesh || (shared && shared!=filter.sharedMesh) ||
+                    !filter.GetComponent<MeshRenderer>().sharedMaterial.mainTexture)
+                    throw new Exception("Missing or duplicated spider mesh or missing texture");
+                shared=filter.sharedMesh;
+                count++;
+            }
+            if(count!=expected) throw new Exception($"Expected {expected} textured cave spiders, saw {count}");
+        }
+
         void CheckCall(string clip)
         {
             foreach(var source in world.GetComponentsInChildren<AudioSource>())
@@ -307,6 +323,7 @@ namespace Hills
                     Back();
                     if(!world.View.enabled || town.Workers[town.Adventurer].Ore!=2)
                         throw new Exception("Keep troll ore on retreat");
+                    if(scenario=="troll-cave") world.Turn(2,true);
                     BeginExpedition();
                     Walk(-2,2);
                     Shot("CaveFork");
@@ -325,13 +342,22 @@ namespace Hills
                     Advance(.05f);
                     if(spider.Windup==0) throw new Exception("Venom warning");
                     CheckCall("SpiderHiss");
+                    CheckSpiders(2);
                     if(scenario=="vault")
                     {
                         Advance(spider.Windup*.05f+.001f);
                         if(town.Cave.VenomPool!=spider) throw new Exception("Missing venom pool");
                         Shot("VenomPool");
                     }
-                    else Shot("CaveSpider");
+                    else
+                    {
+                        if(scenario=="troll-cave")
+                        {
+                            Advance(Mathf.Max(0,spider.Windup-9)*.05f);
+                            if(Screen.width>Screen.height) world.CaveFrame(town.Cave,0,true);
+                        }
+                        Shot("CaveSpider");
+                    }
                     break;
                 case 571:
                     int purse=town.Coins;
@@ -340,6 +366,7 @@ namespace Hills
                     UseSpearOrCollect();
                     if(town.Coins!=purse+3) throw new Exception("Spider bounty");
                     Advance(2);
+                    CheckSpiders(1);
                     Meet(10,-10);
 
                     Fight();

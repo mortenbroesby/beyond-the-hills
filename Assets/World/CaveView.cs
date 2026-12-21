@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -72,6 +73,26 @@ namespace Hills
         bool entering;
         float caveStride,caveTime,caveWeight;
 
+        // Tools/giant_spider.py writes one shared mesh in Unity coordinates.
+        static Mesh GiantSpider()
+        {
+            using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("GiantSpider").bytes));
+            int count=input.ReadInt32();
+            var indices=new int[input.ReadInt32()];
+            var points=new Vector3[count];
+            var normals=new Vector3[count];
+            var uv=new Vector2[count];
+            Vector3 Point() => new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
+            for(int i=0;i<count;i++)
+            {
+                points[i]=Point();
+                normals[i]=Point();
+                uv[i]=new Vector2(input.ReadSingle(),input.ReadSingle());
+            }
+            for(int i=0;i<indices.Length;i++) indices[i]=input.ReadUInt16();
+            return new Mesh { name="Giant spider",vertices=points,normals=normals,uv=uv,triangles=indices };
+        }
+
         void BuildCave(Worker worker)
         {
             cavern=new GameObject("Beneath the ruins").transform;
@@ -121,13 +142,17 @@ namespace Hills
             for(int z=-20;z<20;z+=8)
                 Draw("Gallery",Keep(new BuildingModel().CaveHall(z)),caveStone,cavern);
             Draw("Landmarks",Keep(new BuildingModel().CaveLandmarks()),caveStone,cavern);
+            var spider=Keep(GiantSpider());
+            var shell=Keep(new Material(Resources.Load<Shader>("SpiderChitin"))
+                { mainTexture=Resources.Load<Texture2D>("SpiderShell") });
             for(int i=0;i<sentinels.Length;i++)
             {
                 var guard=sentinels[i]=new Sentinel();
                 var kind=TrollCave.KindAt(i);
                 if(kind==TrollCave.Species.Spider)
                 {
-                    guard.Body=Actor("Jade widow",new BuildingModel().VaultSpider(),cavern);
+                    guard.Body=Draw("Giant spider",spider,shell,cavern).transform;
+                    guard.Body.localScale=new Vector3(1.38f,1.05f,1.24f);
                     continue;
                 }
                 if(kind==TrollCave.Species.Warden)
@@ -216,8 +241,9 @@ namespace Hills
             if(flying)
             {
                 float t=Clamp01((16-enemy.Windup+(float)town.Fraction)/16);
-                var from=new Vector3(enemy.X,.56f,enemy.Z);
                 var to=new Vector3(enemy.AimX,.05f,enemy.AimZ);
+                var facingTarget=new Vector3(enemy.AimX-enemy.X,0,enemy.AimZ-enemy.Z);
+                var from=new Vector3(enemy.X,.52f,enemy.Z)+facingTarget.normalized*.79f;
                 venom.localPosition=Vector3.Lerp(from,to,t)+Vector3.up*(4*t*(1-t));
                 venom.localRotation=Quaternion.LookRotation(to-from+Vector3.up*(4-8*t));
             }

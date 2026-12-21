@@ -14,6 +14,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
+**Cave spider · owner trial.** The owner requested a scarier spider. Check the hooked fangs and red markings against the stone floor in [portrait](captures/CaveSpider.png) and [landscape with reduced motion](captures/CaveSpiderWide.png). The [other bearing](captures/VenomPool.png) shows the dark abdomen beside the green pool.
+
 **Vault warden · owner trial.** The owner selected the [Mint cave troll](README.md#art-and-sound-sources) for the boss. Compare the [quake](captures/VaultQuake.png) and [club windup](captures/VaultClub.png) in the [packaged encounter](captures/VaultWarden.gif). Check the oak shaft and bronze head against the moss-green hide as the club swings. [Listen to the six boss cues](captures/VaultWarden.mp4). The trial is confined to the vault.
 
 **Building placement · Unity trial.** Compare the House of Learning [entrance](captures/Rotation/Plan0.png) and [opposite elevation](captures/Rotation/Plan2.png) from the same camera. The arrow marks the entrance. Use the [cottage rear](captures/Rotation/RearCottage.png) to check that the quieter wall still looks inhabited.
