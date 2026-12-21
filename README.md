@@ -107,14 +107,25 @@ Select the finished school, open **Village knowledge** and assign a free village
 | Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing, handcarts and metalworking |
 | Improved milling | 48 seconds | Each grain yields two flour at the windmill |
 | Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
-| Handcarts | 48 seconds | After practice, haulers can move two logs at once |
+| Handcarts | 48 seconds | After practice, build a hauling post and move two logs at once |
 | Fish smoking | 48 seconds | After milling, prepare three portions from two fish and one hall log |
-| Tree nursery | 48 seconds | After sawing, foresters tend up to six firs across the village |
+| Forestry | 48 seconds | After sawing, build a forester’s lodge and raise the woodcutter target to six trees |
+| Joinery | 48 seconds | After sawing, build a carpenter |
+| Hospitality | 48 seconds | After Joinery, build a tavern |
 | [Metalworking](captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
 
-While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or a nursery during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
+While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
+
+### Four village trades
+
+Use the [Trades tab](captures/VillageTrades.png) for Joinery and Hospitality. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
+
+- **[Carpenter](captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. Order a table and seats for one spare plank. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. Furniture is visible outside and leaves private room layouts alone.
+- **[Hauling post](captures/HaulingPost.png)** — One post directs the village crew. Adjust its size here or at a woodcutter. Mill runs keeps the original rack-to-mill service. Hall first sends available haulers to collect logs for shared stock before filling mill requests. Existing trips finish. Suspend the post to return to basic hauling.
+- **[Tavern](captures/Tavern.png)** — Furnish it first. Before supper, invite two idle neighbours to share a loaf. The pair walk there, eat and return. Bread is spent only once both arrive and enough remains to feed the village. Each successful gathering counts once.
+- **[Forester’s lodge](captures/Forester.png)** — Choose fir or birch and [mark a 3 × 3 grove](captures/GrovePlan.png) on explored land 3–7 tiles from the lodge. Confirm to send a forester. Each tree uses one shared fir seed. [Birch](captures/Birches.png) matures in half the time for one log. A lodge fir gives two, one collected separately for the hall. Woodcutters still fell mature trees. The lodge replants free ground while seeds last. Changing the grove leaves existing trees standing.
 
 ### Build a crossing
 
@@ -286,7 +297,7 @@ In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** an
 
 As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to door**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
 
-The woodcutter cuts mature managed firs. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Tree nursery raises that target to six with the same seed cost per tree. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
+The woodcutter cuts mature managed firs and birches. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Forestry raises that target to six with the same seed cost per tree. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge
 

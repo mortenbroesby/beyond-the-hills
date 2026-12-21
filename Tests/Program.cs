@@ -5,6 +5,8 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+TradeChecks.Run();
+ForestChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 DispatchChecks.Verify();

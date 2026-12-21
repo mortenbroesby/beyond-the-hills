@@ -72,7 +72,9 @@ namespace Hills
             Study.Milling=>"Improved milling",
             Study.Sawing=>"Efficient sawing",
             Study.Smoking=>"Fish smoking",
-            Study.Nursery=>"Tree nursery",
+            Study.Nursery=>"Forestry",
+            Study.Joinery=>"Joinery",
+            Study.Hospitality=>"Hospitality",
             Study.Handcarts=>"Handcarts",
             _=>"Metalworking"
         };
@@ -88,9 +90,11 @@ namespace Hills
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
             bool practical=(int)inspected>=(int)Study.Smoking;
-            float half=(w-4)/2;
-            if(Button(x,y,half,"Foundations",!practical,size:16) && practical) inspected=Study.Practice;
-            if(Button(x+half+4,y,half,"Practical skills",practical,size:16) && !practical) inspected=Study.Smoking;
+            bool trades=(int)inspected>=(int)Study.Joinery;
+            float tab=(w-8)/3;
+            if(Button(x,y,tab,"Foundations",!practical,size:15) && practical) inspected=Study.Practice;
+            if(Button(x+tab+4,y,tab,"Practical skills",practical && !trades,size:14) && (!practical || trades)) inspected=Study.Smoking;
+            if(Button(x+2*tab+8,y,tab,"Trades",trades,size:16) && !trades) inspected=Study.Joinery;
             float top=y+48, area=h-48;
             GUI.DrawTexture(new Rect(x,top,w,area),meadow,ScaleMode.ScaleAndCrop);
             if(practical) PracticalStudies(x,top,w,area);
@@ -115,9 +119,15 @@ namespace Hills
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
                 if(GUI.Button(new Rect(x,top,width,row),GUIContent.none,GUIStyle.none)) inspected=study;
             }
+            if((int)inspected>=(int)Study.Joinery)
+            {
+                Entry(0,Study.Joinery,Kind.Carpenter);
+                Entry(1,Study.Hospitality,Kind.Tavern);
+                return;
+            }
             Entry(0,Study.Smoking,Kind.Fishery);
-            Entry(1,Study.Nursery,Kind.Woodcutter);
-            Entry(2,Study.Handcarts,Kind.Sawmill);
+            Entry(1,Study.Nursery,Kind.Forester);
+            Entry(2,Study.Handcarts,Kind.HaulingPost);
             Entry(3,Study.Metalworking,Kind.Blacksmith);
         }
 
@@ -174,10 +184,12 @@ namespace Hills
             string benefit=inspected switch {
                 Study.Practice=>"Opens fishing huts and four studies.",
                 Study.Milling=>"Mill "+MillingRate+".",
-                Study.Sawing=>SawingRate+" · Unlocks warehouse",
+                Study.Sawing=>SawingRate+" · Warehouse and Joinery",
                 Study.Smoking=>"2 fish + 1 log make 3 supper portions.",
-                Study.Nursery=>"Foresters tend up to 6 firs.",
-                Study.Handcarts=>"Haul 2 logs from rack to mill.",
+                Study.Nursery=>"Lodge groves and 6 woodcutter firs.",
+                Study.Joinery=>"Furnish homes and taverns.",
+                Study.Hospitality=>"Host neighbours over a spare loaf.",
+                Study.Handcarts=>"Hauling post and two-log carts.",
                 _=>"Unlocks charcoal kiln and blacksmith."
             };
             // The chapter illustration is independent of the action textures.
@@ -221,11 +233,16 @@ namespace Hills
             Kind? reward=inspected switch {
                 Study.Practice=>Kind.Fishery,
                 Study.Sawing=>Kind.Warehouse,
+                Study.Nursery=>Kind.Forester,
+                Study.Handcarts=>Kind.HaulingPost,
+                Study.Joinery=>Kind.Carpenter,
+                Study.Hospitality=>Kind.Tavern,
                 _=>(Kind?)null
             };
             string action;
             if(done && inspected==Study.Metalworking) action="View both workshops";
             else if(done && inspected==Study.Smoking) action="View recipe";
+            else if(done && inspected==Study.Handcarts && town.PostIndex>=0) action="View hauling post";
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
@@ -256,6 +273,7 @@ namespace Hills
                 buildOffset=Min(BuildLimit,System.Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));
             }
             else if(done && inspected==Study.Smoking) OpenSmoking();
+            else if(done && inspected==Study.Handcarts && town.PostIndex>=0) SelectSite(town.PostIndex,true);
             else if(done && reward.HasValue) PlaceMode(reward.Value);
             else if(done) Map();
             else if(locked) inspected=required;

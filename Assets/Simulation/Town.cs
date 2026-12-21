@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall }
 
     [Serializable]
     public class Recovery
@@ -19,7 +19,11 @@ namespace Hills
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
+        public int GroveX, GroveZ;
+        public bool GroveSet, Birch;
         public bool Complete, Suspended;
+        public bool Furnished, SupplyHall;
+        public int Gatherings;
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
@@ -217,7 +221,8 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Blacksmith || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Forester || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
@@ -305,6 +310,7 @@ namespace Hills
             if (s.Suspended)
             {
                 s.BatchOrdered=false;
+                RecallFurniture(s);
                 foreach (Worker w in Workers)
                     if (w.SiteIndex == site) w.GoHome();
                 s.Status = "Suspended";
@@ -329,6 +335,7 @@ namespace Hills
         {
             if (Planning) { Steward = -1; PlanningTicks = 0; } // Veto new orders without recalling the resident.
             Site s = Sites[site];
+            RecallFurniture(s);
             foreach (Worker w in Workers)
             {
                 if (w.SiteIndex == site) w.GoHome();
@@ -409,7 +416,7 @@ namespace Hills
                 int spaceLeft=SpaceFor(Good.Log);
                 foreach(var carrier in Workers)
                     if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft-=carrier.LoadCount;
-                return spaceLeft>0;
+                return spaceLeft>HallBookings();
             }
             if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
             int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : MillCapacity)-s.Logs;
@@ -466,7 +473,7 @@ namespace Hills
                 worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
                     worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
                 worker.Timer = VillageWork(worker,worker.Timer);
-                worker.Status = task == Work.Chop ? "Felling a fir" : "Planting a fir";
+                worker.Status = task == Work.Chop ? (TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir") : "Planting a fir";
                 shed.Status = worker.Name + " · " + worker.Status;
             }
 
@@ -476,7 +483,7 @@ namespace Hills
                         for (int z = shed.Z-r; z <= shed.Z+r; z++)
                         {
                             if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
-                            if (AcrossRiver(x,z) || !GardenGround(x,z) || PlotIn(StepArea(x,z)) || Claimed(x,z)) continue;
+                            if (!CanReplant(shed,x,z) || Claimed(x,z)) continue;
                             Send(Work.Replant,x,z);
                             return true;
                         }
@@ -504,6 +511,9 @@ namespace Hills
                 StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task==Work.Joinery || w.Task==Work.DeliverFurniture) { Joinery(w); return; }
+            if (w.Task==Work.Gather) { Gather(w); return; }
+            if (w.Task==Work.FetchHall) { FetchHall(w); return; }
             if (w.Task == Work.Fire) { FireBatch(w); return; }
             if (w.Task == Work.Studying)
             {
@@ -604,7 +614,7 @@ namespace Hills
             {
                 int x = w.PickupX, z = w.PickupZ;
                 bool plant = w.Task == Work.Replant;
-                if ((plant && (!s.Forester || FirSeeds <= 0 || Trees.Count >= GroveTarget || !GardenGround(x,z) || PlotIn(StepArea(x,z)))) ||
+                if ((plant && !CanReplant(s,x,z)) ||
                     (!plant && TreeAt(x,z)?.Ripe != true) ||
                     (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z))
                 {
@@ -612,7 +622,7 @@ namespace Hills
                     return;
                 }
                 if (!Walk(w,x,z) || --w.Timer > 0) return;
-                if (plant) { PlantFir(x,z); w.GoHome(); return; }
+                if (plant) { PlantFir(x,z,s.Kind==Kind.Forester ? s : null); w.GoHome(); return; }
                 FellFir(w,x,z);
                 w.Task=Work.Out;
                 w.Revision=-1;

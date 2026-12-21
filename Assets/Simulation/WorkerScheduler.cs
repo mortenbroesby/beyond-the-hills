@@ -20,6 +20,7 @@ namespace Hills
                 w.PickupZ = r.Z;
                 w.Revision = -1;
             }
+            DispatchHall();
             DispatchTimber();
 
             var scheduler = new WorkerScheduler(this);
@@ -42,7 +43,7 @@ namespace Hills
                 this.town = town;
                 reserveCrew = town.Haulers > 0 && town.WorkingPopulation > 1 &&
                     town.Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
-                    town.Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended);
+                    (town.HallPriority || town.Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended));
             }
 
             public bool Available(Worker worker) =>
@@ -85,7 +86,7 @@ namespace Hills
         {
             int available=shed.Logs;
             foreach(var w in Workers)
-                if(w.Task==Work.FetchLog && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+                if((w.Task==Work.FetchLog || w.Task==Work.FetchHall) && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
             return available;
         }
 
@@ -147,6 +148,10 @@ namespace Hills
                 return;
             }
             if (!scheduler.TryStaff(index, out var free, out int assigned)) return;
+            if(s.Complete && s.Kind==Kind.Forester) { StaffGrove(s,index,free); return; }
+            if(s.Complete && s.Kind==Kind.Carpenter) { s.Status=free==null?"Waiting for a worker":"Ready for an order"; return; }
+            if(s.Complete && s.Kind==Kind.HaulingPost) { s.Status=s.SupplyHall?"Hall first":"Sawmills first"; return; }
+            if(s.Complete && s.Kind==Kind.Tavern) { s.Status=s.Furnished?"Tables ready":"Order furniture at carpenter"; return; }
             if(s.Complete && Furnace(s.Kind)) { StaffFurnace(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Fishery) { StaffHut(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free); return; }
