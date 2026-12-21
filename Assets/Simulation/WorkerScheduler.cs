@@ -24,8 +24,9 @@ namespace Hills
 
         public int SlotOf(Worker worker)
         {
+            if(haulers==0) return 0;
             int slot=1;
-            for(int i=villagers-1;i>=0 && haulers>0;i--)
+            for(int i=villagers-1;i>=0;i--)
             {
                 if(i==controlled) continue;
                 var w=workers[i];
@@ -38,6 +39,9 @@ namespace Hills
                 while(slot<=haulers && (named & (1<<slot))!=0) slot++;
                 if(w==worker) return slot<=haulers ? slot : 0;
                 slot++;
+                // Later named workers keep their reserved slots. No more
+                // automatic assignments are possible once the crew is full.
+                if(slot>haulers && worker.HaulSlot==0) break;
             }
             return 0;
         }

@@ -8,6 +8,17 @@ namespace Hills
     // Tests compile alongside the simulation. Keep private route access out of the player API.
     public partial class Town
     {
+        internal void CheckGrades()
+        {
+            for(int z=-Radius;z<=MaxCoord;z+=7)
+                for(int x=-Radius;x<MaxCoord;x+=3)
+                {
+                    int a=Cell(x,z), b=Cell(x+1,z);
+                    if(Land.Climb(a,b)!=Land.Climb(x,z,x+1,z) || Land.Climb(b,a)!=Land.Climb(x+1,z,x,z))
+                        throw new Exception("Uphill cost changed");
+                }
+        }
+
         internal void CheckTrip(int x, int z, string expected, bool stroll = false)
         {
             int from = Cell(0, 1);
@@ -35,6 +46,7 @@ static class RouteChecks
 {
     public static void Verify()
     {
+        foreach(var map in Enum.GetValues<Valley>()) Town.NewValley(0,map).CheckGrades();
         // Original SortedSet routes, with A/B/C/D denoting NE/SW/NW/SE.
         foreach (var (map, distant) in new[]
         {
