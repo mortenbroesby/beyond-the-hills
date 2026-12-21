@@ -38,6 +38,39 @@ namespace Hills
             Debug.Log("VALLEY stale inspector command and cancellation passed");
         }
 
+        void CheckRoleZoom()
+        {
+            void SwitchRole()
+            {
+                RefreshScreen();
+                SubmitButton(screen.Q<Button>("Role"));
+                ConsumeMapCommand();
+                UpdatePresentation(0,1,false);
+            }
+
+            foreach(float size in new[]{.75f,5f,24f})
+            {
+                world.Size=zoom=size;
+                var centre=world.Centre;
+                SwitchRole();
+                if(Personal || zoom!=size || world.Size!=size || world.Centre!=centre)
+                    throw new Exception("Village changed the camera at "+size);
+                if(size==.75f)
+                {
+                    Magnify(.95f);
+                    if(zoom<=size || zoom>.8f) throw new Exception("Close Village zoom jumped");
+                }
+                world.Size=zoom;
+                float retained=zoom;
+                world.Focus(6,5);
+                SwitchRole();
+                var goal=world.Feet(town.Workers[town.Player])+Headroom;
+                if(!town.GuidingHero || zoom!=retained || world.Size!=retained || Vector2.Distance(world.Centre,goal)>.01f)
+                    throw new Exception("Return to Runa lost zoom or focus at "+retained);
+            }
+            Debug.Log("VALLEY role zoom and Runa focus passed");
+        }
+
         void CheckStockBinding()
         {
             RefreshScreen();
@@ -213,6 +246,7 @@ namespace Hills
                     Shot("HeroOpening");
                     break;
                 case 13:
+                    CheckRoleZoom();
                     RequestVillage();
                     SelectWorker(0);
                     if(Personal || town.TakeControl(0) || town.Controlled!=-1 || town.Workers[town.Player].Task!=Work.Standby)

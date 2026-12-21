@@ -13,5 +13,7 @@
 After integrating #58 at a0a746e, both Mac orientations passed again, including wide steering, tap, restore and explicit role switches. The linked captures show the integrated slate and amber controls. Strict validation passed 61 items.
 
 ## Role handoff
-- [ ] 5. Exercise the top role button at close, intermediate and wide scales.
-- [ ] 6. Preserve scale and centre in Village, reframe Runa on return and verify both layouts.
+- [x] 5. Exercise the top role button at close, intermediate and wide scales.
+- [x] 6. Preserve scale and centre in Village, reframe Runa on return and verify both layouts.
+
+The original Mac player failed the new button check with “Village changed the camera at 0.75”. After the change, Unity 6000.3.31f1 ValleyBuild.Mac and `-valleyScenario dialogs` passed at 390×844 and 1280×720. The test submits the role button at 0.75, 5 and 24, checks the Village centre and both zoom values, tests a small close-up zoom gesture, pans away and checks the return to Runa with headroom. Physical pinch testing is still open.
