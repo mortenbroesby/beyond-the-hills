@@ -56,7 +56,7 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
 - [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
 - [ ] 5.2a Compare a late shipment, commitments and meals in matched towns and observe unattended growth.
-- [ ] 5.2b Allow a council pause without dismissing the mayor and show daily supper coverage beside bakery delays.
+- [ ] 5.2b Allow a planning pause without dismissing the mayor and show daily supper coverage beside bakery delays.
 - [ ] 5.2c Verify both handoffs, save and restore, dawn and both player layouts. Record the limits of the comparison.
 - [ ] 5.2d Keep mayor decisions private, vary review intervals within bounds, remove fast expansion and test continuity.
 

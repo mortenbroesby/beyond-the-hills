@@ -52,4 +52,6 @@ Compare identical late flour deliveries with and without intervention, then veri
 
 ## Autonomous mayor amendment
 
-The owner wants to delegate construction without having to manage a schedule or interpret a forecast. Supersede fixed and fast expansion settings and the council preview. Keep the choice of who is in charge.
+The owner wants to delegate construction without having to manage a schedule or interpret a forecast. Supersede fixed and fast expansion settings and the proposed site preview. Keep the choice of who is in charge.
+
+The owner retired the council altogether. Present the appointed mayor directly from either play view, the inspector and the guide.
