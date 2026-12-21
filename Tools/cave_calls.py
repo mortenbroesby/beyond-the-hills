@@ -1,4 +1,4 @@
-"""Rebuild original mono cave sounds with Python's standard library."""
+"""Rebuild mono cave sounds with Python's standard library."""
 from math import exp, pi, sin, tanh
 from pathlib import Path
 from random import Random
@@ -8,9 +8,33 @@ import wave
 RATE = 24000
 
 
+def spider():
+    # Three CC0 mouth sounds by qubodup. See Tools/spider/README.md.
+    mix = [0.] * round(.76 * RATE)
+
+    def layer(name, start, speed, gain):
+        with wave.open(str(Path(__file__).parent / 'spider' / (name + '.wav'))) as source:
+            n = source.getnframes()
+            samples = struct.unpack(f'<{n}h', source.readframes(n))
+        offset = round(start * RATE)
+        length = min(len(mix) - offset, int((n - 1) / speed))
+        scale = gain / max(map(abs, samples))
+        for i in range(length):
+            pos = i * speed
+            j = int(pos)
+            sample = samples[j] + (pos - j) * (samples[j + 1] - samples[j])
+            fade = min(1, i / 120, (length - 1 - i) / 1800)
+            mix[offset + i] += sample * scale * fade
+
+    layer('rattle', 0, 1.57, 1.15)
+    layer('screech', .025, .70, 1.05)
+    layer('hiss', .26, 1.04, .54)
+    write('SpiderHiss', [round(23900 * tanh(1.55 * value)) for value in mix])
+
+
 def call(name, length, pitch, fall, flutter):
     noise = Random(name)
-    phase = low = previous = throat_low = 0
+    phase = low = throat_low = 0
     samples = []
     for i in range(round(length * RATE)):
         t = i / RATE
@@ -18,16 +42,7 @@ def call(name, length, pitch, fall, flutter):
         air = noise.uniform(-1, 1)
         low += .13 * (air - low)
         envelope = min(1, t * 55) * (1 - u**3)
-        if name == 'SpiderHiss':
-            # Accelerating jaw snaps break into a rasping, descending shriek.
-            snap = sum(exp(-68 * (t - onset)) for onset in
-                       (.012, .123, .21, .274, .32, .356) if t >= onset)
-            phase += 2*pi*(710 + 440*sin(pi*u**.56) + 115*sin(82*t) + 175*low)/RATE
-            rasp = sin(phase + 1.4*sin(.49*phase)) + .44*sin(phase*2.03)
-            hiss = (air - previous)*(.17 + .31*sin(pi*u))
-            value = tanh(hiss + snap*(.81*sin(phase*2.7) + .62*air)
-                         + .34*rasp*min(1, t*4)*(.72 + .28*sin(177*t)))
-        elif name == 'TrollGrowl':
+        if name == 'TrollGrowl':
             # A guttural intake, then a broken growl with a second low register.
             hz = pitch + fall*(1-u) + 48*exp(-95*(t-.17)**2) + 9*sin(31*t) + 28*low
             phase += 2*pi*hz/RATE
@@ -48,7 +63,6 @@ def call(name, length, pitch, fall, flutter):
             value = tanh(throat + low * 1.8) * (.65 + .24 * sin(flutter * t))
             if name == 'VaultRoar':
                 value = value * (.62 + .38 * sin(14 * t)) + .24 * sin(phase * .51)
-        previous = air
         samples.append(round(18500 * envelope * value))
     write(name, samples)
 
@@ -83,7 +97,7 @@ def write(name, samples):
 
 if __name__ == '__main__':
     call('TrollGrowl', .68, 51, 41, 79)
-    call('SpiderHiss', .76, 0, 0, 0)
+    spider()
     call('WardenSnarl', .55, 160, -80, 56)
     call('VaultRoar', .95, 55, 40, 74)
 
