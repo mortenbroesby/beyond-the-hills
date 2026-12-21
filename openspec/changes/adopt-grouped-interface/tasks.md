@@ -28,3 +28,7 @@ The owner preferred painted blue to the plain blue, grey-green and sandstone tri
 
 - Ordinary ValleyBuild.Web, served locally on port 8819, passed `node Tools/settings-web.cjs` with Chrome and Playwright Core. Verified five row changes, the roadmap round trip, Back, Close, desktop Escape, release outside, resize and reload. Four preferences persisted. Automatic building reset. Inspected 320 × 640 and 844 × 390. Landscape text is small. This Web input run predates the clock and parallel Runa and forestry integrations. No physical iOS test.
 - Packaged Mac views at 390 × 844 and 1280 × 720 show the [village clock](../../../captures/Grouped/Settlement.png), preserved resident portrait, [Settings](../../../captures/Settings.png), [services](../../../captures/Grouped/Commands.png) and [inspector](../../../captures/Grouped/Workshop.png). Keep the clock static and show elapsed time with the existing day bar.
+
+## Completion checks
+- [ ] 8. Reuse one document and retained controls, remove legacy drawing and input, preserve scroll and clipping.
+- [ ] 9. Verify native control activation, screen transitions and bounded reuse. Run packaged gameplay, Web input, simulation, and cumulative checks. Record gaps separately.

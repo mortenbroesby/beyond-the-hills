@@ -65,3 +65,30 @@ Each migrated game screen SHALL use Unity UI Toolkit with shared visual styles a
 #### Scenario: Identifying the current day
 - **WHEN** a player switches from the resident to the village
 - **THEN** a small clock replaces the portrait beside the village day, with the existing progress bar and daily report action intact
+
+### Requirement: Complete player presentation
+The Unity player SHALL present live screens with UI Toolkit and preserve the original commands, artwork and screen geometry.
+
+#### Scenario: Starting and learning
+- **WHEN** a player opens the title, maps, setup, lessons and guide and returns
+- **THEN** the version stays visible where required, chapters scroll and clip correctly, and the same return screens and start choices are available
+
+#### Scenario: Ordinary work
+- **WHEN** a player uses the resident and village bars, tools, alerts, selection and camera controls
+- **THEN** the five village actions and personal controls keep their original hit areas, the world remains accessible outside the controls and a HUD gesture cannot also act on the map
+
+#### Scenario: Building
+- **WHEN** a player drags or wheels the construction catalog, selects a project, previews a road or bridge or inspects a crew
+- **THEN** scrolling never chooses a project and previews, costs, confirmations and worker commands remain intact
+
+#### Scenario: Residents and belongings
+- **WHEN** a player opens the roster, council, food, goods, rooms, furnishings, chest or backpack
+- **THEN** information, selection, transfers, capacity limits and return actions keep their previous meaning
+
+#### Scenario: Progress and travel
+- **WHEN** a player uses knowledge, trade, contracts, expeditions, discoveries, mining, forge or specialist views
+- **THEN** artwork, locked states, actions and recovery remain available in both orientations
+
+#### Scenario: Reuse and transitions
+- **WHEN** an unchanged view refreshes or switches to another view
+- **THEN** stable elements are reused and stale controls cannot activate after a screen change

@@ -19,3 +19,9 @@ The [toolbar study](https://timberborn.wiki.gg/wiki/Tool_group) informed the spa
 All batches target Unity UI Toolkit. Use the existing UIDocument, shared styles and game commands. Move one complete flow at a time, remove the corresponding IMGUI path and leave simulation and world rendering separate. Verify hit exclusion, navigation, touch, mouse, keyboard and idle allocations at each handoff. Retain the browser loading document outside Unity until the player starts.
 
 Use the unused space in the existing atlas for a clock symbol. This is a static identifier. The live day progress stays on the bar. Leave the housing count and Home command alone.
+
+## Retained screen migration
+
+Keep a single panel and safe-area coordinate system. Reconcile reusable native labels, images, colored surfaces and buttons with the existing game layout and command decisions. Keep pointer capture, focus and activation with Toolkit controls. Invalidate actions when the visible screen or target changes. Use clipped content and Toolkit pointer and wheel events for the two scrollable views. Reuse tested drag, threshold and thumb math. Retain the title and Settings return paths, signed atlas sampling, live portraits, map gestures and simulation independence. No IMGUIContainer, duplicate game state or alternate input package.
+
+Check batches in screen order using packaged captures and existing gameplay chapters. Exercise real controls in the browser. Confirm ordinary player code has no IMGUI dependencies. Check for per-frame element growth and compare HUD costs. Preserve the separate profiling build.

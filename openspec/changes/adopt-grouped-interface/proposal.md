@@ -11,3 +11,7 @@ Share one retained surface for title and in-valley Settings, New valley, Quit an
 Preserve the five village actions and the complete Build catalog. No extra project shortcuts, new input package, save schema, economy change or deployment. The owner rejected the raised orange treatment, worn edges, plain swatches and additional Build row.
 
 Replace only the house beside the village day with a small clock. Keep the resident portrait, day text, progress and daily report hit target.
+
+## Remaining screens
+
+The owner requested completion of batches 2–7. Replace the remaining IMGUI presentation, including guide, list input, special panels and HUD, with actual UI Toolkit elements in the existing player document. Preserve the current menu hierarchy and art. The browser bootstrap runs before Unity and remains HTML.
