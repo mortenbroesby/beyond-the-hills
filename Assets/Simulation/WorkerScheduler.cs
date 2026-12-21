@@ -34,7 +34,7 @@ namespace Hills
                     if(w==worker && w.HaulSlot<=haulers) return w.HaulSlot;
                     continue;
                 }
-                if(w.Task==Work.Forage) continue;
+                if(w.Task==Work.Forage || w.BuilderSlot>0) continue;
                 while(slot<=haulers && (named & (1<<slot))!=0) slot++;
                 if(w==worker) return slot<=haulers ? slot : 0;
                 slot++;
@@ -63,6 +63,7 @@ namespace Hills
                     return (null, assigned, worker);
                 if (!Available(worker) || (fishing && town!=null && !town.CanStaffHut(n))) continue;
                 int score = fishing ? worker.FishingSkill : worker.Suitability(trade);
+                if(!site.Complete && worker.BuilderSlot>0) score+=20;
                 if (best != null && score <= bestScore) continue;
                 best = worker;
                 bestScore = score;

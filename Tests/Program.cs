@@ -28,6 +28,7 @@ foreach(bool planning in new[]{false,true})
         t.TakeControl(t.Player) && t.GuidingHero,"Only the hero can return from Village");
 }
 Console.WriteLine("Passed hero starts and handoffs on every map, difficulty and planning setting.");
+BuilderChecks.Run();
 TradeChecks.Run();
 ForestChecks.Run();
 ForagerChecks.Run();

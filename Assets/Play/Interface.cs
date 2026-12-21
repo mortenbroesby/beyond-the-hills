@@ -460,6 +460,11 @@ namespace Hills
             }
 
             var s=town.Sites[site];
+            if(builderPosition>0)
+            {
+                BuilderPanel(x,y);
+                return;
+            }
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             if(Personal && s.Enterable)
             {
@@ -502,7 +507,8 @@ namespace Hills
                 else Detail(15,"Village stores");
                 if(Button(x,y+150,152,"Inventory")) Open(Panel.Goods);
                 if(Button(x+158,y+150,158,"Adventure map",true,size:16)) OpenAtlas();
-                if(Button(x,y+200,316,"Meals and homes")) Open(Panel.Daily);
+                if(Button(x,y+200,152,"Builders",size:16)) OpenBuilders();
+                if(Button(x+158,y+200,158,"Meals and homes",size:15)) Open(Panel.Daily);
                 return;
             }
 
@@ -633,12 +639,18 @@ namespace Hills
                 Box(new Rect(x+8,y+133,300,8),Ink,3);
                 if(s.Progress>0) Box(new Rect(x+9,y+134,s.Progress*298,6),Gold,3);
             }
-            if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
+            if(!s.Complete)
+            {
+                if(Button(x,y+150,155,"Priority · "+BuildRanks[s.BuildPriority+2],s.BuildPriority>0,size:15))
+                    s.BuildPriority=s.BuildPriority==2 ? -2 : s.BuildPriority+1;
+            }
+            else if(Button(x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site)) town.Prioritize(site);
             if(Button(x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended)) town.Suspend(site);
             if(!s.Complete)
             {
-                CrewButton(site,x,y+200,155);
-                if(Button(x+161,y+200,155,"Cancel build",size:16,destructive:true)) Open(Panel.Remove);
+                CrewButton(site,x,y+200,96);
+                if(Button(x+101,y+200,97,"Builders",size:16)) OpenBuilders();
+                if(Button(x+203,y+200,113,"Cancel build",size:15,destructive:true)) Open(Panel.Remove);
                 return;
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
@@ -651,6 +663,46 @@ namespace Hills
             }
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;
+        }
+
+        int builderPosition;
+        static readonly string[] BuildRanks={"Very low","Low","Normal","High","Very high"};
+
+        void OpenBuilders()
+        {
+            hutCandidate=null;
+            builderPosition=1;
+        }
+
+        void BuilderPanel(float x,float y)
+        {
+            Label(x,y,248,32,"Village builders",21,true,Gold);
+            Label(x,y+31,262,26,$"{town.ActiveBuilders} working · {town.FreeHammers} hammers free",15);
+            var named=town.Builder(builderPosition);
+            Label(x,y+58,316,32,named==null?"Automatic · best available":named.Name+" · "+named.Status,16,true);
+            for(int i=1;i<=3;i++)
+            {
+                var member=town.Builder(i);
+                bool enabled=i<=town.BuilderPositions;
+                if(Button(x+(i-1)*107,y+97,102,enabled ? member?.Name ?? $"Auto {i}" : "—",builderPosition==i,enabled,15))
+                {
+                    builderPosition=i;
+                    hutCandidate=null;
+                }
+            }
+            StaffPicker(x,y,"Choose builder",builderSlot:builderPosition);
+            if(Button(x,y+200,114,town.BuilderLimit==0?"Limit · Auto":"Limit · "+town.BuilderLimit,size:15))
+            {
+                town.SetBuilderLimit((town.BuilderLimit+1)%4);
+                builderPosition=Min(builderPosition,town.BuilderPositions);
+                hutCandidate=null;
+            }
+            if(Button(x+119,y+200,104,"Automatic",false,named!=null,15))
+            {
+                town.AssignBuilder(builderPosition,-1);
+                hutCandidate=null;
+            }
+            if(Button(x+228,y+200,88,"Done",size:16)) { builderPosition=0; hutCandidate=null; }
         }
 
         void CrewButton(int index,float x,float y,float width)

@@ -43,3 +43,13 @@ Assignment edits affect the next trip only. Preserve work in progress, debit see
 Decisions 17, 19 and 27. One village crew serves every shed and the post. Each position starts automatic, filling from the existing reverse roster while skipping named crew members. Store the optional position on the worker so departures cannot reassign a name to another person. Explicit workplace appointments are mutually exclusive. Keep Runa independent.
 
 A transport booking belongs to its original carrier until delivery or cancellation. Track the occupied crew position separately from the next assigned worker so replacing someone cannot dispatch two loads from one position. Downsizing clears removed appointments, even at zero, without confiscating cargo. A departure or dismissal opens the position for automatic cover. Suspending the post still returns to basic hauling and never deletes the village crew. The normal rest and idle-work rules apply.
+
+## 1.3d Builders
+
+Decisions 17, 19, 20 and 27. The camp grows into the hall and employs a shared crew from day one. Retain the proven [construction rules](../staff-construction-crews/specs/) for staged materials, loan hammers, skill and three people building together. A separate lodge and changes to bridges, hauling routes and production priorities are outside this slice.
+
+[Timberborn builders](https://timberborn.wiki.gg/wiki/Builders%27_Hut) bring materials to construction milestones. Its [priority tools](https://timberborn.wiki.gg/wiki/Assign_priorities) favour the highest feasible work. In this valley keep parallel hammering. Offer three preferred workers and an optional village concurrency cap. Automatic keeps the old unrestricted village labour pool. An empty or busy post accepts cover. Store appointments on workers, release names outside a reduced limit and preserve loans, trips and existing work. Automatic hauling skips named builders. Return idle builders to ordinary work when there is no useful construction.
+
+Site priorities affect future labour and material orders. Leave default starts and unmodified production order intact. Prefer the earliest eligible project at each tier, with per-site crew and material checks before each order. Give blocked sites a reason and keep existing cancellation and physical returns. A staffing change alone never pulls cargo out of someone's hands.
+
+Check gate reachability before a new construction order spends goods. Reuse village route costs. The site can retry a blocked route when the map changes. Keep a worker already on a journey responsible for its load.

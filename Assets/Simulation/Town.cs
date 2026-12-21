@@ -61,7 +61,8 @@ namespace Hills
                     Chests.Add(new RoomChest { Cell=i });
         }
 
-        public int CrewLimit=1;
+        public int CrewLimit=1, BuildPriority;
+        [NonSerialized] internal int BlockedAtRevision=-1;
         public bool Forester = true, BatchOrdered;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=new int[2];
@@ -309,7 +310,9 @@ namespace Hills
 
         public void Prioritize(int site)
         {
-            if (site > 0 && site < Sites.Count) Priority = site;
+            if(site<=0 || site>=Sites.Count) return;
+            if(Sites[site].Complete) Priority=site;
+            else Sites[site].BuildPriority=1;
         }
 
         public void Suspend(int site)
@@ -694,6 +697,7 @@ namespace Hills
                 if(s.Progress<.99999f) return;
                 s.Progress=1;
                 s.Complete=true;
+                s.BuildPriority=0;
                 s.Furnish();
                 if(s.Enterable) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
