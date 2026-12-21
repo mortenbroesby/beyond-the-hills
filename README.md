@@ -52,6 +52,12 @@ On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order 
 
 [Tool pickup](captures/ToolPickup.jpg) · [Three builders](captures/HammerStrike.png) · [Goods](captures/CrewGoods.png) · [Warehouse](captures/Warehouse.jpg)
 
+[Village builders](captures/VillageBuilders.png) · [Wide layout](captures/VillageBuildersWide.png) · [Project priorities](captures/BuildOrder.png)
+
+Open **Builders** at camp, at the hall or on an unfinished building. Choose a slot, browse neighbours with the arrows and tap **Assign**. **Automatic** clears the selected name. A busy builder finishes their trip and another neighbour can cover. **Limit** cycles from automatic staffing to one, two or three builders across the whole village. Reducing the limit clears names outside it. Existing jobs finish.
+
+Tap **Priority** on a project to cycle through five levels. For example, put a cottage above a warehouse to give it the next free builder and plank. If the cottage needs stone or has no path, work can continue elsewhere. Equal priorities follow placement order.
+
 Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. Travel and tool pickup take extra time.

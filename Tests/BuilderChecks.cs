@@ -59,6 +59,20 @@ static class BuilderChecks
         t.SetBuilderLimit(1);
         t.Tick(.05f);
         Check(t.Sites[1].Status=="No path to gate" && t.Crew(2)==1 && t.Available(Good.Plank)==7,"Skip unreachable site before pickup");
+
+        t=new Town();
+        t.Sites.Add(new Site {Kind=Kind.Cottage,X=-5,Planks=1,CrewLimit=3});
+        t.Sites.Add(new Site {Kind=Kind.Cottage,Z=5,Planks=1,CrewLimit=3});
+        t.SetBuilderLimit(2);
+        t.Tick(.05f);
+        Check(t.Crew(1)==2 && t.Crew(2)==0 && t.FreeHammers==0,"Equal rank favours the first project within both limits");
+        t.Sites[2].BuildPriority=2;
+        t.SetBuilderLimit(1);
+        t.Tick(.05f);
+        Check(t.Crew(1)==2 && t.Crew(2)==0,"Priority and limit changes leave booked workers alone");
+        t.SetBuilderLimit(3);
+        t.Tick(.05f);
+        Check(t.Crew(1)==2 && t.Crew(2)==1,"New capacity honours changed priority");
         Console.WriteLine("Passed camp and village builders, priorities, automatic relief, tools and recovery.");
     }
 }
