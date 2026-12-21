@@ -54,11 +54,11 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 5.1a Separate labour, food and timber dispatch decisions and support optional workshop targets.
 - [x] 5.1b Show today’s output, staff, blockers and controls in the inspector. Preserve same-build settings.
 - [x] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
-- [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
-- [ ] 5.2a Compare a late shipment, commitments and meals in matched towns and observe unattended growth.
-- [ ] 5.2b Allow a planning pause without dismissing the mayor and show daily supper coverage beside bakery delays.
-- [ ] 5.2c Verify both handoffs, save and restore, dawn and both player layouts. Record the limits of the comparison.
-- [ ] 5.2d Keep mayor decisions private, vary review intervals within bounds, remove fast expansion and test continuity.
+- [x] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
+- [x] 5.2a Compare a late shipment, commitments and meals in matched towns and observe unattended growth.
+- [x] 5.2b Allow a planning pause without dismissing the mayor and show daily supper coverage beside bakery delays.
+- [x] 5.2c Verify both handoffs, save and restore, dawn and both player layouts. Record the limits of the comparison.
+- [x] 5.2d Keep mayor decisions private, vary review intervals within bounds, remove fast expansion and test continuity.
 
 ## 6. People, regions and magic
 - [ ] 6.1 Balance experience, tools, traits, relationships, happiness and housing against automatic and personal play.
@@ -176,3 +176,11 @@ Decisions 17, 19, 20 and 27. Spec 8f6d442 preceded implementation 190cd71. Integ
 - `dotnet run --project Tests -c Release -- --dispatch` exercised competing receivers, queued food pickups, log delivery, targets on the rack and in stores, malformed settings, in-flight work, fallback, demolition and dawn. The full Release run passed 71 groups.
 - Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At 390×844 and 844×390 the Mac player passed `-valleyProof <capture-directory> -valleyScenario orders`. Used bound inspector buttons while paused, stepped both sides of the default, restored the two different preferences, supplied grain, watched the baker finish two loaves and cleared settings independently. Both full runs also passed before the final target stepper adjustment.
 - Each target is a stopping point for that site’s primary output. Direct stone deliveries and separate biscuit orders have no additional haul queue. A custom target leaves in-progress work alone. Physical phone and live web usability remain open. Next in 5.2, compare a sustained shortage before and after intervention and hand back to Liv.
+
+## 5.2 evidence
+
+- Decisions 17–20 and 26–28. OpenSpec 819a6bd preceded 3874fd9. The owner’s private planning and single mayor amendments 1386fb4 and f1d87ab preceded 5f557c0. Integrated workplace supplies from 80c2565.
+- `dotnet run --project Tests -c Release` passed 73 groups. The focused comparison runs with `-- --supper`. In an untouched Easy River Meadow, seed 0, eight people ate for seven days including packed food on arrival. All had beds after four days. Blocked reviews varied within bounds without changing project preference. Night, a pause and same-build recovery preserved progress.
+- Two stored loaves and one late sack of flour gave [4 of 8 fed](../../../captures/SupperLate.png) under ordinary routing and [8 of 8](../../../captures/SupperRouted.png) when the bakery nearest the hall received flour first. Both baked two. The late pair reached storage by dawn. The preferred trip also worked with a paused mayor and restore in transit. This staged comparison tests travel distance and custody. It does not establish a universally best bakery or balance every seed.
+- Unity 6000.3.31f1 Mac player with `-valleyScenario mayor -valleyProof` passed at 390×844 and 844×390. Open [Mayor](../../../captures/MayorProfile.png) from Tools, [pause](../../../captures/PlanningPause.png), restore, [resume](../../../captures/PlanningResumed.png) or [take charge](../../../captures/MayorVacancy.png). Runa stays selected. The guide and inspector also use Mayor. No fast expansion or decision preview remains.
+- Physical phone and live WebGL remain unverified. Next question for 6.1 is how housing, happiness and equipment affect autonomous and personal work.
