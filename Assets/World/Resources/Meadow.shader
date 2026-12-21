@@ -43,6 +43,12 @@ Shader "Valley/Meadow" {
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
+    land*=1+_Seasons.x*float3(-.09,.06,.14)+_Seasons.y*float3(.06,.03,-.07);
+    float3 stubble=land*float3(1.27,.74,.58)+float3(.15,.034,.012)*patches;
+    land=lerp(land,stubble,_Seasons.z);
+    float drift=saturate(.55+.35*patches+.10*grit);
+    float3 winter=lerp(float3(.50,.63,.74),float3(.97,.98,1),drift)*i.light;
+    land=lerp(land,winter,_Seasons.w*(.77+.22*drift));
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;

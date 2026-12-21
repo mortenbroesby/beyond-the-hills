@@ -28,9 +28,17 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the dif
 
 ### Reading the sky clock
 
-The top-left dial follows the same day as the village. The pointer travels clockwise from [dawn](captures/SkyClock/Dawn.png) on the lower left, through [noon](captures/SkyClock/Noon.png) at the top and [sunset](captures/SkyClock/Sunset.png) on the right. The crescent marks [night](captures/SkyClock/Night.png). Tap the clock to open the daily report.
+The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. Sleeping takes you to the next village day at 03:00, sometimes before sunrise.
 
-The time advances in ten-minute steps. Supper is at 20:00, night starts at 22:00 and the next village day starts at 03:00. Pause freezes the sky. Sleeping in a cottage takes you to the next dawn.
+### Seasons and winter stores
+
+Tap the clock as Runa or in Village, then **Seasons**. The [outlook](captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
+
+Each season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
+
+| Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- |
+| ![Spring meadow](captures/Seasons/Spring.png) | ![Summer forest](captures/Seasons/Summer.png) | ![Golden birches](captures/Seasons/Autumn.png) | ![Winter snow](captures/Seasons/Winter.png) |
 
 ### Free play and tutorials
 
@@ -538,7 +546,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-Four authored valleys, Runa and eight starting villagers, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, Runa and eight starting villagers, six workshop types, cottages and shared meals. Villagers learn trades and may leave. The valley has [four seasons](#seasons-and-winter-stores). Population growth is still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

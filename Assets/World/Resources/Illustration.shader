@@ -45,6 +45,7 @@ Shader "Valley/Illustration" {
     // green and cooler blue spruce. Colour stays fixed as branches sway.
     float foliage=saturate((c.g-c.b)*4);
     c+=_Tone*foliage*float3(.27,.088,-.12);
+    if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(.22,.62,c.g));
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
     // Carry a little ground mist up the silhouette, anchored at the trunk.
     float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);

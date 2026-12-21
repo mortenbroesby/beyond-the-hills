@@ -52,6 +52,7 @@ Shader "Valley/Solid" {
     float detail=1-smoothstep(.35,2,length(fwidth(uv)));
     float3 c=i.dye.rgb*light*(1+(weather-.175)*detail);
     c*=.81+.19*smoothstep(0,.35,p.y);
+    if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(-.05,.72,n.y));
     c=daylight(c);
     if(i.dye.a<.1) {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));

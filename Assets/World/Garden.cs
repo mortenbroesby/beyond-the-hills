@@ -86,7 +86,11 @@ namespace Hills
                 if(tree.Birch)
                 {
                     if(!groveBirches[stage]) groveBirches[stage]=Keep(FirModel.Birch(stage));
-                    root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh=groveBirches[stage];
+                    var boughs=root.Find("Boughs");
+                    boughs.GetComponent<MeshFilter>().sharedMesh=groveBirches[stage];
+                    props.Clear();
+                    props.SetFloat("_Canopy",2);
+                    boughs.GetComponent<MeshRenderer>().SetPropertyBlock(props);
                 }
                 else if(stage<3)
                 {

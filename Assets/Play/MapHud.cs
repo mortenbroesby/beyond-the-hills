@@ -42,7 +42,7 @@ namespace Hills
             readonly TextLabel[] amounts=new TextLabel[4];
             readonly int[] last={-1,-1,-1,-1};
             readonly Rect dayArea,controlArea,stockArea,toolArea;
-            int lastMark=-1,lastPeople=-1;
+            int lastMark=-1,lastDay=-1,lastPeople=-1;
             string focusName;
             bool? paused,visible,showCounts;
             int rate;
@@ -129,7 +129,7 @@ namespace Hills
                     if(!g.narrow) right=150;
                 }
                 float dayLeft=g.narrow && resident>=0 ? left+19 : left;
-                day=Text(header,new Rect(dayLeft,9,right-dayLeft,17),"",14);
+                day=Text(header,new Rect(dayLeft,9,right-dayLeft,17),"",g.narrow && resident>=0 ? 12 : 14);
                 time=Text(header,new Rect(left,24,right-left,24),"",20,true);
                 phase=Text(header,new Rect(left,47,right-left,17),"",14);
                 Key("Daily",new Rect(12,13,(g.narrow ? switchX-2 : 194)-13,46),MapCommand.Daily);
@@ -194,11 +194,12 @@ namespace Hills
                 var t=g.town;
                 g.zones.Add(dayArea);
                 if(!g.narrow) g.zones.Add(controlArea);
-                day.text=g.DayLabel(t.Day,"");
-                phase.text=t.Phase;
-                if(lastMark!=t.ClockMark)
+                if(lastDay!=t.Day || lastMark!=t.ClockMark)
                 {
+                    if(lastDay!=t.Day) day.text=$"{t.CurrentSeason} {t.SeasonDay}";
+                    lastDay=t.Day;
                     lastMark=t.ClockMark;
+                    phase.text=t.MoonUp ? "Night" : t.Phase;
                     time.text=$"{t.Hour:00}:{t.Minute:00}";
                     dial.image=g.world.SkyClock();
                     dial.MarkDirtyRepaint();

@@ -399,6 +399,7 @@ namespace Hills
                 "rack-transfers" => (0,12),
                 "room-supplies" => (0,15),
                 "interior-work" => (0,10),
+                "seasons" => (0,15),
                 "daylight" => (0,10),
                 "interiors" => (0,82),
                 "troll-cave" => (562,575),
@@ -517,6 +518,7 @@ namespace Hills
                     "rack-transfers" => CheckRackTransfers(frame),
                     "room-supplies" => CheckRoomSupplies(frame),
                     "interior-work" => CheckInteriorWork(frame),
+                    "seasons" => CheckSeasons(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)

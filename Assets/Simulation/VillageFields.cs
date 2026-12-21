@@ -15,7 +15,7 @@ namespace Hills
                     {
                         int n=farm.Beds[i];
                         if(n<=0 || n>=Site.Ripe) continue;
-                        if(farm.IsBarley(i) ? DayTick%2==0 : n!=Site.NeedsCare) farm.Beds[i]++;
+                        if(farm.IsBarley(i) ? DayTick%2==0 && CropStep(DayTick/2) : n!=Site.NeedsCare && CropStep(DayTick)) farm.Beds[i]++;
                     }
                 }
         }

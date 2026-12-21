@@ -7,6 +7,93 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckSeasons(int step)
+        {
+            void Report()
+            {
+                RefreshScreen();
+                SubmitButton(screen.Q<Button>("Daily"));
+                ConsumeMapCommand();
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>("Seasons"));
+                RefreshScreen();
+                if(panel!=Panel.Daily || page!=1) throw new Exception("Season report");
+            }
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginValley(false);
+                town.PackedSupper=false;
+                town.Day=42;
+                town.DayTick=Town.DaySeconds*20-1;
+                if(!Save() || saved==null) throw new Exception("Autumn save");
+                StartValley(saved);
+                if(town.CurrentSeason!=Season.Autumn || town.SeasonDay!=14) throw new Exception("Restore autumn");
+                toast="";
+                Shot("LateAutumn");
+            }
+            else if(step==2)
+            {
+                Report();
+                Shot("WinterOutlook");
+            }
+            else if(step==3)
+            {
+                Back();
+                Back();
+                Advance(.05f);
+                if(town.CurrentSeason!=Season.Winter || town.SeasonDay!=1 ||
+                    town.WeatherToday!=Weather.Snow) throw new Exception("First snowfall");
+                Shot("FirstSnow");
+            }
+            else if(step<=9)
+            {
+                if(step==4)
+                {
+                    Village();
+                    Centre();
+                    town.Sites[0].Complete=true;
+                    town.Sites.Add(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
+                    town.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
+                }
+                town.Day=step<=7 ? 6+14*(step-4) : step==8 ? 50 : 2;
+                town.DayTick=90*20;
+                FrameWorkshop(-1,-1,7);
+                world.Refresh(0);
+                toast="";
+                Shot(step<=7 ? "Season"+town.CurrentSeason : "Season"+town.WeatherToday);
+            }
+            else if(step==10)
+            {
+                town.Day=50;
+                reduced=true;
+                world.Refresh(0,true);
+                world.CheckPrecipitation(false);
+                Shot("StillSnow");
+            }
+            else if(step==11)
+            {
+                reduced=false;
+                world.Refresh(0);
+                world.CheckPrecipitation(true);
+                Report();
+                Shot("WinterStores");
+            }
+            else
+            {
+                Back();
+                Back();
+                town.Day=56;
+                town.DayTick=Town.DaySeconds*20-1;
+                Advance(.05f);
+                if(town.CurrentSeason!=Season.Spring || town.Year!=2) throw new Exception("Thaw");
+                Debug.Log("VALLEY seasons, forecast, snow, recovery and thaw passed");
+                return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckDaylight(int step)
         {
             if(step==1)

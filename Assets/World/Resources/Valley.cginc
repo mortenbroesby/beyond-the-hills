@@ -8,12 +8,24 @@ float valleyNoise(float2 p) {
         lerp(hash2(i+float2(0,1)),hash2(i+1),u.x),u.y);
 }
 // Shared by outdoor materials only. Unset uniforms keep rooms and UI art neutral.
-float4 _Daylight;
+float4 _Daylight, _Seasons;
+float3 seasonalLeaves(float3 c,float species,float dust) {
+    float leaf=species>1.5 ? smoothstep(.025,.19,c.g-c.b) : saturate((c.g-c.b)*5+.4)*saturate((c.g-c.r)*9+.64);
+    float value=dot(c,float3(.3,.55,.15));
+    float3 birch=lerp(float3(.45,.115,.045),float3(1,.75,.16),smoothstep(.15,.83,value));
+    float3 autumn=species>1.5 ? birch : c*float3(1.09,.94,.92);
+    float3 tint=c*(1+_Seasons.x*float3(.06,.13,.04)+_Seasons.y*float3(-.06,.02,-.05));
+    if(species>1.5) tint=lerp(tint,float3(.82,1.14,.52)*value,_Seasons.x+.84*_Seasons.y);
+    tint=lerp(tint,autumn,_Seasons.z);
+    float3 snow=lerp(c*float3(.54,.72,.92),float3(.76,.85,.95)*(.72+.5*value),saturate(dust)*(species>1.5 ? .96 : .72));
+    return lerp(c,lerp(tint,snow,_Seasons.w),leaf);
+}
 float3 daylight(float3 c) {
     float3 warm=c*(1+_Daylight.y*float3(.12,-.055,-.13)+_Daylight.z*float3(.16,-.10,-.23));
     warm+=_Daylight.y*float3(.055,.016,.027)+_Daylight.z*float3(.044,.009,.012);
     float luma=dot(c,float3(.26,.64,.10));
     float3 moon=c*float3(.32,.43,.65)+luma*float3(.09,.13,.19)+float3(.016,.034,.098);
+    warm=lerp(warm,warm*float3(.74,.82,.91)+float3(.025,.034,.045),_Daylight.w);
     return saturate(lerp(warm,moon,_Daylight.x));
 }
 float3 displayColor(float3 c) {

@@ -7,6 +7,7 @@ namespace Hills
     {
         void DayReport(float x,float y,float width)
         {
+            if(page==1) { SeasonReport(x,y,width); return; }
             bool smoking=town.Learned(Study.Smoking);
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
             if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
@@ -36,9 +37,41 @@ namespace Hills
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
             Label(x+4,y+302,width-8,56,news,15);
-            if(Button(x,y+366,col,"Tutorials",size:16)) Open(Panel.Tutorials);
-            if(Button(x+width-col,y+366,col,"Build cottage",true,true,15))
+            float third=(width-12)/3;
+            if(Button(x,y+366,third,"Tutorials",size:15)) Open(Panel.Tutorials);
+            if(Button(x+third+6,y+366,third,"Seasons",true,size:15)) page=1;
+            if(Button(x+width-third,y+366,third,"Build cottage",true,true,14))
                 RequestVillage(()=>PlaceMode(Kind.Cottage));
+        }
+
+        void SeasonReport(float x,float y,float width)
+        {
+            Label(x,y,width,32,$"Year {town.Year}   ·   {town.CurrentSeason} {town.SeasonDay} of {Town.SeasonDays}",19,true,Gold);
+            float slot=width/Town.SeasonDays;
+            for(int i=1;i<=Town.SeasonDays;i++)
+            {
+                float left=x+(i-1)*slot;
+                var cell=new Rect(left+1,y+38,slot-2,26);
+                if(i==town.SeasonDay) Outline(cell,Selected,Gold);
+                else Inset(cell,Walnut);
+                Label(left,y+38,slot,26,i.ToString(),13,true,i<town.SeasonDay ? Brass : Cream);
+            }
+            int days=town.DaysToChange;
+            Label(x,y+69,width,28,days==1 ? $"{town.NextSeason} tomorrow" : $"{town.NextSeason} in {days} days",16);
+            Rule(x,y+105,width);
+            Label(x,y+111,width,30,$"Today · {town.WeatherToday}     Tomorrow · {town.WeatherTomorrow}",16,true,Gold);
+            Label(x,y+143,width,27,$"Sunrise {town.SunriseHour:00}:00    Sunset {town.SunsetHour:00}:00",16);
+            Rule(x,y+180,width);
+            int meals=town.FullSuppers();
+            string count=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
+            Label(x,y+185,width,32,$"{count} full {(meals==1 ? "supper" : "suppers")} for {town.Villagers} villagers",18,true,meals==0 ? new Color(1,.69f,.52f) : Gold);
+            Label(x,y+216,width,29,$"{town.Available(Good.Bread)} bread · {town.Fish+town.SmokedFish} fish · {town.Berries} berries · {town.Roots} roots",15);
+            Label(x,y+244,width,32,town.PackedSupper ? "Includes the packed first supper" : "Shared food only · No future harvests",14);
+            Rule(x,y+280,width);
+            Label(x,y+287,width,26,$"Winter growth · {town.WinterRate}% of normal",16,true,Gold);
+            Label(x,y+313,width,45,meals<2 ? "Fish or bake bread to build reserves. Crops survive the cold." :
+                "Crops survive the cold. Keep tending fields and collect ripe food.",15);
+            if(Button(x,y+366,width,"Daily life",size:16)) page=0;
         }
 
         // Guide the player to a useful spot. The normal tools still confirm every order.
