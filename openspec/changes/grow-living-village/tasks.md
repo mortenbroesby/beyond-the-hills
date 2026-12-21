@@ -16,7 +16,7 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
 - [x] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
 - [x] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
-- [ ] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
+- [x] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
@@ -58,4 +58,10 @@ The initial check failed at “Appoint a cutter”. All 58 groups subsequently p
 
 Full Mac proofs passed in portrait and landscape before #84. After integrating Runa-only play, both `-valleyScenario grove` and `-valleyScenario rack` passed alongside `-valleyProof` at 390×844 and 844×390. See [Staff](../../../captures/ForesterStaff.png), [wide Staff](../../../captures/ForesterStaffWide.png) and [rack](../../../captures/VillageRack.png). Physical touch and live browser play remain open.
 
-Next in 1.3 is farm and harvest staffing. Keep automatic rotation viable and preserve each seed and delivery through reassignment.
+## 1.3b evidence
+
+`dotnet run --project Tests -c Release` passed 59 groups. The first new test required a second appointment slot. Coverage includes automatic rotation, independent role selection, missing or busy hands, rest and dawn, full stock, no seed, invalid identities, reassignment, suspended sowing and exactly one grain and one seed after a loaded restore.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, full `-valleyProof` passed at 844×390 and 390×844. After adding explicit next-worker text and keeping picker identity through roster changes, both sizes passed `-valleyScenario farm-staff` on 6304182. Compare the [farmer tending](../../../captures/FarmStaff.png) and the [harvester finishing a trip](../../../captures/HarvestStaff.png). Physical phone comfort and live web play remain unverified.
+
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The wider 1.3 remains open for hauling, building, milling and baking. Field drawing and crops remain in 3.1.
