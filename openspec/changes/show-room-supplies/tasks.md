@@ -1,0 +1,3 @@
+- [ ] 1.1 Show stored logs, planks, grain, flour, bread and biscuits inside their workplaces.
+- [ ] 1.2 Verify count transitions, mixed batches, suspension, room changes and picking on both phone layouts.
+- [ ] 1.3 Record captures, validate OpenSpec and run simulation and player checks.
