@@ -120,9 +120,9 @@ namespace Hills
             string Household()
             {
                 var people=town.Workers.FindAll(w=>town.HomeOf(w)==s);
-                if(people.Count==0) return "Two spare beds";
-                if(people.Count==1) return people[0].Name+" · One spare bed";
-                return people[0].Name+" and "+people[1].Name;
+                if(people.Count==0) return $"{s.HomeBeds} spare beds";
+                string Pair(int n) => people[n].Name+(people.Count>n+1 ? " and "+people[n+1].Name : "");
+                return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
@@ -237,9 +237,12 @@ namespace Hills
             }
             if(s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended)
                 activity=$"Logs · Hall {town.Available(Good.Log)} · In transit {town.Carried(Good.Log)}";
-            if(s.Kind==Kind.Cottage && s.Furnished)
-                activity=town.Workers.FindAll(w=>w.Task==Work.Visit && w.SiteIndex==site &&
-                    w.Timer>0 && town.HomeOf(w)==s).Count==2 ? "Resting together" : "Furnished · Table and seats";
+            if(s.HomeBeds>0)
+            {
+                activity=$"{s.Occupants}/{s.HomeBeds} beds"+(s.Bunks ? " · Bunks" : "");
+                if(s.Furnished) activity+=town.Workers.FindAll(w=>w.Task==Work.Visit && w.SiteIndex==site &&
+                    w.Timer>0 && town.HomeOf(w)==s).Count>=2 ? "\nResting together" : "\nTable and seats";
+            }
             if(s.Kind==Kind.School && s.Complete)
             {
                 int scholar=town.Scholar;
@@ -300,8 +303,17 @@ namespace Hills
             if(s.Complete && s.Kind==Kind.Cottage)
             {
                 Label(x,y+94,316,46,Household(),18,true,Gold);
-                SiteButton(MapCommand.Daily,x,y+150,316,"Meals and homes",true);
-                SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
+                if(!s.Bunks)
+                {
+                    string issue=town.BunkIssue(site);
+                    bool reuse=town.SpareFurniture>0;
+                    string cost=reuse ? "1 recovered set" : "1 plank";
+                    SiteButton(MapCommand.Bunks,x,y+150,316,issue=="" ? "Upgrade to 4 beds · "+cost :
+                        "Bunks · "+issue,true,issue=="",16,reuse ? 1 : 0);
+                }
+                else Label(x,y+150,316,44,"Bunk beds installed",16);
+                SiteButton(MapCommand.Daily,x,y+200,169,"Meals and homes",size:16);
+                SiteButton(MapCommand.Remove,x+175,y+200,141,"Demolish");
                 return;
             }
             bool forestry=s.Complete && s.Kind==Kind.Woodcutter;

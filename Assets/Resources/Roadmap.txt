@@ -135,7 +135,7 @@ Select a cottage to see who lives there. When a cottage opens, villagers without
 
 Order a table and seats from the carpenter. When work is quiet, housemates can walk home together for a break before supper. Look for Resting together on their cottage.
 
-A cottage adds two beds. Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
+A cottage starts with two beds. Learn Joinery, build a carpenter and select a cottage in village view. Choose Upgrade to 4 beds to order bunks for one spare plank or one recovered furniture set. Two more neighbours can move in after delivery. Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
 
 ## Packs, trades and iron
 ### What travels with a person

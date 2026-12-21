@@ -13,8 +13,31 @@ namespace Hills
             foreach(var w in Workers) if(ForHouse(w,s)) w.GoHome();
         }
 
-        public bool NeedsFurniture(Site s) => s.Complete && !s.Suspended && !s.Furnished &&
-            (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !Workers.Exists(w=>ForHouse(w,s));
+        static bool CanFit(Site s,bool bunks) => s.Complete && !s.Suspended && (bunks ?
+            s.Kind==Kind.Cottage && !s.Bunks : (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !s.Furnished);
+
+        public bool NeedsFurniture(Site s) => CanFit(s,false) && !Workers.Exists(w=>ForHouse(w,s));
+
+        public string BunkIssue(int target) => BunkIssue(target,out _);
+
+        string BunkIssue(int target,out int shop)
+        {
+            shop=-1;
+            if(target<=0 || target>=Sites.Count || !CanFit(Sites[target],true)) return "No upgrade available";
+            if(Workers.Exists(w=>ForHouse(w,Sites[target]))) return "Delivery in progress";
+            string issue=Unlocked(Kind.Carpenter) ? "Build a carpenter" : "Study Joinery";
+            for(int i=1;i<Sites.Count;i++)
+            {
+                if(Sites[i].Kind!=Kind.Carpenter || !Sites[i].Complete) continue;
+                if(Sites[i].Suspended) { if(shop<0) issue="Resume carpenter"; continue; }
+                shop=i;
+                issue=FurnitureIssue(i);
+                if(issue=="") break;
+            }
+            return issue;
+        }
+
+        public bool OrderBunks(int target) => BunkIssue(target,out int shop)=="" && SendOrder(shop,target,true);
 
         public string FurnitureIssue(int index) => FurnitureIssue(index,out _);
 
@@ -30,9 +53,13 @@ namespace Hills
             return free==null?"Need a free worker":"";
         }
 
-        public bool OrderFurniture(int index,int target)
+        public bool OrderFurniture(int index,int target) =>
+            target>0 && target<Sites.Count && NeedsFurniture(Sites[target]) && SendOrder(index,target,false);
+
+        bool SendOrder(int index,int target,bool bunks)
         {
-            if(target<=0 || target>=Sites.Count || !NeedsFurniture(Sites[target]) || FurnitureIssue(index,out var w)!="") return false;
+            if(FurnitureIssue(index,out var w)!="") return false;
+            w.DeliverBunks=bunks;
             if(SpareFurniture>0) { SpareFurniture--; w.SalvagedSet=true; }
             else { Take(Good.Plank,1); w.Cargo=Good.Plank; }
             w.PickupX=Sites[target].X;
@@ -59,9 +86,14 @@ namespace Hills
             }
             var house=Sites.Find(s=>ForHouse(w,s));
             if(house!=null && !Walk(w,house.GateX,house.GateZ)) return;
-            if(house!=null && house.Complete && !house.Suspended && !house.Furnished)
+            if(house!=null && CanFit(house,w.DeliverBunks))
             {
-                house.Furnished=true;
+                if(w.DeliverBunks)
+                {
+                    house.Bunks=true;
+                    FillHomes();
+                }
+                else house.Furnished=true;
                 w.SalvagedSet=false;
                 w.Cargo=Good.None;
             }
@@ -180,11 +212,12 @@ namespace Hills
         {
             if(PostIndex>=0 && Sites.FindIndex(PostIndex+1,s=>s.Kind==Kind.HaulingPost)>=0) return false;
             foreach(var s in Sites)
-                if((s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && s.Kind!=Kind.Cottage))) ||
+                if((s.Bunks && s.HomeBeds!=4) || (s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && s.Kind!=Kind.Cottage))) ||
                     (s.SupplyHall && (!s.Complete || s.Kind!=Kind.HaulingPost)) ||
                     s.Gatherings<0 || (s.Gatherings>0 && (s.Kind!=Kind.Tavern || !s.Furnished))) return false;
             foreach(var w in Workers)
             {
+                if(w.DeliverBunks && !FurnitureTrip(w)) return false;
                 if(!FurnitureTrip(w) && w.Task!=Work.Gather && w.Task!=Work.FetchHall) continue;
                 if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count) return false;
                 var s=Sites[w.SiteIndex];
@@ -195,8 +228,7 @@ namespace Hills
                         (w.Task==Work.Joinery ? w.Timer<=0 || w.Timer>120 : w.Timer!=0) ||
                         Workers.Exists(v=>v!=w && FurnitureTrip(v) && (v.SiteIndex==w.SiteIndex ||
                             (v.PickupX==w.PickupX && v.PickupZ==w.PickupZ))) ||
-                        !Sites.Exists(h=>ForHouse(w,h) && h.Complete && !h.Suspended && !h.Furnished &&
-                            (h.Kind==Kind.Cottage || h.Kind==Kind.Tavern))) return false;
+                        !Sites.Exists(h=>ForHouse(w,h) && CanFit(h,w.DeliverBunks))) return false;
                 }
                 else if(w.Cargo!=Good.None || (w.Task==Work.FetchHall ? s.Kind!=Kind.HaulingPost :
                     s.Kind!=Kind.Tavern || !s.Furnished || w.Timer<0 || w.Timer>FullRest)) return false;

@@ -15,6 +15,43 @@ static class TradeChecks
         Check(done(),reason);
     }
 
+    static void CheckBunks(Town original)
+    {
+        var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        Town Restore(Town source) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(source,options),options);
+        var t=Restore(original);
+        t.SetStock(Good.Plank,6);
+        long before=t.Sites[4].ResidentFaces;
+        Check(!t.OrderBunks(2) && t.OrderBunks(4) && !t.OrderBunks(4) && !t.OrderFurniture(1,4) &&
+            t.Beds==2 && t.Available(Good.Plank)==5,"Cottage only, one paid order");
+        t.Suspend(1);
+        Wait(t,()=>t.Available(Good.Plank)==6,"Cancelled bunks refunded");
+        t.Suspend(1);
+        Check(t.OrderBunks(4),"Reorder");
+        Wait(t,()=>t.Workers.Exists(w=>w.Task==Work.DeliverFurniture),"Bunks on the road");
+        t=Restore(t);
+        Check(t.ValidTrades() && t.Beds==2,"Saved delivery");
+        Wait(t,()=>t.Beds==4,"Bunks delivered");
+        t=Restore(t);
+        var home=t.Sites[4];
+        Check(t.ValidTrades() && t.ValidHomes() && (home.ResidentFaces&before)==before &&
+            t.Workers.FindAll(w=>t.HomeOf(w)==home).Count==4 && !t.OrderBunks(4) &&
+            t.NeedsFurniture(home),"Four residents and separate dining set");
+        var damaged=Restore(t);
+        damaged.Sites[4].Bunks=false;
+        Check(!damaged.ValidHomes(),"Reject four residents in a basic home");
+        damaged.Sites[2].Bunks=true;
+        Check(!damaged.ValidTrades(),"Reject bunks in the tavern");
+        Check(t.Demolish(4) && t.ValidHomes() && t.Beds==0 &&
+            t.Recoveries.Exists(r=>r.Furniture),"Salvage bunks and release beds");
+        t=Restore(original);
+        t.SpareFurniture=1;
+        int planks=t.Available(Good.Plank);
+        Check(t.OrderBunks(4) && t.SpareFurniture==0 && t.Available(Good.Plank)==planks,
+            "Reuse a recovered set");
+        Wait(t,()=>t.Beds==4,"Deliver recovered bunks");
+    }
+
     public static void Run()
     {
         var t=new Town();
@@ -29,6 +66,7 @@ static class TradeChecks
             t.Place(Kind.HaulingPost,0,-5) && t.Place(Kind.Cottage,-5,5),"Place trades "+t.Sites.Count);
         Wait(t,()=>t.Sites.TrueForAll(s=>s.Complete),"Raise trades");
         Check(!t.Place(Kind.HaulingPost,5,5) && !t.Invite(2),"Single post and no bare tavern");
+        CheckBunks(t);
         int stock=t.Available(Good.Plank);
         Check(t.OrderFurniture(1,4) && !t.OrderFurniture(1,4),"Order a single set");
         Wait(t,()=>t.Workers.Exists(w=>w.Task==Work.DeliverFurniture),"Finished furniture");
