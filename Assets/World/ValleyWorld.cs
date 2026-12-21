@@ -123,6 +123,9 @@ namespace Hills
                 : (u+v-1)*town.Rise(a+1,b+1)+(1-u)*left+(1-v)*right);
         }
 
+        partial void BeginResidentSample();
+        partial void EndResidentSample();
+
         public void Refresh(float delta,bool reduced=false)
         {
             if(!reduced) clock += delta;
@@ -141,7 +144,9 @@ namespace Hills
             ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
+            BeginResidentSample();
             Animate(delta,reduced);
+            EndResidentSample();
         }
 
         MeshRenderer Draw(string label, Mesh mesh, Material material, Transform parent = null)

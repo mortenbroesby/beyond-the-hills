@@ -5,8 +5,54 @@ using UnityEngine;
 
 namespace Hills
 {
+    public sealed partial class ValleyWorld
+    {
+        internal bool SampleResidents;
+        internal double ResidentMilliseconds;
+        internal int PoseRequests;
+        partial void CountResidentPose() => PoseRequests++;
+        double residentStart;
+        partial void BeginResidentSample()
+        {
+            PoseRequests=0;
+            if(SampleResidents) residentStart=Time.realtimeSinceStartupAsDouble;
+        }
+        partial void EndResidentSample()
+        {
+            if(SampleResidents) ResidentMilliseconds=(Time.realtimeSinceStartupAsDouble-residentStart)*1000;
+        }
+    }
+
     public sealed partial class ValleyGame
     {
+        ProofAction CheckResidentCost(int step)
+        {
+            int frameInView=(step-1)%65;
+            if(step<=130 && frameInView==0)
+            {
+                StartValley(null,Town.CrowdedValley());
+                world.Size=zoom=step==1 ? 12 : 2;
+                world.SampleResidents=true;
+            }
+            if(step<=130)
+            {
+                Advance(.05f);
+                if(frameInView>=5)
+                    Debug.Log($"VALLEY animation zoom={zoom} ms={world.ResidentMilliseconds:F4} poses={world.PoseRequests}");
+                if(step==130 && world.PoseRequests>=town.Workers.Count)
+                    throw new InvalidOperationException("Close view still poses the entire village");
+                if(frameInView==64) Shot(step==65 ? "Village" : "Close");
+            }
+            else if(step==131)
+            {
+                world.Turn(1);
+                world.Size=zoom=12;
+                Advance(.05f);
+                Shot("Return");
+            }
+            return ProofAction.Hold;
+        }
+
         // All designs at the same scale and light.
         void CheckCast()
         {
