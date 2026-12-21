@@ -7,10 +7,13 @@ namespace Hills
     {
         // Place paired lamps on the lip of the stone, never in the walkable aisle.
         internal static readonly Vector4[] Braziers={
-            new(-5,14,0),new(5,13,0),new(-6,8,0),new(0,8,0),
+            new(-5,14,0),new(5,12,0),new(-6,8,0),new(0,8,0),
             new(-5,6,0),new(5,4,0),new(2,-4,0),new(-6,-3,1),
             new(-14,-2,1),new(-4,-13,1),new(2,-13,0),new(5,-6,0),
-            new(14,-5,0),new(7,-15,0),new(17,-15,0)
+            new(14,-5,0),new(7,-15,0),new(17,-15,0),
+            new(11,18,0),new(18,12,0),new(24,8,0),new(16,3,0),new(24,-4,0),
+            new(18,-10,0),new(23,-20,0),new(16,-22,0),new(12,-22,0),
+            new(12,-27,0),new(16,-27,0),new(5,-35,0),new(17,-38,0)
         };
 
         void Brazier(Vector4 lamp)
@@ -56,13 +59,16 @@ namespace Hills
                 {
                     var stone=blue ? Dye(0x567475) : z<-7 ? Dye(0x80727d) : Dye(0x707182);
                     Block(x,-.155f,z,1,.3f,1,stone);
+                    bool pass=(z==15 && x>=3 && x<=21) || (x==21 && z>=-18 && z<15) ||
+                        (z==-18 && x>=12 && x<21) || (x==12 && z<=-15 && z>=-18) ||
+                        (x==14 && z<-18 && z>=-37) || (x==13 && z==-37);
                     // Inlaid waystones mark the two branches. Keep fighting ground clear.
-                    if((z==1 && x<=-3 && x>=-10) || (x==-12 && z<=0 && z>=-4) ||
+                    if(pass || (z==1 && x<=-3 && x>=-10) || (x==-12 && z<=0 && z>=-4) ||
                        (z==-1 && x>=2 && x<=6) || (x==8 && z<=-3 && z>=-6) ||
                        (x==12 && z<=-12 && z>=-14) || (x==-4 && z>=8 && z<=10))
                     {
                         Board(new Vector3(x,0,z),new Vector3(.38f,.016f,.38f),Slate,Quaternion.Euler(0,45,0));
-                        Board(new Vector3(x,.012f,z),new Vector3(.2f,.016f,.2f),x<=-3 && z<2 ? Dye(0x49dfdd) : Gold,Quaternion.Euler(0,45,0));
+                        Board(new Vector3(x,.012f,z),new Vector3(.2f,.016f,.2f),pass ? Dye(0xff4933) : x<=-3 && z<2 ? Dye(0x49dfdd) : Gold,Quaternion.Euler(0,45,0));
                     }
                     continue;
                 }
@@ -87,7 +93,7 @@ namespace Hills
         {
             foreach(var lamp in Braziers) Brazier(lamp);
             CaveArch(18,0,false);
-            CaveArch(-17,12,true);
+            CaveArch(CaveTrail.ChestZ-2,CaveTrail.ChestX,true);
             int start=vertices.Count;
             SpringBasin();
             for(int i=start;i<vertices.Count;i++) vertices[i]+=new Vector3(CaveTrail.SpringX+2.4f,0,CaveTrail.SpringZ);

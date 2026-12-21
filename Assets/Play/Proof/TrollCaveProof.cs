@@ -300,6 +300,34 @@ namespace Hills
                     if(world.CavePixel(0,CaveTrail.StartZ).x>=pixel.x) throw new Exception("Intermediate walk frame");
                     Shot("CaveEntrance");
                     break;
+                case 566 when scenario=="warden-pass":
+                    Walk(21,15);
+                    Walk(21,-18);
+                    Walk(14,-18);
+                    Walk(14,-24);
+                    Shot("WardenPass");
+                    break;
+                case 567 when scenario=="warden-pass":
+                    Walk(14,-33);
+                    BossArm();
+                    if(town.Cave.Enemy!=null || town.Cave.Health!=100 || town.Cave.Cleared!=0)
+                        throw new Exception("Unsafe warden bypass");
+                    Shot("WardenHall");
+                    break;
+                case 568 when scenario=="warden-pass":
+                    Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
+                    if(!town.Cave.CanChallenge) throw new Exception("Warden requires kills");
+                    Press("Challenge");
+                    Press("Risk 6");
+                    Advance(.05f);
+                    CheckCall("WardenBellow");
+                    if(!Save()) throw new Exception("Bypass checkpoint");
+                    break;
+                case 569 when scenario=="warden-pass":
+                    StartValley(saved);
+                    if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting || town.Cave.Cleared!=0)
+                        throw new Exception("Bypass restore");
+                    break;
                 case 566:
                     nature=true;
                     Meet(0,2);
@@ -373,7 +401,7 @@ namespace Hills
                 case 572:
                     Fight();
                     if(!town.TakeCaveOre()) throw new Exception("Collect vault ore");
-                    Walk(12,-14);
+                    Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
                     Shot("CaveChest");
                     break;
                 case 573 when scenario=="vault":
