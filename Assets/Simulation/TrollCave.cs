@@ -34,7 +34,7 @@ namespace Hills
             return g;
         }
         public Monster[] Guards={ Spawn(0),Spawn(1),Spawn(2),Spawn(3),new Monster{Kind=Species.Warden,Health=0,X=10,Z=-10} };
-        public bool Active,Defeated,ChestOpen;
+        public bool Active,Defeated,ChestOpen,FromMap;
         public int Health=100,Stamina=100,Thrust,Guard;
         public float X,Z,GoalX,GoalZ;
         [NonSerialized] int[] route;
@@ -219,6 +219,18 @@ namespace Hills
         public bool EnterCave()
         {
             if(Cave.Active || !HasWoodenSpear || !GuidingHero || !AtSecret(Secret.Ruins)) return false;
+            return BeginCave(false);
+        }
+
+        // Taking control of a travelling hero recalls her. Only borrow an idle Runa.
+        public bool CanEnterMappedCave => !Cave.Active && Controlled<0 && Adventurer>=0 &&
+            Workers[Adventurer].Task==Work.Standby && Eligible(Workers[Adventurer]);
+
+        public bool EnterMappedCave() => CanEnterMappedCave && TakeControl(Adventurer) && BeginCave(true);
+
+        bool BeginCave(bool fromMap)
+        {
+            Cave.FromMap=fromMap;
             Cave.Arrive();
             Cave.Health=Cave.Stamina=100;
             Cave.Defeated=false;
@@ -233,6 +245,7 @@ namespace Hills
                 Cave.Trial=TrollCave.Challenge.Lost;
                 Cave.Guards[TrollCave.Warden]=new TrollCave.Monster {Kind=TrollCave.Species.Warden,Health=0,X=10,Z=-10};
             }
+            if(Cave.Active && Cave.FromMap) ReleaseControl();
             Cave.Active=false;
         }
         void StepCave(float x,float z)
@@ -304,7 +317,7 @@ namespace Hills
             bool fighting=c.Trial==TrollCave.Challenge.Fighting;
             return fighting==(c.Guards[TrollCave.Warden].Health>0) && (!fighting || (c.Active && !c.ChestOpen)) &&
                 (c.Cleared==2 || (!c.ChestOpen && c.Trial==TrollCave.Challenge.Available)) &&
-                (!c.Active || (GuidingHero && AtSecret(Secret.Ruins) && !c.Defeated)) &&
+                (!c.Active || (GuidingHero && !c.Defeated && (c.FromMap ? CanArrangePack : AtSecret(Secret.Ruins)))) &&
                 c.Health>=0 && c.Health<=100 && (c.Health==0)==c.Defeated &&
                 c.Stamina>=0 && c.Stamina<=100 && c.Guard>=0 && c.Guard<=9 &&
                 c.Thrust>=0 && c.Thrust<=8 && Open(c.X,c.Z) && Open(c.GoalX,c.GoalZ);

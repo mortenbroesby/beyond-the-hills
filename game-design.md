@@ -156,6 +156,8 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
+**21 December 2026 · Map entry (04, 27).** The owner requested [direct dungeon access](openspec/changes/enter-dungeon-from-map/design.md). The Adventure map offers immediate entry with available Runa. Return her to the same outdoor position in Village. Leave active journeys, fog and the ruins choice untouched. The arch remains open for players exploring on foot.
+
 **21 December 2026 · Vault challenge (04, 08, 27).** The owner requested more varied encounters and a reason to take risks. Two spiders guard the side trails. After defeating both trolls, Runa may secure the original reward or confirm a single [warden challenge](openspec/changes/awaken-vault-guardian/design.md). Only the unclaimed chest value changes. The first balance pass uses 12 safe, 24 on victory and 6 on defeat or retreat. These numbers remain open to playtesting.
 
 **21 December 2026 · Continuous exploration (04, 27).** The owner found separate indoor controls confusing and the walk animation jagged. Share camera-relative steering and tap walking in buildings and the [continuous cave](openspec/changes/open-cavern-trails/design.md). Smooth visible movement between simulation steps. Show the area a troll commits to hitting and reward a well-timed guard with a counter. Walking alone remains safe from accidental orders.

@@ -7,6 +7,48 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckMapDungeon(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Normal;
+                    BeginVillageProof(true);
+                    ExecuteMap(MapCommand.More,0);
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Adventure map"));
+                    RefreshScreen();
+                    if(!atlas) throw new Exception("Open Adventure map from More");
+                    Shot("DungeonMap");
+                    break;
+                case 2:
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Enter dungeon"));
+                    RefreshScreen();
+                    if(panel!=Panel.Cave || !Personal || !town.Cave.FromMap || !saved.Town.Cave.Active ||
+                       saved.Overview || town.AtSecret(Secret.Ruins)) throw new Exception("Direct dungeon entry");
+                    Shot("DungeonArrival");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    if(!paused || panel!=Panel.Cave || !town.Cave.FromMap) throw new Exception("Restore map entry");
+                    Back();
+                    if(!overview || town.Controlled>=0 || !town.Planning || !world.View.enabled ||
+                       !saved.Overview || !town.CanEnterMappedCave) throw new Exception("Return from dungeon");
+                    break;
+                case 4:
+                    if(!town.SendHero(town.Adventurer,0)) throw new Exception("Start scouting trip");
+                    OpenAtlas();
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Enter dungeon")!=null || town.CanEnterMappedCave)
+                        throw new Exception("Scout unavailable");
+                    Shot("DungeonAway");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTrollCave()
         {
             void Press(string caption)
