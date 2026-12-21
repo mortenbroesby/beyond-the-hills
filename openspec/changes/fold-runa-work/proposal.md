@@ -1,0 +1,11 @@
+## Why
+
+Runa's walking view stacks a work selector and persistent farm and fishing shortcuts even when exploring. The owner wants one expandable work button.
+
+## What Changes
+
+Fold Find seeds, Seeds and Fish into Choose work. Preserve direct contextual interactions and separate one-off actions from repeating work.
+
+## Impact
+
+Updates the resident HUD, tutorial, play guide and Mac player proof. No simulation, Village or economy changes.

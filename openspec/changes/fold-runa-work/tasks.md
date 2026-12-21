@@ -1,0 +1,3 @@
+- [ ] 1.1 Exercise folded and expanded controls through the native player UI.
+- [ ] 1.2 Consolidate the shortcuts and preserve contextual actions and repeated work.
+- [ ] 1.3 Update guidance and verify simulation, both orientations, captures, strict specs and coverage.
