@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge, Smoking }
-        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove }
+        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -120,7 +120,7 @@ namespace Hills
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
-            roadStart=target=null;
+            fieldStart=roadStart=target=null;
             roadPlan=null;
             alternateBend=false;
             world.HidePreview();
@@ -177,7 +177,7 @@ namespace Hills
             hutCandidate=null;
             builderPosition=0;
             crewSlot=0;
-            staffingWorkshop=staffingFarm=staffHarvest=false;
+            editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
@@ -579,7 +579,11 @@ namespace Hills
             if(dragging && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
             {
                 follow=-1;
-                world.Pan(point-last);
+                if(tool==Tool.Field)
+                {
+                    if(!hud) PreviewField(Anchor(world.GroundAt(press)),Anchor(world.GroundAt(point)));
+                }
+                else world.Pan(point-last);
                 last=point;
             }
             if(up)
@@ -635,6 +639,11 @@ namespace Hills
                         salvageGate=cell;
                         return;
                     }
+            if(tool==Tool.Field)
+            {
+                PreviewField(fieldStart ?? cell,cell);
+                return;
+            }
             if(tool==Tool.Grove)
             {
                 target=cell;
@@ -716,6 +725,16 @@ namespace Hills
         {
             if(!target.HasValue) return;
             var p=target.Value;
+            if(tool==Tool.Field && fieldStart is Vector2Int start)
+            {
+                if(town.MarkField(site,start.x,start.y,p.x,p.y))
+                {
+                    SelectSite(site,false);
+                    FrameField(town.Sites[site]);
+                }
+                else PreviewField(start,p);
+                return;
+            }
             if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
             {
                 SelectSite(site,false);

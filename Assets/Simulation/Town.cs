@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf }
 
     [Serializable]
     public class Recovery
@@ -19,7 +19,7 @@ namespace Hills
     }
 
     [Serializable]
-    public class Site
+    public partial class Site
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
@@ -70,7 +70,7 @@ namespace Hills
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=new int[2];
         public bool SowFirst;
-        public bool Sown => Beds[0]>0 || Beds[1]>0;
+        public bool Sown => Array.Exists(Beds,n=>n>0);
         public string Status = "Awaiting supplies";
         // Delivered stock is separate from the fraction of labour already fitted.
         public float Progress;
@@ -630,7 +630,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if(w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) { WorkField(w,s); return; }
+            if(w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest || w.Task==Work.CarrySheaf) { WorkField(w,s); return; }
             if (w.Task == Work.Chop || w.Task == Work.Replant)
             {
                 int x = w.PickupX, z = w.PickupZ;

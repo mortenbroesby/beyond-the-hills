@@ -70,7 +70,7 @@ namespace Hills
                 foreach(var s in t.Sites)
                     if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0) || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
-                        !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
+                        !t.LevelYard(s.X,s.Z) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
                 if(t.FreeHammers<0) return null;
                 for(int i=0;i<t.Sites.Count;i++)
@@ -112,18 +112,16 @@ namespace Hills
                         (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
                             (w.SiteIndex==-1 ? t.Controlled<0 || t.Workers[t.Controlled]!=w :
                                 w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
-                        ((w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) &&
-                            (w.Field<0 || w.Field>1 || w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Farm)) ||
                         (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
-                        (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
+                        (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && w.Task!=Work.CarrySheaf && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
+                if(!t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }
