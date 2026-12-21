@@ -19,17 +19,18 @@ namespace Hills
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
             Label(x,y+32,width,32,meal,16);
             float col=(width-6)/2;
+            int rowHeight=town.Villagers>8 ? 46 : 58;
             for(int i=0;i<town.Villagers;i++)
             {
                 Worker w=town.Workers[i];
-                float left=x+(i%2)*(col+6), top=y+69+(i/2)*58;
-                Inset(new Rect(left,top,col,54),Walnut);
-                Portrait(i,left+2,top+6,42);
+                float left=x+(i%2)*(col+6), top=y+69+(i/2)*rowHeight;
+                Inset(new Rect(left,top,col,rowHeight-3),Walnut);
+                Portrait(i,left+2,top+(rowHeight-44)/2,42);
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
                 string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.Profession(w) ?? town.Mood(w);
-                Label(left+41,top+24,col-42,27,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
+                Label(left+41,top+(rowHeight==46 ? 20 : 24),col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :

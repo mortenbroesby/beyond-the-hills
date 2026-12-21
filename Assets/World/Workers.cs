@@ -186,13 +186,15 @@ namespace Hills
 
         public RenderTexture HeroPortrait { get; private set; }
 
+        public RenderTexture AstridPortrait { get; private set; }
+
         // Capture the same head and coat once, before the rig starts walking.
         void MakePortrait(Walker actor)
         {
             actor.Model.Pose(0,0,Good.None,0);
             var body=actor.Body.gameObject;
             int layer=body.layer;
-            var camera=new GameObject("Hero portrait").AddComponent<Camera>();
+            var camera=new GameObject("Resident portrait").AddComponent<Camera>();
             camera.enabled=false;
             try
             {
@@ -206,8 +208,10 @@ namespace Hills
                 camera.farClipPlane=2;
                 camera.transform.rotation=Quaternion.Euler(4,158,0);
                 camera.transform.position=actor.Root.position+Vector3.up*.948f-camera.transform.forward;
-                HeroPortrait=Keep(new RenderTexture(160,160,16));
-                camera.targetTexture=HeroPortrait;
+                var portrait=Keep(new RenderTexture(160,160,16));
+                if(actor.Resident.Adventurer) HeroPortrait=portrait;
+                else AstridPortrait=portrait;
+                camera.targetTexture=portrait;
                 camera.Render();
             }
             finally
@@ -250,9 +254,10 @@ namespace Hills
         {
             var wood=figureWood;
             var knit=figureKnit;
-            for(int i=walkers.Count;i<town.Workers.Count;i++)
+            for(int i=0;i<town.Workers.Count;i++)
             {
                 var w=town.Workers[i];
+                if(i<walkers.Count && walkers[i].Resident==w) continue;
                 var root=Root(w.Name,w.X,w.Z);
                 var model=new ResidentRig(w.Face,w.Name);
                 Keep(model.Skin);
@@ -260,14 +265,14 @@ namespace Hills
                 var solid=Draw("Timber",log,wood,root);
                 solid.enabled=false;
                 var tool=Draw("Work tool",hammer,wood,root);
-                walkers.Add(new Walker {
+                walkers.Insert(i,new Walker {
                     Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Heading=Quaternion.Euler(0,20+10*(w.Face%5),0)*Vector3.back,
                     Hammer=tool,ToolFilter=tool.GetComponent<MeshFilter>(),
                     Solid=solid, Filter=solid.GetComponent<MeshFilter>(),
                     Model=model, Body=Draw("Walk",model.Skin,knit,root),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
-                if(w.Adventurer) MakePortrait(walkers[i]);
+                if(w.Adventurer || w.Face==Worker.AstridFace) MakePortrait(walkers[i]);
             }
         }
 
@@ -394,6 +399,7 @@ namespace Hills
                 bool fitting=w.Task==Work.Bridge && w.Timer<Town.BridgeTicks;
                 if(casting || fitting) actor.Heading=town.SeaDistance(w.PickupX,w.PickupZ)==1 ?
                     Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+                if(w.Task==Work.Square) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? rod : w.Catch ? trout : fitting ? null : CarriedMesh(w);

@@ -32,7 +32,7 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
-                    t.LastDiners<0 || t.LastDiners>8 || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
+                    t.LastDiners<0 || t.LastDiners>Worker.HeroFace || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
                     t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
@@ -121,7 +121,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
+                if(!t.ValidSquare() || !t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
                 return save;
             }
             catch(Exception) { return null; }

@@ -4,7 +4,7 @@ namespace Hills
 {
     public partial class Worker
     {
-        public const int HeroFace=8;
+        public const int AstridFace=8, HeroFace=9;
         public bool Adventurer => Face==HeroFace;
 
         internal void StandBy()
