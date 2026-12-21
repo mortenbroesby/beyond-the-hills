@@ -1,0 +1,3 @@
+- [ ] 1. Measure the baseline and isolate costs.
+- [ ] 2. Reduce measured waste and check replay parity.
+- [ ] 3. Report before and after costs, scope and remaining questions.
