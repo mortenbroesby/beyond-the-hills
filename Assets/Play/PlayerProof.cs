@@ -818,7 +818,7 @@ namespace Hills
                 "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
-                "winter" => (0,5),
+                "winter" => (0,10),
                 "growth" => (0,302),
                 "families" => (0,11),
                 "square" => (0,13),

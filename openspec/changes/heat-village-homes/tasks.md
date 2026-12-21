@@ -3,7 +3,7 @@
 - [x] 1.1 Test winter demand, hauling, processor competition, same-build recovery and Easy.
 - [x] 1.2 Implement opt-in reserve, supper and Village controls. Check Mac desktop and phone scenarios.
 - [x] 1.3 Compare annual controls and interventions and run simulation.
-- [ ] 1.3a Confirm review and public release.
+- [x] 1.3a [Review and desktop and phone browser evidence](https://github.com/mortenbroesby/beyond-the-hills/pull/162). [v187](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50894597863) published fa2ff32 including the #161 school paths.
 - [ ] 1.4 Owner reviews timing and severity before changing defaults.
 
 ## Stage 4a evidence

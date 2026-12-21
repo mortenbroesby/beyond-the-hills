@@ -84,7 +84,7 @@ namespace Hills
                     _=>"Tavern · 2 guests share a spare loaf"},15);
                 float half=(width-6)/2;
                 if(Button(x,y+266,half,"Bread report",gap>0,size:15,h:52))
-                { OpenBread(); growthBread=true; return; }
+                { OpenBread(); breadOrigin=Panel.Growth; return; }
                 if(Button(x+half+6,y+266,half,"Explore\n"+StudyName(skill),size:15,h:52))
                 { OpenKnowledge(); inspected=skill; return; }
             }
@@ -94,7 +94,61 @@ namespace Hills
             if(Button(x+(width+6)/2,y+371,(width-6)/2,"Clear goal",false,goal>0 && !Personal,16)) town.SetBedGoal(0);
         }
 
-        const int HeatPage=5; // Pages 2–4 hold additional diners.
+        const int HeatPage=5, ReadinessPage=6; // Pages 2–4 hold additional diners.
+
+        void ReadinessReport(float x,float y,float width)
+        {
+            var plan=town.WinterOutlook();
+            int days=plan.Suppers+(town.DayTick>=Town.SupperTick ? 1 : 0);
+            Label(x,y,width,32,days==1 ? "Spring tomorrow" : $"Spring in {days} days",20,true,Gold);
+            Label(x,y+33,width,27,$"Stores for {town.Villagers} · No future deliveries",15);
+
+            string Logs(int n) => n==1 ? "1 log" : $"{n} logs";
+            string Loaves(int n) => n==1 ? "1 loaf" : $"{n} loaves";
+            void Meter(int row,string label,int have,int need)
+            {
+                float top=y+65+row*57;
+                Label(x,top,width,31,label,17,true,need>0 && have<need ? new Color(1,.73f,.56f) : Cream);
+                if(need==0) return;
+                Box(new Rect(x,top+34,width,6),Walnut,2);
+                if(have>0) Box(new Rect(x,top+34,width*Min(have,need)/need,6),Gold,2);
+            }
+            Meter(0,plan.Suppers==0 ? "Last supper served" : $"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
+                plan.Fed,plan.Suppers);
+            string fires=!town.HeatingTrial ? "Heat · Trial off" : plan.Nights==0 ? "No more fires before spring" :
+                town.HeatDemand==0 ? "Heat · No occupied cottages" :
+                $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
+            Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
+            Meter(2,$"Shelter · {town.Beds} beds for {town.Villagers}",town.Beds,town.Villagers);
+            Label(x,y+234,width,28,plan.GrainEstimate>0 ? $"Harvest estimate · {plan.GrainEstimate} grain if tended" :
+                "No standing farm crop",15);
+            string gap=plan.LoavesMissing>0 ? Loaves(plan.LoavesMissing) : "";
+            if(plan.LogsMissing>0) gap+=(gap=="" ? "" : " · ")+Logs(plan.LogsMissing);
+            Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
+                town.Beds<town.Villagers ? "Build a cottage or add bunks." : "Current needs covered.",16,true,Gold);
+            float third=(width-8)/3;
+            if(Personal)
+            {
+                var w=town.Workers[town.Controlled];
+                int bread=w.Count(Good.Bread), logs=w.Count(Good.Log);
+                Label(x,y+302,width,40,$"In your pack · {Loaves(bread)} · {Logs(logs)}",16);
+                if(Button(x,y+366,third,"Seasons",size:15)) { Back(); return; }
+                if(!town.AtHall)
+                {
+                    WalkToStores(x+third+4,y+366,width-third-4);
+                    return;
+                }
+                if(Button(x+third+4,y+366,third,"Give 1 loaf",true,bread>0,15)) town.Transfer(Good.Bread,false);
+                if(Button(x+2*third+8,y+366,third,"Give 1 log",true,logs>0,15)) town.Transfer(Good.Log,false);
+                return;
+            }
+            if(Button(x,y+303,width,"Bread report",true,size:16))
+            { OpenBread(); breadOrigin=Panel.Daily; return; }
+            if(Button(x,y+366,third,"Seasons",size:15)) { Back(); return; }
+            if(Button(x+third+4,y+366,third,"Winter fires",size:14)) page=HeatPage;
+            if(Button(x+2*third+8,y+366,third,"Build cottage",false,town.HallReady,14))
+                RequestVillage(()=>PlaceMode(Kind.Cottage));
+        }
 
         void HeatingReport(float x,float y,float width)
         {
@@ -125,6 +179,7 @@ namespace Hills
 
         void DayReport(float x,float y,float width)
         {
+            if(page==ReadinessPage) { ReadinessReport(x,y,width); return; }
             if(page==HeatPage) { HeatingReport(x,y,width); return; }
             if(page==1) { SeasonReport(x,y,width); return; }
             bool smoking=town.Learned(Study.Smoking);
@@ -213,9 +268,10 @@ namespace Hills
             Label(x,y+287,width,26,$"Winter growth · {town.WinterRate}% of normal",16,true,Gold);
             Label(x,y+313,width,45,meals<2 ? "Fish or bake bread to build reserves. Crops survive the cold." :
                 "Crops survive the cold. Keep tending fields and collect ripe food.",15);
-            float half=(width-6)/2;
-            if(Button(x,y+366,half,"Daily life",size:16)) page=0;
-            if(Button(x+half+6,y+366,half,"Winter fires",true,size:16)) page=HeatPage;
+            float third=(width-8)/3;
+            if(Button(x,y+366,third,"Daily life",size:15)) page=0;
+            if(Button(x+third+4,y+366,third,"Readiness",true,size:15)) page=ReadinessPage;
+            if(Button(x+2*third+8,y+366,third,"Winter fires",size:14)) page=HeatPage;
         }
 
         // Guide the player to a useful spot. The normal tools still confirm every order.
