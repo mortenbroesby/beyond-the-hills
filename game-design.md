@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Free play](README.md#free-play-and-tutorials) begins in the village overview. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
+[Free play](README.md#free-play-and-tutorials) begins on foot as Runa. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
 
@@ -571,7 +571,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Eight villagers, three planks and two stone. Easy and Normal include one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | Runa and eight villagers, three planks and two stone. Easy and Normal include one packed supper. Pine Steps adds three logs and Stone Crown adds two stone. Two planks protected for timber startup. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank per workshop or two-bed cottage. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | A woodcutter stores up to 18 logs. One hauler by default supplies sawmills on demand. A sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |

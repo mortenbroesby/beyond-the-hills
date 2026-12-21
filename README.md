@@ -28,7 +28,7 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the dif
 
 ### Free play and tutorials
 
-You start [on foot as Runa](captures/HeroOpening.png) at the camp or hall. Move with the stick or tap a destination. Tap **Village** at the top to plan construction, then **Runa** to return. You can still select and guide any villager. Runa waits for orders when you leave her.
+You start [on foot as Runa](captures/HeroOpening.png) at the camp or hall. [Portrait view](captures/HeroOpeningPhone.png). Move with the stick or tap a destination. Tap **Village** at the top to plan construction, then **Runa** to return. You can still select and guide any villager. Runa waits for orders when you leave her.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -437,7 +437,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, Runa and eight starting villagers, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 
