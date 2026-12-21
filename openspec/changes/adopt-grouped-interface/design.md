@@ -18,10 +18,14 @@ The [toolbar study](https://timberborn.wiki.gg/wiki/Tool_group) informed the spa
 
 All batches target Unity UI Toolkit. Use the existing UIDocument, shared styles and game commands. Move one complete flow at a time, remove the corresponding IMGUI path and leave simulation and world rendering separate. Verify hit exclusion, navigation, touch, mouse, keyboard and idle allocations at each handoff. Retain the browser loading document outside Unity until the player starts.
 
-Use the unused space in the existing atlas for a clock symbol. This is a static identifier. The live day progress stays on the bar. Leave the housing count and Home command alone.
+The owner superseded the clock and hall badge. Give their space to the Village label, day and progress bar. Preserve the full report target and the personal portrait. Leave the housing count and Home command alone.
 
 ## Retained screen migration
 
 Keep a single panel and safe-area coordinate system. Reconcile reusable native labels, images, colored surfaces and buttons with the existing game layout and command decisions. Keep pointer capture, focus and activation with Toolkit controls. Invalidate actions when the visible screen or target changes. Use clipped content and Toolkit pointer and wheel events for the two scrollable views. Reuse tested drag, threshold and thumb math. Retain the title and Settings return paths, signed atlas sampling, live portraits, map gestures and simulation independence. No IMGUIContainer, duplicate game state or alternate input package.
 
 Check batches in screen order using packaged captures and existing gameplay chapters. Exercise real controls in the browser. Confirm ordinary player code has no IMGUI dependencies. Check for per-frame element growth and compare HUD costs. Preserve the separate profiling build.
+
+## Owner amendment · quieter interface
+
+The supplied reference guides contrast, thin dividers, restrained teal and warm neutral strokes. Keep original icons, world models, maps, the ivory title, fjord paintings and gameplay. Use simple body type, flat UI Toolkit surfaces and small corner radii. Apply the same palette to the dialog stylesheet, toggles, action states, slots, lists and overlays. Remove ornamental atlases and retain the independent study illustration. Preserve legible labels, keyboard focus, touch targets, red destructive choices and visible active states. No new navigation or shortcuts.

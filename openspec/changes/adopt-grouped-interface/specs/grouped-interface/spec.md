@@ -64,7 +64,7 @@ Each migrated game screen SHALL use Unity UI Toolkit with shared visual styles a
 
 #### Scenario: Identifying the current day
 - **WHEN** a player switches from the resident to the village
-- **THEN** a small clock replaces the portrait beside the village day, with the existing progress bar and daily report action intact
+- **THEN** the village day has no icon or reserved gap, the text and bar use the available width and tapping the former icon area opens the daily report
 
 ### Requirement: Complete player presentation
 The Unity player SHALL present live screens with UI Toolkit and preserve the original commands, artwork and screen geometry.
@@ -92,3 +92,14 @@ The Unity player SHALL present live screens with UI Toolkit and preserve the ori
 #### Scenario: Reuse and transitions
 - **WHEN** an unchanged view refreshes or switches to another view
 - **THEN** stable elements are reused and stale controls cannot activate after a screen change
+
+### Requirement: Quiet controls across the player
+All player screens SHALL use the same simple line-based visual language.
+
+#### Scenario: Navigating between screens
+- **WHEN** a player moves from the title through setup, HUD, inspector, Build, backpack, guide and Settings
+- **THEN** flat muted backgrounds and fine boundaries replace decorative panels and painted button edges while preserving content and command order
+
+#### Scenario: Recognizing control states
+- **WHEN** an action is active, focused, disabled or destructive
+- **THEN** the state remains visible without displacement, raised edges or a noisy backdrop
