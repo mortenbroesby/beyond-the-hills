@@ -1,0 +1,59 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckConstructionCrew()
+        {
+            switch(frame)
+            {
+                case 390:
+                    difficulty=Difficulty.Normal;
+                    autoBuild=false;
+                    BeginValley();
+                    if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
+                    Advance(.25f);
+                    FrameWorkshop(0,1.8f,1.95f);
+                    if(!town.Workers.Exists(w=>w.HammerPickup>0)) throw new Exception("Pickup");
+                    toast="";
+                    Shot("ToolPickup");
+                    return ProofAction.Hold;
+                case 391:
+                    Advance(1.35f);
+                    if(town.FreeHammers!=0 || town.Crew(0)!=3 || !Save()) throw new Exception("Hall crew");
+                    StartValley(saved);
+                    if(town.Sites[0].CrewLimit!=3 || town.FreeHammers!=0) throw new Exception("Restore loans");
+                    paused=true;
+                    float heldFrame=town.Sites[0].Progress;
+                    Advance(3);
+                    if(town.Sites[0].Progress!=heldFrame || town.FreeHammers!=0) throw new Exception("Paused crew");
+                    paused=false;
+                    FrameWorkshop(0,1,1.8f);
+                    toast="";
+                    Shot("HammerLift");
+                    return ProofAction.Hold;
+                case 392:
+                    Advance(.3f);
+                    Shot("HammerStrike");
+                    return ProofAction.Hold;
+                case 393:
+                    Advance(4);
+                    town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
+                    SeedStudy(Study.Sawing);
+                    if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
+                        throw new Exception("Return loans and order warehouse");
+                    Advance(18);
+                    if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
+                    FrameWorkshop(-5,0,2.4f);
+                    toast="";
+                    Shot("Warehouse");
+                    return ProofAction.Hold;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif

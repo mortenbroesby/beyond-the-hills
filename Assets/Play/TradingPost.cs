@@ -85,7 +85,7 @@ namespace Hills
         {
             get
             {
-                int left=Town.NormalSeconds(Town.DaySeconds*20-town.DayTick);
+                int left=SimulationClock.NormalSeconds(Town.DaySeconds*20-town.DayTick);
                 return $"{left/60}:{left%60:00}";
             }
         }

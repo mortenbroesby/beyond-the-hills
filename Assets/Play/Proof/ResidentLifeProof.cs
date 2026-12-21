@@ -1,0 +1,257 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckResidentLife()
+        {
+            switch(frame)
+            {
+                case 162:
+                    StartValley();
+                    TakeCharge(false);
+                    reduced=false;
+                    if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Woodcutter placement");
+                    for(int i=0;i<1200 && town.Trees.Count==3;i++) Advance(.05f);
+                    if(!world.transform.Find("Falling fir")) throw new Exception("Woodcutter fall");
+                    world.Refresh(0,true);
+                    return ProofAction.Hold;
+                case 163:
+                    if(world.transform.Find("Falling fir")) throw new Exception("Reduced motion fall");
+                    Debug.Log("VALLEY resident and woodcutter falls, pause, reduced motion and four fir stages passed");
+                    StartValley();
+                    Open(Panel.Pack);
+                    break;
+                case 165: Shot("Pack"); break;
+                case 166:
+                    if(!town.Transfer(Good.Stone,true) || !town.Equip(Gear.Axe) || !town.Transfer(Good.Stone,true)) throw new Exception("equip");
+                    if(!Save()) throw new Exception("save equipped");
+                    StartValley(saved);
+                    if(town.Workers[0].Gear!=Gear.Axe || town.Workers[0].Packed!=2 || !town.Transfer(Good.Stone,false)) throw new Exception("restore equipment");
+                    Open(Panel.Council);
+                    break;
+                case 168: Shot("Leadership"); break;
+                case 169:
+                    TakeCharge(true);
+                    Advance(12);
+                    if(!Save()) throw new Exception("save takeover");
+                    StartValley(saved);
+                    if(!town.Temporary || town.Sites.Count!=1 || Personal) throw new Exception("temporary takeover");
+                    follow=town.Player;
+                    PlayAs();
+                    if(town.Planning) throw new Exception("Focus resumed planning");
+                    town.SetPlanning(true);
+                    Advance(36);
+                    if(town.Sites.Count!=2 || town.Temporary) throw new Exception("resume planning");
+                    TakeCharge(false);
+                    follow=town.Player;
+                    PlayAs();
+                    Advance(90);
+                    if(town.Sites.Count!=2 || town.Steward!=-1) throw new Exception("permanent takeover");
+                    Debug.Log("VALLEY pack, gear and both council handoffs passed");
+                    break;
+                case 171:
+                    StartValley();
+                    if(!town.Equip(Gear.Pickaxe)) throw new Exception("craft pickaxe");
+                    Advance(600);
+                    PackMineLogs(1);
+                    if(!town.HeadToMine()) throw new Exception("pack brace");
+                    Advance(24);
+                    if(panel!=Panel.Mine || !town.Descend() || !town.MineOre()) throw new Exception("mine entry");
+                    Advance(1);
+                    if(!Save()) throw new Exception("mine save");
+                    StartValley(saved);
+                    if(panel!=Panel.Mine || town.MiningTicks!=40) throw new Exception("mine restore");
+                    break;
+                case 174: Shot("Mine"); break;
+                case 175:
+                    Advance(3);
+                    Back();
+                    town.MoveTo(0,1);
+                    Advance(24);
+                    if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
+                    Open(Panel.Forge);
+                    metalwork=true;
+                    break;
+                case 177: Shot("Forge"); break;
+                case 178:
+                    if(!town.Upgrade() || !Save() || !saved.Town.Workers[0].IronTool) throw new Exception("iron tool");
+                    Debug.Log("VALLEY pickaxe, mine, restore, forge and upgrade passed");
+                    break;
+                case 180:
+                    StartValley();
+                    town.SetLesson(Lesson.Harvest);
+                    Steer(Vector2.right*36);
+                    Advance(.5f);
+                    if(!town.Walked || !Save()) throw new Exception("Guided walk");
+                    StartValley(saved);
+                    if(!town.Walked) throw new Exception("Restore guided walk");
+                    break;
+                case 181: toast=""; Shot("FirstSteps"); break;
+                case 182: ShowPatch(); break;
+                case 183:
+                    toast="";
+                    Shot("Lesson");
+                    break;
+                case 184:
+                    var wild=town.Finds[0];
+                    Pick(world.View.WorldToScreenPoint(world.Ground(wild.X,wild.Z)));
+                    ConfirmSpot();
+                    Advance(8);
+                    if(!town.FoundSeeds) throw new Exception("guided gather");
+                    if(!WalkingMode) throw new Exception("Return from gathering");
+                    SuggestPlot();
+                    if(!gardenCell.HasValue || spotIssue!=null) throw new Exception("Suggested soil");
+                    break;
+                case 185:
+                    Shot("FirstSoil");
+                    break;
+                case 186:
+                    ConfirmSpot();
+                    Advance(32);
+                    if(town.Plots.Count!=1 || !town.Plots[0].Ripe) throw new Exception("guided sow");
+                    if(!WalkingMode) throw new Exception("Return from sowing");
+                    Choose(PlotKind.Harvest);
+                    SelectSpot(new Vector2Int(town.Plots[0].GX,town.Plots[0].GZ));
+                    ConfirmSpot();
+                    Advance(8);
+                    if(!town.DeliveredGrain) throw new Exception("guided grain");
+                    town.SetLesson(Lesson.Off);
+                    Advance(210-age);
+                    if(!Save()) throw new Exception("night save");
+                    StartValley(saved);
+                    if(town.Tutorial!=Lesson.Off || town.Phase!="Night" || town.Beds<2) throw new Exception("restore first night");
+                    Village();
+                    Centre();
+                    zoom=world.Size=10;
+                    toast="";
+                    break;
+                case 187: Shot("Night"); break;
+                case 188:
+                    Advance(7*Town.DaySeconds-age+1);
+                    if(town.Day!=8 || town.MealsServed!=56 || town.Beds!=8) throw new Exception("week");
+                    Open(Panel.Daily);
+                    break;
+                case 191: Shot("Week"); break;
+                case 192:
+                    Map();
+                    SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Cottage),true);
+                    toast="";
+                    break;
+                case 194:
+                    if(!world.transform.Find("Bridge/Timber crossing")) throw new Exception("Missing Easy crossing");
+                    var cottage=world.transform.Find("Cottage/Structure");
+                    if(!cottage || cottage.GetComponent<MeshFilter>().sharedMesh.bounds.size.z<1)
+                        throw new Exception("Cottage missing from settlement");
+                    break;
+                case 195: Shot("Cottage"); break;
+                case 196:
+                    Debug.Log("VALLEY guided seed delivery, nightly restore, seven suppers and four cottages passed");
+                    Map();
+                    Deselect();
+                    toast="";
+                    Advance(20);
+                    int guest=-1;
+                    for(int tick=0;tick<600 && guest<0;tick++)
+                    {
+                        Advance(.05f);
+                        guest=town.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
+                    }
+                    if(guest<0) throw new Exception("No morning visitor");
+                    Advance(.5f);
+                    for(int sample=0;sample<30;sample++) Advance(.025f);
+                    zoom=world.Size=narrow ? 5 : 3.25f;
+                    var feet=world.Feet(town.Workers[guest]);
+                    var stop=town.Sites[town.Workers[guest].SiteIndex];
+                    world.Focus((feet.x+stop.X)*.5f,(feet.y+stop.Z+1)*.5f);
+                    var start=world.WorkerPoint(guest);
+                    Advance(.025f);
+                    var middle=world.WorkerPoint(guest);
+                    Advance(0);
+                    if(world.WorkerPoint(guest)!=middle) throw new Exception("Movement without time");
+                    Advance(.025f);
+                    var end=world.WorkerPoint(guest);
+                    // A weighted step accelerates through a bend. Both halves must
+                    // progress, with no backwards jump or single-frame teleport.
+                    float firstHalf=Vector2.Distance(start,middle), secondHalf=Vector2.Distance(middle,end);
+                    if(firstHalf<.005f || secondHalf<.005f || Vector2.Dot(middle-start,end-middle)<=0 ||
+                        Mathf.Max(firstHalf,secondHalf)>2*Mathf.Min(firstHalf,secondHalf))
+                        throw new Exception($"Uneven step {start} {middle} {end}");
+                    var velocity=Vector2.zero;
+                    var position=Vector2.zero;
+                    var destination=Vector2.zero;
+                    for(int sample=0;sample<30;sample++)
+                    {
+                        destination.x+=.03f;
+                        position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                    }
+                    float incoming=velocity.x;
+                    destination.x-=.03f;
+                    position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                    if(velocity.x<=0 || velocity.x>=incoming) throw new Exception("Missing braking step");
+                    var facingBack=Quaternion.identity;
+                    for(int sample=0;sample<20;sample++)
+                    {
+                        destination.x-=.03f;
+                        position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                        var turned=ValleyWorld.TurnBody(facingBack,Vector3.back,1f/60);
+                        if(Quaternion.Angle(facingBack,turned)>10.1f) throw new Exception("Instant turn");
+                        facingBack=turned;
+                    }
+                    if(velocity.x>=0 || Vector3.Dot(facingBack*Vector3.forward,Vector3.back)<.99f)
+                        throw new Exception("Unfinished reversal");
+                    Debug.Log("VALLEY braking and full reversal passed");
+                    // Two planted steps per cycle, even during fast forward.
+                    float stroll=ValleyWorld.WalkCycle(1f/15,.05f,true)*40;
+                    float road=ValleyWorld.WalkCycle(.25f,.05f,false)*40;
+                    if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
+                        ValleyWorld.WalkCycle(0,.05f,false)!=0 || ValleyWorld.WalkCycle(.25f,0,false)!=0)
+                        throw new Exception("Walking cadence");
+                    var gait=new ResidentRig(0,"Marta");
+                    float HeightAt(float cycle,Good cargo=Good.None)
+                    {
+                        gait.Pose(cycle,1,cargo,0);
+                        return gait.Grip.y;
+                    }
+                    float landing=HeightAt(0), compressed=HeightAt(.09f), passing=HeightAt(.32f);
+                    float carrying=HeightAt(.09f,Good.Log);
+                    if(compressed>=landing-.005f || passing<=landing || carrying>=compressed)
+                        throw new Exception($"Missing weight transfer {landing} {compressed} {passing} {carrying}");
+                    Debug.Log($"VALLEY weight transfer {landing} {compressed} {passing} {carrying}");
+                    var poses=new System.Collections.Generic.HashSet<Vector2>();
+                    for(int sample=0;sample<32;sample++)
+                    {
+                        float phase=sample/32f;
+                        var left=ValleyWorld.WalkingRig.Foot(phase);
+                        var right=ValleyWorld.WalkingRig.Foot((phase+.5f)%1);
+                        if(left.y<0 || right.y<0 || (left.y>0 && right.y>0))
+                            throw new Exception("Walking needs a supporting foot");
+                        // A side-on boot must retain depth through the stride.
+                        gait.Pose(phase,1,Good.None,0);
+                        float minDepth=float.MaxValue,maxDepth=float.MinValue;
+                        foreach(var point in gait.Skin.vertices)
+                        {
+                            if(point.y>.1f) continue;
+                            minDepth=Mathf.Min(minDepth,point.z);
+                            maxDepth=Mathf.Max(maxDepth,point.z);
+                        }
+                        if(maxDepth-minDepth<.008f)
+                            throw new Exception("Missing boot volume at "+phase);
+                        poses.Add(left);
+                    }
+                    Destroy(gait.Skin);
+                    if(poses.Count!=32) throw new Exception("Repeated walking pose");
+                    Debug.Log($"VALLEY interpolated visitor and stationary frame passed, steps/s {stroll} strolling, {road} on road");
+                    break;
+                case 198: Shot("VisitStart"); break;
+                case 216: Shot("Visit"); break;
+                case 234: Shot("VisitEnd"); break;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif

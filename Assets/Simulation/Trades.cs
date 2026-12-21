@@ -24,7 +24,9 @@ namespace Hills
             if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Carpenter ||
                 !Sites[index].Complete || Sites[index].Suspended) return "Shop closed";
             if(SparePlanks<1) return "Need a spare plank";
-            if(!new WorkerScheduler(this).TryStaff(index,out free,out _)) return "Order in progress";
+            var staffing=DispatchRoster().Staff(Sites[index],index);
+            if(staffing.Occupant!=null) return "Order in progress";
+            free=staffing.Candidate;
             return free==null?"Need a free worker":"";
         }
 
@@ -75,7 +77,7 @@ namespace Hills
             if(Workers.Exists(w=>w.SiteIndex==index && w.Task==Work.Gather)) return "Guests invited";
             if(DayTick>=SupperTick) return "Opens tomorrow";
             if(Available(Good.Bread)<=SupperCost) return "Need a spare loaf";
-            var scheduler=new WorkerScheduler(this);
+            var scheduler=DispatchRoster();
             int idle=0;
             foreach(var w in Workers) if(scheduler.Available(w) && ++idle==2) return "";
             return "Need two free villagers";
@@ -84,7 +86,7 @@ namespace Hills
         public bool Invite(int index)
         {
             if(GatheringIssue(index)!="") return false;
-            var scheduler=new WorkerScheduler(this);
+            var scheduler=DispatchRoster();
             int guests=0;
             foreach(var w in Workers)
             {

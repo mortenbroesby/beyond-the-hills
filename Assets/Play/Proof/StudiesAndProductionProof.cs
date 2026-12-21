@@ -1,0 +1,164 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckStudiesAndProduction()
+        {
+            switch(frame)
+            {
+                case 484:
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginValley();
+                    OpenKnowledge();
+                    Shot("LockedStudies");
+                    return ProofAction.Hold;
+                case 485:
+                    if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
+                        town.StartStudy(Study.Practice)) throw new Exception("School required");
+                    Map();
+                    Advance(25);
+                    if(!town.StartStudy(Study.Practice)) throw new Exception("Assign scholar");
+                    Advance(.1f);
+                    if(town.ScholarPresent || town.StudyTicks(Study.Practice)!=0)
+                        throw new Exception("Study in transit");
+                    for(int i=0;i<300 && !town.ScholarPresent;i++) Advance(.05f);
+                    if(!town.ScholarPresent) throw new Exception("Scholar arrival");
+                    Advance(.2f);
+                    if(!world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                        throw new Exception("Unlit occupied school");
+                    world.Turn(-1,true);
+                    SelectSite(town.SchoolIndex,true);
+                    FrameWorkshop(-5,0,3.3f);
+                    toast="";
+                    Shot("LearningHouse");
+                    return ProofAction.Hold;
+                case 486: case 487: case 488: case 489:
+                    Deselect();
+                    world.Turn(1);
+                    FrameWorkshop(-5,0,2.7f);
+                    Shot("SchoolTurn"+(frame-486));
+                    return ProofAction.Hold;
+                case 490:
+                    Advance(27);
+                    if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
+                        throw new Exception("Workshop practice");
+                    Advance(16);
+                    if(!town.ScholarPresent || !Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
+                        saved.Town.StudyTicks(Study.Milling)!=town.StudyTicks(Study.Milling))
+                        throw new Exception("Scholar checkpoint");
+                    OpenKnowledge();
+                    Shot("VillageKnowledge");
+                    return ProofAction.Hold;
+                case 491:
+                    inspected=Study.Sawing;
+                    if(!town.QueueStudy(inspected) || !Save() || saved.Town.QueuedStudy!=(int)inspected)
+                        throw new Exception("Research queue checkpoint");
+                    Shot("QueuedStudy");
+                    return ProofAction.Hold;
+                case 492:
+                    town.QueuedStudy=-1;
+                    inspected=Study.Milling;
+                    Advance(40);
+                    if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
+                        || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
+                    if(world.transform.Find("School/Study lantern").gameObject.activeSelf)
+                        throw new Exception("Lit empty school");
+                    Shot("MillingLearned");
+                    return ProofAction.Hold;
+                case 493:
+                    Open(Panel.Construct);
+                    buildOffset=BuildLimit;
+                    if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
+                        world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))
+                        throw new Exception("Only learned projects return to colour");
+                    Shot("StudyUnlock");
+                    return ProofAction.Hold;
+                case 494:
+                    if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
+                    if(!town.Place(Kind.Bakery,5,0)) throw new Exception("Bakery yard");
+                    town.Sites[town.Sites.Count-1].Complete=true;
+                    town.SetStock(Good.Flour,2);
+                    Advance(43);
+                    if(town.Today.Baked==0 || !Save() || saved.Town.Today.Baked!=town.Today.Baked)
+                        throw new Exception("Bread balance checkpoint");
+                    Open(Panel.Goods);
+                    Shot("DailyGoods");
+                    return ProofAction.Hold;
+                case 495:
+                    OpenBread();
+                    Shot("BreadReport");
+                    return ProofAction.Hold;
+                case 496:
+                    Back();
+                    if(panel!=Panel.Goods) throw new Exception("Back to goods");
+                    Debug.Log("VALLEY bread report and daily stock passed");
+                    Map();
+                    Advance(8);
+                    if(!town.StartStudy(Study.Smoking) || !town.QueueStudy(Study.Nursery))
+                        throw new Exception("Research the practical branches");
+                    OpenKnowledge();
+                    Shot("PracticalStudies");
+                    return ProofAction.Hold;
+                case 497:
+                    Advance(90);
+                    town.Fish=2;
+                    town.SetStock(Good.Log,1);
+                    if(!town.Learned(Study.Nursery) || !town.CanSmoke) throw new Exception("Missing practical skill");
+                    Open(Panel.Daily);
+                    Shot("MealsAfterStudy");
+                    return ProofAction.Hold;
+                case 498:
+                    OpenKnowledge();
+                    inspected=Study.Smoking;
+                    OpenSmoking();
+                    if(panel!=Panel.Smoking || town.Fish!=2 || town.Available(Good.Log)!=1)
+                        throw new Exception("View recipe without spending");
+                    Shot("SmokeFish");
+                    return ProofAction.Hold;
+                case 499:
+                    Back();
+                    if(panel!=Panel.Knowledge || inspected!=Study.Smoking) throw new Exception("Return from recipe");
+                    Map();
+                    if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher hut site");
+                    town.Sites[town.Sites.Count-1].Complete=true;
+                    SelectSite(town.Sites.Count-1,true);
+                    OpenSmoking();
+                    if(panel!=Panel.Smoking || !town.SmokeFish() || !Save() || saved.Town.SmokedFish!=3)
+                        throw new Exception("Smoked supper restore");
+                    Back();
+                    if(panel!=Panel.Map || site<0) throw new Exception("Return to fisher hut");
+                    BeginValley();
+                    town.Trees.Clear();
+                    SeedStudy(Study.Handcarts);
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                        throw new Exception("Cart placement");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.Sites[1].Forester=false;
+                    town.Sites[1].Stores[(int)Good.Log]=4;
+                    for(int i=0;i<600 && !town.Workers.Exists(w=>w.CartLog);i++) town.Tick(.05f);
+                    town.Tick(.8f);
+                    if(!town.Workers.Exists(w=>w.CartLog) || !Save() || !saved.Town.Workers.Exists(w=>w.CartLog))
+                        throw new Exception("Cart restore");
+                    StartValley(saved);
+                    Advance(.15f);
+                    toast="";
+                    return ProofAction.Hold;
+                case 500: case 501: case 502: case 503:
+                    if(frame>500) world.Turn(1,true);
+                    var porter=town.Workers.Find(w=>w.CartLog);
+                    world.Focus(porter.X,porter.Z);
+                    world.Size=zoom=narrow ? 2.4f : 1.65f;
+                    world.VerifyTimber(Good.Log,town.Workers.IndexOf(porter));
+                    Shot("Handcart"+(frame-500));
+                    return ProofAction.Hold;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif

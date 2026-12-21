@@ -54,7 +54,7 @@ namespace Hills
             Label(x,y+113,width,24,$"Other changes {Signed(other)}   ·   Includes deliveries",14);
             Inlay(x,y+141,width);
 
-            int Seconds(Oven activity) => Town.NormalSeconds(day.Ticks(activity));
+            int Seconds(Oven activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
             Oven longest=Oven.Flour;
             for(int i=1;i<day.Time.Length;i++)
                 if(i!=(int)Oven.Baking && day.Time[i]>day.Ticks(longest)) longest=(Oven)i;

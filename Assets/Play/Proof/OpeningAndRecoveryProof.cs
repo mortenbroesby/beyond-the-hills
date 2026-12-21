@@ -1,0 +1,145 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckOpeningAndRecovery()
+        {
+            switch(frame)
+            {
+                case 1:
+                    CheckTravellingGear();
+                    return ProofAction.Hold;
+                case 2:
+                    if(music && (!tune || !tune.isPlaying || tune.clip.name!="FjordLights" || !tune.loop))
+                        throw new Exception("Title music");
+                    if(!music && tune && tune.isPlaying) throw new Exception("Muted title");
+                    OpenRoadmap();
+                    break;
+                case 3: Shot("Roadmap"); break;
+                case 4: JumpToChapter(1); Shot("Today"); break;
+                case 5: JumpToChapter(chapters.Count-3); Shot("Ideas"); break;
+                case 6: JumpToChapter(chapters.Count-1); Shot("Vision"); break;
+                case 7:
+                    if(readOffset!=chapters[chapters.Count-1].top || readOffset<=0)
+                        throw new Exception("Last chapter did not reach the top");
+                    Back();
+                    if(panel!=Panel.Title) throw new Exception("Roadmap return");
+                    break;
+                case 8:
+                    string release=Environment.GetEnvironmentVariable("VALLEY_RELEASE");
+                    if(!string.IsNullOrEmpty(release) && VersionLabel!="v1.0."+release)
+                        throw new Exception("Release label "+VersionLabel);
+                    Debug.Log("VALLEY version "+VersionLabel);
+                    Shot("Title"); break;
+                case 9: Settings(); Shot("TitleSettings"); break;
+                case 10: OpenRoadmap(); contents=true; Shot("RoadmapContents"); break;
+                case 11:
+                    if(readOffset!=0) throw new Exception("Roadmap did not restart");
+                    Back();
+                    if(panel!=Panel.Settings) throw new Exception("Lost settings");
+                    Back();
+                    if(panel!=Panel.Title) throw new Exception("Lost title");
+                    break;
+                case 12:
+                    StartValley();
+                    world.VerifyTerrainWindow();
+                    if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
+                       DayLabel(1,"Midday")!="Day 1 · Midday" || DayLabel(1,"")!="Day 1" ||
+                       DayLabel(2,"")!="Day 2" || DayLabel(2,"Morning")!="Day 2 · Morning")
+                        throw new Exception("Stale day or phase");
+                    if(SlotNumber(1)!="1" || SlotNumber(50)!="50" || SlotNumber(51)!="51")
+                        throw new Exception("Stale slot count");
+                    if(!Personal || town.Player!=0 || town.Controlled!=0 || town.Steward!=1) throw new Exception("personal opening");
+                    break;
+                case 14: Shot("Arrival"); break;
+                case 15: TakeCharge(false); Centre(); world.Size=zoom; toast=""; break;
+                case 18:
+                    orders=false;
+                    foreach(float span in new[]{2.4f,7.5f,16f,24f})
+                    {
+                        world.Size=span;
+                        var origin=world.Ground(0,0);
+                        var a=world.View.WorldToScreenPoint(origin);
+                        var u=world.View.WorldToScreenPoint(origin+Vector3.right)-a;
+                        var v=world.View.WorldToScreenPoint(origin-Vector3.forward)-a;
+                        float angle=Mathf.Atan2(u.y,u.x)*Mathf.Rad2Deg;
+                        var slope=world.Ground(5,-3);
+                        var pick=world.GroundAt(world.View.WorldToScreenPoint(slope));
+                        if(Mathf.Abs(angle-30)>.01f || Mathf.Abs(u.y+v.y)>.01f || Mathf.Abs(u.x-v.x)>.01f ||
+                            Vector2.Distance(pick,new Vector2(5,-3))>.01f) throw new Exception("Projection");
+                        Debug.Log($"VALLEY projection {span} {angle} {pick}");
+                    }
+                    world.Size=zoom;
+                    Shot("Opening"); break;
+                case 16: VerifyMix(); break;
+                case 17: orders=true; Shot("Commands"); break;
+                case 19:
+                    Open(Panel.Construct);
+                    BrowseBuildMenu();
+                    Shot("Build");
+                    break;
+                case 20:
+                    PlaceMode(Kind.Woodcutter);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
+                    if(target!=new Vector2Int(-3,3)) throw new Exception("preview anchor");
+                    world.Preview(-3,3,blueprint,town.CanPlace(blueprint,-3,3));
+                    Shot("Preview"); break;
+                case 22:
+                    void Build(Kind kind,int x,int z)
+                    {
+                        PlaceMode(kind);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
+                        ConfirmTool();
+                        if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
+                    }
+                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,5,4);
+                    Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
+                    Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
+                    Advance(.5f);
+                    if(town.Carried(Good.Plank)==0 || !Save() || saved==null) throw new Exception("save");
+                    StartValley(saved);
+                    if(town.Carried(Good.Plank)==0) throw new Exception("cargo");
+                    break;
+                case 23: case 24: case 25:
+                    world.Size=zoom=frame==23 ? 2.4f : frame==24 ? 7.5f : 16;
+                    world.VerifyTimber(Good.Plank);
+                    Shot("TimberPlank"+frame);
+                    break;
+                case 26:
+                    world.Size=zoom=saved.Size;
+                    toast="";
+                    if(ReferenceEquals(saved.Town,town) || saved.Seconds>=age) throw new Exception("shared checkpoint");
+                    int active=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
+                    string key=ValleySave.Prefix+active;
+                    string current=PlayerPrefs.GetString(key);
+                    var badMap=ValleySave.Load();
+                    badMap.Town.Map=(Valley)ValleyDefinition.Count;
+                    PlayerPrefs.SetString(key,CheckpointStore.Encode(badMap));
+                    if(ValleySave.Load()!=null) throw new Exception("Accepted unknown valley");
+                    var foreign=ValleySave.Parse(JsonUtility.ToJson(saved));
+                    foreign.Build="other-build";
+                    PlayerPrefs.SetString(key,CheckpointStore.Encode(foreign));
+                    if(ValleySave.Load()!=null) throw new Exception("Accepted a different build's save");
+                    PlayerPrefs.SetString(key,current);
+                    Debug.Log("VALLEY rejected foreign build and restored current save");
+                    float previous=saved.Seconds;
+                    if(!Save()) throw new Exception("second checkpoint");
+                    if(saved.Seconds!=age || ReferenceEquals(saved.Town.Workers[0],town.Workers[0]))
+                        throw new Exception("Checkpoint did not detach from live workers");
+                    int latest=PlayerPrefs.GetInt(ValleySave.Prefix+"head");
+                    PlayerPrefs.SetString(ValleySave.Prefix+latest,"{}");
+                    var recovered=ValleySave.Load();
+                    if(recovered==null || recovered.Seconds!=previous) throw new Exception("backup checkpoint");
+                    if(badMap.Write()!=null || ValleySave.Load()?.Seconds!=previous)
+                        throw new Exception("Rejected replacement lost the valid backup");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif

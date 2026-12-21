@@ -91,7 +91,7 @@ namespace Hills
         void Cast(Worker w)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
-            if(w.Timer%20==0) w.Status=$"Fishing · {NormalSeconds(w.Timer)}s";
+            if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
             w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
             w.Catch=true;
