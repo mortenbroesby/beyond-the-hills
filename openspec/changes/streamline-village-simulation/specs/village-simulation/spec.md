@@ -25,3 +25,34 @@ The independent .NET checks SHALL generate bounded cases and make a failure repr
 #### Scenario: Ordinary verification
 - **WHEN** pull request checks run
 - **THEN** generated properties run alongside the original simulation checks without a player dependency
+
+### Requirement: Reproducible village experiments
+The toolkit SHALL run the existing game simulation without Unity and produce comparable data from explicit inputs.
+
+#### Scenario: Through the first winter
+- **WHEN** a seeded run completes day 56
+- **THEN** the report includes fourteen winter days, actual diners, shortfalls, departures, bakery activity and closing population without treating the population floor as success
+
+#### Scenario: Compare a balancing intervention
+- **WHEN** two variants cover identical map, difficulty, seed and day combinations
+- **THEN** report paired outcome differences and expose changed inputs, rejecting missing or duplicate matches
+
+#### Scenario: Repeat an investigation
+- **WHEN** recorded inputs and observations are replayed
+- **THEN** the same source reproduces the evidence or reports the first mismatch and fails
+
+#### Scenario: Reject invalid inputs
+- **WHEN** a scenario is malformed, out of bounds or cannot be applied
+- **THEN** stop with an error without publishing a successful report
+
+#### Scenario: Trial a faster bakery
+- **WHEN** a scenario changes a recipe duration
+- **THEN** validate it with the production catalog generator and run against an isolated copy without changing normal runs or tracked files
+
+#### Scenario: Short first day
+- **WHEN** a Village experiment starts at 09:00
+- **THEN** sample only the remaining eighteen game hours, record the first supper once and use full days from day two
+
+#### Scenario: Bread misses the serving deadline
+- **WHEN** a bakery makes bread after supper
+- **THEN** the report distinguishes production and public stock one tick before serving from the completed day totals

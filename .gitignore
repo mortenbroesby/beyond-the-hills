@@ -10,6 +10,7 @@
 *.csproj
 !Tests/*.csproj
 !Tools/SimulationProperties/SimulationProperties.csproj
+!Tools/VillageLab/VillageLab.csproj
 *.sln
 *.user
 bin/
