@@ -18,5 +18,5 @@ The game SHALL keep channels connected, protect banks and bridge crossings and a
 - **THEN** workers, residents and roads must cross at a real bridge rather than cutting across a diagonal channel
 #### Scenario: Live inland
 - **WHEN** a player builds inland and gathers seeds
-- **THEN** both banks offer the same yield rules and all production and keeper gifts are available inland
+- **THEN** both banks offer the same yield rules and all production is available inland
 - **AND** the steward can still reach bread on every map

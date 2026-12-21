@@ -14,3 +14,5 @@ Give farms two beds, automatic sowing, tending and harvest trips and a choice of
 ## Impact
 
 Unity-independent town, settlement inspector, map, player proof and simulation tests. Keep personal crops, mode switching, construction tools and the four bearings intact.
+
+The later [owner amendment](../remove-ambient-animals/design.md) retires the keeper and offering. Only the farm remains in scope.

@@ -366,7 +366,7 @@ namespace Hills
         {
             if(atlas) { AdventureMap(); return; }
             float x=W/2-158,y=H-286;
-            if(!narrow && (atKeeper || (site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)))
+            if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
             StonePanel(new Rect(x-6,y-3,328,256));
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
@@ -443,7 +443,6 @@ namespace Hills
             }
             if(site==0)
             {
-                if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
                 Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
                 if(!town.HallReady)
@@ -457,10 +456,6 @@ namespace Hills
                         Label(x,y+95,160,44,$"{town.Crew(0)} working · {RoundToInt(100*s.Progress)}%",16);
                         CrewButton(0,x+161,y+95,155);
                     }
-                }
-                else if(town.KeeperAwake)
-                {
-                    if(Button(x,y+95,316,"Visit the hill keeper")) MeetKeeper();
                 }
                 else Detail(15,"Village stores");
                 if(Button(x,y+150,152,"Inventory")) Open(Panel.Goods);

@@ -110,7 +110,7 @@ namespace Hills
         }
 
         bool BerryGround(int x,int z) => Known(x,z) && GardenGround(x,z) &&
-            !PlotIn(StepArea(x,z)) && !(x==KeeperX && z==KeeperZ);
+            !PlotIn(StepArea(x,z));
 
         bool HasBush(int x,int z)
         {

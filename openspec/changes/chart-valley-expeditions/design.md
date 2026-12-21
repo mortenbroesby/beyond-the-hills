@@ -16,4 +16,4 @@ Use the existing walking and fog code for both legs and identify the traveller b
 | Whispering grove | One loaf | Enchant the next three sawmill loads for an extra plank each | Trade supper for faster expansion |
 | Iron tor | One biscuit | Two ore from each of three seams | Smelt a tool without a personal descent |
 
-No stacking blessings or infinite mining. Ordinary quarry, mining, keeper and bakery remain useful. Review travel duration, scarcity, visibility and the cost of losing a worker before expanding. No new camera, character marker or art identity. Leave parties, waypoints, direct tactical orders and encounter combat for later design.
+No stacking blessings or infinite mining. Ordinary quarry, mining and bakery remain useful. Review travel duration, scarcity, visibility and the cost of losing a worker before expanding. No new camera, character marker or art identity. Leave parties, waypoints, direct tactical orders and encounter combat for later design.

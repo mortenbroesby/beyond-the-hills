@@ -4,22 +4,6 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        MeshRenderer keeper;
-        public Vector2 KeeperPoint => View.WorldToScreenPoint(Ground(Town.KeeperX,Town.KeeperZ)+View.transform.up*.64f);
-
-        void HillKeeper()
-        {
-            if(!town.KeeperAwake) return;
-            if(!keeper)
-            {
-                var rock=Root("Hill keeper",Town.KeeperX,Town.KeeperZ);
-                keeper=Draw("Keeper",quad,paint,rock);
-            }
-            int pose=town.OfferingDay==town.Day ? 0 : town.OfferingUnderway ? 3 : 2;
-            Frame(keeper,"StoneTroll",new Rect(pose%2*627+4,pose/2*627+4,619,619),
-                1.94f,new Vector2(.5f,.14f));
-        }
-
         static int FieldStage(int ticks) => ticks==0 ? 0 : ticks<Site.NeedsCare ? 1 :
             ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;
 

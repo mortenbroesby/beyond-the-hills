@@ -148,7 +148,7 @@ namespace Hills
             else Settings();
         }
 
-        void Deselect() { follow=site=-1; atKeeper=atlas=false; }
+        void Deselect() { follow=site=-1; atlas=false; }
         void Centre()
         {
             Map();
@@ -413,9 +413,6 @@ namespace Hills
             if(changes.NeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(changes.SupperServed)
                 Notice($"Supper · {town.LastSupper} of {town.LastDiners} fed. Open the day menu for details.");
-            if(!Personal && changes.KeeperWoke) Notice("The first sheaf woke a hill keeper. Visit from the hall.");
-            if(!Personal && changes.OfferingMade)
-                Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground in the hills is open.");
             if(changes.JourneyDestination is int route && !Personal)
             {
                 var place=Town.Places[route];
@@ -649,11 +646,6 @@ namespace Hills
                 return;
             }
             float px=Screen.height/(2*world.Size);
-            if(town.KeeperAwake && Vector2.Distance(point,world.KeeperPoint)<Max(16*scale,.82f*px))
-            {
-                MeetKeeper();
-                return;
-            }
             Vector2 ScreenPoint(float x,float z,float h) => world.View.WorldToScreenPoint(world.Ground(x,z)+world.View.transform.up*h);
             float best=Max(14*scale,px*.45f);
             int found=-1;
