@@ -43,3 +43,7 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Panel treatment
 - **WHEN** comparing Settings within one palette
 - **THEN** the player can compare plain and decorated surrounds with identical control layout
+
+#### Scenario: Painted control study
+- **WHEN** comparing a short Close action with a full-width save action
+- **THEN** both show stationary clipped ends, quiet inset shading and crisp labels without random edge wear or a raised foot

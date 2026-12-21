@@ -7,6 +7,8 @@ Start with the approved title Settings and extend its frame, grouped labels and 
 ## Impact
 Keep the Nordic frame, ivory type, flat primary action, slate secondary actions, visible build, safe area and consistent hit targets. No new dependency, save schema, input package or deployment.
 
-Owner amendment. Apply the same flat silhouette to amber and slate actions throughout the game. Remove the simulated press, chipped edges and uneven stretching.
+Owner amendment. Apply the same flat silhouette to primary and secondary actions throughout the game. Remove the simulated press, chipped edges and uneven stretching.
 
 Palette study requested before adoption. Compare restrained blue, neutral grey-green and a warm stone highlight on the same screens. Orange is no longer required. Keep this batch in review until owner selection.
+
+The first flat swatches felt too plain. Compare a painted blue family with quiet warm trim and a shadow inside the face. Keep the stationary silhouette and omit the orange fill.
