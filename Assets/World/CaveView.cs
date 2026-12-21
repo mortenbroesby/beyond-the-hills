@@ -39,6 +39,8 @@ namespace Hills
             public Vector2 Velocity;
         }
         readonly Sentinel[] sentinels=new Sentinel[TrollCave.Warden+1];
+        WardenRig warden;
+        float wardenWalk;
         bool entering;
         float caveStride,caveTime,caveWeight;
 
@@ -89,14 +91,18 @@ namespace Hills
                     guard.Body=Actor("Jade widow",new BuildingModel().VaultSpider(),cavern);
                     continue;
                 }
-                bool boss=kind==TrollCave.Species.Warden;
-                guard.Body=Actor(boss ? "Vault warden" : "Moss troll",new BuildingModel().TrollTorso(boss),cavern);
-                if(boss) guard.Body.localScale=Vector3.one*1.19f;
+                if(kind==TrollCave.Species.Warden)
+                {
+                    warden=new WardenRig(this);
+                    guard.Body=warden.Body;
+                    continue;
+                }
+                guard.Body=Actor("Moss troll",new BuildingModel().TrollTorso(),cavern);
                 guard.Club=Actor("Club",new BuildingModel().TrollArm(true),guard.Body);
                 guard.Club.localPosition=new Vector3(.595f,1.32f,0);
                 guard.Hand=Actor("Fist",new BuildingModel().TrollArm(false),guard.Body);
                 guard.Hand.localPosition=new Vector3(-.595f,1.32f,0);
-                if(!boss) guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
+                guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
             }
             venom=Actor("Venom",new BuildingModel().Venom(),cavern);
             caveTreasure=Actor("Vault",new BuildingModel().PersonalChest(),cavern);
@@ -112,7 +118,7 @@ namespace Hills
             cavern.gameObject.SetActive(true);
             caveCamera.transform.rotation=View.transform.rotation;
             entering=true;
-            caveTime=caveStride=caveWeight=0;
+            caveTime=caveStride=caveWeight=wardenWalk=0;
             caveTreasure.localPosition=new Vector3(CaveTrail.ChestX,.066f,CaveTrail.ChestZ);
         }
 
@@ -142,7 +148,16 @@ namespace Hills
             if(!entering)
                 hero=dt==0 ? caveHero.localPosition :
                     Vector3.Lerp(new Vector3(c.PreviousX,0,c.PreviousZ),hero,(float)town.Fraction);
-            caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
+            var focus=hero+Vector3.up*.48f;
+            if(c.Trial==TrollCave.Challenge.Fighting)
+            {
+                // Keep the raised weapon clear of the HUD, especially in landscape.
+                var boss=c.Guards[TrollCave.Warden];
+                var offset=new Vector3(boss.X,0,boss.Z)-hero;
+                focus+=Vector3.ClampMagnitude(offset,2.4f)*.38f;
+                focus+=Vector3.up*(caveCamera.aspect>1 ? 1.42f : .45f);
+            }
+            caveCamera.transform.localPosition=focus-caveCamera.transform.forward*15;
             caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
             caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
             caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
@@ -218,6 +233,17 @@ namespace Hills
                 float slam=reduced ? 0 : Clamp01(1-(g.RecoveryTicks-g.Recovery)*.125f);
                 model.Body.localPosition=foe;
                 var aim=g.Windup>0 ? new Vector3(g.AimX,0,g.AimZ) : hero;
+                if(g.Kind==TrollCave.Species.Warden)
+                {
+                    // A quake targets the ground beneath the boss, not its facing direction.
+                    if(g.Quake) aim=hero;
+                    else if(g.Recovery>0) aim=new Vector3(g.AimX,0,g.AimZ);
+                    if((aim-foe).sqrMagnitude>.0001f)
+                        model.Body.localRotation=Quaternion.LookRotation(aim-foe);
+                    wardenWalk=MoveTowards(wardenWalk,step>.0001f ? 1 : 0,dt*8);
+                    warden.Pose(g,(float)town.Fraction,model.Stride,wardenWalk,model.Flinch,reduced);
+                    continue;
+                }
                 if(g.Kind==TrollCave.Species.Spider)
                 {
                     float rear=reduced ? 0 : g.Windup>0 ? Sin(PI*g.Windup/17) : 0;
