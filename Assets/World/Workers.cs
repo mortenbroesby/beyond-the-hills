@@ -310,6 +310,8 @@ namespace Hills
         internal static float WalkCycle(float distance,float seconds,bool stroll) =>
             Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
 
+        partial void CountResidentPose();
+
         void Animate(float delta,bool reduced)
         {
             FieldGesture(delta,reduced);
@@ -320,6 +322,10 @@ namespace Hills
                         Destroy(walkers[j].Root.gameObject);
                         walkers.RemoveAt(j);
                     }
+            // Project the feet once per walker. Pad both edges for height, stride and tools.
+            const float poseMargin=2f;
+            var cameraFrame=View.worldToCameraMatrix;
+            float halfHeight=Size, halfWidth=halfHeight*View.aspect;
             var focus=Vector4.zero;
             for (int i=0;i<walkers.Count;i++)
             {
@@ -442,7 +448,14 @@ namespace Hills
                 bool bothHands=casting || w.Catch || w.Basket || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
-                actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift);
+                // Keep advancing movement and heading offscreen. Pose samples the current
+                // cycle directly, so a camera jump needs no intermediate mesh updates.
+                var foot=cameraFrame.MultiplyPoint3x4(actor.Root.position);
+                if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
+                {
+                    CountResidentPose();
+                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift);
+                }
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;

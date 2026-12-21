@@ -499,6 +499,8 @@ Use [Village Lab](Tools/VillageLab/README.md) to compare seeded villages, trace 
 
 Run `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd-profile` to time one simulated day in an opening village and the playable 32-resident test. Compare the state digests on the same runtime before comparing timings. See [measurements and remaining costs](openspec/changes/profile-crowded-simulation/tasks.md). These timings exclude rendering.
 
+For resident animation, run the Mac player proof with `-valleyScenario resident-cost` at 1280×720. The player logs 60 CPU samples per zoom after five warm-up frames and captures the village, close view and first frame after rotating and zooming out. Compare the same camera pass and [recorded results](openspec/changes/trim-resident-skinning/tasks.md) separately from overall frame time.
+
 See [Tune village production](Economy/README.md) to edit building costs, pack sizes, trading prices and workshop batches.
 
 Use Unity 6000.3.31f1 with Mac and Web support and .NET 8 for the independent simulation tests. Open the repository root in Unity, load Assets/Valley.unity and press Play. The scene starts through [ValleyGame](Assets/Play/ValleyGame.cs). Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected. For unattended builds, close the project in the Editor and set U to the Unity executable.
