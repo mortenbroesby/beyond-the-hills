@@ -144,9 +144,9 @@ Maintenance notes for the current build only.
 
 [Stakes, stone sill, timber frame and enclosure](Assets/World/Workshops.cs) share dimensions with the finished building. Check [the cottage sequence](README.md#captures) for a steady entrance and continuous post positions. Only workers and deliveries advance a site.
 
-The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [build menu](Assets/Play) uses the same cottage variants as the settlement. The windmill button retains a compact painted silhouette for recognition. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [Build menu, inspectors and knowledge screen](Assets/World/BuildPortraits.cs) render the finished models. Inspect a placed cottage or sawmill to see its local variant. Locked models are grey. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
-The [riverside sheet](Assets/Resources/Riverside.png) still supplies cottage menu icons and riverbank stones. The playable bridge, cottages and mill are solid models.
+The [riverside sheet](Assets/Resources/Riverside.png) supplies riverbank details. The playable bridge, cottages and mill are solid models.
 
 The [sawmill wheel](captures/Waterwheel.gif) turns between orders. The blade and inland treadle move only during plank processing. Check for an unobstructed view of the cross-braced axle supports from the river.
 
@@ -158,7 +158,7 @@ The [shared grid](Assets/Simulation/GridFootprint.cs) defines every playable foo
 
 In [portrait](captures/PortraitOpening.png), keep the badge within thumb reach. Open a two-row command panel above the bottom edge. Leave the world visible above compact [planting controls](captures/PortraitPlanting.png). Preserve corner proportions and mirror short sections of stone and timber to extend a frame. Preserve the camera bearing in either orientation.
 
-In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The hall fills most of the projected diagonal. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show only the selected square with a faint outline on the terrain. Preview the actual [decoration](captures/Decorate.png) at its final scale.
+In [garden view](captures/Planting.png), one [building yard](captures/Scale.png) spans three walking steps or six garden squares per side. The [village hall](captures/LongHall/Front.png) has three windows along each long wall and paired pennants at the entrance. Check the [rear gable](captures/LongHall/Rear.png) and leave the gate and rear path clear. The woodcutter’s shed leaves more open yard. All construction stages use the width of the planned workshop. Show only the selected square with a faint outline on the terrain. Preview the actual [decoration](captures/Decorate.png) at its final scale.
 
 The Mac proof checks [solid foundations](Assets/World/Foundations.cs) at sizes 2.4, 7.5, 16 and 24. Turn the camera around the workshop and check its sill, gable and entrance remain fixed. Model depth determines how a carrier passes behind a wall.
 
