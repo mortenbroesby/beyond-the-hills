@@ -14,3 +14,6 @@ Chrome rendered the loading template with a preview version at 390×844, 844×39
 - [x] 3.2 Inspect both orientations for consistent clothing and night-only lantern.
 
 Compared the four traveller details against the unchanged phone morning painting. ValleyBuild.Mac and targeted -valleyProof title captures passed at 390×844 and 1280×720. The phone title remained byte-identical. Chrome loader template checks at 390×844, 844×390 and 1440×900 show the lantern in the right hand. See the [updated captures](../../../captures/Opening). Physical phone review remains open.
+
+## 4. Main menu
+- [ ] 4.1 Remove the duplicate heading and rule. Verify both menu layouts and the unchanged loading title.
