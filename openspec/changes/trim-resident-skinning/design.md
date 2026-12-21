@@ -1,0 +1,1 @@
+Decisions 08, 26 and 27. Compare identical scripted camera passes in the 32-resident settlement. Preserve stride, direction and carried objects, and compute the current pose before the figure can enter view. Use a generous orthographic margin. Keep portrait and room rendering independent. Measure CPU work on the existing meshes and compare captures before and after.

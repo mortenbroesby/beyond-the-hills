@@ -1,0 +1,3 @@
+- [ ] 1. Capture the existing animation cost at two zoom levels and re-entry.
+- [ ] 2. Optimize resident mesh work without changing visible movement.
+- [ ] 3. Check matched frames, player scenarios and record timings.
