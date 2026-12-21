@@ -10,9 +10,12 @@ namespace Hills
             ScheduleDismantling();
             DispatchRecovery();
             StaffForagers();
-            foreach(var source in Sites)
+            for(int order=0;order<Sites.Count;order++)
+            {
+                var source=Sites[DeliveryIndex(order)];
                 if(source.Complete && !source.Suspended && source.Ready!=Good.None && FoodSite(source) && GateReachable(source) &&
                     !Workers.Exists(w=>Fetching(w,source))) SendFood(source);
+            }
             // Give existing appointments first refusal before general jobs claim idle hands.
             var scheduler = DispatchRoster();
             void ResumeAppointment(int i)
@@ -58,8 +61,15 @@ namespace Hills
             return available;
         }
 
-        bool Stocked(int index,Good good) =>
-            Priority!=index && Available(good)>=2*ProductionCatalog.Item(good).Stack;
+        // Visit the preferred stop once, then the remaining stops in their original order.
+        int DeliveryIndex(int order) => order==0 ? HaulPriority : order<=HaulPriority ? order-1 : order;
+
+        bool Stocked(int index,Good good)
+        {
+            var s=Sites[index];
+            if(s.StockTarget>0 && good!=Good.Biscuit) return TargetMet(s);
+            return Priority!=index && Available(good)>=2*ProductionCatalog.Item(good).Stack;
+        }
 
         void DispatchTimber()
         {
@@ -67,10 +77,11 @@ namespace Hills
             int free=Math.Min(Haulers,HaulerLimit);
             foreach(var w in Workers)
                 if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
-            for(int i=1;i<Sites.Count && free>0;i++)
+            for(int order=0;order<Sites.Count && free>0;order++)
             {
+                int i=DeliveryIndex(order);
                 var mill=Sites[i];
-                if(mill.Kind!=Kind.Sawmill || Stocked(i,Good.Plank) || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None) continue;
+                if(mill.Kind!=Kind.Sawmill || Stocked(i,Good.Plank) || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None || !GateReachable(mill)) continue;
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
@@ -78,14 +89,17 @@ namespace Hills
                 if(porter==null) return;
                 Site source=null;
                 int distance=int.MaxValue;
-                foreach(var shed in Sites)
+                for(int j=1;j<Sites.Count;j++)
                 {
+                    var shed=Sites[j];
                     if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
                     int available=FreeLogs(shed);
                     int trip=Math.Abs(shed.GateX-mill.GateX)+Math.Abs(shed.GateZ-mill.GateZ);
-                    if(available>0 && trip<distance) { source=shed; distance=trip; }
+                    if(available<=0 || !GateReachable(shed)) continue;
+                    if(j==HaulPriority) { source=shed; break; }
+                    if(trip<distance) { source=shed; distance=trip; }
                 }
-                if(source==null) return;
+                if(source==null) continue;
                 porter.HaulTrip=FreeHaulSlot(porter);
                 porter.Task=Work.FetchLog;
                 porter.SiteIndex=i;
@@ -130,6 +144,11 @@ namespace Hills
                     occupant.Cargo == Good.Flour || occupant.Task==Work.FetchFood ? Oven.Delivery : Oven.Collection);
                 return;
             }
+            if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s))
+            {
+                s.Status="Target reached";
+                return;
+            }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free,appointment); return; }
             if(appointment)
             {
@@ -169,6 +188,12 @@ namespace Hills
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;
+                    if(product==Good.Bread && TargetMet(s))
+                    {
+                        s.Status="Target reached";
+                        RecordOven(s,Oven.Full);
+                        return;
+                    }
                     if (product!=Good.Log && (SpaceFor(product)==0 || Stocked(index,product)) &&
                         (product!=Good.Flour || Customer(s,product)<0))
                     {

@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, RotatePlan, People, More,
-            Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -64,7 +64,18 @@ namespace Hills
                 case MapCommand.RotatePlan: RotatePlan(); break;
                 case MapCommand.People: Open(Panel.People); break;
                 case MapCommand.More: orders=true; break;
-                case MapCommand.Priority: town.Prioritize(site); break;
+                case MapCommand.Orders: editingOrders=s.HasOrders; break;
+                case MapCommand.DoneOrders: editingOrders=false; break;
+                case MapCommand.HaulFirst:
+                    if(s.SharedRoute) town.HaulPriority=town.HaulPriority==site ? 0 : site;
+                    break;
+                case MapCommand.StockTarget:
+                    if(s.HasOrders && arg>=0 && arg<=s.MaxTarget) s.StockTarget=arg;
+                    break;
+                case MapCommand.Priority:
+                    if(town.Priority==site) town.Priority=0;
+                    else town.Prioritize(site);
+                    break;
                 case MapCommand.BuildPriority: s.BuildPriority=s.BuildPriority==2 ? -2 : s.BuildPriority+1; break;
                 case MapCommand.Suspend: town.Suspend(site); break;
                 case MapCommand.Remove: Open(Panel.Remove); break;

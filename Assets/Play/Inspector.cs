@@ -5,7 +5,39 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool workplacePage;
+        bool workplacePage,editingOrders;
+
+        void WorkshopOrders(Site s,float x,float y)
+        {
+            Good output=ProductionCatalog.Building(s.Kind).Product;
+            bool first=town.Priority==site, haul=town.HaulPriority==site;
+            int stock=town.OrderStock(s);
+            string where=s.Kind==Kind.Woodcutter ? "on rack" : "in stores";
+            Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
+            SiteButton(MapCommand.Priority,x,y+123,s.SharedRoute ? 155 : 316,first ? "Work first · On" : "Work first",first,size:16);
+            if(s.SharedRoute)
+                SiteButton(MapCommand.HaulFirst,x+161,y+123,155,haul ? "Haul first · On" : "Haul first",haul,size:16);
+
+            int goal=s.StockTarget;
+            int limit=s.Kind==Kind.Woodcutter ? Site.LogCapacity : 2*ProductionCatalog.Item(output).Stack;
+            string target=goal>0 ? goal.ToString() : first && s.Kind!=Kind.Woodcutter ? "Until full" : "Auto · "+limit;
+            SiteButton(MapCommand.StockTarget,x,y+172,48,"−",enabled:goal>0,arg:goal==Site.LogCapacity ? 16 : goal/2);
+            Label(x+50,y+172,216,44,"Target · "+target,16,true);
+            SiteButton(MapCommand.StockTarget,x+268,y+172,48,"+",enabled:goal<s.MaxTarget,arg:goal==0 ? 1 : Min(s.MaxTarget,goal*2));
+            SiteButton(MapCommand.StockTarget,x,y+221,155,"Auto target",enabled:goal>0,size:16);
+            SiteButton(MapCommand.DoneOrders,x+161,y+221,155,"Done",true);
+        }
+
+        string OrderActivity(Site s)
+        {
+            var current=town.Workers.Find(w=>w.SiteIndex==site && w.Task is not (Work.Rest or Work.Sleeping or Work.Visit));
+            var pickup=town.Workers.Find(w=>w.Task==Work.FetchFood && w.PickupX==s.X && w.PickupZ==s.Z);
+            var staff=current ?? pickup ?? town.HutWorker(s) ?? town.HutWorker(s,true);
+            string state=s.Suspended ? "Suspended" : current!=null ? current.Status :
+                pickup!=null ? pickup.Status : s.ReadyCount>0 ? s.Status :
+                town.TargetMet(s) ? "Target reached" : s.Status;
+            return (staff?.Name ?? "Auto staff")+"\n"+state;
+        }
 
         void CloseInspector()
         {
@@ -19,7 +51,9 @@ namespace Hills
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
-            HudPanel(x-10,y-5,336,260,94);
+            int extra=editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
+            y-=extra;
+            HudPanel(x-10,y-5,336,260+extra,94);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { CloseInspector(); return; }
 
             void Heading(string name,string status,int size=22)
@@ -122,6 +156,12 @@ namespace Hills
                 return;
             }
 
+            if(editingOrders && s.HasOrders)
+            {
+                Heading(BuildingName(s.Kind),OrderActivity(s),19);
+                WorkshopOrders(s,x,y);
+                return;
+            }
             if(s.Complete && s.Kind is Kind.Forager or Kind.Fishery)
             {
                 var assigned=town.HutWorker(s);
@@ -279,6 +319,8 @@ namespace Hills
             {
                 SiteButton(MapCommand.BuildPriority,x,y+150,155,"Priority · "+BuildRanks[s.BuildPriority+2],s.BuildPriority>0,size:15);
             }
+            else if(s.HasOrders)
+                SiteButton(MapCommand.Orders,x,y+150,155,"Orders ›",town.Priority==site || town.HaulPriority==site || s.StockTarget>0);
             else SiteButton(MapCommand.Priority,x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site);
             SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended);
             if(!s.Complete)

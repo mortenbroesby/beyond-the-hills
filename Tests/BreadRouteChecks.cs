@@ -38,8 +38,109 @@ static class BreadRouteChecks
         return JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
     }
 
+    static void Orders()
+    {
+        foreach(bool blocked in new[]{false,true})
+        {
+            var t=Chain(false);
+            t.Sites[1].Suspended=true;
+            var mill=t.Sites[2];
+            mill.Ready=Good.Flour;
+            mill.ReadyCount=1;
+            t.Sites.Add(new Site {Kind=Kind.Bakery,X=-8,Z=-5,Complete=true,Suspended=blocked});
+            t.Prioritize(3);
+            t.HaulPriority=4;
+            t.Tick(.05f);
+            var trip=t.Workers.Single(w=>w.Task==Work.FetchFood);
+            Check(trip.SiteIndex==(blocked?3:4) && t.Priority==3,"Separate flour delivery and labour priorities");
+            t.HaulPriority=3;
+            Until(t,()=>trip.Task==Work.DeliverFood);
+            Check(trip.SiteIndex==(blocked?3:4),"Do not divert a booked order");
+        }
+        foreach(bool capped in new[]{false,true})
+        {
+            var route=Chain(false);
+            route.Sites[1].Suspended=true;
+            route.Sites[2].Ready=Good.Flour;
+            route.Sites[2].ReadyCount=1;
+            route.Sites.Add(new Site {Kind=Kind.Bakery,X=-8,Z=-5,Complete=true});
+            route.SetStock(Good.Bread,4);
+            route.Sites[3].StockTarget=capped ? 4 : 0;
+            route.Prioritize(4);
+            route.HaulPriority=capped ? 3 : 0;
+            route.Tick(.05f);
+            Check(route.Workers.Single(w=>w.Task==Work.FetchFood).SiteIndex==(capped?4:3),
+                "Labour preference does not divert flour and a met target refuses new inputs");
+        }
+        var queued=Chain(true);
+        foreach(int i in new[]{1,2})
+        {
+            queued.Sites[i].Ready=i==1 ? Good.Grain : Good.Flour;
+            queued.Sites[i].ReadyCount=1;
+        }
+        queued.HaulPriority=2;
+        queued.Tick(.05f);
+        Check(queued.Workers[6].Product==Good.Flour,"Hauler collects selected output first");
+
+        var t2=Chain(false);
+        t2.Sites[1].Suspended=true;
+        t2.SetStock(Good.Grain,1);
+        t2.SetStock(Good.Flour,4);
+        t2.Sites[2].StockTarget=4;
+        t2.Prioritize(2);
+        t2.HaulPriority=3;
+        t2.Sites[3].Suspended=true;
+        t2.Tick(.05f);
+        Check(t2.Sites[2].Status=="Target reached" && t2.Available(Good.Grain)==1,"Custom target beats labour preference");
+        t2.SetStock(Good.Flour,3);
+        Until(t2,()=>t2.Workers.Any(w=>w.Product==Good.Flour && w.Task==Work.Processing));
+        t2.Sites[2].StockTarget=2;
+        Until(t2,()=>t2.Available(Good.Flour)==4);
+        Check(t2.Sites[2].MadeToday==1,"Finish one batch after target changes");
+        var copy=Copy(t2);
+        Check(copy.ValidEconomy() && copy.Sites[2].StockTarget==2 && copy.HaulPriority==3,"Restore workshop orders");
+        copy.Sites[2].StockTarget=-1;
+        Check(!copy.ValidEconomy(),"Reject a negative goal");
+        copy=Copy(t2);
+        copy.HaulPriority=copy.Sites.Count;
+        Check(!copy.ValidEconomy(),"Reject missing delivery site");
+        t2.DayTick=Town.DaySeconds*20-1;
+        t2.Tick(.05f);
+        Check(t2.Sites[2].MadeToday==0 && t2.Sites[2].StockTarget==2,"Reset production only");
+        Check(t2.Demolish(1) && t2.Priority==1 && t2.HaulPriority==2,"Preferences follow their buildings");
+        Check(t2.Demolish(2) && t2.HaulPriority==0,"Remove delivery preference");
+
+        var logs=new Town();
+        logs.Sites.Add(new Site { Kind=Kind.Woodcutter,X=-5,Complete=true });
+        logs.Sites[1].Stores[(int)Good.Log]=1;
+        logs.Sites.Add(new Site { Kind=Kind.Sawmill,X=-5,Z=-5,Complete=true });
+        logs.Sites.Add(new Site { Kind=Kind.Sawmill,X=3,Z=-5,Complete=true });
+        logs.HaulPriority=3;
+        logs.Tick(.05f);
+        Check(logs.Workers.Any(w=>w.Task==Work.FetchLog && w.SiteIndex==3),"Send the only log to the selected mill");
+        var rack=new Town();
+        rack.Sites.Add(new Site {Kind=Kind.Woodcutter,X=-4,Complete=true,StockTarget=2});
+        rack.Sites[1].Stores[(int)Good.Log]=2;
+        rack.Prioritize(1);
+        rack.Tick(.05f);
+        Check(rack.Sites[1].Status=="Target reached","Woodcutter targets count the local rack");
+        rack.Sites[1].StockTarget=Site.LogCapacity+1;
+        Check(!rack.ValidEconomy(),"Reject goals beyond the physical rack");
+
+        var field=Chain(false);
+        field.Sites[1].StockTarget=2;
+        field.SetStock(Good.Grain,2);
+        field.Tick(.05f);
+        Check(field.Sites[1].Status=="Target reached" && field.Sites[1].Beds[0]==Site.Ripe,
+            "Do not pick another sheaf when the goal is met");
+        field.Sites[1].StockTarget=0;
+        Until(field,()=>field.Sites[1].MadeToday>0);
+        Console.WriteLine("Passed independent labour and hauling, targets, dawn and recovery.");
+    }
+
     public static void Run()
     {
+        Orders();
         var ovens=Chain(true);
         var oven=ovens.Sites[3];
         Check(!ovens.Baking(oven),"Idle bakery must be cold");

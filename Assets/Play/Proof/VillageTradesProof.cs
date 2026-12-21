@@ -7,6 +7,95 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckOrders(int step)
+        {
+            void Press(MapCommand command,string label=null)
+            {
+                RefreshScreen();
+                for(int i=0;i<siteLayer.childCount;i++)
+                    if(siteLayer[i] is SiteAction key && key.Command==command && (label==null || key.text==label))
+                    {
+                        if(!key.enabledSelf) throw new Exception("Inactive order "+command);
+                        SubmitButton(key);
+                        ConsumeMapCommand();
+                        return;
+                    }
+                throw new Exception("Missing order "+command);
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Windmill,5,-4) || !town.Place(Kind.Bakery,-4,-1))
+                        throw new Exception("Orders placement");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.SetStock(Good.Bread,0);
+                    town.SetStock(Good.Grain,0);
+                    Advance(.25f);
+                    SelectSite(1,true);
+                    FrameWorkshop(5,-4,3);
+                    Press(MapCommand.Orders);
+                    Shot("OrdersIdle");
+                    break;
+                case 2:
+                    paused=true;
+                    int tick=town.DayTick;
+                    Press(MapCommand.Priority);
+                    Press(MapCommand.StockTarget,"+");
+                    Press(MapCommand.StockTarget,"+");
+                    Press(MapCommand.StockTarget,"−");
+                    Press(MapCommand.DoneOrders);
+                    SelectSite(2,true);
+                    FrameWorkshop(-4,-1,3);
+                    Press(MapCommand.Orders);
+                    Press(MapCommand.HaulFirst);
+                    Press(MapCommand.StockTarget,"+");
+                    Press(MapCommand.StockTarget,"+");
+                    Advance(1);
+                    if(town.DayTick!=tick || town.Priority!=1 || town.HaulPriority!=2 ||
+                        town.Sites[1].StockTarget!=1 || town.Sites[2].StockTarget!=2 || !Save())
+                        throw new Exception("Paused orders");
+                    Shot("HaulFirst");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    if(town.HaulPriority!=2 || town.Priority!=1 || town.Sites[2].StockTarget!=2)
+                        throw new Exception("Restore orders");
+                    town.SetStock(Good.Grain,1);
+                    for(int i=0;i<1200 && !town.Baking(town.Sites[2]);i++) town.Tick(.05f);
+                    if(!town.Baking(town.Sites[2])) throw new Exception("No batch");
+                    Advance(.1f);
+                    SelectSite(2,true);
+                    FrameWorkshop(-4,-1,3);
+                    Press(MapCommand.Orders);
+                    toast="";
+                    Shot("OrdersBaking");
+                    break;
+                case 4:
+                    for(int i=0;i<1200 && town.Available(Good.Bread)<2;i++) town.Tick(.05f);
+                    Advance(.2f);
+                    if(town.Sites[2].MadeToday!=2 || !town.TargetMet(town.Sites[2]) || !Save() ||
+                        saved.Town.Sites[2].MadeToday!=2) throw new Exception("Orders output");
+                    Shot("OrdersMet");
+                    break;
+                case 5:
+                    Press(MapCommand.HaulFirst);
+                    Press(MapCommand.StockTarget,"Auto target");
+                    if(town.HaulPriority!=0 || town.Priority!=1 || town.Sites[2].StockTarget!=0)
+                        throw new Exception("Reset shipment");
+                    SelectSite(1,true);
+                    Press(MapCommand.Orders);
+                    Press(MapCommand.Priority);
+                    if(town.Priority!=0) throw new Exception("Reset labour");
+                    break;
+                case 6: return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         int shiftShots;
         ProofAction CheckTradeShift(int step)
         {
