@@ -17,34 +17,34 @@ namespace Hills
         public const int PatchLimit=3;
 
         // Faces survive a departure that changes the worker list indices.
-        public Worker Forager(Site hut) => hut.ForagerFace<0 ? null : Workers.Find(w=>w.Face==hut.ForagerFace);
+        public Worker HutWorker(Site hut) => hut.HutFace<0 ? null : Workers.Find(w=>w.Face==hut.HutFace);
 
-        public bool IsForager(Worker w)
+        public bool HasHut(Worker w,Kind? kind=null)
         {
             foreach(var s in Sites)
-                if(s.Kind==Kind.Forager && s.ForagerFace==w.Face) return true;
+                if(s.HutFace==w.Face && (kind==null || s.Kind==kind)) return true;
             return false;
         }
 
-        public bool CanForage(int i) => i>=0 && i<Workers.Count && i!=Controlled &&
+        public bool CanStaffHut(int i) => i>=0 && i<Workers.Count && i!=Controlled &&
             !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !Travelling(Workers[i]) &&
-            !IsForager(Workers[i]);
+            !HasHut(Workers[i]);
 
-        public bool AssignForager(int site,int i)
+        public bool AssignHut(int site,int i)
         {
-            if(site<=0 || site>=Sites.Count || !CanForage(i)) return false;
+            if(site<=0 || site>=Sites.Count || !CanStaffHut(i)) return false;
             Site hut=Sites[site];
-            if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) return false;
-            Worker prior=Forager(hut);
-            if(prior!=null && prior.Task==Work.Forage) prior.GoHome();
-            hut.ForagerFace=Workers[i].Face;
+            if(hut.Kind is not (Kind.Forager or Kind.Fishery) || !hut.Complete || hut.Suspended) return false;
+            Worker prior=HutWorker(hut);
+            if(prior!=null && prior.SiteIndex==site && prior.Task is Work.Forage or Work.Fishing) prior.GoHome();
+            hut.HutFace=Workers[i].Face;
             return true;
         }
 
         void ReleaseHut(Worker w)
         {
             foreach(var hut in Sites)
-                if(hut.ForagerFace==w.Face) hut.ForagerFace=-1;
+                if(hut.HutFace==w.Face) hut.HutFace=-1;
         }
 
         public int WaitingBaskets(Site hut)
@@ -63,10 +63,10 @@ namespace Hills
             {
                 if(hut.Baskets==0) continue;
                 bool staffed=post>=0 && Sites[post].Complete && !Sites[post].Suspended &&
-                    Workers.Exists(w=>IsHauler(w) && !IsForager(w) && w.Task!=Work.Studying);
+                    Workers.Exists(w=>IsHauler(w) && !HasHut(w,Kind.Forager) && w.Task!=Work.Studying);
                 foreach(var carrier in Workers)
                 {
-                    if(carrier.Task!=Work.Idle || IsForager(carrier) || (staffed && !IsHauler(carrier))) continue;
+                    if(carrier.Task!=Work.Idle || HasHut(carrier,Kind.Forager) || (staffed && !IsHauler(carrier))) continue;
                     // Transfer custody to a standard pickup. No material product means a berry basket.
                     carrier.Task=Work.Recover;
                     carrier.Product=Good.None;
@@ -87,13 +87,13 @@ namespace Hills
                 var hut=Sites[i];
                 if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) continue;
                 if(DayTick>=NightTick) { hut.Status="Resting until dawn"; continue; }
-                Worker w=Forager(hut);
+                Worker w=HutWorker(hut);
                 if(w==null)
                 {
                     for(int j=0;j<Workers.Count;j++)
-                        if(Workers[j].Task==Work.Idle && CanForage(j) && !IsHauler(Workers[j]))
+                        if(Workers[j].Task==Work.Idle && CanStaffHut(j) && !IsHauler(Workers[j]))
                         {
-                            hut.ForagerFace=Workers[j].Face;
+                            hut.HutFace=Workers[j].Face;
                             w=Workers[j];
                             break;
                         }
@@ -217,16 +217,16 @@ namespace Hills
             var used=new HashSet<(int,int)>();
             foreach(var hut in Sites)
             {
-                if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.ForagerFace< -1) return false;
+                if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.HutFace< -1) return false;
+                if(hut.HutFace>=0)
+                {
+                    var w=HutWorker(hut);
+                    if(hut.Kind is not (Kind.Forager or Kind.Fishery) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
+                }
                 if(hut.Kind!=Kind.Forager || !hut.Complete)
                 {
-                    if(hut.Baskets!=0 || hut.ForagerFace!=-1 || hut.Patches.Count!=0) return false;
+                    if(hut.Baskets!=0 || hut.Patches.Count!=0) return false;
                     continue;
-                }
-                if(hut.ForagerFace>=0)
-                {
-                    var w=Forager(hut);
-                    if(w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
                 }
                 foreach(var p in hut.Patches)
                 {
@@ -238,9 +238,12 @@ namespace Hills
             foreach(var w in Workers)
             {
                 if(w.Basket && ((w.Task!=Work.Back && w.Task!=Work.Forage) || w.Cargo!=Good.None || w.Catch || w.Metal!=MetalLoad.None)) return false;
+                if(w.Task==Work.Fishing && w.SiteIndex!=-1 &&
+                    (w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Fishery ||
+                     HutWorker(Sites[w.SiteIndex])!=w || (Controlled>=0 && Workers[Controlled]==w))) return false;
                 if(w.Task!=Work.Forage) continue;
                 if(Controlled>=0 && Workers[Controlled]==w && !w.Basket) return false;
-                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Forager(Sites[w.SiteIndex])!=w ||
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Forager || HutWorker(Sites[w.SiteIndex])!=w ||
                     w.Cargo!=Good.None || w.Timer<1 || w.Timer>40 || !Known(w.PickupX,w.PickupZ)) return false;
                 var s=Sites[w.SiteIndex];
                 if(w.Basket && (w.PickupX!=s.X || w.PickupZ!=s.Z+1)) return false;

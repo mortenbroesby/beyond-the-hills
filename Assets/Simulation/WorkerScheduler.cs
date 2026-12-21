@@ -33,7 +33,7 @@ namespace Hills
 
         // A full crew and an unfilled site with no available candidate have
         // different accounting and status rules.
-        public (Worker Candidate, int Assigned, Worker Occupant) Staff(Site site, int index)
+        public (Worker Candidate, int Assigned, Worker Occupant) Staff(Site site, int index, Town town=null)
         {
             bool staged = !site.Complete && site.Planks > 0 && site.Stones >= ConstructionPlanner.StoneCost(site.Kind);
             bool fishing = site.Complete && site.Kind == Kind.Fishery;
@@ -48,7 +48,7 @@ namespace Hills
                     worker.Task != Work.Sleeping && worker.Task != Work.Rest &&
                     (!staged || ++assigned >= site.CrewLimit))
                     return (null, assigned, worker);
-                if (!Available(worker)) continue;
+                if (!Available(worker) || (fishing && town!=null && !town.CanStaffHut(n))) continue;
                 int score = fishing ? worker.FishingSkill : worker.Suitability(trade);
                 if (best != null && score <= bestScore) continue;
                 best = worker;

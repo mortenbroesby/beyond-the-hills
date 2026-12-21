@@ -102,15 +102,15 @@ namespace Hills
                     if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
                     Advance(50);
                     var hut=town.Sites[1];
-                    if(town.Forager(hut)==null || hut.Patches.Count!=3) throw new Exception("Forager staffing "+hut.Status);
+                    if(town.HutWorker(hut)==null || hut.Patches.Count!=3) throw new Exception("Forager staffing "+hut.Status);
                     SelectSite(1,true);
                     FrameWorkshop(5,0,4);
                     toast="";
                     Shot("Forager");
                     return ProofAction.Hold;
                 case 519:
-                    int replacement=town.Workers.FindIndex(w=>town.CanForage(town.Workers.IndexOf(w)));
-                    if(!town.AssignForager(1,replacement)) throw new Exception("Assign forager");
+                    int replacement=town.Workers.FindIndex(w=>town.CanStaffHut(town.Workers.IndexOf(w)));
+                    if(!town.AssignHut(1,replacement)) throw new Exception("Assign forager");
                     for(int n=0;n<3000 && !town.Workers[replacement].Basket;n++) town.Tick(.05f);
                     follow=replacement;
                     PlayAs();
@@ -125,7 +125,7 @@ namespace Hills
                     var counter=town.Sites[1];
                     for(int n=0;n<300 && town.WaitingBaskets(counter)==0;n++) town.Tick(.05f);
                     if(town.Controlled<0 || town.Workers[town.Controlled].Task!=Work.Manual ||
-                        town.Forager(counter)!=town.Workers[town.Controlled] || !Save()) throw new Exception("Retain forager");
+                        town.HutWorker(counter)!=town.Workers[town.Controlled] || !Save()) throw new Exception("Retain forager");
                     RequestVillage();
                     if(town.WaitingBaskets(counter)!=1 || town.Berries!=0) throw new Exception("Hut counter");
                     Advance(.05f);
@@ -146,9 +146,40 @@ namespace Hills
                     int picker=town.Controlled;
                     ResumeJob();
                     Advance(15);
-                    if(!overview || town.Controlled>=0 || town.Forager(town.Sites[1])!=town.Workers[picker] ||
+                    if(!overview || town.Controlled>=0 || town.HutWorker(town.Sites[1])!=town.Workers[picker] ||
                         town.Workers[picker].Task!=Work.Forage) throw new Exception("Resume hut work");
                     Debug.Log("VALLEY forager and berry delivery passed");
+                    return ProofAction.Advance;
+                case 523:
+                    StartSettlementProof();
+                    TakeCharge(false);
+                    SeedStudy(Study.Practice);
+                    if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher placement");
+                    for(int n=0;n<1000 && town.HutWorker(town.Sites[1])==null;n++) town.Tick(.05f);
+                    var job=town.HutWorker(town.Sites[1]);
+                    if(job==null || job.Task!=Work.Fishing || !Save()) throw new Exception("Fisher appointment");
+                    StartValley(saved);
+                    follow=town.Workers.IndexOf(town.HutWorker(town.Sites[1]));
+                    PlayAs();
+                    if(town.Independent || !Personal || town.Workers[town.Controlled].Task!=Work.Manual)
+                        throw new Exception("Personal fisherman");
+                    Advance(.1f);
+                    Shot("FisherResume");
+                    return ProofAction.Hold;
+                case 524:
+                    int named=town.Controlled;
+                    ResumeJob();
+                    for(int n=0;n<800 && town.Fish==0;n++) town.Tick(.05f);
+                    if(town.Controlled>=0 || town.Fish!=1 || town.HutWorker(town.Sites[1])!=town.Workers[named] || !Save())
+                        throw new Exception("Fisher handback");
+                    SelectSite(1,true);
+                    Advance(.1f);
+                    FrameWorkshop(5,4,4);
+                    toast="";
+                    Shot("NamedFisher");
+                    return ProofAction.Hold;
+                case 525:
+                    Debug.Log("VALLEY named fisherman and first catch passed");
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;
