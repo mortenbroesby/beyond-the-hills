@@ -39,6 +39,7 @@ static class TradeChecks
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         Check(t.ValidTrades(),"Recover joinery");
+        Wait(t,()=>t.InsideAtWork(t.Sites[1])?.Task==Work.Joinery,"Making furniture inside");
         Wait(t,()=>t.Sites[2].Furnished,"Delivered");
         Check(!t.Sites[4].Furnished && !t.OrderFurniture(1,4),"Target and protected planks");
         t.SetStock(Good.Bread,t.SupperCost);
@@ -51,6 +52,8 @@ static class TradeChecks
         t.SetStock(Good.Bread,t.Available(Good.Bread)+1);
         Check(t.Invite(2),"Another visit");
         Wait(t,()=>t.Sites[2].Gatherings==1,"Share one loaf");
+        var guest=t.InsideAtWork(t.Sites[2]);
+        Check(guest!=null && t.InsideAtWork(t.Sites[2],guest)!=null,"Both guests sharing supper");
         Check(t.Available(Good.Bread)==t.SupperCost,"Supper intact");
         var shed=new Site {Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true,Forester=false};
         t.Sites.Add(shed);

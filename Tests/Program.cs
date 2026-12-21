@@ -50,15 +50,22 @@ BuilderChecks.Run();
     Check(t.AssignHut(1,2) && !t.AssignHut(2,2) && t.AssignHut(2,3),"Appoint a miller and a separate baker");
     Check(t.Profession(t.Workers[2])=="Miller" && t.Profession(t.Workers[3])=="Baker","Bread trades");
     t.Tick(.05f);
+    Check(t.InsideAtWork(t.Sites[1])==null && t.InsideAtWork(t.Sites[2])==null,"No workers during travel or shortage");
     Check(t.Workers[2].Cargo==Good.Grain && t.Sites[2].Status=="Needs Flour","Wait for actual flour");
     for(int n=0;n<600 && t.Workers[3].Task!=Work.Processing;n++) t.Tick(.05f);
     Check(t.Workers[3].Task==Work.Processing && t.AssignHut(2,4),"Replace baker mid-batch");
     var breadOptions=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
     t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,breadOptions),breadOptions);
+    var bakery=t.Sites[2];
+    Check(t.InsideAtWork(bakery)==t.Workers[3],"Restore actual baker during handoff");
+    bakery.Suspended=true;
+    Check(t.InsideAtWork(bakery)==null,"No active oven during suspension");
+    bakery.Suspended=false;
     Check(t.ValidForaging() && t.HutWorker(t.Sites[2])==t.Workers[4],"Restore next baker");
     t.Tick(.05f);
     Check(t.Workers[3].Task==Work.Processing && t.Workers[4].SiteIndex!=2,"Let the current baker finish");
     t.Tick(22);
+    Check(t.InsideAtWork(bakery)==null,"Stop showing baker after delivery");
     Check(t.Available(Good.Bread)==2 && t.Available(Good.Flour)==0 && t.Available(Good.Grain)==0,"One sheaf yields exactly two loaves");
     t.DayTick=Town.NightTick;
     t.Tick(2);
@@ -345,6 +352,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     t.Sites.Add(new Site {Kind=Kind.School,Complete=true,Z=-5});
     Check(!t.StartStudy(Study.Metalworking) && t.StartStudy(Study.Practice) &&
         t.QueueStudy(Study.Metalworking),"Metalworking follows practice");
+    Until(t,()=>t.InsideAtWork(t.Sites[1])?.Task==Work.Studying);
     Until(t,()=>t.Learned(Study.Metalworking));
     Check(t.ValidStudy() && t.Demolish(1),"Retain both plans after school demolition");
     t.SetStock(Good.Plank,t.Available(Good.Plank)+1); // Both starter planks stay protected for the timber chain.
@@ -355,6 +363,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     t.SetStock(Good.Log,1);
     Check(t.OrderBatch(1) && !t.OrderBatch(1),"Only one firing");
     Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Fire));
+    Check(t.InsideAtWork(t.Sites[1])==null,"No kiln fire while carrying fuel");
     Check(t.Carried(Good.Log)==1 && t.Charcoal==0 && t.ValidIndustry(),"Real log leaves hall");
     t.Suspend(1);
     Until(t,()=>t.Available(Good.Log)==1);
@@ -367,6 +376,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     Check(t.ValidIndustry(),"Save mid-delivery");
     Until(t,()=>t.Charcoal==2);
     Check(t.OrderBatch(2),"Order iron");
+    Until(t,()=>t.InsideAtWork(t.Sites[2])?.Task==Work.Fire);
     Until(t,()=>t.Workers.Exists(w=>w.Metal==MetalLoad.Charge));
     t.TakeControl(t.Workers.FindIndex(w=>w.Metal==MetalLoad.Charge));
     Until(t,()=>t.Ore==4);

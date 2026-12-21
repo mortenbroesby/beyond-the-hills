@@ -145,8 +145,6 @@ namespace Hills
                         Tilt(.715f*Sin(a),.99f+.715f*Cos(a),-.4f,.23f,.265f,.18f,-i*20,Weather(Dye(0xc95b36)));
                     }
                     Block(0,.87f,-.395f,1.13f,.43f,.038f,Iron);
-                    for(int i=-2;i<=2;i++)
-                        Tilt(.155f*i,.82f,-.45f,.13f,.45f-.09f*Abs(i),.06f,-15, i%2==0?Gold:Red);
                     Shelf(.63f);
                     break;
                 case Kind.School:
@@ -358,11 +356,9 @@ namespace Hills
                     break;
                 case Kind.Bakery:
                     Table(Red,Heart);
-                    Block(-.239f,.686f,0,.737f,.049f,.582f,Trim);
-                    Log(new Vector3(-.695f,.794f,0),new Vector3(.188f,.794f,0),.046f,Bark,Bark);
-                    Log(new Vector3(-.545f,.794f,0),new Vector3(.036f,.794f,0),.094f,Pine,Heart);
-                    Log(new Vector3(.4f,.662f,.08f),new Vector3(.4f,.852f,.08f),.19f,clay,clay);
-                    Log(new Vector3(.4f,.852f,.08f),new Vector3(.4f,.927f,.08f),.238f,Trim,Bark);
+                    Block(.239f,.686f,0,.737f,.049f,.582f,Trim);
+                    Log(new Vector3(-.4f,.662f,.08f),new Vector3(-.4f,.852f,.08f),.19f,clay,clay);
+                    Log(new Vector3(-.4f,.852f,.08f),new Vector3(-.4f,.927f,.08f),.238f,Trim,Bark);
                     break;
                 case Kind.Fishery:
                     // A tiny clinker boat on building trestles.
