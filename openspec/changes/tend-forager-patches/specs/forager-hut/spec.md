@@ -32,3 +32,14 @@ An active completed hut SHALL reserve one ordinary villager automatically when a
 #### Scenario: Change the worker
 - **WHEN** the owner chooses a different eligible villager
 - **THEN** the former worker is released and the selected worker takes up the role when free without dropping a delivery
+
+### Requirement: Shared everyday gardening
+Ordinary automated gardening and farming SHALL rotate jobs among available villagers independently of the dedicated forager.
+
+#### Scenario: Several neighbours available
+- **WHEN** planting, gathering, care and harvesting are ready in succession
+- **THEN** available neighbours take turns and the same bed or seed patch is never claimed twice
+
+#### Scenario: Personal work
+- **WHEN** the player stops the garden routine or gives a personal order
+- **THEN** pending unstarted garden actions stop, carried goods reach the hall once and hand-planted crops remain under personal control

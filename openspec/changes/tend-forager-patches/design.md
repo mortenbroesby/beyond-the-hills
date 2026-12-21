@@ -13,3 +13,7 @@ Check for blocked ground, empty huts, overlapping patches, reassignment, night, 
 ## Owner choice · 21 December 2026
 
 Reserve one free villager automatically and allow a named replacement at the hut. Ordinary assignment remains automatic under decision 19. Let the replacement finish an existing task first. Release the role on suspension or personal takeover. An occupied hut can refill at the next opportunity. Keep the 3 × 3 construction yard for access, with a much smaller timber shelter inside.
+
+## Owner choice · shared gardening
+
+Take turns on automatic seed gathering, sowing and harvest, and on the two farm beds. Keep a single active errand for the shared garden, a separate rotation per farm and one dedicated forager per hut. Reuse real walks and handoffs, skip occupied and reserved workers and keep direct commands personal under decision 27. The existing farm work preference still chooses the next job.
