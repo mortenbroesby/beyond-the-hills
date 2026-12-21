@@ -5,3 +5,4 @@
 ## 2. Verify
 - [ ] 2.1 Check simulation, strict validation, coverage and Mac player in both orientations.
 - [ ] 2.2 Verify touch comfort on a physical phone.
+- [ ] 2.3 Integrate named fisheries from #83 and verify both hut jobs and Runa’s work menu.

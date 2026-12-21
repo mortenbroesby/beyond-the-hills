@@ -17,3 +17,7 @@ Runa SHALL keep her manual actions and gain access to the existing repeating wor
 #### Scenario: Work in person
 - **WHEN** Runa gathers seed, chops a tree or chooses a fishing routine
 - **THEN** the existing work and inventory rules apply and the player can stop repeating work without taking over a villager
+
+#### Scenario: An appointed fisherman or forager
+- **WHEN** the player inspects either named hut worker during a trip or cast and restores the valley
+- **THEN** the worker keeps their appointment and delivers the catch or basket without requiring a player handoff
