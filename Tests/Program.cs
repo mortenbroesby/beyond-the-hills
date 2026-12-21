@@ -17,9 +17,13 @@ foreach(bool planning in new[]{false,true})
     var runa=t.Workers[t.Player];
     Check(t.Coins==0 && t.HomeOf(runa)==null && !t.Appoint(t.Player) && !t.IsHauler(runa),
         "Independent hero lodging and work");
+    Check(t.SetFocus(ResidentFocus.Gather),"Runa can gather seeds");
+    for(int i=0;i<t.Villagers;i++)
+        Check(!t.TakeControl(i) && t.GuidingHero && t.Independent && t.Player==t.Adventurer,
+            "Inspection cannot interrupt Runa or take over a worker");
     t.ReleaseControl();
-    Check(runa.Task==Work.Standby && t.TakeControl(0) && !t.GuidingHero &&
-        t.TakeControl(t.Player) && t.GuidingHero,"Switch freely between hero and resident");
+    Check(runa.Task==Work.Standby && !t.Independent && !t.TakeControl(0) && t.Controlled==-1 &&
+        t.TakeControl(t.Player) && t.GuidingHero,"Only the hero can return from Village");
 }
 Console.WriteLine("Passed hero starts and handoffs on every map, difficulty and planning setting.");
 TradeChecks.Run();
@@ -524,14 +528,14 @@ foreach (Difficulty mode in Enum.GetValues<Difficulty>())
     t.Tick(5);
     Check(!t.Independent && !t.HasTarget,$"Direct steering holds on {map} {mode}");
     t.SetPlanning(false);
-    Check(t.TakeControl(t.Steward) && !t.Planning && t.Controlled==t.Steward,"Guide the steward independently");
+    Check(!t.TakeControl(t.Steward) && !t.Planning && t.GuidingHero,"Inspect without replacing the steward");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(!t.Planning && !t.Independent && t.SetPlanning(true),"Restore both choices");
 }
 
 Console.WriteLine("Passed independent gardening, hand planting, steering and planning across all starts.");
 {
-    var t=EasyStart();
+    var t=Town.NewValley(mode:Difficulty.Easy);
     t.SetPlanning(false);
     Check(t.SetFocus(ResidentFocus.Gather),"Choose seed gathering");
     t.Tick(45);
@@ -784,7 +788,7 @@ foreach(var land in Enum.GetValues<Valley>())
             revisit=JsonSerializer.Deserialize<Town>(Save(revisit),options);
             Check(revisit.SecretAt(kind).Equals(secret) && revisit.ClaimedSecret(kind),"Same cache after restore");
         }
-        revisit.TakeControl(1);
+        Check(!revisit.TakeControl(1) && revisit.GuidingHero,"Runa retains the trail");
         Explore(revisit,x,z+1);
         Check(revisit.AtRune && !revisit.ChooseRune(RuneGift.Sight),"Outcome belongs to the valley");
     }
@@ -872,7 +876,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.Coins==2 && t.Controlled==t.Adventurer &&
         t.Workers[original].Count(Good.Bread)==0 && t.Workers[t.Controlled].Count(Good.Bread)==1,"Restore distinct hero");
     Explore(t,0,1);
-    t.TakeControl(original);
+    t.ReleaseControl();
     var guest=t.Workers[t.Adventurer];
     t.Tick(1);
     Check(guest.Task==Work.Standby && !t.IsHauler(guest) && t.HomeOf(guest)==null,"Wait outside workforce");
@@ -881,7 +885,8 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(t,()=>t.Hero==null);
     Check(guest.Task==Work.Standby && t.Slate==2,"Return from adventure");
     Check(t.TakeControl(t.Adventurer) && !t.AtPost && !t.Trade(Good.Stone,false) &&
-        t.Coins==2 && t.TakeControl(original),"Scout cannot trade remotely after a journey");
+        t.Coins==2 && !t.TakeControl(original),"Scout cannot trade remotely after a journey");
+    t.ReleaseControl();
     t.Tick(Town.DaySeconds);
     Check(t.LastDiners==people && guest.MissedMeals==0 && guest.Task==Work.Standby,"Independent supper");
 }
@@ -904,8 +909,8 @@ foreach(var land in Enum.GetValues<Valley>())
     var t=Town.NewValley(17,land,Difficulty.Easy);
     t.SetPlanning(false);
     int resident=0;
-    t.TakeControl(resident);
-    Explore(t,t.PostX,Town.PostZ+1);
+    t.ReleaseControl();
+    Check(!t.TakeControl(resident),"No villager courier");
     Check(!t.AcceptParcel(t.Day),
         "Only Runa signs for the parcel");
     Check(t.TakeControl(t.Adventurer),"Guide Runa");
@@ -928,7 +933,9 @@ foreach(var land in Enum.GetValues<Valley>())
         overdue.HeroReputation==0 && overdue.Coins==0 && !overdue.AcceptParcel(posted) &&
         overdue.AcceptParcel(overdue.Day),"Dawn expires an unpaid seal without accepting stale terms");
     Explore(t,0,1);
-    Check(t.AtHall && t.Coins==0 && t.TakeControl(resident) && !t.DeliverParcel(),"No automatic or substitute delivery");
+    Check(t.AtHall && t.Coins==0,"No automatic delivery");
+    t.ReleaseControl();
+    Check(!t.TakeControl(resident) && !t.DeliverParcel(),"No automatic or substitute delivery");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(t.ValidContract() && t.Contract==ContractState.Carrying && t.TakeControl(t.Adventurer) &&
         t.AtHall,"Only the original courier resumes at the hall");
@@ -959,11 +966,12 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.HeroStanding=="Trusted courier" && t.ValidContract(),"Restore third-delivery title");
     Check(!t.StartSearch(),"Must hear the lead at the post");
     Explore(t,t.PostX,Town.PostZ+1);
-    Check(t.TakeControl(resident) && !t.StartSearch() && t.TakeControl(t.Adventurer),"Only Runa accepts");
+    t.ReleaseControl();
+    Check(!t.TakeControl(resident) && !t.StartSearch() && t.TakeControl(t.Adventurer),"Only Runa accepts");
     t.DayTick=Town.DaySeconds*20-1;
     t.Tick(.05f);
     Check(t.AcceptParcel(t.Day) && t.StartSearch() && !t.StartSearch(),"Daily route and search coexist");
-    Check(t.TakeControl(resident),"Interrupt the trail");
+    t.ReleaseControl();
     t.DayTick=Town.DaySeconds*20-1;
     t.Tick(.05f);
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
@@ -1026,9 +1034,8 @@ foreach(var region in Enum.GetValues<Valley>())
         Check(Town.Parent(Town.Fine(steered.Workers[steered.Adventurer].Z))==arch.Z+2 &&
             !steered.ExploreRuins(true),"Adjacent terrain cannot claim the ruin");
         var ordinary=RevisitArch();
-        Check(ordinary.TakeControl(local),"Hand off the trail");
-        Explore(ordinary,arch.X,arch.Z+1);
-        Check(ordinary.AtSecret(Secret.Ruins) && !ordinary.ExploreRuins(true) && !ordinary.ExploreRuins(false),
+        ordinary.ReleaseControl();
+        Check(!ordinary.TakeControl(local) && !ordinary.ExploreRuins(true) && !ordinary.ExploreRuins(false),
             "Only Runa can open the vault");
         var safe=RevisitArch();
         safe.Tick(.05f,0,1);
@@ -1050,7 +1057,8 @@ foreach(var region in Enum.GetValues<Valley>())
         ruinScout.Slots[0]=new PackSlot {Tool=Gear.Lantern,Count=1};
         ruinScout.Equipped=0;
         Check(expedition.ScoutRange(ruinScout)==(expedition.HasCompass ? 12 : 10),"No stacked scouting");
-        Check(expedition.TakeControl(local) && expedition.ScoutRange(ruinScout)==7 &&
+        expedition.ReleaseControl();
+        Check(!expedition.TakeControl(local) && expedition.ScoutRange(ruinScout)==7 &&
             expedition.ScoutRange(expedition.Workers[local])==7,"No shared sight");
         expedition.Ruin=expedition.Ruin==RuinOutcome.Compass ? RuinOutcome.Empty : RuinOutcome.Compass;
         Check(!expedition.ValidRuin(),"Reject altered gamble");
@@ -1118,10 +1126,10 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(normal.FoundHall() && !normal.FoundHall(),"Commission once");
     Until(normal,()=>normal.Sites[0].Progress>.1f);
     int builderId=normal.Workers.FindIndex(w=>w.SiteIndex==0);
-    Check(normal.TakeControl(builderId),"Interrupt founding");
+    Check(builderId>=0 && !normal.TakeControl(builderId) && normal.Workers[builderId].SiteIndex==0,"Protect active builder");
     normal=JsonSerializer.Deserialize<Town>(Save(normal),options);
     Until(normal,()=>normal.HallReady);
-    Check(normal.Available(Good.Plank)==2 && normal.Bridges.Count==0 && !normal.FoundHall(),"Replacement builder and one plank");
+    Check(normal.Available(Good.Plank)==2 && normal.Bridges.Count==0 && !normal.FoundHall(),"Original builder and one plank");
     // A village player can feed the first night without controlling a resident.
     var hardVillage=Town.NewValley(2,land,Difficulty.Hard);
     hardVillage.TakeCharge(true);
@@ -1688,10 +1696,6 @@ home.TakeCharge();
 home.TakeControl(home.Player);
 home.Tick(60);
 Check(home.Sites.Count==2 && home.Steward==-1, "Permanent city control survives the return");
-Check(home.TakeControl(2) && home.Player==0 && home.MakeMine() && home.Player==2, "Visiting and claiming are different");
-home.TakeControl(0);
-Check(home.Player==2, "One persistent personal character");
-
 var bagTown=EasyStart();
 var owner=bagTown.Workers[0];
 Check(owner.Slots.Length==24 && owner.ValidPack() && owner.Packed==0,"Start with a personal 24-slot backpack");
@@ -1773,7 +1777,7 @@ Check(keeper.Add(Good.Grain,4,true) && locker.TransferChest(true,0,false) &&
     locker.TransferChest(true,0,true) && keeper.Chest[1].Fresh==4 && locker.GrainSeeds==4 &&
     locker.Available(Good.Grain)==0,"Storing harvests never donates them");
 locker.TakeCharge();
-Check(!locker.TransferChest(false,0,false) && locker.TakeControl(2) &&
+Check(!locker.TransferChest(false,0,false) && !locker.TakeControl(2) &&
     locker.Workers[2].Chest.All(s=>s.Empty) && !locker.TransferChest(false,0,false),"Private storage follows its owner");
 locker.Sites[0].Complete=true;
 locker=JsonSerializer.Deserialize<Town>(Save(locker),options);
@@ -1836,10 +1840,10 @@ lumber.Tick(23*.05f);
 Check(lumber.Carried(Good.Log)==1, "Axe fells a fir in two strikes");
 Console.WriteLine("Passed personal opening, steward handoff, packs and gear.");
 
-var outing = EasyStart();
+var outing = Town.NewValley(mode:Difficulty.Easy);
 Check(outing.Tend(-6,6,PlotKind.Fell,true)=="", "Pack a fresh log");
-Until(outing, () => outing.Workers[0].Packed==1);
-Check(outing.FirSeeds==3 && outing.Available(Good.Log)==0 && outing.Workers[0].Task==Work.Manual, "Keep log and seed outside the hall");
+Until(outing, () => outing.Workers[outing.Player].Packed==1);
+Check(outing.FirSeeds==3 && outing.Available(Good.Log)==0 && outing.Workers[outing.Player].Task==Work.Manual, "Keep log and seed outside the hall");
 outing = JsonSerializer.Deserialize<Town>(Save(outing),options);
 outing.MoveTo(0,1);
 Until(outing, () => outing.AtHall);

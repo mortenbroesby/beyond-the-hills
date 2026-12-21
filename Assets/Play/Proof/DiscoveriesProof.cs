@@ -81,6 +81,14 @@ namespace Hills
                     autoBuild=false;
                     BeginValley();
                     if(!Save()) throw new Exception("Hero checkpoint");
+                    var invalidRole=ValleySave.Parse(JsonUtility.ToJson(saved));
+                    invalidRole.Town.Controlled=0;
+                    if(ValleySave.Parse(JsonUtility.ToJson(invalidRole))!=null)
+                        throw new Exception("Accepted villager control");
+                    invalidRole.Town.Controlled=invalidRole.Town.Adventurer;
+                    invalidRole.Town.Player=0;
+                    if(ValleySave.Parse(JsonUtility.ToJson(invalidRole))!=null)
+                        throw new Exception("Accepted villager ownership");
                     StartValley(saved);
                     if(!town.GuidingHero || town.Player!=town.Adventurer || town.Workers.Count!=9)
                         throw new Exception("Hero opening restore");

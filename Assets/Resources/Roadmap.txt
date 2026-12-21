@@ -1,8 +1,8 @@
 # Playable now
 ## A life in the valley
-Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Marta, come home with supper and spend the afternoon deciding where the village needs a bridge.
+Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You start as Runa beside eight villagers. Tap the ground to walk or use the stick. Tap Village at the top to plan buildings, then Runa to return. You can also choose a villager like Marta and guide her through the day.
+You start as Runa beside eight villagers. Tap the ground to walk or use the stick. Tap Village at the top to plan buildings, then Runa to return. Select a villager to watch their work, check their mood or see their skills. Runa is the only character you steer.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -28,14 +28,14 @@ Hard starts at camp too, but the first meal is up to you. Fishing is possible be
 
 ## Two ways to spend a day
 ### Living here
-As a resident you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
+As Runa you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
 
-Leave Marta to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Choose work lets her garden, collect wild seeds, harvest ripe crops or fish repeatedly. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
+Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Choose work lets her garden, collect wild seeds, harvest ripe crops or fish repeatedly. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
 Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. Open More → Village council to see the yard she has in mind and what she’s waiting for. Tap a site on the map or choose More → Buildings to inspect work. Looking at a proposal reserves no supplies.
 
-Automatic building starts on. Turn it off before starting a village or later in Settings to order every building yourself. Existing jobs continue. You can guide Liv herself without changing who plans the village.
+Automatic building starts on. Turn it off before starting a village or later in Settings to order every building yourself. Existing jobs continue. Select Liv to check her work without interrupting her.
 
 ### Learning at your own pace
 Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
@@ -44,7 +44,7 @@ Free play is the default. Optional tutorials cover village planning, resident li
 ### Follow a single plank
 The woodcutter stacks up to 18 logs under the roof. Tap the shed in Village to set the number of haulers. One starts on duty. When a sawmill needs wood, a hauler walks to the rack and takes a log straight to the mill. Set haulers to zero to handle deliveries yourself.
 
-As a resident, tap the woodcutter and walk to its gate to take a log. Bring it to a sawmill for planks, a warehouse for shared storage or the hall for forge fuel. Keep it in your pack for a mine brace.
+As Runa, tap the woodcutter and walk to its gate to take a log. Bring it to a sawmill for planks, a warehouse for shared storage or the hall for forge fuel. Keep it in your pack for a mine brace.
 
 The sawmill turns one log into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
 
@@ -121,7 +121,7 @@ A cottage adds two beds. Food and shelter affect happiness and the pace of villa
 
 ## Packs, trades and iron
 ### What travels with a person
-Each resident has a pack with 24 slots. The first six double as quick slots. Grain in Marta’s pack can go with her on a walk. A mill waiting for village grain can’t use it until she gives it to the hall.
+Runa has a pack with 24 slots. The first six double as quick slots. Grain in Runa’s pack can go with her on a walk. A mill waiting for village grain can’t use it until she gives it to the hall.
 
 Tools can change hands at the hall. An upgraded hammer stays iron when you give it away. The builder’s practice stays with the builder. Giving a good tool to a neighbour can change the pace of work long after you switch roles.
 

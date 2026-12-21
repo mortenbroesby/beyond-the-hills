@@ -52,14 +52,13 @@ namespace Hills
                     break;
                 case 13:
                     RequestVillage();
-                    follow=0;
-                    PlayAs();
-                    if(!Personal || town.Controlled!=0 || town.Workers[town.Player].Task!=Work.Standby)
-                        throw new Exception("Guide a villager");
+                    SelectWorker(0);
+                    if(Personal || town.TakeControl(0) || town.Controlled!=-1 || town.Workers[town.Player].Task!=Work.Standby)
+                        throw new Exception("Villager takeover");
                     follow=town.Player;
                     PlayAs();
                     if(!town.GuidingHero) throw new Exception("Return to Runa");
-                    Debug.Log("VALLEY starting hero and villager handoff passed");
+                    Debug.Log("VALLEY hero-only control passed");
                     StartSettlementProof();
                     world.VerifyTerrainWindow();
                     if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
