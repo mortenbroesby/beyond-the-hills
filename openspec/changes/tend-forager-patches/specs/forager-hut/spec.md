@@ -25,3 +25,10 @@ Each hut SHALL have bounded renewable berry patches and supply food only through
 #### Scenario: Resume
 - **WHEN** the current build restores a village during a delivery
 - **THEN** the assignment, ripeness and single basket are preserved
+
+### Requirement: Automatic staffing with a named override
+An active completed hut SHALL reserve one ordinary villager automatically when available and let the player replace that villager.
+
+#### Scenario: Change the worker
+- **WHEN** the owner chooses a different eligible villager
+- **THEN** the former worker is released and the selected worker takes up the role when free without dropping a delivery

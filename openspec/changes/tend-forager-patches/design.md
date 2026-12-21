@@ -9,3 +9,7 @@ Use the existing one-plank site process and common yard. Scale down the physical
 ## Risks
 
 Check for blocked ground, empty huts, overlapping patches, reassignment, night, suspension, demolition, restore and departures. Keep berries separate from grain, personal seed finds and fish. Validate the first gameplay slice before extending role assignment to other trades.
+
+## Owner choice · 21 December 2026
+
+Reserve one free villager automatically and allow a named replacement at the hut. Ordinary assignment remains automatic under decision 19. Let the replacement finish an existing task first. Release the role on suspension or personal takeover. An occupied hut can refill at the next opportunity. Keep the 3 × 3 construction yard for access, with a much smaller timber shelter inside.
