@@ -294,6 +294,7 @@ namespace Hills
             Workers.RemoveAt(leaving);
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
+            if(Haulers>HaulerLimit) SetHaulers(HaulerLimit);
             if(Steward==leaving)
             {
                 Steward=Workers.FindIndex(w=>!w.Adventurer && !Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));

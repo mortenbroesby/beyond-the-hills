@@ -38,6 +38,12 @@ Decision 19. Select the bed by existing work preference and stock rules before r
 
 Assignment edits affect the next trip only. Preserve work in progress, debit seed at the bed and return grain and seed only at the hall. Suspension clears appointments and recalls unfinished work. A departure clears only that person's role. Keep inspection separate from Runa-only direct play.
 
+## 1.3c Hauling appointments
+
+Decisions 17, 19 and 27. One village crew serves every shed and the post. Each position starts automatic, filling from the existing reverse roster while skipping named crew members. Store the optional position on the worker so departures cannot reassign a name to another person. Explicit workplace appointments are mutually exclusive. Keep Runa independent.
+
+A transport booking belongs to its original carrier until delivery or cancellation. Track the occupied crew position separately from the next assigned worker so replacing someone cannot dispatch two loads from one position. Downsizing clears removed appointments, even at zero, without confiscating cargo. A departure or dismissal opens the position for automatic cover. Suspending the post still returns to basic hauling and never deletes the village crew. The normal rest and idle-work rules apply.
+
 ## 1.3d Builders
 
 Decisions 17, 19, 20 and 27. The camp grows into the hall and employs a shared crew from day one. Retain the proven [construction rules](../staff-construction-crews/specs/) for staged materials, loan hammers, skill and three people building together. A separate lodge and changes to bridges, hauling routes and production priorities are outside this slice.

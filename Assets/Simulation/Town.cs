@@ -129,6 +129,8 @@ namespace Hills
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
             Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : 5) : 0);
         public bool Basket;
+        // One-based crew position. The trip stays with its carrier through reassignment.
+        public int HaulSlot, HaulTrip;
         public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
@@ -136,6 +138,7 @@ namespace Hills
 
         internal void GoHome()
         {
+            if(Cargo==Good.None && !Basket) HaulTrip=0;
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
@@ -566,6 +569,7 @@ namespace Hills
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
                 if (!Walk(w, 0, 1)) return;
+                w.HaulTrip=0;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Basket) { Berries++; w.Basket=false; }

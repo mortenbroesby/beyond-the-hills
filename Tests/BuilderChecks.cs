@@ -73,6 +73,12 @@ static class BuilderChecks
         t.SetBuilderLimit(3);
         t.Tick(.05f);
         Check(t.Crew(1)==2 && t.Crew(2)==1,"New capacity honours changed priority");
+
+        t=new Town();
+        Check(t.SetHaulers(1) && t.AssignBuilder(1,t.Villagers-1) && t.HaulerAt(1)!=t.Builder(1),"Auto hauling skips builders");
+        Check(!t.AssignHauler(1,t.Villagers-1) && t.AssignHauler(1,1) && !t.AssignBuilder(2,1),"Separate appointments");
+        t.Workers[1].BuilderSlot=2;
+        Check(!t.ValidBuilders(),"Reject conflicting builder and hauling appointments");
         Console.WriteLine("Passed camp and village builders, priorities, automatic relief, tools and recovery.");
     }
 }

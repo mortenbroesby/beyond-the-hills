@@ -555,6 +555,16 @@ namespace Hills
                 if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
                 return;
             }
+            if(s.Complete && (s.Kind==Kind.HaulingPost || s.Kind==Kind.Woodcutter) && crewSlot>0 && town.CrewSize>0)
+            {
+                crewSlot=Min(crewSlot,town.CrewSize);
+                var next=town.HaulerAt(crewSlot);
+                var carrier=town.TripCarrier(crewSlot);
+                Heading($"Hauler {crewSlot} / {town.CrewSize}",carrier!=null && carrier!=next ?
+                    carrier.Name+" finishing\nNext · "+(next?.Name ?? "Waiting") : next?.Status ?? "Waiting for crew",18);
+                HaulStaffing(x,y,next);
+                return;
+            }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
@@ -603,9 +613,7 @@ namespace Hills
             if(forestry)
             {
                 Label(x,y+94,130,44,$"Logs {s.Logs}/{Site.LogCapacity}",17,true,Gold);
-                if(Button(x+130,y+94,44,"−",false,town.Haulers>0)) town.Haulers--;
-                Label(x+174,y+94,98,44,$"Haulers {Min(town.Haulers,town.HaulerLimit)}",16,true);
-                if(Button(x+272,y+94,44,"+",false,town.Haulers<town.HaulerLimit)) town.Haulers++;
+                HaulerControls(x+130,y+94,true);
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)

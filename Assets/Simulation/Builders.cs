@@ -53,7 +53,7 @@ namespace Hills
             foreach(var w in Workers)
             {
                 if(w.BuilderSlot==0) continue;
-                if(w.BuilderSlot<1 || w.BuilderSlot>BuilderPositions || w.Adventurer || HasHut(w) ||
+                if(w.BuilderSlot<1 || w.BuilderSlot>BuilderPositions || w.Adventurer || w.HaulSlot!=0 || HasHut(w) ||
                     (slots & (1<<w.BuilderSlot))!=0) return false;
                 slots|=1<<w.BuilderSlot;
             }
