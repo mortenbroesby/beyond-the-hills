@@ -171,6 +171,7 @@ namespace Hills
                     Shot("NormalCamp");
                     return ProofAction.Hold;
                 case 374:
+                    CheckVillageMapInput();
                     StartValley(saved);
                     if(town.Mode!=Difficulty.Normal || !town.FoundHall()) throw new Exception("Camp restore");
                     Advance(3);

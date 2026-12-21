@@ -53,6 +53,7 @@ namespace Hills
                     toast="";
                     break;
                 case 148:
+                    CheckVillageMapInput();
                     Shot("Growth");
                     break;
                 case 151:
