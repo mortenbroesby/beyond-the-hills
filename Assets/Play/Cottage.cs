@@ -201,7 +201,7 @@ namespace Hills
             else if(item==Furnishing.Bed) confirmSleep=true;
         }
 
-        void WakeAtDawn()
+        void ConfirmSleep()
         {
             if(!confirmSleep || !town.SleepUntilMorning(visit,selectedFurniture)) return;
             confirmSleep=false;
@@ -272,7 +272,7 @@ namespace Hills
             bool fixedChest=house.FixedChest(selectedFurniture);
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;
-            string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
+            string hint=confirmSleep ? "Village work continues while you sleep." :
                 roomHint!="" ? roomHint : placing==Furnishing.Store ?
                     (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · 24 slots") :
                 placing!=Furnishing.None ?
@@ -293,7 +293,7 @@ namespace Hills
             Card(x,y,364,61);
             if(confirmSleep)
             {
-                if(Button(x+8,y+8,213,"Sleep until morning",true)) WakeAtDawn();
+                if(Button(x+8,y+8,213,$"Sleep until {town.WakeHour:00}:00",true)) ConfirmSleep();
                 if(Button(x+227,y+8,129,"Cancel")) confirmSleep=false;
                 return;
             }

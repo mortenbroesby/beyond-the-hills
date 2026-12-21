@@ -38,7 +38,7 @@ namespace Hills
                 case 563:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;
-                    BeginValley(false);
+                    BeginRunaProof(false);
                     ScoutSecret(Secret.Ruins);
                     break;
                 case 564:

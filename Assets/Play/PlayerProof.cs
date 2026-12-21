@@ -30,20 +30,32 @@ namespace Hills
             StartValley(null,Town.NewSettlement(0,terrain,mode));
         }
 
+        void CheckVillageOpening(bool mayor)
+        {
+            if(Personal || !overview || town.Controlled>=0 || town.Steward!=(mayor ? 1 : -1) ||
+               town.Planning!=mayor || town.Day!=1 || town.Hour!=9 || town.Minute!=0 || town.MoonUp ||
+               world.Size!=7.5f || world.Centre.sqrMagnitude>.001f)
+                throw new Exception("Expected daylight Village opening with chosen planner");
+        }
+
         void BeginVillageProof(bool mayor=false)
         {
             BeginValley(mayor);
-            if(!town.GuidingHero || town.Planning!=mayor) throw new Exception("New valley setup");
-            RequestVillage();
-            Centre();
+            CheckVillageOpening(mayor);
+        }
+
+        void BeginRunaProof(bool mayor)
+        {
+            BeginVillageProof(mayor);
+            ExecuteMap(MapCommand.Role,0);
+            FocusResident(true);
             world.Size=zoom;
-            if(saved!=null) Save();
+            if(!Personal || !town.GuidingHero || town.Planning!=mayor) throw new Exception("Runa handoff");
         }
 
         void StartGuidedProof()
         {
-            BeginValley(true);
-            if(!Personal || !town.GuidingHero || !town.Planning) throw new Exception("Hero opening");
+            BeginRunaProof(true);
         }
 
         // Older isolated fishing, hauling and room scenes start after research.
@@ -379,7 +391,7 @@ namespace Hills
                 "orientation" => (0,26),
                 "hall" => (0,10),
                 "square" => (0,12),
-                "mayor" => (0,16),
+                "mayor" => (0,17),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "crops" => (698,705),

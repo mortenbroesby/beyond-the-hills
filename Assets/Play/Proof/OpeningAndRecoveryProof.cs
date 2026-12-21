@@ -139,47 +139,54 @@ namespace Hills
                     Shot("ValleySetup");
                     break;
                 case 4:
-                    if(hitLayer.Q<ScreenAction>("Start as Runa")!=null) throw new Exception("Unchosen start enabled");
+                    if(hitLayer.Q<ScreenAction>("Start in Village")!=null) throw new Exception("Unchosen start enabled");
                     Press("Appoint mayor");
                     Shot("MayorChoice");
                     break;
                 case 5:
-                    Press("Start as Runa");
-                    if(!Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor opening");
+                    Press("Start in Village");
+                    CheckVillageOpening(true);
+                    Shot("VillageMorning");
+                    break;
+                case 6:
+                    SubmitButton(screen.Q<Button>("Role"));
+                    ConsumeMapCommand();
+                    if(!town.GuidingHero || !Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor handoff");
                     orders=true;
                     RefreshScreen();
                     Press("Mayor");
                     if(panel!=Panel.Mayor || orders) throw new Exception("Open the mayor directly from Tools");
                     Shot("MayorProfile");
                     break;
-                case 6:
+                case 7:
                     Press("Take charge");
                     Advance(45);
                     if(!Personal || town.Steward!=-1 || !town.Sites[0].Suspended) throw new Exception("Manual camp");
                     Shot("MayorVacancy");
                     break;
-                case 7:
+                case 8:
                     Press("Appoint mayor");
                     if(!town.Planning || !Personal || !Save()) throw new Exception("Mayor appointment");
                     ClearScene();
                     Open(Panel.Setup);
                     break;
-                case 8:
-                    if(appointMayor.HasValue || hitLayer.Q<ScreenAction>("Start as Runa")!=null)
+                case 9:
+                    if(appointMayor.HasValue || hitLayer.Q<ScreenAction>("Start in Village")!=null)
                         throw new Exception("Appointment carried into setup");
                     Press("I’ll build");
-                    Press("Start as Runa");
-                    if(town.Steward!=-1 || !Personal || !Save()) throw new Exception("Manual opening");
+                    Press("Start in Village");
+                    CheckVillageOpening(false);
+                    if(!Save()) throw new Exception("Manual opening");
                     ClearScene();
                     EnterValley();
-                    if(town.Steward!=-1 || !Personal) throw new Exception("Manual restore");
+                    CheckVillageOpening(false);
                     Settings();
                     break;
-                case 9: Shot("MayorSettings"); break;
-                case 10:
+                case 10: Shot("MayorSettings"); break;
+                case 11:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    BeginValley(true);
+                    BeginRunaProof(true);
                     town.Tick(10);
                     Open(Panel.Mayor);
                     RefreshScreen();
@@ -189,7 +196,7 @@ namespace Hills
                         throw new Exception("Planning pause must retain Runa and the review clock");
                     Shot("PlanningPause");
                     break;
-                case 11:
+                case 12:
                     StartValley(saved);
                     Open(Panel.Mayor);
                     RefreshScreen();
@@ -200,14 +207,14 @@ namespace Hills
                     toast="";
                     Shot("PlanningResumed");
                     break;
-                case 12: case 14:
-                    if(step==12)
+                case 13: case 15:
+                    if(step==13)
                     {
                         Press("Pause planning");
                         Press("Dismiss mayor");
                         if(town.Steward!=-1 || town.Temporary || !Personal) throw new Exception("End appointment from pause");
                     }
-                    BeginValley(true);
+                    BeginRunaProof(true);
                     town.Trees.Clear();
                     town.PackedSupper=false;
                     town.SetStock(Good.Bread,2);
@@ -220,7 +227,7 @@ namespace Hills
                     for(int i=1;i<=3;i++) town.Sites[i].Complete=true;
                     town.Sites[1].Ready=Good.Flour;
                     town.Sites[1].ReadyCount=1;
-                    if(step==14)
+                    if(step==15)
                     {
                         RequestVillage();
                         SelectSite(3,true);
@@ -233,12 +240,12 @@ namespace Hills
                         if(town.HaulPriority!=3) throw new Exception("Prefer the bakery near home");
                     }
                     Advance(19.5f);
-                    if(town.Today.Fed!=(step==14 ? 8 : 4) || town.Today.Baked!=2)
+                    if(town.Today.Fed!=(step==15 ? 8 : 4) || town.Today.Baked!=2)
                         throw new Exception("Dinner deadline");
                     break;
-                case 13: case 15:
+                case 14: case 16:
                     Advance(70);
-                    if(!Save() || saved.Town.Yesterday.Diners!=8 || saved.Town.Yesterday.Fed!=(step==15 ? 8 : 4))
+                    if(!Save() || saved.Town.Yesterday.Diners!=8 || saved.Town.Yesterday.Fed!=(step==16 ? 8 : 4))
                         throw new Exception("Yesterday’s dinner");
                     StartValley(saved);
                     OpenBread();
@@ -246,7 +253,7 @@ namespace Hills
                     Press("Yesterday");
                     if(page!=1) throw new Exception("Yesterday report");
                     toast="";
-                    Shot(step==15 ? "SupperRouted" : "SupperLate");
+                    Shot(step==16 ? "SupperRouted" : "SupperLate");
                     break;
             }
             return ProofAction.Hold;
@@ -302,7 +309,7 @@ namespace Hills
                     }
                     break;
                 case 12:
-                    BeginValley(true);
+                    BeginRunaProof(true);
                     if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !world.HeroPortrait ||
                        !town.AtHall) throw new Exception("Hero opening");
                     int previousSite=site;

@@ -37,7 +37,7 @@ namespace Hills
                 case 1:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    BeginValley(false);
+                    BeginRunaProof(false);
                     town.Trees.Clear();
                     if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Place rack");
                     var shed=town.Sites[1];
@@ -240,7 +240,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                BeginValley(false);
+                BeginRunaProof(false);
                 town.Trees.Clear();
                 var oven=new Site { Kind=Kind.Bakery,Complete=true,X=-4,Z=-1 };
                 town.Sites.Add(oven);
@@ -342,7 +342,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                BeginValley(false);
+                BeginRunaProof(false);
                 toast="";
                 return ProofAction.Hold;
             }
@@ -447,6 +447,7 @@ namespace Hills
                     EnterRoom(town.Sites[1]);
                     if(panel!=Panel.Room || visit.House.Floor[18]!=Furnishing.Bed || visit.House.Floor[79]!=Furnishing.Chest)
                         throw new Exception("Room restore");
+                    town.DayTick=Town.NightTick;
                     RoomTap(world.RoomPixel(37));
                     UseFurniture();
                     Back();
@@ -456,8 +457,8 @@ namespace Hills
                     frame=439;
                     return ProofAction.Hold;
                 case 440:
-                    WakeAtDawn();
-                    if(town.Day!=2 || town.DayTick!=0 || !town.AtDoor(visit.House)) throw new Exception("Sleep to dawn");
+                    ConfirmSleep();
+                    if(town.Day!=2 || town.Hour!=7 || town.Minute!=0 || !town.AtDoor(visit.House)) throw new Exception("Wake at 07:00");
                     RoomTap(world.RoomPixel(80));
                     UseFurniture();
                     var visitor=town.Workers[town.Controlled];
