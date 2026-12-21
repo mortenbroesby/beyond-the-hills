@@ -9,3 +9,7 @@ Persist a quarter-turn index for each site. Keep the centre fixed and derive the
 ## Risks
 
 Check travel, walls, worker clearance, attachments, mill water alignment, smoke, entrances and phone controls. Leave existing saves subject to the same-build rule.
+
+## Bridge clearance amendment
+
+The owner requested symmetric spacing. Keep one clear walking tile beyond the deck on both banks and beside its row. Compare the entire three-by-three yard to the five deck tiles, including the two ends. Reserve the gap while a bridge is ordered, a site is planned or dismantling continues. Walking and roads remain permitted. Test both orders and bridge cancellation.

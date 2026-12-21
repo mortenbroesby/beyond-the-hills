@@ -21,3 +21,14 @@ Village buildings SHALL carry intentional architectural or trade details on both
 #### Scenario: Reverse the view
 - **WHEN** a player views the opposite side of a completed workshop or hall
 - **THEN** the second elevation has distinctive architectural detail and attachments follow the building
+
+### Requirement: Clear bridge approaches
+Bridges and building yards SHALL keep at least one free tile between them regardless of build order or orientation.
+
+#### Scenario: Bridge first
+- **WHEN** a building yard would occupy or adjoin a deck or landing tile of a completed or ordered crossing
+- **THEN** the preview explains the conflict and neither the player nor steward can place the building
+
+#### Scenario: Building first
+- **WHEN** a bridge is proposed beside a planned, completed or dismantling building
+- **THEN** placement is blocked before spending a plank or dispatching a builder and becomes available once the obstruction clears

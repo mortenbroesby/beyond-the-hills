@@ -14,3 +14,5 @@ Allow four quarter turns before confirming each placeable building. Rotate the e
 ## Impact
 
 Decisions 11, 12, 17 and 27. Simulation, saves, rendering, placement UI, controls, evidence and tests. The founding hall, bridges and permanent map locations retain their positions.
+
+Protect both bridge landings from nearby building yards in either order, including ongoing construction.

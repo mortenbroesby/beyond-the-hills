@@ -2,3 +2,4 @@
 - [ ] 2. Turn models, previews and effects around the yard centre and detail opposite faces.
 - [ ] 3. Add touch and keyboard controls and independent camera tests.
 - [ ] 4. Verify simulation, player views, OpenSpec and record evidence and limits.
+- [ ] 5. Check reciprocal bridge spacing, previews, cancellation and open boundaries.
