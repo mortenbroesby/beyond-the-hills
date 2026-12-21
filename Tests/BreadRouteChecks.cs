@@ -82,6 +82,17 @@ static class BreadRouteChecks
         Until(remote,()=>remote.Available(Good.Grain)==1);
         Check(remote.Sites[2].Stores[(int)Good.Grain]==0,"Do not route through a missing bridge");
 
+        var pending=Chain(true);
+        pending.Suspend(2);
+        Until(pending,()=>pending.Workers[6].Task==Work.FetchFood);
+        pending.SetStock(Good.Grain,pending.SpaceFor(Good.Grain));
+        pending.Tick(8);
+        Check(pending.Reserved(Good.Grain)==1 && pending.Carried(Good.Grain)==0 && pending.GrainSeeds==0,
+            "Full public storage leaves the uncollected harvest and seed at the farm");
+        pending.SetStock(Good.Grain,0);
+        Until(pending,()=>pending.Available(Good.Grain)==1);
+        Check(pending.Reserved(Good.Grain)==0 && pending.GrainSeeds==1,"Freeing space restarts the pickup");
+
         int Travel(bool paved)
         {
             var t=Chain(false);

@@ -442,6 +442,12 @@ namespace Hills
                         throw new Exception("Two public loaves");
                     town.DayTick=Town.SupperTick-1;
                     town.Tick(.05f);
+                    if(town.PackedSupper || town.Available(Good.Bread)!=2 || town.Today.Supper!=0)
+                        throw new Exception("Packed supper must spare both loaves");
+                    town.DayTick=Town.DaySeconds*20-1;
+                    town.Tick(.05f);
+                    town.DayTick=Town.SupperTick-1;
+                    town.Tick(.05f);
                     if(town.Today.Supper!=2 || town.Available(Good.Bread)!=0) throw new Exception("Supper delivery");
                     Debug.Log("VALLEY one harvest fed supper");
                     return ProofAction.Hold;

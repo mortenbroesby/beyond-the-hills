@@ -43,11 +43,12 @@ namespace Hills
             return best;
         }
 
-        bool HallRoom(Good good)
+        bool HallRoom(Good good,Worker ownClaim=null)
         {
             int room=SpaceFor(good);
             foreach(var w in Workers)
-                if(w.Task==Work.Back && w.Cargo==good || w.Task==Work.FetchFood && w.SiteIndex==0 && w.Product==good) room--;
+                if(w.Task==Work.Back && w.Cargo==good) room-=w.LoadCount;
+                else if(w!=ownClaim && w.Task==Work.FetchFood && w.SiteIndex==0 && w.Product==good) room--;
             return room>0;
         }
 
@@ -118,8 +119,10 @@ namespace Hills
             if(w.Task==Work.FetchFood)
             {
                 var source=Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
-                if(source==null || source.Suspended || source.Ready!=w.Product) { w.GoHome(); return; }
+                if(source==null || source.Suspended || source.Ready!=w.Product || !GateReachable(source)) { w.GoHome(); return; }
                 if(!Walk(w,source.X,source.Z+1)) return;
+                // Public chests may have filled while the porter walked to the gate.
+                if(w.SiteIndex==0 && !HallRoom(w.Product,w)) { w.GoHome(); return; }
                 LoadFood(w,source);
                 return;
             }
@@ -151,7 +154,7 @@ namespace Hills
             foreach(var w in Workers)
             {
                 if(w.Task is not (Work.FetchFood or Work.DeliverFood)) continue;
-                if(w.Adventurer || w.SiteIndex<0 || w.SiteIndex>=Sites.Count || w.Product is not (Good.Grain or Good.Flour or Good.Bread or Good.Biscuit)) return false;
+                if(w.Adventurer || w.CartLog || !w.Freight.Empty || w.SiteIndex<0 || w.SiteIndex>=Sites.Count || w.Product is not (Good.Grain or Good.Flour or Good.Bread or Good.Biscuit)) return false;
                 if(w.SiteIndex!=0 && (!Accepts(Sites[w.SiteIndex],w.Product) || !targets.Add(w.SiteIndex))) return false;
                 if(w.Task==Work.FetchFood)
                 {

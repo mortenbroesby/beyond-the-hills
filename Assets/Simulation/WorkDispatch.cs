@@ -121,7 +121,7 @@ namespace Hills
             {
                 if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
                 RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :
-                    occupant.Cargo == Good.Flour ? Oven.Delivery : Oven.Collection);
+                    occupant.Cargo == Good.Flour || occupant.Task==Work.FetchFood ? Oven.Delivery : Oven.Collection);
                 return;
             }
             if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free,appointment); return; }
