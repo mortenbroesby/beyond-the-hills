@@ -89,6 +89,21 @@ for row, color in enumerate(([55,83,111],[64,100,132],[233,181,96],[43,51,66],[2
         rgb,mask = carve(100,color,row==1,True)
         paste(rgb,688+variant*112,100*row+2,mask)
 
+# Village day marker. The progress bar beside the dial shows elapsed time.
+dial = Image.new("RGBA", (96,96))
+pen = ImageDraw.Draw(dial)
+for inset, color in [(1,"#0d161c"),(4,"#9d7342"),(7,"#efd298"),(11,"#253845"),(15,"#f8eaca")]:
+    pen.ellipse((inset,inset,95-inset,95-inset),color)
+pen.arc((5,5,90,90),190,315,"#ffedb7",4)
+for hour in range(12):
+    angle = np.pi*hour/6
+    def mark(radius):
+        return round(48+radius*np.sin(angle)), round(48-radius*np.cos(angle))
+    pen.line((mark(23 if hour%3==0 else 26),mark(30)),"#815531",4 if hour%3==0 else 3)
+pen.line([(33,38),(48,48),(64,30)],"#203747",7,joint="curve")
+pen.ellipse((43,43,53,53),"#a25b35")
+sheet.paste(dial,(688,202))
+
 # A carved lintel with two sprays of gold leaf, inspired by Nordic
 # painted furniture. The centre is left quiet for the live title.
 y,x = np.indices((96,676))
