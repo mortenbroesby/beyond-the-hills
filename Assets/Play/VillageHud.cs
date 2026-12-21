@@ -13,11 +13,10 @@ namespace Hills
             if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
             if(CanTurnMap)
             {
-                float row=H-(W>=width+264 ? 76 : 232);
+                float row=H-(W>=width+264 ? 76 : 149);
                 TurnKey(W-124,row,-1);
                 TurnKey(W-66,row,1);
             }
-            VillageProject(x,H-169,width);
 
             float y=H-86, slot=(width-18)/5;
             Card(x,y,width,80);
@@ -93,105 +92,6 @@ namespace Hills
             if(stone>0) Supply(x+210,Good.Stone,stone,"stone");
             bool missing=town.Available(Good.Plank)<1 || town.Available(Good.Stone)<stone;
             if(missing) Label(x+8,y-21,354,24,"Work will wait for supplies",14,true,Gold);
-        }
-
-        int PrioritySite()
-        {
-            int pending=-1;
-            for(int i=1;i<town.Sites.Count;i++)
-            {
-                Site s=town.Sites[i];
-                if(s.Suspended) return i;
-                if(!s.Complete && (pending<0 || town.Priority==i)) pending=i;
-            }
-            return pending;
-        }
-
-        // A suggestion for manual planning. Only the player can commit a site.
-        Kind SuggestedWorkshop()
-        {
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Woodcutter)) return Kind.Woodcutter;
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Sawmill)) return Kind.Sawmill;
-            if(town.Beds==0) return Kind.Cottage;
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Quarry)) return Kind.Quarry;
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Farm)) return Kind.Farm;
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Windmill)) return Kind.Windmill;
-            if(!town.Sites.Exists(s=>s.Kind==Kind.Bakery)) return Kind.Bakery;
-            return town.Beds<town.Villagers ? Kind.Cottage : Kind.Hall;
-        }
-
-        void VillageProject(float x,float y,float width)
-        {
-            if(!town.HallReady)
-            {
-                var camp=town.Sites[0];
-                Card(x,y,width,80);
-                Emblem(x+10,y+12,56,7);
-                Label(x+66,y+6,width-175,28,camp.Suspended ? "Found the village" : "Village hall",18,true,Gold);
-                Label(x+66,y+33,width-175,35,camp.Suspended ? (town.Planning ? town.NextOrder().Detail : "Build the hall · 1 plank") : $"{RoundToInt(100*camp.Progress)}% · {town.Crew(0)} working",15);
-                if(camp.Suspended)
-                {
-                    if(Button(x+width-104,y+17,92,"Build",true,size:16)) { Centre(); town.FoundHall(); }
-                }
-                else
-                {
-                    CrewButton(0,x+width-104,y+17,92);
-                    Box(new Rect(x+69,y+68,(width-183)*camp.Progress,4),Gold,2);
-                }
-                return;
-            }
-            int index=PrioritySite();
-            Site work=index>0 ? town.Sites[index] : null;
-            bool delegated=town.Planning;
-            string planner=delegated ? town.Workers[town.Steward].Name+" plans" : "You plan";
-            Kind kind=work!=null ? work.Kind : delegated ? Kind.Hall : SuggestedWorkshop();
-            string title,detail,action;
-            if(work!=null)
-            {
-                title=$"{kind} {index+1}";
-                detail=work.Suspended ? "Paused · review work" : work.Status;
-                action="Inspect";
-            }
-            else if(delegated)
-            {
-                title="Council";
-                detail="See the next order";
-                action="Council";
-            }
-            else if(kind==Kind.Hall)
-            {
-                title="Village";
-                detail="Review meals and beds";
-                action="Daily life";
-            }
-            else
-            {
-                title=kind.ToString();
-                detail=kind switch {
-                    Kind.Woodcutter=>"Logs for the sawmill",
-                    Kind.Sawmill=>"Planks for construction",
-                    Kind.Quarry=>"Stone for mills and ovens",
-                    Kind.Farm=>"Grain for the windmill",
-                    Kind.Windmill=>"Flour for the bakery",
-                    Kind.Bakery=>"Bread for supper",
-                    _=>"Add two beds"
-                };
-                action="Plan site";
-            }
-            Card(x,y,width,80);
-            WorkshopPicture((int)kind,new Rect(x+11,y+12,56,56),work);
-            Label(x+67,y+9,width-177,26,planner+" · "+title,16,true,Gold);
-            Label(x+67,y+33,width-177,36,detail,15);
-            if(work!=null && !work.Complete)
-            {
-                Box(new Rect(x+71,y+68,width-185,4),Ink,2);
-                Box(new Rect(x+71,y+68,(width-185)*Clamp01(work.Progress),4),Gold,2);
-            }
-            if(!Button(x+width-104,y+17,92,action,false,true,16,46)) return;
-            if(work!=null) SelectSite(index,true);
-            else if(delegated) Open(Panel.Council);
-            else if(kind==Kind.Hall) Open(Panel.Daily);
-            else PlaceMode(kind);
         }
     }
 }
