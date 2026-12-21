@@ -370,7 +370,7 @@ For a bug report, include the version shown on the web loading screen, at the bo
 
 Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.
 
-[Settings](captures/Settings.png) lets you toggle music, nature sounds and reduced motion independently. *Lights on the Fjord* plays over the main menu and map selection. In a browser you may need to tap or click before you hear it. The loader stays quiet until the game reads your preferences.
+[Settings](captures/Settings.png) groups sound, controls and village preferences. In play, save and restore are grouped under Checkpoint. [Phone view](captures/Grouped/Settings.png). You can toggle music, nature sounds and reduced motion independently. *Lights on the Fjord* plays over the main menu and map selection. In a browser you may need to tap or click before you hear it. The loader stays quiet until the game reads your preferences.
 
 Entering the valley fades into a shuffled set of four original pieces. *The Weaver’s Waltz*, *Turning Tide* and *Hearth Embers* join *Rowan at the Ford*. Each plays once per round. Zoom, pause, game speed and restoring a checkpoint leave the music running.
 
@@ -408,7 +408,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario dialogs` (Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 

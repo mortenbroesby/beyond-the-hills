@@ -62,10 +62,7 @@ public static class ValleyBuild
     public static void ProfileMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProfileMac/Valley.app", true);
     public static void ProfileWeb() => Build(BuildTarget.WebGL, "Builds/ProfileWeb", true);
 
-    public static void SettingsMac() => Build(BuildTarget.StandaloneOSX, "Builds/SettingsMac/Valley.app", settings:true);
-    public static void SettingsWeb() => Build(BuildTarget.WebGL, "Builds/SettingsWeb", settings:true);
-
-    static void Build(BuildTarget target,string path,bool profile=false,bool settings=false)
+    static void Build(BuildTarget target,string path,bool profile=false)
     {
         Prepare();
         foreach(var shader in Resources.LoadAll<Shader>(""))
@@ -73,9 +70,9 @@ public static class ValleyBuild
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes = new[] { Scene }, locationPathName = path, target = target,
-            options = !profile && !settings ? BuildOptions.None : target == BuildTarget.WebGL
+            options = !profile ? BuildOptions.None : target == BuildTarget.WebGL
                 ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.Development,
-            extraScriptingDefines = settings ? new[] { "VALLEY_SETTINGS_TRIAL" } : profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
+            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
         });
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
         if (target == BuildTarget.WebGL)

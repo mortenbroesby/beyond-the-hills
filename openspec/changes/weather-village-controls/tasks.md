@@ -2,7 +2,7 @@
 - [x] 1. Record owner choice and generate a repeatable original sheet.
 - [x] 2. Use shared control and well finishes with distinct active and disabled states.
 - [x] 3. Verify both packaged orientations and compare actual player captures.
-- [ ] 4. Check the revised Play, primary actions, pressed state and loading version.
+- [ ] 4. Check the revised Play, primary actions, stationary held state and loading version.
 - [x] 5. Check quieter project faces, touch scrolling and preview selection.
 - [x] 6. Check the amber and slate palette with the integrated village school and locked projects.
 - [x] 7. Check Village Knowledge, type and artwork on a larger screen and both phone orientations.

@@ -1,6 +1,7 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -43,11 +44,35 @@ namespace Hills
                     if(panel!=Panel.Settings) throw new Exception("Lost settings");
                     Back();
                     if(panel!=Panel.Title) throw new Exception("Lost title");
+                    foreach(var confirmation in new[]{Panel.StartOver,Panel.Quit})
+                    {
+                        returnPanel=Panel.Title;
+                        Open(confirmation);
+                        SyncDialog();
+                        if(!dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm").enabledSelf)
+                            throw new Exception("Missing confirmation");
+                        Back();
+                        SyncDialog();
+                        if(panel!=Panel.Title || dialogRoot.childCount!=0) throw new Exception("Confirmation cancel");
+                    }
                     break;
                 case 12:
                     BeginValley();
                     if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !world.HeroPortrait ||
                        !town.AtHall) throw new Exception("Hero opening");
+                    int previousSite=site;
+                    site=0;
+                    var chest=new RoomChest();
+                    chest.Slots[0]=new PackSlot { Good=Good.Log, Count=1 };
+                    town.Sites[site].Chests.Add(chest);
+                    Open(Panel.Remove);
+                    SyncDialog();
+                    if(dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm").enabledSelf)
+                        throw new Exception("Demolition enabled with belongings");
+                    Back();
+                    SyncDialog();
+                    town.Sites[0].Chests.Remove(chest);
+                    site=previousSite;
                     Shot("HeroOpening");
                     break;
                 case 13:

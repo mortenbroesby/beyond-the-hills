@@ -19,14 +19,14 @@ namespace Hills
             }
 
             float y=H-86, slot=(width-18)/5;
-            Card(x,y,width,80);
+            HudPanel(x,y,width,80);
             bool Tile(int index,int icon,string title)
             {
                 var r=new Rect(x+10+slot*index,y+8,slot-2,64);
                 bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
-                Inset(r,index==0 ? Gold : hot ? Moss : index==1 ? Pine : Walnut);
+                ToolFace(r,hot);
                 Emblem(r.center.x-19,r.y+3,38,icon);
-                Label(r.x,r.y+40,r.width,21,title,15,true,index==0 ? Ink : Cream);
+                Label(r.x,r.y+40,r.width,21,title,15,true,hot ? Gold : Cream);
                 return GUI.Button(r,GUIContent.none,GUIStyle.none);
             }
             if(Tile(0,0,"Build")) Open(Panel.Construct);
@@ -38,7 +38,7 @@ namespace Hills
 
         void VillageStocks(float x,float y,float width)
         {
-            Card(x,y,width,62);
+            HudPanel(x,y,width,62);
             float slot=(width-20)/4;
             void Stock(int index,Good good,string title)
             {

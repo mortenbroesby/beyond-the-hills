@@ -1,3 +1,5 @@
+The comparison commands below apply to the pilot at `f99a2c8`. Follow [the adoption study](../adopt-grouped-interface/tasks.md) for subsequent work.
+
 - [x] 1. Characterize existing title Settings, choose a reversible pilot and verify the ordinary path.
 - [x] 2. Implement a retained title Settings view with the same actions, safe area and refined visual grouping.
 - [x] 3. Exercise desktop and touch input, preference lifetime, navigation and responsive layout in both modes.
