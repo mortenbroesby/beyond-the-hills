@@ -11,7 +11,7 @@ namespace Hills
             switch(frame)
             {
                 case 162:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     reduced=false;
                     if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Woodcutter placement");
@@ -22,7 +22,7 @@ namespace Hills
                 case 163:
                     if(world.transform.Find("Falling fir")) throw new Exception("Reduced motion fall");
                     Debug.Log("VALLEY resident and woodcutter falls, pause, reduced motion and four fir stages passed");
-                    StartValley();
+                    StartSettlementProof();
                     Open(Panel.Pack);
                     break;
                 case 165: Shot("Pack"); break;
@@ -54,7 +54,7 @@ namespace Hills
                     Debug.Log("VALLEY pack, gear and both council handoffs passed");
                     break;
                 case 171:
-                    StartValley();
+                    StartSettlementProof();
                     if(!town.Equip(Gear.Pickaxe)) throw new Exception("craft pickaxe");
                     Advance(600);
                     PackMineLogs(1);
@@ -82,7 +82,7 @@ namespace Hills
                     Debug.Log("VALLEY pickaxe, mine, restore, forge and upgrade passed");
                     break;
                 case 180:
-                    StartValley();
+                    StartSettlementProof();
                     town.SetLesson(Lesson.Harvest);
                     Steer(Vector2.right*36);
                     Advance(.5f);

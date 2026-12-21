@@ -13,7 +13,7 @@ namespace Hills
                 case 237:
                     Debug.Log("VALLEY listener peak "+peak);
                     if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
-                    StartValley();
+                    StartSettlementProof();
                     Village();
                     zoom=world.Size=19; world.Focus(0,0);
                     break;
@@ -32,7 +32,7 @@ namespace Hills
                     frame=249;
                     break;
                 case 250:
-                    StartValley();
+                    StartSettlementProof();
                     StartTutorial(Lesson.Iron);
                     toast="";
                     break;
@@ -98,7 +98,7 @@ namespace Hills
                         town.Workers[0].Practice[(int)Gear.Pickaxe]!=Worker.Trained || town.Tutorial!=Lesson.Iron)
                         throw new Exception("Restore training and gift");
                     Debug.Log("VALLEY steward, iron guidance, partial mining, practice and iron handoff passed");
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     Advance(3*Town.DaySeconds);
                     if(town.Workers[1].Warnings!=3 || !Save()) throw new Exception("Save warnings");
@@ -118,7 +118,7 @@ namespace Hills
                 case 270: Shot("Departure"); break;
                 case 271:
                     Debug.Log("VALLEY hardship, warnings and departure restore passed");
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     toast="";
                     if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Cottage site");

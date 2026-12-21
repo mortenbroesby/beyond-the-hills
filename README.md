@@ -24,11 +24,11 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png) and choose **Start village**. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png) and choose **Start as Runa**. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
 ### Free play and tutorials
 
-You start looking over the village with building tools ready. Tap **Marta** to join her immediately. You can spend the day fishing, exploring or planning. The village clock keeps running.
+You start [on foot as Runa](captures/HeroOpening.png) at the camp or hall. [Portrait view](captures/HeroOpeningPhone.png). Move with the stick or tap a destination. Tap **Village** at the top to plan construction, then **Runa** to return. You can still select and guide any villager. Runa waits for orders when you leave her.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -155,7 +155,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 ### Risk the ruins
 
-Invite Runa at the trading post and guide her. Open **Tools → Rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](captures/RuinChoice.png). No courier rank is required.
+As Runa, open **Tools → Rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](captures/RuinChoice.png). No courier rank is required.
 
 - **Take 2 bread safely** adds both loaves to Runa’s pack. Free up space first if needed.
 - **Risk both** leaves the loaves behind for a 50% chance of a brass compass. Otherwise the vault is empty. Nothing already in your pack is lost.
@@ -166,13 +166,13 @@ The result is fixed for this valley. The compass stays with Runa and appears in 
 
 One lantern exists per valley. You can store it in your personal chest or exchange it with another resident at the hall. Only the resident you control can use its scouting bonus. If the owner leaves the settlement, return to the cabin to recover it.
 
-### Trade timber and recruit Runa
+### Trade timber as Runa
 
-Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & meet Runa**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding a character. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & contracts**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
 
 **Try a logging village.** Turn automatic building off if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
 
-**Invite Runa & play** is free. [Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
+[Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding an expedition member recalls them to deliver their cargo first.
 
 ### Deliver a merchant parcel
 
@@ -441,7 +441,7 @@ The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](A
 
 ## Scope and history
 
-Four authored valleys, eight starting inhabitants, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
+Four authored valleys, Runa and eight starting villagers, six workshop types, cottages and shared meals. Villagers learn trades and may leave. Seasons and population growth are still to come. Each of the [eight villagers](captures/Folk.png) has a distinct illustrated outfit and a matching [portrait](captures/People.png). Cargo uses the same illustrated goods as the inventory. One [delegated expedition](#paths-beyond-the-bridge) can travel at a time. Parties and combat are deferred. The previous implementation remains in [the earlier revision](https://github.com/mortenbroesby/beyond-the-hills/tree/3dc60ee). Roads are permanent. The [manual](game-design.md) separates the longer-term design from the [current game](game-design.md#implementation-index). See [art direction](art-direction.md) and [agent instructions](AGENTS.md).
 
 The former Godot game is preserved on [archive/godot-main](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-main). The later crew checkpoint is on [archive/godot-crew](https://github.com/mortenbroesby/beyond-the-hills/tree/archive/godot-crew). Old saves are incompatible.
 

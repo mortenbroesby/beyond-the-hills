@@ -11,7 +11,7 @@ namespace Hills
             switch(frame)
             {
                 case 410:
-                    StartValley();
+                    StartSettlementProof();
                     town.SetLesson(Lesson.Off);
                     var owner=town.Workers[0];
                     town.Iron=1;

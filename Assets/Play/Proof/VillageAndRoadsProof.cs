@@ -36,7 +36,7 @@ namespace Hills
                     Back();
                     if(panel!=Panel.Title || playing) throw new Exception("Setup back");
                     autoBuild=false;
-                    BeginValley();
+                    BeginVillageProof();
                     Advance(40);
                     if(Personal || !town.Temporary || town.Sites.Count!=1 || town.Planning) throw new Exception("Manual opening");
                     Shot("VillagePlan");
@@ -87,7 +87,7 @@ namespace Hills
                     Debug.Log("VALLEY village opening, manual planning, inspection, restore and garden passed");
                     return ProofAction.Hold;
                 case 340:
-                    BeginValley();
+                    BeginVillageProof();
                     town.SetStock(Good.Stone,0);
                     PlaceMode(Kind.Windmill);
                     target=new Vector2Int(-5,0);
@@ -126,7 +126,7 @@ namespace Hills
                     Debug.Log("VALLEY hero-first opening, pause and delivery passed");
                     return ProofAction.Hold;
                 case 345:
-                    BeginValley();
+                    BeginVillageProof();
                     if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
                     world.Size=zoom=5.5f;
                     world.Focus(2.5f,1);

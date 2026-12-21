@@ -5,6 +5,23 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+foreach(var land in Enum.GetValues<Valley>())
+foreach(var mode in Enum.GetValues<Difficulty>())
+foreach(bool planning in new[]{false,true})
+{
+    var t=Town.NewValley(17,land,mode);
+    t.SetPlanning(planning);
+    Check(t.GuidingHero && t.Player==t.Adventurer && t.Villagers==8 && t.Workers.Count==9 &&
+        t.Workers[t.Player].Name=="Runa" && t.AtHall && t.Steward==1 && t.Planning==planning,
+        "Each opening assigns Runa at camp with Liv and eight villagers");
+    var runa=t.Workers[t.Player];
+    Check(t.Coins==0 && t.HomeOf(runa)==null && !t.Appoint(t.Player) && !t.IsHauler(runa),
+        "Independent hero lodging and work");
+    t.ReleaseControl();
+    Check(runa.Task==Work.Standby && t.TakeControl(0) && !t.GuidingHero &&
+        t.TakeControl(t.Player) && t.GuidingHero,"Switch freely between hero and resident");
+}
+Console.WriteLine("Passed hero starts and handoffs on every map, difficulty and planning setting.");
 TradeChecks.Run();
 ForestChecks.Run();
 ForagerChecks.Run();
@@ -68,7 +85,7 @@ static void SeedResearch(Town t, Study branch)
     t.StudyProgress[(int)branch]=t.StudyCost(branch);
 }
 
-static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewValley(seed,map,Difficulty.Easy);
+static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement(seed,map,Difficulty.Easy);
 
 var scout = new Town();
 Check(Town.Width==690 && scout.Inside(-345,-345) && scout.Inside(344,344) && !scout.Inside(345,0) && !scout.Inside(0,-346), "Expanded bounds");
@@ -816,7 +833,7 @@ Console.WriteLine("Passed cabin lantern, scouting, storage and handoff.");
 foreach(var land in Enum.GetValues<Valley>())
 {
     var t=Town.NewValley(17,land,Difficulty.Hard);
-    Check(!t.AcrossRiver(t.PostX,Town.PostZ) && !t.AtPost && !t.InviteHero() &&
+    Check(!t.AcrossRiver(t.PostX,Town.PostZ) && !t.AtPost &&
         !t.Trade(Good.Log,false),"Visit before dealing");
     Explore(t,t.PostX,Town.PostZ+1);
     t.Workers[t.Controlled].X+=.18f;
@@ -846,13 +863,13 @@ foreach(var land in Enum.GetValues<Valley>())
         Check(Town.Price(item,true)>Town.Price(item,false) && Town.Price(item,false)>0,
             "Every offer has a spread");
     }
-    int people=t.Workers.Count, supper=t.SupperCost, original=t.Controlled;
-    Check(t.InviteHero() && !t.InviteHero() && t.Workers.Count==people+1 && t.Villagers==people &&
+    int people=t.Villagers, supper=t.SupperCost, original=0;
+    Check(t.GuidingHero && t.Workers.Count==people+1 && t.Villagers==people &&
         t.SupperCost==supper && t.Coins==2 && !t.Appoint(t.Adventurer),"One free guest with separate board");
     Check(t.TakeControl(t.Adventurer) && t.AtPost,"Take the hero directly");
     t.Workers[t.Controlled].Add(Good.Bread);
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
-    Check(t.Coins==2 && t.Controlled==t.Adventurer && !t.InviteHero() &&
+    Check(t.Coins==2 && t.Controlled==t.Adventurer &&
         t.Workers[original].Count(Good.Bread)==0 && t.Workers[t.Controlled].Count(Good.Bread)==1,"Restore distinct hero");
     Explore(t,0,1);
     t.TakeControl(original);
@@ -881,16 +898,18 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(logging,()=>logging.Sites[3].Complete);
     Check(logging.Coins==0 && !logging.Sites.Exists(s=>s.Kind==Kind.Quarry),"Complete without mining");
 }
-Console.WriteLine("Passed independent post, logging trade, hero recruitment, travel and lodging.");
+Console.WriteLine("Passed independent post, logging trade, starting hero, travel and lodging.");
 foreach(var land in Enum.GetValues<Valley>())
 {
-    var t=EasyStart(17,land);
+    var t=Town.NewValley(17,land,Difficulty.Easy);
     t.SetPlanning(false);
-    int resident=t.Controlled;
+    int resident=0;
+    t.TakeControl(resident);
     Explore(t,t.PostX,Town.PostZ+1);
-    Check(!t.AcceptParcel(t.Day) && t.InviteHero() && !t.AcceptParcel(t.Day),
+    Check(!t.AcceptParcel(t.Day),
         "Only Runa signs for the parcel");
-    Check(t.TakeControl(t.Adventurer),"Guide Runa at the post");
+    Check(t.TakeControl(t.Adventurer),"Guide Runa");
+    Explore(t,t.PostX,Town.PostZ+1);
     var runa=t.Workers[t.Adventurer];
     Array.Fill(runa.Slots,new PackSlot {Good=Good.Log,Count=1});
     t.Sites[0].Complete=false;
@@ -983,15 +1002,15 @@ foreach(var region in Enum.GetValues<Valley>())
     var sitesFound=new System.Collections.Generic.HashSet<(int,int)>();
     for(int ruinSeed=0;ruinSeed<8;ruinSeed++)
     {
-        var expedition=EasyStart(ruinSeed,region);
+        var expedition=Town.NewValley(ruinSeed,region,Difficulty.Easy);
         var arch=expedition.SecretAt(Secret.Ruins);
         sitesFound.Add((arch.X,arch.Z));
         Check(!expedition.Known(arch.X,arch.Z) && !expedition.AcrossRiver(arch.X,arch.Z) &&
             expedition.TravelTime(0,1,arch.X,arch.Z+1)>=0,"Hidden reachable arch");
         if(rolls.Count==2) continue;
-        int local=expedition.Controlled;
+        int local=0;
         Explore(expedition,expedition.PostX,Town.PostZ+1);
-        Check(expedition.InviteHero() && expedition.TakeControl(expedition.Adventurer) &&
+        Check(expedition.GuidingHero &&
             !expedition.ExploreRuins(true),"No remote claim");
         Explore(expedition,arch.X,arch.Z+1);
         Check(expedition.AtSecret(Secret.Ruins) && !expedition.GardenGround(arch.X,arch.Z) &&
@@ -1068,7 +1087,7 @@ foreach(var land in Enum.GetValues<Valley>())
     growing.Tick(30);
     Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion follows the initial review");
     growing.Tick(4*Town.DaySeconds);
-    Check(growing.Workers.Count==8 && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
+    Check(growing.Villagers==8 && growing.GuidingHero && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
         growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
 }
 var appointed=Town.NewValley();
@@ -1139,7 +1158,7 @@ foreach(var land in Enum.GetValues<Valley>())
     normal.DayTick=Town.SupperTick-1;
     hard.Tick(.05f);
     normal.Tick(.05f);
-    Check(hard.LastSupper==1 && normal.LastSupper==normal.Workers.Count,"Hard serves earned meals only");
+    Check(hard.LastSupper==1 && normal.LastSupper==normal.Villagers,"Hard serves earned meals only");
 }
 Console.WriteLine("Passed all difficulty starts, founding, interruption and first suppers.");
 {
@@ -1744,7 +1763,7 @@ Check(grainCarrier.Add(Good.Grain,50) && grainCarrier.Add(Good.Grain,1,true) && 
 Console.WriteLine("Passed 24-slot stacks, moves, quick selection, multiple tools, ownership and deposits.");
 
 var locker=Town.NewValley();
-var keeper=locker.Workers[0];
+var keeper=locker.Workers[locker.Player];
 keeper.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Iron=true,Count=1};
 keeper.Equipped=0;
 Check(!locker.HallReady && !locker.TransferChest(true,0,true) && locker.Unequip() &&
@@ -1758,8 +1777,8 @@ Check(!locker.TransferChest(false,0,false) && locker.TakeControl(2) &&
     locker.Workers[2].Chest.All(s=>s.Empty) && !locker.TransferChest(false,0,false),"Private storage follows its owner");
 locker.Sites[0].Complete=true;
 locker=JsonSerializer.Deserialize<Town>(Save(locker),options);
-locker.TakeControl(0);
-keeper=locker.Workers[0];
+locker.TakeControl(locker.Player);
+keeper=locker.Workers[locker.Player];
 Check(keeper.ValidPack() && locker.TransferChest(false,0,false) && keeper.Slots[0].Iron &&
     keeper.Slots[0].Tool==Gear.Pickaxe && keeper.Equipped==-1,"Retrieve upgraded tool after hall completion and restore");
 Check(keeper.Add(Good.Log,220) && keeper.Add(Good.Grain,48) && locker.ChestAmount(false,1,true)==2 &&
@@ -2670,8 +2689,8 @@ foreach(var map in Enum.GetValues<Valley>())
     freely.Tick(1);
     freely.SetLesson(Lesson.Off);
     freely=JsonSerializer.Deserialize<Town>(Save(freely),options);
-    Check(freely.LessonPage==0 && freely.Tutorial==Lesson.Off && freely.Workers[0].Task==Work.Fishing,"Dismiss without losing cast");
-    Until(freely,()=>freely.Fish==1 && freely.Workers[0].Task==Work.Manual);
+    Check(freely.LessonPage==0 && freely.Tutorial==Lesson.Off && freely.Workers[freely.Controlled].Task==Work.Fishing,"Dismiss without losing cast");
+    Until(freely,()=>freely.Fish==1 && freely.Workers[freely.Controlled].Task==Work.Manual);
     Check(freely.MoveTo(-4,1)=="" && !freely.FoundSeeds && freely.Day==1,"Explore without a harvest");
 }
 Console.WriteLine("Passed optional lessons, immediate fishing and exploration across all valley and difficulty combinations.");
