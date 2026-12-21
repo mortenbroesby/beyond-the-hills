@@ -611,6 +611,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Hall proportions and building portraits](openspec/changes/lengthen-village-hall/tasks.md) extend the single founding hall at `a6dcf00` for decisions 11, 12 and 27.
+
 [Runa-only control](openspec/changes/guide-only-runa/tasks.md) updates decisions 01, 08, 14, 19 and 27 after `388a999`.
 
 [Starting as Runa](openspec/changes/start-as-runa/tasks.md) updates the opening at `257070f` for decisions 01, 03, 14 and 26.

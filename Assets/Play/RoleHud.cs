@@ -78,8 +78,7 @@ namespace Hills
             bool resident=Personal;
             float switchX=end-232, labelWidth=narrow ? switchX-x-50 : 138;
             if(resident) Portrait(town.Controlled,x+6,13,44);
-            else if(Event.current.type==EventType.Repaint)
-                Sprite(new Rect(x+10,18,36,36),carved,new Rect(688,202,96,96));
+            else WorkshopPicture(Kind.Hall,new Rect(x+6,13,44,44));
             Label(x+48,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
             Label(x+48,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
             Box(new Rect(x+53,55,labelWidth-12,3),Ink,1);

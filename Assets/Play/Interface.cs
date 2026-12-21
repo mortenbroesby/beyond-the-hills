@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
-        Texture2D morning,morningWide,harvest,nordic,workshops,riverside;
+        Texture2D morning,morningWide,harvest,nordic;
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         Texture2D[] folk;
         float scale,W,H;
@@ -25,8 +25,6 @@ namespace Hills
             harvest=Resources.Load<Texture2D>("Harvest");
             packArt=Resources.Load<Texture2D>("PackTools");
             nordic=Resources.Load<Texture2D>("Nordic");
-            riverside=Resources.Load<Texture2D>("Riverside");
-            workshops=Resources.Load<Texture2D>("Workshops");
         }
 
         static void Sprite(Rect r,Texture2D sheet,Rect region)
@@ -462,11 +460,9 @@ namespace Hills
             }
 
             var s=town.Sites[site];
-            int id=(int)s.Kind;
+            WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             if(Personal && s.Enterable)
             {
-                if(site==0) Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
-                else WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
                 bool rack=s.Kind==Kind.Woodcutter;
                 bool gate=town.AtDoor(s);
                 bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
@@ -490,7 +486,6 @@ namespace Hills
             }
             if(site==0)
             {
-                Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
                 Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
                 if(!town.HallReady)
                 {
@@ -511,7 +506,6 @@ namespace Hills
                 return;
             }
 
-            WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
             if(s.Complete && s.Kind is Kind.Forager or Kind.Fishery)
             {
                 var assigned=town.HutWorker(s);
@@ -621,7 +615,7 @@ namespace Hills
             else if(s.Complete)
             {
                 bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
-                Detail(biscuits ? 6 : id-1,biscuits ? "Bake bread into biscuits" : ProductionCatalog.Building(s.Kind).Job);
+                Detail(biscuits ? 6 : (int)s.Kind-1,biscuits ? "Bake bread into biscuits" : ProductionCatalog.Building(s.Kind).Job);
             }
             else
             {

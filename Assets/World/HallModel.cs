@@ -8,8 +8,11 @@ namespace Hills
     // and the last walking row remains outside the walls.
     internal sealed partial class BuildingModel
     {
-        static readonly Vector3 Chimney=new Vector3(.73f,2.77f,.84f);
-        internal static Vector3 Flue=>Chimney+Vector3.up*.16f;
+        // Keep the rear path clear and the front step just short of the gate centre.
+        const float HallFront=-.16f, HallBack=.24f, EaveLift=.24f;
+        const float HallCentre=.50f+(HallBack+HallFront)/2, Extension=HallBack-HallFront;
+        static readonly Vector3 Chimney=new Vector3(.73f,2.77f,1.04f);
+        internal static Vector3 Flue=>Chimney+Vector3.up*EaveLift;
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
         readonly List<int> triangles=new List<int>();
@@ -63,7 +66,7 @@ namespace Hills
 
         void Walls()
         {
-            Block(0,.79f,.50f,2.68f,1.58f,1.69f,Tar);
+            Block(0,.79f,HallCentre,2.68f,1.58f,1.69f+Extension,Tar);
             WallPair(-1);
             WallPair(1);
         }
@@ -72,13 +75,23 @@ namespace Hills
         // Measure offsets from the middle of the occupied rows, not the gate.
         void WallPair(int end)
         {
+            // Twenty boards and three separate window bays along each long wall.
             for(int row=0;row<2;row++)
+                for(int i=0;i<8;i++)
+                    Block(end*1.34f,row*.12f+.06f,HallCentre+(i-3.5f)*.266f,.11f+Roll()*.03f,.114f,.258f,Weather(Stone));
+            for(int i=0;i<20;i++)
             {
+                float z=HallCentre+(i-9.5f)*.106f;
+                Block(end*1.351f,.91f,z,.055f,1.35f,.104f,Weather(Red));
+                Block(end*1.385f,.91f,z-.05f,.02f,1.35f,.013f,Weather(Red));
+            }
+            for(int bay=-1;bay<=1;bay++)
+                Window(new Vector3(end*1.40f,.875f,HallCentre+.66f*bay),-end*90,.93f);
+
+            int gable=vertices.Count;
+            for(int row=0;row<2;row++)
                 for(int i=0;i<10;i++)
                     Block((i-4.5f)*.274f,row*.12f+.06f,.5f+end*.85f,.267f,.114f,.11f+Roll()*.03f,Weather(Stone));
-                for(int i=0;i<6;i++)
-                    Block(end*1.34f,row*.12f+.06f,.5f+(i-2.5f)*.29f,.11f+Roll()*.03f,.114f,.28f,Weather(Stone));
-            }
             for(int i=-12;i<=12;i++)
             {
                 float x=i*.108f;
@@ -86,18 +99,11 @@ namespace Hills
                 Block(x,(top+.24f)/2,.5f+end*.86f,.107f,top-.24f,.05f,Weather(Red));
                 Block(x-.05f,(top+.24f)/2,.5f+end*.893f,.013f,top-.24f,.017f,Weather(Red));
             }
-            for(int i=0;i<16;i++)
-            {
-                float z=.50f+(i-7.5f)*.108f;
-                Block(end*1.351f,.91f,z,.055f,1.35f,.105f,Weather(Red));
-                Block(end*1.385f,.91f,z-.05f,.02f,1.35f,.013f,Weather(Red));
-            }
             for(int side=-1;side<=1;side+=2)
             {
                 Block(1.34f*side,.925f,.5f+end*.875f,.116f,1.41f,.12f,Trim);
                 if(end<0) Pennant(.91f*side);
                 else Window(new Vector3(.74f*side,.875f,1.407f),180,1);
-                Window(new Vector3(end*1.40f,.875f,.50f+.414f*side),-end*90,.93f);
             }
             Block(0,1.54f,.5f+end*.905f,2.75f,.079f,.067f,Trim);
             Block(0,1.49f,.5f+end*.914f,2.65f,.033f,.06f,Gold);
@@ -111,6 +117,9 @@ namespace Hills
                 }
             }
             Window(new Vector3(0,1.93f,.5f+end*.915f),end<0 ? 0 : 180,.76f);
+            if(end<0) Entry();
+            for(int i=gable;i<vertices.Count;i++)
+                vertices[i]+=Vector3.forward*(end<0 ? HallFront : HallBack);
         }
 
         void Pennant(float x)
@@ -183,13 +192,13 @@ namespace Hills
                 void Tile(float u,float lift,float z,float w,float h,float d,Color dye) =>
                     Board(new Vector3(0,2.49f,z)+pitch*new Vector3(side*u,lift,0),
                         new Vector3(w,h,d),dye,pitch);
-                Tile(.93f,0,.5f,1.86f,.095f,2.11f,Tar);
+                Tile(.93f,0,HallCentre,1.86f,.095f,2.11f+Extension,Tar);
                 for(int row=0;row<11;row++)
                 {
-                    float start=-.545f;
-                    for(int i=0;i<14 && start<1.53f;i++)
+                    float start=-.545f+HallFront;
+                    for(int i=0;i<17 && start<1.53f+HallBack;i++)
                     {
-                        float width=Min(1.545f-start,i==0 && row%2==1 ? .085f : .166f+Roll()*.032f);
+                        float width=Min(1.545f+HallBack-start,i==0 && row%2==1 ? .085f : .166f+Roll()*.032f);
                         Color slate=Color.Lerp(Dye(0x554435),Dye(0x987251),.32f+.4f*Roll());
                         float moss=PerlinNoise(row*.31f+side*7,start*1.6f+12);
                         if(moss+.19f*Roll()>.75f)
@@ -201,16 +210,16 @@ namespace Hills
                 }
                 for(int end=-1;end<=1;end+=2)
                 {
-                    Tile(.94f,.027f,.5f+end*1.071f,1.93f,.104f,.081f,Trim);
-                    Tile(.94f,.087f,.5f+end*1.072f,1.93f,.023f,.086f,Gold);
+                    Tile(.94f,.027f,HallCentre+end*(1.071f+Extension/2),1.93f,.104f,.081f,Trim);
+                    Tile(.94f,.087f,HallCentre+end*(1.072f+Extension/2),1.93f,.023f,.086f,Gold);
                     for(int i=0;i<10;i++)
-                        Tile(.119f+.183f*i,.026f,.5f+end*1.119f,.061f,.047f,.023f,Red);
+                        Tile(.119f+.183f*i,.026f,HallCentre+end*(1.119f+Extension/2),.061f,.047f,.023f,Red);
                 }
-                Tile(1.846f,-.03f,.5f,.087f,.127f,2.18f,Weather(Pine));
-                for(int i=0;i<9;i++)
-                    Tile(1.787f,-.132f,-.45f+i*.231f,.157f,.103f,.072f,Trim);
+                Tile(1.846f,-.03f,HallCentre,.087f,.127f,2.18f+Extension,Weather(Pine));
+                for(int i=0;i<11;i++)
+                    Tile(1.787f,-.132f,HallCentre+(i-5)*.226f,.157f,.103f,.072f,Trim);
             }
-            Block(0,2.584f,.5f,.148f,.104f,2.235f,Weather(Pine));
+            Block(0,2.584f,HallCentre,.148f,.104f,2.235f+Extension,Weather(Pine));
             for(int i=0;i<7;i++)
                 Block(Chimney.x,Chimney.y-.14f-i*.106f,Chimney.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
             Block(Chimney.x,Chimney.y-.052f,Chimney.z,.35f,.104f,.387f,Iron);
@@ -220,13 +229,12 @@ namespace Hills
         internal Mesh Hall()
         {
             Walls();
-            Entry();
             Roof();
             // Lift the eaves and chimney together, leaving the threshold fixed.
             for(int i=0;i<vertices.Count;i++)
             {
                 var point=vertices[i];
-                point.y+=.16f*InverseLerp(1.29f,1.58f,point.y);
+                point.y+=EaveLift*InverseLerp(1.29f,1.58f,point.y);
                 vertices[i]=point;
             }
             return Join("Timber hall");
