@@ -6,6 +6,20 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        Mesh squareMesh;
+        void SquareFittings(Transform house)
+        {
+            if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
+            Draw("Village square",squareMesh,solidSurface,house);
+            if(!town.AstridWaiting) return;
+            var guest=new ResidentRig(Worker.AstridFace,"Astrid");
+            guest.Pose(0,0,Good.None,0);
+            var figure=Draw("Astrid waiting",Keep(guest.Skin),figureKnit,house).transform;
+            figure.localPosition=new Vector3(1,.03f,-1.28f);
+            figure.localRotation=Quaternion.Euler(0,-120,0);
+            Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(1,.15f,-1.75f);
+        }
+
         public static Rect HarvestCell(int tile)
         {
             // Inset the atlas cells so lower mip levels don't bleed across the gutters.
@@ -206,6 +220,7 @@ namespace Hills
                     break;
                 case Kind.Farm: FieldRows(house,site); AddShelf(house,site,false); break;
                 case Kind.Hall:
+                    if(town.SquareOpen) SquareFittings(house);
                     if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
                     var tray=Draw("Fresh catch",breadShelf,solidSurface,house).transform;
                     tray.localPosition=new Vector3(-1.50f,0,.32f);

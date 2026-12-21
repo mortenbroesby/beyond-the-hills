@@ -1,4 +1,17 @@
 ## Delivery
-- [ ] 1. Test protected spending, visitors, eligibility, explicit acceptance and recovery.
-- [ ] 2. Integrate the square, both modes, portrait, ninth diner and guide. Check the visible result.
-- [ ] 3. Run simulation, strict validation, coverage and packaged checks. Document remaining acceptance.
+- [x] 1. Test protected spending, visitors, eligibility, explicit acceptance and recovery.
+- [x] 2. Integrate the square, both modes, portrait, ninth diner and guide. Check the visible result.
+- [x] 3. Run simulation, strict validation, coverage and packaged checks. Document remaining acceptance.
+
+## Evidence
+The simulation builds five cottages, checks protected timber, turns down a gathering with only three hands, waits for enough food and rechecks the bed and food before consent. Both planner and resident welcomes keep Runa last. A second invitation is rejected after restore and the following dawn.
+
+A five-cottage rehearsal initially left the square empty while an earlier house visit was in progress. The square now gets the first leisure slot. The packaged square scenario checks two neighbours at the square, the waiting visitor, Runa's welcome, same-build recovery and a ninth diner. The planner path also runs in simulation.
+
+## Player acceptance
+Select a finished hall, build the square and leave one more bed and supper portion than the current population needs. Inspect the hall after dawn. Try the welcome in Village or walk to the hall as Runa. Check the household and next supper under Meals and homes. Judge the frequency of gatherings in a busy production village. The visitor waits at the square without a journey from the valley edge. Further immigration and independent square placement remain open.
+
+## Verification
+- `dotnet run --project Tests -c Release` passed 77 groups. The generated checks passed 680 cases at seed 1739.
+- `openspec validate --all --strict` passed 95 items. `python3 Tools/check-openspec.py origin/main`, generated catalog checks and four production tests passed.
+- Unity 6000.3.31f1 Mac build with the integrated Marta model passed `-valleyScenario square` at 390×844 and 844×390. Reviewed the square, Welcome Astrid and nine-diner captures. No hosted or physical phone acceptance.
