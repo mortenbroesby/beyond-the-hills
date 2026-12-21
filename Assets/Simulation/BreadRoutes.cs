@@ -2,21 +2,6 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    internal static class FoodDelivery
-    {
-        public static bool Accepts(Site s,Good g) => s.Complete && !s.Suspended && s.Ready==Good.None &&
-            s.Stores[(int)g]==0 && (g==Good.Grain && s.Kind==Kind.Windmill ||
-            g==Good.Flour && s.Kind==Kind.Bakery && s.Stores[(int)Good.Bread]==0);
-
-        public static bool Reserved(List<Worker> workers,int index)
-        {
-            foreach(var w in workers)
-                if(w.SiteIndex==index && w.Task is Work.Out or Work.Processing or Work.FetchFood or Work.DeliverFood)
-                    return true;
-            return false;
-        }
-    }
-
     public partial class Town
     {
         public bool Baking(Site site)
@@ -102,30 +87,8 @@ namespace Hills
                 if(carrier==null || carrier.Task!=Work.Idle) { source.Status="Waiting for pickup"; return; }
             }
             if(carrier!=producer) producer?.GoHome();
-            carrier.SiteIndex=target;
-            carrier.Product=good;
-            carrier.PickupX=source.X;
-            carrier.PickupZ=source.Z;
-            carrier.Revision=-1;
-            carrier.Task=Work.FetchFood;
-            carrier.Status="Collecting "+good;
-            source.Status=carrier.Name+" collecting "+good;
-            if(target>0) Sites[target].Status=good+" incoming";
-            if(carrier==producer) LoadFood(carrier,source);
-        }
-
-        void LoadFood(Worker w,Site source)
-        {
-            w.Cargo=source.Ready;
-            w.CarriesSeed=w.Cargo==Good.Grain;
-            if(--source.ReadyCount==0) source.Ready=Good.None;
-            w.Revision=-1;
-            if(w.SiteIndex==0) w.GoHome();
-            else
-            {
-                w.Task=Work.DeliverFood;
-                w.Status=w.Cargo+" to "+Sites[w.SiteIndex].Kind;
-            }
+            FoodDelivery.Begin(carrier,source,Sites,target);
+            if(carrier==producer) FoodDelivery.Load(carrier,source,Sites);
         }
 
         void CarryFood(Worker w)
@@ -135,18 +98,15 @@ namespace Hills
             if(w.Task==Work.FetchFood)
             {
                 var source=Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
-                if(source==null || source.Suspended || source.Ready!=w.Product || !GateReachable(source)) { w.GoHome(); return; }
+                if(source==null || !FoodDelivery.CanLoad(w,source) || !GateReachable(source)) { w.GoHome(); return; }
                 if(!Walk(w,source.GateX,source.GateZ)) return;
                 // Public chests may have filled while the porter walked to the gate.
                 if(w.SiteIndex==0 && !HallRoom(w.Product,w)) { w.GoHome(); return; }
-                LoadFood(w,source);
+                FoodDelivery.Load(w,source,Sites);
                 return;
             }
             if(!Walk(w,target.GateX,target.GateZ)) return;
-            target.Stores[(int)w.Cargo]++;
-            if(w.CarriesSeed) { GrainSeeds++; w.CarriesSeed=false; }
-            w.Cargo=Good.None;
-            w.GoHome();
+            FoodDelivery.HandOff(w,Sites,ref GrainSeeds);
         }
 
         public bool ValidBreadRoutes()
@@ -175,9 +135,9 @@ namespace Hills
                 if(w.Task==Work.FetchFood)
                 {
                     var s=Sites.Find(p=>p.X==w.PickupX && p.Z==w.PickupZ);
-                    if(w.Cargo!=Good.None || s==null || !FoodSite(s) || s.Suspended || s.Ready!=w.Product || !pickups.Add((s.X,s.Z))) return false;
+                    if(s==null || !FoodSite(s) || !FoodDelivery.CanLoad(w,s) || !pickups.Add((s.X,s.Z))) return false;
                 }
-                else if(w.SiteIndex==0 || w.Cargo!=w.Product || w.CarriesSeed!=(w.Cargo==Good.Grain)) return false;
+                else if(!FoodDelivery.Loaded(w)) return false;
             }
             return true;
         }
