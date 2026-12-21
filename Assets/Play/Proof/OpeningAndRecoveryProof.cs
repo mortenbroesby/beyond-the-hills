@@ -17,15 +17,77 @@ namespace Hills
             if(hitLayer.Q<ScreenAction>("Play")!=play || artLayer[0]!=painting || artLayer.childCount!=count)
                 throw new Exception("Unstable title elements");
             var guide=hitLayer.Q<ScreenAction>("About & roadmap");
-            using var submit=NavigationSubmitEvent.GetPooled();
-            submit.target=guide;
-            proof=false;
-            try { guide.SendEvent(submit); }
-            finally { proof=true; }
-            RefreshScreen();
+            SubmitAction(guide);
             if(panel!=Panel.Roadmap || guide.parent!=null || pending!=null)
                 throw new Exception("Toolkit guide navigation or stale action");
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
+        }
+
+        void SubmitAction(ScreenAction button)
+        {
+            using var submit=NavigationSubmitEvent.GetPooled();
+            submit.target=button;
+            proof=false;
+            try { button.SendEvent(submit); }
+            finally { proof=true; }
+            RefreshScreen();
+        }
+
+        ProofAction CheckMayor(int step)
+        {
+            void Press(string caption) => SubmitAction(hitLayer.Q<ScreenAction>(caption) ??
+                throw new Exception("Missing button: "+caption));
+            switch(step)
+            {
+                case 1:
+                    saved=null;
+                    Settings();
+                    break;
+                case 2: Shot("TitleSettings"); break;
+                case 3:
+                    Back();
+                    RefreshScreen();
+                    Press("Play");
+                    Press("River Meadow");
+                    Shot("ValleySetup");
+                    break;
+                case 4:
+                    if(hitLayer.Q<ScreenAction>("Start as Runa")!=null) throw new Exception("Unchosen start enabled");
+                    Press("Appoint mayor");
+                    Shot("MayorChoice");
+                    break;
+                case 5:
+                    Press("Start as Runa");
+                    if(!Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor opening");
+                    Open(Panel.Council);
+                    Shot("MayorCouncil");
+                    break;
+                case 6:
+                    Press("Take charge");
+                    Advance(45);
+                    if(!Personal || town.Steward!=-1 || !town.Sites[0].Suspended) throw new Exception("Manual camp");
+                    Shot("ManualCouncil");
+                    break;
+                case 7:
+                    Press("Appoint mayor");
+                    if(!town.Planning || !Personal || !Save()) throw new Exception("Council appointment");
+                    ClearScene();
+                    Open(Panel.Setup);
+                    break;
+                case 8:
+                    if(appointMayor.HasValue || hitLayer.Q<ScreenAction>("Start as Runa")!=null)
+                        throw new Exception("Appointment carried into setup");
+                    Press("I’ll build");
+                    Press("Start as Runa");
+                    if(town.Steward!=-1 || !Personal || !Save()) throw new Exception("Manual opening");
+                    ClearScene();
+                    EnterValley();
+                    if(town.Steward!=-1 || !Personal) throw new Exception("Manual restore");
+                    Settings();
+                    break;
+                case 9: Shot("MayorSettings"); break;
+            }
+            return ProofAction.Hold;
         }
 
         ProofAction CheckOpeningAndRecovery()
@@ -78,7 +140,7 @@ namespace Hills
                     }
                     break;
                 case 12:
-                    BeginValley();
+                    BeginValley(true);
                     if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !world.HeroPortrait ||
                        !town.AtHall) throw new Exception("Hero opening");
                     int previousSite=site;

@@ -193,12 +193,6 @@ namespace Hills
             Group(options,"CONTROLS");
             SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
             SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference("reverse",ref reverse));
-            Group(options,"VILLAGE");
-            SettingRow(options,"Automatic building",()=>playing ? town.Planning : autoBuild,()=>
-            {
-                if(!playing) autoBuild=!autoBuild;
-                else if(!town.SetPlanning(!town.Planning)) Notice("Choose a steward in Council.");
-            });
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;
@@ -237,7 +231,7 @@ namespace Hills
             return $"{action} {s.Kind}?\nBeds in use {residents} · Staff released {workers}\n"+
                 $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished ? " · 1 furniture set" : "")+
                 "\nWorkers haul from the gate."+
-                (town.Planning ? "\nSteward waits a day to replace it." : "");
+                (town.Planning ? "\nMayor waits a day to replace it." : "");
         }
 
         void ConfirmationContent(VisualElement body)

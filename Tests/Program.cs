@@ -14,8 +14,14 @@ foreach(bool planning in new[]{false,true})
     var t=Town.NewValley(17,land,mode);
     t.SetPlanning(planning);
     Check(t.GuidingHero && t.Player==t.Adventurer && t.Villagers==8 && t.Workers.Count==9 &&
-        t.Workers[t.Player].Name=="Runa" && t.AtHall && t.Steward==1 && t.Planning==planning,
-        "Each opening assigns Runa at camp with Liv and eight villagers");
+        t.Workers[t.Player].Name=="Runa" && t.AtHall && t.Steward==(planning ? 1 : -1) && t.Planning==planning,
+        "A mayor is appointed only when chosen");
+    Check(t.SetPlanning(false) && t.Steward==-1 && !t.Temporary && t.GuidingHero,
+        "Taking charge frees the mayor without releasing Runa");
+    Check(t.SetPlanning(true) && t.Planning && t.GuidingHero && t.Appoint(2) &&
+        t.SetPlanning(false) && t.Steward==-1 && t.SetPlanning(true),
+        "The council can repeatedly appoint, replace and dismiss a mayor");
+    t.SetPlanning(planning);
     var runa=t.Workers[t.Player];
     Check(t.Coins==0 && t.HomeOf(runa)==null && !t.Appoint(t.Player) && !t.IsHauler(runa),
         "Independent hero lodging and work");
@@ -642,7 +648,7 @@ foreach (Difficulty mode in Enum.GetValues<Difficulty>())
     t.Tick(5);
     Check(!t.Independent && !t.HasTarget,$"Direct steering holds on {map} {mode}");
     t.SetPlanning(false);
-    Check(!t.TakeControl(t.Steward) && !t.Planning && t.GuidingHero,"Inspect without replacing the steward");
+    Check(!t.TakeControl(1) && t.Steward==-1 && !t.Planning && t.GuidingHero,"Inspect without appointing a mayor");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(!t.Planning && !t.Independent && t.SetPlanning(true),"Restore both choices");
 }
@@ -1742,7 +1748,7 @@ Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("morning")
 agenda.TakeCharge(true);
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"), "Pause council");
 agenda.TakeCharge();
-Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("steward"), "Explain manual rule");
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("You decide"), "Explain manual rule");
 var week = EasyStart();
 Check(week.Day==1 && week.Tutorial==Lesson.Off && week.Beds==0 && week.Phase=="Morning", "Open in free play at dawn");
 week.Tick(0);

@@ -26,7 +26,7 @@ namespace Hills
                     EnterValley();
                     if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
                     Open(Panel.Setup);
-                    if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
+                    if(appointMayor.HasValue || difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
                     Shot("ValleySetup");
                     return ProofAction.Hold;
                 case 335:
@@ -35,10 +35,9 @@ namespace Hills
                     if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
                     Back();
                     if(panel!=Panel.Title || playing) throw new Exception("Setup back");
-                    autoBuild=false;
                     BeginVillageProof();
                     Advance(40);
-                    if(Personal || !town.Temporary || town.Sites.Count!=1 || town.Planning) throw new Exception("Manual opening");
+                    if(Personal || town.Steward!=-1 || town.Sites.Count!=1 || town.Planning) throw new Exception("Manual opening");
                     Shot("VillagePlan");
                     return ProofAction.Hold;
                 case 336:
@@ -46,7 +45,7 @@ namespace Hills
                     if(!Save()) throw new Exception("Village checkpoint");
                     ClearScene();
                     EnterValley();
-                    if(Personal || !town.Temporary || panel!=Panel.Map) throw new Exception("Restore village");
+                    if(Personal || town.Steward!=-1 || panel!=Panel.Map) throw new Exception("Restore village");
                     if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Show construction");
                     town.Suspend(1);
                     Advance(.1f);
@@ -59,8 +58,13 @@ namespace Hills
                     Deselect();
                     follow=town.Player;
                     PlayAs();
-                    if(!Personal || !town.Temporary || town.Steward!=1 || site!=-1 || follow!=-1)
+                    if(!Personal || town.Steward!=-1 || site!=-1 || follow!=-1)
                         throw new Exception("Focus changed the planner");
+                    if(!town.SetPlanning(true) || town.Steward!=1 || !Personal || !town.Sites[1].Suspended || !Save())
+                        throw new Exception("Appoint mayor during personal play");
+                    StartValley(saved);
+                    if(!town.Planning || !town.SetPlanning(false) || town.Steward!=-1 || !Personal || !town.Sites[1].Suspended)
+                        throw new Exception("Take charge after restore");
                     StartGuidedProof();
                     if(!Personal || !town.GuidingHero || town.Steward!=1) throw new Exception("Resident opening");
                     Shot("ResidentGuide");
@@ -89,7 +93,7 @@ namespace Hills
                     Debug.Log("VALLEY village opening, manual planning, inspection, restore and garden passed");
                     return ProofAction.Hold;
                 case 340:
-                    BeginVillageProof();
+                    BeginVillageProof(true);
                     town.SetStock(Good.Stone,0);
                     PlaceMode(Kind.Windmill);
                     target=new Vector2Int(-5,0);
@@ -128,7 +132,7 @@ namespace Hills
                     Debug.Log("VALLEY hero-first opening, pause and delivery passed");
                     return ProofAction.Hold;
                 case 345:
-                    BeginVillageProof();
+                    BeginVillageProof(true);
                     if(!town.Place(Kind.Woodcutter,5,0)) throw new Exception("Road test workshop");
                     world.Size=zoom=5.5f;
                     world.Focus(2.5f,1);

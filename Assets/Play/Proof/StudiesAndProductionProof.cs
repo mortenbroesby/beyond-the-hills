@@ -12,7 +12,6 @@ namespace Hills
             {
                 case 484:
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     OpenKnowledge();
                     Shot("LockedStudies");

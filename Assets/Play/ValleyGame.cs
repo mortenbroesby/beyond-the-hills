@@ -108,6 +108,7 @@ namespace Hills
         void Open(Panel p)
         {
             draggingList=draggingThumb=false;
+            if(p==Panel.Setup) appointMayor=null;
             if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();

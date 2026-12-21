@@ -63,7 +63,6 @@ namespace Hills
                 case 515:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Nursery);
@@ -100,7 +99,6 @@ namespace Hills
                 case 518:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
                     BeginVillageProof();
                     if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
@@ -150,7 +148,6 @@ namespace Hills
                 case 523:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     SeedStudy(Study.Practice);
                     if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher placement");
@@ -192,7 +189,6 @@ namespace Hills
                 case 526:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.GrainSeeds=0;
                     if(!town.Place(Kind.Farm,5,0)) throw new Exception("Farm placement");
@@ -238,7 +234,6 @@ namespace Hills
                 case 530:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Demolition site");
                     Advance(30);
@@ -305,7 +300,6 @@ namespace Hills
                 case 537:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
@@ -350,7 +344,6 @@ namespace Hills
                 case 541:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     if(!town.Place(Kind.Windmill,5,-4) || !town.Place(Kind.Bakery,-4,-1))
@@ -393,7 +386,6 @@ namespace Hills
                 case 545:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
@@ -456,7 +448,6 @@ namespace Hills
                 case 550:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.GrainSeeds=0;

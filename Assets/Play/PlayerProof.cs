@@ -30,10 +30,10 @@ namespace Hills
             StartValley(null,Town.NewSettlement(0,terrain,mode));
         }
 
-        void BeginVillageProof()
+        void BeginVillageProof(bool mayor=false)
         {
-            BeginValley();
-            if(!town.GuidingHero || town.Planning!=autoBuild) throw new Exception("New valley setup");
+            BeginValley(mayor);
+            if(!town.GuidingHero || town.Planning!=mayor) throw new Exception("New valley setup");
             RequestVillage();
             Centre();
             world.Size=zoom;
@@ -42,8 +42,7 @@ namespace Hills
 
         void StartGuidedProof()
         {
-            autoBuild=true;
-            BeginValley();
+            BeginValley(true);
             if(!Personal || !town.GuidingHero || !town.Planning) throw new Exception("Hero opening");
         }
 
@@ -257,8 +256,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                autoBuild=false;
-                BeginValley();
+                BeginValley(false);
                 Village();
                 if(!town.HallReady || Array.IndexOf(Projects,(Kind?)Kind.Hall)>=0 || town.Place(Kind.Hall,5,0))
                     throw new Exception("Expected one founding hall");
@@ -307,6 +305,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "hall" => (0,10),
+                "mayor" => (0,10),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "forager" => (517,522),
@@ -419,7 +418,13 @@ namespace Hills
                     return;
                 }
                 if(frame==349) Back();
-                var action=scenario=="hall" ? CheckHall(++frame) : RunProofFrame(++frame);
+                frame++;
+                var action=scenario switch
+                {
+                    "hall" => CheckHall(frame),
+                    "mayor" => CheckMayor(frame),
+                    _ => RunProofFrame(frame)
+                };
                 if(action==ProofAction.Finish || frame==scenarioEnd)
                 {
                     if(playerError) throw new Exception("Unity reported an error during the player proof");

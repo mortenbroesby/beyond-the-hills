@@ -360,7 +360,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Mayor":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -383,11 +383,11 @@ namespace Hills
                     return;
                 }
                 bool steward=town.Steward==follow;
-                if(Button(x,y+200,201,steward?"Council":"Appoint steward",size:17))
+                if(Button(x,y+200,201,steward?"Council":"Appoint mayor",size:17))
                 {
                     if(steward) { Open(Panel.Council); return; }
                     if(!town.Appoint(follow)) { Notice("Choose another resident."); return; }
-                    Notice(worker.Name+" will plan new buildings. Review orders in Council.");
+                    Notice(worker.Name+" is mayor. Review orders in Village council.");
                 }
                 if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
                 return;
