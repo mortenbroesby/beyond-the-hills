@@ -59,9 +59,9 @@ namespace Hills
                         w.OffsetZ+=dz*scale;
                         corrected=true;
                     }
-                    foreach (Site s in Sites)
+                    for(int n=0;n<SolidCount;n++)
                     {
-                        var body = Body(s.X,s.Z);
+                        var body=SolidArea(n);
                         if (!body.CrowdsWall(w.FootX,w.FootZ)) continue;
                         float x = w.FootX-body.CentreX, z = w.FootZ-body.CentreZ;
                         float width = body.ClearX, depth = body.ClearZ;
@@ -157,9 +157,9 @@ namespace Hills
         {
             float x=w.FootX-anchor.FootX, z=w.FootZ-anchor.FootZ;
             // Leave room to pass between the waiting villager and open ground.
-            foreach(var site in Sites)
+            for(int n=0;n<SolidCount;n++)
             {
-                var body=Body(site.X,site.Z);
+                var body=SolidArea(n);
                 float ax=anchor.FootX-body.CentreX, az=anchor.FootZ-body.CentreZ;
                 if(Math.Abs(w.DeltaX)>Math.Abs(w.DeltaZ) && Math.Abs(ax)<body.ClearX &&
                     Math.Abs(az)<body.ClearZ+.64f && Math.Abs(x)<.8f && Math.Abs(z)<.64f)
@@ -177,8 +177,8 @@ namespace Hills
             float lateral=x*nx+z*nz;
             if(Math.Abs(lateral)>.64f) return;
             float side=lateral<0 ? -.64f : .64f;
-            foreach(var site in Sites)
-                if(Body(site.X,site.Z).CrowdsWall(anchor.FootX+nx*side,anchor.FootZ+nz*side))
+            for(int n=0;n<SolidCount;n++)
+                if(SolidArea(n).CrowdsWall(anchor.FootX+nx*side,anchor.FootZ+nz*side))
                 {
                     side=-side;
                     break;

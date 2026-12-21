@@ -186,7 +186,7 @@ namespace Hills
                 if(body.CrowdsWall(nextX,w.Z)) nextX=w.X;
                 if(body.CrowdsWall(nextX,nextZ)) nextZ=w.Z;
             }
-            foreach(var site in Sites) Slide(Body(site.X,site.Z));
+            for(int n=0;n<SolidCount;n++) Slide(SolidArea(n));
             Slide(Body(PostX,PostZ));
             for(int i=0;i<LeadCount;i++) Slide(Lead(i).Body);
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
