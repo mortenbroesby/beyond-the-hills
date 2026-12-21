@@ -33,5 +33,9 @@ New valley, quit and building removal SHALL use the shared design and preserve t
 ### Requirement: Flat controls
 Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Holding a control
-- **WHEN** a player holds an amber or slate button
+- **WHEN** a player holds an primary or secondary button
 - **THEN** the face and label remain stationary with clean edges at compact and wide sizes and releasing outside cancels activation
+
+#### Scenario: Choosing a palette
+- **WHEN** the owner compares the muted alternatives
+- **THEN** the same landing screen and grouped Settings are visible in each palette before any color is adopted

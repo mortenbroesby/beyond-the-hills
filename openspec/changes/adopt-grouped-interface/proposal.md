@@ -5,6 +5,8 @@ The owner approved the [grouped Settings pilot](../pilot-toolkit-settings/tasks.
 Start with the approved title Settings and extend its frame, grouped labels and actions to in-valley Settings and confirmations. Make these the ordinary player path. Retire the duplicate experiment and keep its evidence. Track the remaining screens in reviewable batches.
 
 ## Impact
-Keep the Nordic frame, ivory type, flat amber primary action, slate secondary actions, visible build, safe area and consistent hit targets. No new dependency, save schema, input package or deployment.
+Keep the Nordic frame, ivory type, flat primary action, slate secondary actions, visible build, safe area and consistent hit targets. No new dependency, save schema, input package or deployment.
 
 Owner amendment. Apply the same flat silhouette to amber and slate actions throughout the game. Remove the simulated press, chipped edges and uneven stretching.
+
+Palette study requested before adoption. Compare restrained blue, neutral grey-green and a warm stone highlight on the same screens. Orange is no longer required. Keep this batch in review until owner selection.

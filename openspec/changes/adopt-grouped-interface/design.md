@@ -5,3 +5,5 @@ Retain the approved title design. Fit extra save controls beside the preferences
 Each subsequent batch needs paired captures, a normal player journey and a narrow and wide input check before moving on. Use the same materials, spacing and typography. Preserve task-specific artwork, especially the knowledge atlas. Confirm before changing the visual identity, camera, interaction model or economy. Give each batch a scoped spec before implementation.
 
 Use the shared generated atlas with clipped corners and a fine inner line. Scale only the middle horizontally. Preserve native activation, focus, selection, inventory recesses and original hit rectangles. This supersedes the earlier raised amber trial.
+
+Use native flat fills and thin keylines at fixed corner radii. Compare identical player states with the same typography and layout. Let the landscape, headings and primary action establish hierarchy. Keep alternatives in proof captures. Owner selection precedes merge.
