@@ -18,6 +18,7 @@ namespace Hills
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
         (float cycle,float weight,Good cargo,float strike,float tend,float lift)? previous;
+        internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
 
@@ -109,12 +110,35 @@ namespace Hills
         {
             var dress=Wardrobe[face];
             stature=dress.height;
-            var Wool=Tint(dress.coat);
-            var Blue=Tint(dress.trousers);
-            var SkinTone=Tint(dress.skin);
-            var Hair=Tint(dress.hair);
+            if(face==0 && name=="Marta")
+            {
+                blends=ReadMarta();
+                bind=BindMarta();
+            }
+            else BuildResident(face);
+            posed=new Vector3[rest.Count];
+            Skin=new Mesh {name=name};
+            Skin.MarkDynamic();
+            Skin.SetVertices(rest);
+            Skin.SetColors(colours);
+            var weave=new List<Vector4>(rest.Count);
+            for(int i=0;i<rest.Count;i++)
+            {
+                var p=rest[i];
+                weave.Add(new Vector4(p.x,p.y,p.z,bones[i]==Head ? 0 : 1));
+            }
+            Skin.SetUVs(0,weave);
+            Skin.SetTriangles(indices,0);
+        }
+
+        void BuildResident(int face)
+        {
+            var Wool=Tint(Wardrobe[face].coat);
+            var Blue=Tint(Wardrobe[face].trousers);
+            var SkinTone=Tint(Wardrobe[face].skin);
+            var Hair=Tint(Wardrobe[face].hair);
             const int coat=(int)Bone.Coat;
-            bool knit=face==0 || face==1 || face==4;
+            bool knit=face==1 || face==4;
             float build=face==2 || face==6 ? 1.08f : face==1 ? .97f : 1;
             var seam=Color.Lerp(Wool,Ink,.37f);
 
@@ -134,7 +158,7 @@ namespace Hills
                 (.93f,.034f,.038f,SkinTone),(.958f,.039f,.044f,SkinTone));
             if(knit)
             {
-                var yarn=face==0 ? Tint(0x655a4e) : Ivory;
+                var yarn=Ivory;
                 // Continuous knitted diamonds along the sweater yoke.
                 Vector3 Stitch(float angle,float level) =>
                     new Vector3(Lerp(.098f,.109f,level)*Sin(angle),.802f+.036f*level,
@@ -168,22 +192,6 @@ namespace Hills
             {
                 Oval(coat,0,.871f,0,.068f,.032f,.052f,Red);
                 Cord(coat,Red,.016f,new(.041f,.865f,.036f),new(.044f,.818f,.068f),new(.032f,.718f,.074f));
-            }
-            if(face==0)
-            {
-                // Three interwoven strands carried over the shoulder.
-                for(int j=0;j<3;j++)
-                {
-                    var path=new Vector3[26];
-                    for(int i=0;i<path.Length;i++)
-                    {
-                        float t=i/25f, a=t*24+j*2*PI/3;
-                        path[i]=new Vector3(.057f+.016f*Sin(t*PI)+.008f*Sin(a),
-                            .918f-.187f*t,-.036f+.108f*SmoothStep(0,1,Min(1,t*2))+.006f*Cos(a));
-                    }
-                    Cord(coat,Hair*(.83f+.17f*j),.006f,path);
-                }
-                Oval(coat,.057f,.732f,.071f,.015f,.007f,.014f,Red);
             }
             if(face==Worker.HeroFace) TravellingGear(Hair);
             for(int i=0;i<rest.Count;i++)
@@ -222,23 +230,11 @@ namespace Hills
                     Oval(arm+2,0,-.027f,-.016f+.011f*finger,.011f,.021f,.006f,SkinTone);
                 Oval(arm+2,-s*.014f,.004f,.015f,.009f,.02f,.013f,SkinTone);
             }
-            posed=new Vector3[rest.Count];
-            Skin=new Mesh {name=name};
-            Skin.MarkDynamic();
-            Skin.SetVertices(rest);
-            Skin.SetColors(colours);
-            var weave=new List<Vector4>(rest.Count);
-            for(int i=0;i<rest.Count;i++)
-            {
-                var p=rest[i];
-                weave.Add(new Vector4(p.x,p.y,p.z,bones[i]==Head ? 0 : 1));
-            }
-            Skin.SetUVs(0,weave);
-            Skin.SetTriangles(indices,0);
         }
 
         void Limb(int bone,Vector3 start,Vector3 end)
         {
+            if(bind!=null) { joints[bone]=Segment(start,end); return; }
             var axis=end-start;
             joints[bone]=Matrix4x4.TRS(start,Quaternion.FromToRotation(Vector3.up,axis),
                 new Vector3(1,axis.magnitude,1));
@@ -258,10 +254,13 @@ namespace Hills
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
                 Quaternion.Euler((loaded ? 7 : 0)+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
             joints[(int)Bone.Coat]=torso;
-            joints[(int)Bone.Head]=Matrix4x4.Translate(torso.MultiplyPoint3x4(Vector3.up*.978f))*
-                Matrix4x4.Rotate(Quaternion.Euler(strike*12-6+52*tend,wave*3,0))*Matrix4x4.Scale(new Vector3(.5f,.64f,.63f));
+            var gaze=Quaternion.Euler(strike*12-6+52*tend,wave*3,0);
+            if(bind==null) joints[Head]=Matrix4x4.Translate(torso.MultiplyPoint3x4(Vector3.up*.978f))*
+                Matrix4x4.Rotate(gaze)*Matrix4x4.Scale(new Vector3(.5f,.64f,.63f));
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             Grip=handle*stature;
+            Belt=torso.MultiplyPoint3x4(bind==null ? new Vector3(.084f,.64f,0)
+                : new Vector3(.078f,.569f,0))*stature;
             for(int side=0;side<2;side++)
             {
                 float s=side==0 ? -1 : 1;
@@ -280,7 +279,8 @@ namespace Hills
                 var knee=(hip+ankle)*.5f+bend*Sqrt(Max(.0009f,.256f*.256f-reach.sqrMagnitude*.25f));
                 Limb(leg,hip,knee);
                 Limb(leg+1,knee,ankle);
-                var shoulder=torso.MultiplyPoint3x4(new Vector3(s*.105f,.829f,0));
+                var shoulder=torso.MultiplyPoint3x4(bind==null ? new Vector3(s*.105f,.829f,0)
+                    : new Vector3(s*.5f,4.11f,0)*SculptScale);
                 var hand=cargo==Good.Bread ? handle+new Vector3(s*.127f,-.087f,.015f)
                     : loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
                     : shoulder+new Vector3(s*.026f,-.377f+strike*.19f,.032f-step.x*.87f+strike*.24f);
@@ -299,7 +299,8 @@ namespace Hills
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);
             }
-            for(int i=0;i<posed.Length;i++) posed[i]=joints[bones[i]].MultiplyPoint3x4(rest[i])*stature;
+            if(bind!=null) PoseMarta(torso,gaze);
+            else for(int i=0;i<posed.Length;i++) posed[i]=joints[bones[i]].MultiplyPoint3x4(rest[i])*stature;
             if(cloakEnd>0)
             {
                 // Leave the shoulders pinned. The lower folds lag behind the hips.
