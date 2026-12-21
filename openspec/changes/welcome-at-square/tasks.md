@@ -18,6 +18,6 @@ Select a finished hall, build the square and leave one more bed and supper porti
 
 ## Village economy roadmap · 3a
 
-- [ ] 3a.1 Share supper and reserve calculations with a read-only guest projection. Check building completion, food rounding, packed supper, role, restore and actual acceptance.
+- [ ] 3a.1 Share supper and reserve calculations with a read-only guest projection. Check bunk cancellation and delivery, building completion, food rounding, packed supper, role, restore and actual acceptance.
 - [ ] 3a.2 Open the forecast in Village and in person. Check cancellation, a blocked invitation and explicit acceptance at phone and desktop sizes.
 - [ ] 3a.3 Check the simulation, Village Lab and replay, strict scope, guide and roadmap evidence. Keep growth pacing for the owner.

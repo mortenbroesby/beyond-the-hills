@@ -40,3 +40,7 @@ The square SHALL compare present and prospective household needs before acceptin
 #### Scenario: Meet a waiting guest
 - **WHEN** the planner or Runa at the door reviews a waiting visitor, cancels and then confirms
 - **THEN** cancel keeps the invitation, confirmation rechecks the existing rules, and a successful welcome fills one bed without changing the player's role or identity
+
+#### Scenario: An upgrade is still on the road
+- **WHEN** a carpenter is making or delivering bunks
+- **THEN** two beds count as planned until delivery, with cancellation dropping the planned pair and delivery adding them exactly once to actual capacity
