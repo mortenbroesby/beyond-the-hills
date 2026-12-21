@@ -44,3 +44,7 @@ The toolkit SHALL run the existing game simulation without Unity and produce com
 #### Scenario: Reject invalid inputs
 - **WHEN** a scenario is malformed, out of bounds or cannot be applied
 - **THEN** stop with an error without publishing a successful report
+
+#### Scenario: Trial a faster bakery
+- **WHEN** a scenario changes a recipe duration
+- **THEN** validate it with the production catalog generator and run against an isolated copy without changing normal runs or tracked files
