@@ -1,5 +1,13 @@
 ## 1. Access and verification
 
-- [ ] 1.1 Test all building types, near and far approaches, storage, timber, cabin and trade boundaries.
-- [ ] 1.2 Implement explicit nearby entry and merchant visits while preserving travel and existing fittings.
-- [ ] 1.3 Verify both phone layouts, simulation, strict OpenSpec and cumulative coverage. Update player guidance and evidence.
+- [x] 1.1 Test all building types, near and far approaches, storage, timber, cabin and trade boundaries.
+- [x] 1.2 Implement explicit nearby entry and merchant visits while preserving travel and existing fittings.
+- [x] 1.3 Verify both phone layouts, simulation, strict OpenSpec and cumulative coverage. Update player guidance and evidence.
+
+## Evidence
+
+On fffcfc3 after integrating #96, `dotnet run --project Tests -c Release` passed 66 groups. All 18 types accept entry at (1.5, −2) relative to the centre and reject (1.51, −2). Tests include two nearby sites, travel and removal, workshop chest access, side-on timber pickup and delivery, cabin and post access, and trading across map choices.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, `-valleyScenario nearby` passed at 390×844 and 844×390. Runa stops two tiles across and one down, sees [Enter Carpenter](../../../captures/NearbyDoor.png), picks the shop, builds a [public chest](../../../captures/WorkshopInside.png), exits at the same spot and restores the chest from a checkpoint. At the [exchange](../../../captures/NearbyExchange.png), the [merchant](../../../captures/MerchantInside.png) opens trade from inside the room.
+
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The new workplaces share the existing floor plan. Physical phone comfort and live web play remain unverified. Check whether 2½ tiles feels natural in dense rows on a phone.
