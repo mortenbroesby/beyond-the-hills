@@ -17,12 +17,17 @@ namespace Hills
         public const int PatchLimit=3;
 
         // Faces survive a departure that changes the worker list indices.
-        public Worker HutWorker(Site hut) => hut.HutFace<0 ? null : Workers.Find(w=>w.Face==hut.HutFace);
+        public Worker HutWorker(Site hut,bool harvest=false)
+        {
+            int face=harvest ? hut.HarvestFace : hut.HutFace;
+            if(face>=0) foreach(var w in Workers) if(w.Face==face) return w;
+            return null;
+        }
 
         public bool HasHut(Worker w,Kind? kind=null)
         {
             foreach(var s in Sites)
-                if(s.HutFace==w.Face && (kind==null || s.Kind==kind)) return true;
+                if((s.HutFace==w.Face || s.HarvestFace==w.Face) && (kind==null || s.Kind==kind)) return true;
             return false;
         }
 
@@ -30,11 +35,17 @@ namespace Hills
             !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !Travelling(Workers[i]) &&
             !HasHut(Workers[i]);
 
-        public bool AssignHut(int site,int i)
+        public bool AssignHut(int site,int i,bool harvest=false)
         {
             if(site<=0 || site>=Sites.Count || !CanStaffHut(i)) return false;
             Site hut=Sites[site];
-            if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester) || !hut.Complete || hut.Suspended) return false;
+            if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm) || !hut.Complete || hut.Suspended) return false;
+            if(harvest)
+            {
+                if(hut.Kind!=Kind.Farm) return false;
+                hut.HarvestFace=Workers[i].Face;
+                return true;
+            }
             Worker prior=HutWorker(hut);
             if(prior!=null && prior.SiteIndex==site && prior.Task is Work.Forage or Work.Fishing) prior.GoHome();
             if(hut.Kind is Kind.Woodcutter or Kind.Forester)
@@ -56,7 +67,9 @@ namespace Hills
         public string Profession(Worker worker)
         {
             foreach(var s in Sites)
-                if(s.HutFace==worker.Face) return s.Kind switch {
+                if(s.HarvestFace==worker.Face) return "Harvester";
+                else if(s.HutFace==worker.Face) return s.Kind switch {
+                    Kind.Farm=>"Farmer",
                     Kind.Fishery=>"Fisherman", Kind.Forager=>"Forager", Kind.Woodcutter=>"Woodcutter",
                     Kind.Forester=>"Forester", _=>null };
             return null;
@@ -65,7 +78,10 @@ namespace Hills
         void ReleaseHut(Worker w)
         {
             foreach(var hut in Sites)
+            {
                 if(hut.HutFace==w.Face) hut.HutFace=-1;
+                if(hut.HarvestFace==w.Face) hut.HarvestFace=-1;
+            }
         }
 
         public int WaitingBaskets(Site hut)
@@ -239,10 +255,16 @@ namespace Hills
             foreach(var hut in Sites)
             {
                 if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.HutFace< -1) return false;
+                if(hut.HarvestFace< -1) return false;
+                if(hut.HarvestFace>=0)
+                {
+                    var w=HutWorker(hut,true);
+                    if(hut.Kind!=Kind.Farm || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
+                }
                 if(hut.HutFace>=0)
                 {
                     var w=HutWorker(hut);
-                    if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
+                    if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester or Kind.Farm) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
                 }
                 if(hut.Kind!=Kind.Forager || !hut.Complete)
                 {

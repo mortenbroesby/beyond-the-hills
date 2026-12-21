@@ -9,3 +9,7 @@ Taking control can cost a forager their workplace. A harvest can feel disconnect
 ## Impact
 
 Extends [A life in the valley](../../../valley-epic.md) and uses the existing [economy programme](../develop-village-economy/proposal.md) for stock policy, transport and research. [Design and boundaries](design.md) · [Acceptance](specs/living-village/spec.md). Only the first forager handoff is in the opening implementation. Keep future stages open and expand their scenarios before coding each change.
+
+## 1.3b Farm appointments
+
+Players can name a farmer for planting and tending and a harvester for cutting and returning grain. Both start on automatic rotation. Keep the two existing beds, stock rules, seed cost, one active field job and physical delivery. Field drawing, crops, logistics and milling are outside this slice.

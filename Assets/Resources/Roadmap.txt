@@ -111,6 +111,8 @@ A fish feeds one person. At 1× a first cast takes 9.6 seconds. Practice brings 
 
 The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
 
+Tap Staff on a completed farm. Choose Sow & tend for the farmer or Harvest for the worker who cuts and delivers grain. Browse the names and choose Assign, or use Automatic for either job. A trip already underway finishes first. Suspending the farm clears both names.
+
 A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loaf feeds two people. With eight mouths to feed, four loaves cover a meal. That same stock also unlocks a new use for the oven.
 
 ### The cost of a biscuit

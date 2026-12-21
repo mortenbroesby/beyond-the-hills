@@ -191,6 +191,50 @@ namespace Hills
                     Shot("RunaWork");
                     return ProofAction.Hold;
                 case 526:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.GrainSeeds=0;
+                    if(!town.Place(Kind.Farm,5,0)) throw new Exception("Farm placement");
+                    Advance(40);
+                    if(!town.AssignHut(1,2) || !town.AssignHut(1,3,true) || town.TakeControl(2))
+                        throw new Exception("Farm crew");
+                    town.GrainSeeds=1;
+                    for(int n=0;n<800 && town.Workers[2].Task!=Work.TendField;n++) town.Tick(.05f);
+                    if(town.Workers[2].Task!=Work.TendField || town.GrainSeeds!=0 || !Save())
+                        throw new Exception("Named farmer");
+                    StartValley(saved);
+                    SelectSite(1,true);
+                    staffingFarm=true;
+                    toast="";
+                    Shot("FarmStaff");
+                    return ProofAction.Hold;
+                case 527:
+                    for(int n=0;n<800 && town.Workers[3].Task!=Work.Harvest;n++) town.Tick(.05f);
+                    if(town.Workers[3].Task!=Work.Harvest || !town.AssignHut(1,4,true))
+                        throw new Exception("Harvest replacement");
+                    Advance(.05f);
+                    staffHarvest=true;
+                    Shot("HarvestStaff");
+                    return ProofAction.Hold;
+                case 528:
+                    for(int n=0;n<800 && !town.Workers[3].CarriesSeed;n++) town.Tick(.05f);
+                    if(!town.Workers[3].CarriesSeed || town.Available(Good.Grain)!=0 || !Save())
+                        throw new Exception("Physical harvest");
+                    StartValley(saved);
+                    if(town.HutWorker(town.Sites[1],true)!=town.Workers[4]) throw new Exception("Harvester restore");
+                    town.Suspend(1);
+                    Advance(15);
+                    if(town.Available(Good.Grain)!=1 || town.GrainSeeds!=1 || !town.ValidForaging())
+                        throw new Exception("One grain and seed after suspension");
+                    town.Suspend(1);
+                    SelectSite(1,true);
+                    toast="";
+                    Shot("FarmControls");
+                    Debug.Log("VALLEY farm roles, replacement and loaded recovery passed");
+                    return ProofAction.Hold;
+                case 529:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;
