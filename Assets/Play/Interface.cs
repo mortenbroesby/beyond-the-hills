@@ -10,7 +10,6 @@ namespace Hills
             Moss=new Color32(52,79,79,255), Gold=new Color32(225,199,142,255);
         Texture2D morning,morningWide,harvest,nordic;
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
-        Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
         bool orders;
@@ -18,7 +17,6 @@ namespace Hills
         void LoadArt()
         {
             LoadControls();
-            folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
             morning=Resources.Load<Texture2D>("Morning");
             morningWide=Resources.Load<Texture2D>("MorningWide");
             harvest=Resources.Load<Texture2D>("Harvest");
@@ -28,11 +26,7 @@ namespace Hills
 
         void Portrait(int index,float x,float y,float size)
         {
-            index=town.Workers[index].Face;
-            if(index>=Worker.AstridFace && index!=Worker.HeroFace) { Picture(new Rect(x,y,size,size),world.ResidentPortrait(index)); return; }
-            if(index==Worker.HeroFace) { Picture(new Rect(x,y,size,size),world.HeroPortrait); return; }
-            Rect region=ValleyWorld.PortraitRegion(index);
-            Sprite(new Rect(x,y,size,size),folk[index/4],region);
+            Picture(new Rect(x,y,size,size),world.ResidentPortrait(town.Workers[index].Face));
         }
         void Icon(float x,float y,float size,int tile) =>
             Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(tile));

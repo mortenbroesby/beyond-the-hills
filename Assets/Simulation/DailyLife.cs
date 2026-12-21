@@ -337,13 +337,7 @@ namespace Hills
         // Keep Runa and the two hosts outside the resident pool. Cottage membership
         // and workplace appointments both use these stable face identifiers.
         public const int PopulationLimit=16;
-        static readonly string[] Residents={
-            "Marta","Liv","Erik","Signe","Nils","Ida","Oskar","Freja","Astrid",
-            null,null,null,"Tor","Ingrid","Leif","Solveig","Birk","Alva","Rune"
-        };
-        public static bool ResidentFace(int face) =>
-            (uint)face<Residents.Length && Residents[face]!=null;
-        public string VisitorName => ResidentFace(WaitingFace) ? Residents[WaitingFace] : "";
+        public string VisitorName => ResidentFace(WaitingFace) ? ResidentName(WaitingFace) : "";
 
         int NextNeighbour()
         {
@@ -393,7 +387,7 @@ namespace Hills
             int guests=0;
             foreach(var w in Workers)
             {
-                if(!w.Adventurer && (!ResidentFace(w.Face) || w.Name!=Residents[w.Face] ||
+                if(!w.Adventurer && (!ResidentFace(w.Face) || w.Name!=ResidentName(w.Face) ||
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1<<w.Face))!=0) return false;
                 claimed |= 1<<w.Face;

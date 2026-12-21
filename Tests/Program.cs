@@ -7,6 +7,33 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 {
+    var founders=new System.Collections.Generic.HashSet<string>();
+    var slots=Enumerable.Range(0,19).Where(Town.ResidentFace).ToArray();
+    Check(slots.Length==Town.PopulationLimit,"Stable home and trade slots");
+    for(int seed=0;seed<256;seed++)
+    {
+        var t=Town.NewValley(seed);
+        Check(t.Workers[t.Steward].Name=="Liv" && t.Workers[t.Player].Name=="Runa","Stable mayor and hero");
+        foreach(var w in t.Workers.Where(w=>!w.Adventurer)) founders.Add(w.Name);
+        var names=slots.Select(t.ResidentName).ToArray();
+        Check(names.Distinct().Count()==16 && names.Select(n=>Town.Appearance(n).template).Distinct().Count()==16,
+            "No duplicate neighbour or template across founders and invitations");
+    }
+    Check(founders.Count==64,"All 64 neighbours can be founders");
+    var poolTown=Town.NewValley(123,mode:Difficulty.Easy);
+    Check(poolTown.Appoint(2) && poolTown.Steward==2 && poolTown.SetPlanning(false) &&
+        poolTown.SetPlanning(true) && poolTown.Workers[poolTown.Steward].Name=="Liv","Choose a mayor or delegate again");
+    poolTown.SquareOpen=true;
+    poolTown.WaitingFace=Worker.AstridFace;
+    var poolOptions=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+    var restored=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(poolTown,poolOptions),poolOptions);
+    Check(restored.ValidSquare() && restored.VisitorName==poolTown.VisitorName &&
+        restored.Workers.Select(w=>w.Name).SequenceEqual(poolTown.Workers.Select(w=>w.Name)),"Same cast after restore");
+    restored.Workers[0].Name="Liv";
+    Check(!restored.ValidSquare(),"Reject a changed identity");
+    Console.WriteLine("Passed 64 resident identities, mayor choice, unique visitors and restore.");
+}
+{
     var t=Town.NewValley(mode:Difficulty.Easy);
     t.SetPlanning(false);
     var runa=t.Workers[t.Player];

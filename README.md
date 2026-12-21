@@ -261,7 +261,7 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Village square
 
-Select the finished hall in Village to lay a square for one spare plank. Two free neighbours can meet by the benches. Prepare a spare cottage bed and enough supper for one more person before dawn. With eight residents, five loaves cover all nine people. Astrid waits by the hall until you select **Welcome Astrid** there in Village or walk over as Runa and welcome her in person. Check **Meals and homes** for her new address. Keep preparing beds and supper to attract one visitor at a time, up to 16 residents plus Runa. The square checks at dawn. A guest waits through shortages. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
+Select the finished hall in Village to lay a square for one spare plank. Two free neighbours can meet by the benches. Prepare a spare cottage bed and enough supper for one more person before dawn. With eight residents, five loaves cover all nine people. The guest waits by the hall until you select **Welcome** there in Village or walk over as Runa and invite them in person. Check **Meals and homes** for their new address. Keep preparing beds and supper to attract one visitor at a time, up to 16 residents plus Runa. The square checks at dawn. A guest waits through shortages. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
 
 ## Fishing for supper
 
@@ -529,7 +529,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 **3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Switch to Runa and zoom out slightly to see the grove in front of the hall. The [eight residents](captures/PaintedFolk.png), hall, managed firs and bridge use 3D geometry. Workshops still use illustrated surfaces. See the [camera checks](openspec/changes/rotate-village/tasks.md) and [first harvest trial](openspec/changes/try-resident-harvest/tasks.md).
 
-**[Meet the valley](captures/ValleyCast.jpg)** · Four builds and twelve individual designs share Marta’s rig. Compare the eight founding villagers, Astrid, Runa, the surveyor and the merchant. [Rebuild the models and check the lineup](openspec/changes/shape-cozy-cast/tasks.md).
+**[Meet the valley](captures/ValleyCast.jpg)** · This early lineup shows the original designs. Each new valley draws from 64 neighbours, with four unique designs and twelve templates with five variations each. Liv is the default mayor. [Rebuild the models and check the lineup](openspec/changes/shape-cozy-cast/tasks.md).
 
 **Earlier adult resident models** · [All eight at one scale](captures/VillageCast.jpg) · [Marta in portrait](captures/ResidentPortrait.png) · [Walking and carrying](captures/ResidentHeadings.gif) · [Checks and limitations](openspec/changes/refine-village-detail/tasks.md). These are staged player captures. The menu portraits still use the illustrated sheets.
 

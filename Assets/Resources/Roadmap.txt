@@ -121,12 +121,12 @@ A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loa
 ### The cost of a biscuit
 Once the hall has held four loaves, the bakery can make biscuits. Each batch uses two loaves for one biscuit. The recipe stays available when the bread runs low. Spending half of tonight’s bread on a trip for ore is a choice the village will feel.
 
-### Welcome Astrid to the village
-In Village, select the finished hall and spend one spare plank on Village square. When work is quiet, two neighbours can take a break by the benches. The square leaves at least two free workers for other jobs.
+### Welcome a neighbour to the village
+Each valley draws its neighbours from 64 people. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
 
-Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, Astrid visits the square if there’s a spare bed and enough for supper. She waits for an invitation.
+Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, a guest visits the square if there’s a spare bed and enough for supper.
 
-Select the hall and choose Welcome Astrid, or walk there as Runa and welcome her in person. If supplies run short, you can replenish them before you invite her. Astrid takes a vacant bed, joins the workforce and eats at the next supper. Look for her in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you. Tor, Ingrid, Leif, Solveig, Birk, Alva and Rune can follow Astrid. After a departure, a former neighbour can return.
+Select the hall and choose Welcome, or walk there as Runa and invite the guest in person. If supplies run short, you can replenish them before you invite anyone. Your new neighbour takes a vacant bed, joins the workforce and eats at the next supper. Look for their address in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you, up to 16 residents plus Runa. After a departure, a former neighbour can return.
 
 Eight cottages and eight loaves make room and supper for sixteen villagers. Runa keeps her own lodging. Use Next in Meals and homes or Skills and tools to find later arrivals.
 

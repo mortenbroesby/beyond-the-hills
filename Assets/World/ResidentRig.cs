@@ -25,6 +25,7 @@ namespace Hills
         const int Head=(int)Bone.Head;
         static readonly Color Boot=Tint(0x583929), Ivory=Tint(0xead8b8), HeartThread=Tint(0xae8761);
         readonly float stature, waist, shoulders;
+        internal float Stature => stature;
         readonly Vector3 headScale;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
@@ -109,13 +110,16 @@ namespace Hills
 
         internal ResidentRig(int face,string name)
         {
-            var design=Cast[face];
-            stature=design.height;
+            // A slot follows the person through work and housing. Their name
+            // determines the same template in the square, at home and at work.
+            var (template,variant)=Town.ResidentFace(face) ? Town.Appearance(name) : (face,0);
+            var design=Cast[template];
+            stature=design.height*HeightFactor[variant];
             waist=design.waist;
             shoulders=design.shoulders;
             // Keep the approved kerchief silhouette. Give uncovered faces a fuller crown.
-            headScale=face==0 || face==7 || face==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
-            blends=ReadSkin(design.asset);
+            headScale=template==0 || template==7 || template==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
+            blends=ReadSkin(design.asset,variant);
             bind=BindSkin();
             if(face==Worker.HeroFace) TravellingGear(Tint(0x582e20));
             posed=new Vector3[rest.Count];

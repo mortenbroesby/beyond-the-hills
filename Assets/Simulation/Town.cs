@@ -188,7 +188,7 @@ namespace Hills
             Supply.Deposit(Good.Plank,3);
             Supply.Deposit(Good.Stone,2);
             for(int i=0;i<Worker.AstridFace;i++)
-                Workers.Add(new Worker { Name=Residents[i], Face=i });
+                Workers.Add(new Worker { Name=Residents[i][0], Face=i });
             OpenDay();
             Reveal(0,0,13);
             SpaceWorkers(true);
@@ -311,7 +311,7 @@ namespace Hills
             if (enabled && Steward < 0)
             {
                 // Prefer Liv even after a departure changes the roster order.
-                if (Appoint(Workers.FindIndex(w => w.Face == 1))) return true;
+                if (Appoint(Workers.FindIndex(w => w.Face == MayorSlot))) return true;
                 return Appoint(Workers.FindIndex(w => !w.Adventurer && !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
             }
             Temporary = false;

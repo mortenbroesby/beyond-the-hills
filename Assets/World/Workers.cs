@@ -179,12 +179,7 @@ namespace Hills
             }
             HarvestReach=SmoothStep(0,1,workTime/.22f)*SmoothStep(1,0,(workTime-.22f)/.34f);
         }
-        // Original painted head crops stay in the portrait UI.
-        static readonly int[] PortraitX={134,129,127,130,109,113,124,122};
-        public static Rect PortraitRegion(int i) =>
-            new Rect(256+PortraitX[i]-125+48,i%4*256+(i==5 ? 2 : 0),154,154);
-
-        public RenderTexture HeroPortrait { get; private set; }
+        public RenderTexture HeroPortrait => portraits[Worker.HeroFace];
 
         readonly RenderTexture[] portraits=new RenderTexture[ResidentRig.Cast.Length];
         public RenderTexture ResidentPortrait(int face) => portraits[face];
@@ -204,14 +199,13 @@ namespace Hills
                 camera.clearFlags=CameraClearFlags.SolidColor;
                 camera.backgroundColor=Color.clear;
                 camera.orthographic=true;
-                camera.orthographicSize=.177f;
+                camera.orthographicSize=.195f*actor.Model.Stature;
                 camera.nearClipPlane=.1f;
                 camera.farClipPlane=2;
                 camera.transform.rotation=Quaternion.Euler(4,158,0);
-                camera.transform.position=actor.Root.position+Vector3.up*.948f-camera.transform.forward;
+                camera.transform.position=actor.Root.position+Vector3.up*(.91f*actor.Model.Stature)-camera.transform.forward;
                 var portrait=Keep(new RenderTexture(160,160,16));
-                if(actor.Resident.Adventurer) HeroPortrait=portrait;
-                else portraits[actor.Resident.Face]=portrait;
+                portraits[actor.Resident.Face]=portrait;
                 camera.targetTexture=portrait;
                 camera.Render();
             }
@@ -273,7 +267,7 @@ namespace Hills
                     Model=model, Body=Draw("Walk",model.Skin,knit,root),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
-                if(w.Adventurer || (w.Face>=Worker.AstridFace && !portraits[w.Face])) MakePortrait(walkers[i]);
+                if(!portraits[w.Face]) MakePortrait(walkers[i]);
             }
         }
 

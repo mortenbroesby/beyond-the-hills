@@ -124,9 +124,7 @@ namespace Hills
                 {
                     var worker=g.town.Workers[resident];
                     var portrait=g.narrow ? new Rect(left,8,21,21) : new Rect(150,14,44,44);
-                    if(worker.Face>=Worker.AstridFace && !worker.Adventurer) Add<Image>(header,portrait).image=g.world.ResidentPortrait(worker.Face);
-                    else if(worker.Face==Worker.HeroFace) Add<Image>(header,portrait).image=g.world.HeroPortrait;
-                    else Crop(header,portrait,g.folk[worker.Face/4],ValleyWorld.PortraitRegion(worker.Face));
+                    Add<Image>(header,portrait).image=g.world.ResidentPortrait(worker.Face);
                     if(!g.narrow) right=150;
                 }
                 float dayLeft=g.narrow && resident>=0 ? left+19 : left;
