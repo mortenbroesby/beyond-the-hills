@@ -6,12 +6,56 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        // Independent camera and picking sweep. Gameplay entry and saved storage
+        // are exercised through the actual inspectors in CheckNearbyDoors.
+        ProofAction CheckInterior(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginValley(false);
+                toast="";
+                return ProofAction.Hold;
+            }
+            int index=(step-2)/4, turn=(step-2)%4;
+            int kinds=Enum.GetValues(typeof(Kind)).Length;
+            if(index>=kinds+2)
+            {
+                Back();
+                Debug.Log("VALLEY all interiors at four bearings passed");
+                return ProofAction.Finish;
+            }
+            if(turn==0)
+            {
+                if(visit!=null) { CancelPlacement(); Back(); }
+                OpenRoom(RoomVisit.PreviewRoom(town,index));
+            }
+            else world.TurnRoom(1);
+            for(int cell=0;cell<visit.Cells;cell++)
+            {
+                Vector2 pixel=world.RoomPixel(cell);
+                if(pixel.x<0 || pixel.x>=Screen.width || pixel.y<0 || pixel.y>=Screen.height ||
+                    world.FloorCell(pixel)!=cell) throw new Exception($"Interior projection {index} {turn} {cell}");
+            }
+            if(index==(int)Kind.Hall && turn==3)
+            {
+                placing=Furnishing.Store;
+                RoomTap(world.RoomPixel(visit.Width+visit.Width/2));
+                if(canPlacePiece || roomHint!="Keep the work area clear") throw new Exception("Fixed table");
+                Advance(.05f);
+            }
+            string name=visit.Merchant ? "Post" : visit.Ruin!=null ? "Cabin" : visit.House.Kind.ToString();
+            Shot($"Room{name}{turn}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRoomLayouts()
         {
             switch(frame)
             {
                 case 420:
-                    for(int cell=0;cell<RoomVisit.Cells;cell++) visit.Remove(cell);
+                    for(int cell=0;cell<visit.Cells;cell++) visit.Remove(cell);
                     if(!visit.Place(40,Furnishing.Chest) || !visit.Place(32,Furnishing.Chest))
                         throw new Exception("Adjacent chest layout");
                     bool overlappingPick=false;
@@ -33,8 +77,8 @@ namespace Hills
                     Advance(.05f);
                     placing=Furnishing.Bed;
                     RoomTap(Vector2.zero);
-                    RoomTap(world.RoomPixel(RoomVisit.Door));
-                    if(placing!=Furnishing.Bed || !visit.Open(RoomVisit.Door) || visit.Feet!=67 || canPlacePiece) throw new Exception("Room bounds");
+                    RoomTap(world.RoomPixel(visit.Door));
+                    if(placing!=Furnishing.Bed || !visit.Open(visit.Door) || visit.Feet!=67 || canPlacePiece) throw new Exception("Room bounds");
                     Advance(.05f);
                     RoomTap(world.RoomPixel(18));
                     if(!canPlacePiece || visit.Count!=0) throw new Exception("Preview changed floor");
@@ -63,7 +107,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 422: case 423: case 424: case 425:
                     world.TurnRoom(1);
-                    for(int tile=0;tile<RoomVisit.Cells;tile++)
+                    for(int tile=0;tile<visit.Cells;tile++)
                         if(world.FloorCell(world.RoomPixel(tile))!=tile) throw new Exception("Room projection");
                     RoomTap(world.ChestLidPixel(79));
                     if(selectedFurniture!=79) throw new Exception("Chest lid picking");
@@ -99,7 +143,7 @@ namespace Hills
                     visit.Remove(37);
                     var outsideRotation=world.View.transform.rotation;
                     world.TurnRoom(1);
-                    RoomTap(world.RoomPixel(RoomVisit.Door));
+                    RoomTap(world.RoomPixel(visit.Door));
                     if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
                     if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[18]!=Furnishing.None)
                         throw new Exception("Room exit");
@@ -193,8 +237,8 @@ namespace Hills
                             throw new Exception("Visit "+door.Kind);
                         if(door.Kind==Kind.Hall || door.Kind==Kind.Warehouse)
                         {
-                            RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
-                            if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
+                            RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                            if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Store selection");
                             UseFurniture();
                             if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Store access");
                             Back();

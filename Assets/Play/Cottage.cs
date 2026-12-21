@@ -45,7 +45,7 @@ namespace Hills
             roomGoal=-1;
             Deselect();
             Open(Panel.Room);
-            world.ShowRoom(town.Workers[town.Controlled]);
+            world.ShowRoom(town.Workers[town.Controlled],room);
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
@@ -89,25 +89,27 @@ namespace Hills
             roomHint="";
             if(placing!=Furnishing.None)
             {
-                int side=RoomVisit.Side;
-                previewCell=Mathf.Min(cell/side,side-RoomVisit.Height(placing))*side+Mathf.Min(cell%side,side-2);
+                int side=visit.Width;
+                previewCell=Mathf.Min(cell/side,visit.Rows-RoomVisit.Height(placing))*side+Mathf.Min(cell%side,side-2);
                 canPlacePiece=visit.Place(previewCell,placing,preview:true);
-                if(!canPlacePiece) roomHint="Keep the door, paths and furniture clear";
+                if(!canPlacePiece) roomHint=visit.WorkArea(previewCell) || visit.WorkArea(previewCell+1)
+                    ? "Keep the work area clear" : "Keep the door, paths and furniture clear";
                 return;
             }
-            if(visit.Merchant && (cell==RoomVisit.SurveyorCell || visit.Anchor(cell)>=0))
+            if(visit.Merchant && (cell==visit.HostCell || visit.WorkArea(cell) || visit.Anchor(cell)>=0))
             {
                 MeetMerchant();
                 return;
             }
             if(!visit.Open(cell))
             {
+                if(visit.WorkArea(cell)) roomHint=$"Fixed work area · {visit.Width} × {visit.Rows} room";
                 selectedFurniture=visit.Anchor(cell);
                 roomGoal=-1;
                 return;
             }
             selectedFurniture=-1;
-            if(cell==RoomVisit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
+            if(cell==visit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
             else roomGoal=cell;
         }
 

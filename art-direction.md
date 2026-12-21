@@ -98,6 +98,25 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 3. Keep the same world units, assets, pose anchors and animation phase throughout zoom. Test a live delivery behind a tree and a roof, at a bank and across a slope. Check boots, hidden parts of the load, emergence, selection, panning, follow and centre. A change in height alone must not reverse the walk.
 4. Use original reusable components. Save source sheets or meshes, scale, facing, pivots, import settings and placement inputs. Automate repeatable extraction and alignment. Regenerate and place one variant without asking the owner to mask or reposition it. Review it in the game. Never use a flattened concept as terrain or a menu with invisible click targets.
 
+## Building interiors
+
+Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a fishing hut. The table, boat or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
+
+| Floor | Mac player captures | Identifying details |
+| --- | --- | --- |
+| 7×7 | [Fisher hut](captures/Interiors/Fishery.png) · [Forager](captures/Interiors/Forager.png) | Clinker boat and net, herbs and mortar |
+| 7×9 | [Windmill](captures/Interiors/Windmill.png) | Hopper, stones and gears |
+| 9×7 | [Kiln](captures/Interiors/Kiln.png) | Brickwork and bellows |
+| 9×9 | [Cottage](captures/Interiors/Cottage.png) · [Lost cabin](captures/Interiors/Cabin.png) · [Forester](captures/Interiors/Forester.png) | Quilt and beds, skis and map, young trees |
+| 11×7 | [Hauling post](captures/Interiors/HaulingPost.png) | Wheel, coiled rope and scales |
+| 11×9 | [Woodcutter](captures/Interiors/Woodcutter.png) · [Sawmill](captures/Interiors/Sawmill.png) · [Carpenter](captures/Interiors/Carpenter.png) | Chopping block, saw rollers, joiner’s vise |
+| 11×9 | [Bakery](captures/Interiors/Bakery.png) · [School](captures/Interiors/School.png) · [Trading post](captures/Interiors/Post.png) | Oven and mixing bowl, chalkboard and desk, striped awning and counter |
+| 11×9 | [Warehouse](captures/Interiors/Warehouse.png) · [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Winch, stone cart, hearth and anvil |
+| 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
+| 13×11 | [Hall](captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
+
+The [portrait hut](captures/Interiors/HutPortrait.png) and [hall placement view](captures/Interiors/Placement.png) show the scale difference relative to Runa. The player scenario `interiors` checks all floor centres at four bearings for each room.
+
 ## First interaction
 
 These are the current interaction requirements and visual baseline. Menu and interface appearance are under review above.
