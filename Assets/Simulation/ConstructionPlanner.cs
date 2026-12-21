@@ -190,7 +190,7 @@ namespace Hills
             if((facts & food)==food && beds>0)
             {
                 if(beds>=population) return (Kind.Hall,-1,false,"Everyone is housed. All workshops are open.");
-                if(beds>=2*day) return (Kind.Cottage,-1,false,"Next cottage tomorrow. Two beds per home.");
+                if(beds>=2*day) return (Kind.Cottage,-1,false,"Next cottage tomorrow.");
                 goal|=Fact(Kind.Cottage);
             }
             Kind project=PlanBuild(facts,goal,delayed);

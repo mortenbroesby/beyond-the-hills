@@ -27,6 +27,7 @@ namespace Hills
                 foreach(var stack in chest.Slots) if(!stack.Empty) Leave(stack.Good,stack);
             }
             if(s.Furnished) Leave(Good.None,set:true);
+            if(s.Bunks) Leave(Good.None,set:true);
             for(int i=0;i<s.Baskets;i++) Leave(Good.None);
             if(s.Kind==Kind.Farm && s.Ready==Good.Grain) GrainSeeds++;
             if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
