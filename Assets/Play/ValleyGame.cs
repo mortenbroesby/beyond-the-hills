@@ -182,7 +182,7 @@ namespace Hills
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
             if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
-            if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
+            if(panel==Panel.Forge && narrow && recipeDetail) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);

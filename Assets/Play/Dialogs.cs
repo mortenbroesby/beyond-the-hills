@@ -53,7 +53,7 @@ namespace Hills
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Overview=>"Village overview",Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
-                Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
+                Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
@@ -117,7 +117,7 @@ namespace Hills
             }
         }
 
-        static string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : (w.IronTool?"Iron ":"")+w.Gear;
+        static string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : ItemName(w.Slots[w.Equipped]);
 
         int neighbour;
         void Trades(float x,float y,float width)

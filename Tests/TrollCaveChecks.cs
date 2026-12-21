@@ -20,6 +20,24 @@ static class TrollCaveChecks
     public static void Run()
     {
         var t=Town.NewValley();
+        t.ReleaseControl();
+        Check(t.EnterMappedCave() && t.CaveMove(-3,13),"Approach copper");
+        t.Tick(3);
+        Check(t.Cave.Outcrop==0 && !t.MineCaveCopper(),"Walking or empty hands never mine");
+        var caveMiner=t.Workers[t.Adventurer];
+        caveMiner.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Count=1};
+        caveMiner.Equipped=0;
+        var packed=Restore(t);
+        Array.Fill(packed.Workers[packed.Adventurer].Slots,new PackSlot{Tool=Gear.Pickaxe,Count=1});
+        Check(!packed.MineCaveCopper() && packed.Cave.MinedMask==0,"Full pack");
+        Check(t.MineCaveCopper() && t.CaveMove(-3,13) && t.Cave.CopperTicks==0 && t.Cave.MinedMask==0,"Cancel swing");
+        Check(t.MineCaveCopper() && !t.MineCaveCopper(),"Single swing");
+        t.Tick(.5f);
+        t=Restore(t);
+        t.Tick(4);
+        Check(t.Workers[t.Adventurer].Count(Good.Copper)==2 && t.Cave.MinedMask==1 && !t.MineCaveCopper(),"Complete once");
+        t.LeaveCave();
+        Check(t.EnterMappedCave() && t.Cave.MinedMask==1,"Persist depletion");
         foreach(var map in Enum.GetValues<Valley>())
         foreach(var mode in Enum.GetValues<Difficulty>())
         {
