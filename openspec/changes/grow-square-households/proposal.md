@@ -14,3 +14,7 @@ Across eight Normal spring openings Liv stopped at eight beds despite five suppe
 ## 3c.ii · Make a stalled welcome actionable
 
 At 31 residents the manual seed 7 valley had 32 beds and only 13 of the needed 16 loaves. Growth announced success. Show what extra food is needed before recommending another guest, keep the relevant study in reach and measure the playable crowd.
+
+## 3c.iv · Weigh the next study
+
+Show the labour still needed for each milestone and its specific outcome. Measure the opportunity against keeping the worker available in an ordinary village.

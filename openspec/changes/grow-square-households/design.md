@@ -21,3 +21,9 @@ Use real settlement starts, deliberate site choices, ordinary stock and clock, n
 ## 3c.ii · Next welcome and full goal
 
 Decisions 13, 16–18, 20, 23 and 27. Use the same mixed stored food and loaf rounding as Welcome. Exclude the opening pack, undelivered bread and privately held items. Show missing loaves for the selected population and distinguish the immediate next person. Keep current residents covered when the requested size is already exceeded. Retain the existing studies and bread chain without ordering, learning or admitting on navigation. Compare real rendered frame intervals with a fixed camera and time step in the Mac proof, including ordinary growth and the stress save. Report limits on extrapolation.
+
+## Milestone comparisons
+
+Decisions 13, 16–18, 20, 23 and 27. Keep the four study suggestions and point to existing actions. Sum outstanding ticks through the prerequisite chain and convert once to normal speed. State on-site school time separately from travel and construction. Explain direct effects without guaranteeing increased bread, happiness or productivity. Keep shortages actionable.
+
+Grow ordinary settlements, split at each milestone, fund school and follow-up orders normally, and compare equal time with an unstudied branch. Include a second map and difficulty, save/replay, withheld welcome and negative outcomes. Retain the same pace, roles and invitations.

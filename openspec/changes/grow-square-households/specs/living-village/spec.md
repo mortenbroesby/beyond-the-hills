@@ -52,3 +52,18 @@ Growth SHALL distinguish finished beds from food readiness and link to an invest
 #### Scenario: Compare a busy village
 - **WHEN** an ordinary valley reaches 32 neighbours
 - **THEN** compare frame intervals and movement in the rendered village with the 32-person fixture at the same camera scale on both layouts
+
+### Requirement: Weigh the next study
+Growth SHALL show remaining school labour and a specific reason to pursue each milestone.
+
+#### Scenario: An unfinished study path
+- **WHEN** a player chooses a bed goal with unfinished prerequisites
+- **THEN** the panel accounts for partial study and all outstanding prerequisites at normal speed and previews the relevant benefit without assigning a worker
+
+#### Scenario: A completed opportunity
+- **WHEN** the milestone study is learned
+- **THEN** Growth shows completion and identifies the next use without implying a free building, guaranteed production or automatic happiness
+
+#### Scenario: Compare a working village
+- **WHEN** the same village tries a study and continues without it for equal time
+- **THEN** record labour, actual output or delivered benefit and supper coverage at all four milestones, including unchanged or worse outcomes

@@ -58,3 +58,9 @@ Both layouts passed growth, families and square. At zoom 12 around 09:00 measure
 Both layouts showed 37.8 tiles of summed foot movement and 653 pair observations below 0.42 tile in the ordinary run, versus 61.3 and zero in the fixture. Count each awake pair once per sample using foot positions. Shared route coordinates would exaggerate contact. These morning samples include proof overhead and different settlement layouts. They indicate crowding to investigate near the hall, without isolating the cost of any one route. Physical phones, other maps, full playthrough and the economic benefits of each suggested study remain unverified.
 
 [Release v184](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50882873189) deployed 60262a9 including #158. [Public browser checks](https://github.com/mortenbroesby/beyond-the-hills/pull/159) confirmed the bed goal, bread chain, return and clear actions, plus starting and stopping the family trial, with desktop mouse and simulated portrait touch. The full growth proof remains local.
+
+## 3c.iv · Weigh the next study
+
+- [ ] 1. Compare ordinary matched villages at four milestones. Check costs, delivery, recovery and a second map and difficulty.
+- [ ] 2. Show remaining prerequisite time and practical effects on Growth. Test both player layouts.
+- [ ] 3. Record simulation, Lab, release checks and open tuning questions.
