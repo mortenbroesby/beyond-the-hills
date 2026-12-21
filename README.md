@@ -128,7 +128,7 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. When she is idle, [**Choose work**](captures/RunaWork.png) sets a repeating activity. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
+- **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. When she is idle, open [**Choose work**](captures/RunaWork.png) for a single action or a routine. Beside an entrance the button reads **Work**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
 - Tap **Village** at the top for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap stocks for details, **Build** to preview a workshop or a site on the map to inspect it. **More → Buildings** lists sites, including paused work.
 
 Pinch or scroll to change the view. Keep steering or tap a destination at any distance. Tap **Village** to plan from the same view. Tap **Runa** to move the camera back to her at your current zoom. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
@@ -274,7 +274,7 @@ Select the finished hall in Village to lay a square for one spare plank. Two fre
 
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall serves fresh fish first, then smoked portions, then bread. Packed supper leaves the portions for another day.
 
-- **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
+- **Resident** · Tap **Choose work → Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
 - **Inspect the fisherman** · [View the cast](captures/InspectFisher.png) without interrupting the catch. Tap **Runa** to go fishing yourself.
 
@@ -308,20 +308,20 @@ For a five-step first harvest, choose **Tools → Tutorials → First harvest** 
 
 These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → Tutorials → First harvest**. The setting is saved with the valley.
 
-**Let a resident choose the next task.** Tap **Hold** to end a routine. When idle, tap **Choose work**.
+**Give Runa a routine.** Open **Choose work** and pick a job in the lower section. Tap **Hold** to end the routine.
 
 | Focus | What happens |
 | --- | --- |
 | Garden | Gather wild seeds, find clear soil, plant, wait for ripeness and bring the grain home. |
 | Harvest | Pick reachable ripe meadow grain, deliver it and look for another crop. |
 | Gather | Collect discovered wild seed patches without planting them. Explore to reveal more. |
-| Fish | Walk to a known bank, fish, bring the catch home for supper and go out again. |
+| Keep fishing | Walk to a known bank, fish, bring the catch home for supper and go out again. |
 
 Work pauses overnight. Steering interrupts an approach. A load already on its way home finishes its trip. Village farms keep their own workers.
 
-**Try working in [free play](captures/FreeResident.png).** Choose **Hold** to garden by hand. If Runa has already found seed, use **Sow** directly. Otherwise tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant** starts the walk and costs one seed on arrival. Steer away before arrival to cancel without spending a seed.
+**Try working in [free play](captures/FreeResident.png).** Open **Choose work → Find seeds** and confirm **Gather**. When Runa has seed, open **Choose work → Sow** and tap the ground to adjust the preview. **Plant** starts the walk and costs one seed on arrival. Steer away before arrival to cancel without spending a seed.
 
-**Sow a row.** Tap [**Seeds**](captures/SeedChoices.png) and **Hoe a row**. Choose the first square and confirm to prepare up to three clear squares along the grid. Hoeing costs no seed. Choose **Crops**, pick a variety and tap [**Sow 3**](captures/PreparedRow.png) to plant the row. The count shrinks with available seed and prepared ground. Walk away to stop. Finished squares stay planted. **Plant** also works on a single unprepared square.
+**Sow a row.** Tap [**Choose work → Seeds**](captures/SeedChoices.png) and **Hoe a row**. Choose the first square and confirm to prepare up to three clear squares along the grid. Hoeing costs no seed. Choose **Crops**, pick a variety and tap [**Sow 3**](captures/PreparedRow.png) to plant the row. The count shrinks with available seed and prepared ground. Walk away to stop. Finished squares stay planted. **Plant** also works on a single unprepared square.
 
 Each crop costs one seed. Wheat and barley share grain seed with village farms. Runa starts with three mixed seeds and finds two more in each wild patch. Tap a [ripe crop](captures/TurnipRow.png) and **Harvest** to bring it home, or choose **Harvest** as Runa's work focus. Each delivery returns one matching seed.
 
@@ -408,7 +408,7 @@ All paid planks and stones, public contents and workshop stock wait [by the gate
 
 You start with four grain seeds and three fir seeds. Check [Hall stores](captures/PackStores.png) in your pack or [Goods](captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 54 seconds at 1× to mature.
 
-Choose **Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
+Tap **Choose work → Find seeds** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
 
 Choose **[Fell fir](captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. On the [last strike](captures/FirCut.gif) the trunk tips over and wood chips scatter. Reduced motion skips the fall and chips. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 

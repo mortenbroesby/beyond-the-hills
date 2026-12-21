@@ -1,11 +1,82 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckWorkMenu(int step)
+        {
+            void Press(string title)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(title) ?? throw new Exception("Missing work action "+title));
+                RefreshScreen();
+            }
+            void Folded()
+            {
+                RefreshScreen();
+                if(choosingWork || hitLayer.Q<ScreenAction>("Choose work")==null ||
+                   hitLayer.Q<ScreenAction>("Find seeds")!=null || hitLayer.Q<ScreenAction>("Seeds")!=null ||
+                   hitLayer.Q<ScreenAction>("Fish")!=null) throw new Exception("Work shortcuts visible while walking");
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Normal;
+                    BeginRunaProof(false);
+                    Folded();
+                    Shot("FreeResident");
+                    break;
+                case 2:
+                    Press("Choose work");
+                    if(!choosingWork || town.Independent || town.HasTarget) throw new Exception("Opening assigned work");
+                    Shot("RunaWork");
+                    break;
+                case 3:
+                    Press("×");
+                    Folded();
+                    Press("Choose work");
+                    Press("Find seeds");
+                    if(choosingWork || gardenTool!=PlotKind.Gather || !gardenCell.HasValue || town.HasTarget)
+                        throw new Exception("Wild seed preview");
+                    break;
+                case 4:
+                    Choose(PlotKind.Walk);
+                    Press("Choose work");
+                    Press("Seeds");
+                    if(!choosingCrop || choosingWork || town.HasTarget) throw new Exception("Seed picker");
+                    break;
+                case 5:
+                    Choose(PlotKind.Walk);
+                    Press("Choose work");
+                    Press("Sow");
+                    if(choosingWork || gardenTool!=PlotKind.Plant || town.HasTarget) throw new Exception("Sow preview");
+                    break;
+                case 6:
+                    Choose(PlotKind.Walk);
+                    Press("Choose work");
+                    Press("Keep fishing");
+                    if(!town.Independent || town.Focus!=ResidentFocus.Fish || choosingWork) throw new Exception("Fishing routine");
+                    town.Hold();
+                    break;
+                case 7:
+                    Press("Choose work");
+                    RequestVillage();
+                    ExecuteMap(MapCommand.Role,0);
+                    Folded();
+                    Press("Choose work");
+                    Press("Fish");
+                    if(choosingWork || town.Independent || !town.HasTarget && town.Workers[town.Player].Task!=Work.Fishing)
+                        throw new Exception("One cast");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckExplorationAndLessons()
         {
             switch(frame)

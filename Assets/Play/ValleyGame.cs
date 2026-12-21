@@ -146,6 +146,7 @@ namespace Hills
         void Open(Panel p)
         {
             requested=default;
+            choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Setup) appointMayor=null;
             if(p==Panel.Construct) buildOffset=0;
@@ -185,6 +186,7 @@ namespace Hills
             if(panel==Panel.Forge && narrow && recipeDetail && !metalwork) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
             if(orders) { orders=false; return; }
+            if(choosingWork) { choosingWork=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
@@ -421,7 +423,7 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map) choosingWork=false;
+            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) choosingWork=false;
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;

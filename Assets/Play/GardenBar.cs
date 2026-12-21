@@ -38,18 +38,46 @@ namespace Hills
 
         void WorkChoices(float x,float y)
         {
-            Card(x,y,232,155);
-            Label(x+8,y+3,164,45,"Work focus",18,true,Gold);
-            if(Button(x+181,y+4,44,"×",size:22)) choosingWork=false;
+            Card(x,y,232,286);
+            Label(x+8,y+3,164,45,"Do once",18,true,Gold);
+            if(Button(x+181,y+4,44,"×",size:22)) { choosingWork=false; return; }
+            if(Button(x+7,y+50,107,"Find seeds",size:16)) { SeedChoice(PlotKind.Gather); return; }
+            if(Button(x+118,y+50,107,"Seeds",size:16))
+            {
+                SeedChoice(PlotKind.Plant);
+                choosingCrop=true;
+                return;
+            }
+            if(Button(x+7,y+99,107,"Sow",false,town.Seeds(seed)>0,16)) { SuggestPlot(); return; }
+            if(Button(x+118,y+99,107,"Fish",size:16))
+            {
+                choosingWork=false;
+                if(!town.FishFromShore()) Notice("Explore closer to a shore to fish.");
+                return;
+            }
+            Label(x,y+145,232,36,"Repeat",17,true,Gold);
             void Job(int column,int row,ResidentFocus focus,string name)
             {
-                if(Button(x+7+column*111,y+50+row*49,107,name,size:16) && town.SetFocus(focus))
+                if(Button(x+7+column*111,y+182+row*49,107,name,size:15) && town.SetFocus(focus))
                     choosingWork=false;
             }
             Job(0,0,ResidentFocus.Garden,"Garden");
             Job(1,0,ResidentFocus.Harvest,"Harvest");
             Job(0,1,ResidentFocus.Gather,"Gather");
-            Job(1,1,ResidentFocus.Fish,"Fish");
+            Job(1,1,ResidentFocus.Fish,"Keep fishing");
+        }
+
+        void WorkKey(float x,float y)
+        {
+            Card(x,y,232,54);
+            var nearby=town.NearbyBuilding();
+            if(nearby==null)
+            {
+                if(Button(x+6,y+5,220,"Choose work",size:17)) choosingWork=true;
+                return;
+            }
+            if(Button(x+6,y+5,154,"Enter "+RoomName(nearby),true,size:15)) EnterRoom(nearby);
+            if(Button(x+164,y+5,62,"Work",size:15)) choosingWork=true;
         }
 
         bool SeedBar => Personal && gardenTool is PlotKind.Plant or PlotKind.Sapling or PlotKind.Harvest or PlotKind.Gather or PlotKind.Hoe;
@@ -284,13 +312,13 @@ namespace Hills
                 FieldResult(GrainReceipt);
         }
 
-        // Two separate choices. The first inspects a crop or locates wild seed.
-        // The second previews soil. Neither one can issue an order.
         void HarvestShortcuts()
         {
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
+            bool available=!town.HeadingUnderground && !town.Independent && worker.Task==Work.Manual && !town.HasTarget;
+            if(available && choosingWork) { WorkChoices(x,H-374); return; }
             if(town.GuidingHero && town.Contract==ContractState.Carrying)
             {
                 if(town.AtHall)
@@ -300,7 +328,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
                     return;
                 }
-                if(TrailButton(x,y-52,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
+                if(TrailButton(x,y-111,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
             }
             if(town.GuidingHero && town.Survey==SurveyState.Searching)
             {
@@ -311,7 +339,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
                     return;
                 }
-                if(town.Contract!=ContractState.Carrying && TrailButton(x,y-52,232,"Surveyor trail")) ReadTrail();
+                if(town.Contract!=ContractState.Carrying && TrailButton(x,y-111,232,"Surveyor trail")) ReadTrail();
             }
             if(town.AtPost)
             {
@@ -320,38 +348,16 @@ namespace Hills
                 if(Button(x+9,y+42,214,"Trade & contracts",true)) ShowPost();
                 return;
             }
-            if(!town.HeadingUnderground)
+            if(!town.HeadingUnderground && town.Independent)
             {
-                if(town.Independent)
-                {
-                    bool busy=town.HasTarget || worker.Task!=Work.Manual;
-                    float top=busy ? y+34 : y-59;
-                    Card(x,top,232,54);
-                    string job=worker.Catch ? "Bringing fish home" : worker.PersonalGrain ? "Bringing grain home" :
-                        worker.Task==Work.Fishing ? worker.Status : town.GardenIntent;
-                    Label(x+5,top+3,148,48,job,15,true,Gold);
-                    if(Button(x+158,top+5,68,"Hold",size:15)) town.Hold();
-                    if(busy) return;
-                }
-                else if(worker.Task==Work.Manual && !town.HasTarget)
-                {
-                    if(choosingWork) { WorkChoices(x,y-59); return; }
-                    Card(x,y-59,232,54);
-                    var nearby=town.NearbyBuilding();
-                    if(nearby==null)
-                    {
-                        if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
-                    }
-                    else
-                    {
-                        if(Button(x+6,y-54,154,"Enter "+RoomName(nearby),true,size:15))
-                        {
-                            EnterRoom(nearby);
-                            return;
-                        }
-                        if(Button(x+164,y-54,62,"Work",size:15)) choosingWork=true;
-                    }
-                }
+                bool busy=town.HasTarget || worker.Task!=Work.Manual;
+                float top=busy ? y+34 : y-59;
+                Card(x,top,232,54);
+                string job=worker.Catch ? "Bringing fish home" : worker.PersonalGrain ? "Bringing grain home" :
+                    worker.Task==Work.Fishing ? worker.Status : town.GardenIntent;
+                Label(x+5,top+3,148,48,job,15,true,Gold);
+                if(Button(x+158,top+5,68,"Hold",size:15)) town.Hold();
+                if(busy) return;
             }
             if(worker.Task!=Work.Manual || town.HasTarget)
             {
@@ -371,6 +377,7 @@ namespace Hills
                 var place=town.Lead(i);
                 if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind))) continue;
                 Card(x,y,232,96);
+                if(available) WorkKey(x,y-59);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
                     place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
@@ -379,45 +386,36 @@ namespace Hills
             Plot crop=null;
             foreach(var bed in town.Plots)
                 if(bed.Kind==PlotKind.Plant && (crop==null || bed.Growth>crop.Growth)) crop=bed;
-            bool seeds=town.Seeds(seed)>0;
-            var patch=town.Finds.Find(f=>town.Known(f.X,f.Z) && !town.AcrossRiver(f.X,f.Z));
-            bool gather=patch!=null && (!seeds || !town.FoundSeeds && crop==null);
-            bool ripe=crop!=null && crop.Ripe;
             bool packed=worker.FreshGrain>0;
-            bool inspect=ripe || crop!=null && !seeds && !gather;
             bool report=age<resultUntil && fieldResult.Length>0;
+            if(crop==null && !packed)
+            {
+                if(report)
+                {
+                    Card(x,y,232,40);
+                    Label(x+5,y+4,222,32,fieldResult,15,true,Gold);
+                }
+                if(available) WorkKey(x,y+42);
+                return;
+            }
+            if(available) WorkKey(x,y-59);
+            bool ripe=crop!=null && crop.Ripe;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
-                ripe ? "Ready to harvest" : crop!=null ? $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s" :
-                seeds || gather ? $"{seed}  ·  {town.Seeds(seed)} seeds" : "Explore for wild seeds";
+                ripe ? "Ready to harvest" : $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s";
             string action=packed ? town.AtHall ? "Give 1 grain" : "Go home" :
-                inspect ? ripe ? "Harvest" : "View crop" : gather ? "Find seeds" :
-                seeds ? (crop==null ? "Sow" : "Sow next") : "Open pack";
+                ripe ? "Harvest" : "View crop";
             Card(x,y,232,96);
             if(packed || ripe) Icon(x+10,y+6,32,3);
-            else Emblem(x+10,y+6,32,gather ? 12 : 5);
+            else Emblem(x+10,y+6,32,5);
             Label(x+40,y+5,184,32,title,15,true,report || ripe ? Gold : Cream);
-            if(crop!=null && !packed)
+            if(!packed)
             {
                 Box(new Rect(x+12,y+36,208,4),Ink,2);
                 Box(new Rect(x+12,y+36,208*crop.Growth,4),ripe ? Gold : new Color32(167,201,97,255),2);
             }
-            if(Button(x+116,y+43,60,"Seeds",size:15,h:45))
-            {
-                SeedChoice(PlotKind.Plant);
-                choosingCrop=true;
-                return;
-            }
-            if(Button(x+179,y+43,46,"Fish",size:15,h:45))
-            {
-                if(!town.FishFromShore()) Notice("Explore closer to a shore to fish.");
-                return;
-            }
-            if(!Button(x+7,y+43,106,action,true,true,15,45)) return;
+            if(!Button(x+7,y+43,218,action,true,true,16,45)) return;
             if(packed) { if(town.AtHall) GiveGrain(); else BringGrainHome(); }
-            else if(inspect) PreviewCrop(crop);
-            else if(gather) PreviewSeeds(patch);
-            else if(seeds) SuggestPlot();
-            else Open(Panel.Pack);
+            else PreviewCrop(crop);
         }
 
         void PreviewSeeds(WildFind patch)
