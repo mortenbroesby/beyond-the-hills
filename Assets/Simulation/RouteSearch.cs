@@ -5,15 +5,14 @@ namespace Hills
 {
     public partial class Town
     {
-        // Only scratch buffers survive a query. Town and preview roads are
-        // arguments so the next search can safely use a different world.
+        // Only scratch buffers survive a query. Town is an argument so the next search can safely use a different world.
         sealed class RouteSearch
         {
             readonly RouteFrontier open = new();
             readonly int[] distances = new int[Cells], previous = new int[Cells], stamp = new int[Cells];
             int search;
 
-            public int Find(Town town, int start, int end, List<int> path, bool stroll, int[] roads)
+            public int Find(Town town, int start, int end, List<int> path, bool stroll)
             {
                 path?.Clear();
                 if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
@@ -31,7 +30,7 @@ namespace Hills
                     (CellX(start)-town.RiverX(CellZ(start)))*(CellX(end)-town.RiverX(CellZ(end)))<0)) return -1;
                 stamp[start]=search;
                 distances[start] = 0;
-                // A paved step is the lowest possible cost. On opposite banks
+                // Keep the original lower bounds for deterministic route ties. On opposite banks
                 // use the cheapest lower bound over all finished decks.
                 int ex=CellX(end), ez=CellZ(end);
                 int Estimate(int cell)
@@ -73,7 +72,7 @@ namespace Hills
                         int dx=CellX(next)-CellX(cell);
                         if(dx!=0 && Math.Abs(direction)!=1 &&
                             (Blocked(cell+dx) || Blocked(next-dx))) continue;
-                        int distance = distances[cell] + town.Cost(cell,next,stroll,roads);
+                        int distance = distances[cell] + town.Cost(cell,next,stroll);
                         if (stamp[next]==search && distance >= distances[next]) continue;
                         stamp[next]=search;
                         previous[next] = cell;

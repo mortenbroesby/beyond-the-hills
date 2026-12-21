@@ -26,12 +26,12 @@ static class PlannerTests
         var guest = t.Workers[i];
         Check(guest.SiteIndex == 2, "Cheaper round trip beats the first available gate");
         t.Tick(.15f);
-        Check(guest.Steps > 0 && t.BuildRoad(0,1,-8,1), "Build a faster route mid-step");
+        Check(guest.Steps > 0 && t.BuildRoad(0,1,-8,1), "Decorate the other route mid-step");
         var options = new JsonSerializerOptions { IncludeFields = true };
         string Save(Town town) => JsonSerializer.Serialize(town, options);
         var replay = JsonSerializer.Deserialize<Town>(Save(t), options);
         t.Tick(.65f);
-        Check(guest.SiteIndex == 1 && guest.X < 1 && guest.X > 0, "Change destination at the next node");
+        Check(guest.SiteIndex == 2 && guest.X > 1, "Decorative paving preserves the destination and direction");
         t.Tick(5.5f);
         Check(guest.Timer > 60 && guest.Status.Contains("Resting"), "Take a full break when time allows");
         t.Tick(7);
@@ -44,7 +44,7 @@ static class PlannerTests
         Check(resident.Workers[0].SiteIndex == 1, "A modest detour to rest at home");
         Check(resident.BuildRoad(-5,1,0,1), "Road arrives before departure");
         resident.Tick(.05f);
-        Check(resident.Workers[0].SiteIndex == 2, "Reconsider a planned trip before the first step");
+        Check(resident.Workers[0].SiteIndex == 1, "Paving does not lure a resident away from home");
 
         var late = Outing(-6, 3120); // 280 ticks left, including 180 walking.
         late.Tick(91*.05f);
@@ -55,6 +55,6 @@ static class PlannerTests
         var far = Outing(-8, 3120);
         far.Tick(.05f);
         Check(far.Workers.All(w => w.Task == Work.Idle), "Decline a trip with no feasible return");
-        Console.WriteLine("Passed outing costs, road replanning, replay, short visit and supper deadline.");
+        Console.WriteLine("Passed outing costs, decorative roads, replay, short visit and supper deadline.");
     }
 }

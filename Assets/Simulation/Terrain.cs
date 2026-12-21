@@ -66,8 +66,8 @@ namespace Hills
             return true;
         }
 
-        public int Climb(int x,int z,int nextX,int nextZ,bool paved) =>
-            Max(0,Rise(nextX,nextZ)-Rise(x,z))*(paved ? 2 : 5);
+        public int Climb(int x,int z,int nextX,int nextZ) =>
+            Max(0,Rise(nextX,nextZ)-Rise(x,z))*5;
 
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t)

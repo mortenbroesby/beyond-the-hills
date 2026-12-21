@@ -72,7 +72,7 @@ Compare time spent waiting for flour, bringing it to the oven and waiting for a 
 | --- | --- | --- |
 | [River Meadow](captures/TerrainMeadow.png) | Open fields and short, level hauls | Standard supplies. Secure more stone for the second workshop that needs it. |
 | [Pine Steps](captures/TerrainPine.png) | Three logs ready for the sawmill | Keep the central strip for busy workshops or build on the shelves above it. |
-| [Stone Crown](captures/TerrainCrown.png) | Two extra stone cover the windmill and bakery together with your starting two | Follow the river north from the high hall to the [sea](captures/Coast.png). A paved climb speeds up the return. |
+| [Stone Crown](captures/TerrainCrown.png) | Two extra stone cover the windmill and bakery together with your starting two | Follow the river north from the high hall to the [sea](captures/Coast.png). Uphill walks take longer. |
 | [Willow Inlet](captures/TerrainInlet.png) | Level fields with a fishing beach north of camp | Standard supplies. Explore the shore at (0, −26) or cross east at (8, −4). |
 
 To [author a valley](Maps/README.md), start with one of these four presets.
@@ -92,7 +92,7 @@ The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain v
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 
-**Try a shortcut.** Watch which gates carriers use most often. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) compares the fastest trip in the selected direction before and after paving. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Start on an existing road to branch toward a new gate. A junction can join separate networks. [Already connected by road](captures/SingleRoad.png) means the proposal would give two points a second paved route, even if they meet midway. Workers can still deliver across grass.
+**Mark a path.** Watch which gates carriers use most often. In Village, choose **Road → Start at hall gate** and tap a busy workshop to connect its gate. You can also pick open ground at either end. The [preview](captures/GateRoad.png) shows the walking time between endpoints. Roads are decorative and leave walking speed and routes unchanged. Tap another destination or use **Flip bend** to avoid a building, planted ground or [existing stretch](captures/RoadOverlap.png). Choose **Lay road** to commit. Start on an existing road to branch toward a new gate. A junction can join separate networks. [Already connected by road](captures/SingleRoad.png) means the proposal would give two points a second paved route, even if they meet midway. Workers can still deliver across grass.
 
 ### Village knowledge
 
