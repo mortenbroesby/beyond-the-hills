@@ -77,6 +77,8 @@ namespace Hills
             return dayLabel;
         }
 
+        float WalkingRow => H-142;
+
         void ResidentHud()
         {
             bool tending=gardenTool!=PlotKind.Walk;
@@ -84,9 +86,10 @@ namespace Hills
             if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(CanTurnMap)
             {
-                float row=H-(choosingCrop && SeedBar ? 280 : SeedBar ? 227 : tending ? 175 : narrow ? 268 : 71);
-                TurnKey(!tending && narrow ? 18 : W-(tending ? 142 : 244),row,-1);
-                TurnKey(!tending && narrow ? 76 : W-(tending ? 84 : 188),row,1);
+                float row=tending ? H-(choosingCrop && SeedBar ? 280 : SeedBar ? 227 : 175) : WalkingRow-1;
+                float left=W-(tending ? 142 : 184);
+                TurnKey(left,row,-1);
+                TurnKey(left+58,row,1);
             }
             if(tending) { GardenBar(); return; }
             WalkControls();

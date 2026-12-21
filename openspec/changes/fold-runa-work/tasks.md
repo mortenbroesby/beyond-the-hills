@@ -15,3 +15,11 @@
 - [x] 2.3 Verify both orientations, simulation, coverage and strict specs.
 
 The revised Mac `work-menu` proof failed on the old two-section menu and passed at 390×844 and 844×390 after the change. It toggles the sickle, picks each job, stops each with Hold, switches roles and tests manual Gather, Sow, Crops, Harvest and Fish. Compare the updated [walking view](../../../captures/RunaWalkingPhone.png) and [four jobs](../../../captures/RunaWorkPhone.png). Release simulation passed 79 groups. Strict validation passed 113 items and cumulative coverage passed. Physical phone and browser checks remain open.
+
+## Camera placement
+
+- [x] 3.1 Check alignment and both turns in the player with the selector open and closed.
+- [x] 3.2 Group the controls above the quick slots and keep contextual actions clear.
+- [x] 3.3 Verify both orientations, update evidence and validate coverage.
+
+The Mac `work-menu` proof rejected the previous placement. At 390×844 and 844×390 the new layout passed alignment, separation from stick and quick slots, left and right turns and preserving the open or closed menu. See [portrait](../../../captures/RunaWalkingPhone.png) and [landscape](../../../captures/RunaWork.png). Release simulation passed 79 groups, strict OpenSpec passed 113 items and cumulative coverage passed. Physical phone testing remains open.

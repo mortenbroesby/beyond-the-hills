@@ -18,3 +18,7 @@ Runa SHALL have one expandable work control instead of persistent seed and fishi
 #### Scenario: Manual work
 - **WHEN** the player wants a single action
 - **THEN** Tools still offers wild seed and soil previews, crop selection, harvesting and fishing
+
+#### Scenario: Rotate while walking
+- **WHEN** Runa can choose work in portrait or landscape
+- **THEN** the two rotation targets sit directly left of the sickle on one row and turn in opposite directions with the selector open or closed

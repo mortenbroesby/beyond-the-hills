@@ -13,3 +13,7 @@ Updates the resident HUD, tutorial, play guide and Mac player proof. No simulati
 ## Owner refinement
 
 Use an icon for work, with only Garden, Harvest, Gather and Fish in its menu. Leave one-off actions in Tools.
+
+## Camera placement
+
+The owner wants both rotation controls immediately to the left of the sickle in the walking HUD.
