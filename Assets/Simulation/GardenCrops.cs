@@ -72,7 +72,10 @@ namespace Hills
         {
             switch(w.Produce)
             {
-                case Crop.Potato: case Crop.Turnip: Roots+=w.Produce.Yield(); break;
+                case Crop.Potato: case Crop.Turnip:
+                    Roots+=w.Produce.Yield();
+                    Today.Fresh.Made+=w.Produce.Yield();
+                    break;
                 case Crop.Flax: Blankets++; break;
                 case Crop.Herbs: Remedies++; break;
                 default: return;

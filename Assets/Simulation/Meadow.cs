@@ -51,6 +51,7 @@ namespace Hills
             forestryRevision++;
             worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;
+            Today.Produce(Good.Log,tree.LodgeFir ? 2 : 1);
             worker.CarriesSeed = true;
         }
 
@@ -292,6 +293,7 @@ namespace Hills
                 w.GardenHarvest = p.Tended && !PackHarvest;
                 w.PersonalGrain = !PackHarvest;
                 w.Cargo = Good.Grain;
+                Today.Produce(Good.Grain);
                 w.CarriesSeed = true;
                 FinishHarvest(w);
             }

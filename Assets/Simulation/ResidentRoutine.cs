@@ -136,6 +136,7 @@ namespace Hills
             {
                 Plots.Remove(plot);
                 w.Cargo=Good.Grain;
+                Today.Produce(Good.Grain);
                 w.GardenHarvest=w.CarriesSeed=true;
             }
             w.GoHome();

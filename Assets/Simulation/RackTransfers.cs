@@ -58,10 +58,12 @@ namespace Hills
                 int slot=Array.FindIndex(hero.Slots,item=>item.Good==good && item.Count>0);
                 GrainSeeds+=hero.Slots[slot].Remove(1).Fresh;
                 s.Stores[(int)good]++;
+                Today.Transfer(good,1);
                 return true;
             }
             if(!hero.Add(good,fresh:good==Good.Grain)) return false;
             if(--s.ReadyCount==0) s.Ready=Good.None;
+            Today.Transfer(good,-1);
             return true;
         }
     }

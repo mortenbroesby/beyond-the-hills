@@ -62,6 +62,7 @@ namespace Hills
             if (!PackHarvest) { w.GoHome(); return; }
             PackHarvest = false;
             if (!w.Add(w.Cargo,1,true)) { w.GoHome(); return; }
+            Today.Goods[(int)w.Cargo].Made--; // Harvested directly into the private pack.
             w.Status = "Packed " + w.Cargo;
             w.CarriesSeed = false;
             w.Cargo = Good.None;
@@ -93,6 +94,7 @@ namespace Hills
             int amount=Math.Min(limit,Math.Min(Transferable(good),w.Room(good)));
             if (!w.Add(good,amount)) return false;
             Take(good,amount);
+            Today.Transfer(good,-amount);
             return true;
         }
 
@@ -105,12 +107,15 @@ namespace Hills
             {
                 Supply.Deposit(Good.Plank,PlanksFor(part.Tool));
                 Supply.Deposit(Good.Stone,StoneFor(part.Tool));
+                Today.Transfer(Good.Plank,PlanksFor(part.Tool));
+                Today.Transfer(Good.Stone,StoneFor(part.Tool));
                 if(part.Iron) Iron++;
                 if(part.Copper) CopperIngots++;
             }
             else
             {
                 Supply.Deposit(part.Good,part.Count);
+                Today.Transfer(part.Good,part.Count);
                 ReleaseSeeds(part);
             }
         }
@@ -194,6 +199,8 @@ namespace Hills
             w.Spend(Good.Stone,cost.PackStone);
             Take(Good.Plank,cost.HallPlanks);
             Take(Good.Stone,cost.HallStone);
+            Today.Consume(Good.Plank,cost.HallPlanks);
+            Today.Consume(Good.Stone,cost.HallStone);
             w.Equipped=w.Selected=Array.FindIndex(w.Slots,s=>s.Empty);
             w.Slots[w.Equipped]=new PackSlot {Tool=cost.Tool,Count=1};
             return true;

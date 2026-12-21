@@ -121,6 +121,7 @@ namespace Hills
             if(TradeIssue(good,buy)!="") return false;
             Coins+=(buy ? -1 : 1)*Price(good,buy);
             if(buy) Supply.Deposit(good,1); else Take(good,1);
+            Today.Goods[(int)good].Trade+=buy ? 1 : -1;
             return true;
         }
     }

@@ -120,6 +120,8 @@ namespace Hills
         {
             if(amount<=0 || amount>SmeltLimit(copper)) return false;
             Take(Good.Log,amount);
+            Today.Consume(Good.Log,amount);
+            if(copper) Today.Consume(Good.Copper,2*amount);
             Supply.Withdraw(copper ? Good.Copper : Good.None,2*amount);
             if(copper) CopperIngots+=amount;
             else Iron+=amount;

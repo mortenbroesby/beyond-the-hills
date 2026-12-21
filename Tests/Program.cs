@@ -7,6 +7,8 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+FlowChecks.Run();
+if(args.Contains("--flows")) return;
 {
     var crowded=Town.CrowdedValley();
     Check(crowded.Villagers==32 && crowded.Workers.Count==33 && crowded.Beds==32 &&
@@ -733,8 +735,8 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
 }
 {
     var t=EasyStart();
-    Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 &&
-        t.Transfer(Good.Stone,false) && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
+    Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 && t.Flow(0,Good.Stone).Personal==-1 &&
+        t.Transfer(Good.Stone,false) && t.Flow(0,Good.Stone).Personal==0 && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
     t=new Town { Recipe=true,BakeBiscuits=true };
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
@@ -1267,7 +1269,7 @@ foreach(var land in Enum.GetValues<Valley>())
     t.SetStock(Good.Stone,0);
     Check(t.Trade(Good.Log,false) && t.Trade(Good.Log,false) && !t.Trade(Good.Log,false) &&
         t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
-        t.FirSeeds==seeds,"Logging village buys stone without mining");
+        t.Flow(0,Good.Log).Trade==-2 && t.Flow(0,Good.Stone).Trade==1 && t.FirSeeds==seeds,"Logging village buys stone without mining");
     postGuest.X=t.PostX;
     postGuest.Z=Town.PostZ+1;
     t.Sites[0].Complete=true;

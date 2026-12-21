@@ -12,6 +12,9 @@ namespace Hills
             if(!CanSmoke || !Take(Good.Log,1)) return false;
             Fish-=2;
             SmokedFish+=3;
+            Today.Consume(Good.Log);
+            Today.Fresh.Used+=2;
+            Today.Fresh.Made+=3;
             return true;
         }
 

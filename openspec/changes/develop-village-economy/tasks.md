@@ -115,7 +115,10 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 
 ## Village economy roadmap · 1b
 
-- [ ] 1b.1 Retain and validate seven completed ledgers and a partial day. Test missing history, dawn, rollover and same-build recovery.
-- [ ] 1b.2 Record material and meal flows at source and use. Reconcile production, trade, gifts, deliveries, cancellation and other gains or losses.
-- [ ] 1b.3 Add the Trends report with daily selection, totals and return navigation. Check a surplus, deficit and incomplete day on desktop and phone layouts.
+- [x] 1b.1 Retain and validate seven completed ledgers and a partial day. Test missing history, dawn, rollover and same-build recovery.
+- [x] 1b.2 Record material and meal flows at source and use. Reconcile production, trade, gifts, deliveries, cancellation and other gains or losses.
+- [x] 1b.3 Add the Trends report with daily selection, totals and return navigation. Check a surplus, deficit and incomplete day on desktop and phone layouts.
 - [ ] 1b.4 Run simulation, replay, player and strict coverage checks. Record evidence, release state and next milestone.
+
+- On deae4c0 plus 1b, the full Release simulation passed. The added `--supper` reconciliation then passed for a week of automatic production. `--flows` checks two loaves crossing dawn, three diners consuming four portions, bounded history, restore, read-only inspection and damaged ledgers. Existing trading, private pack and bunk checks now assert movement categories.
+- Unity Mac `-valleyScenario flows` passed at 390×844 and 1280×720. The first test incorrectly expected a midnight start. The actual opening is 09:00. After nine days the restored clock is still 09:00. With ovens suspended on day nine the village holds 36 portions despite losing eight that day. Verify the latest mining changes and Village Lab before delivery.

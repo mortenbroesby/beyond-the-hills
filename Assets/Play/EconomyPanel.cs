@@ -43,8 +43,65 @@ namespace Hills
             Rule(x+12,y+314,width-24);
             string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
             Label(x,y+319,width,42,result,17,true,Gold);
-            if(Button(x,y+372,half,"Goods",size:16)) Open(Panel.Goods);
-            if(Button(x+half+6,y+372,half,"Bread report",true,size:16)) OpenBread();
+            float third=(width-8)/3;
+            if(Button(x,y+372,third,"Goods",size:15)) Open(Panel.Goods);
+            if(Button(x+third+4,y+372,third,"Trends",true,size:15)) { trendAge=0; Open(Panel.Trends); }
+            if(Button(x+2*third+8,y+372,third,"Bread report",size:15)) OpenBread();
+        }
+
+        int trendAge;
+
+        void ResourceTrends(float x,float y,float width)
+        {
+            const int count=ProductionCatalog.GoodSlots;
+            if(Button(x,y,48,"‹",size:24)) page=(page+count-1)%count;
+            if(Button(x+width-48,y,48,"›",size:24)) page=(page+1)%count;
+            Good? good=page==0 ? null : (Good)page;
+            string title=good switch {
+                null=>"Food · portions", Good.Log=>"Logs", Good.Plank=>"Planks", Good.Biscuit=>"Biscuits",
+                _=>good.ToString()
+            };
+            Label(x+50,y,width-100,44,title,20,true,Gold);
+            float first=width*.35f, col=(width-first)/3;
+            void Row(float top,string name,string made,string used,string net,Color ink)
+            {
+                Label(x,top,first,24,name,15,true,ink);
+                Label(x+first,top,col,24,made,15,true,ink);
+                Label(x+first+col,top,col,24,used,15,true,ink);
+                Label(x+first+2*col,top,col,24,net,15,true,ink);
+            }
+            Row(y+47,"Day","Made","Used","Net",Gold);
+            int days=town.History.Count, produced=0, consumed=0, change=0;
+            for(int age=0;age<=days;age++)
+            {
+                var flow=town.Flow(age,good);
+                float top=y+72+age*25;
+                if(age==trendAge || age%2==1) Box(new Rect(x,top,width,24),age==trendAge ? Pine : Walnut,3);
+                Row(top,age==0 ? "Today · partial" : $"Day {town.Day-age}",flow.Made.ToString(),
+                    flow.Used.ToString(),Signed(flow.Net),age==trendAge ? Gold : Cream);
+                if(age==0) continue;
+                produced+=flow.Made;
+                consumed+=flow.Used;
+                change+=flow.Net;
+            }
+            if(days<7)
+            {
+                float start=y+97+days*25;
+                Label(x,start,width,272-(start-y),days==0 ? "The first full day appears at dawn." :
+                    "Up to seven completed days",14);
+            }
+            Rule(x,y+274,width);
+            if(days>0) Row(y+278,days==1 ? "1 full day" : $"{days} full days",produced.ToString(),consumed.ToString(),Signed(change),Gold);
+            else Label(x,y+278,width,24,"No completed days yet",15,true,Gold);
+            if(Button(x,y+309,68,"Older",false,trendAge<days,15)) trendAge++;
+            if(Button(x+width-68,y+309,68,"Newer",false,trendAge>0,15)) trendAge--;
+            var selected=town.Flow(trendAge,good);
+            string day=trendAge==0 ? "Today" : $"Day {town.Day-trendAge}";
+            Label(x+68,y+307,width-136,24,day+" · Shared stock",15,true,Gold);
+            Label(x+68,y+329,width-136,24,$"{selected.Opening} → {selected.Closing}",17,true);
+            Label(x,y+358,width,24,$"Trade {Signed(selected.Trade)}   Personal {Signed(selected.Personal)}   Other {Signed(selected.Other)}",15,true);
+            Label(x,y+384,width,36,good==null ? "Includes bread in transit · Packed meals excluded" :
+                "Includes cargo, workshops and staged supplies",14);
         }
 
         void GoodsReport(float x,float y,float width)
@@ -70,7 +127,7 @@ namespace Hills
             Label(x,y+341,width,35,$"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir\n"+
                 $"{town.Roots} roots · {town.Blankets} blankets · {town.Remedies} remedies",14,true,Gold);
             float third=(width-8)/3;
-            if(Button(x,y+377,third,page==0?"Yesterday":"Today",false,town.Day>1,15)) page=1-page;
+            if(Button(x,y+377,third,page==0?"Yesterday":"Today",false,town.History.Count>0,15)) page=1-page;
             if(Button(x+third+4,y+377,third,"Bread report",true,size:15)) OpenBread(page);
             if(Button(x+2*third+8,y+377,third,"Trading post",size:15)) ShowPost();
         }
@@ -85,7 +142,7 @@ namespace Hills
         {
             float half=(width-6)/2;
             if(Button(x,y,half,"Today",page==0)) page=0;
-            if(Button(x+half+6,y,half,"Yesterday",page==1,town.Day>1)) page=1;
+            if(Button(x+half+6,y,half,"Yesterday",page==1,town.History.Count>0)) page=1;
             EconomyDay day=page==0 ? town.Today : town.Yesterday;
             int change=town.Balance(Good.Bread,page==1);
             int opening=day.Opening[(int)Good.Bread];

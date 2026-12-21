@@ -13,6 +13,8 @@ namespace Hills
             if(product==Good.Bread) today.Baked+=s.ReadyCount;
             if(product==Good.Biscuit) today.Biscuits+=batch.Amount;
             if(product==Good.Plank && millGifts>0) { s.ReadyCount++; millGifts--; }
+            if(batch.Input!=Good.None) today.Consume(batch.Input,batch.Amount);
+            today.Produce(product,s.ReadyCount);
             if(product!=Good.Biscuit) s.MadeToday+=s.ReadyCount;
         }
     }

@@ -258,6 +258,7 @@ namespace Hills
             if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;
             room.House.Chests.Find(c=>c.Cell==cell).Built=true;
             Take(Good.Plank,1);
+            Today.Consume(Good.Plank);
             Supply.Shelve();
             return true;
         }
@@ -354,6 +355,7 @@ namespace Hills
         public bool BuildSquare()
         {
             if(SquareOpen || !HallReady || SparePlanks<1 || !Take(Good.Plank,1)) return false;
+            Today.Consume(Good.Plank);
             SquareOpen=true;
             return true;
         }
@@ -612,7 +614,8 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
-                Yesterday=Today;
+                if(History.Count==7) History.RemoveAt(6);
+                History.Insert(0,Today);
                 Today=new EconomyDay();
                 OpenDay();
                 Contract=ContractState.Open;
@@ -631,6 +634,8 @@ namespace Hills
                 Berries-=meal.Fruit;
                 Roots-=meal.Roots;
                 Take(Good.Bread,meal.Loaves);
+                Today.Consume(Good.Bread,meal.Loaves);
+                Today.Fresh.Used+=meal.Fish+meal.Smoked+meal.Fruit+meal.Roots;
                 Today.Supper+=meal.Loaves;
                 LastSupper=meal.Served;
                 Today.Diners=LastDiners;

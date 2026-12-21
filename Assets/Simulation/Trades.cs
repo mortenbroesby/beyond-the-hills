@@ -95,6 +95,7 @@ namespace Hills
                 }
                 else house.Furnished=true;
                 w.SalvagedSet=false;
+                if(w.Cargo==Good.Plank) Today.Consume(Good.Plank);
                 w.Cargo=Good.None;
             }
             w.GoHome();
@@ -147,6 +148,7 @@ namespace Hills
             }
             if(!Walk(w,s.GateX,s.GateZ) || other.X!=s.GateX || other.Z!=s.GateZ || other.Steps!=0) return;
             Take(Good.Bread,1);
+            Today.Consume(Good.Bread);
             s.Gatherings++;
             w.Timer=other.Timer=FullRest;
             s.Status=w.Status=other.Status="Sharing a loaf";
