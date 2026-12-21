@@ -1,0 +1,3 @@
+- [ ] 1. Check seed coverage, uniqueness, save validation, mayor replacement and population limit.
+- [ ] 2. Reuse twelve meshes with distinct knit colours and proportions, including portraits and arrivals.
+- [ ] 3. Verify a player build and share a visual comparison of the pool.
