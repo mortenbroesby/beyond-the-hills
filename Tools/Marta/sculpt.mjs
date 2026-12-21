@@ -1,7 +1,11 @@
 import * as T from 'three';
 const {sin,cos,PI,pow,abs,sqrt,max,min,exp}=Math, tau=2*PI,V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c),mix=(c,d,t)=>C(c).lerp(C(d),min(1,max(0,t))), gauss=(x,s)=>exp(-((x/s)**2));
-const skin=0xe59a71, blush=0xc55a45, lips=0xad4f40, hair=0x6f311b, auburn=0x914625, honey=0xb66232, shadow=0x41201b,red=0xb33e2c,flame=0xce5238,darkred=0x822b23;
-const cream=0xe4c49b,wool=0xd6b384,trim=0x88553a,denim=0x495068,leather=0x6a4230,brass=0xc0914a;
+import {name,shape,style,hair,red,cream,trim,denim,skin,smileLift,tilt} from './cast.mjs';
+const marta=name==='Marta', [waist,belly,shoulders,cheek,jaw]=shape;
+const blush=0xc55a45,lips=0xad4f40,shadow=0x41201b,leather=0x6a4230,brass=0xc0914a;
+const auburn=marta?0x914625:mix(hair,0xffba70,.12), honey=marta?0xb66232:mix(hair,0xffd18a,.25);
+const flame=marta?0xce5238:mix(red,0xffca91,.22),darkred=marta?0x822b23:mix(red,0x291e1a,.36);
+const wool=marta?0xd6b384:mix(cream,0x39211d,.13);
 const scene=new T.Group();scene.name='Marta';
 let parent=scene;
 const mat=new T.MeshStandardMaterial({roughness:.89,vertexColors:true,side:T.DoubleSide});
@@ -41,7 +45,7 @@ function path(points,r,c,n=8,steps=0,flat=1){
 function taper(r,e=.1){return t=>r*(e+(1-e)*pow(max(0,sin(PI*t)),.54))}
 function hoop(x,y,z,w,d,r,c,dy=()=>0){path(Array.from({length:41},(_,i)=>{let a=tau*i/40;return [x+w*sin(a),y+dy(a),z+d*cos(a)]}),r,c,7,64)}
 const head=parent=group("Marta • head",.035,5.278,.050);
-head.rotation.order="YXZ";head.rotation.set(-.023,.095,-.046);
+head.rotation.order="YXZ";head.rotation.set(-.023,.095,tilt);
 let profile=[[-.521,.002,.226,.21],[-.508,.079,.322,.047],[-.464,.158,.395,-.091],[-.397,.249,.423,-.206],[-.302,.316,.436,-.291],[-.19,.376,.433,-.387],[-.08,.405,.425,-.447],[.048,.408,.416,-.466],[.154,.419,.443,-.475],[.257,.414,.43,-.46],[.383,.373,.383,-.411],[.484,.297,.305,-.336],[.548,.194,.214,-.239],[.59,.005,.01,-.02]];
 function faceRow(y){
  let k=0;while(k<profile.length-2&&profile[k+1][0]<y)k++;
@@ -91,13 +95,18 @@ for(let s of [-1,1]){
   if(Math.hypot(dx+.014,dy-.015)<.011)c=C(0xfff8e6);
   return [x,y,z,c]
  },false,s<0);
+ // Give the iris its own surface so it survives simplification in shadow.
+ let [ex,ey,ez]=eye(.48,.49);
+ egg(ex,ey,ez+.002,.039,.037,.014,0x492c21,0,12);
+ egg(ex,ey,ez+.012,.023,.024,.009,0x221b1d,0,10);
+ egg(ex-.012,ey+.012,ez+.021,.009,.009,.005,0xfff9d5,0,8);
  for(let j of [0,1]){
   let pts=Array.from({length:18},(_,i)=>{let p=eye(i/17,j);p[2]+=.002;return p});
   path(pts,taper(j?.009:.004),j?shadow:0x9f5039,8,24);
  }
  line2([[.085,.039],[.14,.063],[.212,.067],[.26,.046]].map(([x,y])=>[s*x,y+.005*s]),taper(.0037),0xb7694f);
- let brow=[[.065,.154],[.126,.15],[.205,.146],[.254,.132],[.31,.093]].map(([x,y],i)=>on(s*x,y+s*(.01-.004*i),.009));
- path(brow,t=>.018*(.55+.45*sin(tau*t*.72))*(1-.83*t**5),0x6a321c,10,26);
+ let brow=[[.065,.154],[.126,.15],[.205,.146],[.254,.132],[.31,.093]].map(([x,y],i)=>on(s*x,y+s*(.01-.004*i)+(!marta?tilt*(i-2)*.24:0),.009));
+ path(brow,t=>.018*(.55+.45*sin(tau*t*.72))*(1-.83*t**5),marta?0x6a321c:hair,10,26);
  surface(16,6,(u,v)=>{
    let x=s*(.033+.042*u), arch=sin(u*PI), y=-.185+.003*u+arch*(.008*v+.005);
    return [...on(x,y,.002),mix(0x743c30,0xc26c4f,.42*(1-arch)+v*.2)]
@@ -105,15 +114,16 @@ for(let s of [-1,1]){
  for(let i=0;i<17;i++){let x=s*(.113+.184*((i*19%23)/23)),y=-.085-.072*((i*7%19)/19)+.009*s;
  let r=.0037+.002*((i*13)%7)/7;egg(...on(x,y,.002),r,r,r,0xbb7452,0,6)}
 }
-function smile(u){return -.284+.029*u*u+.01*u}
-for(let s of [-1,1])surface(42,9,(u,v)=>{let t=2*u-1,x=t*.15,y=smile(t)+s*(s>0?.024-.007*gauss(t,.15):.037)*(1-t*t)*v;return [...on(x,y,.003+.011*(1-t*t)*sin(v*PI)),mix(s>0?0x9e3f34:0xd96554,skin,v*v*.52)]},false,s<0)
-line2(Array.from({length:19},(_,i)=>[.149*(i-9)/9,smile((i-9)/9)]),taper(.004,.25),0x773323,.006)
+function smile(u){return -.284+smileLift*u*u+.01*u}
+for(let s of [-1,1])surface(42,9,(u,v)=>{let t=2*u-1,x=t*.15,y=smile(t)+s*(s>0?.024-.007*gauss(t,.15):.037)*(1-t*t)*v;return [...on(x,y,.012+.011*(1-t*t)*sin(v*PI)),mix(s>0?0x9e3f34:0xd96554,skin,v*v*.52)]},false,s<0)
+line2(Array.from({length:19},(_,i)=>[.149*(i-9)/9,smile((i-9)/9)]),taper(.009,.25),0x773323,.017)
 
 // Swept ribbons of hair with painted strands
 function lock(points,r,c=hair){
  path(points,t=>r*(.09+.91*pow(max(0,sin(PI*t)),.54)),(t,a)=>mix(c,honey,.15+.19*sin(a*5+t*4)+.17*sin(8*a+t*7)+.13*sin(t*PI)),16,32,.81)
 }
-egg(0,.224,-.028,.435,.368,.461,hair);
+// Cover the crown even when no scarf hides the part.
+egg(0,.254,-.014,.457,.392,.496,hair,0,32);
 egg(0,-.045,-.283,.392,.417,.302,hair);
 for(let s of [-1,1]){
  for(let j=0;j<4;j++){
@@ -130,6 +140,32 @@ lock([[.071,.348,.383],[-.039,.271,.456],[-.187,.216,.423],[-.28,.182,.374],[-.3
 lock([[.063,.318,.341],[.15,.338,.422],[.248,.279,.373],[.335,.196,.275],[.422,.146,.094]],.069,auburn)
 lock([[.061,.355,.372],[.145,.285,.435],[.223,.232,.384],[.289,.254,.357],[.377,.204,.239]],.024)
 lock([[.17,.302,.393],[.263,.188,.359],[.372,.142,.294],[.459,.104,.298],[.474,.018,.304],[.456,-.029,.302]],.014,auburn)
+if(style==='bun'){
+ for(let j=-1;j<2;j++)lock([[-.39,.025,-.156],[-.32,.19+j*.085,-.361],[-.1,.24+j*.10,-.499],[.05,.26,-.53]],.095,auburn);
+ egg(.02,.30,-.46,.304,.294,.265,hair);
+ for(let i=0;i<5;i++) egg(.026,i*.05+.237,-.49,.31-i*.013,.045,.243,auburn,i*.16);
+}
+if(style==='bob'||style==='curls'||style==='tail'){
+ for(let j=0;j<13;j++){
+  const a=1.12+j*.34, curl=style==='curls';
+  const x=.39*sin(a),z=.392*cos(a)-.042;
+  egg(x,curl?.065:-.088,z,curl?.175:.123,curl?.26:.397,.159,j%3?hair:auburn,.21*sin(a))
+  if(curl)egg(x,-.151+.062*cos(5*a),z,.148,.169,.145,hair)
+ }
+ if(style==='tail')egg(-.02,-.26,-.527,.203,.433,.148,hair,.14);
+}
+if(style==='beard'||style==='cap'||style==='whiskers'){
+ // Turned-back knitted hat with a ribbed welt.
+ loft([[.19,.483,.507,0,-.04],[.295,.517,.534,0,-.054],[.49,.452,.481,.024,-.07],[.674,.283,.323,.078,-.103],[.72,.004,.004,.127,-.12]],red,48);
+ loft([[.181,.481,.52,0,-.047],[.204,.532,.541,0,-.051],[.319,.526,.55,0,-.054],[.345,.505,.523,0,-.053]],a=>mix(red,flame,.34+.21*cos(a*36)),84);
+ if(style==='beard'){
+  egg(0,-.422,.183,.343,.302,.227,hair)
+  for(let s of [-1,1]) for(let i=0;i<4;i++) egg(s*(.313-i*.056),-.333-i*.068,.19+i*.04,.091,.224,.108,i%2?hair:auburn,-s*.34);
+ }
+ if(style!=='cap')for(let s of [-1,1])
+  lock([[0,-.227,.48],[s*.077,-.218,.484],[s*.189,-.266,.436],[s*.271,-.255,.364]],.059,hair);
+}
+if(style==='scarf'){
 // Sloped linen scarf, gathered behind the ear line
 function cap(a,v){
  let c=cos(a),s=sin(a),w=(.549+.014*sin(7*a+4*v)+.009*cos(13*a-6*v))*cos(v*PI*.5);
@@ -146,6 +182,7 @@ for(let s of [-1,1]){
  let x=.032+a*t+(u-.5)*(.074+.18*sin(PI*t)),z=-.546-.149*sin(PI*t*.75)+.034*sin(t*7+u*5);
  return [x,-.373-t*(.39+s*.068)+.107*(u-.5)*t,z,mix(darkred,flame,.49+.23*sin(u*8+t*4))]
  },false)
+}
 }
 parent=scene;
 
@@ -285,6 +322,7 @@ for(let s of [-1,1]){
  egg(-.098*s,-.139,.165,.031,.036,.03,skin)
  parent=hand;
 }
+if(style==="scarf"){
 parent=scene;parent=group("Plait")
 lock([[.226,4.994,-.312],[.308,4.806,-.226],[.34,4.604,.004],[.328,4.573,.213],[.31,4.521,.265]],.133)
 for(let i=0;i<10;i++){
@@ -297,6 +335,7 @@ for(let i=0;i<5;i++){
  let f=(i-2)/2;
  lock([[.396+f*.023,3.806,.365],[.429+f*.048,3.712,.389-f*.036],[.438+f*.067,3.612,.38],[.411+f*.086,3.53+f*.031,.36]],.041,i%2?auburn:hair)
 }
+}
 parent=scene;
 
 // Shorten between the hips and the knee. Keep the boots, hand grip, face and upper torso intact.
@@ -307,6 +346,18 @@ scene.traverse(o=>{
  const pos=o.geometry.attributes.position
  for(let i=0;i<pos.count;i++){
    let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   const tag=o.parent.name;
+   if(tag.startsWith("Marta")){
+     x=.035+(x-.035)*(cheek+(jaw-cheek)*T.MathUtils.smoothstep(5.24-y,0,.52));
+     z*=1+(cheek-1)*.52;
+   } else if(tag.startsWith("Oat")||tag.startsWith("Trousers")||tag==="Plait"){
+     const middle=T.MathUtils.smoothstep(y,2.4,3.46)*(1-T.MathUtils.smoothstep(y,3.81,4.49));
+     x*=1+(waist-1)*middle+(shoulders-1)*gauss(y-4.25,.285);
+     z+=.10*(belly-1)*middle;
+     z*=1+(belly-1)*middle+(shoulders-1)*.4*gauss(y-4.25,.32);
+   } else if(tag.startsWith("Folded")||tag.startsWith("Relaxed")){
+     x+=Math.sign(x)*((shoulders-1)*.43*gauss(y-4.1,.42)+(waist-1)*.28*gauss(y-3.45,.47));
+   }
    pos.setXYZ(i,x,y-.215*min(1,max(0,(y-1.18)/1.44)),z)
  }
  o.geometry.computeVertexNormals();

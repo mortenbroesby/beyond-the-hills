@@ -33,7 +33,8 @@ namespace Hills
                     foreach(var resident in town.Workers)
                     {
                         var skin=world.transform.Find(resident.Name).Find("Walk").GetComponent<MeshFilter>().sharedMesh;
-                        if(skin.name!=resident.Name || skin.bounds.size.z<.2f || skin.vertexCount>12000) throw new Exception("Flat "+resident.Name);
+                        if(skin.name!=resident.Name || skin.bounds.size.z<.2f || skin.vertexCount>12000)
+                            throw new Exception($"Invalid {resident.Name} mesh {skin.name} vertices {skin.vertexCount}, depth {skin.bounds.size.z}");
                     }
                     Shot((crossing ? "BridgeTurn" : "VillageTurn")+(frame%4));
                     return ProofAction.Hold;
