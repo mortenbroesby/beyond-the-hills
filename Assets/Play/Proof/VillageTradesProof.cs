@@ -89,8 +89,8 @@ namespace Hills
                     SelectSite(1,true);
                     FrameWorkshop(-5,0,3.4f);
                     toast="";
-                    staffingForest=scenario=="grove";
-                    Shot(staffingForest?"ForesterStaff":"Forester");
+                    staffingWorkshop=scenario=="grove";
+                    Shot(staffingWorkshop?"ForesterStaff":"Forester");
                     return ProofAction.Hold;
                 case 517:
                     Deselect();
@@ -346,6 +346,49 @@ namespace Hills
                     Debug.Log("VALLEY named hauling, saved handoff and suspension passed");
                     return ProofAction.Hold;
                 case 540:
+                    return ProofAction.Hold;
+                case 541:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Windmill,5,-4) || !town.Place(Kind.Bakery,-4,-1))
+                        throw new Exception("Bread workshops");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.SetStock(Good.Grain,1);
+                    town.SetStock(Good.Flour,0);
+                    town.SetStock(Good.Bread,4);
+                    if(!town.AssignHut(1,2) || !town.AssignHut(2,3)) throw new Exception("Bread staffing");
+                    for(int n=0;n<600 && town.Workers[2].Task!=Work.Processing;n++) town.Tick(.05f);
+                    if(town.Workers[2].Task!=Work.Processing) throw new Exception("Miller on shift");
+                    SelectSite(1,true);
+                    FrameWorkshop(5,-4,3.2f);
+                    staffingWorkshop=true;
+                    toast="";
+                    Shot("MillerStaff");
+                    return ProofAction.Hold;
+                case 542:
+                    for(int n=0;n<600 && town.Workers[3].Task!=Work.Processing;n++) town.Tick(.05f);
+                    if(town.Workers[3].Task!=Work.Processing || !town.AssignHut(2,4) || !Save())
+                        throw new Exception("Save oven handoff");
+                    StartValley(saved);
+                    if(town.HutWorker(town.Sites[2])!=town.Workers[4] || town.Workers[3].Product!=Good.Bread)
+                        throw new Exception("Restore oven handoff");
+                    SelectSite(2,true);
+                    FrameWorkshop(-4,-1,3.2f);
+                    staffingWorkshop=true;
+                    toast="";
+                    Shot("BakerStaff");
+                    return ProofAction.Hold;
+                case 543:
+                    Advance(24);
+                    if(town.Available(Good.Bread)!=6 || !town.AutomaticWorkshop(2))
+                        throw new Exception("One batch delivered");
+                    staffingWorkshop=false;
+                    Shot("BakeryControls");
+                    return ProofAction.Hold;
+                case 544:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

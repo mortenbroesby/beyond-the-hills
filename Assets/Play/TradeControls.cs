@@ -7,7 +7,7 @@ namespace Hills
     {
         Worker hutCandidate;
 
-        bool staffingForest;
+        bool staffingWorkshop;
         int crewSlot;
 
         void HaulerControls(float x,float y,bool compact)
@@ -65,25 +65,27 @@ namespace Hills
             }
         }
 
-        void ForestStaffing(Site s,float x,float y)
+        void WorkshopStaffing(Site s,float x,float y)
         {
             var assigned=town.HutWorker(s);
-            string trade=s.Kind==Kind.Forester ? "Forester" : "Woodcutter";
+            string trade=s.Kind switch {
+                Kind.Forester=>"Forester", Kind.Windmill=>"Miller", Kind.Bakery=>"Baker", _=>"Woodcutter"
+            };
             Label(x,y+94,316,46,trade+" · "+(assigned?.Name ?? "Automatic"),17,true,Gold);
             StaffPicker(x,y,"Choose worker");
             if(Button(x,y+200,155,"Automatic",assigned==null))
             {
-                town.AutomaticForestry(site);
+                town.AutomaticWorkshop(site);
                 hutCandidate=null;
             }
-            if(Button(x+161,y+200,155,"Done")) { staffingForest=false; hutCandidate=null; }
+            if(Button(x+161,y+200,155,"Done")) { staffingWorkshop=false; hutCandidate=null; }
         }
 
         void ForestryButtons(Site s,float x,float y)
         {
             bool lodge=s.Kind==Kind.Forester;
             if(Button(x,y+200,100,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
-            if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingForest=true;
+            if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingWorkshop=true;
             if(lodge)
             {
                 if(Button(x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
