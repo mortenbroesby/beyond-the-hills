@@ -1,0 +1,3 @@
+- [ ] 1. Capture baseline and challenge uphill travel and named crew slots.
+- [ ] 2. Reduce route and staffing work without changing deterministic results.
+- [ ] 3. Compare route, crowd and settlement replays and verify the player.
