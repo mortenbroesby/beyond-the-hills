@@ -587,7 +587,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-Both passages use one original [cave spider mesh](Assets/World/TrollModel.cs). Plum colouring, scarlet spots, amber eyes and short ivory fangs keep the spider distinct from the green venom.
+Both passages use one original [cave spider mesh](Assets/World/TrollModel.cs). The low stance and clustered amber eyes take their shape from a wolf spider. Copper leg bands and stripes on the plum abdomen stand out beside the green venom.
 
 The vault warden uses Mint’s [Cave Troll](https://mint.gg/free-3d-models/cave-troll) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [importer](Tools/rig_warden.py) extracts the base colour and weights the mesh for a [12-bone rig](Assets/World/WardenRig.cs). Regenerate with `python3 Tools/rig_warden.py cave-troll.glb` using the linked [source GLB](https://mint.gg/free-3d-models/download/cave-troll.glb). The importer verifies its SHA-256. For 100 frames of the attacks, run the Mac proof with `-valleyScenario vault` and `VALLEY_VAULT_FRAMES=1`. The MP4 uses the six boss sounds mixed at the logged playback frames and gains, without music or ambient sound.
 
