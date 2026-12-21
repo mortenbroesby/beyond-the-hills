@@ -635,6 +635,8 @@ The [visible bread route](openspec/changes/grow-living-village/tasks.md) follows
 
 [Millers and bakers](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Each windmill and bakery can keep one named worker or draw from the village automatically. The next order waits for a named worker to finish other duties or rest. A change of staff leaves the current delivery and batch intact. Only delivered flour can feed the oven.
 
+[Workshop orders](README.md#workshop-orders) extend decisions 17, 19, 20 and 27. One site can lead production and another can lead deliveries. A selected bakery can receive the next available flour even while a mill has the labour preference. No preference recalls a load or replaces a named worker. A local target checks available public goods or the woodcutter’s own rack and overrides the production preference. Count output when produced, including the last unit taken by the producer. Keep private holdings and goods on the road out of the stock figure. Clear the output count at dawn and retain the orders.
+
 [Village builders](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Camp and hall share one roster. Names express a preference and idle builders can help elsewhere. A village labour limit protects other trades while the crew setting controls how many hands can work at one site. Five priorities govern new orders. Keep materials, hammers and people on their existing journeys when orders change.
 
 [Forestry appointments](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Automatic staffing remains available. A full rack frees the cutter for other errands. Marking a grove at an active lodge transfers planting from sheds to foresters.

@@ -50,10 +50,10 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 4.2c Exercise handoffs and reduced motion in the player and compare captures.
 
 ## 5. Priorities and stewardship
-- [ ] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.
-- [ ] 5.1a Separate labour, food and timber dispatch decisions and support optional workshop targets.
-- [ ] 5.1b Show today’s output, staff, blockers and controls in the inspector. Preserve same-build settings.
-- [ ] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
+- [x] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.
+- [x] 5.1a Separate labour, food and timber dispatch decisions and support optional workshop targets.
+- [x] 5.1b Show today’s output, staff, blockers and controls in the inspector. Preserve same-build settings.
+- [x] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
 - [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
 
 ## 6. People, regions and magic
@@ -164,3 +164,11 @@ Decisions 12, 16, 17, 19, 20 and 27. Spec 89aa8cd preceded b2e1acb. Integrated t
 - `dotnet run --project Tests -c Release` passed 70 groups on the integrated simulation. No changes to the economy, controls or saves. The fisher and quarry worker still deliver directly. The hall tray represents available fresh fish and adds no capacity.
 - Built with Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At 390×844 and 1280×720, `-valleyProof <capture-directory> -valleyScenario trade-shift` passed through casting, trout pickup and delivery, chopping, log arrival, plank pickup, quarry work, stone deliveries and a complete kiln and forge order. Checks include reduced motion, actual mesh counts and no charge duplicated in hands. Both `-valleyScenario bread-shift` runs passed the smaller load and normal scale checks over five minutes of game time.
 - The first camera angle hid the catch and the hammer. Moved the tray to the left wall and aligned the worker with the anvil. Trees and neighbouring roofs can still obscure tools at some bearings. Physical phone and live web acceptance remain open. Next in 5.1, can a player spot the reason a staffed mill is idle and change the right priority?
+
+## 5.1 evidence
+
+Decisions 17, 19, 20 and 27. Spec 8f6d442 preceded implementation 190cd71. Integrated #108 in 800c49f before the final button changes in 14c8043. [Workshop orders](../../../README.md#workshop-orders) shows the idle mill, delivery preference, working baker and target reached.
+
+- `dotnet run --project Tests -c Release -- --dispatch` exercised competing receivers, queued food pickups, log delivery, targets on the rack and in stores, malformed settings, in-flight work, fallback, demolition and dawn. The full Release run passed 71 groups.
+- Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At 390×844 and 844×390 the Mac player passed `-valleyProof <capture-directory> -valleyScenario orders`. Used bound inspector buttons while paused, stepped both sides of the default, restored the two different preferences, supplied grain, watched the baker finish two loaves and cleared settings independently. Both full runs also passed before the final target stepper adjustment.
+- Each target is a stopping point for that site’s primary output. Direct stone deliveries and separate biscuit orders have no additional haul queue. A custom target leaves in-progress work alone. Physical phone and live web usability remain open. Next in 5.2, compare a sustained shortage before and after intervention and hand back to Liv.
