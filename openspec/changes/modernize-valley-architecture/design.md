@@ -12,3 +12,10 @@ Pilot one existing screen with UI Toolkit and compare touch and mouse input sepa
 Use measured crossings and restarts to decide whether terrain chunks, pooling, mesh work or Jobs and Burst warrant trials. Compare matched Mac and Web captures and allocations. Record license, pinned version, Web compatibility, import and removal effort before adopting dependencies. Keep the measured route heap, grid search, current storage and engine. Defer atomic file storage, queue replacement, NavMesh, ECS and streaming until a workload changes the decision.
 
 For self-contained chapters, allow a named scenario with the existing Mac proof flag. Select only groups that establish their own starting state. Unknown names fail closed. Use a distinct partial-run marker so targeted checks can never certify a full run. Continuous chapters retain dependencies and are always exercised by the full run.
+
+## Second pass
+
+1. Keep one Toolkit document. Give the HUD its own retained elements with explicit bindings for time, role, counts, speed and selection. Reuse shared style rules and button elements. Keep transient overlays above them. Bind building actions to a live target and separate the building presentation from generic screens. Preserve full hit areas, narrow layout, notices and confirmation guards.
+2. Consume one requested map action at the input boundary before advancing. Share command handling with shortcuts. Reject stale target, session or mode changes. Preserve the existing fixed steps, speed, pause, autosave and notification order. Leave specialist screen internals outside this migration unless touched by a shared command.
+3. Extract independently testable decisions from production, inventory, logistics, construction, staffing, daily needs and research. Keep Town as the state owner and the step order explicit. Compare a deterministic trace and both player layouts. No new persisted state.
+4. Review the existing Unity facilities and package candidates against this implementation and measured costs. Keep adoption separate from evaluation.

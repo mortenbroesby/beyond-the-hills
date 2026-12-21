@@ -42,7 +42,7 @@ namespace Hills
             foreach(var s in Sites)
                 foreach(var c in s.Chests)
                     if(s.Floor[c.Cell]==Furnishing.Store &&
-                        (deposit ? Worker.AddStack(c.Slots,item) : Worker.Total(c.Slots,item,true)>0)) return true;
+                        (deposit ? SlotInventory.AddStack(c.Slots,item) : SlotInventory.Total(c.Slots,item,true)>0)) return true;
             return false;
         }
 
@@ -127,7 +127,7 @@ namespace Hills
         {
             if(r==null || !AtSalvage(r.X,r.Z) || PickableSalvage(r.X,r.Z)!=r) return false;
             var stack=r.Freight.Empty ? new PackSlot{Good=r.Good,Count=1} : r.Freight;
-            if(!Worker.AddStack(Workers[Controlled].Slots,stack)) return false;
+            if(!SlotInventory.AddStack(Workers[Controlled].Slots,stack)) return false;
             Recoveries.Remove(r);
             return true;
         }

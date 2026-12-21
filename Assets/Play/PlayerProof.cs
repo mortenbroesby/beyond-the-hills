@@ -270,7 +270,7 @@ namespace Hills
             if(step<=5)
             {
                 var view=world.View.transform.rotation;
-                if(step>1) RotatePlan();
+                if(step>1) ExecuteMap(MapCommand.RotatePlan,0);
                 if(planFacing!=(step-1)%4 || target!=new Vector2Int(-5,0) || town.Sites.Count!=1 ||
                     view!=world.View.transform.rotation || !town.CanPlace(blueprint,-5,0,planFacing))
                     throw new Exception("Rotate plan in place");
@@ -298,7 +298,8 @@ namespace Hills
                 PlayAs();
                 if(town.MoveTo(-6,0)!="") throw new Exception("Walk to rotated gate");
                 Advance(16);
-                if(!town.AtGate(town.Sites[1])) throw new Exception("Reach rotated gate");
+                if(!town.AtGate(town.Sites[1]) || town.Workers[town.Player].X!=-6 || town.Workers[town.Player].Z!=0)
+                    throw new Exception("Reach rotated gate");
                 Village();
                 PlaceMode(Kind.Cottage);
                 target=new Vector2Int(5,0);

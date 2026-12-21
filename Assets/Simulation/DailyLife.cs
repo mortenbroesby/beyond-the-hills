@@ -233,7 +233,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish-Berries+1)/2;
+        public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries);
         public int Beds
         {
             get
@@ -400,18 +400,13 @@ namespace Hills
             if (DayTick == SupperTick)
             {
                 LastDiners=Villagers;
-                int loaves = PackedSupper ? 0 : Math.Min(Available(Good.Bread), SupperCost);
-                int portions=PackedSupper ? 0 : Math.Min(Fish,Villagers);
-                Fish-=portions;
-                int smoked=PackedSupper ? 0 : Math.Min(SmokedFish,Villagers-portions);
-                SmokedFish-=smoked;
-                portions+=smoked;
-                int fruit=PackedSupper ? 0 : Math.Min(Berries,Villagers-portions);
-                Berries-=fruit;
-                portions+=fruit;
-                Take(Good.Bread, loaves);
-                Today.Supper+=loaves;
-                LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);
+                var meal=SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
+                Fish-=meal.Fish;
+                SmokedFish-=meal.Smoked;
+                Berries-=meal.Fruit;
+                Take(Good.Bread,meal.Loaves);
+                Today.Supper+=meal.Loaves;
+                LastSupper=meal.Served;
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.

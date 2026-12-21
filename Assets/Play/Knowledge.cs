@@ -112,7 +112,7 @@ namespace Hills
                 var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
                 Inset(card,inspected==study ? Moss : Walnut);
                 string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
-                    town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(Town.Prerequisite(study).Value):
+                    town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(StudyRules.Prerequisite(study).Value):
                     SimulationClock.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
                 Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
@@ -178,7 +178,7 @@ namespace Hills
             bool active=scholar>=0 && town.Topic==inspected;
             bool done=town.Learned(inspected);
             bool locked=!town.CanStudy(inspected);
-            Study required=Town.Prerequisite(inspected) ?? Study.Practice;
+            Study required=StudyRules.Prerequisite(inspected) ?? Study.Practice;
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             string benefit=inspected switch {
                 Study.Practice=>"Opens fishing huts and four studies.",

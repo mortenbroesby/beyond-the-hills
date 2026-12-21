@@ -7,9 +7,8 @@ namespace Hills
     {
         void VillageHud()
         {
-            float width=Min(500,W-16), x=(W-width)/2;
-            if(W>=874) VillageStocks(212,8,Min(500,W-466));
-            else if(!ShowingNotice) VillageStocks(x,72,width);
+            showVillage=true;
+            float width=Min(500,W-16);
             if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
             if(CanTurnMap)
             {
@@ -17,50 +16,6 @@ namespace Hills
                 TurnKey(W-124,row,-1);
                 TurnKey(W-66,row,1);
             }
-
-            float y=H-86, slot=(width-18)/5;
-            HudPanel(x,y,width,80);
-            bool Tile(int index,int icon,string title)
-            {
-                var r=new Rect(x+10+slot*index,y+8,slot-2,64);
-                bool hot=!Input.touchSupported && r.Contains(pointer);
-                ToolFace(r,hot);
-                Emblem(r.center.x-19,r.y+3,38,icon);
-                Label(r.x,r.y+40,r.width,21,title,15,true,hot ? Gold : Cream);
-                return ActionAt(r,title);
-            }
-            if(Tile(0,0,"Build")) Open(Panel.Construct);
-            if(Tile(1,1,"Road")) RoadMode();
-            if(Tile(2,2,"People")) Open(Panel.People);
-            if(Tile(3,12,"Goods")) Open(Panel.Goods);
-            if(Tile(4,7,"More")) orders=true;
-        }
-
-        void VillageStocks(float x,float y,float width)
-        {
-            HudPanel(x,y,width,62);
-            float slot=(width-20)/4;
-            void Stock(int index,Good good,string title)
-            {
-                float left=x+10+slot*index;
-                var hit=new Rect(left,y+8,slot,46);
-                if(index>0) Box(new Rect(left,y+14,1,34),Brass,0);
-                bool housing=good==Good.None;
-                if(housing) WorkshopPicture(Kind.Cottage,new Rect(left+4,y+15,32,32));
-                else Icon(left+4,y+15,32,(int)good-1);
-                string value=housing ? $"{town.Beds}/{town.Villagers}" : town.Available(good).ToString();
-                Label(left+34,y+10,slot-34,18,title,14,true,Cream);
-                Label(left+34,y+27,slot-34,24,value,18,true,Gold);
-                if(ActionAt(hit,title))
-                {
-                    if(good==Good.Bread) OpenBread();
-                    else Open(housing ? Panel.Daily : Panel.Goods);
-                }
-            }
-            Stock(0,Good.Plank,"Planks");
-            Stock(1,Good.Stone,"Stone");
-            Stock(2,Good.Bread,"Bread");
-            Stock(3,Good.None,"Beds");
         }
 
         void BuildingPreview(float x,float y,bool ok)

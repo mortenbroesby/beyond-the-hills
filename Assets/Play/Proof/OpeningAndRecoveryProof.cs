@@ -7,6 +7,66 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void SubmitMap(Button button)
+        {
+            if(button==null) throw new Exception("Missing bound map button");
+            using var submit=NavigationSubmitEvent.GetPooled();
+            submit.target=button;
+            proof=false;
+            try { button.SendEvent(submit); }
+            finally { proof=true; }
+        }
+
+        void CheckInspectorCommand()
+        {
+            RefreshScreen();
+            var remove=siteLayer.Q<Button>("Remove");
+            SubmitMap(remove);
+            RefreshScreen();
+            if(panel!=Panel.Map || siteLayer.Q<Button>("Remove")!=remove)
+                throw new Exception("Inspector command ran during presentation");
+            int selected=site;
+            site=0;
+            ConsumeMapCommand();
+            if(panel!=Panel.Map) throw new Exception("Stale inspector target");
+            site=selected;
+            SubmitMap(remove);
+            ConsumeMapCommand();
+            if(panel!=Panel.Remove) throw new Exception("Missing inspector confirmation");
+            Back();
+            if(panel!=Panel.Map || site!=selected) throw new Exception("Changed inspected building");
+            Debug.Log("VALLEY stale inspector command and cancellation passed");
+        }
+
+        void CheckStockBinding()
+        {
+            RefreshScreen();
+            var build=screen.Q<Button>("Build");
+            var plank=screen.Q<Label>("PlankCount");
+            var stone=screen.Q<Label>("StoneCount");
+            if(build==null || plank==null || stone==null) throw new Exception("Missing bound village controls");
+            string unchanged=stone.text;
+            town.Loose[(int)Good.Plank]++;
+            try
+            {
+                RefreshScreen();
+                if(screen.Q<Button>("Build")!=build || screen.Q<Label>("PlankCount")!=plank ||
+                    screen.Q<Label>("StoneCount")!=stone || !ReferenceEquals(unchanged,stone.text) ||
+                    plank.text!=town.Available(Good.Plank).ToString())
+                    throw new Exception("Stock update changed unrelated controls");
+            }
+            finally { town.Loose[(int)Good.Plank]--; }
+            bool wasPaused=paused;
+            SubmitMap(screen.Q<Button>("Pause"));
+            RefreshScreen();
+            if(paused!=wasPaused) throw new Exception("Premature pause");
+            ConsumeMapCommand();
+            ConsumeMapCommand();
+            if(paused==wasPaused) throw new Exception("Pause did not run exactly once");
+            ExecuteMap(MapCommand.Pause,0);
+            Debug.Log("VALLEY isolated stock binding and single pause passed");
+        }
+
         void CheckRetainedTitle()
         {
             var play=hitLayer.Q<ScreenAction>("Play");
@@ -135,7 +195,7 @@ namespace Hills
                     }
                     world.Size=zoom;
                     Shot("Opening"); break;
-                case 16: VerifyMix(); break;
+                case 16: CheckStockBinding(); VerifyMix(); break;
                 case 17: orders=true; Shot("Commands"); break;
                 case 19:
                     Open(Panel.Construct);

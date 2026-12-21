@@ -694,15 +694,9 @@ namespace Hills
             }
             if (!s.Complete)
             {
-                if (w.Task!=Work.Processing || s.Suspended || s.Planks<1 || s.Stones<StoneCost(s.Kind)) return;
+                if (w.Task!=Work.Processing || s.Suspended || !ConstructionWork.Staged(s)) return;
                 if (!Walk(w,s.GateX,s.GateZ)) return;
-                s.Progress+=1f/w.BuildTicks;
-                w.Timer--;
-                if(s.Progress<.99999f) return;
-                s.Progress=1;
-                s.Complete=true;
-                s.BuildPriority=0;
-                s.Furnish();
+                if(!ConstructionWork.Advance(s,w)) return;
                 if(s.Enterable) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
                 {
@@ -719,15 +713,7 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            var batch = ProductionCatalog.Batch(w.Product);
-            if (batch.Input != Good.None) s.Stores[(int)batch.Input] -= batch.Amount;
-            s.Ready = w.Product;
-            s.ReadyCount = batch.Yield;
-            if((w.Product==Good.Plank && Learned(Study.Sawing)) ||
-                (w.Product==Good.Flour && Learned(Study.Milling))) s.ReadyCount++;
-            if(w.Product==Good.Bread) Today.Baked+=s.ReadyCount;
-            if(w.Product==Good.Biscuit) Today.Biscuits+=batch.Amount;
-            if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts);
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w, s);
         }

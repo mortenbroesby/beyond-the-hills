@@ -44,13 +44,20 @@ namespace Hills
 
         public bool Available(Worker worker) => worker.Task == Work.Idle && !IsHauler(worker);
 
+        internal static int Score(Site site,Worker worker)
+        {
+            Gear trade = !site.Complete ? Gear.Hammer : site.Kind == Kind.Woodcutter ? Gear.Axe : Gear.None;
+            int score = site.Complete && site.Kind==Kind.Fishery ? worker.FishingSkill : worker.Suitability(trade);
+            if(!site.Complete && worker.BuilderSlot>0) score+=20;
+            return score;
+        }
+
         // A full crew and an unfilled site with no available candidate have
         // different accounting and status rules.
         public (Worker Candidate, int Assigned, Worker Occupant) Staff(Site site, int index, Town town=null)
         {
-            bool staged = !site.Complete && site.Planks > 0 && site.Stones >= ConstructionPlanner.StoneCost(site.Kind);
+            bool staged = ConstructionWork.Staged(site);
             bool fishing = site.Complete && site.Kind == Kind.Fishery;
-            Gear trade = !site.Complete ? Gear.Hammer : site.Kind == Kind.Woodcutter ? Gear.Axe : Gear.None;
             Worker best = null;
             int assigned = 0, bestScore = 0;
             bool farm = site.Complete && site.Kind == Kind.Farm;
@@ -62,8 +69,7 @@ namespace Hills
                     (!staged || ++assigned >= site.CrewLimit))
                     return (null, assigned, worker);
                 if (!Available(worker) || (fishing && town!=null && !town.CanStaffHut(n))) continue;
-                int score = fishing ? worker.FishingSkill : worker.Suitability(trade);
-                if(!site.Complete && worker.BuilderSlot>0) score+=20;
+                int score = Score(site,worker);
                 if (best != null && score <= bestScore) continue;
                 best = worker;
                 bestScore = score;
