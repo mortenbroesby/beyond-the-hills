@@ -187,6 +187,7 @@ namespace Hills
                     difficulty=Difficulty.Hard;
                     StartGuidedProof();
                     if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
+                    int castStart=town.DayTick;
                     for(int i=0;i<110;i++) AdvanceFrame(.06f);
                     if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                         throw new Exception("Camera left the fisherman");
@@ -202,7 +203,7 @@ namespace Hills
                     }
                     paused=false;
                     speed=1;
-                    if(!town.Sites[0].Suspended || town.Available(Good.Plank)!=3 || System.Math.Abs(town.DayTick+town.Fraction-110)>.001f)
+                    if(!town.Sites[0].Suspended || town.Available(Good.Plank)!=3 || System.Math.Abs(town.DayTick+town.Fraction-castStart-110)>.001f)
                         throw new Exception("Opening cast should precede founding at the slower pace");
                     toast="";
                     Shot("HardFishing");

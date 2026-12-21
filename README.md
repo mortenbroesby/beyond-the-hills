@@ -24,11 +24,11 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start as Runa** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
+Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start in Village** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
 ### Reading the sky clock
 
-The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. Sleeping takes you to the next village day at 03:00, sometimes before sunrise.
+The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
 
 ### Seasons and winter stores
 
@@ -42,7 +42,7 @@ Each season lasts 14 village days, about 67 minutes at 1×. Winter begins on day
 
 ### Free play and tutorials
 
-You start [on foot as Runa](captures/HeroOpening.png) at the camp or hall. [Portrait view](captures/HeroOpeningPhone.png). Move with the stick or tap a destination. Tap **Village** at the top to plan construction, then **Runa** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
+Every new valley opens in [Village](captures/VillageMorning.png) at 09:00 on Spring 1, even with a mayor. [Portrait view](captures/VillageMorningPhone.png). Tap **Runa** at the top to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -361,7 +361,7 @@ The [fisher’s hut](captures/Interiors/Fishery.png) has a 7×7 floor, the [cott
 
 Each room you can furnish has space for up to nine pieces in addition to the fixed equipment. Choose **Build chest** or **Place bed**, tap the floor to preview, then tap another square to adjust. Confirm with the placement button when the footprint turns green. Red means the piece would block something. **Cancel** leaves the room unchanged.
 
-- In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance the whole village to morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
+- In a [cottage](captures/CottageFloor.png), place up to two beds, each two squares wide and three deep. Tap one and choose **Sleep**, then [confirm](captures/SleepPrompt.png) to advance to the displayed wake time. If you sleep after 03:00 and before wake time, you wake that same morning. Work, supper and the dawn review still happen. Cancel to stay awake. Each cottage still costs one plank and provides two housing places even while empty.
 - **Build chest** costs one spare village plank on confirmation. New chests start public and cover two squares side by side. Tap either square to manage the chest, then **Done** to return to the room controls.
 - Empty a chest before changing its access or removing the chest itself. Choose **Remove** to free the floor. Leave the doorway, your feet and a path to each square clear. A same-build reload returns you outside with the layout saved.
 
@@ -525,7 +525,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 **Solid buildings** · [Riverside wheel](captures/Nordic-Wheel.jpg) · [All four bearings](captures/MillBearings.gif) · [Treadle saw](captures/Nordic-TreadleMill.jpg) · [Hall](captures/Nordic-Hall.jpg) · [Woodcutter](captures/Nordic-TimberLodge.jpg) · [Quarry](captures/Nordic-StoneYard.jpg) · [Farm](captures/Nordic-Farm.jpg) · [Bakery](captures/Nordic-Bakery.jpg) · [Windmill](captures/Nordic-Milling.jpg) · [Cottage](captures/FinishedCottage.png). See [building checks and remaining review](openspec/changes/model-nordic-buildings/tasks.md). Older captures below include the illustrated workshops.
 
-**3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Start as Runa and zoom out slightly to see the grove in front of the hall. The [eight residents](captures/PaintedFolk.png), hall, managed firs and bridge use 3D geometry. Workshops still use illustrated surfaces. See the [camera checks](openspec/changes/rotate-village/tasks.md) and [first harvest trial](openspec/changes/try-resident-harvest/tasks.md).
+**3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Switch to Runa and zoom out slightly to see the grove in front of the hall. The [eight residents](captures/PaintedFolk.png), hall, managed firs and bridge use 3D geometry. Workshops still use illustrated surfaces. See the [camera checks](openspec/changes/rotate-village/tasks.md) and [first harvest trial](openspec/changes/try-resident-harvest/tasks.md).
 
 **[Meet the valley](captures/ValleyCast.jpg)** · Four builds and twelve individual designs share Marta’s rig. Compare the eight founding villagers, Astrid, Runa, the surveyor and the merchant. [Rebuild the models and check the lineup](openspec/changes/shape-cozy-cast/tasks.md).
 

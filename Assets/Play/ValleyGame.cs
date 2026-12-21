@@ -78,7 +78,12 @@ namespace Hills
             else if(restore!=null) Notice("Valley restored");
             else
             {
-                FocusResident(true);
+                if(town.Controlled<0)
+                {
+                    overview=true;
+                    Centre();
+                }
+                else FocusResident(true);
                 world.Size=zoom;
             }
         }

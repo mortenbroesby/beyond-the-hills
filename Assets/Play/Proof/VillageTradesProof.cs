@@ -228,6 +228,7 @@ namespace Hills
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
                 BeginVillageProof();
+                town.DayTick=0; // Observe a full shift from 03:00 through the next morning.
                 town.Trees.Clear();
                 SeedStudy(Study.Handcarts);
                 if(!town.Place(Kind.Farm,0,-5) || !town.Place(Kind.Windmill,5,-4) ||
