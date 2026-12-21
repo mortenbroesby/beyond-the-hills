@@ -221,11 +221,11 @@ namespace Hills
             throw new Exception("Missing cave sound "+clip);
         }
 
-        void CheckQuietVault()
+        void CheckQuietCave()
         {
             foreach(var source in world.GetComponentsInChildren<AudioSource>())
                 if(source.transform.name=="Beneath the ruins" && source.isPlaying)
-                    throw new Exception("Vault sound during mute or restore");
+                    throw new Exception("Cave sound during mute or restore");
         }
 
         Quaternion quakePose;
@@ -370,6 +370,11 @@ namespace Hills
                     Advance(.05f);
                     if(spider.Windup==0) throw new Exception("Venom warning");
                     CheckCall("SpiderHiss");
+                    if(scenario=="troll-cave")
+                    {
+                        world.CaveFrame(town.Cave,.01f,reduced,false);
+                        CheckQuietCave();
+                    }
                     CheckSpiders(2);
                     if(scenario=="vault")
                     {
@@ -445,7 +450,7 @@ namespace Hills
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
                     if(Quaternion.Angle(BossArm(),quakePose)>1) throw new Exception("Lost quake on restore");
                     world.CaveFrame(town.Cave,0,true);
-                    CheckQuietVault();
+                    CheckQuietCave();
                     var stillQuake=BossArm();
                     paused=false;
                     var boss=town.Cave.Guards[TrollCave.Warden];
@@ -454,7 +459,7 @@ namespace Hills
                     Advance(boss.Windup*.05f);
                     CheckCall("QuakeCrash");
                     world.CaveFrame(town.Cave,.01f,reduced,false);
-                    CheckQuietVault();
+                    CheckQuietCave();
                     for(int i=0;i<100 && (boss.Quake || boss.Windup==0);i++) town.Tick(.05f);
                     Advance(.35f);
                     CheckCall("WardenSnarl");
