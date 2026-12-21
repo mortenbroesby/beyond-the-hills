@@ -147,3 +147,9 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - Release simulation (`dotnet run --project Tests -c Release`) passed including `--shifts`, invalid history, appointment and automatic dispatch, competing ovens and save continuation. Village Lab replayed eight Hard openings (four maps, two seeds, five days). Against 1c, daily fields matched excluding state digests and revised oven categories. Baking time and all comparison metrics were unchanged. All five lab unit tests passed.
 - Packaged Mac scenarios `chain`, `mayor` and `bread-route` passed at 390×844 and 1280×720. The same empty oven waited four seconds for flour then two for labour. A booked load only appeared at its destination. View site selected the second bakery without changing priority or delivery. After three dawns the [mill](../../../captures/Economy/YesterdayMill.png) spent 88 seconds short of grain and 42 milling. Haul first still fed eight versus four.
 - Check the public WebGL route after publication. Physical touch and owner judgement remain open. Next connect the report to staffing or priority changes and compare the following day in 2b.
+
+## Village economy roadmap · 2b.i
+
+- [ ] 2b.i.1 Keep two closed shifts with primary output. Test rollover, missing and partial records, invalid saves and replay.
+- [ ] 2b.i.2 Compare the same workplace across closed days in Village. Exercise a deliberate order and read-only navigation with mouse and phone layouts.
+- [ ] 2b.i.3 Check Village Lab outcomes, OpenSpec and simulation. Record captures, limitations and the remaining chains.

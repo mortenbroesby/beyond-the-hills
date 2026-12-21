@@ -103,3 +103,9 @@ Offer Projects from Village Overview and the placement preview. Show hall or cam
 Decisions 16–18, 20, 23 and 28. Instrument the existing dispatcher. Capture one state per completed food workplace per simulation tick, after named and general assignment passes, including paused sites, blocked routes and finished output awaiting pickup. A fetch or delivery can occupy both ends. Measure elapsed time at each site, never sum the two as worker hours. Distinguish travel to a job, actual production, growth, absent inputs, lack of labour, missing collection capacity, full storage, stock limits and pauses. Keep Village Lab's aggregate oven keys and extend the same counters to cover previously omitted time. Use the same-build checkpoint policy.
 
 Retain the current and previous day per existing site. The chain view shows the selected day's measurements with 1× durations and the most recent sampled cause. Keep live stock, held output, site navigation and supper coverage clearly separate from past activity. Keep direct farm, mill, bakery and study actions in Bread report. Inspect with hints off and no new orders. Targeting a specific shipment, staffing changes and the timber, stone and fuel chains follow in 2b.
+
+## 2b.i · Check a decision after dawn
+
+Decisions 16–18, 20, 23 and 27. Retain one more closed bread shift with the site's existing MadeToday count at dawn. Use the existing village history for diners. Keep missing observations distinct from zero production and partial coverage visible. Count grain, flour and loaves only, excluding biscuits. Show recorded time, productive work, missing ingredients, labour waits and deliveries side by side at 1×. Do not infer causation or forecast output.
+
+Keep the selected site and relative day when toggling Compare. View site still opens the existing inspector. Use its explicit Orders or Staff controls rather than creating duplicate commands. No changes to Runa, dispatch, or previous-build compatibility.
