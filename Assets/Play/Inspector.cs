@@ -1,0 +1,337 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        void Inspector()
+        {
+            if(atlas) { AdventureMap(); return; }
+            float x=W/2-158,y=H-286;
+            if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
+                x=24;
+            HudPanel(x-10,y-5,336,260,94);
+            if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
+
+            void Heading(string name,string status,int size=22)
+            {
+                var old=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+87,y+7,176,35,name,size,true,Gold);
+                Label(x+87,y+40,214,44,status,16);
+                alignment=old;
+
+            }
+
+            void Detail(int icon,string text)
+            {
+                Icon(x+22,y+96,42,icon);
+                Label(x+71,y+94,235,46,text,17,true);
+            }
+
+            if(follow>=0)
+            {
+                Worker worker=town.Workers[follow];
+                Portrait(follow,x+1,y+5,79);
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
+                    worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
+                if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
+                else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
+                    (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
+                else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
+                if(worker.Adventurer)
+                {
+                    if(Button(x,y+150,316,"Guide Runa",true)) { PlayAs(); return; }
+                }
+                else
+                {
+                    // A steward may also hold a hut appointment.
+                    string trade=follow==town.Steward && town.Profession(worker) is string role ? role+" · " : "";
+                    Label(x,y+147,316,24,trade+ToolName(worker),16,true,Gold);
+                    Label(x,y+170,316,25,$"Build {worker.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {worker.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {worker.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",15,true);
+                }
+                if(worker.Adventurer || Town.Travelling(worker))
+                {
+                    if(Button(x,y+200,316,"Adventure map")) OpenAtlas();
+                    return;
+                }
+                bool steward=town.Steward==follow;
+                if(Button(x,y+200,201,steward?"Council":"Appoint steward",size:17))
+                {
+                    if(steward) { Open(Panel.Council); return; }
+                    if(!town.Appoint(follow)) { Notice("Choose another resident."); return; }
+                    Notice(worker.Name+" will plan new buildings. Review orders in Council.");
+                }
+                if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
+                return;
+            }
+
+            var s=town.Sites[site];
+            if(builderPosition>0)
+            {
+                BuilderPanel(x,y);
+                return;
+            }
+            WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
+            if(Personal && s.Enterable)
+            {
+                bool rack=s.Kind==Kind.Woodcutter;
+                bool gate=town.AtDoor(s);
+                bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
+                var resident=town.Workers[town.Controlled];
+                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
+                    $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
+                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
+                SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
+                    gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true);
+                if(gate && timber)
+                {
+                    SiteButton(MapCommand.DeliverLog,x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s));
+                    if(rack) SiteButton(MapCommand.TakeLog,x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0);
+                }
+                else Label(x,y+150,316,44,gate ? "Tap furniture inside to use it" : "Enter when you reach the door",16);
+                SiteButton(MapCommand.Close,x,y+200,316,"Close");
+                return;
+            }
+            if(site==0)
+            {
+                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
+                if(!town.HallReady)
+                {
+                    if(s.Suspended)
+                    {
+                        SiteButton(MapCommand.FoundHall,x,y+95,316,"Build hall · 1 plank",true);
+                    }
+                    else
+                    {
+                        Label(x,y+95,160,44,$"{town.Crew(0)} working · {RoundToInt(100*s.Progress)}%",16);
+                        CrewButton(0,x+161,y+95,155);
+                    }
+                }
+                else Detail(15,"Village stores");
+                SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");
+                SiteButton(MapCommand.Atlas,x+158,y+150,158,"Adventure map",true,size:16);
+                SiteButton(MapCommand.Builders,x,y+200,152,"Builders",size:16);
+                SiteButton(MapCommand.Daily,x+158,y+200,158,"Meals and homes",size:15);
+                return;
+            }
+
+            if(s.Complete && s.Kind is Kind.Forager or Kind.Fishery)
+            {
+                var assigned=town.HutWorker(s);
+                Heading(BuildingName(s.Kind),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
+                HutPanel(s,x,y);
+                return;
+            }
+            string activity=s.Suspended?"Suspended":s.Status;
+            if(s.Kind==Kind.Farm && s.Complete && !s.Suspended)
+            {
+                foreach(var worker in town.Workers)
+                {
+                    if(worker.SiteIndex!=site || worker.Task is not (Work.Sow or Work.TendField or Work.Harvest)) continue;
+                    bool cutting=worker.Task==Work.Harvest;
+                    var next=town.HutWorker(s,cutting);
+                    if(next!=null && next!=worker) activity+="\nNext "+(cutting?"harvest":"farm trip")+" · "+next.Name;
+                    break;
+                }
+            }
+            bool woodland=s.Complete && s.Kind is Kind.Woodcutter or Kind.Forester;
+            bool foodWorkshop=s.Complete && s.Kind is Kind.Windmill or Kind.Bakery;
+            if(foodWorkshop && town.HutWorker(s) is Worker cook)
+            {
+                var current=town.Workers.Find(w=>w.SiteIndex==site && w.Task is Work.Out or Work.Processing);
+                activity=current!=null && current!=cook ? current.Name+" finishing\nNext · "+cook.Name :
+                    cook.Name+" · "+activity;
+            }
+            if((foodWorkshop || s.Kind==Kind.Farm) && !s.Suspended)
+                foreach(var trip in town.Workers)
+                {
+                    if(trip.Task is not (Work.FetchFood or Work.DeliverFood)) continue;
+                    if(trip.SiteIndex!=site && (trip.PickupX!=s.X || trip.PickupZ!=s.Z)) continue;
+                    string leg=trip.Task==Work.FetchFood ? "collecting" : "carrying";
+                    activity=$"{trip.Name} {leg}\n{trip.Product} to {town.Sites[trip.SiteIndex].Kind}";
+                    break;
+                }
+            if(woodland && town.HutWorker(s) is Worker appointed && !activity.StartsWith(appointed.Name+" · "))
+                activity=appointed.Name+" · "+activity;
+            if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
+            {
+                var crew=town.Workers.FindAll(town.IsHauler);
+                string names=crew.Count==0 ? "Manual hauling" : crew.Count<=2 ?
+                    "Haul · "+string.Join(", ",crew.ConvertAll(w=>w.Name)) : $"Village haulers · {crew.Count}";
+                activity+="\n"+names;
+            }
+            if(s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended)
+                activity=$"Logs · Hall {town.Available(Good.Log)} · In transit {town.Carried(Good.Log)}";
+            if(s.Kind==Kind.Cottage && s.Furnished) activity="Furnished · Table and seats";
+            if(s.Kind==Kind.School && s.Complete)
+            {
+                int scholar=town.Scholar;
+                Heading(BuildingName(s.Kind),s.Suspended?"Suspended":scholar<0?"No scholar assigned":
+                    town.Workers[scholar].Name+(town.ScholarPresent?" · Studying":" · On the way"),18);
+                Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
+                SiteButton(MapCommand.Knowledge,x,y+150,316,"Village knowledge",true);
+                SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");
+                SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                return;
+            }
+            if(s.Complete && (s.Kind==Kind.HaulingPost || s.Kind==Kind.Woodcutter) && crewSlot>0 && town.CrewSize>0)
+            {
+                crewSlot=Min(crewSlot,town.CrewSize);
+                var next=town.HaulerAt(crewSlot);
+                var carrier=town.TripCarrier(crewSlot);
+                Heading($"Hauler {crewSlot} / {town.CrewSize}",carrier!=null && carrier!=next ?
+                    carrier.Name+" finishing\nNext · "+(next?.Name ?? "Waiting") : next?.Status ?? "Waiting for crew",18);
+                HaulStaffing(x,y,next);
+                return;
+            }
+            Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
+                s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
+            if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
+            if((woodland || foodWorkshop) && staffingWorkshop && !s.Suspended) { WorkshopStaffing(s,x,y); return; }
+            if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
+
+            if(s.Complete && Town.Furnace(s.Kind))
+            {
+                bool kiln=s.Kind==Kind.Kiln;
+                string stock=kiln ? $"Hall · Logs {town.Available(Good.Log)} · Charcoal {town.Charcoal}" :
+                    $"Hall · Ore {town.Ore} · Charcoal {town.Charcoal} · Iron {town.Iron}";
+                Label(x,y+94,316,22,stock,15,true,Gold);
+                Label(x,y+117,316,26,kiln?"1 log makes 2 charcoal":"2 ore + 1 charcoal make 1 iron",16);
+                bool busy=town.Workers.Exists(w=>w.SiteIndex==site && w.Task==Work.Fire);
+                string button=s.BatchOrdered?"Cancel order":busy?"Working":town.HasFuel(s.Kind)?
+                    (kiln?"Fire kiln":"Smelt iron"):kiln?"Need 1 log":town.Charcoal<1?"Need charcoal":"Need 2 ore";
+                SiteButton(MapCommand.Batch,x,y+150,155,button,!s.BatchOrdered,!s.Suspended && !busy &&
+                    (s.BatchOrdered || town.HasFuel(s.Kind)),16);
+                SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend");
+                SiteButton(MapCommand.Priority,x,y+200,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site);
+                SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                return;
+            }
+            if(s.Complete && s.Kind==Kind.Warehouse)
+            {
+                Label(x,y+94,316,46,$"Village · {town.PublicSlots} public slots",17,true,Gold);
+                SiteButton(MapCommand.Goods,x,y+150,316,"Inventory",true);
+                SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
+                return;
+            }
+            if(s.Complete && s.Kind==Kind.Cottage)
+            {
+                string residents=string.Join(" and ",town.Workers.FindAll(w=>town.HomeOf(w)==s).ConvertAll(w=>w.Name));
+                Label(x,y+94,316,46,residents==""?"Two spare beds":residents,18,true,Gold);
+                SiteButton(MapCommand.Daily,x,y+150,316,"Meals and homes",true);
+                SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
+                return;
+            }
+            bool forestry=s.Complete && s.Kind==Kind.Woodcutter;
+            bool bakery=s.Complete && s.Kind==Kind.Bakery;
+            bool farm=s.Complete && s.Kind==Kind.Farm;
+            if(forestry)
+            {
+                Label(x,y+94,130,44,$"Logs {s.Logs}/{Site.LogCapacity}",17,true,Gold);
+                HaulerControls(x+130,y+94,true);
+            }
+            else if(farm) FieldReport(s,x,y);
+            else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
+                Detail(1,"Blessed loads left · "+town.MillGifts);
+            else if(s.Complete)
+            {
+                if(foodWorkshop)
+                {
+                    bool treats=bakery && (s.Ready==Good.Biscuit || s.Stores[(int)Good.Bread]>0);
+                    Good input=!bakery ? Good.Grain : treats ? Good.Bread : Good.Flour;
+                    Good output=!bakery ? Good.Flour : treats ? Good.Biscuit : Good.Bread;
+                    var batch=ProductionCatalog.Batch(output);
+                    int limit=batch.Yield+(!bakery && town.Learned(Study.Milling) ? 1 : 0);
+                    Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}");
+                }
+                else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
+            }
+            else
+            {
+                int need=Town.StoneCost(s.Kind);
+                float start=x+(need>0?12:54);
+                Icon(start,y+94,36,1);
+                Label(start+38,y+93,52,38,s.Planks+" / 1",17,true);
+                if(need>0)
+                {
+                    Icon(start+100,y+94,36,2);
+                    Label(start+138,y+93,52,38,s.Stones+" / "+need,17,true);
+                }
+                Label(x+(need>0?224:177),y+93,78,38,RoundToInt(100*s.Progress)+"%",18,true,Gold);
+                Box(new Rect(x+7,y+132,302,10),Brass,4);
+                Box(new Rect(x+8,y+133,300,8),Ink,3);
+                if(s.Progress>0) Box(new Rect(x+9,y+134,s.Progress*298,6),Gold,3);
+            }
+            if(!s.Complete)
+            {
+                SiteButton(MapCommand.BuildPriority,x,y+150,155,"Priority · "+BuildRanks[s.BuildPriority+2],s.BuildPriority>0,size:15);
+            }
+            else SiteButton(MapCommand.Priority,x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site);
+            SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended);
+            if(!s.Complete)
+            {
+                CrewButton(site,x,y+200,96);
+                SiteButton(MapCommand.Builders,x+101,y+200,97,"Builders",size:16);
+                SiteButton(MapCommand.Remove,x+203,y+200,113,"Cancel build",size:15);
+                return;
+            }
+            if(forestry) { ForestryButtons(s,x,y); return; }
+            SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");
+            if(farm)
+            {
+                SiteButton(MapCommand.FarmStaff,x+116,y+200,72,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Sow,x+194,y+200,122,s.SowFirst?"Sow first":"Harvest first",s.SowFirst,size:15);
+            }
+            if(foodWorkshop) SiteButton(MapCommand.WorkshopStaff,x+116,y+200,bakery?72:200,"Staff",false,!s.Suspended,16);
+            if(bakery) SiteButton(MapCommand.Biscuits,x+194,y+200,122,town.Recipe?"Biscuits · "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe,15);
+        }
+
+        int builderPosition;
+        static readonly string[] BuildRanks={"Very low","Low","Normal","High","Very high"};
+
+        void OpenBuilders()
+        {
+            hutCandidate=null;
+            builderPosition=1;
+        }
+
+        void BuilderPanel(float x,float y)
+        {
+            Label(x,y,248,32,"Village builders",21,true,Gold);
+            Label(x,y+31,262,26,$"{town.ActiveBuilders} working · {town.FreeHammers} hammers free",15);
+            var named=town.Builder(builderPosition);
+            Label(x,y+58,316,32,named==null?"Automatic · best available":named.Name+" · "+named.Status,16,true);
+            for(int i=1;i<=3;i++)
+            {
+                var member=town.Builder(i);
+                bool enabled=i<=town.BuilderPositions;
+                if(Button(x+(i-1)*107,y+97,102,enabled ? member?.Name ?? $"Auto {i}" : "—",builderPosition==i,enabled,15))
+                {
+                    builderPosition=i;
+                    hutCandidate=null;
+                }
+            }
+            StaffPicker(x,y,"Choose builder",builderSlot:builderPosition);
+            if(Button(x,y+200,114,town.BuilderLimit==0?"Limit · Auto":"Limit · "+town.BuilderLimit,size:15))
+            {
+                town.SetBuilderLimit((town.BuilderLimit+1)%4);
+                builderPosition=Min(builderPosition,town.BuilderPositions);
+                hutCandidate=null;
+            }
+            if(Button(x+119,y+200,104,"Automatic",false,named!=null,15))
+            {
+                town.AssignBuilder(builderPosition,-1);
+                hutCandidate=null;
+            }
+            if(Button(x+228,y+200,88,"Done",size:16)) { builderPosition=0; hutCandidate=null; }
+        }
+
+        void CrewButton(int index,float x,float y,float width)
+        {
+            int count=town.Sites[index].CrewLimit;
+            SiteButton(MapCommand.Crew,x,y,width,$"Crew {count}/3",size:16);
+        }
+    }
+}

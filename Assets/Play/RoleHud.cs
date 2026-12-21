@@ -66,40 +66,6 @@ namespace Hills
             return dayLabel;
         }
 
-        void RoleHeader()
-        {
-            float x=8, end=W-8;
-            if(narrow) HudPanel(x,8,W-16,58);
-            else
-            {
-                HudPanel(x,8,198,58);
-                HudPanel(end-240,8,240,58);
-            }
-            bool resident=Personal;
-            float switchX=end-232;
-            float dayRight=narrow ? switchX-2 : x+186;
-            float labelLeft=x+(resident ? 48 : 6), labelWidth=dayRight-labelLeft;
-            if(resident) Portrait(town.Controlled,x+6,13,44);
-            Label(labelLeft,12,labelWidth,24,resident ? town.Workers[town.Controlled].Name : "Village",18,true,Gold);
-            Label(labelLeft,33,labelWidth,21,DayLabel(town.Day,narrow ? "" : town.Phase),14);
-            Box(new Rect(labelLeft+6,55,labelWidth-12,3),Ink,1);
-            Box(new Rect(labelLeft+6,55,(labelWidth-12)*town.DayTick/(Town.DaySeconds*20f),3),Gold,1);
-            if(ActionAt(new Rect(x+4,13,dayRight-x-5,46))) Open(Panel.Daily);
-            int focus=town.Controlled>=0 ? town.Controlled : town.Player;
-            if(Button(switchX,15,92,resident ? "Village  ›" : town.Workers[focus].Name+"  ›",size:15))
-            {
-                if(resident) RequestVillage();
-                else { follow=focus; PlayAs(); }
-                return;
-            }
-            if(paused) Label(end-139,15,44,44,"Play",15,true,Gold);
-            else for(int i=0;i<2;i++) Box(new Rect(end-124+i*9,26,5,21),Cream,1);
-            if(ActionAt(new Rect(end-139,15,44,44))) paused=!paused;
-            if(Tab(end-95,15,44,speed==1 ? "1x" : speed==3 ? "3x" : "6x")) speed=speed==1 ? 3 : speed==3 ? 6 : 1;
-            Emblem(end-45,20,33,14);
-            if(ActionAt(new Rect(end-51,15,44,44))) Settings();
-        }
-
         void ResidentHud()
         {
             bool tending=gardenTool!=PlotKind.Walk;

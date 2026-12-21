@@ -7,6 +7,27 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void CheckStockBinding()
+        {
+            RefreshScreen();
+            var build=screen.Q<Button>("Build");
+            var plank=screen.Q<Label>("PlankCount");
+            var stone=screen.Q<Label>("StoneCount");
+            if(build==null || plank==null || stone==null) throw new Exception("Missing bound village controls");
+            string unchanged=stone.text;
+            town.Loose[(int)Good.Plank]++;
+            try
+            {
+                RefreshScreen();
+                if(screen.Q<Button>("Build")!=build || screen.Q<Label>("PlankCount")!=plank ||
+                    screen.Q<Label>("StoneCount")!=stone || !ReferenceEquals(unchanged,stone.text) ||
+                    plank.text!=town.Available(Good.Plank).ToString())
+                    throw new Exception("Stock update changed unrelated controls");
+            }
+            finally { town.Loose[(int)Good.Plank]--; }
+            Debug.Log("VALLEY isolated stock binding passed");
+        }
+
         void CheckRetainedTitle()
         {
             var play=hitLayer.Q<ScreenAction>("Play");
@@ -135,7 +156,7 @@ namespace Hills
                     }
                     world.Size=zoom;
                     Shot("Opening"); break;
-                case 16: VerifyMix(); break;
+                case 16: CheckStockBinding(); VerifyMix(); break;
                 case 17: orders=true; Shot("Commands"); break;
                 case 19:
                     Open(Panel.Construct);

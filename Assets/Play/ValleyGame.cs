@@ -84,6 +84,10 @@ namespace Hills
             if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
+            mapHud=null;
+            hudLayer?.Clear();
+            siteLayer?.Clear();
+            requested=default;
             town=null;
             Deselect();
             toast="";
@@ -302,7 +306,8 @@ namespace Hills
         void Update()
         {
             if(proof) { ProofStep(); return; }
-            if(Input.GetKeyDown(KeyCode.Escape)) Back();
+            if(Input.GetKeyDown(KeyCode.Escape)) { requested=default; Back(); }
+            else ConsumeMapCommand();
             if(panel==Panel.Mine || panel==Panel.Room || panel==Panel.Knowledge)
             {
                 if(panel==Panel.Room) InputRoom();
