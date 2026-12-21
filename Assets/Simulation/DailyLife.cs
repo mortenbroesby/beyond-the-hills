@@ -88,7 +88,7 @@ namespace Hills
         }
 
         // Record reachable floor and the furniture it borders in one flood fill.
-        void Explore(int start)
+        int Explore(int start)
         {
             Array.Fill(parent,-1);
             int count=1;
@@ -110,6 +110,23 @@ namespace Hills
                     queue[count++]=next;
                 }
             }
+            return count;
+        }
+
+        public bool HasRack => !Merchant && Ruin==null && House.Kind is
+            Kind.Woodcutter or Kind.Sawmill or Kind.Farm or Kind.Windmill or Kind.Bakery;
+
+        bool BesideRack(int cell) => WorkArea(cell-1) || WorkArea(cell+1) ||
+            WorkArea(cell-Width) || WorkArea(cell+Width);
+        public bool AtRack => HasRack && BesideRack(Feet);
+
+        public int RackApproach()
+        {
+            if(!HasRack) return -1;
+            int count=Explore(Feet);
+            for(int i=0;i<count;i++)
+                if(BesideRack(queue[i])) return queue[i];
+            return -1;
         }
 
         bool Accessible()

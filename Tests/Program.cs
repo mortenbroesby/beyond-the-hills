@@ -6,6 +6,8 @@ using Hills;
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
+RackChecks.Run();
+if(args.Contains("--racks")) return;
 CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
