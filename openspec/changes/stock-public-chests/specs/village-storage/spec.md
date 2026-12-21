@@ -13,3 +13,8 @@ Each public chest SHALL own 24 stack slots accessible at that building.
 #### Scenario: Restore
 - **WHEN** the same build restores a village
 - **THEN** chest locations and contents persist and invalid inventories are rejected
+### Requirement: Restocking and spare space
+Automatic work SHALL leave space for residents and trade.
+#### Scenario: Surplus
+- **WHEN** a workshop has two stacks of its output in stock and no outstanding delivery
+- **THEN** it waits for demand, residents may still deposit and trade, and spare villagers may visit neighbours
