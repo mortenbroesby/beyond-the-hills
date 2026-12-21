@@ -80,6 +80,11 @@ namespace Hills
                 Kind.Windmill or Kind.Quarry or Kind.Carpenter or Kind.School;
             apparatus.localScale=Vector3.one*(bench ? .77f : kind==Kind.Tavern ? .63f : 1);
             apparatus.localPosition=bench ? Vector3.left*.17f : Vector3.zero;
+            if(kind is Kind.Bakery or Kind.Windmill or Kind.Sawmill or Kind.Woodcutter)
+            {
+                apparatus.localPosition=Vector3.right*(kind==Kind.Woodcutter ? .18f : .04f);
+                apparatus.localScale=new Vector3(kind==Kind.Woodcutter ? .81f : .58f,.78f,.82f);
+            }
             if(!flame)
                 flame=Draw("Fire",Keep(new BuildingModel().RoomFire()),equipment,roomWalls[1]).transform;
             flame.localPosition=kind==Kind.Bakery ? new Vector3(0,.69f,-.46f) : new Vector3(0,.50f,-.37f);
@@ -106,6 +111,7 @@ namespace Hills
 
         void ShowWork(Site site)
         {
+            ShowRoomStock(site);
             Worker first=town.InsideAtWork(site);
             Worker second=first?.Task==Work.Gather ? town.InsideAtWork(site,first) : null;
             if(first!=operatorAtBench.Person || second!=guest.Person || activityStatus!=first?.Status)

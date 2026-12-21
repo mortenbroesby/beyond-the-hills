@@ -6,6 +6,110 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckRoomSupplies(int step)
+        {
+            if(step<=2)
+            {
+                CheckInteriorWork(step);
+                world.CheckRoomStock(step==1 ? Array.Empty<Good>() : new[]{Good.Flour});
+                Shot(step==1 ? "EmptyBakery" : "FlourAtWork");
+            }
+            else if(step==3)
+            {
+                for(int n=0;n<400 && visit.House.ReadyCount==0;n++) town.Tick(.05f);
+                AdvanceRoom(0);
+                world.CheckRoomStock(Good.Bread);
+                Shot("CoolingLoaf");
+            }
+            else if(step==4)
+            {
+                for(int n=0;n<600 && visit.House.ReadyCount>0;n++) town.Tick(.05f);
+                AdvanceRoom(0);
+                world.CheckRoomStock();
+                Back();
+                var shed=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4 };
+                town.Sites.Add(shed);
+                var runa=town.Workers[town.Controlled];
+                runa.X=shed.GateX;
+                runa.Z=shed.GateZ;
+                EnterRoom(shed);
+                if(visit==null) throw new Exception("Shed entry");
+                world.CheckRoomStock();
+                Shot("EmptyRack");
+            }
+            else if(step<=8)
+            {
+                var shed=visit.House;
+                if(step==5)
+                {
+                    var stack=new Good[Site.LogCapacity];
+                    for(int i=1;i<=Site.LogCapacity;i++)
+                    {
+                        if(!town.Workers[town.Controlled].Add(Good.Log) || !town.DeliverLog(shed))
+                            throw new Exception("Shed delivery "+i);
+                        AdvanceRoom(0);
+                        stack[i-1]=Good.Log;
+                        world.CheckRoomStock(stack[..i]);
+                    }
+                }
+                else world.TurnRoom(1);
+                Shot("FullRack"+(step-5));
+            }
+            else if(step==9)
+            {
+                for(int i=0;i<Site.LogCapacity;i++)
+                    if(!town.TakeLog(visit.House)) throw new Exception("Shed pickup");
+                AdvanceRoom(0);
+                world.CheckRoomStock();
+                Back();
+                var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
+                town.Sites.Add(mill);
+                var runa=town.Workers[town.Controlled];
+                runa.X=mill.GateX;
+                runa.Z=mill.GateZ;
+                town.SetStock(Good.Plank,0);
+                SeedStudy(Study.Sawing);
+                if(!town.DeliverLog(mill)) throw new Exception("Mill delivery");
+                EnterRoom(mill);
+                world.CheckRoomStock(Good.Log);
+                Shot("MillLog");
+            }
+            else if(step==10)
+            {
+                for(int n=0;n<600 && visit.House.ReadyCount==0;n++) town.Tick(.05f);
+                AdvanceRoom(0);
+                world.CheckRoomStock(Good.Plank,Good.Plank);
+                Shot("MillBoards");
+            }
+            else if(step==11)
+            {
+                Back();
+                var oven=new Site { Kind=Kind.Bakery,Complete=true,Suspended=true };
+                oven.Stores[(int)Good.Bread]=2;
+                oven.Stores[(int)Good.Flour]=1;
+                OpenRoom(new RoomVisit(oven));
+                world.CheckRoomStock(Good.Bread,Good.Bread,Good.Flour);
+                Shot("RecipeSupplies");
+            }
+            else
+            {
+                Back();
+                var mill=new Site { Kind=Kind.Windmill,Complete=true,Ready=Good.Flour,ReadyCount=2 };
+                OpenRoom(new RoomVisit(mill));
+                world.CheckRoomStock(Good.Flour,Good.Flour);
+                Back();
+                OpenRoom(new RoomVisit(new Site { Kind=Kind.Farm,Complete=true,Ready=Good.Grain,ReadyCount=1 }));
+                world.CheckRoomStock(Good.Grain);
+                Back();
+                OpenRoom(new RoomVisit(new Site { Kind=Kind.Bakery,Complete=true,Ready=Good.Biscuit,ReadyCount=1 }));
+                world.CheckRoomStock(Good.Biscuit);
+                Back();
+                Debug.Log("VALLEY room supplies passed");
+                return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckInteriorWork(int step)
         {
             if(step==1)
