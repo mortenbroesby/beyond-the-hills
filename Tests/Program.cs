@@ -175,6 +175,43 @@ CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
 SettlementPolicyChecks.Run();
+{
+    var t=Town.NewValley(mode:Difficulty.Easy);
+    var w=t.Workers[t.Controlled];
+    w.X=t.PostX;
+    w.Z=Town.PostZ+1;
+    t.Coins=8;
+    Check(t.Trade(Good.Copper,true) && t.Trade(Good.Copper,true) && !t.Trade(Good.Copper,true) &&
+        t.Coins==0 && t.Available(Good.Copper)==2,"Paid copper");
+    w.X=0;
+    w.Z=1;
+    t.SetStock(Good.Log,2);
+    Check(!t.Refine(true,2) && !t.Refine(true,-1) && t.Available(Good.Log)==2,"Reject invalid batches");
+    t.SetStock(Good.Copper,4);
+    Check(t.Refine(true,2) && t.CopperIngots==2 && t.Available(Good.Log)==0 && t.Available(Good.Copper)==0,"Exact batch");
+    w.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Count=1};
+    w.Equipped=0;
+    Check(t.UpgradeCopper() && !t.UpgradeCopper() && t.MiningDuration==45,"Copper grade");
+    int other=2;
+    var miner=t.Workers[other];
+    miner.Task=Work.Idle;
+    miner.X=0;
+    miner.Z=1;
+    Check(t.ExchangeTool(other) && miner.CopperTool && miner.PickTicks(80)==60,"Share quarry bonus");
+    t.SetPlanning(false);
+    t.Trees.Clear();
+    t.Sites.Add(new Site {Kind=Kind.Quarry,Complete=true,X=5,Z=0});
+    Until(t,()=>miner.Task==Work.Processing);
+    Check(miner.Product==Good.Stone && miner.Timer==60,"Copper worker cuts a stone batch in 60 ticks");
+    t.Sites[1].Suspended=true;
+    Until(t,()=>t.CanExchangeTool(other));
+    Check(t.ExchangeTool(other),"Take copper pick back at hall");
+    t.Iron=1;
+    Check(t.Upgrade() && w.IronTool && !w.CopperTool && t.CopperIngots==2 && w.PickTicks(80)==40,"Recover copper once");
+    Check(t.Recycle() && t.CopperIngots==2 && t.Iron==1,"Recover iron");
+    Check(t.Equip(Gear.Pickaxe) && t.UpgradeCopper() && t.Recycle() && t.CopperIngots==2,"Recycle copper");
+    Check(!new PackSlot {Tool=Gear.Axe,Count=1,Copper=true}.Valid(),"Reject invalid grade");
+}
 TrollCaveChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();
@@ -2263,6 +2300,13 @@ Until(pit, () => pit.Sites.Any(s => s.Complete && s.Kind==Kind.Quarry));
 Check(pit.HeadToMine() && pit.Depth==0 && !pit.MineOre(), "Walk to the quarry");
 Until(pit, () => pit.Depth==1);
 Check(!pit.AtHall && !pit.Refine() && !pit.Transfer(Good.Log,false), "No remote forge or donation");
+{
+    var settings=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+    var mine=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(pit,settings),settings);
+    Check(mine.MineCopper() && !mine.MineOre(),"Choose one quarry metal");
+    Until(mine,()=>mine.MiningTicks==0);
+    Check(mine.Veins[0]==5 && mine.Workers[0].Count(Good.Copper)==1 && !mine.MiningCopper,"Shared seam");
+}
 Check(pit.Descend() && pit.Depth==2 && pit.Workers[0].Count(Good.Log)==1, "Use a log as a brace");
 Check(pit.MineOre() && !pit.Descend() && !pit.MineOre(), "One active mining action");
 pit.Tick(1);

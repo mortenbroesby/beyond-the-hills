@@ -360,7 +360,7 @@ namespace Hills
                     Advance(24);
                     if(!town.Transfer(Good.Log,false) || !town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
                     Open(Panel.Forge);
-                    metalwork=true;
+                    ChooseMetal(Metal.Iron);
                     break;
                 case 177: Shot("Forge"); break;
                 case 178:
