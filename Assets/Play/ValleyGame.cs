@@ -326,31 +326,53 @@ namespace Hills
         void Advance(float dt,float? elapsed=null)
         {
             float seconds=paused ? 0 : dt*speed;
-            bool had=town.Recipe;
-            bool studying=town.Scholar>=0;
-            Study currentStudy=town.Topic;
-            Vector2 drive=WalkingMode && panel==Panel.Map ? stickInput : Vector2.zero;
+            var input=new FrameInput(this);
             stickInput=Vector2.zero;
-            bool walking=drive!=Vector2.zero || (WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
-            var resident=Personal ? town.Workers[town.Controlled] : null;
-            bool fishing=resident!=null && (resident.Task==Work.Fishing || resident.Catch);
-            bool delivering=resident!=null && resident.PersonalGrain;
-            var order=resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
-            int targetsBefore=order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
-            bool packing=town.PackHarvest;
-            bool asleep=!town.KeeperAwake;
-            int gift=town.OfferingDay;
-            bool seedShortage=town.FarmNeedsSeed;
-            int dayTick=town.DayTick, day=town.Day;
-            Worker tracked=follow>=0 ? town.Workers[follow] : null;
-            Worker trading=panel==Panel.Trades ? town.Workers[neighbour] : null;
-            bool carryingParcel=town.Contract==ContractState.Carrying;
-            int route=town.Destination;
-            bool returning=town.FindInTransit;
             BeginTickSample();
-            var construction=seconds>0 ? town.Tick(seconds,drive.x,drive.y) : default;
+            var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
             EndTickSample();
-            if(studying && town.Learned(currentStudy))
+            PresentChanges(changes,input);
+            AdvanceSession(seconds);
+            // Preserve the bakery unlock's priority over a save notice.
+            if(changes.RecipeUnlocked) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
+            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident);
+        }
+
+        // Keep identities, not worker indices, across a possible departure.
+        readonly struct FrameInput
+        {
+            public readonly Vector2 Drive;
+            public readonly Worker Tracked, Trading, Resident;
+            public readonly PlotKind Order;
+            public readonly int TargetsBefore;
+            public readonly bool Packing, Delivering, FollowResident;
+
+            public FrameInput(ValleyGame game)
+            {
+                var town=game.town;
+                Drive=game.WalkingMode && game.panel==Panel.Map ? game.stickInput : Vector2.zero;
+                Tracked=game.follow>=0 ? town.Workers[game.follow] : null;
+                Trading=game.panel==Panel.Trades ? town.Workers[game.neighbour] : null;
+                Resident=game.Personal ? town.Workers[town.Controlled] : null;
+                Order=Resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
+                TargetsBefore=Order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
+                Packing=town.PackHarvest;
+                Delivering=Resident!=null && Resident.PersonalGrain;
+                bool fishing=Resident!=null && (Resident.Task==Work.Fishing || Resident.Catch);
+                bool walking=Drive!=Vector2.zero || (game.WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
+                FollowResident=walking || Delivering || fishing;
+            }
+        }
+
+        void AdvanceSession(float seconds)
+        {
+            age+=seconds;
+            if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
+        }
+
+        void PresentChanges(TickChanges changes,in FrameInput input)
+        {
+            if(changes.LearnedStudy is Study currentStudy)
                 Notice(currentStudy switch {
                     Study.Practice=>BuildingName(Kind.Fishery)+" unlocked · Find it in Build",
                     Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
@@ -360,47 +382,48 @@ namespace Hills
                     Study.Handcarts=>"Handcarts ready · Two logs per trip",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
-            if(construction.HallCompleted)
+            if(changes.HallCompleted)
                 Notice(town.Planning
                     ? $"Hall ready · {town.Workers[town.Steward].Name} is planning the next building."
                     : "Hall ready · Build a woodcutter and sawmill for more planks");
-            else if(construction.HallOrdered && town.Steward>=0)
+            else if(changes.HallOrdered && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered the village hall.");
-            if(construction.BridgeCompleted) Notice("Bridge ready · The far bank is open");
-            if(town.Day!=day)
+            if(changes.BridgeCompleted) Notice("Bridge ready · The far bank is open");
+            if(changes.NewDay)
             {
-                if(tracked!=null) follow=town.Workers.IndexOf(tracked);
-                if(trading!=null) neighbour=Max(0,town.Workers.IndexOf(trading));
+                if(input.Tracked!=null) follow=town.Workers.IndexOf(input.Tracked);
+                if(input.Trading!=null) neighbour=Max(0,town.Workers.IndexOf(input.Trading));
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
                 else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
-            if(construction.FirstProject is Kind project && town.Steward>=0)
+            if(changes.FirstProject is Kind project && town.Steward>=0)
                 Notice(town.Workers[town.Steward].Name+" ordered a "+project.ToString().ToLowerInvariant()+".");
-            if(resident!=null && Personal && resident==town.Workers[town.Controlled])
+            if(input.Resident!=null && Personal && input.Resident==town.Workers[town.Controlled])
             {
-                if(!town.HasTarget && drive==Vector2.zero)
-                    FieldOutcome(order,targetsBefore,packing,resident);
-                if(delivering && !resident.PersonalGrain)
+                if(!town.HasTarget && input.Drive==Vector2.zero)
+                    FieldOutcome(input.Order,input.TargetsBefore,input.Packing,input.Resident);
+                if(input.Delivering && !input.Resident.PersonalGrain)
                     FieldResult(GrainReceipt);
             }
-            if(!seedShortage && town.FarmNeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
-            if(dayTick<Town.SupperTick && town.DayTick>=Town.SupperTick)
+            if(changes.NeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
+            if(changes.SupperServed)
                 Notice($"Supper · {town.LastSupper} of {town.LastDiners} fed. Open the day menu for details.");
-            if(!Personal && asleep && town.KeeperAwake) Notice("The first sheaf woke a hill keeper. Visit from the hall.");
-            if(!Personal && gift!=town.OfferingDay)
+            if(!Personal && changes.KeeperWoke) Notice("The first sheaf woke a hill keeper. Visit from the hall.");
+            if(!Personal && changes.OfferingMade)
                 Notice(town.Sunlit ? "Sunlight ripens tended grain until dawn." : "Far sight · New ground in the hills is open.");
-            if(route>=0 && !Personal)
+            if(changes.JourneyDestination is int route && !Personal)
             {
                 var place=Town.Places[route];
-                if(town.Destination<0) Notice(returning ? "At the hall · "+place.Reward : "Scout returned to the hall");
-                else if(!returning && town.FindInTransit) Notice(place.Name+" found · Heading home");
+                if(changes.ScoutReturned) Notice(changes.BroughtFind ? "At the hall · "+place.Reward : "Scout returned to the hall");
+                else Notice(place.Name+" found · Heading home");
             }
-            if(carryingParcel && town.Day!=day) Notice("Parcel expired · A new notice is up");
-            age+=seconds;
-            if(!proof && age>=nextSave) { nextSave=age+60; Save(); }
-            if(!had && town.Recipe) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
-            float blend=reduced ? 1 : 1-Exp(-(elapsed??dt)*12);
+            if(changes.ParcelExpired) Notice("Parcel expired · A new notice is up");
+        }
+
+        void UpdatePresentation(float dt,float elapsed,bool followResident)
+        {
+            float blend=reduced ? 1 : 1-Exp(-elapsed*12);
             world.Size=Lerp(world.Size,zoom,blend);
             if(follow>=0)
             {
@@ -409,7 +432,7 @@ namespace Hills
                 world.Focus(next.x,next.y);
             }
             if(!Personal || dragging || site>=0 || follow>=0 || gardenCell.HasValue) framingResident=false;
-            if((framingResident || walking || delivering || fishing) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
+            if((framingResident || followResident) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
             {
                 var walker=town.Workers[town.Controlled];
                 var goal=world.Feet(walker)+Headroom;

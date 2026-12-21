@@ -342,10 +342,15 @@ namespace Hills
         public const float ClockRate = 5f/6f;
         public static int NormalSeconds(int ticks) => (ticks*6+99)/100;
 
-        public ConstructionChanges Tick(float seconds,float steerX=0,float steerZ=0)
+        public TickChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
             if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
-            var changes = new ConstructionChanges();
+            var changes = new TickChanges();
+            Study? study = Scholar >= 0 ? Topic : null;
+            int day = Day, tick = DayTick, gift = OfferingDay, route = Destination;
+            bool recipe = Recipe, awake = KeeperAwake, shortage = FarmNeedsSeed;
+            bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
+
             Fraction += seconds * 20f;
             while (Fraction >= 1)
             {
@@ -366,6 +371,21 @@ namespace Hills
                 SpaceWorkers(false);
                 if (Available(Good.Bread) >= 4) Recipe = true;
                 ScheduleWork();
+            }
+            // Match the endpoints of the whole advance, even at accelerated speeds.
+            if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;
+            changes.NewDay = day != Day;
+            changes.SupperServed = tick < SupperTick && DayTick >= SupperTick;
+            changes.NeedsSeed = !shortage && FarmNeedsSeed;
+            changes.KeeperWoke = !awake && KeeperAwake;
+            changes.OfferingMade = gift != OfferingDay;
+            changes.ParcelExpired = carrying && changes.NewDay;
+            changes.RecipeUnlocked = !recipe && Recipe;
+            if (route >= 0 && (Destination < 0 || (!returning && FindInTransit)))
+            {
+                changes.JourneyDestination = route;
+                changes.ScoutReturned = Destination < 0;
+                changes.BroughtFind = returning;
             }
             return changes;
         }
@@ -484,7 +504,7 @@ namespace Hills
             return true;
         }
 
-        void Step(Worker w,float steerX,float steerZ,ref ConstructionChanges changes)
+        void Step(Worker w,float steerX,float steerZ,ref TickChanges changes)
         {
             if (w.Task == Work.Manual)
             {

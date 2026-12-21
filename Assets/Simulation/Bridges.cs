@@ -59,7 +59,7 @@ namespace Hills
             return true;
         }
 
-        void FitBridge(Worker w,ref ConstructionChanges changes)
+        void FitBridge(Worker w,ref TickChanges changes)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
             w.Status="Building the bridge";

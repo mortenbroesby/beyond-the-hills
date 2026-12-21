@@ -44,7 +44,7 @@ static class SettlementChecks
 
     static void CheckConstructionChanges()
     {
-        static void Quiet(ConstructionChanges changes)
+        static void Quiet(TickChanges changes)
         {
             Check(!changes.HallOrdered && !changes.HallCompleted && !changes.BridgeCompleted &&
                 changes.FirstProject == null, "Replayed a construction notice");
@@ -83,10 +83,29 @@ static class SettlementChecks
         Quiet(bridge.Tick(.05f));
     }
 
+    static void CheckTickOutcomes()
+    {
+        var t = new Town();
+        t.Sites.Add(new Site { Kind=Kind.School, Complete=true, X=-5 });
+        Check(t.StartStudy(Study.Practice) && t.QueueStudy(Study.Milling), "Queue study");
+        Check(t.Tick(0).LearnedStudy == null, "Pause emitted study");
+        var result = t.Tick(100);
+        Check(result.LearnedStudy == Study.Practice && t.Topic == Study.Milling, "Lost original study");
+        t.DayTick = Town.SupperTick - 1;
+        Check(t.Tick(.1f).SupperServed && !t.Tick(.05f).SupperServed, "Supper transition");
+        t.Stock[(int)Good.Bread] = 4;
+        t.Recipe = false;
+        Check(t.Tick(.1f).RecipeUnlocked, "Missed bakery unlock");
+        var restored = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t, Fields), Fields);
+        var next = restored.Tick(.05f);
+        Check(!next.RecipeUnlocked && !next.SupperServed, "Replayed notices after restore");
+    }
+
     public static void Verify()
     {
         CheckPlanner();
         CheckConstructionChanges();
+        CheckTickOutcomes();
         foreach (var map in Enum.GetValues<Valley>())
         {
             var a = Town.NewValley(3, map, Difficulty.Easy);

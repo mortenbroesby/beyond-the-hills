@@ -3,15 +3,6 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    // One result per advance, even when a frame contains several simulation steps.
-    public struct ConstructionChanges
-    {
-        public bool HallOrdered { get; internal set; }
-        public bool HallCompleted { get; internal set; }
-        public bool BridgeCompleted { get; internal set; }
-        public Kind? FirstProject { get; internal set; }
-    }
-
     public partial class Town
     {
         public int LayoutSeed, PlanningRound;
@@ -25,7 +16,7 @@ namespace Hills
             PlanningTicks = PlanningTicks * PlanningInterval / interval;
         }
 
-        void PlanConstruction(ref ConstructionChanges changes)
+        void PlanConstruction(ref TickChanges changes)
         {
             if (!Planning || DayTick >= NightTick) return;
             // Founding uses the same daylight review clock as every later order.
