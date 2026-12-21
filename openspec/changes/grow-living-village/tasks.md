@@ -65,3 +65,5 @@ Full Mac proofs passed in portrait and landscape before #84. After integrating R
 Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, full `-valleyProof` passed at 844×390 and 390×844. After adding explicit next-worker text and keeping picker identity through roster changes, both sizes passed `-valleyScenario farm-staff` on 6304182. Compare the [farmer tending](../../../captures/FarmStaff.png) and the [harvester finishing a trip](../../../captures/HarvestStaff.png). Physical phone comfort and live web play remain unverified.
 
 `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The wider 1.3 remains open for hauling, building, milling and baking. Field drawing and crops remain in 3.1.
+
+After integrating #86, repeated the farm-staff scenario in both orientations. The [farm inspector](../../../captures/FarmControls.png) keeps the demolition warning separate from Staff and shows one delivered seed and one grain.
