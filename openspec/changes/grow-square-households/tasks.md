@@ -17,7 +17,7 @@ The original simulation failed at the second welcome. The regression now checks 
 - [x] 3c.i.2 Exercise the planner and explicit construction from ordinary starts with no free inputs. Record milestone days, food recovery, save size, replays and any stalls.
 - [x] 3c.i.3 Expose targets, supplies and skills. Check roster, tools, jobs and recovery on desktop and phone layouts.
 - [x] 3c.i.4 Compare stress performance, run Lab and simulation and record remaining milestone opportunities.
-- [ ] 3c.i.5 Record automatic publication and public browser checks.
+- [x] 3c.i.5 Record automatic publication and public browser checks.
 
 ### Ordinary square comparison
 
@@ -40,7 +40,7 @@ Six alternating Release `--crowd-profile` runs per build with tiered compilation
 
 - [x] 1. Check mixed food, current and prospective demand, and the 31-person stall. Connect Growth to the food report.
 - [x] 2. Exercise the four study suggestions and food action on both layouts. Measure rendered frame intervals and movement alongside the stress save.
-- [ ] 3. Record checks, limitations, roadmap and deployment evidence.
+- [x] 3. Record checks, limitations, roadmap and deployment evidence.
 
 Release simulation and `--growth` passed. The 31-person check uses a snapshot of the growing settlement with 13 loaves to reproduce the earlier manual shortage. [Growth shows the three missing loaves](../../../captures/Economy/StalledWelcome.png). Restore the untouched settlement before welcoming the next visitor. Eight five-day Hard Village Lab openings matched f2e545e apart from state hashes. All eight replays and five Lab tests passed.
 
@@ -56,3 +56,5 @@ Both layouts passed growth, families and square. At zoom 12 around 09:00 measure
 | 1280×720 | 31.42 / 33.84 / 50.02 | 26.34 / 33.67 / 34.23 |
 
 Both layouts showed 37.8 tiles of summed foot movement and 653 pair observations below 0.42 tile in the ordinary run, versus 61.3 and zero in the fixture. Count each awake pair once per sample using foot positions. Shared route coordinates would exaggerate contact. These morning samples include proof overhead and different settlement layouts. They indicate crowding to investigate near the hall, without isolating the cost of any one route. Physical phones, other maps, full playthrough and the economic benefits of each suggested study remain unverified.
+
+[Release v184](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50882873189) deployed 60262a9 including #158. [Public browser checks](https://github.com/mortenbroesby/beyond-the-hills/pull/159) confirmed the bed goal, bread chain, return and clear actions, plus starting and stopping the family trial, with desktop mouse and simulated portrait touch. The full growth proof remains local.

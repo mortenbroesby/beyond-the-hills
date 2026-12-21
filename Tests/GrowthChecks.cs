@@ -50,7 +50,80 @@ static class GrowthChecks
             t.SetBedGoal(0) && t.PlannedBeds()==2,"Clearing preserves the existing order");
         t.Tick(Town.DaySeconds);
         Check(t.Beds==10 && !t.NextOrder().Ready && t.VisitorWaiting && t.Villagers==8,"Visitors still wait");
-        Console.WriteLine("Passed deliberate housing goals and stored food safeguards.");
+        var crowd=Town.CrowdedValley();
+        var waiting=crowd.Workers[29];
+        var arriving=crowd.Workers[30];
+        waiting.X=arriving.X=0;
+        waiting.Z=arriving.Z=1;
+        waiting.OffsetX=waiting.OffsetZ=arriving.OffsetZ=0;
+        arriving.OffsetX=.4f;
+        arriving.GoHome();
+        crowd.Tick(.05f);
+        Check(waiting.FootX==0 && waiting.FootZ==1 && arriving.FootX>=.48f && arriving.FootX<=.55f,
+            "The returning worker takes the last step without moving a bystander");
+        arriving.ArrivalTicks=Worker.ArrivalLimit+1;
+        Check(!crowd.ValidSquare(),"Reject an unbounded arrival");
+        Console.WriteLine("Passed deliberate housing goals, stored food and room at the hall.");
+    }
+
+    public static void Spacing()
+    {
+        var t=Start(true);
+        while(t.Day<29)
+        {
+            t.Tick(Town.DaySeconds-t.DayTick/20);
+            t.WelcomeVisitor(false);
+        }
+        Check(t.Villagers==32 && t.AssignBuilder(1,31),"Ordinary day 29");
+        t.SetBedGoal(0);
+        t.TakeControl(t.Player);
+        t.ReleaseControl();
+        var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        bool replayed=false;
+        float peak=0;
+        for(int tick=0;tick<1200;tick++)
+        {
+            t.Tick(.05f);
+            foreach(var w in t.Workers)
+            {
+                if(!w.HasPreviousFoot || w.Task!=Work.Idle) continue;
+                float dx=w.FootX-w.PreviousFootX,dz=w.FootZ-w.PreviousFootZ;
+                peak=Math.Max(peak,MathF.Sqrt(dx*dx+dz*dz));
+            }
+            if(!replayed && t.Workers.Any(w=>w.ArrivalTicks>0))
+            {
+                var bytes=JsonSerializer.SerializeToUtf8Bytes(t,fields);
+                var copy=JsonSerializer.Deserialize<Town>(bytes,fields);
+                copy.Tick(1);
+                t.Tick(1);
+                Check(JsonSerializer.Serialize(copy,fields)==JsonSerializer.Serialize(t,fields),"Replay mid-arrival");
+                t=JsonSerializer.Deserialize<Town>(bytes,fields);
+                replayed=true;
+            }
+        }
+        int close=0,tight=0,still=0;
+        for(int frame=0;frame<130;frame++)
+        {
+            t.Tick(.05f);
+            if(frame<10) continue;
+            for(int i=0;i<32;i++)
+            for(int j=0;j<i;j++)
+            {
+                var a=t.Workers[i];
+                var b=t.Workers[j];
+                if(a.Task==Work.Sleeping || b.Task==Work.Sleeping) continue;
+                float dx=a.FootX-b.FootX,dz=a.FootZ-b.FootZ;
+                float gap=MathF.Sqrt(dx*dx+dz*dz);
+                if(gap>=.42f) continue;
+                close++;
+                if(gap<.4f) tight++;
+                if(a.Task==Work.Idle && b.Task==Work.Idle && a.FootX==a.PreviousFootX && a.FootZ==a.PreviousFootZ &&
+                    b.FootX==b.PreviousFootX && b.FootZ==b.PreviousFootZ) still++;
+            }
+        }
+        Console.WriteLine($"close {close} tight {tight} still {still} peak {peak} replay {replayed}");
+        Check(still==0 && close<120,"Keep room outside the hall");
+        Check(replayed && peak<=.28f,"Check ordinary arrivals and save recovery");
     }
 
     static void Build(Town t)

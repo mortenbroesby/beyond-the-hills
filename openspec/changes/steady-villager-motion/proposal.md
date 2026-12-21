@@ -15,3 +15,7 @@ Road travel looks like a sprint. Passing pedestrians displace bystanders and swi
 ## Impact
 
 Simulation route costs, crowd spacing, player camera and their checks. No new art or save migration.
+
+## Room outside the hall · economy 3c.iii
+
+The ordinarily grown day 29 village at 60262a9 reported 653 pair samples inside 0.42 tile over 120 steps. Reduce visible crowding without moving waiting neighbours or changing work, construction or supper timing.
