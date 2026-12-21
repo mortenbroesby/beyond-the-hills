@@ -26,7 +26,7 @@ namespace Hills
         // Uniform-cost forward search. Travel costs time and effort. A brief
         // stop is less restorative, but may be the only way to fit supper in.
         // Each action advances a fact exactly once, so depth is at most three.
-        Outing PlanVisit(Worker guest, int atGate = -1)
+        Outing PlanVisit(Worker guest, int atGate = -1,int sharedHome=0)
         {
             int budget = SupperTick - DayTick - 1;
             var open = new List<Outing> { new Outing(atGate,atGate,0,0,0) };
@@ -48,7 +48,8 @@ namespace Hills
                     {
                         Site s = Sites[i];
                         if (!s.Complete || s.Suspended || Math.Abs(s.X)+Math.Abs(s.Z) > 14 ||
-                            Workers.Exists(w => w != guest && w.Task == Work.Visit && w.SiteIndex == i)) continue;
+                            (sharedHome!=0 ? i!=sharedHome :
+                                Workers.Exists(w => w != guest && w.Task == Work.Visit && w.SiteIndex == i))) continue;
                         int walk = Route(start,Cell(s.GateX,s.GateZ),null,stroll:true);
                         if (walk < 0 || walk + ShortRest > budget) continue;
                         open.Add(new Outing(i,i,0,walk,walk + (home != null && home != s ? 40 : 0)));
