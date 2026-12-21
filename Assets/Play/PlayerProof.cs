@@ -391,6 +391,7 @@ namespace Hills
                 "haul-staff" => (536,540),
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
+                "trade-shift" => (1802,1816),
                 "bread-shift" => (800,1802),
                 "fields" => (549,556),
                 "nearby" => (556,562),
@@ -505,6 +506,7 @@ namespace Hills
                     "hall" => CheckHall(frame),
                     "mayor" => CheckMayor(frame),
                     "orientation" => CheckOrientation(frame),
+                    "trade-shift" => CheckTradeShift(frame-1802),
                     "bread-shift" => CheckBreadShift(frame-800),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)

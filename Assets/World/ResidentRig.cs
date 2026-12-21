@@ -281,7 +281,8 @@ namespace Hills
                 Limb(leg,hip,knee);
                 Limb(leg+1,knee,ankle);
                 var shoulder=torso.MultiplyPoint3x4(new Vector3(s*.105f,.829f,0));
-                var hand=loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
+                var hand=cargo==Good.Bread ? handle+new Vector3(s*.127f,-.087f,.015f)
+                    : loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
                     : shoulder+new Vector3(s*.026f,-.377f+strike*.19f,.032f-step.x*.87f+strike*.24f);
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :

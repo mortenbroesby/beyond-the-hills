@@ -85,6 +85,8 @@ namespace Hills
             {
                 var good=walker.Resident.Cargo;
                 if(good is not (Good.Grain or Good.Flour or Good.Bread or Good.Biscuit)) continue;
+                if(walker.Solid.transform.localScale!=Vector3.one*(good==Good.Bread ? .68f : 1))
+                    throw new System.Exception("Wrong load size "+good);
                 if(!walker.Solid.enabled || walker.Bundle.enabled || walker.Filter.sharedMesh!=SolidLoad(good))
                     throw new System.Exception("Wrong carried mesh "+good);
             }

@@ -8,6 +8,127 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         int shiftShots;
+        ProofAction CheckTradeShift(int step)
+        {
+            void Wait(Func<bool> ready)
+            {
+                for(int n=0;n<2000 && !ready();n++) town.Tick(.05f);
+                if(!ready()) throw new Exception("Trade event "+step+" "+town.Sites[1].Status);
+                world.Refresh(.4f);
+            }
+            void ViewTrade(string name,Worker worker=null)
+            {
+                world.VerifyTrades();
+                world.Refresh(0,true);
+                world.VerifyTrades();
+                world.Refresh(0);
+                if(worker!=null) FrameWorkshop(worker.X,worker.Z,1.62f);
+                toast="";
+                Shot(name);
+            }
+            Worker Job(Work task) => town.Workers.Find(w=>w.Task==task);
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    SeedStudy(Study.Practice);
+                    if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fishing yard");
+                    Wait(()=>Job(Work.Fishing) is Worker f && f.X==f.PickupX && f.Z==f.PickupZ);
+                    ViewTrade("CastAtBank",Job(Work.Fishing));
+                    break;
+                case 2:
+                    Wait(()=>town.Workers.Exists(w=>w.Catch && w.Steps>0));
+                    if(town.Fish!=0) throw new Exception("Early catch");
+                    ViewTrade("CarryTrout",town.Workers.Find(w=>w.Catch));
+                    break;
+                case 3:
+                    Wait(()=>town.Fish==1);
+                    FrameWorkshop(0,0,2.4f);
+                    ViewTrade("HallCatch");
+                    break;
+                case 4:
+                    BeginVillageProof();
+                    SeedStudy(Study.Handcarts);
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                        throw new Exception("Timber yards");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.Sites[1].Forester=false;
+                    Wait(()=>Job(Work.Chop) is Worker c && c.X==c.PickupX && c.Z==c.PickupZ);
+                    world.Turn(1,true);
+                    ViewTrade("FellingAxe",Job(Work.Chop));
+                    break;
+                case 5:
+                    world.Turn(-1,true);
+                    Wait(()=>town.Sites[2].Logs>0);
+                    FrameWorkshop(-4,-1,2.2f);
+                    ViewTrade("SawLog");
+                    break;
+                case 6:
+                    Wait(()=>town.Sites[2].ReadyCount>0);
+                    ViewTrade("CutBoards");
+                    break;
+                case 7:
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Stone,0);
+                    if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry yard");
+                    town.Sites[1].Complete=true;
+                    Wait(()=>Job(Work.Processing)!=null);
+                    ViewTrade("QuarryPick",Job(Work.Processing));
+                    break;
+                case 8:
+                    Wait(()=>town.Workers.Exists(w=>w.Cargo==Good.Stone && w.Steps>0));
+                    ViewTrade("CarryStone",town.Workers.Find(w=>w.Cargo==Good.Stone));
+                    break;
+                case 9:
+                    SeedStudy(Study.Milling);
+                    town.SetStock(Good.Plank,6);
+                    if(!town.Place(Kind.Windmill,3,0)) throw new Exception("Stone yard");
+                    Wait(()=>town.Sites[2].Stones==1);
+                    FrameWorkshop(3,0,2.2f);
+                    ViewTrade("FirstStone");
+                    break;
+                case 10:
+                    Wait(()=>town.Sites[2].Stones==2);
+                    ViewTrade("SecondStone");
+                    break;
+                case 11:
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    SeedStudy(Study.Metalworking);
+                    town.SetStock(Good.Plank,6);
+                    if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,3,0))
+                        throw new Exception("Metal yards");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.SetStock(Good.Log,1);
+                    town.Ore=2;
+                    if(!town.OrderBatch(1)) throw new Exception("No burn");
+                    FrameFiring(1);
+                    ViewTrade("KilnLog");
+                    break;
+                case 12:
+                    Wait(()=>town.Charcoal==2);
+                    if(!town.OrderBatch(2)) throw new Exception("No smelt");
+                    FrameFiring(2);
+                    world.Turn(1,true);
+                    FrameWorkshop(3,0,2.1f);
+                    ViewTrade("SmithStrike");
+                    break;
+                case 13:
+                    world.Turn(-1,true);
+                    Wait(()=>town.Workers.Exists(w=>w.Metal==MetalLoad.Iron && w.Steps>0));
+                    ViewTrade("CarryIron",town.Workers.Find(w=>w.Metal==MetalLoad.Iron));
+                    break;
+                case 14:
+                    Wait(()=>town.Iron==1);
+                    world.VerifyTrades();
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBreadShift(int step)
         {
             if(step==1)
