@@ -26,6 +26,7 @@ namespace Hills
         public int Facing;
         public int GateX => Town.GateX(X,Facing);
         public int GateZ => Town.GateZ(Z,Facing);
+        public int ResidentFaces; // One bit per stable villager face.
         public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;
@@ -388,6 +389,7 @@ namespace Hills
             }
             StageSalvage(s);
             Sites.RemoveAt(site);
+            if(s.Kind==Kind.Cottage && s.Complete) FillHomes();
             if (Priority == site) Priority = 0;
             else if (Priority > site) Priority--;
             if(HaulPriority==site) HaulPriority=0;
@@ -730,6 +732,7 @@ namespace Hills
                 if (w.Task!=Work.Processing || s.Suspended || !ConstructionWork.Staged(s)) return;
                 if (!Walk(w,s.GateX,s.GateZ)) return;
                 if(!ConstructionWork.Advance(s,w)) return;
+                if(s.Kind==Kind.Cottage) FillHomes();
                 if(s.HasStore) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
                 {

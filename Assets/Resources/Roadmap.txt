@@ -122,6 +122,10 @@ A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loa
 Once the hall has held four loaves, the bakery can make biscuits. Each batch uses two loaves for one biscuit. The recipe stays available when the bread runs low. Spending half of tonight’s bread on a trip for ore is a choice the village will feel.
 
 ### Where everyone sleeps
+Select a cottage to see who lives there. When a cottage opens, villagers without a bed move in. Taking down another house leaves their home unchanged. If a neighbour leaves, someone sleeping on the floor can take the spare bed.
+
+Order a table and seats from the carpenter. When work is quiet, housemates can walk home together for a break before supper. Look for Resting together on their cottage.
+
 A cottage adds two beds. Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
 
 ## Packs, trades and iron
