@@ -40,6 +40,25 @@ namespace Hills
             // A contrasting plinth marks the exact reserved rectangle from any bearing.
             Block(0,.01f,0,1.49f,.026f,.99f,Masonry(kind)?Iron:Tar);
             Block(0,.027f,0,1.43f,.018f,.93f,Masonry(kind)?Slate:RoomColours(room).trim);
+            if(kind==Kind.Woodcutter)
+            {
+                Block(-.52f,.075f,0,.39f,.08f,.89f,Heart);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    Block(-.52f,.265f,end*.45f,.34f,.46f,.042f,Bark);
+                }
+            }
+            else if(kind is Kind.Bakery or Kind.Windmill or Kind.Sawmill)
+            {
+                // Raised receiving board behind the lower collection shelf.
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float top=end>0 ? .55f : .32f;
+                    Block(-.525f,top*.5f,end*.22f,.30f,top,.33f,Bark);
+                    Block(-.525f,top-.036f,end*.22f,.397f,.072f,.43f,Heart);
+                    Block(-.525f,top-.12f,end*.22f,.31f,.063f,.342f,end>0 ? Red : Slate);
+                }
+            }
             return Join("Station plinth");
         }
 
