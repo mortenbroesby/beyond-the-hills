@@ -182,7 +182,7 @@ One lantern exists per valley. You can store it in your personal chest or exchan
 
 ### Trade timber as Runa
 
-Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding Runa. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. When your visitor reaches the [striped awning](captures/TradingPost.png), choose **Trade & contracts**. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding Runa. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. Stop within 2½ tiles of the [striped awning](captures/TradingPost.png) from any side and choose **Trade & contracts**. You can trade here directly or choose **Enter post** and tap the [merchant](captures/MerchantInside.png) or a chest to reopen the exchange. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
 
 **Try a logging village.** Choose **I’ll build** if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
 
@@ -277,9 +277,9 @@ As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable t
 
 ### Go inside
 
-As Runa, tap a finished cottage, village hall, warehouse, woodcutter or sawmill. Choose **Walk to door**, then **Enter** at the gate. You can still deliver timber at the gate. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the gate.
+Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
 
-The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too.
+The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too. Other workplaces start empty. You can [build a chest inside](captures/WorkshopInside.png) for one spare plank.
 
 **Blue means public.** Choose **Open** on a blue chest to see [its own 24 slots](captures/VillageStores.png). Pick a stack in **Pack** to store one or the stack, or select a chest slot to retrieve goods. On [wide screens](captures/PublicChestWide.png) both grids appear together. On phones switch between **Pack** and **Chest**. Meals, trade and workers spend these same supplies. The forge can smelt public ore. Storing fresh grain or logs returns seed once. Reserved planks stay with the village. **Pack → Hall stores** still shows the combined supply at the gate.
 
@@ -339,7 +339,7 @@ An [empty shed](captures/RackEmpty.png) stays empty while the cutter walks back.
 
 In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** and **+** set the hauling crew for the whole village. One villager starts on duty. When a sawmill needs a log and hall stock is empty, the hauler collects one from a stocked shed and walks it straight to the mill. With [Handcarts](captures/Handcart.png), one hauler takes two logs if the second is free. A second mill keeps its booked log. Set the crew to zero to finish current trips and stop new ones.
 
-As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to door**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
+As a [Resident](captures/ResidentRack.png), tap a nearby woodcutter, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, come within range and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
 
 In Village, open a completed woodcutter or forester’s lodge and tap [**Staff**](captures/ForesterStaff.png). Use the arrows to choose a neighbour, tap **Assign**, then **Done**. **Automatic** returns the job to the available crew. Replacing someone leaves the current trip intact. A named cutter can help elsewhere when the rack fills and returns when space opens. Suspending the workplace releases the appointment.
 

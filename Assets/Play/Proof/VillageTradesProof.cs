@@ -504,7 +504,7 @@ namespace Hills
                     Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");
                     return ProofAction.Hold;
                 case 556:
-                    return ProofAction.Finish;
+                    return ProofAction.Hold;
             }
             return ProofAction.Advance;
         }

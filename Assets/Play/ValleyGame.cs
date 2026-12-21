@@ -152,7 +152,7 @@ namespace Hills
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
-            else if(site!=-1 || follow!=-1 || salvageGate.HasValue) Deselect();
+            else if(site!=-1 || follow!=-1 || salvageGate.HasValue) CloseInspector();
             else Settings();
         }
 
@@ -166,7 +166,7 @@ namespace Hills
             return Personal;
         }
 
-        void Deselect() { salvageGate=null; follow=site=-1; atlas=false; }
+        void Deselect() { workplacePage=false; salvageGate=null; follow=site=-1; atlas=false; }
         void Centre()
         {
             Map();
