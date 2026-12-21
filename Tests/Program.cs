@@ -2982,8 +2982,10 @@ foreach(bool tips in new[]{false,true})
     Check(valley.Transfer(Good.Log,false),"Donate fuel");
     Check(valley.UnloadOre() && valley.Refine() && valley.Recycle() && valley.Equip(Gear.Hammer) &&
         valley.Upgrade() && valley.Ore==1 && valley.Iron==0,"Deep trip funds an iron hammer");
+    // Anchor the handoff to the same working hours regardless of the HUD phase label.
+    bool HandoffWindow() => valley.Hour>=9 && valley.Hour<15;
     bool FreeBuilder(Worker w) => w.Task==Work.Idle && !valley.IsHauler(w);
-    Until(valley,()=>valley.Beds==8 && valley.Phase=="Midday" && valley.Workers.Exists(FreeBuilder));
+    Until(valley,()=>valley.Beds==8 && HandoffWindow() && valley.Workers.Exists(FreeBuilder));
     int recipient=valley.Workers.FindIndex(FreeBuilder);
     Check(valley.ExchangeTool(recipient),"Pass hammer to a neighbour");
     valley=JsonSerializer.Deserialize<Town>(Save(valley),options);
@@ -2991,7 +2993,7 @@ foreach(bool tips in new[]{false,true})
         valley.Workers[recipient].IronTool,"A fed village keeps its resident, equipment and tip preference");
     Explore(valley,-15,16);
     // Exploration takes time. Let the hammer owner finish any job taken while we walked.
-    Until(valley,()=>FreeBuilder(valley.Workers[recipient]) && valley.Phase=="Midday");
+    Until(valley,()=>FreeBuilder(valley.Workers[recipient]) && HandoffWindow());
     Check(valley.Place(Kind.Cottage,-15,15),"Build after the expedition");
     valley.Prioritize(valley.Sites.Count-1);
     var equipped=valley.Workers[recipient];
