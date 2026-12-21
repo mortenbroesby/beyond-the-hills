@@ -8,7 +8,7 @@ namespace Hills
         const int DialSize=112;
         readonly Color32[] dialPixels=new Color32[DialSize*DialSize];
         Texture2D dial;
-        int dialMark=-1;
+        int dialMark=-1,dialDay;
 
         // A brass bezel around a miniature fjord. Repaint only when the printed
         // time changes. One texture follows the player between roles and rooms.
@@ -17,12 +17,14 @@ namespace Hills
             if(!dial)
                 dial=Keep(new Texture2D(DialSize,DialSize,TextureFormat.RGBA32,false)
                     {name="Valley sky clock",wrapMode=TextureWrapMode.Clamp});
-            if(dialMark==town.ClockMark) return dial;
+            if(dialMark==town.ClockMark && dialDay==town.Day) return dial;
+            dialDay=town.Day;
             dialMark=town.ClockMark;
             float hour=dialMark/6f;
-            float day=Clamp01(hour/19);
-            bool moon=town.DayTick>=Town.NightTick;
-            float path=moon ? (hour-19)/5 : day;
+            float rise=town.SunriseHour-3, set=town.SunsetHour-3;
+            float day=InverseLerp(rise,set,hour);
+            bool moon=town.MoonUp;
+            float path=moon ? Repeat(hour-set,24)/(24-set+rise) : day;
             float sx=Lerp(-31,31,path),sy=4+21*Sin(PI*path);
             // Noon at the crown, then a short indigo night sector past sunset.
             float angle=(hour<9 ? Lerp(-135,0,hour/9) : Lerp(0,135,(hour-9)/15))*Deg2Rad;
@@ -49,7 +51,7 @@ namespace Hills
                     bool elapsed=track && bearing<=angle;
                     c=r>53*53 || r<44*44 ? rim : r>51*51 || r<45*45 ? brass :
                         elapsed ? new Color32(255,176,53,255) :
-                        track && bearing>PI/2 ? new Color32(107,128,203,255) : ink;
+                        track && (bearing>(set-9)*9*Deg2Rad || bearing<(-135+15*rise)*Deg2Rad) ? new Color32(107,128,203,255) : ink;
                 }
                 else
                 {

@@ -10,7 +10,7 @@ namespace Hills
         string spotIssue;
         bool previewNext, choosingWork, choosingCrop;
         Crop seed=Crop.Wheat;
-        static int GrowSeconds(Crop crop,float fraction=1) => Mathf.CeilToInt(crop.Seconds()*fraction/SimulationClock.ClockRate);
+        int GrowSeconds(Crop crop,float fraction=1) => Mathf.CeilToInt(town.CropSeconds(crop.Seconds()*fraction)/SimulationClock.ClockRate);
 
         void ChooseCrop(Crop crop)
         {

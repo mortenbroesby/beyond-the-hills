@@ -1,0 +1,75 @@
+using System;
+
+namespace Hills
+{
+    public enum Season { Spring, Summer, Autumn, Winter }
+    public enum Weather { Clear, Rain, Snow }
+
+    public partial class Town
+    {
+        public const int SeasonDays=14;
+        const int YearDays=SeasonDays*4;
+        public int Year => 1+(Day-1)/YearDays;
+        public Season CurrentSeason => (Season)((Day-1)/SeasonDays%4);
+        public int SeasonDay => (Day-1)%SeasonDays+1;
+        public int DaysToChange => SeasonDays+1-SeasonDay;
+        public Season NextSeason => (Season)(((int)CurrentSeason+1)%4);
+
+        // Solstices fall near the middle of summer and winter.
+        static int SunOffset(int day)
+        {
+            int distance=Math.Abs((day-1)%YearDays-21);
+            return (Math.Min(distance,YearDays-distance)*5+14)/28;
+        }
+        public int SunriseHour => 3+SunOffset(Day);
+        public int TomorrowSunriseHour => 3+SunOffset(Day+1);
+        public int SunsetHour => 22-SunOffset(Day);
+        public bool MoonUp => Hour<SunriseHour || Hour>=SunsetHour;
+
+        static Weather WeatherOn(int day)
+        {
+            var season=(Season)((day-1)/SeasonDays%4);
+            int showers=season==Season.Summer ? 2 : season==Season.Spring ? 4 : 5;
+            if((day*7+1)%13>=showers) return Weather.Clear;
+            return season==Season.Winter ? Weather.Snow : Weather.Rain;
+        }
+        public Weather WeatherToday => WeatherOn(Day);
+        public Weather WeatherTomorrow => WeatherOn(Day+1);
+
+        public int WinterRate => Mode==Difficulty.Easy ? 75 : 50;
+        // Count eligible growth steps, not worker ticks. Barley already grows on even ticks.
+        bool CropStep(int tick) => CurrentSeason!=Season.Winter ||
+            (Mode==Difficulty.Easy ? tick%4!=0 : tick%2!=0);
+
+        public float CropSeconds(float remaining)
+        {
+            float today=DaySeconds-DayTick/20f;
+            float rate=CurrentSeason==Season.Winter ? WinterRate*.01f : 1;
+            if(remaining<=today*rate) return remaining/rate;
+            float tomorrow=DaysToChange==1 && NextSeason==Season.Winter ? WinterRate*.01f :
+                DaysToChange==1 ? 1 : rate;
+            return today+(remaining-today*rate)/tomorrow;
+        }
+
+        // Rehearse the same serving order without touching inventories. Exclude
+        // private packs, standing crops and cargo that has not arrived.
+        public int FullSuppers()
+        {
+            int fish=Fish,smoked=SmokedFish,fruit=Berries,roots=Roots,bread=Available(Good.Bread);
+            int diners=Villagers,meals=PackedSupper ? 1 : 0;
+            if(diners<=0) return 0;
+            while(meals<SeasonDays)
+            {
+                var meal=SupperPlan.Serve(diners,fish,smoked,fruit,roots,bread,false);
+                if(meal.Served<diners) break;
+                fish-=meal.Fish;
+                smoked-=meal.Smoked;
+                fruit-=meal.Fruit;
+                roots-=meal.Roots;
+                bread-=meal.Loaves;
+                meals++;
+            }
+            return meals;
+        }
+    }
+}

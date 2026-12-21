@@ -67,6 +67,7 @@ namespace Hills
                     tree.Growth = ++tree.Age / (tree.Birch ? 450f : 900f);
                     tree.Ripe = tree.Growth >= 1;
                 }
+            if(!CropStep(DayTick)) return;
             foreach (Plot p in Plots)
             {
                 if (p.Kind != PlotKind.Plant || p.Ripe) continue;

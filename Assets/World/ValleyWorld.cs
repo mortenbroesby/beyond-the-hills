@@ -131,7 +131,7 @@ namespace Hills
             BeginStreamSample();
             StreamLandscape();
             BeginDiscoverySample();
-            Discovery();
+            Discovery(reduced);
             EndDiscoverySample();
             Roads();
             Crossings();
@@ -168,7 +168,7 @@ namespace Hills
             props.SetTexture("_MainTex", tex);
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
             props.SetFloat("_Sway",sway);
-            if(sheet=="Nordic" && sway>0) props.SetFloat("_Canopy",1);
+            if(sheet=="Nordic" && sway>0) props.SetFloat("_Canopy",pixels==Nordic[4] ? 2 : 1);
             props.SetFloat("_Tone",tone);
             r.SetPropertyBlock(props);
             if (cast)

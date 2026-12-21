@@ -18,7 +18,8 @@ namespace Hills
         readonly Color32[] sight = new Color32[SightSide*SightSide];
         readonly float[] distance = new float[SightSide*SightSide];
         Texture2D knowledge;
-        Material fog;
+        Material fog,weatherSurface;
+        MeshRenderer precipitation;
         Material[] outdoors;
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
@@ -136,6 +137,8 @@ namespace Hills
             hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
+            weatherSurface=Keep(new Material(Resources.Load<Shader>("Weather")) {renderQueue=3990});
+            precipitation=Draw("Precipitation",mesh,weatherSurface);
         }
 
         readonly HashSet<Vector2Int> planted=new();
@@ -277,21 +280,46 @@ namespace Hills
             paths.Apply();
         }
 
-        void Discovery()
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        public void CheckPrecipitation(bool expected)
         {
-            // Sample the simulation, including jumps over midnight and saved games.
+            if(precipitation.enabled!=expected) throw new System.Exception("Precipitation motion");
+        }
+#endif
+
+        void Discovery(bool reduced=false)
+        {
             float seconds=town.DayTick/20f;
-            float midnight=Town.DaySeconds-seconds;
-            float night=SmoothStep(0,1,InverseLerp(169,190,seconds))*
-                (1-.55f*SmoothStep(0,1,InverseLerp(21,0,midnight)));
-            if(seconds<25) night=.45f*SmoothStep(1,0,seconds/25);
-            float dawn=SmoothStep(1,0,Min(seconds,midnight)/35);
-            float sunset=SmoothStep(1,0,Abs(seconds-168)/33);
-            var light=new Vector4(night,dawn,sunset,0);
-            foreach(var surface in outdoors) surface.SetVector("_Daylight",light);
+            float hour=3+seconds/10;
+            float rise=town.SunriseHour, set=town.SunsetHour;
+            // Summer twilight can begin before the 03:00 calendar rollover.
+            float fromRise=hour<24 ? hour-rise : hour-24-town.TomorrowSunriseHour;
+            float daylight=hour<24 ? Min(fromRise,set-hour) : Max(fromRise,set-hour);
+            float night=SmoothStep(0,1,InverseLerp(1.25f,-1.25f,daylight));
+            float dawn=SmoothStep(1,0,Abs(fromRise)/2.5f);
+            float sunset=SmoothStep(1,0,Abs(hour-set+1)/2.5f);
+
+            // Snow settles and thaws during the first morning of the new season.
+            float blend=town.Day==1 ? 1 : SmoothStep(0,1,(town.SeasonDay-1+seconds/Town.DaySeconds)*3);
+            Vector4 seasons=Vector4.zero;
+            seasons[((int)town.CurrentSeason+3)%4]=1-blend;
+            seasons[(int)town.CurrentSeason]=blend;
+            bool wet=town.WeatherToday!=Weather.Clear;
+            var light=new Vector4(night,dawn,sunset,wet ? 1 : 0);
+            foreach(var surface in outdoors)
+            {
+                surface.SetVector("_Daylight",light);
+                surface.SetVector("_Seasons",seasons);
+            }
+            precipitation.enabled=wet && !reduced;
+            if(precipitation.enabled)
+            {
+                weatherSurface.SetFloat("_Snow",town.WeatherToday==Weather.Snow ? 1 : 0);
+                weatherSurface.SetFloat("_Clock",clock);
+            }
             solidSurface.SetFloat("_Lamps",Clamp01(night*1.6f+.42f*sunset));
             // Long, soft shadows near the horizon, contact shade under moonlight.
-            float low=Clamp01(Abs(seconds-90)/90);
+            float low=Clamp01(Abs(hour-12)/(12-rise));
             var sun=new Vector4(.32f+.27f*low,.46f+.32f*low,.32f*(1-.82f*night),0);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);

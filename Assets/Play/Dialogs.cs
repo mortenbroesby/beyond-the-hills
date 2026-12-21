@@ -56,7 +56,7 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
-                Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
+                Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
                 _=>panel.ToString()
             };

@@ -100,6 +100,8 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 ## Outdoor light
 
+Compare the [same clearing across the year](README.md#seasons-and-winter-stores). Keep firs evergreen under the snow and let birches turn gold. Apply snow to meadow and crowns while keeping paths and running water readable. [Rain](captures/Seasons/Rain.png) and [snow](captures/Seasons/SeasonSnow.png) stay outdoors. Preserve the seasonal palette with reduced motion.
+
 Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](captures/SkyClock/Sunset.png) and [night](captures/SkyClock/Night.png). Grade the landscape and fog together. Preserve warm windows, readable paths and villager silhouettes. Keep menus neutral and [rooms lit](captures/SkyClock/Room.png) so the clock conveys the outside time indoors.
 
 ## Building interiors

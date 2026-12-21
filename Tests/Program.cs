@@ -20,6 +20,8 @@ if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
     Check(t.Day==2 && t.Hour==3 && t.Minute==0,"Clock rollover");
     Console.WriteLine("Passed sky clock, supper, night, midnight and rollover.");
 }
+SeasonChecks.Run();
+if(args.Contains("--seasons")) return;
 RackChecks.Run();
 if(args.Contains("--racks")) return;
 CropChecks.Run();

@@ -1,0 +1,33 @@
+Shader "Valley/Weather" {
+ SubShader {
+ Tags { "Queue"="Transparent" }
+ Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+ Pass {
+ CGPROGRAM
+ #pragma vertex vert
+ #pragma fragment frag
+ #include "Valley.cginc"
+ float _Snow;
+ float4 vert(appdata_base v):SV_POSITION { return UnityObjectToClipPos(v.vertex); }
+ float fall(float2 p,float scale,float speed) {
+    p*=scale;
+    p.y+=_Clock*speed;
+    p.x-=p.y*lerp(.19,.07,_Snow);
+    float2 cell=floor(p);
+    float seed=hash2(cell);
+    float2 d=frac(p)-.22-.56*float2(seed,hash2(cell+17));
+    d.x+=_Snow*.12*sin(_Clock*1.7+seed*28);
+    return (1-smoothstep(.018,.049,length(d*lerp(float2(2.4,.22),float2(1,1),_Snow))))*(.37+.63*seed);
+ }
+ float4 frag(float4 pixel:SV_POSITION):SV_Target {
+    float2 p=pixel.xy/min(_ScreenParams.x,_ScreenParams.y);
+    #if UNITY_UV_STARTS_AT_TOP
+    p.y=-p.y;
+    #endif
+    float a=fall(p,9,lerp(11,1.3,_Snow))+.55*fall(p,15,lerp(14,1.7,_Snow));
+    return float4(displayColor(float3(.87,.94,1)),a*lerp(.41,.92,_Snow));
+ }
+ ENDCG
+ }
+ }
+}
