@@ -14,15 +14,7 @@ namespace Hills
         {
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
-            float titleY=narrow ? H*.16f : H*.38f;
-            float y=narrow ? H-258 : titleY+80;
-            void Text(float top,string text,int size,Color tint,Font font=null)
-            {
-                Label(centre-166,top+2,332,48,text,size,true,new Color(0,.035f,.055f,.85f),font);
-                Label(centre-166,top,332,48,text,size,true,tint,font);
-            }
-            Text(titleY,"Beyond the Hills",narrow?30:34,Cream,titleFont);
-            Box(new Rect(centre-57,titleY+52,114,1),new Color(.97f,.78f,.48f,.65f),0);
+            float y=narrow ? H-258 : H*.38f+80;
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
             if(Entry(12,saved==null?"Play":"Continue",true)) { EnterValley(); return; }
@@ -33,11 +25,15 @@ namespace Hills
             }
             if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
-            Text(y+174,"Saved in this browser   ·   "+VersionLabel,15,Cream);
+            float top=y+174;
+            string caption="Saved in this browser   ·   "+VersionLabel;
 #else
             if(Entry(174,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
-            Text(y+216,VersionLabel,15,Cream);
+            float top=y+216;
+            string caption=VersionLabel;
 #endif
+            Label(centre-166,top+2,332,48,caption,15,true,new Color(0,.035f,.055f,.85f));
+            Label(centre-166,top,332,48,caption,15,true,Cream);
         }
 
         void Dialog()

@@ -4,11 +4,11 @@ The loader and title SHALL share orientation-specific Nordic countryside art wit
 
 #### Scenario: Phone portrait
 - **WHEN** loading finishes in portrait
-- **THEN** the aurora gives way to daylight over the same village behind the title and controls
+- **THEN** the aurora gives way to daylight over the same village behind the controls without repeating the game name
 
 #### Scenario: Wide screen
 - **WHEN** the player opens the game in landscape
-- **THEN** the wide valley changes from night to day and the existing progress, title and version remain legible
+- **THEN** the wide valley changes from night to day and the loader retains its title and progress while the menu shows the controls and version without the title or its rule
 
 ### Requirement: One traveller across orientations
 The opening SHALL preserve the portrait traveller’s appearance across both orientations and times of day.
