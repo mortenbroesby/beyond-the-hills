@@ -13,3 +13,7 @@ Food deliveries share worker assignments, gate stock, haul claims and seed custo
 ## Impact
 
 Only steps 1 and 2 are authorized for implementation here. Players should see identical assignments, timings, returns, inventories and recovery. No new gameplay, player package, stored field or change to the catalog. Keep the four later technology decisions (editor, Behavior, parallelism and ECS) evidence driven.
+
+## Headless balancing amendment
+
+Following the owner decision, defer the custom editor in step 3. Give developers and agents a reproducible way to ask what a mayor achieves, who goes without supper and where ovens spend their time. Extend the existing headless .NET simulation with a command-line experiment runner, machine-readable daily evidence, paired comparisons and verification. Decisions 17–20, 23 and 28 remain unchanged. No player changes, Unity dependencies, arbitrary code execution, gameplay tuning or engine replacement.

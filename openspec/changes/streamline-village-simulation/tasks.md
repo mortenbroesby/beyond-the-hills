@@ -8,7 +8,7 @@
 - [x] 5. Add and run the generated check commands used in CI, compare the complete settlement replay and run the existing suite.
 
 ## Future work outside this implementation
-- [ ] 6. Trial catalog editing and validation in Unity.
+- [ ] 6. Deferred by owner. Reconsider visual catalog editing only if headless balancing cannot answer an authoring need.
 - [ ] 7. Separate decisions from task execution and compare Unity Behavior.
 - [ ] 8. Profile larger villages and assess Jobs, Burst and ECS.
 
@@ -27,3 +27,8 @@
 - FsCheck 3.6.0 (BSD-3-Clause) and FSharp.Core 5.0.2 are locked in the separate .NET project. No dependency changes to the ordinary suite or Unity. Run seeds 1739, 42, 5801 and 65537 individually. Each passed 300 inventory, 300 meal and 80 delivery cases. CI uses 1739. Generated trips cover one farm load, intermediate claims and JSON round trips through the .NET fixture. This does not test the platform storage layer or an entire village lifetime.
 - An early property shrank a failure to pickup, suspend mill, resume mill. Dispatch can immediately issue a returned grain unit to another worker. Count it once and retain the seed credit. A separate temporary copy awarding two seeds per handoff failed on seed 1739 at tick 121 and shrank to a trip with no interventions. Two runs returned failure and identical output. No fault injection ships.
 - No Mac or Web player build was run for this simulation-only change. The next open question is which catalog edit benefits most from an editor.
+
+## Headless balancing amendment
+- [ ] 9. Assess existing tools and run real seeded villages with explicit settings and policy changes.
+- [ ] 10. Report food, retention, work and bakery evidence. Compare matched cases and replay recorded observations.
+- [ ] 11. Test failures, CI smoke, clock boundaries and policy timing. Document a first-winter experiment and its limits.
