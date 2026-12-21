@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hills
+{
+    [Serializable]
+    public sealed class BerryPatch
+    {
+        public const int Ripen=2400;
+        public int X,Z,Age;
+        public bool Ripe => Age>=Ripen;
+    }
+
+    public partial class Town
+    {
+        public int Berries;
+        public const int PatchLimit=3;
+
+        // Faces survive a departure that changes the worker list indices.
+        public Worker Forager(Site hut) => hut.ForagerFace<0 ? null : Workers.Find(w=>w.Face==hut.ForagerFace);
+
+        bool ReservedForHut(Worker w)
+        {
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Forager && s.ForagerFace==w.Face) return true;
+            return false;
+        }
+
+        public bool CanForage(int i) => i>=0 && i<Workers.Count && i!=Controlled &&
+            !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !Travelling(Workers[i]) &&
+            !ReservedForHut(Workers[i]);
+
+        public bool AssignForager(int site,int i)
+        {
+            if(site<=0 || site>=Sites.Count || !CanForage(i)) return false;
+            Site hut=Sites[site];
+            if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) return false;
+            Worker prior=Forager(hut);
+            if(prior!=null && prior.Task==Work.Forage) prior.GoHome();
+            hut.ForagerFace=Workers[i].Face;
+            return true;
+        }
+
+        void ReleaseHut(Worker w)
+        {
+            foreach(var hut in Sites)
+                if(hut.ForagerFace==w.Face) hut.ForagerFace=-1;
+        }
+
+        void StaffForagers()
+        {
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var hut=Sites[i];
+                if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) continue;
+                if(DayTick>=NightTick) { hut.Status="Resting until dawn"; continue; }
+                Worker w=Forager(hut);
+                if(w==null)
+                {
+                    for(int j=0;j<Workers.Count;j++)
+                        if(Workers[j].Task==Work.Idle && CanForage(j) && !IsHauler(Workers[j]))
+                        {
+                            hut.ForagerFace=Workers[j].Face;
+                            w=Workers[j];
+                            break;
+                        }
+                }
+                if(w==null) { hut.Status="Waiting for a villager"; continue; }
+                if(w.Task==Work.Idle)
+                {
+                    w.Task=Work.Forage;
+                    w.SiteIndex=i;
+                    ToPatch(w,hut.X,hut.Z+1,"Walking to hut");
+                }
+                hut.Status=w.Basket ? "Bringing berries home" : w.Task==Work.Forage ? w.Status : "Finishing another job";
+            }
+        }
+
+        bool BerryGround(int x,int z) => Known(x,z) && GardenGround(x,z) &&
+            !PlotIn(StepArea(x,z)) && !(x==KeeperX && z==KeeperZ);
+
+        bool HasBush(int x,int z)
+        {
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Forager)
+                    foreach(var p in s.Patches)
+                        if(p.X==x && p.Z==z) return true;
+            return false;
+        }
+
+        void GrowBerries()
+        {
+            foreach(var hut in Sites)
+            {
+                if(hut.Kind!=Kind.Forager) continue;
+                for(int i=hut.Patches.Count-1;i>=0;i--)
+                {
+                    var p=hut.Patches[i];
+                    // Cultivated land and deliberate construction take precedence.
+                    if(!BerryGround(p.X,p.Z)) hut.Patches.RemoveAt(i);
+                    else if(!p.Ripe) p.Age++;
+                }
+            }
+        }
+
+        static void ToPatch(Worker w,int x,int z,string action)
+        {
+            w.PickupX=x;
+            w.PickupZ=z;
+            w.Revision=-1;
+            w.Timer=20;
+            w.Status=action;
+        }
+
+        void Forage(Worker w)
+        {
+            var hut=Sites[w.SiteIndex];
+            if(DayTick>=NightTick) { w.GoHome(); return; }
+            int x=w.PickupX,z=w.PickupZ;
+            if(!Walk(w,x,z))
+            {
+                if(w.Steps==0 && w.Path.Count==0 && w.Revision==MapRevision) w.GoHome();
+                return;
+            }
+            if(--w.Timer>0) return;
+            if(x!=hut.X || z!=hut.Z+1)
+            {
+                var patch=hut.Patches.Find(p=>p.X==x && p.Z==z);
+                if(patch!=null && patch.Ripe && BerryGround(x,z))
+                {
+                    patch.Age=0;
+                    w.Basket=true;
+                    w.GoHome();
+                    w.Status="Carrying berries";
+                    return;
+                }
+                if(hut.Patches.Count<PatchLimit && BerryGround(x,z) && !HasBush(x,z) && !Claimed(x,z))
+                    hut.Patches.Add(new BerryPatch { X=x,Z=z });
+                ToPatch(w,hut.X,hut.Z+1,"Returning to hut");
+                return;
+            }
+
+            w.Timer=40;
+            if(Berries>=Villagers) { w.Status="Berry baskets full"; return; }
+            foreach(var p in hut.Patches)
+                if(p.Ripe && TravelTime(x,z,p.X,p.Z)>=0)
+                {
+                    ToPatch(w,p.X,p.Z,"Picking berries");
+                    return;
+                }
+            if(hut.Patches.Count<PatchLimit)
+            {
+                // A coprime stride scatters bushes instead of lining them up in rows.
+                for(int n=0;n<81;n++)
+                {
+                    int k=(n*31+Math.Abs(hut.X*13+hut.Z*7))%81;
+                    int dx=k%9-4,dz=k/9-4,px=hut.X+dx,pz=hut.Z+dz;
+                    if(dx*dx+dz*dz>16 || !BerryGround(px,pz) || HasBush(px,pz) ||
+                        Claimed(px,pz) || TravelTime(x,z,px,pz)<0) continue;
+                    ToPatch(w,px,pz,"Planting berries");
+                    return;
+                }
+                w.Status="Need clear ground";
+            }
+            else w.Status="Berries growing";
+        }
+
+        public bool ValidForaging()
+        {
+            if(Berries<0) return false;
+            var faces=new HashSet<int>();
+            var used=new HashSet<(int,int)>();
+            foreach(var hut in Sites)
+            {
+                if(hut.Patches==null || hut.Patches.Count>PatchLimit || hut.ForagerFace< -1) return false;
+                if(hut.Kind!=Kind.Forager || !hut.Complete)
+                {
+                    if(hut.ForagerFace!=-1 || hut.Patches.Count!=0) return false;
+                    continue;
+                }
+                if(hut.ForagerFace>=0)
+                {
+                    var w=Forager(hut);
+                    if(w==null || w.Adventurer || hut.Suspended || !faces.Add(w.Face) ||
+                        (Controlled>=0 && Workers[Controlled]==w)) return false;
+                }
+                foreach(var p in hut.Patches)
+                {
+                    if(p==null || !Known(p.X,p.Z) || p.Age<0 || p.Age>BerryPatch.Ripen || !used.Add((p.X,p.Z))) return false;
+                    int dx=p.X-hut.X,dz=p.Z-hut.Z;
+                    if(dx*dx+dz*dz>16 || InParcel(p.X,p.Z,hut.X,hut.Z)) return false;
+                }
+            }
+            foreach(var w in Workers)
+            {
+                if(w.Basket && (w.Task!=Work.Back || w.Cargo!=Good.None || w.Catch || w.Metal!=MetalLoad.None)) return false;
+                if(w.Task!=Work.Forage) continue;
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Forager(Sites[w.SiteIndex])!=w ||
+                    w.Cargo!=Good.None || w.Timer<1 || w.Timer>40 || !Known(w.PickupX,w.PickupZ)) return false;
+                var s=Sites[w.SiteIndex];
+                int x=w.PickupX-s.X,z=w.PickupZ-s.Z;
+                if(x*x+z*z>16) return false;
+            }
+            return true;
+        }
+    }
+}

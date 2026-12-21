@@ -20,6 +20,7 @@ namespace Hills
                 w.PickupZ = r.Z;
                 w.Revision = -1;
             }
+            StaffForagers();
             DispatchHall();
             DispatchTimber();
 
@@ -60,8 +61,11 @@ namespace Hills
                 best = null;
                 assigned = 0;
                 int bestScore = 0;
-                foreach (var worker in town.Workers)
+                bool farm=site.Complete && site.Kind==Kind.Farm;
+                int count=town.Workers.Count;
+                for(int n=0;n<count;n++)
                 {
+                    var worker=town.Workers[farm ? (site.NextFarmer+n)%count : n];
                     if (worker.SiteIndex == index && worker.Task != Work.Visit &&
                         worker.Task != Work.Sleeping && worker.Task != Work.Rest)
                     {
@@ -129,6 +133,7 @@ namespace Hills
         {
             Site s = Sites[index];
             if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
+            if(s.Kind==Kind.Forager && s.Complete) return;
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";

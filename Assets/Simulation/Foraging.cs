@@ -239,7 +239,13 @@ namespace Hills
         public void Gather(Worker w, WildFind find)
         {
             if (find == null || Controlled < 0 || Workers[Controlled] != w || w.Task != Work.Manual ||
-                w.X != find.X || w.Z != find.Z || !Finds.Remove(find)) return;
+                w.X != find.X || w.Z != find.Z) return;
+            CollectSeeds(w,find);
+        }
+
+        void CollectSeeds(Worker w,WildFind find)
+        {
+            if(!Finds.Remove(find)) return;
             FoundSeeds = true;
             if (Independent) GardenSeeds += find.GrainSeeds;
             GrainSeeds += find.GrainSeeds;
