@@ -21,3 +21,22 @@ The square SHALL attract one new resident and require an explicit welcome.
 #### Scenario: Welcome and recover
 - **WHEN** the planner or Runa at the hall welcomes Astrid and restores the settlement
 - **THEN** she has one place on the roster, a bed and a share of supper, Runa retains her identity and a second invitation is unavailable
+
+### Requirement: Forecast a welcome
+The square SHALL compare present and prospective household needs before accepting a visitor.
+
+#### Scenario: Prepare before dawn
+- **WHEN** a planner reviews the square without a visitor
+- **THEN** the hall shows current and prospective residents, workers, bed margin, meal coverage and full suppers in reserve, without providing an active welcome action
+
+#### Scenario: A cottage under construction
+- **WHEN** a new cottage has been ordered but has not finished
+- **THEN** its two planned beds are shown separately and only completion increases the available beds
+
+#### Scenario: Packed meal and stored food
+- **WHEN** packed supper covers the village but stores cannot also satisfy the invitation rule
+- **THEN** the forecast distinguishes meal coverage from the stored food shortage, with no automatic transfer or acceptance
+
+#### Scenario: Meet a waiting guest
+- **WHEN** the planner or Runa at the door reviews a waiting visitor, cancels and then confirms
+- **THEN** cancel keeps the invitation, confirmation rechecks the existing rules, and a successful welcome fills one bed without changing the player's role or identity

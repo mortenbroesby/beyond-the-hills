@@ -15,3 +15,9 @@ Select a finished hall, build the square and leave one more bed and supper porti
 - `dotnet run --project Tests -c Release` passed 77 groups. The generated checks passed 680 cases at seed 1739.
 - `openspec validate --all --strict` passed 95 items. `python3 Tools/check-openspec.py origin/main`, generated catalog checks and four production tests passed.
 - Unity 6000.3.31f1 Mac build with the integrated Marta model passed `-valleyScenario square` at 390×844 and 844×390. Reviewed the square, Welcome Astrid and nine-diner captures. No hosted or physical phone acceptance.
+
+## Village economy roadmap · 3a
+
+- [ ] 3a.1 Share supper and reserve calculations with a read-only guest projection. Check building completion, food rounding, packed supper, role, restore and actual acceptance.
+- [ ] 3a.2 Open the forecast in Village and in person. Check cancellation, a blocked invitation and explicit acceptance at phone and desktop sizes.
+- [ ] 3a.3 Check the simulation, Village Lab and replay, strict scope, guide and roadmap evidence. Keep growth pacing for the owner.

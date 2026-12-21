@@ -2,13 +2,13 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. Current focus is **2b.ii**, tracing construction supplies and fuel.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. Current focus is **3a**, forecasting the next welcome.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
 | 1 · P0 | [Can we afford to grow?](#1-read-the-village) | Existing supper and inventory rules | In progress |
 | 2 · P0 | [What is holding us back?](#2-find-and-fix-the-delay) | 1 | In progress |
-| 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | Planned |
+| 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | In progress |
 | 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | Planned |
 | 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | Planned |
 | 6 · P1 | [Where should we settle next?](#6-choose-land-for-a-reason) | 2, 4–5 | Planned |
@@ -95,6 +95,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | v179 | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Live woodcutter preview counted one plank and returned to the unconfirmed plan.
 | 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | v179 | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Live Farm → Compare → Details → Bread report passed. |
 | 2b.i | [Closed days](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bi) | [#154](https://github.com/mortenbroesby/beyond-the-hills/pull/154) · 9b87306 | [v179](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50863766879) | [Second oven](../captures/Economy/SecondOvenDays.png) and [mill](../captures/Economy/MillDays.png). Matched priority test shifted two loaves between bakeries without increasing total output. |
-| 2b.ii | [Construction and fuel](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bii) | In review | Pending | [One rack log and no crew](../captures/Economy/MillWithoutLog.png) produced no planks in 40 seconds. One hauler produced two from the same start. |
+| 2b.ii | [Construction and fuel](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bii) | [#155](https://github.com/mortenbroesby/beyond-the-hills/pull/155) · 2b91b2b | Pending | [One rack log and no crew](../captures/Economy/MillWithoutLog.png) produced no planks in 40 seconds. One hauler produced two from the same start. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.
