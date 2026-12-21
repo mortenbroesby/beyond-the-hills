@@ -53,7 +53,7 @@ def label(row, key, field, limit):
 def generate(data):
     fields(data, ["goods", "buildings", "recipes"], "catalog")
     goods, buildings, recipes = data["goods"], data["buildings"], data["recipes"]
-    fields(goods, sorted({"Log", "Grain", "Copper", *INPUTS}), "goods")
+    fields(goods, sorted({"Log", "Grain", "Copper", "Gold", "Zinc", *INPUTS}), "goods")
     fields(buildings, PRODUCTS, "buildings")
     fields(recipes, INPUTS, "recipes")
     items, sites, batches = [], [], []

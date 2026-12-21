@@ -2,11 +2,14 @@ using System;
 
 namespace Hills
 {
+    public enum Fitting { None, Brass, Gold }
+
     [Serializable]
     public struct PackSlot
     {
         public Good Good;
         public Gear Tool;
+        public Fitting Fit;
         public bool Iron, Copper, IsOre;
         public int Count, Fresh; // Harvested pieces that still carry a seed.
         public bool Empty => Count == 0;
@@ -14,7 +17,9 @@ namespace Hills
 
         internal bool Valid()
         {
-            if (Good < Good.None || Good > Good.Copper || (Copper && (Iron || Tool!=Gear.Pickaxe)) || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
+            if((uint)Fit>(uint)Fitting.Gold || (Fit==Fitting.Gold && Tool!=Gear.Pickaxe) ||
+                (Fit==Fitting.Brass && (Tool==Gear.None || Tool==Gear.Lantern))) return false;
+            if (Good < Good.None || Good > Good.Gold || (Copper && (Iron || Tool!=Gear.Pickaxe)) || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
             int kinds = (Good != Good.None ? 1 : 0) + (IsOre ? 1 : 0) + (Tool != Gear.None ? 1 : 0);
             return kinds == (Empty ? 0 : 1) && Count >= 0 && Count <= Limit &&
                 (!Iron || Tool != Gear.None) && Fresh >= 0 && Fresh <= Count &&
@@ -49,6 +54,7 @@ namespace Hills
         public int Selected, Equipped = -1;
         PackSlot Active => Equipped>=0 && Slots!=null && Equipped<Slots.Length ? Slots[Equipped] : default;
         public Gear Gear => Active.Tool;
+        public Fitting Fitted => Active.Fit;
         public bool CopperTool => Active.Copper;
         public int PickTicks(int ticks) => Gear!=Gear.Pickaxe ? ticks :
             IronTool ? ticks/2 : CopperTool ? ticks*3/4 : ticks;

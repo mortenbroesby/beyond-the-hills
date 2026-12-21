@@ -450,9 +450,18 @@ A private chest keeps fresh logs with their seeds. **Give** at the hall returns 
 
 An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The camp protects its planks until the hall is built. Choose an ingot to unload ore and smelt at the hall. Choose **Recycle tool** to reclaim the equipped tool’s materials.
 
-**Your first copper pickaxe.** Equip a basic pickaxe before opening **Adventure map → Enter dungeon**. Walk left from the entrance toward the [orange and green vein](captures/CopperVein.png). Choose **Mine copper** with room for two ore. Moving cancels the swing. Each of the two cave veins pays out once. You can also choose copper in the quarry, sharing the remaining seam with iron, or [buy ore for four coins each](captures/CopperTrade.png) at the trading post. Purchases go to village stores.
+**Your first copper pickaxe.** Equip a basic pickaxe before opening **Adventure map → Enter dungeon**. Walk left from the entrance toward the [orange and green vein](captures/CopperVein.png). Choose **Mine copper** with room for two ore. Moving cancels the swing. The entrance vein gives copper and the deep vein gives gold. Each pays out once. You can also choose copper in the quarry, sharing the remaining seam with iron, or [buy ore for four coins each](captures/CopperTrade.png) under **Trading post → Ores**. Purchases go to village stores.
 
 At the hall, open **Pack → Craft → Copper ingot**. Unload any packed copper. [Choose a batch](captures/CopperSmelt.png) and smelt two copper ore and one hall log per ingot. Equip a basic pickaxe and choose [Copper pick](captures/CopperUpgrade.png) to spend one ingot. Mining takes 2.7 seconds before practice bonuses. Exchange the pickaxe with a worker at the hall to shorten their quarry processing time by 25%. Travel takes the same time. You can go straight to iron, or reforge the copper pickaxe using one iron and recover the copper.
+
+**Choose a fitting.** Any grade of working tool can take one fitting. Choose the equipped tool in **Pack**, then open **Craft** at the hall. Unload the ore on its ingot page. Choose a batch, smelt it and return to the recipe list to fit the tool.
+
+| Fitting | Ingredients per ingot | When to choose it |
+| --- | --- | --- |
+| [Brass grip](captures/BrassRecipe.png) | 1 copper ingot, 1 zinc ore, 1 hall log | An axe, hammer or pickaxe takes about 20% less working time. Travel time stays the same. |
+| [Gold inlay](captures/GoldInlay.png) | [2 gold ore and 1 hall log](captures/GoldRecipe.png) | Pickaxes yield one more ore on a full swing if there’s room. A quarry worker cuts two stones per batch and leaves the second for another trip. |
+
+[Mine zinc from level two and gold at level three](captures/GoldQuarry.png). Bring two logs to descend twice. All four metals draw from the same seam on each level. The trading post sells zinc for three coins and gold for nine per ore. Exchange tools at the hall to share the benefit. Fittings survive reforging. Recycling dismantles the tool and returns its fitting as an ingot.
 
 Open **Pack → Skills** to [compare trades](captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 

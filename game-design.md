@@ -358,6 +358,8 @@ Work backwards from a hungry party. Is the oven busy, is the flour late or has t
 
 **Copper amendment · 21 December 2026.** The original iron route gave every tool a single upgrade. The owner wanted exploration and peaceful trade to support both personal crafting and village work. [Copper](README.md#mine-and-refine) adds an optional pickaxe grade between basic and iron. A shared crafting book shows both smelting routes. A resident can hand the upgraded pickaxe to a quarry worker. Iron remains directly accessible. See [craft-copper-tools](openspec/changes/craft-copper-tools/design.md).
 
+**Tool fittings amendment · 21 December 2026.** Copper and iron rewarded shorter work times. The owner asked for distinct uses for brass and gold in personal and village work. [Fittings](openspec/changes/forge-gold-brass/design.md) let a player choose between speed and yield. Brass shortens work and gold improves a pickaxe’s yield. A second quarry stone still needs carrying. Mining, trade and the forge remain available without combat.
+
 <a id="decision-21"></a>
 
 ### 21 · Can I reshape the landscape?

@@ -158,11 +158,11 @@ namespace Hills
                 WalkToStores(x,y+210,width);
                 return;
             }
-            float pitch=width/4;
-            for(int i=0;i<(int)Good.Copper;i++)
+            float pitch=width/5;
+            for(int i=0;i<ProductionCatalog.GoodSlots-1;i++)
             {
                 var good=(Good)(i+1);
-                var r=new Rect(x+(i%4)*pitch,y+70*(i/4),pitch-3,67);
+                var r=new Rect(x+(i%5)*pitch,y+70*(i/5),pitch-3,67);
                 Well(r,good==hallGood ? Moss : Walnut);
                 ItemPicture(new PackSlot {Good=good,Count=1},r.center.x-20,r.y+2,40);
                 Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);

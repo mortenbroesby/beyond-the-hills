@@ -79,21 +79,22 @@ namespace Hills
         }
         public bool NearSpring => Distance(X-SpringX,Z-SpringZ)<2;
         public bool NearChest => Distance(X-ChestX,Z-ChestZ)<2;
-        public static readonly (int x,int z)[] CopperSites={ (-4,13), (16,-9) };
-        public int MinedMask,CopperTicks;
+        public static readonly (int x,int z,Good ore)[] OreSites={ (-4,13,Good.Copper), (16,-9,Good.Gold) };
+        public Good VeinOre => Outcrop<0 ? Good.None : OreSites[Outcrop].ore;
+        public int MinedMask,ExtractionTicks;
         public int Outcrop
         {
             get
             {
-                for(int i=0;i<CopperSites.Length;i++)
+                for(int i=0;i<OreSites.Length;i++)
                 {
-                    var p=CopperSites[i];
+                    var p=OreSites[i];
                     if((MinedMask & (1<<i))==0 && Distance(X-p.x,Z-p.z)<=1.85f) return i;
                 }
                 return -1;
             }
         }
-        public bool Ready => Active && CopperTicks==0 && Thrust==0 && Guard==0;
+        public bool Ready => Active && ExtractionTicks==0 && Thrust==0 && Guard==0;
         public bool InReach => Enemy!=null && Enemy.Range(X,Z)<=2.1f;
         public bool CanUse => Ready && (NearSpring ? Health<100 || Stamina<100 :
             AtVault ? !ChestOpen : InReach && !Enemy.Armoured && Stamina>=20);
@@ -282,27 +283,28 @@ namespace Hills
                 Cave.Guards[TrollCave.Warden]=new TrollCave.Monster {Kind=TrollCave.Species.Warden,Health=0,X=10,Z=-10};
             }
             if(Cave.Active && Cave.FromMap) ReleaseControl();
-            Cave.CopperTicks=0;
+            Cave.ExtractionTicks=0;
             Cave.Active=false;
         }
-        bool AtCopper => Cave.Active && Cave.Outcrop>=0 && Cave.Enemy==null && GuidingHero &&
-            Workers[Adventurer].Gear==Gear.Pickaxe && Workers[Adventurer].Room(Good.Copper)>=2;
+        public int CaveYield => !AtVein ? 0 : Workers[Adventurer].Fitted==Fitting.Gold && Workers[Adventurer].Room(Cave.VeinOre)>=3 ? 3 : 2;
+        bool AtVein => Cave.Active && Cave.Outcrop>=0 && Cave.Enemy==null && GuidingHero &&
+            Workers[Adventurer].Gear==Gear.Pickaxe && Workers[Adventurer].Room(Cave.VeinOre)>=2;
 
-        public bool MineCaveCopper()
+        public bool MineCaveOre()
         {
-            if(!Cave.Ready || !AtCopper) return false;
+            if(!Cave.Ready || !AtVein) return false;
             Cave.Target(Cave.X,Cave.Z);
-            Cave.CopperTicks=MiningDuration;
+            Cave.ExtractionTicks=MiningDuration;
             return true;
         }
 
         void StepCave(float x,float z)
         {
             Cave.Step(x,z);
-            if(Cave.CopperTicks>0)
+            if(Cave.ExtractionTicks>0)
             {
-                if(x!=0 || z!=0 || !AtCopper) Cave.CopperTicks=0;
-                else if(--Cave.CopperTicks==0 && Workers[Adventurer].Add(Good.Copper,2))
+                if(x!=0 || z!=0 || !AtVein) Cave.ExtractionTicks=0;
+                else if(--Cave.ExtractionTicks==0 && Workers[Adventurer].Add(Cave.VeinOre,CaveYield))
                 {
                     Cave.MinedMask|=1<<Cave.Outcrop;
                     Workers[Adventurer].Learn(Gear.Pickaxe);
@@ -321,7 +323,7 @@ namespace Hills
         public bool CaveMove(float x,float z)
         {
             if(!Cave.Target(x,z)) return false;
-            Cave.CopperTicks=0;
+            Cave.ExtractionTicks=0;
             return true;
         }
         public bool CanCaveGuard => Cave.Ready && Cave.Enemy!=null && !(Cave.Enemy.Quake && Cave.Enemy.Windup>0) && Cave.Stamina>=20;
@@ -373,8 +375,8 @@ namespace Hills
         {
             var c=Cave;
             if(c?.Guards?.Length!=TrollCave.Warden+1 || (uint)c.Trial>(uint)TrollCave.Challenge.Lost) return false;
-            if((uint)c.MinedMask>=(1<<TrollCave.CopperSites.Length) || c.CopperTicks<0 ||
-                (c.CopperTicks>0 && (!AtCopper || c.CopperTicks>MiningDuration || c.Guard!=0 || c.Thrust!=0))) return false;
+            if((uint)c.MinedMask>=(1<<TrollCave.OreSites.Length) || c.ExtractionTicks<0 ||
+                (c.ExtractionTicks>0 && (!AtVein || c.ExtractionTicks>MiningDuration || c.Guard!=0 || c.Thrust!=0))) return false;
             for(int i=0;i<c.Guards.Length;i++)
             {
                 var g=c.Guards[i];

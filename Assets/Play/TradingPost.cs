@@ -6,7 +6,7 @@ namespace Hills
     {
         string postReceipt="";
         int noticeDay;
-        bool surveyPage;
+        bool surveyPage,orePage;
 
         bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
         {
@@ -180,8 +180,9 @@ namespace Hills
             ShowPost();
         }
 
-        void ShowPost()
+        void ShowPost(bool ores=false)
         {
+            orePage=ores;
             Deselect();
             postReceipt="";
             noticeDay=0;
@@ -225,18 +226,21 @@ namespace Hills
             bool here=town.AtPost;
             int hero=town.Adventurer;
             bool unlocked=town.TrustedCourier;
-            float width=unlocked ? 104 : 158;
-            if(Tab(x+8,y+48,width,unlocked ? "Stores" : "Village stores",noticeDay==0 && !surveyPage)) { ShowPost(); return; }
-            if(Tab(x+12+width,y+48,width,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
-            if(unlocked && Tab(x+224,y+48,width,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
+            bool stores=noticeDay==0 && !surveyPage;
+            if(Tab(x+8,y+48,73,"Stores",stores && !orePage)) { ShowPost(); return; }
+            if(Tab(x+84,y+48,61,"Ores",stores && orePage)) { ShowPost(true); return; }
+            if(Tab(x+148,y+48,99,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+            if(unlocked && Tab(x+250,y+48,78,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
             { ReadTrail(); return; }
             if(surveyPage) { SurveyCard(x,y); return; }
             if(noticeDay!=0) { ContractCard(x,y); return; }
-            for(int i=1;i<=(int)Good.Copper;i++)
+            int first=orePage ? (int)Good.Copper : 1;
+            int end=orePage ? ProductionCatalog.GoodSlots : (int)Good.Copper;
+            for(int i=first;i<end;i++)
             {
                 var good=(Good)i;
                 float pitch=(height-174)/8;
-                float row=y+94+pitch*(i-1);
+                float row=y+94+pitch*(i-first);
                 ItemPicture(new PackSlot {Good=good,Count=1},x+9,row+5,30);
                 Label(x+39,row,88,44,good+"  "+town.Available(good),15,true);
                 for(int side=0;side<2;side++)
@@ -250,6 +254,11 @@ namespace Hills
                         else Exchange(good,buy);
                     }
                 }
+            }
+            if(orePage)
+            {
+                Label(x,y+238,336,36,"At the hall forge",18,true,Gold);
+                Label(x,y+278,336,84,"Copper ore → copper pickaxe\nZinc + copper ingot → brass grip\nGold ore → pickaxe inlay",16);
             }
             Label(x+6,y+height-81,324,25,postReceipt!="" ? postReceipt : !here ? "Visit to trade · Village stock" :
                 "Village stores · Trade one per tap",15,true,Gold);
