@@ -22,3 +22,18 @@ The face and clothing still look carved beside the illustrated cast. Hands suppo
 - [ ] 2.2 Verify a WebGL build and inspect close and village views through a temporary public preview.
 - [ ] 2.3 Owner reviews the playable comparison before any other resident changes.
 - [ ] 2.4 Rebuild the shared hammer and check its size, working pose and stowed placement.
+
+### Bake and comparison · 21 December
+
+The first Unity trial exceeded the existing 12,000-vertex ceiling (17,558). The reduced [sculpt](../../../Tools/Marta/sculpt.mjs) uses 11,258 vertices and 17,969 triangles. A second bake matched SHA-256 `b37ae5ad8a68ffd13841229124d88ad4913ab6a15504656a1057949ce0e369b3`. Rebuild from the repository root with Node 22 in a temporary directory, keeping dependencies outside the project.
+
+```sh
+study="$(mktemp -d)"
+mkdir -p "$study/Tools" "$study/Assets/Resources"
+cp -R Tools/Marta "$study/Tools/"
+npm install --prefix "$study" --ignore-scripts three@0.174.0 meshoptimizer@0.24.0
+node "$study/Tools/Marta/bake.mjs"
+cmp "$study/Assets/Resources/Marta.bytes" Assets/Resources/Marta.bytes
+```
+
+The game uses the original study geometry and the valley's existing stride and action poses. No standalone demo clips or third-party models ship. The shared hammer spans about 0.243 world units from butt to head, previously 0.4725. The proof checks scale relative to the moving figure and the grip origin.

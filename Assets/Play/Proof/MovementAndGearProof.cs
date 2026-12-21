@@ -192,6 +192,10 @@ namespace Hills
                     // Give the first posed walker time to turn from any bearing.
                     world.Refresh(sampleIndex==0 ? .35f : .1f);
                     if(Vector3.Dot(model.forward,direction)<.999f) throw new Exception("Resident facing "+bearing+" "+model.forward+" expected "+direction);
+                    var tool=model.parent.Find("Work tool").GetComponent<MeshFilter>().sharedMesh;
+                    if(tool.name!="Forged hammer" || tool.bounds.size.y>=mesh.bounds.size.y/3 ||
+                        tool.bounds.size.z>.15f || !tool.bounds.Contains(Vector3.zero))
+                        throw new Exception("Hammer scale or grip");
                     var carried=model.parent.Find("Timber");
                     if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||
                         Vector3.Distance(model.InverseTransformPoint(carried.position),new Vector3(0,.64f,.245f)*.95f)>.045f))

@@ -1,0 +1,86 @@
+using System.IO;
+using UnityEngine;
+
+namespace Hills
+{
+    internal sealed partial class ResidentRig
+    {
+        // Tools/Marta/bake.mjs stores the sculpt's rest pose and two influences.
+        readonly struct Blend
+        {
+            public readonly byte Other;
+            public readonly float Weight;
+            public Blend(BinaryReader input)
+            {
+                Other=input.ReadByte();
+                Weight=input.ReadByte()/255f;
+            }
+        }
+
+        readonly Blend[] blends;
+        readonly Matrix4x4[] bind;
+        const float SculptScale=.18f;
+
+        Blend[] ReadMarta()
+        {
+            using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Marta").bytes));
+            var weights=new Blend[input.ReadInt32()];
+            int count=input.ReadInt32();
+            for(int i=0;i<weights.Length;i++)
+            {
+                rest.Add(new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*(SculptScale/5000));
+                colours.Add(new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255));
+                bones.Add(input.ReadByte());
+                weights[i]=new Blend(input);
+            }
+            for(int i=0;i<count;i++) indices.Add(input.ReadUInt16());
+            return weights;
+        }
+
+        // The study stands with one foot forward and the elbows bent. Undo that
+        // stance once. Use down for limb axes to keep the twist stable near rest.
+        static Matrix4x4 Segment(Vector3 start,Vector3 end)
+        {
+            var axis=end-start;
+            return Matrix4x4.TRS(start,Quaternion.FromToRotation(Vector3.down,axis),
+                new Vector3(1,axis.magnitude,1));
+        }
+
+        static Matrix4x4[] BindMarta()
+        {
+            var inverse=new Matrix4x4[(int)Bone.Count];
+            for(int side=0;side<2;side++)
+            {
+                int leg=(int)Bone.LThigh+side*6,arm=leg+3;
+                float s=side==0 ? -1 : 1;
+                var hip=new Vector3(.256f*s-.05f,2.76f,0)*SculptScale;
+                var knee=(side==0 ? new Vector3(-.467f,1.635f,.207f) : new Vector3(.247f,1.635f,.028f))*SculptScale;
+                var sole=(side==0 ? new Vector3(-.702f,0,.125f) : new Vector3(.298f,0,-.054f))*SculptScale;
+                var shoulder=new Vector3(s*.5f,4.11f,0)*SculptScale;
+                var elbow=new Vector3(s*.719f,3.528f,0)*SculptScale;
+                var palm=(side==0 ? new Vector3(-.855f,2.64f,.185f) : new Vector3(.892f,2.72f,.225f))*SculptScale;
+                inverse[leg]=Segment(hip,knee).inverse;
+                inverse[leg+1]=Segment(knee,sole+Vector3.up*.06f).inverse;
+                inverse[leg+2]=Matrix4x4.Translate(-sole);
+                inverse[arm]=Segment(shoulder,elbow).inverse;
+                inverse[arm+1]=Segment(elbow,palm).inverse;
+            }
+            return inverse;
+        }
+
+        void PoseMarta(Matrix4x4 torso,Quaternion gaze)
+        {
+            var neck=Vector3.up*(4.62f*SculptScale);
+            joints[Head]=Matrix4x4.TRS(torso.MultiplyPoint3x4(neck),gaze,Vector3.one)*Matrix4x4.Translate(-neck);
+            for(int i=(int)Bone.LThigh;i<joints.Length;i++) joints[i]*=bind[i];
+            for(int i=0;i<posed.Length;i++)
+            {
+                var point=rest[i];
+                var blend=blends[i];
+                var p=joints[bones[i]].MultiplyPoint3x4(point);
+                if(blend.Weight>0) p=Vector3.LerpUnclamped(p,joints[blend.Other].MultiplyPoint3x4(point),blend.Weight);
+                posed[i]=p*stature;
+            }
+        }
+    }
+}

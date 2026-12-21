@@ -39,10 +39,38 @@ namespace Hills
 
         internal Mesh BuilderHammer()
         {
-            Block(0,.12f,0,.043f,.41f,.043f,Ochre);
-            Block(0,.315f,0,.094f,.099f,.237f,Iron);
-            Block(0,.315f,.126f,.107f,.108f,.036f,Ash);
-            Block(0,.375f,0,.043f,.025f,.043f,Pine);
+            // The palm is the origin. A leather grip ends in a small flared butt.
+            Log(Vector3.down*.048f,Vector3.up*.193f,.0105f,Pine,Heart);
+            Log(Vector3.down*.046f,Vector3.up*.045f,.013f,Bark,Tar);
+            Log(Vector3.down*.05f,Vector3.down*.04f,.015f,Heart,Bark);
+            Log(Vector3.up*.139f,Vector3.up*.161f,.014f,Slate,Iron);
+
+            // Cross-peen, eye and polished striking face along local +Z.
+            var steel=Dye(0x9ca7a9);
+            int first=vertices.Count;
+            void Ring(float z,float width,float height,Color dye)
+            {
+                int start=vertices.Count;
+                for(int i=0;i<8;i++)
+                {
+                    float angle=(i+.5f)*PI/4;
+                    vertices.Add(new Vector3(width*Cos(angle),.172f+height*Sin(angle),z));
+                    colours.Add(dye);
+                    if(start==first) continue;
+                    int a=start+i,b=start+(i+1)%8;
+                    triangles.Add(a-8); triangles.Add(b-8); triangles.Add(b);
+                    triangles.Add(a-8); triangles.Add(b); triangles.Add(a);
+                }
+            }
+            Ring(-.063f,0,0,steel);
+            Ring(-.063f,.023f,.005f,steel);
+            Ring(-.019f,.019f,.023f,Slate);
+            Ring(.016f,.020f,.023f,Slate);
+            Ring(.037f,.016f,.017f,Iron);
+            Ring(.048f,.023f,.023f,Slate);
+            Ring(.059f,.023f,.023f,steel);
+            Ring(.063f,.019f,.019f,steel);
+            Ring(.063f,0,0,steel);
             return Join("Forged hammer");
         }
 
@@ -424,8 +452,10 @@ namespace Hills
                     var tool=quarry ? pickaxe : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
-                    actor.Hammer.transform.localPosition=facing*(packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip);
+                    var belt=tool==hammer ? new Vector3(.12f,.58f,-.064f) : new Vector3(.19f,.56f,-.12f);
+                    actor.Hammer.transform.localPosition=facing*(packed ? belt : actor.Model.ToolGrip);
                     float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
+                    if(packed && tool==hammer) pitch=196;
                     if(picking)
                     {
                         bool reaching=w.HammerPickup>Worker.PickupDuration/2;
