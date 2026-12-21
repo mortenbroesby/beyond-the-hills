@@ -587,7 +587,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-Both side passages use Mint’s [Giant Spider Monster](https://mint.gg/free-3d-models/giant-spider-monster) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [importer](Tools/giant_spider.py) copies the middle legs to complete the fourth pair and extracts the shell texture. Download the [source GLB](https://mint.gg/free-3d-models/download/giant-spider-monster.glb) and run `python3 Tools/giant_spider.py giant-spider-monster.glb` to regenerate the assets. The script verifies the input digest.
+Both passages use one original [cave spider mesh](Assets/World/TrollModel.cs). Plum colouring, scarlet spots, amber eyes and short ivory fangs keep the spider distinct from the green venom.
 
 The vault warden uses Mint’s [Cave Troll](https://mint.gg/free-3d-models/cave-troll) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [importer](Tools/rig_warden.py) extracts the base colour and weights the mesh for a [12-bone rig](Assets/World/WardenRig.cs). Regenerate with `python3 Tools/rig_warden.py cave-troll.glb` using the linked [source GLB](https://mint.gg/free-3d-models/download/cave-troll.glb). The importer verifies its SHA-256. For 100 frames of the attacks, run the Mac proof with `-valleyScenario vault` and `VALLEY_VAULT_FRAMES=1`. The MP4 uses the six boss sounds mixed at the logged playback frames and gains, without music or ambient sound.
 
