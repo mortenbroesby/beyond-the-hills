@@ -1,0 +1,31 @@
+## ADDED Requirements
+
+### Requirement: Ordinary grouped Settings
+The game SHALL present the owner-approved grouped Settings by default on title and in play.
+
+#### Scenario: Settings and return
+- **WHEN** a player uses the settings rows, opens the roadmap, returns and closes Settings
+- **THEN** the five states, visible version, persistence rules and correct return panel are preserved without double activation
+
+#### Scenario: Saved game
+- **WHEN** the player opens Settings in play
+- **THEN** the clock stays paused, restore is disabled without a checkpoint, save feedback is visible and returning to title requires a successful save
+
+#### Scenario: Layout change
+- **WHEN** Settings opens or the viewport changes between portrait and landscape
+- **THEN** controls remain visible inside the safe area and can be activated by touch or mouse
+
+### Requirement: Explicit confirmation
+New valley, quit and building removal SHALL use the shared design and preserve their original commands.
+
+#### Scenario: Cancellation
+- **WHEN** a player dismisses a confirmation
+- **THEN** the previous screen returns without committing the operation
+
+#### Scenario: Protected contents
+- **WHEN** a building contains belongings
+- **THEN** the screen explains how to proceed and confirmation cannot remove the building
+
+#### Scenario: Confirmed choice
+- **WHEN** a permitted confirmation is explicitly activated
+- **THEN** exactly the corresponding game command runs and hidden controls stop receiving input

@@ -1,0 +1,8 @@
+## Why
+The owner approved the [grouped Settings pilot](../pilot-toolkit-settings/tasks.md) and requested this direction across the interface in batches. Apply the design where players make decisions, preserving the existing world, economy and controls (05, 09, 11, 12, 27, 28).
+
+## What Changes
+Start with the approved title Settings and extend its frame, grouped labels and actions to in-valley Settings and confirmations. Make these the ordinary player path. Retire the duplicate experiment and keep its evidence. Track the remaining screens in reviewable batches.
+
+## Impact
+Keep the Nordic frame, ivory type, raised amber primary action, slate secondary actions, visible build, safe area and consistent hit targets. No new dependency, save schema, input package or deployment.
