@@ -18,7 +18,7 @@
 - [x] 6. Progression — learning atlas, trade, contracts, expeditions, discoveries, mine, forge and specialty panels. Preserve artwork, return paths and recovery.
 - [ ] 7. Remove remaining IMGUI controls. Audit every panel, tooltip, notice and loading state at narrow and wide sizes. Remove superseded drawing paths and compare idle and travel costs before closing.
 
-## Review and verification
+## First batch review and verification
 
 The owner preferred painted blue to the plain blue, grey-green and sandstone trials. That trial used the original generated atlas. Switches show state through the thumb position and On or Off text. Destructive actions use muted red and still require confirmation. The unchanged five-item toolbar opens Build directly. The second row was rejected and removed from both the preview and player.
 
@@ -31,10 +31,10 @@ The owner preferred painted blue to the plain blue, grey-green and sandstone tri
 
 ## Completion checks
 - [x] 8. Reuse one document and retained controls, remove legacy drawing and input, preserve scroll and clipping.
-- [ ] 9. Verify native control activation, screen transitions and bounded reuse. Run packaged gameplay, Web input, simulation, and cumulative checks. Record gaps separately.
+- [x] 9. Verify native control activation, screen transitions and bounded reuse. Run packaged gameplay, Web input, simulation, and cumulative checks. Record gaps separately.
 
 
-## Retained screens · 21 December 2026
+## Retained screen tests before restyling · 21 December 2026
 
 Decisions 11, 12 and 27 keep the same construction, work and personal actions. The original toolbar opens Build directly. The title, gameplay and specialist screens share a UIDocument with Settings and confirmations. Screen layout still runs each frame. Stable elements are reused and Toolkit owns activation, focus and pointer capture. The Web loading page remains HTML until Unity starts.
 
@@ -45,7 +45,14 @@ Decisions 11, 12 and 27 keep the same construction, work and personal actions. T
 
 ## Owner amendment · simple line-based controls
 - [ ] 10. Remove the Village icon and reclaim its width. Preserve resident mode and verify the full daily report hit target.
-- [ ] 11. Replace painted controls, carved frames and recessed wells across all Toolkit flows. Retain scene and content art.
+- [x] 11. Replace painted controls, carved frames and recessed wells across all Toolkit flows. Retain scene and content art.
 - [ ] 12. Inspect portrait and wide captures, verify activation and state distinctions, and rerun player and browser checks.
 
-- [ ] 13. Compare fonts on paired player views. Verify the slightly softened perimeter, readable headings and unchanged actions.
+- [x] 13. Compare fonts on paired player views. Verify the slightly softened perimeter, readable headings and unchanged actions.
+
+### Type and surface review
+
+- Compare the [first flat pass](../../../captures/Toolkit/FirstPass.png) with the same [Village on a phone](../../../captures/Toolkit/Settlement.png) and [wide display](../../../captures/Toolkit/Wide.png). The former icon area is part of the full text and day bar. The five actions and building previews retain their places.
+- [Settings](../../../captures/Toolkit/TitleSettings.png), [Build](../../../captures/Toolkit/Build.png), [pack](../../../captures/Toolkit/Pack.png), [inspector](../../../captures/Toolkit/Workshop.png), [knowledge](../../../captures/Toolkit/VillageKnowledge.png) and [confirmation](../../../captures/Toolkit/Demolition.png) show the shared line weights, selected and disabled choices, project art and separate destructive state.
+- The second pass uses Lato Medium for text, Bree Serif for larger headings and a 1.5-unit warm perimeter with 7-unit corners. Interior controls use 1-unit lines and 5-unit corners. Removed the three decorative atlases. Regenerate the independent study backdrop with `uv run Tools/study-hills.py`.
+- Rebuilt with `ValleyBuild.Mac`. Both 390 × 844 and 1280 × 720 full replays passed with 290 captures each, through the builder integration. Compared 16 screens at each size against the earlier plain sans serif. Simulated phone dimensions. The subsequent mill and bakery staffing integration passed the Release simulation suite. Prior profile numbers do not measure this later art or typography.
