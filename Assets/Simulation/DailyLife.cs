@@ -337,7 +337,7 @@ namespace Hills
 
         // Keep Runa and the two hosts outside the resident pool. Cottage membership
         // and workplace appointments both use these stable face identifiers.
-        public const int PopulationLimit=16;
+        public const int PopulationLimit=32;
         public string VisitorName => InRoster(WaitingFace) ? ResidentName(WaitingFace) : "";
 
         int NextNeighbour()

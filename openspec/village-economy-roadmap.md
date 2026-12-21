@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. Current focus is **3c**, ordinary growth and performance beyond 16.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. Current focus is **3c**. Both ordinary Easy routes reached 32. Next check how milestone decisions work in play and measure rendered frame times.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -51,6 +51,9 @@ The closed-day comparison and supply routes are live. Winter firewood belongs to
 - [x] **3a** Preview a guest’s effect on beds, meals, reserve and available labour before Welcome. Keep the square and personal invitation. A queued bed opens on delivery.
 - [ ] **3b** Test household formation and children alongside newcomers. Give children a bed, food and time to grow before they provide labour. Review the arrival rules and pace with the owner before making them standard.
 - [ ] **3c** Grow an ordinary valley from 8 to 12, 16, 24 and 32. Each milestone offers a new opportunity tied to skills and supplies. Check roster, jobs, routes, save size, frame times and crowding against the [stress test](changes/profile-crowded-simulation/tasks.md).
+
+- [x] **3c.i** [Bed goals and ordinary growth](changes/grow-square-households/tasks.md#village-economy-roadmap--3ci). Seed 7 reached 32 on day 26 manually with a second oven and day 29 with the mayor. Both recovered from a bakery stoppage. [Goal](../captures/Economy/BedGoal.png) · [Final eight](../captures/Economy/FullVillage.png)
+- [ ] **3c.ii** Test each study opportunity against actual supply needs, including a stalled welcome. Compare routes, crowding and rendered frame times with the separate stress valley. Check pacing beyond Easy before accepting balance.
 
 **Pass** when both manual and mayor-led villages can grow to 32 without a fixture, recover from a food shortage and survive a reload. Prove a full house prevents overbooking. Keep 48 and 64 as later scale trials.
 

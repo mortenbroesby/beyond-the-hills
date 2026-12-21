@@ -57,7 +57,7 @@ namespace Hills
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain=>12,
+                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain=>12,
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
@@ -68,6 +68,7 @@ namespace Hills
             switch(panel)
             {
                 case Panel.Trades: Trades(x,y,width); break;
+                case Panel.Growth: GrowthReport(x,y,width); break;
                 case Panel.Families: FamilyReport(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
@@ -132,7 +133,7 @@ namespace Hills
             int columns=town.Workers.Count>8 ? 5 : 4;
             float slot=width/columns;
             bool paged=town.Workers.Count>10;
-            int first=paged && page==1 ? 9 : 0;
+            int first=paged && page*9<town.Workers.Count ? page*9 : 0;
             int end=paged ? Min(first+9,town.Workers.Count) : town.Workers.Count;
             for(int i=first;i<end;i++)
             {
@@ -141,10 +142,10 @@ namespace Hills
                 Inset(cell,i==neighbour ? Moss : Walnut);
                 Portrait(i,cell.center.x-24,cell.y+1,48);
                 Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);
-                if(ActionAt(cell)) neighbour=i;
+                if(ActionAt(cell,town.Workers[i].Name)) neighbour=i;
             }
-            if(paged && Button(x+4*slot,y+92,slot-3,first==0 ? "Next" : "Prev",size:14))
-                page=first==0 ? 1 : 0;
+            if(paged && Button(x+4*slot,y+92,slot-3,end<town.Workers.Count ? "Next" : "First",size:14))
+                page=end<town.Workers.Count ? end/9 : 0;
             Worker other=town.Workers[neighbour];
             Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold);
             Label(x,y+188,width,28,other.Status,15);
