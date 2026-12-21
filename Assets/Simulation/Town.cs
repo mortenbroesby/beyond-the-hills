@@ -239,7 +239,7 @@ namespace Hills
             if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
-            if(AcrossRiver(x,z)) return false;
+            if(AcrossRiver(x,z) || NearBridge(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
             var yard = Yard(x, z);
             var body = Body(x, z, facing);

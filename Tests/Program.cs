@@ -1401,7 +1401,7 @@ foreach(var land in Enum.GetValues<Valley>())
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
     if(t.Definition.Shape==Relief.Plain)
-        Check(t.CanPlace(Kind.Farm,5,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
+        Check(t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     else
     {
         bool pine=t.Definition.Shape==Relief.Terraces;
@@ -1718,7 +1718,7 @@ packed.Tick(410);
 Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
     "The packed supper cannot feed a second night or unlock biscuits");
 var stalled=EasyStart();
-Check(stalled.Place(Kind.Farm,5,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
 Console.WriteLine("Passed seeded construction planning, expansion pace, packed supper and manual dependencies.");
@@ -1944,7 +1944,7 @@ kit.SetStock(Good.Plank,4);
 Check(kit.Equip(Gear.Hammer), "Craft hammer");
 kit.TakeCharge();
 kit.Tick(1);
-kit.Place(Kind.Woodcutter,5,0);
+kit.Place(Kind.Woodcutter,3,0);
 Until(kit, () => kit.Workers[0].Task==Work.Processing);
 Check(kit.Workers[0].Timer==80, "Hammer speeds up city construction");
 var lumber = EasyStart();
@@ -2107,7 +2107,7 @@ builder.Iron=1;
 Check(builder.Equip(Gear.Hammer) && builder.Upgrade(), "Equip iron hammer before first job");
 builder.TakeCharge();
 builder.Tick(1);
-Check(builder.Place(Kind.Woodcutter,5,0), "Build with iron hammer");
+Check(builder.Place(Kind.Woodcutter,3,0), "Build with iron hammer");
 Until(builder, () => builder.Workers[0].Task==Work.Processing);
 Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==60, "Iron hammer builds in three seconds");
 var sharp = EasyStart();

@@ -300,14 +300,22 @@ namespace Hills
                 Advance(16);
                 if(!town.AtGate(town.Sites[1])) throw new Exception("Reach rotated gate");
                 Village();
+                PlaceMode(Kind.Cottage);
+                target=new Vector2Int(5,0);
+                PreviewPlan(target.Value);
+                if(town.CanPlace(blueprint,5,0) || !town.NearBridge(5,0)) throw new Exception("Bridge landing reserved");
+                FrameWorkshop(5,0,4);
+                toast="";
+                Shot("BridgeClearance");
             }
+            if(step==8) Map();
             if(step>=8 && step<26)
             {
                 var kind=Projects[step-8];
                 if(kind.HasValue)
                 {
-                    world.Preview(5,0,kind.Value,true,2);
-                    FrameWorkshop(5,0,3.9f);
+                    world.Preview(5,4,kind.Value,true,2);
+                    FrameWorkshop(5,4,3.9f);
                     toast="";
                     Shot("Rear"+kind.Value);
                 }

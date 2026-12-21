@@ -11,6 +11,27 @@ static class OrientationChecks
 
     public static void Run()
     {
+        var span=new Town();
+        Check(span.CanPlace(Kind.Cottage,5,0) && span.BuildBridge(0),"Order bridge on open land");
+        for(int facing=0;facing<4;facing++)
+            Check(!span.CanPlace(Kind.Cottage,5,0,facing),"Reserved landing");
+        Check(span.TakeControl(span.Workers.IndexOf(span.BridgeBuilder)) && span.CanPlace(Kind.Cottage,5,0),"Release cancelled crossing");
+        span.Bridges.Add(0);
+        Check(!span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
+            span.NearBridge(12,2) && !span.NearBridge(13,2) && span.NearBridge(5,-2) &&
+            span.CanPlace(Kind.Cottage,5,-3),"One open tile on both banks and corners");
+        var yard=new Town();
+        Check(yard.Place(Kind.Cottage,5,0,1),"Order riverside cottage");
+        int stock=yard.Available(Good.Plank);
+        Check(!yard.BuildBridge(0) && yard.BridgeBuilder==null && stock==yard.Available(Good.Plank),"No dispatch or charge");
+        yard.Bridges.Add(0);
+        Check(!yard.ValidBridges(),"Reject conflicting checkpoint");
+        yard.Bridges.Clear();
+        yard.Tick(25);
+        Check(yard.Sites[1].Complete && !yard.BuildBridge(0) && yard.Demolish(1) && !yard.BuildBridge(0),"Keep shell clear");
+        yard.Tick(25);
+        Check(!yard.Dismantling.Exists(s=>s.X==5) && yard.BuildBridge(0),"Reuse cleared bank");
+
         var offsets=new[]{(0,1),(-1,0),(0,-1),(1,0)};
         for(int turn=0;turn<4;turn++)
         {

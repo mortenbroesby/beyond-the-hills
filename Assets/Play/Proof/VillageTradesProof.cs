@@ -20,7 +20,7 @@ namespace Hills
                     Map();
                     town.SetStock(Good.Plank,8);
                     town.SetStock(Good.Stone,3);
-                    if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,5,0) ||
+                    if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,3,0) ||
                         !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
                         throw new Exception("Trade sites");
                     Advance(60);
@@ -44,13 +44,13 @@ namespace Hills
                     if(town.Sites[2].Gatherings!=1 || town.Available(Good.Bread)!=town.SupperCost)
                         throw new Exception("Tavern reserve");
                     Deselect();
-                    FrameWorkshop(5,0,2.7f);
+                    FrameWorkshop(3,0,2.7f);
                     toast="";
                     Shot("Tavern");
                     return ProofAction.Hold;
                 case 513:
                     SelectSite(2,true);
-                    FrameWorkshop(5,0,3.2f);
+                    FrameWorkshop(3,0,3.2f);
                     Shot("TavernGuests");
                     return ProofAction.Hold;
                 case 514:
@@ -103,12 +103,12 @@ namespace Hills
                     autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
                     BeginVillageProof();
-                    if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
+                    if(!town.Place(Kind.Forager,3,0)) throw new Exception("Forager hut");
                     Advance(50);
                     var hut=town.Sites[1];
                     if(town.HutWorker(hut)==null || hut.Patches.Count!=3) throw new Exception("Forager staffing "+hut.Status);
                     SelectSite(1,true);
-                    FrameWorkshop(5,0,4);
+                    FrameWorkshop(3,0,4);
                     toast="";
                     Shot("Forager");
                     return ProofAction.Hold;
@@ -121,7 +121,7 @@ namespace Hills
                         throw new Exception("Forager inspection");
                     StartValley(saved);
                     Advance(.1f);
-                    FrameWorkshop(5,0,5);
+                    FrameWorkshop(3,0,5);
                     Shot("BerryPatch");
                     return ProofAction.Hold;
                 case 520:
@@ -131,7 +131,7 @@ namespace Hills
                     if(town.WaitingBaskets(counter)!=1 || town.Berries!=0) throw new Exception("Hut counter");
                     Advance(.05f);
                     SelectSite(1,true);
-                    FrameWorkshop(5,0,4);
+                    FrameWorkshop(3,0,4);
                     toast="";
                     Shot("HutPickup");
                     return ProofAction.Hold;
@@ -195,7 +195,7 @@ namespace Hills
                     autoBuild=false;
                     BeginVillageProof();
                     town.GrainSeeds=0;
-                    if(!town.Place(Kind.Farm,5,0)) throw new Exception("Farm placement");
+                    if(!town.Place(Kind.Farm,3,0)) throw new Exception("Farm placement");
                     Advance(40);
                     if(!town.AssignHut(1,2) || !town.AssignHut(1,3,true) || town.TakeControl(2))
                         throw new Exception("Farm crew");
@@ -460,7 +460,7 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.GrainSeeds=0;
-                    if(!town.Place(Kind.Farm,5,0)) throw new Exception("Field farm yard");
+                    if(!town.Place(Kind.Farm,3,0)) throw new Exception("Field farm yard");
                     Advance(40);
                     SelectSite(1,true);
                     tool=Tool.Field;
