@@ -33,12 +33,24 @@ namespace Hills
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
         public int Gatherings;
-        public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
+        // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
+        public int RoomWidth => Kind switch {
+            Kind.Hall or Kind.Farm or Kind.Tavern => 13,
+            Kind.Forager or Kind.Fishery or Kind.Windmill => 7,
+            Kind.Cottage or Kind.Forester or Kind.Kiln => 9,
+            _ => 11 };
+        public int RoomRows => Kind switch {
+            Kind.Hall => 11,
+            Kind.Forager or Kind.Fishery or Kind.HaulingPost or Kind.Kiln => 7,
+            _ => 9 };
+        public int StoreCell => RoomWidth+1;
+        public int SecondStore => 2*RoomWidth-3;
+        public Furnishing[] Floor=new Furnishing[RoomVisit.MaxCells];
         public bool Enterable => Complete;
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
-        public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==RoomVisit.StoreCell || cell==RoomVisit.SecondStore);
+        public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==StoreCell || cell==SecondStore);
 
         internal void Furnish()
         {
@@ -48,8 +60,8 @@ namespace Hills
                 // Three pairs with clear aisles between the rows.
                 for(int row=0;row<3;row++)
                 {
-                    Floor[RoomVisit.StoreCell+row*18]=Furnishing.Store;
-                    Floor[RoomVisit.SecondStore+row*18]=Furnishing.Store;
+                    Floor[StoreCell+row*2*RoomWidth]=Furnishing.Store;
+                    Floor[SecondStore+row*2*RoomWidth]=Furnishing.Store;
                 }
             }
             else if(Kind==Kind.Cottage)
@@ -57,7 +69,7 @@ namespace Hills
                 Floor[18]=Floor[6]=Furnishing.Bed;
                 Floor[79]=Furnishing.Store;
             }
-            else if(Kind==Kind.Woodcutter || Kind==Kind.Sawmill) Floor[15]=Furnishing.Store;
+            else if(Kind==Kind.Woodcutter || Kind==Kind.Sawmill) Floor[SecondStore]=Furnishing.Store;
             for(int i=0;i<Floor.Length;i++)
                 if(Floor[i]==Furnishing.Store && !Chests.Exists(c=>c.Cell==i))
                     Chests.Add(new RoomChest { Cell=i });

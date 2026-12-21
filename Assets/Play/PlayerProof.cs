@@ -393,6 +393,7 @@ namespace Hills
                 "bread-route" => (544,549),
                 "fields" => (549,556),
                 "nearby" => (556,562),
+                "interiors" => (0,82),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -501,6 +502,7 @@ namespace Hills
                     "hall" => CheckHall(frame),
                     "mayor" => CheckMayor(frame),
                     "orientation" => CheckOrientation(frame),
+                    "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)
                 };
                 if(action==ProofAction.Finish || frame==scenarioEnd)

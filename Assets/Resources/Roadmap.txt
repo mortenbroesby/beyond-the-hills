@@ -131,7 +131,7 @@ Runa has a pack with 24 slots. The first six double as quick slots. Grain in Run
 Tools can change hands at the hall. An upgraded hammer stays iron when you give it away. The builder’s practice stays with the builder. Giving a good tool to a neighbour can change the pace of work long after you switch roles.
 
 ### A project of your own
-Stop within 2½ tiles of any completed village building and tap Enter. Tap a specific building to choose it. Trade from any side of the trading post or choose Enter post to meet the merchant. Inside a cottage you can place a bed and confirm sleep until morning. The village will keep working while you sleep.
+Stop within 2½ tiles of any completed village building and tap Enter. Tap a specific building to choose it. Trade from any side of the trading post or choose Enter post to meet the merchant. Workplaces have a fixed work area. Tap it to check the room size. Place chests around it and leave a path to the door. Inside a cottage you can place a bed and confirm sleep until morning. The village will keep working while you sleep.
 
 At the camp or hall entrance, open Pack and choose My chest for 24 personal slots. Private chests inside buildings hold their own contents. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
 

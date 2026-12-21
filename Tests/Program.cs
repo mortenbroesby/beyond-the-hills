@@ -692,25 +692,25 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
     var t=EasyStart();
     t.SetPlanning(false);
     var hallRoom=new RoomVisit(t.Sites[0]);
-    hallRoom.SelectChest(RoomVisit.StoreCell);
+    hallRoom.SelectChest(hallRoom.House.StoreCell);
     Check(t.CanOpenChest(hallRoom) && t.TransferChest(false,0,false,hallRoom),"Open public slots and take a plank");
-    hallRoom.SelectChest(RoomVisit.SecondStore);
+    hallRoom.SelectChest(hallRoom.House.SecondStore);
     Check(t.TransferChest(true,0,true,hallRoom) && t.Available(Good.Plank)==3,"Store in a different chest");
     Check(hallRoom.ChestSlots[0].Count==1 && t.PublicSlots==144 && RoomVisit.Valid(hallRoom.House),"Six public hall crates");
-    hallRoom.SelectChest(10);
+    hallRoom.SelectChest(hallRoom.House.StoreCell);
     Check(hallRoom.ChestSlots[0].Count==2 && t.TransferChest(false,0,true,hallRoom) &&
         !t.TransferChest(false,0,true,hallRoom),"Only spare timber leaves the village");
-    Check(t.TransferChest(true,0,true,hallRoom) && !hallRoom.Toggle(10),"Permanent hall chest");
-    Check(!t.BuildChest(hallRoom,10) && t.BuildChest(hallRoom,40) && t.PublicSlots==168 &&
+    Check(t.TransferChest(true,0,true,hallRoom) && !hallRoom.Toggle(hallRoom.House.StoreCell),"Permanent hall chest");
+    Check(!t.BuildChest(hallRoom,hallRoom.House.StoreCell) && t.BuildChest(hallRoom,70) && t.PublicSlots==168 &&
         t.Available(Good.Plank)==2 && !t.BuildChest(hallRoom,63),"Build only with spare timber");
-    Check(hallRoom.Toggle(41) && t.PublicSlots==144 && hallRoom.Toggle(40),"Empty chest may change access");
-    hallRoom.Remove(40);
+    Check(hallRoom.Toggle(71) && t.PublicSlots==144 && hallRoom.Toggle(70),"Empty chest may change access");
+    hallRoom.Remove(70);
     t.SetStock(Good.Plank,3);
     SeedResearch(t,Study.Sawing);
     Check(t.Place(Kind.Warehouse,-5,0),"Order warehouse");
     Until(t,()=>t.Sites[1].Complete);
     var depot=new RoomVisit(t.Sites[1]);
-    depot.SelectChest(11);
+    depot.SelectChest(depot.House.StoreCell+1);
     Check(!t.CanOpenChest(depot),"No remote warehouse");
     Explore(t,-5,1);
     var storeKeeper=t.Workers[t.Controlled];
@@ -722,12 +722,12 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
         "Warehouse uses trade stock once, never private slots");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     depot=new RoomVisit(t.Sites[1]);
-    depot.SelectChest(10);
+    depot.SelectChest(depot.House.StoreCell);
     Check(depot.ChestSlots[0].Count==2 && t.Take(Good.Log,1) && depot.ChestSlots[0].Count==1 &&
         t.Take(Good.Log,1) && depot.ChestSlots[0].Empty && t.Demolish(1) && !t.CanOpenChest(depot),"Village consumes restored stacks in place");
     var badHall=new Site { Kind=Kind.Hall, Complete=true };
     Check(!RoomVisit.Valid(badHall),"Reject a missing shared chest");
-    badHall.Floor[RoomVisit.StoreCell]=Furnishing.Store;
+    badHall.Floor[hallRoom.House.StoreCell]=Furnishing.Store;
     Check(!RoomVisit.Valid(badHall),"Reject a missing second permanent chest");
     var founding=Town.NewValley();
     Check(founding.Sites[0].Floor.All(f=>f==Furnishing.None) && founding.FoundHall(),"Camp starts bare");
@@ -750,15 +750,16 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
 {
     var t=EasyStart();
     var room=new RoomVisit(t.Sites[0]);
-    room.SelectChest(29);
+    int middle=room.House.StoreCell+2*room.Width;
+    room.SelectChest(middle+1);
     var w=t.Workers[t.Controlled];
-    Check(w.AddOre(3) && t.TransferChest(true,0,true,room) && t.Ore==3 && !room.Toggle(28),
+    Check(w.AddOre(3) && t.TransferChest(true,0,true,room) && t.Ore==3 && !room.Toggle(middle),
         "Public ore and occupied chest protection");
     t.SetStock(Good.Log,1);
     Check(t.Refine() && room.ChestSlots[0].Count==1 && t.Ore==1,"Forge draws ore from the selected chest");
-    Check(t.TransferChest(false,0,false,room) && room.Toggle(28) && t.TransferChest(true,0,true,room)
-        && t.Ore==0 && !room.CanEdit(28),"Private ore stays separate");
-    room.SelectChest(46);
+    Check(t.TransferChest(false,0,false,room) && room.Toggle(middle) && t.TransferChest(true,0,true,room)
+        && t.Ore==0 && !room.CanEdit(middle),"Private ore stays separate");
+    room.SelectChest(middle+2*room.Width);
     int seeds=t.GrainSeeds;
     Check(w.Add(Good.Grain,50,true) && t.TransferChest(true,0,true,room) && t.GrainSeeds==seeds+50,
         "Release fresh grain once");
@@ -779,7 +780,7 @@ Check(!rooms.AtDoor(houseSite),"No entry from hall");
 Explore(rooms,-5,1);
 Check(rooms.AtDoor(houseSite) && rooms.Beds==2,"Walk to the door");
 var visit=new RoomVisit(houseSite);
-Check(houseSite.Floor.Length==81 && !visit.Step(0) && !visit.Place(75,Furnishing.Chest) &&
+Check(visit.Cells==81 && !visit.Step(0) && !visit.Place(75,Furnishing.Chest) &&
     !visit.Place(-1,Furnishing.Chest) && visit.Step(67) && !visit.Place(66,Furnishing.Chest),"Reserve door and feet");
 Check(visit.Place(18,Furnishing.Bed) && !visit.Open(37) && !visit.Place(36,Furnishing.Chest) &&
     visit.Place(6,Furnishing.Bed) && !visit.Place(3,Furnishing.Bed) && visit.Place(79,Furnishing.Chest),"Bed footprints and limits");
@@ -856,6 +857,45 @@ foreach(var type in Enum.GetValues<Kind>())
     t.HasTarget=false;
     t.Sites.Remove(shop);
     Check(!t.AtDoor(shop),"Removed site cannot be entered");
+}
+{
+    var sizes=new System.Collections.Generic.Dictionary<Kind,int>();
+    foreach(var kind in Enum.GetValues<Kind>())
+    {
+        var siteRoom=new Site { Kind=kind,Complete=true };
+        siteRoom.Furnish();
+        var inside=new RoomVisit(siteRoom);
+        sizes[kind]=inside.Cells;
+        Check(inside.Feet==inside.Door && inside.Open(inside.Door) && RoomVisit.Valid(siteRoom),"Accessible start "+kind);
+        Check(Enumerable.Range(0,inside.Cells).Count(inside.WorkArea)==(kind==Kind.Cottage?0:6),"Permanent station "+kind);
+        for(int cell=0;cell<inside.Cells;cell++)
+        {
+            if(inside.WorkArea(cell))
+            {
+                Check(!inside.Open(cell) && !inside.Place(cell,Furnishing.Chest) && !inside.CanEdit(cell),"Fixed equipment");
+                continue;
+            }
+            if(!inside.Open(cell)) continue;
+            for(int hops=0;inside.Feet!=cell;hops++)
+                Check(hops<inside.Cells && inside.Step(inside.NextStep(cell)),"Route around equipment "+kind);
+        }
+        Check(!inside.Open(inside.Cells) && !inside.Place(inside.Width-1,Furnishing.Chest),"Floor boundary");
+        if(kind!=Kind.Cottage)
+        {
+            int before=inside.Width+inside.Width/2-2;
+            Check(!inside.Place(before,Furnishing.Chest),"Second square hits workstation");
+            siteRoom.Floor[before]=Furnishing.Chest;
+            siteRoom.Chests.Add(new RoomChest {Cell=before});
+            Check(!RoomVisit.Valid(siteRoom),"Reject saved overlap "+kind);
+        }
+    }
+    Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]>sizes[Kind.Farm] &&
+        sizes[Kind.Farm]>81,"Building scale");
+    var hut=new Site { Kind=Kind.Fishery,Complete=true };
+    hut.Floor[80]=Furnishing.Store;
+    hut.Chests.Add(new RoomChest {Cell=80});
+    Check(!RoomVisit.Valid(hut),"Reject off-floor anchors");
+    Console.WriteLine("Passed all room footprints, permanent equipment, aisles and save bounds.");
 }
 var layout=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
 Check(layout.Place(0,Furnishing.Bed,preview:true) && layout.Count==0 && layout.Open(10) &&
@@ -1004,7 +1044,7 @@ foreach(var land in Enum.GetValues<Valley>())
     postGuest.X=t.PostX+2.25f;
     var merchant=t.EnterPost();
     Check(t.AtPost && merchant!=null && merchant.Merchant && !merchant.Place(0,Furnishing.Store) &&
-        !merchant.Open(RoomVisit.SurveyorCell),"Visit without editing the merchant room");
+        !merchant.Open(merchant.HostCell),"Visit without editing the merchant room");
     Check(t.AtPost && t.Coins==0 && !t.Trade(Good.Stone,true),"Arrive without free money");
     t.SetStock(Good.Log,2);
     int seeds=t.FirSeeds;
@@ -1019,11 +1059,11 @@ foreach(var land in Enum.GetValues<Valley>())
     t.SetStock(Good.Plank,3);
     Check(t.Trade(Good.Plank,false) && !t.Trade(Good.Plank,false) && t.Coins==2,"Protect founding planks");
     var tradeRoom=new RoomVisit(t.Sites[0]);
-    Check(tradeRoom.Toggle(28),"Reserve a private chest");
+    Check(tradeRoom.Toggle(tradeRoom.House.StoreCell+2*tradeRoom.Width),"Reserve a private chest");
     t.SetStock(Good.Stone,t.Available(Good.Stone)+t.SpaceFor(Good.Stone));
     Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
     Check(t.TradeIssue(Good.Stone,true)=="Stores full" &&
-        tradeRoom.Toggle(28) && t.TradeIssue(Good.Stone,true)=="","Trade uses the updated crate count");
+        tradeRoom.Toggle(tradeRoom.House.StoreCell+2*tradeRoom.Width) && t.TradeIssue(Good.Stone,true)=="","Trade uses the updated crate count");
     Check(!t.CanPlace(Kind.Cottage,t.PostX,Town.PostZ),"Keep the public entrance clear");
     foreach(var item in Enum.GetValues<Good>())
     {
@@ -1149,9 +1189,9 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(ruin!=null && !t.HelpSurveyor(null) && !t.HelpSurveyor(new RoomVisit(t.Sites[0])) &&
         !t.Known(frontier,shelter.Z),"Arrival or wrong room gives no reward");
     Check(ruin.SurveyorPresent && ruin.NextStep(RoomVisit.SurveyorCell)<0,"Surveyor occupies a floor tile");
-    foreach(int destination in new[]{RoomVisit.SurveyorCell+RoomVisit.Side,RoomVisit.SurveyorCell-RoomVisit.Side,RoomVisit.Door})
+    foreach(int destination in new[]{RoomVisit.SurveyorCell+ruin.Width,RoomVisit.SurveyorCell-ruin.Width,ruin.Door})
         for(int roomSteps=0;ruin.Feet!=destination;roomSteps++)
-            Check(roomSteps<RoomVisit.Cells && ruin.Step(ruin.NextStep(destination)) &&
+            Check(roomSteps<ruin.Cells && ruin.Step(ruin.NextStep(destination)) &&
                 ruin.Feet!=RoomVisit.SurveyorCell,"Walk around the surveyor and reach the door");
     Check(t.HelpSurveyor(ruin) && !ruin.SurveyorPresent && ruin.Open(RoomVisit.SurveyorCell) && !t.HelpSurveyor(ruin) && t.Coins==6 && t.HeroReputation==3 &&
         t.CabinSearched && t.LanternCount()==0 && t.Workers[t.Adventurer].Count(Good.Log)==Town.PackSize,

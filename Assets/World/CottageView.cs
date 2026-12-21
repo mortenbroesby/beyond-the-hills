@@ -16,9 +16,9 @@ namespace Hills
                 var visitor=new ResidentRig(face,role);
                 visitor.Pose(0,0,Good.None,0);
                 host=Draw(role,Keep(visitor.Skin),roomWalker.GetComponent<MeshRenderer>().sharedMaterial,interior).transform;
-                host.localPosition=RoomPoint(RoomVisit.SurveyorCell);
+                host.localPosition=RoomPoint(layout.HostCell);
                 host.localScale=roomWalker.localScale;
-                host.localRotation=Quaternion.LookRotation(RoomPoint(RoomVisit.Door)-host.localPosition);
+                host.localRotation=Quaternion.LookRotation(RoomPoint(layout.Door)-host.localPosition);
             }
             if(host && host.gameObject.activeSelf!=visible) host.gameObject.SetActive(visible);
         }
@@ -28,13 +28,17 @@ namespace Hills
         Mesh bedMesh,storeMesh,chestMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
-        Material boards;
+        Material boards,equipment;
         ResidentRig roomRig;
         float stride;
 
-        public static Vector3 RoomPoint(int cell) => new Vector3(
-            cell%RoomVisit.Side-4,0,4-cell/RoomVisit.Side)*.5f;
-        static Vector3 CentreOfPiece(int cell,Furnishing item) =>
+        RoomVisit layout;
+        Transform floor,station;
+        float HalfWidth => layout.Width*.25f;
+        float HalfDepth => layout.Rows*.25f;
+        Vector3 RoomPoint(int cell) => new Vector3(
+            cell%layout.Width-layout.Width/2,0,layout.Rows/2-cell/layout.Width)*.5f;
+        Vector3 CentreOfPiece(int cell,Furnishing item) =>
             RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
@@ -48,7 +52,7 @@ namespace Hills
             var ray=inside.ScreenPointToRay(pixel);
             int hit=-1;
             float closest=float.PositiveInfinity;
-            for(int cell=0;cell<RoomVisit.Cells;cell++)
+            for(int cell=0;cell<layout.Cells;cell++)
             {
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
@@ -73,8 +77,8 @@ namespace Hills
             var ray=inside.ScreenPointToRay(pixel);
             var p=ray.origin-interior.position;
             p-=ray.direction*(p.y/ray.direction.y);
-            if(Abs(p.x)>=2.25f || Abs(p.z)>=2.25f) return -1;
-            return FloorToInt(p.x*2+4.5f)+RoomVisit.Side*FloorToInt(4.5f-p.z*2);
+            if(Abs(p.x)>=HalfWidth || Abs(p.z)>=HalfDepth) return -1;
+            return FloorToInt((p.x+HalfWidth)*2)+layout.Width*FloorToInt((HalfDepth-p.z)*2);
         }
 
         void BuildRoom()
@@ -91,12 +95,14 @@ namespace Hills
             var timber=Keep(new Material(Resources.Load<Shader>("Cottage")));
             boards=Keep(new Material(timber));
             boards.EnableKeyword("FLOOR");
-            Draw("Pine boards",Keep(new BuildingModel().RoomFloor()),boards,interior);
+            floor=Draw("Room floor",null,boards,interior).transform;
+            equipment=Keep(new Material(timber));
+            equipment.EnableKeyword("EQUIPMENT");
+            station=Draw("Work area",null,equipment,interior).transform;
             for(int i=0;i<4;i++)
             {
-                var wall=Draw("Timber wall",Keep(new BuildingModel().RoomWall(i==2,i%2==0)),timber,interior).transform;
+                var wall=Draw("Timber wall",null,timber,interior).transform;
                 wall.localRotation=Quaternion.Euler(0,i*90,0);
-                wall.localPosition=wall.forward*2.25f;
                 roomWalls[i]=wall;
             }
             chestMesh=Keep(new BuildingModel().PersonalChest());
@@ -107,9 +113,32 @@ namespace Hills
             roomWalker=Draw("Visitor",null,Keep(new Material(Resources.Load<Shader>("Resident"))),interior).transform;
         }
 
-        public void ShowRoom(Worker worker)
+        // Keep only the current shell. Repeated visits never accumulate meshes.
+        void SetModel(Transform part,Mesh model)
+        {
+            var filter=part.GetComponent<MeshFilter>();
+            var old=filter.sharedMesh;
+            if(old) { owned.Remove(old); Destroy(old); }
+            filter.sharedMesh=model ? Keep(model) : null;
+            part.gameObject.SetActive(model!=null);
+        }
+
+        public void ShowRoom(Worker worker,RoomVisit room)
         {
             if(!interior) BuildRoom();
+            layout=room;
+            SetModel(floor,new BuildingModel().RoomFloor(room));
+            SetModel(station,room.HasStation ? new BuildingModel().RoomStation(room) : null);
+            station.localPosition=Vector3.forward*(HalfDepth-1);
+            boards.SetVector("_HalfSize",new Vector4(HalfWidth,HalfDepth,0,0));
+            boards.SetFloat("_Station",room.HasStation ? 1 : 0);
+            boards.SetFloat("_Hearth",room.House.Kind is Kind.Kiln or Kind.Blacksmith or Kind.Bakery ? 1 : 0);
+            for(int i=0;i<4;i++)
+            {
+                var wall=roomWalls[i];
+                SetModel(wall,new BuildingModel().RoomWall(room,i));
+                wall.localPosition=wall.forward*(i%2==0 ? HalfDepth : HalfWidth);
+            }
             interior.gameObject.SetActive(true);
             View.enabled=false;
             inside.transform.rotation=View.transform.rotation;
@@ -136,12 +165,14 @@ namespace Hills
             interior.gameObject.SetActive(false);
             Destroy(roomRig.Skin);
             roomRig=null;
+            layout=null;
         }
 
         public void RoomFrame(RoomVisit room,int goal,bool arranging,float dt,bool reduced)
         {
             // Reserve the header and the action strip even on a short landscape phone.
-            inside.orthographicSize=Max(4.58f,3.69f/inside.aspect);
+            float span=(HalfWidth+HalfDepth)*.707107f;
+            inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowHost(ref surveyor,room.SurveyorPresent,3,"Surveyor");
             ShowHost(ref merchant,room.Merchant,5,"Merchant");
             var foot=RoomPoint(room.Feet);
@@ -156,7 +187,7 @@ namespace Hills
             }
             roomRig.Pose(stride,reduced || AtRoomCell(room.Feet) ? 0 : 1,Good.None,0);
             int used=0;
-            for(int cell=0;cell<RoomVisit.Cells;cell++)
+            for(int cell=0;cell<layout.Cells;cell++)
             {
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
@@ -174,9 +205,10 @@ namespace Hills
             boards.SetInt("_Count",used);
             boards.SetVector("_Goal",goal>=0 ? RoomPoint(goal) : Vector3.right*10);
             boards.SetFloat("_Arrange",arranging ? 1 : 0);
+            equipment.SetFloat("_Arrange",arranging ? 1 : 0);
         }
 
-        static Vector4 Footprint(int cell,Furnishing item)
+        Vector4 Footprint(int cell,Furnishing item)
         {
             var centre=CentreOfPiece(cell,item);
             return new Vector4(centre.x,centre.z,.5f,.25f*RoomVisit.Height(item));
