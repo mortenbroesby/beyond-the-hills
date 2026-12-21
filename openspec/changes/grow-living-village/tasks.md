@@ -26,9 +26,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3e.1 Test independent mill and bakery appointments, rest, reassignment, batch custody, shortages, release and recovery.
 - [x] 1.3e.2 Verify the shared Staff controls and bakery options in portrait and landscape with same-build restore.
 ## 2. Local logistics
-- [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
-- [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
-- [ ] 2.3 Verify local counts and active deliveries in both player orientations and retain same-build recovery.
+- [x] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
+- [x] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
+- [x] 2.3 Verify local counts and active deliveries in both player orientations and retain same-build recovery.
 
 ## 3. Fields and personal gardening
 - [ ] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
@@ -100,4 +100,12 @@ Decisions 17, 19, 20 and 27. At 10aa74f, `dotnet run --project Tests -c Release`
 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario bread-staff` at 390×844 and 844×390. [Erik mills flour](../../../captures/MillerStaff.png). After same-build restore, [Signe finishes while Nils is next](../../../captures/BakerStaff.png). Four initial loaves become six and the [bakery still offers biscuits](../../../captures/BakeryControls.png).
 
-Physical phone and live web checks remain open. Next is 2.1, tracing a loaf through local stores to supper with and without haulers.
+Physical phone and live web checks remain open.
+
+## 2.1–2.3 evidence
+
+Decisions 17, 19, 20 and 27. At 12fdfda, `dotnet run --project Tests -c Release` passed 65 groups. [BreadRouteChecks](../../../Tests/BreadRouteChecks.cs) traces one harvest to supper with and without a post. It exercises loaded restore, duplicate custody prevention, closed gates, a missing bridge, suspension, demolition, private flour and a store filling before pickup. The same delivery took equal time with and without a decorative road. Social visits now check the actual supper deadline because spare workers may make the next visit on a different day.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario bread-route` at 390×844 and 844×390. Oskar [collects grain](../../../captures/FarmPickup.png) and [walks it directly to the mill](../../../captures/MillDelivery.png). The [oven receives flour](../../../captures/OvenDelivery.png). The player restored the pickup, loaded trip and oven input. Two loaves reached the hall. Easy's packed supper preserved both and the next supper consumed both.
+
+Physical phone, live WebGL comfort and longer balance trials remain open. Next is 3.1, field boundaries, crop selection and replanting policy.
