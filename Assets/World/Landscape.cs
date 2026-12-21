@@ -19,7 +19,7 @@ namespace Hills
         readonly float[] distance = new float[SightSide*SightSide];
         Texture2D knowledge;
         Material fog;
-        MeshRenderer dusk;
+        Material[] outdoors;
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
@@ -102,7 +102,6 @@ namespace Hills
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
             fog.SetVector("_Origin",centre);
-            dusk.sharedMaterial.SetVector("_Origin",centre);
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
             seenRevision=-1;
@@ -137,9 +136,6 @@ namespace Hills
             hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
-            // Tint the rendered valley after its upright paintings, before the HUD.
-            var evening=Keep(new Material(fog) {renderQueue=3990});
-            dusk=Draw("Evening light",mesh,evening);
         }
 
         readonly HashSet<Vector2Int> planted=new();
@@ -283,13 +279,20 @@ namespace Hills
 
         void Discovery()
         {
-            float night=Clamp01(Min((town.DayTick-3000)/800f,(Town.DaySeconds*20-town.DayTick)/360f));
-            dusk.enabled=night>0;
-            if(dusk.enabled) dusk.sharedMaterial.SetFloat("_Evening",night);
-            solidSurface.SetFloat("_Lamps",night);
-            // The sun is highest around noon. Keep the contact shade at night.
-            float low=Abs(Clamp01(town.DayTick/(float)Town.SupperTick)*2-1);
-            var sun=new Vector4(.32f+.27f*low,.46f+.26f*low,.32f*(1-.82f*night),0);
+            // Sample the simulation, including jumps over midnight and saved games.
+            float seconds=town.DayTick/20f;
+            float midnight=Town.DaySeconds-seconds;
+            float night=SmoothStep(0,1,InverseLerp(169,190,seconds))*
+                (1-.55f*SmoothStep(0,1,InverseLerp(21,0,midnight)));
+            if(seconds<25) night=.45f*SmoothStep(1,0,seconds/25);
+            float dawn=SmoothStep(1,0,Min(seconds,midnight)/35);
+            float sunset=SmoothStep(1,0,Abs(seconds-168)/33);
+            var light=new Vector4(night,dawn,sunset,0);
+            foreach(var surface in outdoors) surface.SetVector("_Daylight",light);
+            solidSurface.SetFloat("_Lamps",Clamp01(night*1.6f+.42f*sunset));
+            // Long, soft shadows near the horizon, contact shade under moonlight.
+            float low=Clamp01(Abs(seconds-90)/90);
+            var sun=new Vector4(.32f+.27f*low,.46f+.32f*low,.32f*(1-.82f*night),0);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",clock);

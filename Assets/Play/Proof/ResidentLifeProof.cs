@@ -1,11 +1,81 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckDaylight(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginValley(false);
+                paused=true;
+                Advance(1);
+                if(town.DayTick!=0) throw new Exception("Paused clock");
+                paused=false;
+                speed=3;
+                Advance(1);
+                if(town.DayTick!=60) throw new Exception("Fast clock "+town.DayTick);
+                speed=1;
+                if(!Save()) throw new Exception("Clock save");
+                StartValley(saved);
+                if(town.DayTick!=60) throw new Exception("Clock restore");
+                toast="";
+                RefreshScreen();
+                SubmitButton(screen.Q<Button>("Daily"));
+                ConsumeMapCommand();
+                if(panel!=Panel.Daily) throw new Exception("Clock report");
+                Back();
+                Shot("SkyRuna");
+                return ProofAction.Hold;
+            }
+            if(step==2)
+            {
+                Village();
+                Centre();
+                town.Sites[0].Complete=true;
+                town.Sites.Add(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
+                town.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
+            }
+            if(step<=7)
+            {
+                var (seconds,name)=step switch
+                {
+                    2 => (0,"Dawn"),
+                    3 => (90,"Noon"),
+                    4 => (168,"Sunset"),
+                    5 => (200,"Night"),
+                    6 => (222,"Moon"),
+                    _ => (239,"FirstLight")
+                };
+                town.DayTick=seconds*20;
+                FrameWorkshop(-1,-1,5);
+                world.Refresh(0);
+                toast="";
+                Shot("Sky"+name);
+                return ProofAction.Hold;
+            }
+            if(step==8)
+            {
+                int day=town.Day;
+                Advance(1);
+                if(town.Day!=day+1 || town.Hour!=3) throw new Exception("Dawn rollover");
+                BeginValley(false);
+                town.DayTick=Town.NightTick;
+                OpenRoom(RoomVisit.PreviewRoom(town,(int)Kind.School));
+                Shot("SkyRoom");
+                return ProofAction.Hold;
+            }
+            Back();
+            Debug.Log("VALLEY daylight, clock, report, save, speed and pause passed");
+            return ProofAction.Finish;
+        }
+
         ProofAction CheckResidentLife()
         {
             switch(frame)

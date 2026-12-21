@@ -60,6 +60,7 @@ namespace Hills
             Landscape();
             materials = new[] {terrain,paint,shade,lowPaint};
             Figures();
+            outdoors=new[]{terrain,paint,shade,lowPaint,solidSurface,fog,figureWood,figureKnit};
             Refresh(0);
         }
 

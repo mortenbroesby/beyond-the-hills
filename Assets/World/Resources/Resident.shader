@@ -29,7 +29,8 @@ Shader "Valley/Resident" {
     // Gentle bounce under the brow and reflected sky on the shoulders.
     light+=.04*max(0,n.y)-.055*saturate(-n.y);
     float rim=pow(1-saturate(dot(n,unity_CameraToWorld._m02_m12_m22)),3);
-    return float4(displayColor(saturate(i.dye*(light+grain)+.045*rim)),1);
+    float3 cloth=saturate(i.dye*(light+grain)+.045*rim);
+    return float4(displayColor(lerp(cloth,daylight(cloth),.68)),1);
  }
  ENDCG
  }

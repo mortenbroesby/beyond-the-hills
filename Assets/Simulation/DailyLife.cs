@@ -319,6 +319,10 @@ namespace Hills
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
             Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown && s.NextEmpty()>=0) &&
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
+        // A Nordic summer day starts at 03:00. Midnight does not reset village work.
+        public int ClockMark => DayTick*144/(DaySeconds*20);
+        public int Hour => (3+ClockMark/6)%24;
+        public int Minute => ClockMark%6*10;
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
         public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries,Roots);
