@@ -216,3 +216,7 @@ The village SHALL keep one harvest or batch at each gate and supply reachable lo
 #### Scenario: Follow the goods
 - **WHEN** inspecting the field or workshops in either orientation
 - **THEN** the player can see local quantities and where a consignment is heading while retaining staffing and production controls
+
+#### Scenario: Supplies shared with other trades
+- **WHEN** delivery schedules change the moment a sawmill draws a public log
+- **THEN** a resident can keep forge fuel in their pack through a mining trip and deposit it with the ore before refining, with no free fuel or change to sawmill rules
