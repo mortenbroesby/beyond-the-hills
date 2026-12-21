@@ -4,7 +4,8 @@ namespace Hills
     {
         // Every quarry leads into the same seams. Rebuilding cannot replenish them.
         public int[] Veins = { 6, 12, 18 };
-        public int Depth, MiningTicks, Ore, Iron;
+        public int Depth, MiningTicks, Iron;
+        public int Ore { get => Supply.Available(Good.None); set => SetStock(Good.None,value); }
         public bool HeadingUnderground;
         public int MiningDuration => Controlled < 0 ? 60 :
             Workers[Controlled].WorkTicks(Gear.Pickaxe,Workers[Controlled].IronTool ? 30 : 60);

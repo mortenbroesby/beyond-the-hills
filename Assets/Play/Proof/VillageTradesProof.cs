@@ -17,8 +17,8 @@ namespace Hills
                     return ProofAction.Hold;
                 case 511:
                     Map();
-                    town.Stock[(int)Good.Plank]=8;
-                    town.Stock[(int)Good.Stone]=3;
+                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Stone,3);
                     if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,5,0) ||
                         !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
                         throw new Exception("Trade sites");
@@ -36,7 +36,7 @@ namespace Hills
                         throw new Exception("Furniture checkpoint");
                     StartValley(saved);
                     Advance(24);
-                    town.Stock[(int)Good.Bread]=town.SupperCost+1;
+                    town.SetStock(Good.Bread,town.SupperCost+1);
                     if(!town.Invite(2)) throw new Exception("Guests");
                     for(int i=0;i<600 && town.Sites[2].Gatherings==0;i++) town.Tick(.05f);
                     Advance(.2f);

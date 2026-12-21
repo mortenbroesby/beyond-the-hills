@@ -66,7 +66,8 @@ namespace Hills
             int ripe=Array.IndexOf(farm.Beds,Site.Ripe);
             int dry=Array.IndexOf(farm.Beds,Site.NeedsCare);
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty;
-            if(Available(Good.Grain)>=BinLimit) { farm.Status="Grain store full"; return; }
+            if(SpaceFor(Good.Grain)==0) { farm.Status="Grain store full"; return; }
+            if(Stocked(index,Good.Grain)) { farm.Status="Well stocked"; return; }
             if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : "Needs grain seeds"; return; }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
             if(free==null) { farm.Status=job==Work.Harvest ? "Needs a harvester" : "Needs a farmer"; return; }

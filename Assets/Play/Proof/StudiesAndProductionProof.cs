@@ -82,7 +82,7 @@ namespace Hills
                     if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
                     if(!town.Place(Kind.Bakery,5,0)) throw new Exception("Bakery yard");
                     town.Sites[town.Sites.Count-1].Complete=true;
-                    town.Stock[(int)Good.Flour]=2;
+                    town.SetStock(Good.Flour,2);
                     Advance(43);
                     if(town.Today.Baked==0 || !Save() || saved.Town.Today.Baked!=town.Today.Baked)
                         throw new Exception("Bread balance checkpoint");
@@ -107,7 +107,7 @@ namespace Hills
                 case 497:
                     Advance(90);
                     town.Fish=2;
-                    town.Stock[(int)Good.Log]=1;
+                    town.SetStock(Good.Log,1);
                     if(!town.Learned(Study.Nursery) || !town.CanSmoke) throw new Exception("Missing practical skill");
                     Open(Panel.Daily);
                     Shot("MealsAfterStudy");

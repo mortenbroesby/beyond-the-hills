@@ -20,23 +20,26 @@ namespace Hills
                     RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                     if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Blue chest lid");
                     UseFurniture();
-                    if(panel!=Panel.Stores) throw new Exception("Village exchange");
+                    if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Village exchange");
+                    if(visit.ChestSlots[0].Good!=Good.Plank || !town.TransferChest(false,0,false,visit) ||
+                        !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Count!=3)
+                        throw new Exception("Public chest slot exchange");
                     Shot("VillageStores");
                     return ProofAction.Hold;
                 case 396:
                     Back();
                     RoomTap(world.ChestLidPixel(28));
-                    if(selectedFurniture!=28 || !visit.Toggle(28) || town.BinLimit!=10) throw new Exception("Mark private");
+                    if(selectedFurniture!=28 || !visit.Toggle(28) || town.PublicSlots!=120) throw new Exception("Mark private");
                     Advance(.05f);
                     Shot("PrivateAccess");
                     return ProofAction.Hold;
                 case 397:
-                    if(!visit.Toggle(28) || town.BinLimit!=12) throw new Exception("Restore public");
+                    if(!visit.Toggle(28) || town.PublicSlots!=144) throw new Exception("Restore public");
                     selectedFurniture=-1;
                     placing=Furnishing.Store;
                     RoomTap(world.RoomPixel(40));
                     ConfirmPiece();
-                    if(visit.Count!=7 || town.BinLimit!=14) throw new Exception("Build a public chest");
+                    if(visit.Count!=7 || town.PublicSlots!=168) throw new Exception("Build a public chest");
                     Back();
                     StartValley();
                     TakeCharge(false);

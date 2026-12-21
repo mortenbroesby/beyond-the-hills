@@ -19,25 +19,90 @@ namespace Hills
             this.recoveries = recoveries;
         }
 
-        public int Available(Good good) => stock[(int)good];
+        static PackSlot Item(Good good) => new PackSlot {Good=good,IsOre=good==Good.None};
 
-        public int BinLimit
+        // Chest contents are the stock. Only camp supplies and excess deliveries
+        // live outside. Iterate in stable building and furnishing order.
+        public int Available(Good good)
+        {
+            int count=stock[(int)good];
+            foreach(var site in sites)
+                foreach(var chest in site.Chests)
+                    if(site.Floor[chest.Cell]==Furnishing.Store)
+                        count+=Worker.Total(chest.Slots,Item(good),false);
+            return count;
+        }
+
+        public int PublicSlots
         {
             get
             {
-                int limit=sites[0].Complete ? 0 : 4;
-                foreach(var s in sites)
-                    if(s.Enterable)
-                        foreach(var piece in s.Floor)
-                            if(piece==Furnishing.Store) limit+=RoomVisit.Capacity;
-                return limit;
+                int count=0;
+                foreach(var site in sites)
+                    foreach(var chest in site.Chests)
+                        if(site.Floor[chest.Cell]==Furnishing.Store) count+=chest.Slots.Length;
+                return count;
             }
         }
+
+        public int SpaceFor(Good good)
+        {
+            if(!sites[0].Complete) return Math.Max(0,4-stock[(int)good]);
+            int space=0;
+            foreach(var site in sites)
+                foreach(var chest in site.Chests)
+                    if(site.Floor[chest.Cell]==Furnishing.Store)
+                        space+=Worker.Total(chest.Slots,Item(good),true);
+            return space;
+        }
+
+        public void Deposit(Good good,int amount)
+        {
+            if(amount<=0) return;
+            var part=Item(good);
+            part.Count=amount;
+            for(int pass=0;pass<2;pass++)
+                foreach(var site in sites)
+                    foreach(var chest in site.Chests)
+                        if(site.Floor[chest.Cell]==Furnishing.Store && Worker.Fill(chest.Slots,ref part,pass==1)) return;
+            stock[(int)good]+=part.Count;
+        }
+
+        public void Shelve()
+        {
+            for(int i=0;i<stock.Length;i++)
+            {
+                int amount=stock[i];
+                stock[i]=0;
+                Deposit((Good)i,amount);
+            }
+        }
+
+        public void Withdraw(Good good,int amount)
+        {
+            int outside=Math.Min(amount,stock[(int)good]);
+            stock[(int)good]-=outside;
+            amount-=outside;
+            if(amount==0) return;
+            var item=Item(good);
+            foreach(var site in sites)
+                foreach(var chest in site.Chests)
+                    if(site.Floor[chest.Cell]==Furnishing.Store)
+                        for(int i=0;i<chest.Slots.Length;i++)
+                        {
+                            ref var slot=ref chest.Slots[i];
+                            if(!slot.Matches(item)) continue;
+                            amount-=slot.Remove(Math.Min(amount,slot.Count)).Count;
+                            if(amount==0) return;
+                        }
+            throw new InvalidOperationException("Missing village stock");
+        }
+
         public int Overflow
         {
             get
             {
-                int count=0,limit=BinLimit;
+                int count=0,limit=sites[0].Complete ? 0 : 4;
                 foreach(int n in stock) count+=Math.Max(0,n-limit);
                 return count;
             }

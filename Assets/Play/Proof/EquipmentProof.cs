@@ -54,8 +54,8 @@ namespace Hills
                     return ProofAction.Hold;
                 case 352:
                     StartValley();
-                    town.Stock[(int)Good.Plank]=9;
-                    town.Stock[(int)Good.Stone]=6;
+                    town.SetStock(Good.Plank,9);
+                    town.SetStock(Good.Stone,6);
                     town.Iron=1;
                     var packer=town.Workers[town.Controlled];
                     if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Equip(Gear.Pickaxe) ||

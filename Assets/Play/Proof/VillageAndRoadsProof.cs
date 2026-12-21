@@ -77,7 +77,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 340:
                     BeginValley();
-                    town.Stock[(int)Good.Stone]=0;
+                    town.SetStock(Good.Stone,0);
                     PlaceMode(Kind.Windmill);
                     target=new Vector2Int(-5,0);
                     Shot("VillageCost");

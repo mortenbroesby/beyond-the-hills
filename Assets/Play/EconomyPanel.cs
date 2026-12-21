@@ -19,7 +19,7 @@ namespace Hills
                 if(i%2==1) Box(new Rect(x,row,width,43),Walnut,4);
                 Icon(x+2,row+5,32,i-1);
                 Label(x+34,row,70,43,good.ToString(),15,true);
-                Label(x+104,row,col,43,$"{town.Stock[i]}/{town.BinLimit}",15,true,Gold);
+                Label(x+104,row,col,43,town.Available(good).ToString(),15,true,Gold);
                 Label(x+104+col,row,col,43,town.Carried(good).ToString(),15,true);
                 Label(x+104+2*col,row,col,43,town.Reserved(good).ToString(),15,true);
                 Label(x+104+3*col,row,col,43,Signed(town.Balance(good,page==1)),16,true,Gold);
@@ -61,7 +61,7 @@ namespace Hills
             string reason=longest switch {
                 Oven.Flour=>"No flour available", Oven.Labour=>"No free worker",
                 Oven.Delivery=>"Bringing flour", Oven.Collection=>"Worker travelling",
-                Oven.Full=>"Storage full", _=>"Bakery paused"
+                Oven.Full=>"Stocked or full", _=>"Bakery paused"
             };
             Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(Oven.Baking)}s",16,true,Gold);
             Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest delay · {reason} ({Seconds(longest)}s)" :

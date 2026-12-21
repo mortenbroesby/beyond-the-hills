@@ -72,7 +72,7 @@ namespace Hills
                     Back();
                     town.MoveTo(0,1);
                     Advance(24);
-                    if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception("forge");
+                    if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
                     Open(Panel.Forge);
                     metalwork=true;
                     break;

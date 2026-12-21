@@ -27,11 +27,11 @@ namespace Hills
                 case 506:
                     Map();
                     Deselect();
-                    town.Stock[(int)Good.Plank]=4;
+                    town.SetStock(Good.Plank,4);
                     if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,5,0))
                         throw new Exception("Workshop placement");
                     Advance(60);
-                    town.Stock[(int)Good.Log]=1;
+                    town.SetStock(Good.Log,1);
                     town.Ore=4;
                     if(!town.OrderBatch(1)) throw new Exception("Kiln order");
                     FrameFiring(1);

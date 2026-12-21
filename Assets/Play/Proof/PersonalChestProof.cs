@@ -15,7 +15,7 @@ namespace Hills
                     town.SetLesson(Lesson.Off);
                     var owner=town.Workers[0];
                     town.Iron=1;
-                    town.Stock[(int)Good.Plank]=6;
+                    town.SetStock(Good.Plank,6);
                     if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Unequip() ||
                         !owner.Add(Good.Grain,4,true) || !owner.Add(Good.Plank) ||
                         !owner.Add(Good.Log,3) || !town.TransferChest(true,0,true) ||

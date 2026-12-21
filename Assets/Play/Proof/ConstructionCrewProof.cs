@@ -41,12 +41,12 @@ namespace Hills
                     return ProofAction.Hold;
                 case 393:
                     Advance(4);
-                    town.Stock[(int)Good.Plank]++;
+                    town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
                     SeedStudy(Study.Sawing);
                     if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                         throw new Exception("Return loans and order warehouse");
                     Advance(18);
-                    if(town.BinLimit!=24) throw new Exception("Warehouse capacity");
+                    if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                     FrameWorkshop(-5,0,2.4f);
                     toast="";
                     Shot("Warehouse");

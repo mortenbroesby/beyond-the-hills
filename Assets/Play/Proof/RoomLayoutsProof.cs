@@ -90,7 +90,7 @@ namespace Hills
                     UseFurniture();
                     var visitor=town.Workers[town.Controlled];
                     if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
-                        !town.TransferChest(true,0,true,visit) || visit.PrivateSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                        !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
                     Shot("RoomChest");
                     return ProofAction.Hold;
                 case 441:
@@ -194,7 +194,7 @@ namespace Hills
                             RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                             if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
                             UseFurniture();
-                            if(panel!=Panel.Stores) throw new Exception("Store access");
+                            if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Store access");
                             Back();
                         }
                         Back();

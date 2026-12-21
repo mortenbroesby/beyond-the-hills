@@ -112,7 +112,7 @@ namespace Hills
                     town.FoundHall();
                     Advance(9);
                     // Isolate bridge work with a spare plank after founding.
-                    town.Stock[(int)Good.Plank]++;
+                    town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
                     TakeCharge(false);
                     toast="";
                     if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");

@@ -12,8 +12,8 @@ namespace Hills
             {
                 case 460:
                     ShowPost();
-                    town.Stock[(int)Good.Log]=3;
-                    town.Stock[(int)Good.Stone]=0;
+                    town.SetStock(Good.Log,3);
+                    town.SetStock(Good.Stone,0);
                     Exchange(Good.Log,false);
                     Exchange(Good.Log,false);
                     Exchange(Good.Log,false);
