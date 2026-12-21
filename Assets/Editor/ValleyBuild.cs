@@ -81,7 +81,7 @@ public static class ValleyBuild
         if (target == BuildTarget.WebGL)
         {
             foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
-                File.Copy("Assets/Resources/"+art,Path.Combine(path,"Build",art),true);
+                File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
             // Use the sleeping troll from the bottom right command slot.
             var atlas = new Texture2D(2, 2);
             if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");
