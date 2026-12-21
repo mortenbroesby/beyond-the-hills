@@ -26,8 +26,12 @@ namespace Hills
                     int slot=0;
                     for(int j=0;j<i;j++)
                         if(Workers[j].SiteIndex==w.SiteIndex && Workers[j].BuildTicks>0) slot++;
-                    w.OffsetX+=((slot==0 ? 0 : slot==1 ? -.64f : .64f)-w.OffsetX)*.32f;
-                    w.OffsetZ+=(-.31f-w.OffsetZ)*.32f;
+                    // Spread the crew along the gate edge, then lean in toward the wall.
+                    var site=Sites[w.SiteIndex];
+                    int dx=site.GateX-site.X, dz=site.GateZ-site.Z;
+                    float lane=slot==0 ? 0 : slot==1 ? -.64f : .64f;
+                    w.OffsetX+=(lane*dz-.31f*dx-w.OffsetX)*.32f;
+                    w.OffsetZ+=(-lane*dx-.31f*dz-w.OffsetZ)*.32f;
                 }
                 // Pass from a reachable position when leaving a crowded gate.
                 LimitStep(w);

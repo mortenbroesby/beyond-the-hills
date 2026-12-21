@@ -24,7 +24,7 @@ namespace Hills
         readonly HashSet<Vector2Int> gardenTiles = new HashSet<Vector2Int>();
         readonly List<Vector2Int> removed = new List<Vector2Int>();
         MeshRenderer gardenGrid;
-        Material guide;
+        Material guide,placementGuide;
         Mesh lattice;
         GridFootprint guideBounds;
         readonly Vector3[] nodes = new Vector3[Stride*Stride];
@@ -262,7 +262,7 @@ namespace Hills
         }
 
         // Subdivide the ground mesh only so the single outline follows elevation.
-        void GuideArea(GridFootprint area,bool valid,bool growing=false)
+        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1)
         {
             if (!gardenGrid)
             {
@@ -285,6 +285,14 @@ namespace Hills
                 gardenGrid=Draw("Garden lattice",lattice,Guide);
                 gardenGrid.enabled=false;
             }
+            // Depth-test a valid yard so its rim never crosses the model. Blocked sites
+            // and other tools still need their outline over obstructions.
+            if(facing>=0 && valid && !placementGuide)
+            {
+                placementGuide=Keep(new Material(Guide));
+                placementGuide.SetInt("_DepthTest",(int)UnityEngine.Rendering.CompareFunction.LessEqual);
+            }
+            gardenGrid.sharedMaterial=facing>=0 && valid ? placementGuide : Guide;
             if (!gardenGrid.enabled || area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width || area.Height!=guideBounds.Height)
             {
                 guideBounds=area;
@@ -299,6 +307,8 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Invalid",valid || growing ? 0 : 1);
             props.SetFloat("_Growing",growing ? 1 : 0);
+            props.SetVector("_Gate",facing<0 ? Vector4.zero :
+                new Vector4(Town.GateX(0,facing),Town.GateZ(0,facing),0,0));
             gardenGrid.SetPropertyBlock(props);
         }
     }

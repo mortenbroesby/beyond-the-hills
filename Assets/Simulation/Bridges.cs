@@ -28,13 +28,26 @@ namespace Hills
             return Math.Sign(dx);
         }
 
+        // The deck runs two tiles onto either bank. Keep a walking tile
+        // between its outer edge and the entire yard, including corners.
+        bool NearDeck(int x,int z,int row) =>
+            Math.Abs((long)z-row)<=Parcel/2+1 && Math.Abs((long)x-RiverX(row))<=2+Parcel/2+1;
+
+        public bool NearBridge(int x,int z)
+        {
+            foreach(int row in Bridges) if(NearDeck(x,z,row)) return true;
+            return BridgeBuilder is Worker builder && NearDeck(x,z,builder.PickupZ);
+        }
+
+        bool NearYard(int row) => Sites.Exists(s=>NearDeck(s.X,s.Z,row)) ||
+            Dismantling.Exists(s=>NearDeck(s.X,s.Z,row));
+
         public string BridgeIssue(int z)
         {
             if(!HallReady) return "Build the village hall first";
             if(!Narrow(z)) return "Choose a narrow, straight stretch";
             if(Bridges.Exists(row=>Math.Abs(row-z)<2)) return "Too close to a bridge";
-            if(Sites.Exists(s=>s.Kind==Kind.Sawmill && (s.Z==z || s.Z==z+1) && MillBank(s.X,s.Z)!=0))
-                return "Leave the waterwheel clear";
+            if(NearYard(z)) return "Leave one tile beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";
             if(!CanSpendPlank(Kind.Hall)) return "Need 1 spare plank";
@@ -75,7 +88,7 @@ namespace Hills
         {
             if(Bridges==null || Bridges.Count>Width) return false;
             var rows=new HashSet<int>();
-            bool Add(int z) => Narrow(z) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
+            bool Add(int z) => Narrow(z) && !NearYard(z) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
             foreach(int z in Bridges) if(!Add(z)) return false;
             int builders=0;
             foreach(var w in Workers)

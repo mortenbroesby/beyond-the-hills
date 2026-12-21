@@ -86,11 +86,14 @@ namespace Hills
             }
         }
 
+        bool ApronRoad(Site site,int side) => RouteAt(
+            site.GateX+side*(site.GateZ-site.Z),site.GateZ-side*(site.GateX-site.X));
+
         void Outfit(Transform house,Site site)
         {
             void Stock(Good item,int side)
             {
-                if(RouteAt(site.X+side,site.Z+1)) return;
+                if(ApronRoad(site,side)) return;
                 if(!yardStock.TryGetValue(item,out var shape))
                 {
                     shape=Keep(new BuildingModel().YardStock(item));

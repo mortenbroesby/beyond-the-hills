@@ -337,7 +337,8 @@ namespace Hills
                 bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
                 if(building || dismantling)
                 {
-                    var toward=dismantling ? new Vector3(w.PickupX-pos.x,0,pos.y-w.PickupZ+1) :
+                    var shell=dismantling ? town.DismantlingGate(w.PickupX,w.PickupZ) : null;
+                    var toward=dismantling ? new Vector3(shell.X-pos.x,0,pos.y-shell.Z) :
                         new Vector3(town.Sites[w.SiteIndex].X-pos.x,0,pos.y-town.Sites[w.SiteIndex].Z);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                     // A long recovery, a fast downswing, then a short hold at contact.

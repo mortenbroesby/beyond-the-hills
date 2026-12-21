@@ -112,7 +112,8 @@ namespace Hills
                 return Join(label);
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim);
-            if(saw) SawBench(style);
+            RearElevation(kind,w,Centre+d);
+            if(saw) SawBench();
             if(kind==Kind.Carpenter) JoinersBench();
             if(kind==Kind.HaulingPost) LoadingBay();
             if(kind==Kind.Tavern) InnFront();
@@ -278,7 +279,7 @@ namespace Hills
             for(int i=rig;i<vertices.Count;i++) vertices[i]+=new Vector3(-.51f,0,.03f);
         }
 
-        void SawBench(int bank)
+        void SawBench()
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -288,7 +289,10 @@ namespace Hills
                 for(int i=0;i<4;i++) Block(.78f*side,.289f+i*.082f,.89f,.6f,.074f,.48f,Weather(Heart));
             }
             Log(new Vector3(-.94f,.727f,.04f),new Vector3(.96f,.727f,.04f),.145f,Bark,Heart);
-            if(bank==0) return;
+        }
+
+        internal Mesh MillAxle(int bank)
+        {
             // A timber outboard bearing and a raised axle cross the dry lip.
             for(int side=-1;side<=1;side+=2)
                 Block(bank*1.76f,.35f,Centre+side*.19f,.15f,.81f,.13f,Bark);
@@ -300,6 +304,7 @@ namespace Hills
                 Beam(new Vector3(bank*1.29f,.19f,z),new Vector3(bank*1.78f,.67f,Centre+side*.16f),.093f,Pine);
             }
             Log(new Vector3(bank*.8f,.65f,Centre),new Vector3(bank*2.85f,.65f,Centre),.08f,Iron,Iron);
+            return Join("Mill axle");
         }
 
         internal Mesh Wheel()

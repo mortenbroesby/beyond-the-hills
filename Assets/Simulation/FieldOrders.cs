@@ -14,7 +14,7 @@ namespace Hills
         public bool Extended => FieldWidth>0;
         public GridFootprint FieldArea() => new GridFootprint(FieldX*Town.Subdivisions,FieldZ*Town.Subdivisions,
             FieldWidth*Town.Subdivisions,FieldDepth*Town.Subdivisions);
-        public (int x,int z) BedAt(int i) => i<2 ? (X+(i==0?-1:1),Z+1) :
+        public (int x,int z) BedAt(int i) => i<2 ? (GateX+(i==0?-1:1)*(GateZ-Z),GateZ-(i==0?-1:1)*(GateX-X)) :
             (FieldX+(i-2)%FieldWidth,FieldZ+(i-2)/FieldWidth);
 
         public int NextEmpty()
@@ -49,7 +49,7 @@ namespace Hills
                 if(!Known(i,j)) return "Explore the ground first";
                 if(Occupied(StepArea(i,j),farm) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
                 foreach(var s in Sites) if(InGrove(s,i,j)) return "Keep groves clear";
-                if(TravelTime(farm.X,farm.Z+1,i,j)<0) return "No path from farm";
+                if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return "No path from farm";
             }
             return null;
         }

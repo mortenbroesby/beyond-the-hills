@@ -50,15 +50,15 @@ namespace Hills
             var shop=Sites[w.SiteIndex];
             if(w.Task==Work.Joinery)
             {
-                if(!Walk(w,shop.X,shop.Z+1)) return;
+                if(!Walk(w,shop.GateX,shop.GateZ)) return;
                 shop.Status=w.Status="Making a table and seats";
                 if(--w.Timer>0) return;
                 w.Task=Work.DeliverFurniture;
                 w.Revision=-1;
                 shop.Status=w.Status="Delivering furniture";
             }
-            if(!Walk(w,w.PickupX,w.PickupZ+1)) return;
             var house=Sites.Find(s=>ForHouse(w,s));
+            if(house!=null && !Walk(w,house.GateX,house.GateZ)) return;
             if(house!=null && house.Complete && !house.Suspended && !house.Furnished)
             {
                 house.Furnished=true;
@@ -113,7 +113,7 @@ namespace Hills
                 other?.GoHome();
                 return;
             }
-            if(!Walk(w,s.X,s.Z+1) || other.X!=s.X || other.Z!=s.Z+1 || other.Steps!=0) return;
+            if(!Walk(w,s.GateX,s.GateZ) || other.X!=s.GateX || other.Z!=s.GateZ || other.Steps!=0) return;
             Take(Good.Bread,1);
             s.Gatherings++;
             w.Timer=other.Timer=FullRest;
@@ -161,7 +161,7 @@ namespace Hills
         {
             var shed=LogSource(w);
             if(shed==null || shed.Suspended || shed.Logs==0 || HallRoom()<0) { w.GoHome(); return; }
-            if(!Walk(w,shed.X,shed.Z+1)) return;
+            if(!Walk(w,shed.GateX,shed.GateZ)) return;
             w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && HallRoom()>0;
             w.Cargo=Good.Log;
             shed.Stores[(int)Good.Log]-=w.LoadCount;

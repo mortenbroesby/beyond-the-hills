@@ -213,7 +213,7 @@ namespace Hills
             if(!CanArrangePack ||
                 !house.Complete || !Sites.Contains(house)) return false;
             var w=Workers[Controlled];
-            return w.X==house.X && w.Z==house.Z+1;
+            return w.X==house.GateX && w.Z==house.GateZ;
         }
 
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;
@@ -371,7 +371,7 @@ namespace Hills
                 if (!ChooseVisit(w)) { w.GoHome(); return; }
                 destination = Sites[w.SiteIndex];
             }
-            if (Walk(w,destination.X,destination.Z+1))
+            if (Walk(w,destination.GateX,destination.GateZ))
             {
                 // Reconstruct the remaining actions from the gate facts.
                 // No speculative plan is stored in the save.

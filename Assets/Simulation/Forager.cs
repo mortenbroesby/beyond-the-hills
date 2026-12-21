@@ -90,7 +90,7 @@ namespace Hills
         {
             int count=hut.Baskets;
             foreach(var w in Workers)
-                if(w.Task==Work.Recover && w.Product==Good.None && w.PickupX==hut.X && w.PickupZ==hut.Z+1)
+                if(w.Task==Work.Recover && w.Product==Good.None && w.PickupX==hut.GateX && w.PickupZ==hut.GateZ)
                     count++;
             return count;
         }
@@ -112,8 +112,8 @@ namespace Hills
                     // Transfer custody to a standard pickup. No material product means a berry basket.
                     carrier.Task=Work.Recover;
                     carrier.Product=Good.None;
-                    carrier.PickupX=hut.X;
-                    carrier.PickupZ=hut.Z+1;
+                    carrier.PickupX=hut.GateX;
+                    carrier.PickupZ=hut.GateZ;
                     carrier.Revision=-1;
                     carrier.Status="Collecting berries";
                     hut.Baskets--;
@@ -150,7 +150,7 @@ namespace Hills
                 {
                     w.Task=Work.Forage;
                     w.SiteIndex=i;
-                    ToPatch(w,hut.X,hut.Z+1,"Walking to hut");
+                    ToPatch(w,hut.GateX,hut.GateZ,"Walking to hut");
                 }
                 hut.Status=w.Basket ? "Returning to hut" : w.Task==Work.Forage ? w.Status : "Finishing another job";
             }
@@ -203,19 +203,19 @@ namespace Hills
                 return;
             }
             if(--w.Timer>0) return;
-            if(x!=hut.X || z!=hut.Z+1)
+            if(x!=hut.GateX || z!=hut.GateZ)
             {
                 var patch=hut.Patches.Find(p=>p.X==x && p.Z==z);
                 if(patch!=null && patch.Ripe && BerryGround(x,z))
                 {
                     patch.Age=0;
                     w.Basket=true;
-                    ToPatch(w,hut.X,hut.Z+1,"Bringing fruit to hut");
+                    ToPatch(w,hut.GateX,hut.GateZ,"Bringing fruit to hut");
                     return;
                 }
                 if(hut.Patches.Count<PatchLimit && BerryGround(x,z) && !HasBush(x,z) && !Claimed(x,z))
                     hut.Patches.Add(new BerryPatch { X=x,Z=z });
-                ToPatch(w,hut.X,hut.Z+1,"Returning to hut");
+                ToPatch(w,hut.GateX,hut.GateZ,"Returning to hut");
                 return;
             }
 
@@ -294,7 +294,7 @@ namespace Hills
                 if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Forager || HutWorker(Sites[w.SiteIndex])!=w ||
                     w.Cargo!=Good.None || w.Timer<1 || w.Timer>40 || !Known(w.PickupX,w.PickupZ)) return false;
                 var s=Sites[w.SiteIndex];
-                if(w.Basket && (w.PickupX!=s.X || w.PickupZ!=s.Z+1)) return false;
+                if(w.Basket && (w.PickupX!=s.GateX || w.PickupZ!=s.GateZ)) return false;
                 int x=w.PickupX-s.X,z=w.PickupZ-s.Z;
                 if(x*x+z*z>16) return false;
             }
