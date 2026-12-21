@@ -63,18 +63,19 @@ namespace Hills
             {
                 var rack=racks[i];
                 if(!rack.House || !rack.House.gameObject.activeSelf) { racks.RemoveAt(i); continue; }
-                int count=rack.Site.Logs;
+                bool berries=rack.Site.Kind==Kind.Forager;
+                int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;
                 if(count!=rack.Count)
                 {
-                    if(!stackedLog) stackedLog=Keep(new BuildingModel().StackedLog());
+                    if(!berries && !stackedLog) stackedLog=Keep(new BuildingModel().StackedLog());
                     while(rack.Pieces.Count<count)
-                        rack.Pieces.Add(Draw("Stored fir",stackedLog,solidSurface,rack.House).transform);
+                        rack.Pieces.Add(Draw(berries ? "Berry basket" : "Stored fir",berries ? basket : stackedLog,solidSurface,rack.House).transform);
                     for(int n=0;n<rack.Pieces.Count;n++)
                     {
                         rack.Pieces[n].gameObject.SetActive(n<count);
-                        rack.Pieces[n].localPosition=RackSlot(n);
+                        rack.Pieces[n].localPosition=berries ? new Vector3((n-1)*.38f,.569f,-.06f) : RackSlot(n);
                     }
-                    rack.Arrival=rack.Count>=0 && count==rack.Count+1 ? 0 : 1;
+                    rack.Arrival=!berries && rack.Count>=0 && count==rack.Count+1 ? 0 : 1;
                     rack.Count=count;
                 }
                 if(rack.Arrival>=1) continue;
@@ -113,6 +114,7 @@ namespace Hills
             }
             switch(site.Kind)
             {
+                case Kind.Forager:
                 case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill: Stock(Good.Plank,1); break;
                 case Kind.Quarry: Stock(Good.Stone,-1); break;

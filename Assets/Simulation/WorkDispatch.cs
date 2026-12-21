@@ -14,12 +14,14 @@ namespace Hills
                 Recovery r = Recoveries[0];
                 Recoveries.RemoveAt(0);
                 w.Task = Work.Recover;
-                w.Status = "Recovering " + r.Good;
+                w.Status = r.Good==Good.None ? "Collecting berries" : "Recovering " + r.Good;
                 w.Product = r.Good;
                 w.PickupX = r.X;
                 w.PickupZ = r.Z;
                 w.Revision = -1;
             }
+            StaffForagers();
+            CollectBaskets();
             DispatchHall();
             DispatchTimber();
 
@@ -87,6 +89,7 @@ namespace Hills
         void Assign(int index, WorkerScheduler scheduler)
         {
             Site s = Sites[index];
+            if(s.Kind==Kind.Forager && s.Complete) return;
             if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
