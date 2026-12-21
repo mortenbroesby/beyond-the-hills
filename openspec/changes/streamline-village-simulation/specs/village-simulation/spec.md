@@ -48,3 +48,7 @@ The toolkit SHALL run the existing game simulation without Unity and produce com
 #### Scenario: Trial a faster bakery
 - **WHEN** a scenario changes a recipe duration
 - **THEN** validate it with the production catalog generator and run against an isolated copy without changing normal runs or tracked files
+
+#### Scenario: Short first day
+- **WHEN** a Village experiment starts at 09:00
+- **THEN** sample only the remaining eighteen game hours, record the first supper once and use full days from day two

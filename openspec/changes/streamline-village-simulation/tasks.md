@@ -33,3 +33,4 @@
 - [ ] 10. Report food, retention, work and bakery evidence. Compare matched cases and replay recorded observations.
 - [ ] 11. Test failures, CI smoke, clock boundaries and policy timing. Document a first-winter experiment and its limits.
 - [ ] 12. Verify an isolated recipe comparison, invalid tuning and unchanged source files.
+- [ ] 13. Verify a daylight Village start and distinguish the full-day Runa control case.

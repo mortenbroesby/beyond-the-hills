@@ -21,3 +21,7 @@ Report the completed day before confusing it with the next dawn. Attribute food 
 ### Isolated recipe trials
 
 The first seeded year showed the oven spending long periods at stock limits. To test whether faster baking improves meals, allow numeric recipe tick and yield experiments using the existing production generator in a private temporary build. Reject unrecognized fields, stale source catalogs and invalid ranges. Include inputs in comparisons and replay. Do not write to the real catalog, generated game code or player builds.
+
+### Opening time
+
+Coordinate with the daylight opening work in #119. Name the experimental opening explicitly. A full day with Runa stationary begins at 03:00. Village at 09:00 applies the same planning choice and releases control with a quarter day elapsed and no earlier work. Advance only the remaining ticks on day one. Keep opening choice in the report so paired comparisons can distinguish the cases.
