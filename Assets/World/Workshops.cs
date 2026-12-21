@@ -304,9 +304,13 @@ namespace Hills
                 Block(.73f*side,.424f,.04f,.128f,.41f,.43f,Bark);
                 Block(0,.614f,.04f+side*.19f,1.98f,.102f,.087f,Iron);
                 Block(0,.93f,.04f+side*.29f,.083f,1.03f,.084f,Tar);
-                for(int i=0;i<4;i++) Block(.78f*side,.289f+i*.082f,.89f,.6f,.074f,.48f,Weather(Heart));
             }
+        }
+
+        internal Mesh SawLog()
+        {
             Log(new Vector3(-.94f,.727f,.04f),new Vector3(.96f,.727f,.04f),.145f,Bark,Heart);
+            return Join("Log on saw");
         }
 
         internal Mesh MillAxle(int bank)
@@ -363,23 +367,6 @@ namespace Hills
             }
             Log(Vector3.back*.12f,Vector3.forward*.28f,.14f,Iron,Heart);
             return Join("Linen sails");
-        }
-
-        internal Mesh YardStock(Good item)
-        {
-            if(item==Good.Stone)
-            {
-                for(int i=0;i<7;i++)
-                    Board(new Vector3(i%3*.204f-.2f,.081f+i/6*.152f,i/3%2*.24f-.12f),
-                        new Vector3(.19f,.15f,.22f),Weather(Stone),Quaternion.Euler(0,Roll()*13,0));
-            }
-            else if(item==Good.Plank)
-            {
-                for(int i=0;i<4;i++)
-                    Block(.04f*Roll(),.041f+i*.084f,0,.76f,.078f,.34f,Weather(Heart));
-                for(int i=-1;i<=1;i+=2) Block(i*.23f,.17f,0,.023f,.35f,.35f,Bark);
-            }
-            return Join("Yard "+item);
         }
 
         internal Mesh Blade()

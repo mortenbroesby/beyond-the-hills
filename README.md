@@ -82,6 +82,13 @@ Tap **Bread** at the top of the village or **Goods → Bread report**. The [repo
 
 Compare time spent waiting for flour, bringing it to the oven and waiting for a worker. Durations add up across all bakeries at 1×. Tap an existing workplace to inspect it. If grain is scarce, **Milling** opens the study that doubles flour per grain. If flour is already travelling, check the route first. [Portrait example](captures/BreadPhone.png).
 
+### Watch the village work
+
+- Follow a [catch](captures/CarryTrout.png) from the bank to the [hall’s side bench](captures/HallCatch.png). It displays up to four fresh fish. Smoked fish are counted separately.
+- Watch a [woodcutter](captures/FellingAxe.png) and follow the log to the mill. A [log on the saw](captures/SawLog.png) means the mill has timber. [Boards out front](captures/CutBoards.png) are waiting for pickup.
+- A [quarry worker](captures/QuarryPick.png) carries the cut stone home. Look for [delivered stone](captures/SecondStone.png) beside the foundation before building begins.
+- The [smith](captures/SmithStrike.png) puts the load on the hearth to work at the anvil. The [iron](captures/CarryIron.png) only becomes available when it gets home.
+
 ### Map trade-offs
 
 | Valley | What helps | What to plan around |
@@ -471,7 +478,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (Runa, five rooms, combat, treasure and return), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario trade-shift` (fishing, timber, quarry, building and forge handoffs), `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (Runa, five rooms, combat, treasure and return), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 

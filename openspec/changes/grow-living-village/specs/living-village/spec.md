@@ -281,3 +281,22 @@ The world SHALL show current physical inventory on the bread route from gate thr
 #### Scenario: Follow delivery
 - **WHEN** the village runs for five minutes without inspectors in desktop and phone layouts
 - **THEN** the sheaf, sack and bread can be followed to their destinations, the hall shows up to four available loaves and serving supper updates that display without changing simulation results
+
+### Requirement: Visible trade handoffs
+Village work SHALL show real materials and distinguish work from travel without opening an inspector.
+
+#### Scenario: Supper and the shore
+- **WHEN** a fisher casts, takes a trout home and delivers it
+- **THEN** the rod gives way to the carried fish and a hall tray shows up to four fresh fish only after delivery
+
+#### Scenario: Timber and stone
+- **WHEN** woodcutters and quarry workers strike, carry goods and deliver them
+- **THEN** tools appear at work, the mill shows stored logs and ready boards, and stone appears in hands and on unfinished sites according to deliveries
+
+#### Scenario: Forge and motion
+- **WHEN** fuel reaches the furnace and a smith starts work
+- **THEN** the batch appears at the workshop instead of in hands, the smith strikes until collection and reduced motion keeps a static pose
+
+#### Scenario: Bread fits the carrier
+- **WHEN** a worker takes a loaf and later carries another item
+- **THEN** the loaf sits between closer hands, bench loaves keep their size and other loads retain their own scale
