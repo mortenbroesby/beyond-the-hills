@@ -108,6 +108,7 @@ namespace Hills
                 if(panel==Panel.Map) Hud();
             }
             if(GroupedPanel) return;
+            if(panel==Panel.Cave) { CaveHud(); return; }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Setup) ValleySetup();

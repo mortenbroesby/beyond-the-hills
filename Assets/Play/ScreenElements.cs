@@ -164,7 +164,7 @@ namespace Hills
         bool ActionAt(Rect bounds,string caption=null,
             [CallerMemberName] string caller="",[CallerLineNumber] int line=0)
         {
-            if(panel is Panel.Map or Panel.Room) zones.Add(bounds);
+            if(panel is Panel.Map or Panel.Room or Panel.Cave) zones.Add(bounds);
             var key=(bounds,panel,tool,site,follow,page,orders,caption,caller,line);
             int i=actionIndex++;
             var button=i<hitLayer.childCount ? (ScreenAction)hitLayer[i] : null;

@@ -393,6 +393,7 @@ namespace Hills
                 "bread-route" => (544,549),
                 "fields" => (549,556),
                 "nearby" => (556,562),
+                "troll-cave" => (562,575),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -422,6 +423,7 @@ namespace Hills
             <= 509 => CheckMetalworking(),
             <= 556 => CheckVillageTrades(),
             <= 562 => CheckNearbyDoors(),
+            <= 575 => CheckTrollCave(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

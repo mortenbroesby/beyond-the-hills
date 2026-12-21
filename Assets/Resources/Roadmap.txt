@@ -156,6 +156,13 @@ One carving offers a choice between a loose stone and a view beyond the mist. A 
 ### The broken arch
 Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
 
+### Below the arch
+The fourth rumour also leads to the troll cave. Enter with Runa’s wooden spear. Tap the floor near the far arch and choose Enter. Guard when a troll raises its club or step away, then thrust when in reach. Rest between strikes to regain stamina. Pause freezes the fight and village together.
+
+Beyond the first troll, choose the golden arch for the treasure hall or follow the blue light to a hidden spring. Walk up to the water and choose Drink to restore health and stamina. The far arch brings you back to the fork.
+
+Each troll leaves two ore. Defeat both and open the chest for 12 coins. You can retreat at any time. Runa keeps her pack even if she falls, and defeated trolls stay down. The vault above is a separate choice.
+
 ### A visitor at the trading post
 Choose Trading post in Goods, More or Tools. Visit the striped awning to trade. Runa keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
 
@@ -205,5 +212,7 @@ That’s the kind of connection we’d like between exploration and village life
 
 ### A valley through winter
 Imagine deciding in autumn whether the last cart of timber should go into another cottage or a store on the far bank. A winter journey might depend on that store, a neighbour who knows the pass and the bread you can spare.
+
+A future expedition might start with a sword forged in the village or bought at the trading post. Practice could improve Runa’s skills and discoveries could unlock recipes, routes and workshops. These are ideas for later caves.
 
 Seasons, those longer expeditions and knowledge passed between generations are part of the vision. A peaceful life close to home should remain as worthwhile as setting off into the hills.

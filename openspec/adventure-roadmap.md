@@ -6,6 +6,8 @@ A resident should be able to set out without a shopping list and come home with 
 
 Residents uncover the shared map by walking. [Expeditions](changes/chart-valley-expeditions/tasks.md) send a scout or [Runa](changes/visit-trading-post/tasks.md) to one of three landmarks. [Rooms](changes/furnish-building-interiors/tasks.md) and [personal belongings](changes/store-personal-belongings/tasks.md) provide places to search and a way to carry finds. Only a village scout leaves the workforce. Runa can instead explore under direct control. A logging village can trade for stone at her post.
 
+Runa can descend beneath the broken arch with a wooden spear. The [dungeon vision](changes/explore-troll-cave/design.md) explains how future equipment, practice and discoveries could connect to the village economy. The [first cave](../README.md#the-troll-cave) is playable without pursuing any of the other leads.
+
 ## Playable order
 
 A1 now includes seeded placement and the first cabin search from A2 and A3. A4 tests one scouting artifact. A8 opens a paid courier route. A9 uses that reputation to unlock an untimed search. [Ancient ruins](changes/explore-ancient-ruins/tasks.md) add an outdoor A3 choice and a personal compass under A4. A branching interior remains open. The remaining work is proposed. Each later step needs a scoped OpenSpec change and approval of its visual and economic choices. Close a step after its player check and recovery test.
@@ -21,6 +23,7 @@ A1 now includes seeded placement and the first cabin search from A2 and A3. A4 t
 | [ ] A7 · A shared adventure map | Record rumours, visited places and exhausted finds. Let a player follow an errand or continue on foot as a resident, preserving cargo and responsibility. | Hand off before and after arrival. Verify one traveller, one provision, one outcome and an intelligible way home on a phone. |
 | [x] A8 · [Hero contracts and progression](changes/run-hero-contracts/tasks.md) | [Runa](changes/distinguish-runa/tasks.md) signs for a sealed merchant parcel at the post. Deliver to the hall by dawn for two village coins and one reputation. The merchant changes each morning. | Switch control and reload before payment. Verify one payout, visible standing, declining and expiry. Complete three deliveries across three days for Trusted courier. |
 | [x] A9 · [Find the missing surveyor](changes/find-missing-surveyor/tasks.md) | Three deliveries unlock a search at the post. Help the surveyor inside the lost cabin for a chart of distant terrain. The parcel pays daily with a deadline. The search rewards exploration once and can wait. | Defer without losing daily work. Switch control, restore, walk to the cabin, help and reload. Confirm the chart and independent chest. |
+| [x] A10 · [Troll cave](changes/explore-troll-cave/tasks.md) | Enter voluntarily, choose a path, guard and thrust, collect ore and open the chest. | Direct and spring routes, defeat, full pack, save and return, one payment and independent vault choice. |
 
 ## Example afternoon
 
@@ -33,7 +36,7 @@ Marta spots light in an old sluice. A carved mark leads to a flooded mill. She c
 - Can a new valley surprise a returning player without making an essential resource depend on chance? Keep the [public mine and trade plan](changes/sustain-valley-resources/tasks.md) independent.
 - Does the first mystery lead to a different construction or travel choice? Record the route and decision alongside the visuals.
 
-Combat, parties, new currencies, permanent stat changes and additional settlements remain separate decisions. Keep ordinary working life visible between rare encounters.
+Combat is confined to the optional troll cave. Parties, new currencies, permanent stat changes and additional settlements remain separate decisions. Keep ordinary working life visible between rare encounters.
 
 ## What the first three finds teach us
 
