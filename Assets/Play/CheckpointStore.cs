@@ -12,7 +12,7 @@ namespace Hills
         // Leave space for settings and metadata within Web PlayerPrefs.
         const int MaxCharacters = 450 * 1024;
         const int MaxBytes = 8 * 1024 * 1024;
-        static string Prefix => ValleySave.Prefix;
+        static string Prefix => ValleySave.Prefix+(ValleySave.StressSlot ? "crowd." : "");
         static string Marker => Prefix + "head";
 
         internal static string Encode(ValleySave save)

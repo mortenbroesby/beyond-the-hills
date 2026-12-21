@@ -170,7 +170,7 @@ namespace Hills
             ValleySave.Prefix="proof."+Guid.NewGuid().ToString("N")+".";
             Application.quitting += () =>
             {
-                foreach(string suffix in new[]{"0","1","head"})
+                foreach(string suffix in new[]{"0","1","head","crowd.0","crowd.1","crowd.head"})
                     PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
                 PlayerPrefs.Save();
             };
@@ -414,6 +414,7 @@ namespace Hills
                 "room-supplies" => (0,15),
                 "interior-work" => (0,10),
                 "seasons" => (0,15),
+                "crowd" => (0,145),
                 "daylight" => (0,10),
                 "interiors" => (0,82),
                 "troll-cave" => (562,575),
@@ -535,6 +536,7 @@ namespace Hills
                     "room-supplies" => CheckRoomSupplies(frame),
                     "interior-work" => CheckInteriorWork(frame),
                     "seasons" => CheckSeasons(frame),
+                    "crowd" => CheckCrowd(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)

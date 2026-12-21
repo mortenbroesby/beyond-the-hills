@@ -17,6 +17,62 @@ namespace Hills
             finally { proof=true; }
         }
 
+        ProofAction CheckCrowd(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.NewValley(7));
+                    ReturnToTitle();
+                    if(saved==null || playing) throw new Exception("Missing ordinary save");
+                    Settings();
+                    break;
+                case 2: Shot("CrowdSettings"); break;
+                case 3:
+                    SubmitButton(dialogRoot.Q<Button>("Load 32-resident test"));
+                    if(saved==null || town.Villagers!=32 || !town.ValidHomes()) throw new Exception("Missing test save");
+                    break;
+                case 5: Shot("CrowdMorning"); break;
+                case 45: Open(Panel.People); break;
+                case 47: Shot("CrowdPeople"); break;
+                case 49: Map(); break;
+                case 60:
+                    proof=false;
+                    try { Advance(60); }
+                    finally { proof=true; }
+                    if(saved.Sequence!=2 || saved.Seconds<60) throw new Exception("Test autosave");
+                    break;
+                case 110:
+                    var clock=System.Diagnostics.Stopwatch.StartNew();
+                    town.Tick(Town.DaySeconds-60);
+                    Debug.Log($"VALLEY 32 residents simulated 180 seconds in {clock.ElapsedMilliseconds} ms");
+
+                    if(town.LastSupper!=32 || !Save()) throw new Exception("Test supper checkpoint");
+                    Settings();
+                    break;
+                case 112: Shot("CrowdCheckpoint"); break;
+                case 114:
+                    ReturnToTitle();
+                    if(playing || saved?.Town.LayoutSeed!=7 || saved.Sequence!=1) throw new Exception("Main save changed");
+                    string key=ValleySave.Prefix+"crowd.";
+                    PlayerPrefs.SetString(key+PlayerPrefs.GetInt(key+"head"),"broken");
+                    LoadCrowd(false);
+                    if(saved?.Sequence!=3 || town.Day!=2 || town.Villagers!=32 || !world.ResidentPortrait(Town.FaceSlots-1))
+                        throw new Exception("Test reload");
+                    break;
+                case 116: Shot("CrowdReload"); break;
+                case 120:
+                    LoadCrowd(true);
+                    if(town.Day!=1 || town.Villagers!=32 || saved==null) throw new Exception("Test restart");
+                    ReturnToTitle();
+                    if(saved?.Town.LayoutSeed!=7) throw new Exception("Missing original settlement");
+                    EnterValley();
+                    if(town.StressTest || town.Villagers!=8) throw new Exception("Continue opened wrong valley");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Advance;
+        }
+
         void CheckInspectorCommand()
         {
             RefreshScreen();

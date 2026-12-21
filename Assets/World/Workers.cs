@@ -181,7 +181,7 @@ namespace Hills
         }
         public RenderTexture HeroPortrait => portraits[Worker.HeroFace];
 
-        readonly RenderTexture[] portraits=new RenderTexture[ResidentRig.Cast.Length];
+        readonly RenderTexture[] portraits=new RenderTexture[Town.FaceSlots];
         public RenderTexture ResidentPortrait(int face) => portraits[face];
 
         // Capture the same head and coat once, before the rig starts walking.

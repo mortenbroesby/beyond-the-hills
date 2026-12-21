@@ -12,9 +12,9 @@ namespace Hills
         public int Baked, Supper, Biscuits, Fed, Diners;
 
         public int Ticks(Oven activity) => Time[(int)activity];
-        public bool Valid() => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
+        public bool Valid(int capacity) => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
-            Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=Town.PopulationLimit;
+            Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=capacity;
     }
 
     public partial class Town
@@ -23,7 +23,7 @@ namespace Hills
 
         public bool ValidEconomy()
         {
-            if(Today?.Valid()!=true || Yesterday?.Valid()!=true ||
+            if(Today?.Valid(Capacity)!=true || Yesterday?.Valid(Capacity)!=true ||
                 HaulPriority<0 || HaulPriority>=Sites.Count || HaulPriority!=0 && !Sites[HaulPriority].SharedRoute) return false;
             foreach(var s in Sites)
                 if(s.StockTarget<0 || s.StockTarget>s.MaxTarget || s.MadeToday<0 || s.MadeToday>DaySeconds*20 ||

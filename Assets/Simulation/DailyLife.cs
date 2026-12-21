@@ -337,16 +337,16 @@ namespace Hills
         // Keep Runa and the two hosts outside the resident pool. Cottage membership
         // and workplace appointments both use these stable face identifiers.
         public const int PopulationLimit=16;
-        public string VisitorName => ResidentFace(WaitingFace) ? ResidentName(WaitingFace) : "";
+        public string VisitorName => InRoster(WaitingFace) ? ResidentName(WaitingFace) : "";
 
         int NextNeighbour()
         {
-            int present=0;
-            foreach(var w in Workers) present |= 1<<w.Face;
-            for(int offset=0;offset<Residents.Length;offset++)
+            long present=0;
+            foreach(var w in Workers) present |= 1L<<w.Face;
+            for(int offset=0;offset<(Capacity+3);offset++)
             {
-                int face=(Worker.AstridFace+offset)%Residents.Length;
-                if(ResidentFace(face) && (present & (1<<face))==0) return face;
+                int face=(Worker.AstridFace+offset)%(Capacity+3);
+                if(InRoster(face) && (present & (1L<<face))==0) return face;
             }
             return -1;
         }
@@ -364,7 +364,7 @@ namespace Hills
 
         public bool WelcomeVisitor(bool inPerson)
         {
-            if(!SquareOpen || !ResidentFace(WaitingFace) || Villagers>=PopulationLimit ||
+            if(!SquareOpen || !InRoster(WaitingFace) || Villagers>=Capacity ||
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && (!GuidingHero || !AtDoor(Sites[0])))) return false;
             int index=Villagers;
@@ -382,15 +382,15 @@ namespace Hills
         public bool ValidSquare()
         {
             if(SquareOpen && !HallReady) return false;
-            if(WaitingFace!=-1 && (!SquareOpen || !ResidentFace(WaitingFace))) return false;
-            int claimed=VisitorWaiting ? 1<<WaitingFace : 0;
+            if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
+            long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
             int guests=0;
             foreach(var w in Workers)
             {
-                if(!w.Adventurer && (!ResidentFace(w.Face) || w.Name!=ResidentName(w.Face) ||
+                if(!w.Adventurer && (!InRoster(w.Face) || w.Name!=ResidentName(w.Face) ||
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
-                if((claimed & (1<<w.Face))!=0) return false;
-                claimed |= 1<<w.Face;
+                if((claimed & (1L<<w.Face))!=0) return false;
+                claimed |= 1L<<w.Face;
                 if(w.Task==Work.Square && (!SquareOpen || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>FullRest || ++guests>2)) return false;
             }
@@ -412,7 +412,7 @@ namespace Hills
         {
             if(w.Adventurer) return null;
             foreach(var s in Sites)
-                if((s.ResidentFaces & (1<<w.Face))!=0) return s;
+                if((s.ResidentFaces & (1L<<w.Face))!=0) return s;
             return null;
         }
 
@@ -424,9 +424,9 @@ namespace Hills
                 foreach(var s in Sites)
                 {
                     if(s.Kind!=Kind.Cottage || !s.Complete) continue;
-                    int mask=s.ResidentFaces;
+                    long mask=s.ResidentFaces;
                     if((mask & (mask-1))!=0) continue; // Both beds occupied.
-                    s.ResidentFaces |= 1<<w.Face;
+                    s.ResidentFaces |= 1L<<w.Face;
                     break;
                 }
             }
@@ -434,11 +434,12 @@ namespace Hills
 
         public bool ValidHomes()
         {
-            int eligible=0, housed=0;
-            foreach(var w in Workers) if(!w.Adventurer) eligible |= 1<<w.Face;
+            long eligible=0;
+            int housed=0;
+            foreach(var w in Workers) if(!w.Adventurer) eligible |= 1L<<w.Face;
             foreach(var s in Sites)
             {
-                int mask=s.ResidentFaces;
+                long mask=s.ResidentFaces;
                 if(mask==0) continue;
                 if(s.Kind!=Kind.Cottage || !s.Complete || (mask & ~eligible)!=0) return false;
                 eligible &= ~mask;
@@ -487,7 +488,7 @@ namespace Hills
             foreach(var slot in guest.Chest) if(!slot.Empty) Receive(slot);
             ReleaseHut(guest);
             var home=HomeOf(guest);
-            if(home!=null) home.ResidentFaces &= ~(1<<guest.Face);
+            if(home!=null) home.ResidentFaces &= ~(1L<<guest.Face);
             Workers.RemoveAt(leaving);
             if(home!=null) FillHomes();
             if(Player>leaving) Player--;

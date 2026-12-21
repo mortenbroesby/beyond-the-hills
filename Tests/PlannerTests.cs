@@ -35,8 +35,8 @@ static class PlannerTests
         homes.Tick(.05f);
         Check(!homes.Workers.Contains(leaving) && homes.HomeOf(neighbour)==second &&
             homes.HomeOf(next)==first && homes.ValidHomes(),"Fill only the departing resident's bed");
-        int saved=first.ResidentFaces;
-        foreach(int invalid in new[]{0,second.ResidentFaces,1<<leaving.Face,1<<Worker.HeroFace,saved | (1<<5)})
+        long saved=first.ResidentFaces;
+        foreach(long invalid in new[]{0,second.ResidentFaces,1<<leaving.Face,1<<Worker.HeroFace,saved | (1<<5)})
         {
             first.ResidentFaces=invalid;
             Check(!homes.ValidHomes(),"Reject missing, duplicate, departed, hero or excess occupants");

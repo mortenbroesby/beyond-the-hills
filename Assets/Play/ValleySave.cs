@@ -15,6 +15,7 @@ namespace Hills
         public string When;
         public static string Prefix = "hills1.";
         public long Sequence;
+        internal static bool StressSlot;
 
         public static ValleySave Load() => CheckpointStore.Latest(out _);
 
@@ -24,7 +25,7 @@ namespace Hills
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     !Enum.IsDefined(typeof(ResidentFocus),t.Focus) || !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
                     t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Loose?.Length!=ProductionCatalog.GoodSlots || Array.Exists(t.Loose,n=>n<0) ||
@@ -32,7 +33,7 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
-                    t.LastDiners<0 || t.LastDiners>Town.PopulationLimit || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
+                    t.LastDiners<0 || t.LastDiners>t.Capacity || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
                     t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
@@ -79,10 +80,10 @@ namespace Hills
                     if(site.Kind==Kind.Woodcutter && (site.Logs<0 || site.Logs>(site.Complete ? Site.LogCapacity : 0))) return null;
                     if(site.CrewLimit<1 || site.CrewLimit>3 || (!site.Complete && t.Crew(i)>site.CrewLimit)) return null;
                 }
-                int faces=0;
+                long faces=0;
                 foreach(var w in t.Workers)
                 {
-                    if((!w.Adventurer && !Town.ResidentFace(w.Face)) || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    if((!w.Adventurer && !t.InRoster(w.Face)) || (faces & (1L<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     if(!w.ValidPack()) return null;
                     if(w.Adventurer && (t.Adventurer<0 || t.Workers[t.Adventurer]!=w || t.Steward==t.Adventurer ||
                         w.Task==Work.Idle || w.MissedMeals!=0 || w.Warnings!=0)) return null;
@@ -106,7 +107,7 @@ namespace Hills
                         if(w.BuildTicks<1 || w.BuildTicks>360) return null;
                     }
                     else if(w.BuildTicks!=0) return null;
-                    faces|=1<<w.Face;
+                    faces|=1L<<w.Face;
                     if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
                         (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||
                         (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||

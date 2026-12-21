@@ -7,6 +7,19 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 {
+    var crowded=Town.CrowdedValley();
+    Check(crowded.Villagers==32 && crowded.Workers.Count==33 && crowded.Beds==32 &&
+        crowded.ValidHomes() && crowded.ValidSquare() && crowded.Workers.Select(w=>w.Name).Distinct().Count()==33 &&
+        crowded.Workers[crowded.Steward].Name=="Liv" && crowded.Workers[crowded.Player].Name=="Runa","Crowded households");
+    crowded.StressTest=false;
+    Check(!crowded.ValidSquare(),"Ordinary saves reject extra residents");
+    crowded.StressTest=true;
+    crowded.Tick(Town.DaySeconds);
+    Check(crowded.LastDiners==32 && crowded.LastSupper==32 && crowded.ValidHomes() && crowded.ValidSquare() &&
+        !crowded.VisitorWaiting,"A full day and supper for 32");
+    Console.WriteLine("Passed 32 residents, beds and supper.");
+}
+{
     var founders=new System.Collections.Generic.HashSet<string>();
     var slots=Enumerable.Range(0,19).Where(Town.ResidentFace).ToArray();
     Check(slots.Length==Town.PopulationLimit,"Stable home and trade slots");

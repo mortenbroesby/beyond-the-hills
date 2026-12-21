@@ -99,8 +99,8 @@ namespace Hills
         }
         public bool ValidGardenWork()
         {
-            if(NextGardener<0 || NextGardener>Town.PopulationLimit) return false;
-            foreach(var s in Sites) if(s.NextFarmer<0 || s.NextFarmer>Town.PopulationLimit) return false;
+            if(NextGardener<0 || NextGardener>Capacity) return false;
+            foreach(var s in Sites) if(s.NextFarmer<0 || s.NextFarmer>Capacity) return false;
             int jobs=0;
             foreach(var w in Workers)
                 if(w.Task==Work.Garden && (++jobs>1 || w.Adventurer || w.Cargo!=Good.None ||

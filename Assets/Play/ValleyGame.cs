@@ -104,6 +104,31 @@ namespace Hills
             back.enabled=true;
         }
 
+        void LoadCrowd(bool restart)
+        {
+            ValleySave.StressSlot=true;
+            saved=restart ? null : ValleySave.Load();
+            if(saved!=null) StartValley(saved);
+            else
+            {
+                StartValley(null,Town.CrowdedValley());
+                world.Size=zoom=12;
+                if(Save()) Notice("32 residents · Separate test save");
+            }
+        }
+
+        void ReturnToTitle()
+        {
+            if(!Save()) return;
+            ClearScene();
+            if(ValleySave.StressSlot)
+            {
+                ValleySave.StressSlot=false;
+                saved=ValleySave.Load();
+            }
+            Open(Panel.Title);
+        }
+
         bool Save()
         {
             if(!playing) return false;

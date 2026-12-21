@@ -112,7 +112,7 @@ namespace Hills
         {
             // A slot follows the person through work and housing. Their name
             // determines the same template in the square, at home and at work.
-            var (template,variant)=Town.ResidentFace(face) ? Town.Appearance(name) : (face,0);
+            var (template,variant)=(Town.ResidentFace(face) || face>=Cast.Length) ? Town.Appearance(name) : (face,0);
             var design=Cast[template];
             stature=design.height*HeightFactor[variant];
             waist=design.waist;
