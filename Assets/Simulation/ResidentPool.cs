@@ -41,14 +41,14 @@ namespace Hills
             foreach(int z in new[]{-5,5,0,-10,10,-15,15,-20,20})
                 foreach(int x in new[]{0,-5,5,-10,-15,-20})
                 {
-                    if(t.Beds>=StressPopulation) break;
+                    if(t.Beds>=PopulationLimit) break;
                     bool workshop=trade<trades.Length;
                     if(!t.Place(workshop ? trades[trade] : Kind.Cottage,x,z)) continue;
                     t.Sites[t.Sites.Count-1].Complete=true;
                     t.Sites[t.Sites.Count-1].Furnish();
                     if(workshop) trade++;
                 }
-            if(t.Beds!=StressPopulation) throw new InvalidOperationException("Missing stress valley cottages");
+            if(t.Beds!=PopulationLimit) throw new InvalidOperationException("Missing stress valley cottages");
             for(int face=Worker.AstridFace;face<FaceSlots;face++)
             {
                 if(!t.InRoster(face)) continue;
@@ -73,11 +73,11 @@ namespace Hills
         }
 
         public bool StressTest;
-        public const int StressPopulation=32;
-        public int Capacity => StressTest ? StressPopulation : PopulationLimit;
-        public const int FaceSlots=StressPopulation+3;
+        public const int BaseResidents=16;
+        public int Capacity => PopulationLimit;
+        public const int FaceSlots=PopulationLimit+3;
         public bool InRoster(int face) => ResidentFace(face) ||
-            (StressTest && face>=Residents.Length && face<FaceSlots);
+            (face>=Residents.Length && face<FaceSlots);
 
         public static bool ResidentFace(int face) =>
             (uint)face<Residents.Length && Residents[face]!=null;
@@ -108,7 +108,7 @@ namespace Hills
             rosterSeed=LayoutSeed;
             roster=new string[Capacity+3];
             var random=new Random(LayoutSeed);
-            int[] slots=new int[PopulationLimit-1];
+            int[] slots=new int[BaseResidents-1];
             int count=0;
             for(int i=0;i<Residents.Length;i++)
             {
@@ -125,7 +125,7 @@ namespace Hills
                     (roster[a],roster[b])=(roster[b],roster[a]);
                 }
             }
-            // Only the stress valley needs a second pass through the templates.
+            // Fill later homes with unused variants of the same cast.
             int next=Residents.Length;
             for(int offset=1;offset<5 && next<roster.Length;offset++)
                 for(int template=0;template<Residents.Length && next<roster.Length;template++)

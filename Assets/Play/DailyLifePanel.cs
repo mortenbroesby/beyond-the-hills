@@ -19,9 +19,56 @@ namespace Hills
             Label(x,y+284,width,36,issue=="" ? "Ready for household growth." : issue,15,true);
             Label(x,y+323,width,35,Personal ? "Village manages family growth." :
                 town.FamilyTrial ? "Stopping only prevents new births." : "All eligible homes grow automatically.",14);
-            if(Button(x,y+371,100,"Back",size:16)) { Back(); return; }
-            if(Button(x+106,y+371,width-106,town.FamilyTrial ? "Stop family trial" : "Start family trial",
+            if(Button(x,y+371,64,"Back",size:15)) { Back(); return; }
+            if(Button(x+70,y+371,82,"Growth",false,!Personal && town.SquareOpen,15)) { Open(Panel.Growth); return; }
+            if(Button(x+158,y+371,width-158,town.FamilyTrial ? "Stop family trial" : "Start family trial",
                 true,!Personal && town.SquareOpen,16)) town.SetFamilyTrial(!town.FamilyTrial);
+        }
+
+        static readonly int[] bedGoals={12,16,24,32};
+
+        void GrowthReport(float x,float y,float width)
+        {
+            int goal=town.BedGoal, beds=town.Beds, planned=town.PlannedBeds();
+            Label(x,y,width,32,$"{town.Villagers} people · {beds} beds · {planned} planned",18,true,Gold);
+            Label(x,y+37,width,30,"Choose a bed goal for the village",16);
+            float slot=(width+6)/4;
+            for(int i=0;i<bedGoals.Length;i++)
+            {
+                int target=bedGoals[i];
+                if(Button(x+i*slot,y+76,slot-6,target.ToString(),goal==target,!Personal,18))
+                    town.SetBedGoal(target);
+            }
+            Rule(x,y+136,width);
+            if(goal==0)
+            {
+                Picture(new Rect(x+width/2-51,y+150,102,88),world.BuildPortrait(Kind.Cottage));
+                Label(x,y+242,width,32,"No housing goal",18,true,Gold);
+                Label(x,y+280,width,30,"You still decide who joins.",16);
+            }
+            else
+            {
+                Label(x,y+146,width,32,$"Stored suppers for {goal} · {town.GoalSuppers}",18,true,Gold);
+                Label(x,y+183,width,30,town.Villagers==town.Capacity ? "Village full · keep a supper in reserve." :
+                    beds>=goal ? "Goal reached · review visitors at the hall." :
+                    beds+planned>=goal ? "Wait for the planned beds to be ready." :
+                    !town.Planning ? "Place cottages yourself or delegate." :
+                    beds<town.Villagers ? "Mayor houses current neighbours first." :
+                    town.CanExpand ? "Mayor plans homes after workshops." :
+                    $"Store a supper for {Min(beds+2,goal)} first.",15);
+                var skill=goal switch {12=>Study.Milling,16=>Study.Joinery,24=>Study.Handcarts,_=>Study.Hospitality};
+                Label(x,y+221,width,32,skill switch {
+                    Study.Milling=>"Stretch the grain harvest.",
+                    Study.Joinery=>"Fit more beds into each cottage.",
+                    Study.Handcarts=>"Move supplies with a hauling post.",
+                    _=>"Give neighbours a tavern."},16);
+                if(Button(x,y+268,width,"Explore "+StudyName(skill),size:16))
+                { OpenKnowledge(); inspected=skill; return; }
+            }
+            Label(x,y+323,width,35,town.Planning ? "Mayor plans homes. You welcome guests." :
+                "You place cottages and welcome guests.",15);
+            if(Button(x,y+371,(width-6)/2,"Back",size:16)) { Back(); return; }
+            if(Button(x+(width+6)/2,y+371,(width-6)/2,"Clear goal",false,goal>0 && !Personal,16)) town.SetBedGoal(0);
         }
 
         void DayReport(float x,float y,float width)
@@ -39,7 +86,7 @@ namespace Hills
             Label(x,y+32,width,32,meal,16);
             float col=(width-6)/2;
             bool paged=town.Villagers>8;
-            int first=paged && page==2 ? 8 : 0;
+            int first=paged && page>=2 && (page-1)*8<town.Villagers ? (page-1)*8 : 0;
             int rowHeight=46;
             int end=paged ? Min(first+8,town.Villagers) : town.Villagers;
             for(int i=first;i<end;i++)
@@ -65,8 +112,13 @@ namespace Hills
                 Label(left+41,top+20,col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
             if(Button(x,y+255,paged ? col : width,"Families",size:16)) Open(Panel.Families);
-            if(paged && Button(x+col+6,y+255,col,first!=0 ? "Previous · 1–8" : town.Villagers==9 ? "Next · 9" : $"Next · 9–{town.Villagers}",size:16))
-                page=first==0 ? 2 : 0;
+            if(paged)
+            {
+                int last=Min(end+8,town.Villagers);
+                string next=end==town.Villagers ? "First · 1–8" :
+                    end+1==last ? $"Next · {last}" : $"Next · {end+1}–{last}";
+                if(Button(x+col+6,y+255,col,next,size:16)) page=end==town.Villagers ? 0 : end/8+1;
+            }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :
                 "A bed and supper make villagers happy. Village jobs take 15% less time.";

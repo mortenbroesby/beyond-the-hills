@@ -7,6 +7,8 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+GrowthChecks.Rules();
+if(args.Contains("--growth")) { GrowthChecks.Run(true); GrowthChecks.Run(false); return; }
 FamilyChecks.Run();
 if(args.Contains("--families")) return;
 SupplyShiftChecks.Run();
@@ -22,7 +24,7 @@ if(args.Contains("--flows")) return;
         crowded.ValidHomes() && crowded.ValidSquare() && crowded.Workers.Select(w=>w.Name).Distinct().Count()==33 &&
         crowded.Workers[crowded.Steward].Name=="Liv" && crowded.Workers[crowded.Player].Name=="Runa","Crowded households");
     crowded.StressTest=false;
-    Check(!crowded.ValidSquare(),"Ordinary saves reject extra residents");
+    Check(crowded.ValidSquare() && !crowded.InRoster(Town.FaceSlots),"Shared roster bounds");
     crowded.StressTest=true;
     crowded.Tick(Town.DaySeconds);
     Check(crowded.LastDiners==32 && crowded.LastSupper==32 && crowded.ValidHomes() && crowded.ValidSquare() &&
@@ -32,7 +34,7 @@ if(args.Contains("--flows")) return;
 {
     var founders=new System.Collections.Generic.HashSet<string>();
     var slots=Enumerable.Range(0,19).Where(Town.ResidentFace).ToArray();
-    Check(slots.Length==Town.PopulationLimit,"Stable home and trade slots");
+    Check(slots.Length==Town.BaseResidents,"Stable home and trade slots");
     for(int seed=0;seed<256;seed++)
     {
         var t=Town.NewValley(seed);

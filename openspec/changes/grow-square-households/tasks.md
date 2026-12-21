@@ -10,3 +10,28 @@ The original simulation failed at the second welcome. The regression now checks 
 - Rebuilt all seven new models twice with the existing Node 22 baker, three 0.174.0 and meshoptimizer 0.24.0. The output files matched byte for byte.
 - Unity 6000.3.31f1 Mac player passed `-valleyScenario population` at 390×844 and 844×390. It checked the 19 rigs, housed the eight arrivals, restored Runa and recorded supper for 16 on day nine. Inspected both roster layouts and tool selection. The original `square` scenario passed at 390×844.
 - Strict OpenSpec validation and cumulative coverage checked against origin/main. The scripted run supplied food and timber to isolate growth. Sustaining sixteen through winter and physical phone performance remain player acceptance questions.
+
+## Village economy roadmap · 3c.i
+
+- [x] 3c.i.1 Test and implement the normal roster through 32 and opt-in housing goals, including manual authority and food safeguards.
+- [x] 3c.i.2 Exercise the planner and explicit construction from ordinary starts with no free inputs. Record milestone days, food recovery, save size, replays and any stalls.
+- [x] 3c.i.3 Expose targets, supplies and skills. Check roster, tools, jobs and recovery on desktop and phone layouts.
+- [x] 3c.i.4 Compare stress performance, run Lab and simulation and record remaining milestone opportunities.
+- [ ] 3c.i.5 Record automatic publication and public browser checks.
+
+### Ordinary square comparison
+
+Run `dotnet run --project Tests -c Release -- --growth`. Both start in River Meadow, Easy seed 7 at 09:00. Spend a spare plank at the square and set 32. Welcome available adults individually. Leave the separate birth trial off to isolate invitations. No grants, forced completion or injected residents. The manual policy checks legal sites every ten seconds and orders a second bakery at 24. In a separate run without that order, the same manual layout had 31 residents, 13 loaves and no full reserve on day 40.
+
+| Residents | Mayor day / stored meals / bytes | Manual day / stored meals / bytes |
+| --- | --- | --- |
+| 12 | 9 / 3 / 278932 | 6 / 3 / 305036 |
+| 16 | 13 / 2 / 313500 | 10 / 2 / 327100 |
+| 24 | 21 / 1 / 368766 | 18 / 1 / 368626 |
+| 32 | 29 / 1 / 410123 | 26 / 1 / 411507 |
+
+Bytes are UTF-8 field JSON for the simulation, excluding Unity checkpoint metadata. Every milestone checks one second of identical play after restore and continues from the restored state. At 32 pause the ovens until a shortage. The mayor fed 0 of 32 on the last meal before dawn 31 and the manual valley fed 4 of 32 before dawn 28. Both fed 32 at the next supper after reopening. One layout cannot establish balance across difficulties.
+
+The normal simulation suite covers no goal, explicit delegation, insufficient food, pending orders and visitors. Village Lab `opening.json` against 872cf20 matched all eight Hard cases across five days excluding state hashes. Replay verified all eight and five Lab tests passed. Mac `growth` starts with normal resources and saves on day 29. Both 390×844 and 1280×720 restored the last arrival as builder, paged through all homes and selected that neighbour from Runa’s tool screen. See [the goal](../../../captures/Economy/BedGoal.png) and [the final page](../../../captures/Economy/FullVillage.png).
+
+Six alternating Release `--crowd-profile` runs per build with tiered compilation disabled, 872cf20 then this branch. Median simulation day at 8 residents went from 22.95 to 23.55 ms and at 32 from 161.95 to 163.55 ms. Median 32-person p99 tick went from 102.45 to 101.70 µs. Both allocated 123928 bytes per crowded day. Each build reproduced its own state hash across all six runs. Excluded an overlapping compile and Lab run from timing comparisons. Both layouts passed families, square, population, crowd and resident-cost. Median zoom 12 pose time over 60 samples was 2.69 ms in portrait and 5.26 ms in landscape. These are CPU measurements. Full frame times, physical phone checks and usefulness of the study suggestions remain open for 3c.ii.

@@ -86,6 +86,84 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckGrowth(int step)
+        {
+            if(step==1)
+            {
+                var valley=Town.NewValley(7,mode:Difficulty.Easy);
+                valley.DayTick=Town.DaySeconds*20/4;
+                valley.SetPlanning(true);
+                valley.ReleaseControl();
+                StartValley(null,valley);
+                SelectSite(0,true);
+                PressOrder(MapCommand.BuildSquare);
+                PressOrder(MapCommand.Daily);
+                GuestAction("Families");
+                GuestAction("Growth");
+                GuestAction("32");
+                if(town.BedGoal!=32 || town.Sites.Count!=1) throw new Exception("Housing goal");
+                Shot("Goal");
+            }
+            if(step==2)
+            {
+                GuestAction("Explore Hospitality");
+                if(panel!=Panel.Knowledge || inspected!=Study.Hospitality || town.Learned(inspected))
+                    throw new Exception("Study preview");
+                Map();
+                Deselect();
+            }
+            if(step>=2 && step<=29)
+            {
+                town.Tick(Town.DaySeconds-town.DayTick/20);
+                if(town.VisitorWaiting) town.WelcomeVisitor(false);
+            }
+            if(step==30)
+            {
+                if(town.Villagers!=32 || !town.AssignBuilder(1,31) || !Save())
+                    throw new Exception("Full village "+town.Villagers);
+                StartValley(saved);
+                if(town.StressTest || town.Builder(1)!=town.Workers[31] || town.Player!=32 || town.BedGoal!=32)
+                    throw new Exception("Ordinary save");
+                toast="";
+                Open(Panel.Daily);
+                GuestAction("Next · 9–16");
+                GuestAction("Next · 17–24");
+                GuestAction("Next · 25–32");
+            }
+            if(step==31) Shot("FinalHomes");
+            if(step==32)
+            {
+                GuestAction("First · 1–8");
+                GuestAction("Families");
+                GuestAction("Growth");
+                Shot("Reached");
+            }
+            if(step==33)
+            {
+                GuestAction("Clear goal");
+                GuestAction("Back");
+                if(town.BedGoal!=0 || panel!=Panel.Families) throw new Exception("Clear target");
+                Map();
+                GuideRuna();
+                neighbour=town.Controlled;
+                Open(Panel.Trades);
+                for(int i=0;i<3;i++) GuestAction("Next");
+                GuestAction(town.Workers[31].Name);
+                if(neighbour!=31 || !Personal) throw new Exception("Last tool recipient");
+                toast="";
+            }
+            if(step==34) Shot("FinalTools");
+            if(step==35)
+            {
+                GuestAction("First");
+                Village();
+                Map();
+                world.Size=zoom=12;
+            }
+            if(step==37) Shot("Village");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFamilies(int step)
         {
             switch(step)

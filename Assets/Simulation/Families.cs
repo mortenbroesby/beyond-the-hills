@@ -93,8 +93,22 @@ namespace Hills
             FamilyDay=Day;
         }
 
+        public int BedGoal;
+        static bool ValidGoal(int beds) => beds is 0 or 12 or 16 or 24 or 32;
+        public bool SetBedGoal(int beds)
+        {
+            if(!SquareOpen || !ValidGoal(beds)) return false;
+            BedGoal=beds;
+            return true;
+        }
+
+        public int GoalSuppers => FullSuppers(BedGoal,false);
+        public bool CanExpand => BedGoal>0 && SquareOpen && BedGoal>Beds+PlannedBeds() &&
+            FullSuppers(Math.Min(Beds+2,BedGoal),false)>0;
+
         bool ValidFamilies(ref long claimed)
         {
+            if(!ValidGoal(BedGoal) || (BedGoal!=0 && !SquareOpen)) return false;
             if(Children==null || Adults<1 || Villagers+(VisitorWaiting ? 1 : 0)>Capacity ||
                 (!SquareOpen && (FamilyTrial || Children.Count>0)) || SecureDawns<0 || SecureDawns>1 ||
                 (!FamilyTrial && SecureDawns!=0) || FamilyDay<0 || FamilyDay>Day) return false;

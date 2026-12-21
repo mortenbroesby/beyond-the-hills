@@ -290,7 +290,15 @@ Select the finished hall in Village to lay a square for one spare plank. Two fre
 
 The square checks for a spare bed and stored food at dawn. With eight neighbours and only bread, [four loaves leave one guest short](captures/Economy/ShortWelcome.png). Five feed all nine. A packed supper covers tonight without satisfying the stored food check. **Full suppers** includes that meal and shows up to 14 days.
 
-Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](captures/Economy/GuestPreview.png), then choose **Welcome**. Back leaves the guest waiting, as does a shortage. Prepare beds and meals for one arrival at a time, up to 16 residents plus Runa. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
+Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](captures/Economy/GuestPreview.png), then choose **Welcome**. Back leaves the guest waiting, as does a shortage. Prepare beds and meals for one arrival at a time, up to [32 residents plus Runa](captures/Economy/FullVillage.png). Former neighbours can return after a departure. Sixteen basic cottages house 32. A bread-only supper then takes sixteen loaves.
+
+### Growing the village
+
+Build the square at the hall. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. **Explore** previews a useful study. You still need a staffed school to learn it.
+
+Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. The family trial is optional and separate.
+
+Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.
 
 ### Family growth trial
 

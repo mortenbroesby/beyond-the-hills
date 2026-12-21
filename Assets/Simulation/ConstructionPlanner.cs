@@ -58,7 +58,7 @@ namespace Hills
             int delayed=0;
             for(Kind k=Kind.Woodcutter;k<=Kind.Cottage;k++)
                 if(RebuildAfter[(int)k]>VillageTime) delayed|=1<<(int)k;
-            var choice = planner.Choose(Sites, Beds, Villagers, Day,delayed);
+            var choice = planner.Choose(Sites, Beds, CanExpand ? Math.Max(Villagers,BedGoal) : Villagers, Day,delayed);
             if (choice.Site >= 0)
             {
                 var site = Sites[choice.Site];

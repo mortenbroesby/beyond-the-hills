@@ -818,6 +818,7 @@ namespace Hills
                 "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
+                "growth" => (0,38),
                 "families" => (0,11),
                 "square" => (0,13),
                 "population" => (0,22),
@@ -961,6 +962,7 @@ namespace Hills
                 var action=scenario switch
                 {
                     "hall" => CheckHall(frame),
+                    "growth" => CheckGrowth(frame),
                     "families" => CheckFamilies(frame),
                     "square" => CheckSquare(frame),
                     "population" => CheckPopulation(frame),
