@@ -10,3 +10,7 @@ Every new game SHALL open in Village at 09:00 on Spring 1 independently of const
 #### Scenario: Continue playing
 - **WHEN** the player switches to Runa and restores a later checkpoint
 - **THEN** the saved role, time and construction responsibility resume
+
+#### Scenario: Morning label
+- **WHEN** the clock shows 09:00 in daylight
+- **THEN** the phase reads Morning until 11:00, with no schedule change
