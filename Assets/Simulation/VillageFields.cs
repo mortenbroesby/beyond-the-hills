@@ -36,12 +36,12 @@ namespace Hills
             for(int i=0;i<farm.Beds.Length;i++)
                 if(farm.Beds[i]==Site.NeedsCare && !farm.IsBarley(i)) { dry=i; break; }
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty;
-            if(!Supply.HasSpace(Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=BreadWork.Full; farm.Status="Grain store full"; return; }
-            if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=BreadWork.Stocked; farm.Status="Well stocked"; return; }
+            if(!Supply.HasSpace(Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=SiteActivity.Full; farm.Status="Grain store full"; return; }
+            if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=SiteActivity.Stocked; farm.Status="Well stocked"; return; }
             if(bed<0)
             {
-                farm.Observation=farm.Sown || farm.SowDelay>0 ? BreadWork.Growing :
-                    farm.NextEmpty()<0 ? BreadWork.Resting : BreadWork.Seeds;
+                farm.Observation=farm.Sown || farm.SowDelay>0 ? SiteActivity.Growing :
+                    farm.NextEmpty()<0 ? SiteActivity.Resting : SiteActivity.Seeds;
                 farm.Status=farm.Sown ? "Grain growing" : farm.NextEmpty()<0 ? "Field resting" :
                 farm.SowDelay>0 ? "Spacing sowings" : "Needs grain seeds";
                 return;
@@ -51,7 +51,7 @@ namespace Hills
             bool harvest=job==Work.Harvest;
             bool named=(harvest ? farm.HarvestFace : farm.HutFace)>=0;
             if(named!=appointment) return;
-            farm.Observation=BreadWork.Labour;
+            farm.Observation=SiteActivity.Labour;
             if(named)
             {
                 free=HutWorker(farm,harvest);

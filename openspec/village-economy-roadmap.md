@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. The public player passed **1a** and **1b**. Construction commitments **1c** await publication and an owner playtest. Current focus is **2b.i**, comparing two closed days after a change.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. Current focus is **2b.ii**, tracing construction supplies and fuel.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -33,18 +33,18 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 
 - [x] **1a · Next supper.** One tap from Village shows how many diners can eat, what is missing, full suppers stored and a route to the food chain. Distinguish packed food, food en route and public stores. After 20:00 show the actual meal and the next one separately.
 - [x] **1b · Daily flows.** Show seven completed days of production, consumption and net change for food and materials. Keep partial days and missing history explicit. Separate trade, gifts and losses. Reconcile transfers and odd portions against the real ledger.
-- [ ] **1c · Construction.** Compare free planks and stone with unfinished demand. Show what is delivered, in transit and still needed before confirming another order. Link shortages to the affected projects.
+- [x] **1c · Construction.** Compare free planks and stone with unfinished demand. Show what is delivered, in transit and still needed before confirming another order. Link shortages to the affected projects.
 
 **Pass** when a player with hints off can explain tonight’s shortfall, the recent trend and the cost of the next cottage from a phone or desktop. Include an example where a stocked village is running down and an empty store is recovering.
 
 ## 2. Find and fix the delay
 
-- [ ] **2a** Trace grain → flour → bread → supper. Distinguish worker time spent producing, waiting for inputs, waiting for labour, delivering and blocked by full storage. Separate intentional pauses and stock targets.
+- [x] **2a** Trace grain → flour → bread → supper. Distinguish worker time spent producing, waiting for inputs, waiting for labour, delivering and blocked by full storage. Separate intentional pauses and stock targets.
 - [ ] **2b** Select the actual worker, load or workplace. Let the player change priority or staffing explicitly and compare the next day. Extend the same explanation to timber, stone and fuel.
 
 **Pass** when two identical empty bakeries with different causes lead to different successful actions. Reproduce the [late delivery](../captures/SupperLate.png) and [on-time delivery](../captures/SupperRouted.png) with equal inputs. Measure diners fed, delays and time to identify the cause.
 
-Within 2b, first compare two closed days after a food order. Follow with the timber and stone routes, then fuel when its production rules are available. Measure identification time with a player before accepting this stage.
+The closed-day comparison is live. Verify the supply routes in the public player next. Winter firewood belongs to stage 4. Measure identification time with a player before accepting this stage.
 
 ## 3. Grow a household
 
@@ -92,8 +92,9 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | --- | --- | --- | --- | --- |
 | 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | v170 | Easy packed 8/8 on desktop, Hard covered 0/8 on phone. Both reached Bread report and Goods. |
 | 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) · 180738f | [v170](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50844501168) | Live Chrome at 1280×720 and 390×844 simulated touch reached Trends, planks and back. [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png) in the Mac scenario. |
-| 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | Pending | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Releases #146–149 were superseded and #150 failed export. Verify the next public release.
-| 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | Pending | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Verify public navigation. |
-| 2b.i | [Closed days](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bi) | In review | Pending | [Second oven](../captures/Economy/SecondOvenDays.png) and [mill](../captures/Economy/MillDays.png). Matched priority test shifted two loaves between bakeries without increasing total output. |
+| 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | v179 | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Live woodcutter preview counted one plank and returned to the unconfirmed plan.
+| 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | v179 | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Live Farm → Compare → Details → Bread report passed. |
+| 2b.i | [Closed days](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bi) | [#154](https://github.com/mortenbroesby/beyond-the-hills/pull/154) · 9b87306 | [v179](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50863766879) | [Second oven](../captures/Economy/SecondOvenDays.png) and [mill](../captures/Economy/MillDays.png). Matched priority test shifted two loaves between bakeries without increasing total output. |
+| 2b.ii | [Construction and fuel](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bii) | In review | Pending | [One rack log and no crew](../captures/Economy/MillWithoutLog.png) produced no planks in 40 seconds. One hauler produced two from the same start. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

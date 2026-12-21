@@ -45,6 +45,7 @@ namespace Hills
         }
 
         Kind? projectPlan;
+        int projectPage;
         void ShowProjects(Kind? plan)
         {
             projectPlan=plan;
@@ -79,11 +80,21 @@ namespace Hills
             Label(x,y+210,width,35,report.Timber.Planks>0 ? "Reserve protects the woodcutter and sawmill." :
                 "Delivered and travelling loads already paid for.",14);
             Rule(x,y+247,width);
+            float action=width*.56f;
+            if(Button(x+action+6,y+370,width-action-6,"Supplies",size:16))
+            {
+                projectPage=page;
+                chainKind=report.Left.Stone<0 && report.Left.Planks>=0 ? Kind.Quarry : Kind.Sawmill;
+                chainSite=0;
+                compareShifts=false;
+                Open(Panel.Supplies);
+                return;
+            }
             if(report.Index<0)
             {
                 Label(x,y+263,width,52,"No buildings under construction",18,true,Gold);
                 Label(x,y+313,width,34,projectPlan.HasValue ? "Preview only · No order placed" : "Check costs before you build.",15);
-                if(Button(x,y+369,width,projectPlan.HasValue ? "Back to plan" : "Back to overview",true,size:16)) Back();
+                if(Button(x,y+369,action,projectPlan.HasValue ? "Back to plan" : "Back to overview",true,size:16)) Back();
                 return;
             }
             var s=town.Sites[report.Index];
@@ -106,7 +117,7 @@ namespace Hills
             SiteRow(y+303,"","Here","Moving","Needed",Gold);
             SiteRow(y+324,"Planks",paid.Planks.ToString(),moving.Planks.ToString(),need.Planks.ToString(),Cream);
             SiteRow(y+345,"Stone",paid.Stone.ToString(),moving.Stone.ToString(),need.Stone.ToString(),Cream);
-            if(Button(x,y+370,width,"View site",true,size:16)) SelectSite(report.Index,true);
+            if(Button(x,y+370,action,"View site",true,size:16)) SelectSite(report.Index,true);
         }
     }
 }

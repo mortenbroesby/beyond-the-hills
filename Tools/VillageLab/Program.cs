@@ -73,7 +73,7 @@ static class Program
             var ledger=t.Yesterday;
             var row=new {
                 day, season, planning, residents, beforeSupper, ledger.Diners, ledger.Fed, ledger.Baked,
-                ovenTicks=Enum.GetValues<BreadWork>().ToDictionary(o=>o,ledger.Ticks),
+                ovenTicks=Enum.GetValues<SiteActivity>().Take(WorkplaceShift.FoodSlots).ToDictionary(o=>o,ledger.Ticks),
                 jobSamples=jobs,
                 dawn=new {
                     t.Villagers, t.Beds, t.GrainSeeds, fullSuppers=t.FullSuppers(),

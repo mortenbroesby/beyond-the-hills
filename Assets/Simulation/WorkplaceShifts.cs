@@ -1,0 +1,93 @@
+using System;
+
+namespace Hills
+{
+    // One elapsed tick at a workplace, not hours of labour. A carrier can occupy both ends.
+    public enum SiteActivity
+    {
+        Flour, Labour, Delivery, Baking, Collection, Full, Paused, Target, Stocked, Route,
+        Pickup, Grain, Seeds, Bread, Milling, Fieldwork, Growing, Resting,
+        Logs, Trees, Rack, Cutting, Planting, Sawing, Quarrying, Order, Charcoal, Ore, Burning, Smelting
+    }
+
+    [Serializable]
+    public sealed class WorkplaceShift
+    {
+        public const int FoodSlots=(int)SiteActivity.Resting+1;
+        public const int Slots=(int)SiteActivity.Smelting+1;
+        public int[] Time=new int[Slots];
+        public SiteActivity Last;
+        public int Made;
+        public int Observed
+        {
+            get { int total=0; foreach(int ticks in Time) total+=ticks; return total; }
+        }
+        public int Working => Ticks(SiteActivity.Fieldwork)+Ticks(SiteActivity.Milling)+Ticks(SiteActivity.Baking)
+            +Ticks(SiteActivity.Cutting)+Ticks(SiteActivity.Planting)+Ticks(SiteActivity.Sawing)
+            +Ticks(SiteActivity.Quarrying)+Ticks(SiteActivity.Burning)+Ticks(SiteActivity.Smelting);
+        public int Missing => Ticks(SiteActivity.Seeds)+Ticks(SiteActivity.Grain)+Ticks(SiteActivity.Flour)+Ticks(SiteActivity.Bread)
+            +Ticks(SiteActivity.Logs)+Ticks(SiteActivity.Trees)+Ticks(SiteActivity.Charcoal)+Ticks(SiteActivity.Ore);
+        public int Ticks(SiteActivity state) => Time[(int)state];
+
+        public bool Valid()
+        {
+            if(Made<0 || Made>Town.DaySeconds*20 || Time?.Length!=Slots || (uint)Last>=Slots) return false;
+            int left=Town.DaySeconds*20;
+            foreach(int n in Time)
+            {
+                if(n<0 || n>left) return false;
+                left-=n;
+            }
+            return left==Town.DaySeconds*20 || Ticks(Last)>0;
+        }
+    }
+
+    public partial class Site
+    {
+        public WorkplaceShift Shift=new WorkplaceShift(), PreviousShift=new WorkplaceShift(), EarlierShift=new WorkplaceShift();
+        [NonSerialized] internal SiteActivity? Observation;
+    }
+
+    public partial class Town
+    {
+        static bool Tracked(Site site) => site.HasOrders || site.Complete && Furnace(site.Kind);
+
+        static SiteActivity AtWork(Site site,Worker w)
+        {
+            if(w.Task==Work.Processing) return site.Kind switch {
+                Kind.Bakery=>SiteActivity.Baking, Kind.Quarry=>SiteActivity.Quarrying,
+                Kind.Sawmill=>SiteActivity.Sawing, _=>SiteActivity.Milling };
+            if(w.Task==Work.Fire)
+                return w.X!=site.GateX || w.Z!=site.GateZ || w.Steps!=0 ? SiteActivity.Delivery :
+                    site.Kind==Kind.Kiln ? SiteActivity.Burning : SiteActivity.Smelting;
+            if(w.Task is Work.Chop or Work.Replant)
+                return w.X!=w.PickupX || w.Z!=w.PickupZ || w.Steps!=0 ? SiteActivity.Collection :
+                    w.Task==Work.Chop ? SiteActivity.Cutting : SiteActivity.Planting;
+            if(w.Task is Work.FetchLog or Work.HaulLog || site.Kind==Kind.Woodcutter && w.Task==Work.Out)
+                return SiteActivity.Delivery;
+            if(w.Task is Work.FetchFood or Work.DeliverFood or Work.CarrySheaf || w.Cargo!=Good.None)
+                return SiteActivity.Delivery;
+            if(w.Task is Work.Sow or Work.Harvest or Work.TendField)
+            {
+                var (x,z)=w.Field<2 ? (site.GateX,site.GateZ) : site.BedAt(w.Field);
+                if(w.X==x && w.Z==z && w.Steps==0) return SiteActivity.Fieldwork;
+            }
+            return SiteActivity.Collection;
+        }
+
+        // Named appointments can run before general dispatch. Commit only the final observation.
+        void RecordShifts()
+        {
+            foreach(var s in Sites)
+            {
+                if(!Tracked(s)) continue;
+                if(!s.Observation.HasValue) throw new InvalidOperationException($"Missing {s.Kind} dispatch observation");
+                var state=s.Observation.Value;
+                s.Shift.Last=state;
+                s.Shift.Time[(int)state]++;
+                if(s.Kind==Kind.Bakery) Today.Time[(int)state]++;
+                s.Observation=null;
+            }
+        }
+    }
+}

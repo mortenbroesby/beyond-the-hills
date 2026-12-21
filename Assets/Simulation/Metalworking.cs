@@ -28,10 +28,15 @@ namespace Hills
 
         void StaffFurnace(Site s,int index,Worker free)
         {
-            if(!s.BatchOrdered) { s.Status="Ready for an order"; return; }
+            if(!s.BatchOrdered) { s.Observation=SiteActivity.Order; s.Status="Ready for an order"; return; }
             bool kiln=s.Kind==Kind.Kiln;
-            if(!HasFuel(s.Kind)) { s.Status=kiln?"Needs a hall log":Charcoal<1?"Needs charcoal":"Needs two ore"; return; }
-            if(free==null) { s.Status="Waiting for a worker"; return; }
+            if(!HasFuel(s.Kind))
+            {
+                s.Observation=kiln ? SiteActivity.Logs : Charcoal<1 ? SiteActivity.Charcoal : SiteActivity.Ore;
+                s.Status=kiln?"Needs a hall log":Charcoal<1?"Needs charcoal":"Needs two ore";
+                return;
+            }
+            if(free==null) { s.Observation=SiteActivity.Labour; s.Status="Waiting for a worker"; return; }
             if(kiln)
             {
                 Take(Good.Log,1);
@@ -44,6 +49,7 @@ namespace Hills
                 free.Metal=MetalLoad.Charge;
             }
             s.BatchOrdered=false;
+            s.Observation=SiteActivity.Delivery;
             free.SiteIndex=index;
             free.Task=Work.Fire;
             free.Revision=-1;
@@ -67,6 +73,7 @@ namespace Hills
             if(--w.Timer>0) return;
             w.Cargo=Good.None;
             if(kiln) Today.Consume(Good.Log);
+            s.Shift.Made+=kiln ? 2 : 1;
             w.Metal=kiln ? MetalLoad.Charcoal : MetalLoad.Iron;
             w.GoHome();
             w.Status=kiln?"Returning two charcoal":"Returning iron";

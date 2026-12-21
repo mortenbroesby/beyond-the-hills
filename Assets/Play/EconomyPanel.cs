@@ -155,14 +155,14 @@ namespace Hills
             Label(x,y+113,width,24,$"{meal}   ·   Other changes {Signed(other)}",14);
             Rule(x,y+141,width);
 
-            int Seconds(BreadWork activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
-            BreadWork longest=BreadWork.Flour;
+            int Seconds(SiteActivity activity) => SimulationClock.NormalSeconds(day.Ticks(activity));
+            SiteActivity longest=SiteActivity.Flour;
             for(int i=1;i<day.Time.Length;i++)
-                if(i!=(int)BreadWork.Baking && day.Time[i]>day.Ticks(longest)) longest=(BreadWork)i;
+                if(i!=(int)SiteActivity.Baking && day.Time[i]>day.Ticks(longest)) longest=(SiteActivity)i;
             string reason=ActivityName(longest);
-            Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(BreadWork.Baking)}s",16,true,Gold);
+            Label(x,y+149,width,27,$"Bakery time at 1×   ·   Baking {Seconds(SiteActivity.Baking)}s",16,true,Gold);
             Label(x,y+177,width,27,day.Ticks(longest)>0 ? $"Longest · {reason} ({Seconds(longest)}s)" :
-                day.Ticks(BreadWork.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
+                day.Ticks(SiteActivity.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
             if(Button(x,y+209,width, "Trace bread chain",true,size:16))
             {
                 int dayPage=page;

@@ -297,7 +297,7 @@ namespace Hills
                 OpenBread();
                 RefreshScreen();
                 Press("Trace bread chain");
-                if(town.Sites[1].Shift.Last!=BreadWork.Flour) throw new Exception("Missing flour");
+                if(town.Sites[1].Shift.Last!=SiteActivity.Flour) throw new Exception("Missing flour");
                 Shot("FlourWait");
             }
             if(step==4)
@@ -314,7 +314,7 @@ namespace Hills
                 OpenBread();
                 RefreshScreen();
                 Press("Trace bread chain");
-                if(town.Sites[1].Shift.Last!=BreadWork.Labour) throw new Exception("Missing labour");
+                if(town.Sites[1].Shift.Last!=SiteActivity.Labour) throw new Exception("Missing labour");
                 Shot("LabourWait");
             }
             if(step==6)
@@ -325,7 +325,7 @@ namespace Hills
                 OpenBread();
                 RefreshScreen();
                 Press("Trace bread chain");
-                if(town.Sites[1].Shift.Last!=BreadWork.Delivery || town.Sites[2].Shift.Last!=BreadWork.Flour)
+                if(town.Sites[1].Shift.Last!=SiteActivity.Delivery || town.Sites[2].Shift.Last!=SiteActivity.Flour)
                     throw new Exception("Competing bakeries");
                 Shot("IncomingFlour");
             }
@@ -401,6 +401,87 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckSupplies(int step)
+        {
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing button: "+caption));
+                RefreshScreen();
+            }
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.Sites.Add(new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false});
+                town.Sites.Add(new Site{Kind=Kind.Sawmill,X=-4,Z=-1,Complete=true});
+                town.Sites.Add(new Site{Kind=Kind.Quarry,X=5,Complete=true,StockTarget=2});
+                town.Sites.Add(new Site{Kind=Kind.Kiln,Z=-5,Complete=true});
+                town.SetStock(Good.Stone,2);
+                town.SetStock(Good.Log,0);
+                town.SetStock(Good.Plank,0);
+                town.Sites[1].Stores[(int)Good.Log]=1;
+                town.SetHaulers(0);
+                Advance(4);
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Projects");
+                Press("Supplies");
+                if(panel!=Panel.Supplies || chainKind!=Kind.Sawmill || town.Sites[2].Shift.Last!=SiteActivity.Logs ||
+                    town.Tutorial!=Lesson.Off || Personal) throw new Exception("Missing sawmill diagnosis");
+                Shot("MillWithoutLog");
+            }
+            if(step==2) { Press("Logs"); Shot("OccupiedRack"); }
+            if(step==3) { Press("Kiln"); Shot("KilnFuel"); }
+            if(step==4) { Press("Stone"); Shot("StoneTarget"); }
+            if(step==5)
+            {
+                Press("Logs");
+                Press("View site");
+                if(site!=1 || town.CrewSize!=0 || town.Priority!=0) throw new Exception("Supplier selection");
+                PressOrder(MapCommand.MoreHauling);
+                if(town.CrewSize!=1) throw new Exception("Hire a porter from the rack");
+                Map();
+                Advance(.05f);
+                ShowProjects(null);
+                RefreshScreen();
+                Press("Supplies");
+                if(town.Sites[2].Shift.Last!=SiteActivity.Delivery) throw new Exception("Assigned delivery");
+                Shot("MillHaul");
+            }
+            if(step==6)
+            {
+                Map();
+                Advance(40);
+                ShowProjects(null);
+                RefreshScreen();
+                Press("Supplies");
+                if(town.Available(Good.Plank)!=2) throw new Exception("Missing planks");
+                Shot("MillSupplied");
+            }
+            if(step==7)
+            {
+                Map();
+                Advance(2*Town.DaySeconds);
+                ShowProjects(null);
+                RefreshScreen();
+                Press("Supplies");
+                Press("Planks");
+                Press("Compare");
+                if(town.Sites[2].EarlierShift.Made!=2 || town.Sites[2].PreviousShift.Made!=0)
+                    throw new Exception("Compare mill output");
+                Shot("SawDays");
+            }
+            if(step==8)
+            {
+                Press("Stone");
+                Press("View site");
+                if(site!=3 || Personal || town.Sites[3].StockTarget!=2) throw new Exception("Inspect exact quarry");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckProjects(int step)
         {
             void Press(string caption)
@@ -429,6 +510,10 @@ namespace Hills
             }
             if(step==3)
             {
+                Press("Supplies");
+                if(panel!=Panel.Supplies || chainKind!=Kind.Quarry) throw new Exception("Trace missing stone");
+                Press("Logs");
+                Press("Projects");
                 Press("Back to plan");
                 if(panel!=Panel.Map || tool!=Tool.Place || target!=new Vector2Int(-5,0) || planFacing!=1 ||
                     town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Preserve plan");
@@ -467,7 +552,9 @@ namespace Hills
             if(step==6)
             {
                 Press("›");
-                if(page!=1) throw new Exception("Browse paused sites");
+                Press("Supplies");
+                Press("×");
+                if(panel!=Panel.Projects || page!=1) throw new Exception("Browse paused sites");
                 Shot("PausedProject");
             }
             if(step==7)
@@ -725,6 +812,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "chain" => (0,15),
+                "supplies" => (0,10),
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
@@ -877,6 +965,7 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
                     "chain" => CheckChain(frame),
+                    "supplies" => CheckSupplies(frame),
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
