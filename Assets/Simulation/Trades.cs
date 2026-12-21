@@ -154,31 +154,31 @@ namespace Hills
             s.Status=w.Status=other.Status="Sharing a loaf";
         }
 
-        int HallBookings()
+        int InboundLogs()
         {
-            int n=0;
-            foreach(var w in Workers) if(w.Task==Work.FetchHall) n++;
-            return n;
+            int logs=0;
+            foreach(var w in Workers)
+                if(w.Task==Work.FetchHall) logs++;
+                else if(w.Task==Work.Back && w.Cargo==Good.Log) logs+=w.LoadCount;
+            return logs;
         }
 
-        int HallRoom()
-        {
-            int room=SpaceFor(Good.Log)-HallBookings();
-            foreach(var w in Workers)
-                if(w.Task==Work.Back && w.Cargo==Good.Log) room-=w.LoadCount;
-            return room;
-        }
+        int HallRoom() => SpaceFor(Good.Log)-InboundLogs();
+
+        bool NeedsHeatDelivery => HeatingTrial && HallReady && HeatTarget>Available(Good.Log)+InboundLogs() && HallRoom()>0;
 
         void DispatchHall()
         {
-            if(Haulers==0 || !HallPriority) return;
-            int index=PostIndex;
+            if(Haulers==0) return;
+            bool post=HallPriority;
+            if(!post && !NeedsHeatDelivery) return;
+            int index=post ? PostIndex : 0;
             foreach(var w in Workers)
             {
                 if(w.Task!=Work.Idle) continue;
                 int slot=FreeHaulSlot(w);
                 if(slot==0) continue;
-                if(HallRoom()<=0) break;
+                if(HallRoom()<=0 || (!post && !NeedsHeatDelivery)) break;
                 Site source=null;
                 for(int order=0;order<Sites.Count;order++)
                 {
@@ -194,7 +194,8 @@ namespace Hills
                 w.PickupX=source.X;
                 w.PickupZ=source.Z;
                 w.Revision=-1;
-                Sites[index].Status=w.Status="Collecting for hall";
+                if(post) Sites[index].Status=w.Status="Collecting for hall";
+                else w.Status="Fetching firewood";
             }
         }
 
@@ -203,7 +204,8 @@ namespace Hills
             var shed=LogSource(w);
             if(shed==null || shed.Suspended || shed.Logs==0 || HallRoom()<0) { w.GoHome(); return; }
             if(!Walk(w,shed.GateX,shed.GateZ)) return;
-            w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && HallRoom()>0;
+            w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && HallRoom()>0 &&
+                (w.SiteIndex!=0 || NeedsHeatDelivery);
             w.Cargo=Good.Log;
             shed.Stores[(int)Good.Log]-=w.LoadCount;
             w.GoHome();
@@ -221,6 +223,11 @@ namespace Hills
             {
                 if(w.DeliverBunks && !FurnitureTrip(w)) return false;
                 if(!FurnitureTrip(w) && w.Task!=Work.Gather && w.Task!=Work.FetchHall) continue;
+                if(w.Task==Work.FetchHall && w.SiteIndex==0)
+                {
+                    if(w.Cargo!=Good.None || LogSource(w)==null) return false;
+                    continue;
+                }
                 if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count) return false;
                 var s=Sites[w.SiteIndex];
                 if(!s.Complete || s.Suspended) return false;

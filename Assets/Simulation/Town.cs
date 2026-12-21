@@ -483,13 +483,7 @@ namespace Hills
         public bool CanDeliverLog(Site s)
         {
             if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
-            if(s.Kind==Kind.Warehouse)
-            {
-                int spaceLeft=SpaceFor(Good.Log);
-                foreach(var carrier in Workers)
-                    if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft-=carrier.LoadCount;
-                return spaceLeft>HallBookings();
-            }
+            if(s.Kind==Kind.Warehouse) return HallRoom()>0;
             if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
             int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : MillCapacity)-s.Logs;
             int index=Sites.IndexOf(s);

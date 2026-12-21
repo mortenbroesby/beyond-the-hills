@@ -94,8 +94,38 @@ namespace Hills
             if(Button(x+(width+6)/2,y+371,(width-6)/2,"Clear goal",false,goal>0 && !Personal,16)) town.SetBedGoal(0);
         }
 
+        const int HeatPage=5; // Pages 2–4 hold additional diners.
+
+        void HeatingReport(float x,float y,float width)
+        {
+            int need=town.HeatDemand, logs=town.Available(Good.Log), goal=town.HeatTarget;
+            bool on=town.HeatingTrial;
+            Label(x,y,width,32,on ? "Winter fires · trial on" : "Winter fires · trial off",20,true,Gold);
+            Label(x,y+36,width,34,need==0 ? "No occupied cottages yet" :
+                $"{need} {(need==1 ? "log" : "logs")} per winter supper",18,true);
+            Label(x,y+73,width,48,"One log warms two occupied cottages, or four with insulating furniture.",15);
+            Rule(x,y+127,width);
+            Label(x,y+134,width,34,goal>0 ? $"Firewood · {Min(logs,goal)} / {goal} logs" :
+                $"{logs} logs in shared stores",18,true,Gold);
+            Label(x,y+171,width,49,goal>logs ? town.Haulers==0 ? "Assign a hauler to bring logs from a woodcutter." :
+                "Keep a woodcutter running and leave space for logs in storage." :
+                "From autumn, haulers set aside up to three nights before milling.",15);
+            Rule(x,y+227,width);
+            Label(x,y+234,width,31,town.LastHeatNeed>0 ?
+                $"Last supper · {town.LastHeatUsed} / {town.LastHeatNeed} logs burned" : "Fires are lit at winter supper",16,true,Gold);
+            Label(x,y+268,width,50,town.Mode==Difficulty.Easy ? "Easy · Cold nights carry no penalty." :
+                town.ColdWork ? "Cold night · Heat the next supper to restore the work bonus." :
+                "A cold night pauses the happy work bonus until homes are warm.",15);
+            Label(x,y+322,width,34,Personal ? "Village manages the reserve." : !town.HallReady ? "Finish the village hall first." :
+                on ? "Stop to release the logs for workshops." : "Starting will reserve shared logs.",14);
+            if(Button(x,y+366,96,"Seasons",size:15)) { Back(); return; }
+            if(Button(x+102,y+366,width-102,on ? "Stop heating trial" : "Start heating trial",
+                true,!Personal && town.HallReady,16)) town.HeatingTrial=!on;
+        }
+
         void DayReport(float x,float y,float width)
         {
+            if(page==HeatPage) { HeatingReport(x,y,width); return; }
             if(page==1) { SeasonReport(x,y,width); return; }
             bool smoking=town.Learned(Study.Smoking);
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
@@ -144,6 +174,7 @@ namespace Hills
             }
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :
+                town.ColdWork ? "Cold homes. Open Seasons to restore the 15% work bonus." :
                 "A bed and supper make villagers happy. Village jobs take 15% less time.";
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
@@ -182,7 +213,9 @@ namespace Hills
             Label(x,y+287,width,26,$"Winter growth · {town.WinterRate}% of normal",16,true,Gold);
             Label(x,y+313,width,45,meals<2 ? "Fish or bake bread to build reserves. Crops survive the cold." :
                 "Crops survive the cold. Keep tending fields and collect ripe food.",15);
-            if(Button(x,y+366,width,"Daily life",size:16)) page=0;
+            float half=(width-6)/2;
+            if(Button(x,y+366,half,"Daily life",size:16)) page=0;
+            if(Button(x+half+6,y+366,half,"Winter fires",true,size:16)) page=HeatPage;
         }
 
         // Guide the player to a useful spot. The normal tools still confirm every order.

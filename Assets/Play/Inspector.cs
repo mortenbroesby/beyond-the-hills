@@ -87,7 +87,9 @@ namespace Hills
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
-                    (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" : town.Happiness(worker)==100 ? "15% less village work time" : "Needs a bed and supper"),16,true);
+                    (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" :
+                    town.Happiness(worker)<100 ? "Needs a bed and supper" :
+                    town.ColdWork ? "Cold night · Work bonus paused" : "15% less village work time"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(worker.Adventurer)
                 {

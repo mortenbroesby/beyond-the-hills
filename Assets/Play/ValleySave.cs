@@ -33,6 +33,7 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
+                    t.LastHeatNeed<0 || t.LastHeatNeed>(t.Capacity+1)/2 || t.LastHeatUsed<0 || t.LastHeatUsed>t.LastHeatNeed ||
                     t.LastDiners<0 || t.LastDiners>t.Capacity || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
                     t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||

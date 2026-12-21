@@ -7,6 +7,9 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+WinterChecks.Run();
+if(args.Contains("--winter-year")) { WinterChecks.Year(); return; }
+if(args.Contains("--winter")) return;
 MilestoneChecks.Costs();
 if(args.Contains("--milestones")) { MilestoneChecks.Run(); return; }
 if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }

@@ -498,7 +498,7 @@ namespace Hills
         public int Happiness(Worker w) => w.Adventurer ? 100 : (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
         public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
-        int VillageWork(Worker w,int ticks) => Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
+        int VillageWork(Worker w,int ticks) => !ColdWork && Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
 
         // A warning is a whole dawn of notice. Only one person can leave at
         // the next review, and nobody abandons a job or a load in transit.
@@ -652,6 +652,7 @@ namespace Hills
             {
                 DayTick = 0;
                 Day++;
+                if(CurrentSeason==Season.Spring) LastHeatNeed=LastHeatUsed=0;
                 if(History.Count==7) History.RemoveAt(6);
                 History.Insert(0,Today);
                 Today=new EconomyDay();
@@ -666,6 +667,7 @@ namespace Hills
             }
             if (DayTick == SupperTick)
             {
+                HeatHomes();
                 LastDiners=Villagers;
                 var meal=NextSupper();
                 Fish-=meal.Fish;

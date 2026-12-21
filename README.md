@@ -36,6 +36,10 @@ Tap the clock as Runa or in Village, then **Seasons**. The [outlook](captures/Se
 
 Each season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
+With a completed hall, open **Seasons → Winter fires → Start heating trial** in Village. From autumn, haulers bring logs from woodcutters for up to three nights before sawmills and kilns take their share. No hauling post is needed. With three logs in the reserve you can stop the trial to release them for planks. Personal withdrawals and crafting can still draw on the reserve.
+
+At winter supper one log heats two occupied cottages, or four with insulating furniture. The village rounds up once. A shortage pauses the 15% happy work bonus on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
+
 | Spring | Summer | Autumn | Winter |
 | --- | --- | --- | --- |
 | ![Spring meadow](captures/Seasons/Spring.png) | ![Summer forest](captures/Seasons/Summer.png) | ![Golden birches](captures/Seasons/Autumn.png) | ![Winter snow](captures/Seasons/Winter.png) |
