@@ -201,7 +201,14 @@ namespace Hills
             Map();
             Deselect();
             FocusResident();
-            if(changed && !town.Workers[town.Controlled].Adventurer) town.CarryOn();
+            if(changed && !town.Workers[town.Controlled].Adventurer && !town.IsForager(town.Workers[town.Controlled]))
+                town.CarryOn();
+        }
+
+        void ResumeJob()
+        {
+            RequestVillage();
+            town.ReleaseControl();
         }
 
         // Leave headroom for the resident at every bearing.

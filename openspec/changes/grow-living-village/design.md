@@ -1,0 +1,25 @@
+# The Living Village
+
+Follow decisions 16–20 and 27 in the [game design](../../../game-design.md). The reference journey starts with a real seed and ends with a villager eating bread. Repeat it with automatic planning and with personal intervention at each station. Leave combat, winter and a replacement economy outside this epic.
+
+## People before errands
+
+Separate a durable workplace appointment from the job in progress and the player's temporary focus. Use one identity per worker across roster changes. For the first milestone retain the existing hut face. An empty-handed forager yields immediately. A loaded forager finishes the short trip to the hut before personal movement begins. While controlled, pause new hut orders and show the reason. A handback returns the same worker to the next eligible shift. Switching people counts as handback. Explicit replacement, suspension, demolition and departure retain their existing authority. No secret substitute or auto-resumption of temporary personal orders. A blocked or removed destination keeps the existing safe return path.
+
+Begin with named forager, then fisherman. Extend appointments to woodcutter, forester, farmer, harvester, hauler, builder, miller and baker. Retain automatic employment and rotation for unassigned jobs. Name the worker and show the current task, skill, workplace and reason for waiting in the inspector.
+
+## One loaf
+
+Follow field → farmhouse → mill → bakery → supper. Count each load in one place. Reserve reachable demand, pick up at the source, deliver to the customer, then release the reservation. Prefer local consumption and use eligible public stores for surplus. Respect private chests and seed, meal and building reserves. Keep existing [delivery constraints](../develop-village-economy/specs/local-supply/spec.md). Compare equal days with long and short routes, then with a road. Small settlements remain viable without a post.
+
+Village players drag fields, assign workers and choose crops and replanting. Personal players hoe, select seeds and tap or hold to plant. Share plots, costs and growth. Trial quick turnips, hardy barley, bread wheat, slow high-yield potatoes, textile flax and medicinal herbs. Preserve a useful manual garden.
+
+Show actual piles, baskets, mill sacks, bakery smoke, carried goods, construction deliveries and forge activity. Observe a shift without menus. Liv manages defaults. Expose optional production and hauling priorities, daily rates and stock targets for logs, planks, grain, bread and fish. Let players diagnose yesterday’s shortage and compare tomorrow.
+
+## A home worth returning to
+
+Let practice, traits, relationships, equipment, happiness and housing influence work modestly. Compare woodland, arable, mountain and fishing starts. Preserve inland food options and ordinary river rules. Trade by harbour can cover shortages later. Trial a grove with new seeds, a forgotten forge with tool recipes, a lake spirit revealing fishing grounds, an orchard, a local rune bonus and monastery herbs. Rewards require a player decision and persist after return. Balance values and art remain subject to playtests and the existing art review.
+
+## Personal controls
+
+Village is an overview, so preserve it as a way to check the settlement without dismissing the worker. Offer Resume job beside Choose work when an appointed forager is idle. Leave other residents' default routines intact.

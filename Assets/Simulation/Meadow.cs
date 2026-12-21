@@ -84,10 +84,9 @@ namespace Hills
             if (Controlled == index) return true;
             ReleaseControl();
             Controlled = index;
-            ReleaseHut(Workers[index]);
             Worker w = Workers[index];
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
-            if (w.Task == Work.Recover) return true;
+            if (w.Task == Work.Recover || (w.Task==Work.Forage && w.Basket)) return true;
             if (Travelling(w)) { RecallHero(); return true; }
             w.GoHome();
             if (w.Cargo == Good.None && w.Metal==MetalLoad.None && !w.Catch && !w.Basket && !w.BorrowedHammer) BeginManual(w);
