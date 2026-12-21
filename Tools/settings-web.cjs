@@ -18,6 +18,7 @@ async function exercise(browser, phone) {
     if (phone) await page.touchscreen.tap(x,y)
     else {
       await page.mouse.click(x,y,{delay:180})
+      await settle()
       await page.mouse.move(1,1)
     }
     await settle()
