@@ -11,11 +11,14 @@ namespace Hills
         {
             public float X,Z,AimX,AimZ;
             public int Health=3,Windup,Recovery,Counter;
-            public bool Taken,Quake;
+            public bool Taken,Quake,Venom;
+            public int RecoveryTicks => Kind==Species.Warden ? 14 : 26;
+            public bool Armoured => Kind!=Species.Spider && Recovery==0;
             public Species Kind;
             public int Maximum => Kind==Species.Spider ? 2 : Kind==Species.Warden ? 6 : 3;
             public string Name => Kind==Species.Spider ? "Spider" : Kind==Species.Warden ? "Warden" : "Troll";
             public float Radius => Quake ? 2.45f : Kind==Species.Spider ? 1.13f : 1.48f;
+            public bool Covers(float x,float z) => Distance(x-AimX,z-AimZ)<=Radius;
             public float Range(float x,float z) => Distance(x-X,z-Z);
         }
         public enum Species { Troll, Spider, Warden }
@@ -58,6 +61,14 @@ namespace Hills
                 return target;
             }
         }
+        public Monster VenomPool
+        {
+            get
+            {
+                foreach(var g in Guards) if(g.Venom) return g;
+                return null;
+            }
+        }
         public Monster Ore
         {
             get
@@ -85,22 +96,25 @@ namespace Hills
         public bool Ready => Active && CopperTicks==0 && Thrust==0 && Guard==0;
         public bool InReach => Enemy!=null && Enemy.Range(X,Z)<=2.1f;
         public bool CanUse => Ready && (NearSpring ? Health<100 || Stamina<100 :
-            AtVault ? !ChestOpen : InReach && Stamina>=20);
+            AtVault ? !ChestOpen : InReach && !Enemy.Armoured && Stamina>=20);
         public string Name => NearSpring ? "Hidden spring" : Z<-7 && X>5 ? "Treasure hall" :
             Z>7 ? "Troll cave" : "Stone galleries";
         public string ActionLabel => NearSpring ? "Drink" : AtVault ?
-            (ChestOpen ? "Opened" : $"Take {Prize}") : Enemy?.Counter>0 ? "Counter!" : "Thrust";
+            (ChestOpen ? "Opened" : $"Take {Prize}") : Enemy?.Armoured==true ? "Braced" : Enemy?.Counter>0 ? "Counter!" : "Thrust";
         public string Hint => Enemy?.Windup>0 && Enemy.Quake ? "Quake · run out of red!" :
             Guard>0 ? "Guard raised" : Enemy?.Windup>0 ?
                 (Enemy.Kind==Species.Spider ? "Venom · move or guard!" : "Step out of red or guard!") :
+            VenomPool?.Covers(X,Z)==true ? "Venom · leave the pool!" :
+            Enemy!=null && Stamina<20 ? "Rest to recover stamina" :
             Enemy?.Counter>0 ? "Counter now · double damage" :
+            Enemy?.Armoured==true ? "Bait a swing · then strike" :
+            Enemy?.Recovery>0 && InReach ? "Exposed · strike now!" :
             NearSpring ? "Spring · restore health and stamina" :
             NearChest && Cleared<2 ? "Chest locked · defeat both trolls" :
             CanChallenge ? "Take 12 coins or face the warden" :
             AtVault && !ChestOpen ? $"Chest unlocked · {Prize} coins" :
             Trial==Challenge.Fighting && Enemy==null ? "Warden awake · retreat leaves 6" :
-            Enemy!=null ? (Stamina<20 ? "Rest to recover stamina" :
-                InReach ? "Thrust in reach" : "Close in with your spear") :
+            Enemy!=null ? (InReach ? "Thrust in reach" : "Close in with your spear") :
             Ore!=null ? "Two ore · take now or return later" :
             ChestOpen ? $"Treasure claimed · {Prize} coins" :
             Z>7 ? "Follow the amber stones" : "Blue · spring     Gold · treasure";
@@ -191,17 +205,25 @@ namespace Hills
                 {
                     if(--g.Windup==0)
                     {
-                        if(Distance(X-g.AimX,Z-g.AimZ)<=g.Radius)
+                        if(g.Covers(X,Z))
                         {
-                            if(blocking && !g.Quake) g.Counter=23;
+                            if(blocking && !g.Quake) g.Counter=Math.Min(23,g.RecoveryTicks);
                             else Health=Math.Max(0,Health-(g.Quake ? 40 : g.Kind==Species.Spider ? 16 : 25));
                         }
                         Guard=0;
-                        g.Recovery=26;
+                        g.Venom=g.Kind==Species.Spider && g.Counter==0;
+                        g.Recovery=g.RecoveryTicks;
                     }
                     continue;
                 }
-                if(g.Recovery>0) { g.Recovery--; continue; }
+                if(g.Recovery>0)
+                {
+                    g.Recovery--;
+                    if(g.Venom && (g.Recovery==16 || g.Recovery==6) && g.Covers(X,Z))
+                        Health=Math.Max(0,Health-8);
+                    if(g.Recovery==0) g.Venom=false;
+                    continue;
+                }
                 float range=g.Range(X,Z);
                 bool spider=g.Kind==Species.Spider;
                 bool quake=g.Kind==Species.Warden && !g.Quake;
@@ -287,6 +309,12 @@ namespace Hills
                 }
             }
             if(Cave.Health>0) return;
+            var hero=Workers[Adventurer];
+            hero.X=Sites[0].GateX;
+            hero.Z=Sites[0].GateZ;
+            hero.OffsetX=hero.OffsetZ=hero.DeltaX=hero.DeltaZ=0;
+            hero.ClearPreviousFoot();
+            HasTarget=false;
             Cave.Defeated=true;
             LeaveCave();
         }
@@ -334,6 +362,7 @@ namespace Hills
                 if(g.Health==0)
                 {
                     g.Windup=g.Recovery=0;
+                    g.Venom=false;
                     if(g.Kind==TrollCave.Species.Warden) c.Trial=TrollCave.Challenge.Won;
                     if(g.Kind==TrollCave.Species.Spider) Coins+=Math.Min(3,int.MaxValue-Coins);
                 }
@@ -352,7 +381,8 @@ namespace Hills
                 if(g==null || g.Kind!=TrollCave.KindAt(i) || !Open(g.X,g.Z) || g.Health<0 || g.Health>g.Maximum ||
                     (g.Taken && (g.Health>0 || g.Kind!=TrollCave.Species.Troll)) ||
                     (g.Quake && g.Kind!=TrollCave.Species.Warden) ||
-                    g.Windup<0 || g.Windup>(g.Quake ? 22 : g.Kind==TrollCave.Species.Spider ? 16 : 14) || g.Recovery<0 || g.Recovery>26 ||
+                    g.Windup<0 || g.Windup>(g.Quake ? 22 : g.Kind==TrollCave.Species.Spider ? 16 : 14) || g.Recovery<0 || g.Recovery>g.RecoveryTicks ||
+                    (g.Venom && (g.Kind!=TrollCave.Species.Spider || g.Recovery==0 || g.Counter>0)) ||
                     g.Counter<0 || g.Counter>g.Recovery || !Open(g.AimX,g.AimZ) ||
                     (g.Windup>0 && g.Recovery>0) || (g.Health==0 && g.Windup+g.Recovery>0)) return false;
             }

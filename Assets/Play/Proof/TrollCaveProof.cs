@@ -121,6 +121,13 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckCall(string clip)
+        {
+            foreach(var source in world.GetComponentsInChildren<AudioSource>())
+                if(source.clip && source.clip.name==clip && source.clip.samples>0) return;
+            throw new Exception("Missing monster warning "+clip);
+        }
+
         ProofAction CheckTrollCave()
         {
             void Press(string caption)
@@ -148,6 +155,7 @@ namespace Hills
             }
             void Fight()
             {
+                int before=town.Cave.Health;
                 if(!town.CaveGuard()) throw new Exception("Guard");
                 Advance(.45f);
                 UseSpearOrCollect();
@@ -155,7 +163,7 @@ namespace Hills
                 Advance(.5f);
                 UseSpearOrCollect();
                 Advance(.5f);
-                if(town.Cave.Health!=100 || town.Cave.Ore==null) throw new Exception("Troll battle");
+                if(town.Cave.Health!=before || town.Cave.Ore==null) throw new Exception("Troll battle");
             }
             switch(frame)
             {
@@ -181,7 +189,9 @@ namespace Hills
                     Shot("CaveEntrance");
                     break;
                 case 566:
+                    nature=true;
                     Meet(0,2);
+                    CheckCall("TrollGrowl");
                     if(!Save() || !saved.Town.Cave.Active) throw new Exception("Cave checkpoint");
                     Shot("TrollGuard");
                     break;
@@ -218,7 +228,14 @@ namespace Hills
                     for(int i=0;i<50 && spider.Windup<10;i++) town.Tick(.05f);
                     Advance(.05f);
                     if(spider.Windup==0) throw new Exception("Venom warning");
-                    Shot("CaveSpider");
+                    CheckCall("SpiderHiss");
+                    if(scenario=="vault")
+                    {
+                        Advance(spider.Windup*.05f+.001f);
+                        if(town.Cave.VenomPool!=spider) throw new Exception("Missing venom pool");
+                        Shot("VenomPool");
+                    }
+                    else Shot("CaveSpider");
                     break;
                 case 571:
                     int purse=town.Coins;
@@ -250,13 +267,23 @@ namespace Hills
                     if(!town.Cave.Enemy.Quake || town.Cave.Enemy.Windup==0 || town.CanCaveGuard)
                         throw new Exception("Quake warning");
                     if(!Save()) throw new Exception("Warden checkpoint");
+                    CheckCall("VaultRoar");
                     Shot("VaultQuake");
                     break;
                 case 574 when scenario=="vault":
                     StartValley(saved);
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
-                    Back();
-                    if(!saved.Town.ValidCave() || saved.Town.Cave.Prize!=6) throw new Exception("Vault retreat");
+                    paused=false;
+                    var boss=town.Cave.Guards[TrollCave.Warden];
+                    for(int i=0;i<100 && (boss.Quake || boss.Windup==0);i++) town.Tick(.05f);
+                    Advance(.05f);
+                    CheckCall("WardenSnarl");
+                    Advance(15);
+                    var runa=town.Workers[town.Adventurer];
+                    if(panel!=Panel.Map || !saved.Town.ValidCave() || !saved.Town.Cave.Defeated ||
+                        saved.Town.Cave.Prize!=6 || runa.Ore!=4 || runa.FootX!=town.Sites[0].GateX || runa.FootZ!=town.Sites[0].GateZ)
+                        throw new Exception($"Defeat panel={panel} saved={saved.Town.Cave.Defeated} prize={saved.Town.Cave.Prize} ore={runa.Ore} at {runa.FootX},{runa.FootZ}");
+                    Shot("CaveReturn");
                     break;
                 case 572:
                     int coins=town.Coins;

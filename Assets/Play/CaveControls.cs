@@ -37,8 +37,11 @@ namespace Hills
             world.HideCave();
             Map();
             if(town.Cave.FromMap) Village();
+            if(town.Cave.Defeated) world.Focus(town.Sites[0].GateX,town.Sites[0].GateZ);
             paused=false;
-            if(Save()) Notice(lost ? "6 coins remain in the chest" : town.Cave.Defeated ? "Driven back · Your pack is safe" :
+            if(Save()) Notice(town.Cave.Defeated ?
+                (lost ? "Back at base · Pack safe · 6 in chest" : "Back at base · Pack safe") :
+                lost ? "6 coins remain in the chest" :
                 town.Cave.ChestOpen ? "Troll cave cleared" :
                 town.Cave.FromMap ? "Back in the valley · Progress saved" : "Back at the arch · Progress saved");
         }

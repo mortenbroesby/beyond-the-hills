@@ -555,7 +555,7 @@ namespace Hills
             if(panel==Panel.Cave)
             {
                 if(!town.Cave.Active) EndExpedition();
-                else world.CaveFrame(town.Cave,paused ? 0 : dt,reduced);
+                else world.CaveFrame(town.Cave,paused ? 0 : dt,reduced,nature);
             }
         }
 
