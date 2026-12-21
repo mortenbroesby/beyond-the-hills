@@ -23,3 +23,9 @@ Runa SHALL be able to trade, access contracts and visit the independent post fro
 #### Scenario: Out of range
 - **WHEN** Runa is outside interaction range or cannot act
 - **THEN** the merchant cannot transfer goods or accept a contract
+
+### Requirement: Preserve workplace actions
+Personal inspections SHALL retain access to a workplace’s existing orders and staffing alongside entry.
+#### Scenario: Inspect and enter
+- **WHEN** Runa chooses Workplace from a building inspection
+- **THEN** the existing work controls appear without changing roles and closing them returns to the entry controls for the same building
