@@ -22,7 +22,7 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 ## First valley
 
-Tap the curved arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
+While walking as Runa, the [two curved arrows](captures/RunaWalkingPhone.png) sit immediately left of the sickle above the quick slots. Tap the arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start in Village** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
