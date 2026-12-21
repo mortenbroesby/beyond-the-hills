@@ -55,7 +55,7 @@ namespace Hills
                 false => "You decide what to build and when.",
                 _ => "Plan construction yourself or let a mayor grow the village."
             },16);
-            Label(x+6,y+324,width-12,28,"Change anytime in Village council.",15,true,Cream);
+            Label(x+6,y+324,width-12,28,"Change who builds under Mayor.",15,true,Cream);
             if(Button(x+12,y+364,90,"Maps",size:16)) Back();
             if(Button(x+110,y+364,width-122,"Start as Runa",true,appointMayor.HasValue))
                 BeginValley(appointMayor.Value);

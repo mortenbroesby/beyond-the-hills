@@ -498,6 +498,8 @@ namespace Hills
                 Take(Good.Bread,meal.Loaves);
                 Today.Supper+=meal.Loaves;
                 LastSupper=meal.Served;
+                Today.Diners=LastDiners;
+                Today.Fed=LastSupper;
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.

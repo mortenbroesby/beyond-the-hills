@@ -39,10 +39,10 @@ namespace Hills
                 case 252: Shot("IronLesson"); break;
                 case 253:
                     if(!town.Equip(Gear.Pickaxe)) throw new Exception("Lesson pickaxe");
-                    Advance(36);
+                    Advance(38);
                     town.Suspend(1);
-                    if(town.NextOrder().Site!=1 || !Personal) throw new Exception("Council focus");
-                    Open(Panel.Council);
+                    if(town.NextOrder().Site!=1 || !Personal) throw new Exception("Mayor focus");
+                    Open(Panel.Mayor);
                     break;
                 case 255: Shot("Plan"); break;
                 case 256:

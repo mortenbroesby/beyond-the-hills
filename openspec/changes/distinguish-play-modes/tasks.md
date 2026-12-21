@@ -35,6 +35,6 @@ Physical phone reach, Safari and Windows still need review. The owner should jud
 - [x] 9. Verify both packaged layouts, the camp, the services drawer and checkpoint recovery. Record evidence and limitations.
 
 ### Village view evidence
-- OpenSpec d8620ec preceded implementation on 257070f. Decisions 19, 26 and 27. The [village](../../../captures/Growth.png) and [phone view](../../../captures/PhoneVillagePlan.png) keep the same toolbar. [More](../../../captures/Council.png) includes Village council and Buildings. The [camp](../../../captures/PortraitCamp.png) keeps Build and direct inspection.
+- OpenSpec d8620ec preceded implementation on 257070f. Decisions 19, 26 and 27. The [village](../../../captures/Growth.png) and [phone view](../../../captures/PhoneVillagePlan.png) keep the same toolbar. [More](../../../captures/VillageCommands.png) includes Mayor and Buildings. The [camp](../../../captures/PortraitCamp.png) keeps Build and direct inspection.
 - Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` at 1280×720 and 390×844 both reported VALLEY PASS. The former row centre accepts map input and the toolbar centre remains protected during planning, manual control, paused construction and founding. Checked site inspection, harvest, council handoff, same-build restore and foreign checkpoint rejection. All 57 groups passed with `dotnet run --project Tests -c Release`.
 - Reviewed both layouts. No physical phone, manual mouse or new WebGL export in this pass. The remaining owner review concerns thumb reach and discoverability of More.

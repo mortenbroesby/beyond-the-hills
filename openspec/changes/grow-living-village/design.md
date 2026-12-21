@@ -83,3 +83,11 @@ Decisions 12, 16, 17, 19, 20 and 27. Use worker state, staged materials and actu
 Decisions 17, 19, 20 and 27. Reuse the Village inspector for completed woodcutters, sawmills, quarries, farms, windmills and bakeries. Show the current job or blocker, actual or appointed worker, output since dawn, stock and target. Keep the existing single labour preference, with a separate optional delivery preference for a workplace on a shared route. Prioritise waiting food pickups, eligible food receivers, sawmill log requests and timber sources within their queues. Keep nearest eligible food routing by default and respect existing post and staffing rules. Stone goes home directly without a shared queue.
 
 A target belongs to one site. Compare the main output against available public goods, or the local log rack for a woodcutter. Custom thresholds take precedence over labour preference, even for direct demand. They govern new work and inbound orders, leave live loads, completed output and existing batches alone, and resume below the threshold. They are soft targets, not reservations. Biscuit orders keep their existing separate recipe rules. Automatic restores the original two-stack, supper, rack and space rules. Preserve one saved economy, including validation, demolition and dawn.
+
+## 5.2 Supper and stewardship
+
+Decisions 17, 18, 19, 20 and 27. The existing Take charge action dismisses the mayor and resets the planning clock. Expose a distinct pause that retains the named mayor and elapsed review time without releasing Runa. Resume through the existing planning switch. Never clear explicit orders on handback. Show who ate from all foods in the selected day’s bread report, separate from the count of loaves consumed. Use the same dinner event and day rollover as the ledger. Compare a repeatable, constrained late delivery, and separately follow an ordinary unattended start. Do not silently subsidise meals or change the default planner.
+
+## Mayor discretion
+
+Derive a bounded daylight window from the saved valley seed and a review counter. Advance that counter at every review, even if blocked. Only a committed project advances the separate project selection sequence. Preserve progress on pause and restore. Leave global playback, direct construction and workshop logistics independent.

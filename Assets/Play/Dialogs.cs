@@ -58,7 +58,6 @@ namespace Hills
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.Phase}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Iron mine",
-                Panel.Council=>"Village council",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
@@ -76,8 +75,8 @@ namespace Hills
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
-                case Panel.Council:
-                    Council(x,y,width);
+                case Panel.Mayor:
+                    MayorProfile(x,y,width);
                     break;
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
@@ -93,48 +92,29 @@ namespace Hills
             }
         }
 
-        void Council(float x,float y,float width)
+        void MayorProfile(float x,float y,float width)
         {
             int leader=town.Steward;
             string name=leader<0 ? "You" : town.Workers[leader].Name;
-            var plan=town.NextOrder();
-            Portrait(leader<0?town.Player:leader,x+width/2-29,y,58);
-            Label(x,y+58,width,31,town.Planning ? name+" · Mayor" : "You’re in charge",20,true,Gold);
-            Label(x+4,y+88,width-8,46,plan.Detail,16);
-            if(plan.Site>0 || plan.Ready)
+            Portrait(leader>=0?leader:town.Player,x+width/2-36,y+8,72);
+            Label(x,y+88,width,31,town.Temporary ? name+" · Planning paused" : town.Planning ? name : "You’re in charge",20,true,Gold);
+            Label(x+4,y+122,width-8,56,town.Planning ? name+" runs the village and chooses what to build." :
+                "You decide what to build. Current jobs continue.",16);
+            if(leader>=0 && Button(x,y+190,width,town.Temporary ? "Resume planning" : "Pause planning",true))
             {
-                bool suspended=plan.Site>0 && town.Sites[plan.Site].Suspended;
-                float span=suspended ? width/2-3 : width;
-                if(Button(x,y+137,span,"Show site",size:16))
-                {
-                    Map();
-                    Deselect();
-                    world.Focus(plan.X,plan.Z);
-                    zoom=5;
-                    if(!Personal && plan.Site>0) SelectSite(plan.Site,false);
-                    Notice(plan.Detail);
-                    return;
-                }
-                if(suspended && Button(x+span+6,y+137,span,"Resume work",size:16))
-                {
-                    town.Suspend(plan.Site);
-                    return;
-                }
-            }
-            if(Button(x,y+190,width,town.Planning ? "Take charge" : "Appoint mayor",true))
-            {
-                if(!town.SetPlanning(!town.Planning)) Notice("No villager is available right now.");
+                if(town.Temporary) town.SetPlanning(true);
+                else town.PausePlanning();
                 return;
             }
-            Label(x+6,y+240,width-12,64,town.Planning ?
-                "You can still order buildings. Taking charge keeps current projects going." :
-                "A mayor orders homes and workshops to help the village grow.",16);
-            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({SimulationClock.NormalSeconds(town.PlanningInterval)}s)",size:16))
+            if(Button(x,y+(leader>=0 ? 240 : 190),width,town.Temporary ? "Dismiss mayor" : leader>=0 ? "Take charge" : "Appoint mayor",leader<0))
             {
-                town.TogglePace();
+                if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
                 return;
             }
-            if(Button(x,y+374,width,town.Planning ? "Change mayor" : "Choose a villager"))
+            Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
+                "A mayor plans homes and workshops for the village." :
+                (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
+            if(Button(x,y+374,width,leader>=0 ? "Change mayor" : "Choose a villager"))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }
@@ -305,7 +285,7 @@ namespace Hills
                 string name=people?town.Workers[i].Name:BuildingName(town.Sites[i].Kind)+" "+(i+1);
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
-                if(people && i==town.Steward) status=town.Temporary?"Mayor on break":"Mayor";
+                if(people && i==town.Steward) status=town.Temporary?"Mayor · Planning paused":"Mayor";
                 float split=narrow?144:218;
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);

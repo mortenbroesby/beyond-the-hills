@@ -38,6 +38,91 @@ static class BreadRouteChecks
         return JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
     }
 
+    public static void Supper()
+    {
+        var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
+        t.SetPlanning(true);
+        var week=Copy(t);
+        t.Trees.Clear();
+        t.PackedSupper=false;
+        t.SetStock(Good.Bread,2);
+        t.SetStock(Good.Grain,0);
+        t.SetStock(Good.Flour,0);
+        // A single late batch can feed the four remaining diners. The first
+        // bakery is nearer the mill but its return journey is much longer.
+        t.DayTick=Town.SupperTick-390;
+        foreach(var (kind,x,z) in new[]{(Kind.Windmill,-7,4),(Kind.Bakery,-11,4),(Kind.Bakery,3,0)})
+        {
+            Check(t.Place(kind,x,z),"Place comparison workshop "+x);
+            t.Sites[^1].Complete=true;
+        }
+        t.Sites[1].Ready=Good.Flour;
+        t.Sites[1].ReadyCount=1;
+        t.OpenDay();
+        foreach(var (priority,pause) in new[]{(false,false),(true,false),(true,true)})
+        {
+            var run=Copy(t);
+            if(pause) Check(run.PausePlanning(),"Keep Liv appointed");
+            if(priority) run.HaulPriority=3;
+            run.Tick(.05f);
+            var trip=run.Workers.Single(w=>w.Task==Work.FetchFood);
+            Check(trip.SiteIndex==(priority ? 3 : 2),"Correct receiver booked");
+            Until(run,()=>run.Carried(Good.Flour)==1);
+            run=Copy(run);
+            Check(run.Temporary==pause && run.GuidingHero && run.ValidBreadRoutes() &&
+                run.Carried(Good.Flour)==1 && run.HaulPriority==(priority ? 3 : 0),"Restore active flour shipment");
+            Until(run,()=>run.DayTick==Town.SupperTick);
+            int served=priority ? 8 : 4;
+            Check(run.LastSupper==served && run.Today.Fed==served && run.Today.Diners==8 &&
+                run.Today.Baked==2 && run.Today.Supper==served/2 && run.Today.Ticks(Oven.Flour)>0,
+                "Supper uses delivered loaves only");
+            if(pause) Check(run.PlanningTicks==0 && run.SetPlanning(true) && run.Steward==1 &&
+                run.HaulPriority==3 && run.GuidingHero,"Resume without losing the order or Runa");
+            Until(run,()=>run.Day==2);
+            run=Copy(run);
+            int left=priority ? 0 : 2;
+            Check(run.ValidEconomy() && run.Yesterday.Fed==served && run.Yesterday.Diners==8 &&
+                run.Today.Diners==0 && run.Yesterday.Baked==2 && run.Yesterday.Ticks(Oven.Flour)>0 &&
+                run.Available(Good.Bread)==left && run.Carried(Good.Bread)==0 && run.Reserved(Good.Bread)==0 &&
+                run.Balance(Good.Bread,true)==left-2,"Late bread rolls into tomorrow exactly once");
+            Console.WriteLine($"Haul first {priority}, pause {pause}: fed {served}/8, baked 2, stored at dawn {left}, flour wait {run.Yesterday.Ticks(Oven.Flour)} oven ticks");
+            if(pause)
+            {
+                Until(run,()=>run.PlanningRound==1);
+                Check(run.Planning && run.Steward==1 && run.HaulPriority==3 && run.GuidingHero,
+                    "Liv acts on the next daylight review after the shortage");
+            }
+            run.Yesterday.Fed=9;
+            Check(!run.ValidEconomy(),"Reject a fabricated meal count");
+        }
+
+        var mayor=Copy(week);
+        mayor.Tick(10);
+        int elapsed=mayor.PlanningTicks;
+        Check(elapsed>0 && mayor.PausePlanning(),"Pause mid-review");
+        mayor.Tick(40);
+        mayor=Copy(mayor);
+        Check(mayor.Sites.Count==1 && mayor.PlanningTicks==elapsed && mayor.Steward==1 && mayor.GuidingHero,
+            "Pause construction decisions only");
+        Check(mayor.SetPlanning(true),"Reinstate Liv");
+        Until(mayor,()=>mayor.PlanningTicks==mayor.PlanningInterval-1);
+        Check(mayor.Sites.Count==1,"No early order");
+        mayor.Tick(.05f);
+        Check(mayor.Sites.Count==2 && mayor.PlanningRound==1 && mayor.PlanningTicks==0,"One order at the retained deadline");
+        Check(mayor.PausePlanning() && mayor.SetPlanning(false) && mayor.Steward<0 && !mayor.Temporary,
+            "Permanent takeover from a pause");
+
+        for(int i=1;i<=7;i++)
+        {
+            week.Tick(Town.DaySeconds);
+            Check(week.Yesterday.Fed==8 && week.Yesterday.Diners==8 && week.MealsServed==8*i &&
+                week.Villagers==8 && week.Steward==1 && week.GuidingHero,"Unattended supper day "+i);
+            if(i==4) Check(week.Beds==8,"Liv houses everyone by the fourth dawn after arrival");
+        }
+        Check(week.Yesterday.Baked>0 && week.Beds==8 && week.PlanningRound>=10,"Sustained autonomous production");
+        Console.WriteLine("Passed late flour comparison, mayor handoff and 56 unattended meals.");
+    }
+
     static void Orders()
     {
         foreach(bool blocked in new[]{false,true})

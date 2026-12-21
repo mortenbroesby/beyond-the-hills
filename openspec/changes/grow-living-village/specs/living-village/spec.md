@@ -319,3 +319,33 @@ The Village inspector SHALL let the player see output, staffing, stock and block
 #### Scenario: Save and dawn
 - **WHEN** a player restores the same build, removes a workplace or passes dawn
 - **THEN** preserve valid settings, reject malformed orders, keep preferences attached to surviving sites and reset daily production only at dawn
+
+### Requirement: Return planning to the mayor after a shortage
+Players SHALL be able to interrupt new building orders temporarily and assess whether a change in flour routing fed more villagers.
+
+#### Scenario: Mayor pause and resume
+- **WHEN** a player pauses planning with a mayor, saves, restores and resumes
+- **THEN** the same mayor retains the elapsed review time and resumes at the next daylight review, while control of Runa, deliveries and workshop orders continue independently
+
+#### Scenario: Matched supper
+- **WHEN** identical shortages are replayed with ordinary distribution and with the player favouring a bakery that can return bread sooner
+- **THEN** compare actual supper portions, baked loaves and delay time, account for late loads exactly once and keep the result visible the next day, including after restore
+
+#### Scenario: Unattended village
+- **WHEN** a mayor runs a fresh valley without intervention for several days
+- **THEN** verify construction and food production continue and record the meals served, population and housing without gifts or forced orders
+
+### Requirement: Delegated planning stays autonomous
+The game SHALL keep the mayor’s schedule and proposed choice private and vary daylight intervals within fixed bounds without a player pace selector.
+
+#### Scenario: Leave the mayor in office
+- **WHEN** the player opens Mayor with a mayor appointed or paused
+- **THEN** they see who has authority and how to transfer it, without a countdown, proposed yard, order override or fast expansion control
+
+#### Scenario: Resume a partially elapsed window
+- **WHEN** the village pauses, passes through night or reloads during a review window
+- **THEN** the remaining daylight budget is preserved and the next review draws from the same bounded sequence even if no project succeeded
+
+#### Scenario: One mayor runs the village
+- **WHEN** the player opens Tools, More, the appointed villager or the in-game guide
+- **THEN** Mayor leads directly to the incumbent or appointment choices and no separate council is presented

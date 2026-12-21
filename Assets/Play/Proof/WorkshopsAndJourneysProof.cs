@@ -24,7 +24,7 @@ namespace Hills
                     if(!world.transform.Find("Sawmill/Waterwheel")) throw new Exception("No solid wheel beside river");
                     Shot("Settlement");
                     break;
-                case 45: orders=true; Shot("Council"); break;
+                case 45: orders=true; Shot("VillageCommands"); break;
                 case 46: Settings(); Shot("Settings"); break;
                 case 47: SelectSite(2,false); CheckInspectorCommand(); Shot("Workshop"); break;
                 case 48: Map(); Deselect(); zoom=3.8f; world.Focus(6,3); break;

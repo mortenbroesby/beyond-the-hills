@@ -146,18 +146,21 @@ namespace Hills
                 case 5:
                     Press("Start as Runa");
                     if(!Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor opening");
-                    Open(Panel.Council);
-                    Shot("MayorCouncil");
+                    orders=true;
+                    RefreshScreen();
+                    Press("Mayor");
+                    if(panel!=Panel.Mayor || orders) throw new Exception("Open the mayor directly from Tools");
+                    Shot("MayorProfile");
                     break;
                 case 6:
                     Press("Take charge");
                     Advance(45);
                     if(!Personal || town.Steward!=-1 || !town.Sites[0].Suspended) throw new Exception("Manual camp");
-                    Shot("ManualCouncil");
+                    Shot("MayorVacancy");
                     break;
                 case 7:
                     Press("Appoint mayor");
-                    if(!town.Planning || !Personal || !Save()) throw new Exception("Council appointment");
+                    if(!town.Planning || !Personal || !Save()) throw new Exception("Mayor appointment");
                     ClearScene();
                     Open(Panel.Setup);
                     break;
@@ -173,6 +176,78 @@ namespace Hills
                     Settings();
                     break;
                 case 9: Shot("MayorSettings"); break;
+                case 10:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginValley(true);
+                    town.Tick(10);
+                    Open(Panel.Mayor);
+                    RefreshScreen();
+                    Press("Pause planning");
+                    Advance(40);
+                    if(!Personal || town.PlanningTicks!=200 || town.Sites.Count!=1 || !town.Temporary || !Save())
+                        throw new Exception("Planning pause must retain Runa and the review clock");
+                    Shot("PlanningPause");
+                    break;
+                case 11:
+                    StartValley(saved);
+                    Open(Panel.Mayor);
+                    RefreshScreen();
+                    Press("Resume planning");
+                    Advance(27);
+                    if(!Personal || town.Steward!=1 || town.PlanningRound!=1 || town.Sites.Count!=2)
+                        throw new Exception("Resume at the saved review");
+                    toast="";
+                    Shot("PlanningResumed");
+                    break;
+                case 12: case 14:
+                    if(step==12)
+                    {
+                        Press("Pause planning");
+                        Press("Dismiss mayor");
+                        if(town.Steward!=-1 || town.Temporary || !Personal) throw new Exception("End appointment from pause");
+                    }
+                    BeginValley(true);
+                    town.Trees.Clear();
+                    town.PackedSupper=false;
+                    town.SetStock(Good.Bread,2);
+                    town.Today.Opening[(int)Good.Bread]=2;
+                    town.SetStock(Good.Grain,0);
+                    town.SetStock(Good.Flour,0);
+                    town.DayTick=Town.SupperTick-390;
+                    if(!town.Place(Kind.Windmill,-7,4) || !town.Place(Kind.Bakery,-11,4) || !town.Place(Kind.Bakery,3,0))
+                        throw new Exception("Late supper workplaces");
+                    for(int i=1;i<=3;i++) town.Sites[i].Complete=true;
+                    town.Sites[1].Ready=Good.Flour;
+                    town.Sites[1].ReadyCount=1;
+                    if(step==14)
+                    {
+                        RequestVillage();
+                        SelectSite(3,true);
+                        RefreshScreen();
+                        SubmitButton(siteLayer.Q<Button>("Orders"));
+                        ConsumeMapCommand();
+                        RefreshScreen();
+                        SubmitButton(siteLayer.Q<Button>("HaulFirst"));
+                        ConsumeMapCommand();
+                        if(town.HaulPriority!=3) throw new Exception("Prefer the bakery near home");
+                    }
+                    Advance(19.5f);
+                    if(town.Today.Fed!=(step==14 ? 8 : 4) || town.Today.Baked!=2)
+                        throw new Exception("Dinner deadline");
+                    break;
+                case 13: case 15:
+                    Advance(70);
+                    if(!Save() || saved.Town.Yesterday.Diners!=8 || saved.Town.Yesterday.Fed!=(step==15 ? 8 : 4))
+                        throw new Exception("Yesterday’s dinner");
+                    StartValley(saved);
+                    OpenBread();
+                    RefreshScreen();
+                    Press("Yesterday");
+                    if(page!=1) throw new Exception("Yesterday report");
+                    toast="";
+                    Shot(step==15 ? "SupperRouted" : "SupperLate");
+                    break;
             }
             return ProofAction.Hold;
         }

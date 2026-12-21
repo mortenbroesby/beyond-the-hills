@@ -42,9 +42,9 @@ On a phone, try a pinch to reveal more of the village and a tap on the portrait 
 
 ### Who makes the decisions
 
-**Village planning is automatic by default.** The appointed steward commissions the hall when needed and expands as supplies, workers and sites allow. You can place one cottage or change a priority without taking responsibility for every future order. The steward counts your cottage towards the housing need and respects your reserved site.
+**Choose who builds.** Appoint a mayor or choose **I’ll build** when starting a valley. The mayor commissions the hall when needed and expands as supplies, workers and sites allow. Your buildings count towards those needs.
 
-In Settings, offer **Plan new buildings for me**, on by default and accessible before the first day starts. Turn it off to be the only person who orders new construction. Existing crews finish their projects. Hauling, farming, production and personal routines continue. At a fresh camp the hall waits for your order. Keep the choice with the valley through zoom, resident changes and save or restore. Show who is planning beside the build controls, with a shortcut to change it.
+Open **Mayor** to pause planning, resume or take charge. Existing crews finish their projects. Hauling, farming, production and personal routines continue. The choice stays with the valley through zoom and save or restore.
 
 **Residents have plans of their own.** Following Marta should reveal her initiative. She still acts when watched. A keen gardener might seek seed, choose suitable ground, plant, return when the crop ripens and bring grain home. An experienced fisher might head to the bank when supper is short. Let practice, interests, unfinished work and local needs explain why two people choose differently. The camera grants no extra resources, speed or knowledge.
 
@@ -98,15 +98,15 @@ The [dawn search](Assets/Simulation/Foraging.cs) skips occupied ground and inacc
 
 [12 · Construction](game-design.md#decision-12), [17 · Allocation](game-design.md#decision-17) and [27 · Feedback](game-design.md#decision-27)
 
-- [x] See the next project, what is holding it up and how to help. Inspect a blocked site without dismissing the controlled villager. Resolve a shortage or resume work and see planning continue.
-- [x] Verify night, a suspended workshop, protected timber, full housing and both council handoffs. Opening the council must never spend resources or place an order.
-- [x] Plan shelter alongside timber, choose among viable construction sequences and yards, and let the player [change the pace](README.md#leave-someone-in-charge). Replay eight seeded starts through the second supper, including a separate check for blocked manual orders. See `895d1ab` and [simulation tests](Tests/Program.cs).
+- [x] See commissioned projects, what is holding them up and how to help. Inspect a blocked site without dismissing the controlled villager. Resolve a shortage or resume work and see planning continue.
+- [x] Verify night, a suspended workshop, protected timber, full housing and both mayor handoffs. Opening Mayor must never spend resources or place an order.
+- [x] Plan shelter alongside timber, choose among viable construction sequences and yards, and let the [mayor](README.md#leave-someone-in-charge) set the pace. Replay eight seeded starts through the second supper, including a separate check for blocked manual orders. See `895d1ab` and [simulation tests](Tests/Program.cs).
 - [x] Check [casual walks](captures/CasualWalk.gif), short and long rests, and a return before supper in [outing tests](Tests/PlannerTests.cs). See `85bbb43` and `60c2d11`.
-- [x] Vary yard setbacks and project preferences after each order. Check that viewing the plan and loading the same checkpoint preserve the choice.
+- [x] Vary yard setbacks and project preferences after each order. Check that opening Mayor and loading the same checkpoint preserve the choice.
 - [x] Tie [population](game-design.md#decision-13) to [household needs](game-design.md#decision-18). Test a productivity bonus, [three warnings](captures/Warnings.png), recovery, a [departure](captures/Departure.png) and the return of goods without losing control. See `0235a84`.
 - [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/PlayerProof.cs). Inspect the [recorded stride](captures/CasualWalk.gif).
 
-The [council](captures/Plan.png) reads the same [next order](Assets/Simulation/ConstructionPlanner.cs) that Liv executes. Show site leaves the character selected. Resume work removes a suspension.
+The [mayor](captures/MayorProfile.png) decides independently. Inspect commissioned work on the map.
 
 ### 3. Train and equip neighbours
 

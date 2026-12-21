@@ -54,8 +54,8 @@ static class SettlementChecks
         Quiet(town.Tick(0));
         Quiet(town.Tick(.025f));
         Quiet(town.Tick(.025f));
-        Check(town.Sites[0].Suspended && town.NextOrder().Detail.Contains("42s"), "Founding needs a quiet opening");
-        Quiet(town.Tick(34.85f));
+        Check(town.Sites[0].Suspended && town.PlanningReview==0, "Founding needs a quiet opening");
+        Quiet(town.Tick((town.PlanningInterval-3)/20f));
         town = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(town, Fields), Fields);
         Quiet(town.Tick(.05f));
         var order = town.Tick(.05f);
@@ -163,7 +163,7 @@ static class SettlementChecks
             var preview = b.NextOrder();
             b.Tick(0);
             Check(preview == b.NextOrder() && before == JsonSerializer.Serialize(b, Fields), "Preview changed camp");
-            b.Tick(35);
+            b.Tick(b.PlanningInterval/20f);
             Check(preview.Ready && preview.Project == Kind.Hall && !b.Sites[0].Suspended, "Founding differs from preview");
         }
 
@@ -202,7 +202,7 @@ static class SettlementChecks
         Check(town.Reserved(Good.Grain) == 1 && town.Carried(Good.Grain) == 1, "Carried recovery counted twice");
     }
 
-    // Redirect stdout to compare complete checkpoint fields and council decisions across revisions.
+    // Redirect stdout to compare complete checkpoint fields and mayor decisions across revisions.
     public static void Trace()
     {
         var output = new JsonSerializerOptions { IncludeFields = true };
@@ -225,9 +225,8 @@ static class SettlementChecks
             t.Tick(.025f);
             Record("first tick");
             t.Tick(15);
-            t.TogglePace();
-            Record("brisk");
-            for (int i = 0; i < 1200 && t.Sites.Count == 1; i++) t.Tick(.05f);
+            Record("planning");
+            for (int i = 0; i < 1600 && t.Sites.Count == 1; i++) t.Tick(.05f);
             Check(t.Sites.Count > 1, "Missing construction");
             t.SetCrew(1, 3);
             t.Tick(1);

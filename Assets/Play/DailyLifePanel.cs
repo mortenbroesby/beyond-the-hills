@@ -179,7 +179,7 @@ namespace Hills
                 }
                 else if(town.Entrance==null)
                 {
-                    if(Offer("Mining needs an open quarry. Check plans.","Council")) Open(Panel.Council);
+                    if(Offer("Mining needs an open quarry. Who’s building?","Mayor")) Open(Panel.Mayor);
                 }
                 else if(town.Veins[0]+town.Veins[1]+town.Veins[2]==0)
                 {

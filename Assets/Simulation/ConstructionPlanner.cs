@@ -6,15 +6,11 @@ namespace Hills
     public partial class Town
     {
         public int LayoutSeed, PlanningRound;
-        public bool Brisk;
-        public int PlanningInterval => (Brisk ? 5 : 35)*20;
-
-        public void TogglePace()
-        {
-            int interval = PlanningInterval;
-            Brisk = !Brisk;
-            PlanningTicks = PlanningTicks * PlanningInterval / interval;
-        }
+        // Blocked reviews change the wait, but never reroll a proposed yard.
+        public int PlanningReview;
+        public const int MinReviewTicks=33*20, MaxReviewTicks=37*20;
+        public int PlanningInterval => MinReviewTicks +
+            (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (MaxReviewTicks-MinReviewTicks+1));
 
         void PlanConstruction(ref TickChanges changes)
         {
@@ -22,6 +18,7 @@ namespace Hills
             // Founding uses the same daylight review clock as every later order.
             if (++PlanningTicks < PlanningInterval) return;
             PlanningTicks = 0;
+            PlanningReview++;
             if (!HallReady && Sites[0].Suspended)
             {
                 changes.HallOrdered |= FoundHall();
@@ -35,19 +32,16 @@ namespace Hills
             }
         }
 
-        // The council reads the same decision the steward will execute. Looking
-        // ahead never reserves supplies or advances the planning clock.
         public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
         {
-            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused. Appoint a mayor to resume.");
+            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning is paused. Current jobs continue.");
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"You decide what to build and when.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
-            int seconds = SimulationClock.NormalSeconds(PlanningInterval-PlanningTicks);
             if(!HallReady)
             {
                 if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
                 bool ready=CanSpendPlank(Kind.Hall);
-                return (Kind.Hall,0,0,0,ready,ready ? $"Hall in {seconds}s · 1 plank" : "Hall needs one spare plank.");
+                return (Kind.Hall,0,0,0,ready,ready ? "Hall · 1 plank" : "Hall needs one spare plank.");
             }
 
             var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
@@ -62,11 +56,11 @@ namespace Hills
             }
             if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
 
-            int spacing = Brisk ? Parcel+1 : Definition.Spacing+1;
+            int spacing = Definition.Spacing+1;
             var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward);
             if (!yard.HasValue)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
-            return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project} in {seconds}s");
+            return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
         }
 
         bool ClearForSteward(Kind kind, int x, int z) =>
@@ -76,7 +70,7 @@ namespace Hills
     // Home reviews and construction use the same deterministic tie breaker.
     internal static class SettlementOrder
     {
-        // Stable tie breaks for one valley. Opening the council, looking ahead
+        // Stable tie breaks for one valley. Opening Mayor, looking ahead
         // and restoring a checkpoint never consume random numbers.
         public static uint Preference(int seed, int round, int key)
         {

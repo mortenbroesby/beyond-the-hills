@@ -5,6 +5,7 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 RackChecks.Run();
 if(args.Contains("--racks")) return;
 CropChecks.Run();
@@ -27,7 +28,7 @@ foreach(bool planning in new[]{false,true})
         "Taking charge frees the mayor without releasing Runa");
     Check(t.SetPlanning(true) && t.Planning && t.GuidingHero && t.Appoint(2) &&
         t.SetPlanning(false) && t.Steward==-1 && t.SetPlanning(true),
-        "The council can repeatedly appoint, replace and dismiss a mayor");
+        "The player can repeatedly appoint, replace and dismiss a mayor");
     t.SetPlanning(planning);
     var runa=t.Workers[t.Player];
     Check(t.Coins==0 && t.HomeOf(runa)==null && !t.Appoint(t.Player) && !t.IsHauler(runa),
@@ -102,6 +103,7 @@ ForagerChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 BreadRouteChecks.Run();
+BreadRouteChecks.Supper();
 FieldOrderChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
@@ -1290,24 +1292,24 @@ foreach(var land in Enum.GetValues<Valley>())
     var growing=Town.NewValley(3,land,mode);
     if(mode!=Difficulty.Easy)
     {
-        growing.Tick(34);
+        growing.Tick((growing.PlanningInterval-1)/20f);
         Check(growing.Sites[0].Suspended && growing.Available(Good.Plank)==3 &&
             growing.Workers.All(w=>w.SiteIndex!=0),"Leave the supply camp and all three planks alone");
-        growing.Tick(1);
+        growing.Tick(.05f);
     }
     growing.Tick(5);
     Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
         growing.Available(Good.Plank)==2 && growing.Workers.Any(w=>w.SiteIndex==0)),
         $"Steward commissions a staffed hall at the first review on {land} {mode}");
     growing.Tick(25);
-    Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first relaxed workshop");
+    Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first workshop");
     var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
     managed.TakeCharge(true);
     managed.Tick(40);
     Check(managed.Sites.Count==1 && !managed.NextOrder().Ready,"Manual planning freezes orders");
     managed=JsonSerializer.Deserialize<Town>(Save(managed),options);
     Check(managed.TakeControl(managed.Player) && !managed.NextOrder().Ready && managed.SetPlanning(true) && managed.NextOrder().Ready,"Resume the steward");
-    managed.Tick(6);
+    managed.Tick((managed.PlanningInterval-managed.PlanningTicks)/20f);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
     growing.Tick(30);
     Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion follows the initial review");
@@ -1320,13 +1322,13 @@ appointed.TakeCharge();
 appointed.Tick(45);
 Check(appointed.Sites[0].Suspended && appointed.Appoint(2) && appointed.NextOrder().Ready,
     "A new steward can take over a manual camp");
-appointed.Tick(35);
+appointed.Tick(appointed.PlanningInterval/20f);
 Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall after a full planning interval");
 appointed.Tick(28);
 appointed.TakeCharge(true);
-Check(appointed.Appoint(2),"Council resumes the same steward");
-appointed.Tick(7);
-Check(appointed.Sites.Count==2,"Council resume also keeps elapsed planning time");
+Check(appointed.Appoint(2),"Mayor resumes the same steward");
+appointed.Tick((appointed.PlanningInterval-appointed.PlanningTicks)/20f);
+Check(appointed.Sites.Count==2,"Mayor resume also keeps elapsed planning time");
 Console.WriteLine("Passed delegated founding, handoff and growth across maps and difficulties.");
 
 foreach(var land in Enum.GetValues<Valley>())
@@ -1415,6 +1417,8 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
     Check(t.LastSupper==t.Workers.Count && t.Fish==0 && t.Available(Good.Bread)==4-(t.Workers.Count-1)/2,"Mixed supper saves bread");
+    Check(t.Today.Fed==t.LastSupper && t.Today.Diners==t.LastDiners && t.Today.Supper==3,
+        "Report fish and bread diners separately from loaves spent");
     Console.WriteLine("Passed bank fishing, practice, interruption, recovery and mixed supper.");
 }
 {
@@ -1793,46 +1797,57 @@ for(int seed=0;seed<8;seed++)
     seeded.Tick(17);
     var resume=JsonSerializer.Deserialize<Town>(Save(seeded),options);
     Check(resume.LayoutSeed==seed && resume.NextOrder()==seeded.NextOrder(),"Restore the proposed yard");
-    seeded.Tick(18);
+    seeded.Tick((seeded.PlanningInterval-seeded.PlanningTicks)/20f);
     Check(seeded.Sites[1].Kind==preview.Project && seeded.Sites[1].X==preview.X && seeded.Sites[1].Z==preview.Z,
         "Follow the seeded plan");
-    seeded.Tick(25);
+    seeded.Tick((60*20-seeded.DayTick)/20f);
     Check(seeded.Sites.Count==2,"Only one automatic order in the first minute");
     seeded.Tick(350);
     offGrid |= seeded.Sites.Any(s=>s.X%5!=0 && s.Z%5!=0);
     Check(seeded.PlanningRound==seeded.Sites.Count-1,"Only committed orders reroll the plan");
     plans.Add(string.Join(",",seeded.Sites.Select(s=>s.Kind)));
-    Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,"Houses and local bread across layouts");
+    Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,$"Houses and local bread across layouts {seed} {seeded.DayTick} meals {seeded.MealsServed} beds {seeded.Beds}");
 }
 Check(offGrid && plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
-var quick=EasyStart(3);
-quick.Tick(7);
-quick.TogglePace();
-quick=JsonSerializer.Deserialize<Town>(Save(quick),options);
-Check(quick.Brisk && quick.PlanningTicks==20,"Save pace and preserve the elapsed fraction");
-quick.Tick(4);
-Check(quick.Sites.Count==2,"Brisk pace finishes the remaining four seconds");
-quick.Tick(159);
-Check(quick.Recipe && quick.Beds==2,"Brisk can still bake and house a pair by supper");
+var blocked=EasyStart(3);
+blocked.SetStock(Good.Plank,0);
+var windows=new System.Collections.Generic.HashSet<int>();
+for(int review=0;review<4;review++)
+{
+    int window=blocked.PlanningInterval;
+    windows.Add(window);
+    Check(window>=Town.MinReviewTicks && window<=Town.MaxReviewTicks,"Bound automatic reviews");
+    blocked.Tick((window-1)/20f);
+    blocked=JsonSerializer.Deserialize<Town>(Save(blocked),options);
+    Check(blocked.PlanningInterval==window && blocked.PlanningReview==review,"Restore the pending review");
+    blocked.Tick(.05f);
+    Check(blocked.PlanningReview==review+1 && blocked.PlanningRound==0,"Blocked reviews leave project choices alone");
+}
+Check(windows.Count>1,"Vary the daylight windows");
+blocked.DayTick=Town.NightTick;
+blocked.Tick(10);
+Check(blocked.PlanningTicks==0 && blocked.PlanningReview==4,"No night reviews");
 var packed=EasyStart();
 packed.TakeCharge();
 packed.Tick(410);
 Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
     "The packed supper cannot feed a second night or unlock biscuits");
+Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
+    "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
 Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
-Console.WriteLine("Passed seeded construction planning, expansion pace, packed supper and manual dependencies.");
+Console.WriteLine("Passed seeded construction planning, autonomous reviews, packed supper and manual dependencies.");
 
 var agenda=EasyStart();
 var unchanged=Save(agenda);
 var forecast=agenda.NextOrder();
-Check(forecast.Ready && forecast.Project==Kind.Woodcutter && Save(agenda)==unchanged, "Council preview is read-only");
-agenda.Tick(34.95f);
-Check(agenda.Sites.Count==1,"Wait for the relaxed interval");
+Check(forecast.Ready && forecast.Project==Kind.Woodcutter && Save(agenda)==unchanged, "Planner query is read-only");
+agenda.Tick((agenda.PlanningInterval-1)/20f);
+Check(agenda.Sites.Count==1,"Wait for the sampled interval");
 agenda.Tick(.05f);
-Check(agenda.Sites[1].X==forecast.X && agenda.Sites[1].Z==forecast.Z,"Build where the council forecast");
+Check(agenda.Sites[1].X==forecast.X && agenda.Sites[1].Z==forecast.Z,"Build where the planner chose");
 agenda.Suspend(1);
 Check(agenda.NextOrder().Site==1 && !agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"),"Show paused job");
 agenda.Suspend(1);
@@ -1843,7 +1858,7 @@ Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("plank"),"
 agenda.DayTick=Town.NightTick;
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("morning"), "No night construction orders");
 agenda.TakeCharge(true);
-Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"), "Pause council");
+Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("paused"), "Pause mayor");
 agenda.TakeCharge();
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("You decide"), "Explain manual rule");
 var week = EasyStart();
@@ -1867,7 +1882,7 @@ resumedWeek.Tick(7*Town.DaySeconds-resumedWeek.DayTick/20f);
 Check(Save(week)==Save(resumedWeek) && resumedWeek.Tutorial==Lesson.Village && resumedWeek.LessonPage==2, "Save and restore nightly routines and guidance");
 Check(week.Day==8 && week.MealsServed==56 && week.Beds==8 && week.Controlled==week.Player &&
     week.Workers.All(w=>week.HomeOf(w)!=null && week.Mood(w)=="Happy"), "A week with Liv, everyone housed and fed");
-Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Council recognises full housing");
+Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Mayor recognises full housing");
 int house=week.Sites.FindIndex(s=>s.Kind==Kind.Cottage);
 Check(week.Demolish(house) && week.Beds==6 && week.Workers.Count(w=>week.HomeOf(w)==null)==2, "Loss of housing is visible");
 var hungry = new Town();
@@ -2419,7 +2434,7 @@ Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Cou
 var gardener = new Town();
 gardener.TakeControl(0);
 gardener.Appoint(1);
-gardener.Tick(34.95f);
+gardener.Tick((gardener.PlanningInterval-1)/20f);
 Check(gardener.Tend(-10, -10, PlotKind.Plant) == "", "Send gardener to first candidate yard");
 gardener.Tick(10);
 Check(gardener.Plots.Count == 1 && gardener.Sites.Count >= 2, "Steward leaves the gardener's destination free");
