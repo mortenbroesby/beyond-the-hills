@@ -4,4 +4,4 @@ Decisions 08, 26 and 27. Make the differences visible in silhouette, expression,
 
 ## Identity
 
-Keep face IDs 0–8 for the village and Runa. The surveyor and merchant need their own designs instead of reusing villagers. The twelfth model appears in the comparison only. Do not change simulation headcount, checkpoints, dialogue, portraits drawn in 2D or behavioural traits. Verify the cast in the player and review at close and village scales.
+Keep face IDs 0–7 for the original village, 8 for Astrid and 9 for Runa. The surveyor and merchant need their own designs instead of reusing villagers. All twelve now have existing roles after welcome-at-square landed on main. Do not change simulation headcount, checkpoints, dialogue, portraits drawn in 2D or behavioural traits. Verify the cast in the player and review at close and village scales.

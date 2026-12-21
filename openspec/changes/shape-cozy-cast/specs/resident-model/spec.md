@@ -46,3 +46,7 @@ The player SHALL see a consistent sculpt style with at least four different buil
 #### Scenario: Meet the hosts
 - **WHEN** the merchant and surveyor appear
 - **THEN** they have their own models without adding new workers to the simulation
+
+#### Scenario: Welcome Astrid
+- **WHEN** Astrid waits by the square or joins the settlement
+- **THEN** her golden hair and rust sweater distinguish her from the cloaked Runa in their portraits and the village
