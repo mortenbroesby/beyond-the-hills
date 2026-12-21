@@ -32,8 +32,9 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,492));
             Portrait(town.Controlled,x+5,y+2,46);
             bool compass=w.Adventurer && town.HasCompass;
-            Label(x+50,y,width-100,compass ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
-            if(compass) Label(x+50,y+27,width-100,21,"Compass  ·  Sight 12 tiles",15,true,Cream);
+            Label(x+50,y,width-100,w.Adventurer ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
+            if(w.Adventurer) Label(x+50,y+27,width-100,21,
+                compass ? "Wooden spear · Sight 12 tiles" : "Wooden spear · Troll cave",14,true,Cream);
             if(Button(x+width-49,y+2,44,"×",size:24)) { Map(); return; }
             x+=10;
             y+=52;

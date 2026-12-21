@@ -49,10 +49,15 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
-        void InputRoom()
+        void InputInterior()
         {
-            if(Input.GetKeyDown(KeyCode.Q)) world.TurnRoom(-1);
-            if(Input.GetKeyDown(KeyCode.E)) world.TurnRoom(1);
+            bool cave=panel==Panel.Cave;
+            if(!cave)
+            {
+                if(Input.GetKeyDown(KeyCode.Q)) world.TurnRoom(-1);
+                if(Input.GetKeyDown(KeyCode.E)) world.TurnRoom(1);
+            }
+            else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(Input.touchCount>1) { dragging=false; return; }
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;
@@ -61,7 +66,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0))
             {
                 float y=HudPoint(point).y;
-                dragging=y>70 && y<H-104 && !OverInterface(point);
+                dragging=y>(cave ? 85 : 70) && y<H-(cave ? 145 : 104) && !OverInterface(point);
                 press=point;
             }
             if(!dragging) return;
@@ -69,7 +74,8 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0))
             {
                 dragging=false;
-                RoomTap(point);
+                if(cave) CaveTap(point);
+                else RoomTap(point);
             }
         }
 

@@ -75,7 +75,7 @@ namespace Hills
                         throw new Exception("Return to trade");
                     Debug.Log("VALLEY nearby workshop, chest restore, merchant and exit passed");
                     return ProofAction.Hold;
-                default: return ProofAction.Finish;
+                default: return ProofAction.Hold;
             }
         }
 
