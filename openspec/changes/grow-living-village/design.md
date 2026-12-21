@@ -37,3 +37,11 @@ Use the workplace face and candidate rules from 1.2. Forestry defaults to the ex
 Decision 19. Select the bed by existing work preference and stock rules before resolving the worker. Store two optional, distinct faces using the same appointment pool as huts. A named role has first refusal on its job. A busy or resting appointee blocks that job, while workers with no current field work may help elsewhere. Automatic work uses the existing rotation.
 
 Assignment edits affect the next trip only. Preserve work in progress, debit seed at the bed and return grain and seed only at the hall. Suspension clears appointments and recalls unfinished work. A departure clears only that person's role. Keep inspection separate from Runa-only direct play.
+
+## 1.3d Builders
+
+Decisions 17, 19, 20 and 27. The camp grows into the hall and employs a shared crew from day one. Retain the proven [construction rules](../staff-construction-crews/specs/) for staged materials, loan hammers, skill and three people building together. A separate lodge and changes to bridges, hauling routes and production priorities are outside this slice.
+
+[Timberborn builders](https://timberborn.wiki.gg/wiki/Builders%27_Hut) bring materials to construction milestones. Its [priority tools](https://timberborn.wiki.gg/wiki/Assign_priorities) favour the highest feasible work. In this valley keep parallel hammering. Offer three preferred workers and an optional village concurrency cap. Automatic keeps the old unrestricted village labour pool. An empty or busy post accepts cover. Store appointments on workers, release names outside a reduced limit and preserve loans, trips and existing work. Automatic hauling skips named builders. Return idle builders to ordinary work when there is no useful construction.
+
+Site priorities affect future labour and material orders. Leave default starts and unmodified production order intact. Prefer the earliest eligible project at each tier, with per-site crew and material checks before each order. Give blocked sites a reason and keep existing cancellation and physical returns. A staffing change alone never pulls cargo out of someone's hands.

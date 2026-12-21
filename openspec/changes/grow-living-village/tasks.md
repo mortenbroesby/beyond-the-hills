@@ -18,6 +18,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
 - [x] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
 
+- [ ] 1.3d.1 Test camp hiring, optional village limit, priority and blocked work, replacement, cancellation, tool custody and recovery.
+- [ ] 1.3d.2 Surface the shared crew and site priorities in Village and verify both layouts and the automatic opening.
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
 - [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.

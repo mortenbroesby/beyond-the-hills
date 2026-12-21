@@ -132,3 +132,26 @@ A completed farm SHALL offer independent automatic or named staffing for sowing 
 - **WHEN** a player restores during field work or a loaded return
 - **THEN** valid appointments survive and each harvested bed yields one physical grain and one returned seed at the hall only
 - **AND** duplicate, missing, hero or invalid workplace assignments are rejected
+
+### Requirement: Village construction crew
+Players SHALL be able to manage one construction crew across the camp, hall and unfinished building sites while leaving the existing automatic opening viable. Runa stays independent.
+
+#### Scenario: Name the crew
+- **WHEN** a player appoints up to three eligible neighbours at camp or hall
+- **THEN** the same people get first choice of construction across sites, automatic cover fills vacancies, and an idle builder can help elsewhere
+
+#### Scenario: Limit active projects
+- **WHEN** the player limits village building labour to one, two or three
+- **THEN** new orders respect both the village cap and the site's one-to-three limit, and existing trips finish even if staffing is reduced or replaced
+
+#### Scenario: Five priorities
+- **WHEN** several projects compete for available labour or the last unprotected plank
+- **THEN** very high, high, normal, low and very low are considered in order with stable ties, skipping suspended, fully staffed and material-blocked orders without consuming their missing loads
+
+#### Scenario: See the work
+- **WHEN** the player inspects the crew and a project
+- **THEN** appointments, current duties, available loan tools, crew limit, priority and the reason for waiting can be understood without taking control
+
+#### Scenario: Recover or cancel
+- **WHEN** work is paused, restored, suspended, cancelled or completed
+- **THEN** appointments and priorities survive same-build restore, tools and materials remain accounted for once, conflicting appointments fail restore and foreign builds are rejected
