@@ -1,2 +1,3 @@
 ## Design
 Frame the fjord with firs, red timber workshops and cultivated hills. Keep the wide left side quiet behind the menu and the portrait centre readable between title and buttons. Select by screen orientation and crop to cover. Keep the aurora at loading and reveal the same landmarks in morning sunlight on the menu. Export only dusk JPEGs alongside the web player. Keep the icon, music and simulation unchanged.
+The traveller stands empty-handed looking across the valley in daylight. Only the night scene includes a lantern.
