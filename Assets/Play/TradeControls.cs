@@ -5,30 +5,32 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        int hutCandidate=-1;
+        Worker hutCandidate;
 
         bool staffingForest;
 
-        void StaffPicker(float x,float y,string prompt)
+        void StaffPicker(float x,float y,string prompt,bool harvest=false)
         {
-            if(!town.CanStaffHut(hutCandidate)) hutCandidate=-1;
+            // A dawn departure can shift roster indices while the picker is open.
+            int candidate=hutCandidate==null ? -1 : town.Workers.IndexOf(hutCandidate);
+            if(!town.CanStaffHut(candidate)) { candidate=-1; hutCandidate=null; }
             void Cycle(int direction)
             {
                 int count=town.Workers.Count;
-                int start=hutCandidate<0 ? (direction>0?-1:0) : hutCandidate;
+                int start=candidate<0 ? (direction>0?-1:0) : candidate;
                 for(int i=1;i<=count;i++)
                 {
                     int next=(start+i*direction+count)%count;
-                    if(town.CanStaffHut(next)) { hutCandidate=next; return; }
+                    if(town.CanStaffHut(next)) { hutCandidate=town.Workers[next]; return; }
                 }
                 Notice("No other villager available");
             }
             if(Button(x,y+150,48,"‹")) Cycle(-1);
             if(Button(x+268,y+150,48,"›")) Cycle(1);
-            if(Button(x+54,y+150,208,hutCandidate<0?prompt:"Assign "+town.Workers[hutCandidate].Name,true))
+            if(Button(x+54,y+150,208,candidate<0?prompt:"Assign "+hutCandidate.Name,true))
             {
-                if(hutCandidate<0) Cycle(1);
-                else if(town.AssignHut(site,hutCandidate)) hutCandidate=-1;
+                if(candidate<0) Cycle(1);
+                else if(town.AssignHut(site,candidate,harvest)) hutCandidate=null;
             }
         }
 
@@ -41,15 +43,15 @@ namespace Hills
             if(Button(x,y+200,155,"Automatic",assigned==null))
             {
                 town.AutomaticForestry(site);
-                hutCandidate=-1;
+                hutCandidate=null;
             }
-            if(Button(x+161,y+200,155,"Done")) { staffingForest=false; hutCandidate=-1; }
+            if(Button(x+161,y+200,155,"Done")) { staffingForest=false; hutCandidate=null; }
         }
 
         void ForestryButtons(Site s,float x,float y)
         {
             bool lodge=s.Kind==Kind.Forester;
-            if(Button(x,y+200,100,"Demolish",size:16)) Open(Panel.Remove);
+            if(Button(x,y+200,100,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
             if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingForest=true;
             if(lodge)
             {
@@ -81,7 +83,7 @@ namespace Hills
             if(fishing && Button(x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15))
                 town.Prioritize(site);
             if(Button(x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
-            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16)) Open(Panel.Remove);
+            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
         }
 
         int furnitureTarget;
@@ -157,7 +159,7 @@ namespace Hills
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
             if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-            if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+            if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
         }
     }
 }

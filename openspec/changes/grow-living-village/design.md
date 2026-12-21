@@ -31,3 +31,9 @@ Decisions 8, 17, 19 and 27. Reuse the hut assignment by face and the existing in
 ## 1.3a Wood and woodland
 
 Use the workplace face and candidate rules from 1.2. Forestry defaults to the existing automatic selection, including axe skill. Village inspectors offer explicit staffing and a return to automatic work. Never start personal control from a staffing action. A change affects the next order, preserving an in-flight log and any unspent seed. Dispatch eligible named work ahead of ordinary rotation, and leave idle hands available when their own site cannot work. Keep hauling, priority, nursery, rack transfers, grove placement, species selection and early fir planting. A completed, active lodge with a marked grove owns planting across the settlement. Recheck on arrival, including if management changed on the walk. Honour decisions 17, 19, 20 and 27. The separate Runa-only work owns direct control rules.
+
+## 1.3b Farm and harvest staffing
+
+Decision 19. Select the bed by existing work preference and stock rules before resolving the worker. Store two optional, distinct faces using the same appointment pool as huts. A named role has first refusal on its job. A busy or resting appointee blocks that job, while workers with no current field work may help elsewhere. Automatic work uses the existing rotation.
+
+Assignment edits affect the next trip only. Preserve work in progress, debit seed at the bed and return grain and seed only at the hall. Suspension clears appointments and recalls unfinished work. A departure clears only that person's role. Keep inspection separate from Runa-only direct play.

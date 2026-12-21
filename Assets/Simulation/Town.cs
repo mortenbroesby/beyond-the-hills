@@ -23,7 +23,7 @@ namespace Hills
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
-        public int HutFace=-1, NextFarmer, Baskets;
+        public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;
         public bool GroveSet, Birch;
@@ -317,7 +317,7 @@ namespace Hills
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
-                s.HutFace=-1;
+                s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
                 RecallFurniture(s);
                 foreach (Worker w in Workers)

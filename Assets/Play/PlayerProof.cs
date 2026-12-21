@@ -256,11 +256,13 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "dialogs" => (0,48),
                 "residents" => (299,333),
                 "forager" => (517,522),
                 "grove" => (514,517),
                 "rack" => (426,434),
                 "fisher" => (522,525),
+                "farm-staff" => (525,529),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -287,7 +289,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
-            <= 526 => CheckVillageTrades(),
+            <= 529 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

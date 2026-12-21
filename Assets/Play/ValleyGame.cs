@@ -44,9 +44,6 @@ namespace Hills
             nature=PlayerPrefs.GetInt("nature",1)!=0;
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
-#if VALLEY_SETTINGS_TRIAL
-            StartSettingsTrial();
-#endif
             StartProofIfRequested();
             saved=ValleySave.Load();
         }
@@ -166,8 +163,8 @@ namespace Hills
             Map(); Deselect();
             site=index;
             furnitureTarget=0;
-            hutCandidate=-1;
-            staffingForest=false;
+            hutCandidate=null;
+            staffingForest=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
@@ -325,6 +322,7 @@ namespace Hills
         // Keep fades responsive while a panel has paused the simulation.
         void LateUpdate()
         {
+            SyncDialog();
             float dt=Min(.1f,Time.unscaledDeltaTime);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);

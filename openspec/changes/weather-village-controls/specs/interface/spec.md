@@ -8,14 +8,14 @@ The game SHALL use a consistent handcrafted finish for storage, equipment and ev
 - **WHEN** a player selects a slot or lacks a required resource
 - **THEN** selected and unavailable actions remain visually distinct and existing controls retain their targets in both orientations
 
-### Requirement: Raised primary controls
-The game SHALL carry the owner's chipped amber button direction from the landing screen through primary actions.
+### Requirement: Flat action controls
+The game SHALL carry the owner's flat muted direction from the landing screen through primary actions.
 #### Scenario: Touching Play
 - **WHEN** a player holds Play or an enabled primary action
-- **THEN** its highlighted face and outlined cream label depress together while the touch area stays in place
+- **THEN** its face, label and touch area stay in place
 #### Scenario: Cancel
 - **WHEN** the player releases outside the button
-- **THEN** the face returns to rest and the action does not fire
+- **THEN** the action does not fire
 
 ### Requirement: Quiet project cards
 The Build list SHALL keep the existing equal entries, information and scroll controls while reducing repeated decoration.
@@ -24,10 +24,10 @@ The Build list SHALL keep the existing equal entries, information and scroll con
 - **THEN** the illustrations, names and costs sit on quiet surfaces without thick carved borders and taps still open a preview
 
 ### Requirement: Restrained secondary surfaces
-The interface SHALL keep orange primary actions and avoid brown faces and dotted green controls.
+The interface SHALL keep distinct primary actions and avoid brown faces and dotted green controls.
 #### Scenario: Secondary choice
 - **WHEN** a player opens the menu, Build, pack, tools or research
-- **THEN** the quieter slate surfaces have no end studs, the amber action remains distinct and locked projects retain their grey art and explanations
+- **THEN** the quieter slate surfaces have no end studs, the primary action remains distinct and locked projects retain their grey art and explanations
 
 ### Requirement: Readable detail at larger scales
 The game SHALL keep the approved amber and slate treatment sharp and consistent across menu sizes.

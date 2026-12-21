@@ -1,0 +1,13 @@
+## Why
+
+The owner approved the [grouped Settings pilot](../pilot-toolkit-settings/tasks.md) and wants Unity UI Toolkit across the game in batches. Keep the existing menus and commands familiar (05, 09, 11, 12, 26, 27, 28).
+
+## What Changes
+
+Share one retained surface for title and in-valley Settings, New valley, Quit and removal. Retire the duplicate experiment and retain its evidence. Use the same painted blue controls in the remaining IMGUI screens while migrating complete flows in order. Keep slim dark panels in the village, readable ivory labels, a warm keyline and stationary controls.
+
+## Scope
+
+Preserve the five village actions and the complete Build catalog. No extra project shortcuts, new input package, save schema, economy change or deployment. The owner rejected the raised orange treatment, worn edges, plain swatches and additional Build row.
+
+Replace only the house beside the village day with a small clock. Keep the resident portrait, day text, progress and daily report hit target.

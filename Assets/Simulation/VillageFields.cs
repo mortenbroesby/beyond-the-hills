@@ -16,7 +16,15 @@ namespace Hills
                     }
         }
 
-        void AssignField(Site farm,int index,Worker free)
+        public bool AutomaticField(int index,bool harvest)
+        {
+            if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Farm || !Sites[index].Complete) return false;
+            if(harvest) Sites[index].HarvestFace=-1;
+            else Sites[index].HutFace=-1;
+            return true;
+        }
+
+        void AssignField(Site farm,int index,Worker free,bool appointment)
         {
             int empty=GrainSeeds>0 ? Array.IndexOf(farm.Beds,0) : -1;
             int ripe=Array.IndexOf(farm.Beds,Site.Ripe);
@@ -26,6 +34,19 @@ namespace Hills
             if(Stocked(index,Good.Grain)) { farm.Status="Well stocked"; return; }
             if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : "Needs grain seeds"; return; }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
+            // Resolve the role after the bed. Never substitute an idle worker for a busy appointee.
+            bool harvest=job==Work.Harvest;
+            bool named=(harvest ? farm.HarvestFace : farm.HutFace)>=0;
+            if(named!=appointment) return;
+            if(named)
+            {
+                free=HutWorker(farm,harvest);
+                if(free!=null && free.Task!=Work.Idle)
+                {
+                    farm.Status=free.Name+(free.Task is Work.Rest or Work.Sleeping ? " · resting" : " · finishing another job");
+                    return;
+                }
+            }
             if(free==null) { farm.Status=job==Work.Harvest ? "Needs a harvester" : "Needs a farmer"; return; }
             farm.NextFarmer=(Workers.IndexOf(free)+1)%Workers.Count;
             free.Task=job;

@@ -38,29 +38,40 @@ def carve(w, base, bright, well=False):
     y,x = np.indices((h,w))
     a,b = np.minimum(x,w-1-x), np.minimum(y,h-1-y)
     d = np.minimum(np.minimum(a,b), (a+b-11)*.71)
-    d += noise(w,h,12,4)*.26
+    # Consume the same noise fields for each face so the rest of the atlas stays stable.
+    roughness = noise(w,h,12,4)*.26
+    if well:
+        d += roughness
     light = np.where(y < h/2, 1., -1.)
     # Rub through the slate paint along the bevel. Leave the label clear.
     edge = noise(w,h,18,6)
     board = .36*wood(w,h,base) + .64*np.array(base)
     worn = (noise(w,h,5,2) + edge*.68 > 1.25 + abs(d-9)*.26) & (d<15)
+    if not well:
+        # A painted inset behind a narrow, uninterrupted brass fillet.
+        # The corner lozenges stay within the fixed end caps at every width.
+        board *= (1-.73*np.exp(-np.maximum(0,d-8)/5))[...,None]
+        board += (edge*2 + 5*np.sin(y*.033))[...,None]
+        board[d<9] = [10,23,29]
+        trim = [213,184,126] if bright else [161,144,106]
+        rim = (d>=3) & (d<7)
+        board[rim] = (trim+(edge*5+light*9)[...,None])[rim]
+        board[(a+b<24)&(d>=3)&(d<7)] = [232,209,156]
+        board[(abs(a-14)+abs(b-13))<=3] = trim
+        return board,d>=0
     board[worn] += [48,42,33]
     board += (np.exp(-abs(d-9)/3)*light*32)[...,None]
-    if well:
-        board += noise(w,h,21,19)[...,None]*5
-        board *= (1-.6*np.exp(-np.maximum(0,d-8)/9))[...,None]
-        board += (np.exp(-abs(d-9)/2)*(-light)*36)[...,None]
-    else:
-        board += (11-y*.22)[...,None]
-        board[y>82] *= .64
+    board += noise(w,h,21,19)[...,None]*5
+    board *= (1-.6*np.exp(-np.maximum(0,d-8)/9))[...,None]
+    board += (np.exp(-abs(d-9)/2)*(-light)*36)[...,None]
     board[d<8] = [19,26,38]
     rim = (d>=3) & (d<(7 if bright else 6))
     metal = [231,163,66] if bright else [96,122,147]
     board[rim] = (metal+(edge*8+light*25)[...,None])[rim]
     board[d<2] = [11,16,24]
-    if well and bright:
+    if bright:
         board[(a+b<24)&(d>=3)&(d<9)] = [255,227,137]
-    elif well:
+    else:
         seam = (abs(d-11)<1) & (((x+y)//5)%2==0)
         board[seam] += [24,30,35]
     return board,d>=0
@@ -69,46 +80,29 @@ def carve(w, base, bright, well=False):
 # Four states for controls and a fifth row for dark recesses.
 for row, color in enumerate(([55,83,111],[64,100,132],[233,181,96],[43,51,66],[25,32,45])):
     for offset,width in (() if row==4 else ((0,100),(104,190),(298,384))):
-        rgb,mask = carve(width,color,row==2)
+        paint = ([42,73,92],[54,95,115],[45,101,115],[114,57,53])[row]
+        rgb,mask = carve(width,paint,row in (1,2))
         paste(rgb,offset+2,100*row+2,mask)
-    if row==2:  # Reserved for the amber action below.
+    if row==2:  # Inventory wells use the highlight row for selection.
         continue
     for variant in range(3):
         rgb,mask = carve(100,color,row==1,True)
         paste(rgb,688+variant*112,100*row+2,mask)
 
-# A raised amber action, cut on a two-pixel grid. Only its centre stretches.
-# The last seven rows are the foot, hidden as the face is pressed down.
-amber = Image.new("RGBA",(162,48))
-pen = ImageDraw.Draw(amber)
-
-
-def bevel(inset, top, bottom, cut, color):
-    for line in range(top,bottom+1):
-        step = max(0,cut-min(line-top,bottom-line))
-        pen.line((inset+step,line,161-inset-step,line),color)
-
-
-bevel(0,0,47,7,"#251511")
-bevel(2,3,45,5,"#653424")
-bevel(3,5,43,5,"#844026")
-bevel(1,0,41,6,"#4e291c")
-bevel(2,1,39,5,"#ba6327")
-bevel(3,1,37,5,"#ffd78a")
-bevel(4,3,36,5,"#ec982c")
-bevel(6,5,34,4,"#ed9f32")
-pen.line((10,2,151,2),"#ffe699")
-pen.line((10,35,151,35),"#f8b952")
-pen.line((9,42,152,42),"#9c5028")
-for x,y,dx,dy in [(6,11,1,-1),(155,31,-1,1),(150,2,1,1),(18,36,-1,-1)]:
-    for i in range(5):
-        u,v = x+i*dx,y+i*dy
-        pen.rectangle((u,v,u+1,v+1),"#a45522")
-        pen.point((u-dx,v),"#ffda80")
-for x,y in [(4,21),(15,2),(142,36),(156,15),(10,36)]:
-    pen.rectangle((x,y,x+2,y+1),"#bc6b29")
-    pen.line((x,y+2,x+2,y+2),"#ffd786")
-sheet.paste(amber.resize((324,96), Image.Resampling.NEAREST),(688,202))
+# Village day marker. The progress bar beside the dial shows elapsed time.
+dial = Image.new("RGBA", (96,96))
+pen = ImageDraw.Draw(dial)
+for inset, color in [(1,"#0d161c"),(4,"#9d7342"),(7,"#efd298"),(11,"#253845"),(15,"#f8eaca")]:
+    pen.ellipse((inset,inset,95-inset,95-inset),color)
+pen.arc((5,5,90,90),190,315,"#ffedb7",4)
+for hour in range(12):
+    angle = np.pi*hour/6
+    def mark(radius):
+        return round(48+radius*np.sin(angle)), round(48-radius*np.cos(angle))
+    pen.line((mark(23 if hour%3==0 else 26),mark(30)),"#815531",4 if hour%3==0 else 3)
+pen.line([(33,38),(48,48),(64,30)],"#203747",7,joint="curve")
+pen.ellipse((43,43,53,53),"#a25b35")
+sheet.paste(dial,(688,202))
 
 # A carved lintel with two sprays of gold leaf, inspired by Nordic
 # painted furniture. The centre is left quiet for the live title.
