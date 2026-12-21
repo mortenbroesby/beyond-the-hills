@@ -71,18 +71,7 @@ namespace Hills
         void RuinCard(float x,float y,bool near,bool done)
         {
             float left=x+13;
-            if(done)
-            {
-                string result=town.Ruin switch
-                {
-                    RuinOutcome.Bread=>"Runa took both loaves. The passage has fallen shut.",
-                    RuinOutcome.Compass=>"A brass compass lay beneath the stones. Runa can see 12 tiles when you guide her.",
-                    _=>"The passage collapsed. The bread was lost and the vault was empty."
-                };
-                Label(left,y+106,306,95,result,18,true);
-                Label(left,y+208,306,70,town.HasCompass ? "Compass  ·  Bound to Runa" : "The ruin is silent",17,true,Gold);
-            }
-            else if(near && town.GuidingHero && investigating)
+            if(!done && near && town.GuidingHero && investigating)
             {
                 Label(left,y+96,306,70,"A satchel holds two loaves. To reach the vault, leave it behind.",17);
                 Label(left,y+164,306,44,"Compass · Runa sees 12 tiles",16,true,Gold);
@@ -94,15 +83,26 @@ namespace Hills
             }
             else
             {
-                Label(left,y+105,306,80,near ? "Under the arch, a cold draught rises from a crack in the stone." :
-                    "Beyond the old paths a stone arch still stands. Gold gleams on its lintel.",17);
-                Label(left,y+185,306,55,!town.GuidingHero ? "Only Runa can investigate." :
-                    near ? "Inspecting costs nothing" : "Walk to the broken arch",16,true,Gold);
+                string story=town.Ruin switch
+                {
+                    RuinOutcome.Bread=>"You took the two loaves. The vault is sealed.",
+                    RuinOutcome.Compass=>"Brass compass found. Runa can see 12 tiles.",
+                    RuinOutcome.Empty=>"The vault was empty. Both loaves were lost.",
+                    _=>"A sealed vault stands above a passage into the hillside."
+                };
+                Label(left,y+94,306,58,story,17,true);
+                string danger=town.Cave.ChestOpen ? "Troll cave cleared · 12 coins found" :
+                    town.Cave.Cleared==2 ? "Troll cave · Treasure awaits" :
+                    $"Troll cave · {2-town.Cave.Cleared} of 2 trolls remain";
+                Label(left,y+154,306,30,danger,17,true,Gold);
+                Label(left,y+181,306,30,town.GuidingHero ? "Wooden spear · Ore and treasure" :
+                    "Guide Runa to explore",15);
                 if(near && town.GuidingHero)
                 {
-                    if(Button(left,y+250,306,"Investigate",true)) investigating=true;
+                    if(!done && Button(left,y+210,306,"Investigate vault",true,size:16)) investigating=true;
+                    if(Button(left,y+260,306,"Enter troll cave",true,size:17)) BeginExpedition();
                 }
-                else if(!near && Button(left,y+250,306,paused ? "Resume first" :
+                else if(!near && Button(left,y+247,306,paused ? "Resume first" :
                     town.CanArrangePack ? "Follow the rumour" : "Finish action first",true,!paused && town.CanArrangePack,16))
                     FollowLead();
             }

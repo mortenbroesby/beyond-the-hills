@@ -383,6 +383,7 @@ namespace Hills
 
             for (int step=0; step<batch.Steps; step++)
             {
+                if(Cave.Active) StepCave();
                 DailyLife();
                 GrowPlots();
                 GrowFields();
@@ -526,6 +527,7 @@ namespace Hills
         {
             if (w.Task == Work.Manual)
             {
+                if(Cave.Active && w.Adventurer) return;
                 if (steerX == 0 && steerZ == 0) FocusWork(w);
                 if(w.Task==Work.Manual) StepControl(w,steerX,steerZ);
                 return;
