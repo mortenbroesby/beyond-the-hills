@@ -74,10 +74,23 @@ namespace Hills
             return slot == 0 ? first : second;
         }
 
+        // Keep only the last immutable payload. A loaded Town may already be in play.
+        static (string prefix, int slot, string payload, long sequence) published;
+
+        static long ActiveSequence(out int active)
+        {
+            active = PlayerPrefs.GetInt(Marker, -1);
+            if (published.prefix == Prefix && published.slot == active &&
+                PlayerPrefs.GetString(Prefix + active) == published.payload)
+                return published.sequence;
+
+            return Latest(out active)?.Sequence ?? 0;
+        }
+
         internal static ValleySave Publish(ValleySave save)
         {
-            var current = Latest(out int active);
-            save.Sequence = (current?.Sequence ?? 0) + 1;
+            long current = ActiveSequence(out int active);
+            save.Sequence = current + 1;
             string encoded = Encode(save);
             var copy = encoded == null ? null : Decode(encoded);
             if (copy == null) return null;
@@ -87,7 +100,7 @@ namespace Hills
             {
                 // A fallback may be the only readable slot. Commit its marker
                 // before staging a new value at the old, damaged head.
-                if (current != null && PlayerPrefs.GetInt(Marker, -1) != active)
+                if (current != 0 && PlayerPrefs.GetInt(Marker, -1) != active)
                 {
                     PlayerPrefs.SetInt(Marker, active);
                     PlayerPrefs.Save();
@@ -100,6 +113,7 @@ namespace Hills
                 }
                 PlayerPrefs.SetInt(Marker, 1 - active);
                 PlayerPrefs.Save();
+                published = (Prefix, 1 - active, encoded, copy.Sequence);
                 return copy;
             }
             catch (PlayerPrefsException)
