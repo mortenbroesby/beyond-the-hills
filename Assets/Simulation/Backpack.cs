@@ -78,42 +78,12 @@ namespace Hills
             Array.TrueForAll(Slots,s => s.Valid()) && Chest?.Length == Town.PackSize &&
             Array.TrueForAll(Chest,s => s.Valid());
 
-        int Total(PackSlot kind,bool room=false) => Total(Slots,kind,room);
-
-        internal static int Total(PackSlot[] slots,PackSlot kind,bool room)
-        {
-            int sum=0;
-            foreach(var slot in slots)
-                if (room && slot.Empty) sum+=kind.Limit;
-                else if (slot.Matches(kind)) sum+=room ? slot.Limit-slot.Count : slot.Count;
-            return sum;
-        }
+        int Total(PackSlot kind,bool room=false) => SlotInventory.Total(Slots,kind,room);
 
         public bool Add(Good good,int amount=1,bool fresh=false) =>
             AddStack(new PackSlot {Good=good,Count=amount,Fresh=fresh ? amount : 0});
         public bool AddOre(int amount) => AddStack(new PackSlot {IsOre=true,Count=amount});
-        bool AddStack(PackSlot stack) => AddStack(Slots,stack);
-
-        internal static bool AddStack(PackSlot[] slots, PackSlot stack)
-        {
-            if (stack.Count<=0 || (stack.Fresh>0 && stack.Good!=Good.Log && stack.Good!=Good.Grain) ||
-                Total(slots,stack,true)<stack.Count) return false;
-            // Fill partial stacks before taking another slot, even after rearranging.
-            return Fill(slots,ref stack,false) || Fill(slots,ref stack,true);
-        }
-
-        internal static bool Fill(PackSlot[] slots,ref PackSlot stack,bool empty)
-        {
-            for(int i=0; i<slots.Length; i++)
-            {
-                if (empty ? !slots[i].Empty : !slots[i].Matches(stack)) continue;
-                int amount=Math.Min(stack.Count,stack.Limit-slots[i].Count);
-                if (amount==0) continue;
-                slots[i].Merge(stack.Remove(amount));
-                if (stack.Empty) return true;
-            }
-            return false;
-        }
+        bool AddStack(PackSlot stack) => SlotInventory.AddStack(Slots,stack);
 
         internal int Spend(Good good,int amount)
         {
@@ -146,7 +116,7 @@ namespace Hills
             if (store && w.Equipped==index) return 0;
             PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots)[index];
             if (item.Empty) return 0;
-            int room=Worker.Total(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,item,true);
+            int room=SlotInventory.Total(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,item,true);
             if(!store && roomVisit?.Shared==true && item.Good==Good.Plank) room=Math.Min(room,SparePlanks);
             return Math.Min(stack ? item.Count : 1,room);
         }
@@ -162,7 +132,7 @@ namespace Hills
             bool shared=store && roomVisit?.Shared==true;
             var deposit=part;
             if(shared) deposit.Fresh=0;
-            if (!Worker.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,deposit)) return false;
+            if (!SlotInventory.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,deposit)) return false;
             if(shared) ReleaseSeeds(part);
             source[index]=remainder;
             return true;
