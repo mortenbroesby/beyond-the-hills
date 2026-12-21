@@ -58,6 +58,7 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [ ] 5.2a Compare a late shipment, commitments and meals in matched towns and observe unattended growth.
 - [ ] 5.2b Allow a council pause without dismissing the mayor and show daily supper coverage beside bakery delays.
 - [ ] 5.2c Verify both handoffs, save and restore, dawn and both player layouts. Record the limits of the comparison.
+- [ ] 5.2d Keep mayor decisions private, vary review intervals within bounds, remove fast expansion and test continuity.
 
 ## 6. People, regions and magic
 - [ ] 6.1 Balance experience, tools, traits, relationships, happiness and housing against automatic and personal play.

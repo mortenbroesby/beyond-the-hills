@@ -334,3 +334,14 @@ Players SHALL be able to interrupt new building orders temporarily and assess wh
 #### Scenario: Unattended village
 - **WHEN** a mayor runs a fresh valley without intervention for several days
 - **THEN** verify construction and food production continue and record the meals served, population and housing without gifts or forced orders
+
+### Requirement: Delegated planning stays autonomous
+The game SHALL keep the mayor’s schedule and proposed choice private and vary daylight intervals within fixed bounds without a player pace selector.
+
+#### Scenario: Leave the mayor in office
+- **WHEN** the player opens council with a mayor appointed or paused
+- **THEN** they see who has authority and how to transfer it, without a countdown, proposed yard, order override or fast expansion control
+
+#### Scenario: Resume a partially elapsed window
+- **WHEN** the village pauses, passes through night or reloads during a review window
+- **THEN** the remaining daylight budget is preserved and the next review draws from the same bounded sequence even if no project succeeded

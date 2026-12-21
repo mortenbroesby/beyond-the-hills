@@ -49,3 +49,7 @@ Let the player distinguish a missing worker from missing inputs or sufficient st
 ## 5.2 Supper and stewardship
 
 Compare identical late flour deliveries with and without intervention, then verify the village keeps working when the player temporarily takes over building plans. Let players read the actual supper outcome alongside yesterday’s bakery output and delays.
+
+## Autonomous mayor amendment
+
+The owner wants to delegate construction without having to manage a schedule or interpret a forecast. Supersede fixed and fast expansion settings and the council preview. Keep the choice of who is in charge.

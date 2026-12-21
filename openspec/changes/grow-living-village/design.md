@@ -87,3 +87,7 @@ A target belongs to one site. Compare the main output against available public g
 ## 5.2 Supper and stewardship
 
 Decisions 17, 18, 19, 20 and 27. The existing Take charge action dismisses the mayor and resets the planning clock. Expose a distinct pause that retains the named mayor and elapsed review time without releasing Runa. Resume through the existing planning switch. Never clear explicit orders on handback. Show who ate from all foods in the selected day’s bread report, separate from the count of loaves consumed. Use the same dinner event and day rollover as the ledger. Compare a repeatable, constrained late delivery, and separately follow an ordinary unattended start. Do not silently subsidise meals or change the default planner.
+
+## Mayor discretion
+
+Derive a bounded daylight window from the saved valley seed and a review counter. Advance that counter at every review, even if blocked. Only a committed project advances the separate project selection sequence. Preserve progress on pause and restore. Leave global playback, direct construction and workshop logistics independent.
