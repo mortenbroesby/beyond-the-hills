@@ -13,3 +13,7 @@ Check arrival estimates, crowded gates, worker deliveries, saved motion and manu
 ## Owner amendment · momentum
 
 Ease visible movement and bound rotation for residents and workers, including exact reversals. Keep orders responsive. Keep the camera and character on the same visual sample. Do not change simulation deadlines or move stationary neighbours for a passing body.
+
+## Crowded returns
+
+Decisions 17, 18 and 27. Trace actual foot positions, movement and task transitions in the 32-neighbour village. Address the cause at arrival or standing-place selection. Preserve the route grid, decorative roads, player input, fixed tick pacing, wall clearance, and the original opening group. No new saved queues. Compare crowded mornings and the separate stress fixture, same-build replay, Village Lab openings and Mac player views. Keep transient encounters distinct from villagers stuck together.
