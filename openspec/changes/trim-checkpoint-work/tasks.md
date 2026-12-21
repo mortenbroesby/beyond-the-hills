@@ -1,0 +1,3 @@
+- [ ] 1. Characterize repeated and switched writes and challenge a replaced head before changing storage.
+- [ ] 2. Reuse only the last exact publication and verify independent snapshots and recovery.
+- [ ] 3. Compare packaged Mac and Chrome, rerun restart and ordinary player checks, and record limits.
