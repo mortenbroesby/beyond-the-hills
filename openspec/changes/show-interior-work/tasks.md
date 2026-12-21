@@ -1,0 +1,3 @@
+- [ ] 1.1 Resolve workers from live jobs and cover transitions in simulation tests.
+- [ ] 1.2 Show named activity, rigs, equipment movement and active hearths on existing stations.
+- [ ] 1.3 Check idle and active player views, pause and reduced motion in both orientations, record evidence and validate OpenSpec.
