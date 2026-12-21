@@ -147,6 +147,8 @@ namespace Hills
                     Debug.Log("VALLEY timber rack passed");
                     return ProofAction.Hold;
                 case 433:
+                    if(!town.AssignHut(1,2) || !Save() || saved.Town.Sites[1].HutFace!=town.Workers[2].Face)
+                        throw new Exception("Woodcutter appointment");
                     SelectSite(1,true);
                     Shot("VillageRack");
                     return ProofAction.Hold;

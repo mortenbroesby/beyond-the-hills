@@ -311,7 +311,9 @@ In [Village](captures/VillageRack.png), tap any completed woodcutter. **−** an
 
 As a [Resident](captures/ResidentRack.png), tap a woodcutter, choose **Walk to door**, then **Take log** or **Stack log**. With a log in your pack, tap a sawmill or warehouse, walk to its gate and choose **Deliver log**. A mill holds one input. Warehouses share village stock. Keep your log for a mine brace or give it to the hall for forge fuel.
 
-The woodcutter cuts mature managed firs and birches. Inspect the completed shed to switch **Forester** off or on. By default workers spend available fir seeds to restore the grove to three trees when the shed needs logs. Forestry raises that target to six with the same seed cost per tree. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
+In Village, open a completed woodcutter or forester’s lodge and tap [**Staff**](captures/ForesterStaff.png). Use the arrows to choose a neighbour, tap **Assign**, then **Done**. **Automatic** returns the job to the available crew. Replacing someone leaves the current trip intact. A named cutter can help elsewhere when the rack fills and returns when space opens. Suspending the workplace releases the appointment.
+
+A woodcutter cuts mature firs and birches. Early on, **Replant on** lets shed workers use fir seeds to restore three trees while stocking the rack. Forestry raises the target to six. Once an active lodge has a marked grove, the lodge handles planting and the shed shows **Lodge plants**. Without an active grove the shed returns to your replant setting. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge
 

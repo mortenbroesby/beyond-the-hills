@@ -7,6 +7,60 @@ namespace Hills
     {
         int hutCandidate=-1;
 
+        bool staffingForest;
+
+        void StaffPicker(float x,float y,string prompt)
+        {
+            if(!town.CanStaffHut(hutCandidate)) hutCandidate=-1;
+            void Cycle(int direction)
+            {
+                int count=town.Workers.Count;
+                int start=hutCandidate<0 ? (direction>0?-1:0) : hutCandidate;
+                for(int i=1;i<=count;i++)
+                {
+                    int next=(start+i*direction+count)%count;
+                    if(town.CanStaffHut(next)) { hutCandidate=next; return; }
+                }
+                Notice("No other villager available");
+            }
+            if(Button(x,y+150,48,"‹")) Cycle(-1);
+            if(Button(x+268,y+150,48,"›")) Cycle(1);
+            if(Button(x+54,y+150,208,hutCandidate<0?prompt:"Assign "+town.Workers[hutCandidate].Name,true))
+            {
+                if(hutCandidate<0) Cycle(1);
+                else if(town.AssignHut(site,hutCandidate)) hutCandidate=-1;
+            }
+        }
+
+        void ForestStaffing(Site s,float x,float y)
+        {
+            var assigned=town.HutWorker(s);
+            string trade=s.Kind==Kind.Forester ? "Forester" : "Woodcutter";
+            Label(x,y+94,316,46,trade+" · "+(assigned?.Name ?? "Automatic"),17,true,Gold);
+            StaffPicker(x,y,"Choose worker");
+            if(Button(x,y+200,155,"Automatic",assigned==null))
+            {
+                town.AutomaticForestry(site);
+                hutCandidate=-1;
+            }
+            if(Button(x+161,y+200,155,"Done")) { staffingForest=false; hutCandidate=-1; }
+        }
+
+        void ForestryButtons(Site s,float x,float y)
+        {
+            bool lodge=s.Kind==Kind.Forester;
+            if(Button(x,y+200,100,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
+            if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingForest=true;
+            if(lodge)
+            {
+                if(Button(x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
+            }
+            else if(town.ManagedWoodland)
+                Label(x+212,y+200,104,44,"Lodge plants",14,true,Gold);
+            else if(Button(x+212,y+200,104,s.Forester?"Replant on":"Replant off",s.Forester,size:14))
+                s.Forester=!s.Forester;
+        }
+
         void HutPanel(Site hut,float x,float y)
         {
             bool fishing=hut.Kind==Kind.Fishery;
@@ -23,28 +77,7 @@ namespace Hills
                 int ripe=hut.Patches.FindAll(p=>p.Ripe).Count;
                 Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
             }
-            if(!hut.Suspended)
-            {
-                if(!town.CanStaffHut(hutCandidate)) hutCandidate=-1;
-                void Cycle(int direction)
-                {
-                    int count=town.Workers.Count;
-                    int start=hutCandidate<0 ? (direction>0?-1:0) : hutCandidate;
-                    for(int i=1;i<=count;i++)
-                    {
-                        int next=(start+i*direction+count)%count;
-                        if(town.CanStaffHut(next)) { hutCandidate=next; return; }
-                    }
-                    Notice("No other villager available");
-                }
-                if(Button(x,y+150,48,"‹")) Cycle(-1);
-                if(Button(x+268,y+150,48,"›")) Cycle(1);
-                if(Button(x+54,y+150,208,hutCandidate<0?(fishing?"Change fisherman":"Change forager"):"Assign "+town.Workers[hutCandidate].Name,true))
-                {
-                    if(hutCandidate<0) Cycle(1);
-                    else if(town.AssignHut(site,hutCandidate)) hutCandidate=-1;
-                }
-            }
+            if(!hut.Suspended) StaffPicker(x,y,fishing?"Change fisherman":"Change forager");
             if(fishing && Button(x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15))
                 town.Prioritize(site);
             if(Button(x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
@@ -122,6 +155,7 @@ namespace Hills
                     zoom=Max(zoom,narrow?13:8);
                 }
             }
+            if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
             if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
             if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
         }

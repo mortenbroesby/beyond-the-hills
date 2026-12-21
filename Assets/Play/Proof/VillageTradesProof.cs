@@ -60,6 +60,9 @@ namespace Hills
                     Shot("HaulingPost");
                     return ProofAction.Hold;
                 case 515:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Sawing);
@@ -79,13 +82,15 @@ namespace Hills
                     return ProofAction.Hold;
                 case 516:
                     ConfirmTool();
+                    if(!town.AssignHut(1,3)) throw new Exception("Appoint forester");
                     Advance(70);
-                    if(!town.Trees.Exists(t=>t.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet)
+                    if(!town.Trees.Exists(t=>t.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet || saved.Town.Sites[1].HutFace!=town.Workers[3].Face)
                         throw new Exception("Managed grove recovery");
                     SelectSite(1,true);
                     FrameWorkshop(-5,0,3.4f);
                     toast="";
-                    Shot("Forester");
+                    staffingForest=scenario=="grove";
+                    Shot(staffingForest?"ForesterStaff":"Forester");
                     return ProofAction.Hold;
                 case 517:
                     Deselect();
