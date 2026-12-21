@@ -25,11 +25,30 @@ namespace Hills
             Village();
         }
 
+        void StartSettlementProof(Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
+        {
+            StartValley(null,Town.NewSettlement(0,terrain,mode));
+        }
+
+        // Isolated resident scenarios use Marta and her independent routine.
+        void BeginVillageProof()
+        {
+            BeginValley();
+            if(!town.GuidingHero || town.Planning!=autoBuild) throw new Exception("New valley setup");
+            follow=0;
+            PlayAs();
+            town.MakeMine();
+            RequestVillage();
+            Centre();
+            world.Size=zoom;
+            if(saved!=null) Save();
+        }
+
         void StartGuidedProof()
         {
             autoBuild=true;
-            BeginValley();
-            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village-first opening");
+            BeginVillageProof();
+            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village handoff");
             follow=town.Player;
             PlayAs();
         }
@@ -244,7 +263,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "residents" => (299,333),
-                "forager" => (517,521),
+                "forager" => (517,522),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -271,7 +290,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
-            <= 521 => CheckVillageTrades(),
+            <= 522 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

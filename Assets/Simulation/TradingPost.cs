@@ -91,15 +91,6 @@ namespace Hills
         public int Villagers => Adventurer<0 ? Workers.Count : Workers.Count-1;
         int WorkingPopulation => Villagers-(Controlled>=0 && Controlled<Villagers ? 1 : 0);
 
-        public bool InviteHero()
-        {
-            if(!AtPost || Adventurer>=0) return false;
-            var guest=new Worker { Name="Runa",Face=Worker.HeroFace,X=PostX,Z=PostZ+1 };
-            guest.StandBy();
-            Workers.Add(guest);
-            return true;
-        }
-
         public static int Price(Good good,bool buy)
         {
             var item = ProductionCatalog.Item(good);

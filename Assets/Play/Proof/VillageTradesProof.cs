@@ -60,7 +60,7 @@ namespace Hills
                     Shot("HaulingPost");
                     return ProofAction.Hold;
                 case 515:
-                    BeginValley();
+                    BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Nursery);
@@ -97,7 +97,7 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
-                    BeginValley();
+                    BeginVillageProof();
                     town.Trees.Clear();
                     if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
                     Advance(50);
@@ -112,7 +112,9 @@ namespace Hills
                     int replacement=town.Workers.FindIndex(w=>town.CanForage(town.Workers.IndexOf(w)));
                     if(!town.AssignForager(1,replacement)) throw new Exception("Assign forager");
                     for(int n=0;n<3000 && !town.Workers[replacement].Basket;n++) town.Tick(.05f);
-                    if(!town.Workers[replacement].Basket || !Save() || !saved.Town.ValidForaging())
+                    follow=replacement;
+                    PlayAs();
+                    if(town.Independent || !town.Workers[replacement].Basket || !Save() || !saved.Town.ValidForaging())
                         throw new Exception("Forager recovery");
                     StartValley(saved);
                     Advance(.1f);
@@ -122,6 +124,9 @@ namespace Hills
                 case 520:
                     var counter=town.Sites[1];
                     for(int n=0;n<300 && town.WaitingBaskets(counter)==0;n++) town.Tick(.05f);
+                    if(town.Controlled<0 || town.Workers[town.Controlled].Task!=Work.Manual ||
+                        town.Forager(counter)!=town.Workers[town.Controlled] || !Save()) throw new Exception("Retain forager");
+                    RequestVillage();
                     if(town.WaitingBaskets(counter)!=1 || town.Berries!=0) throw new Exception("Hut counter");
                     Advance(.05f);
                     SelectSite(1,true);
@@ -132,6 +137,17 @@ namespace Hills
                 case 521:
                     Advance(20);
                     if(town.Berries<1) throw new Exception("Berry delivery");
+                    follow=town.Controlled;
+                    PlayAs();
+                    Advance(.1f);
+                    Shot("ResumeJob");
+                    return ProofAction.Hold;
+                case 522:
+                    int picker=town.Controlled;
+                    ResumeJob();
+                    Advance(15);
+                    if(!overview || town.Controlled>=0 || town.Forager(town.Sites[1])!=town.Workers[picker] ||
+                        town.Workers[picker].Task!=Work.Forage) throw new Exception("Resume hut work");
                     Debug.Log("VALLEY forager and berry delivery passed");
                     return ProofAction.Finish;
             }

@@ -280,7 +280,7 @@ namespace Hills
             {
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,"Trading post · "+Purse,17,true,Gold);
-                if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade & contracts",true)) ShowPost();
+                if(Button(x+9,y+42,214,"Trade & contracts",true)) ShowPost();
                 return;
             }
             if(!worker.Adventurer && !town.HeadingUnderground)
@@ -300,7 +300,9 @@ namespace Hills
                 {
                     if(choosingWork) { WorkChoices(x,y-59); return; }
                     Card(x,y-59,232,54);
-                    if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
+                    bool appointed=town.IsForager(worker);
+                    if(Button(x+6,y-54,appointed ? 110 : 220,"Choose work",size:appointed ? 14 : 16)) choosingWork=true;
+                    if(appointed && Button(x+120,y-54,106,"Resume job",true,size:14)) { ResumeJob(); return; }
                 }
             }
             if(worker.Task!=Work.Manual || town.HasTarget)

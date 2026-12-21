@@ -1,0 +1,40 @@
+# The Living Village
+
+[Design](design.md) · [Acceptance](specs/living-village/spec.md) · [Related economy work](../develop-village-economy/tasks.md)
+
+Work top to bottom. Before each slice refine edge cases, commit the scope, then verify the playable change. Record the revision, commands and remaining acceptance here. Do not mark a phase complete from a proposal.
+
+## 1. Persistent occupations
+- [x] 1.1 Preserve the named forager on takeover, finish a loaded trip to the hut, show the pause, resume on release and test replacement, switching and restore.
+- [ ] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
+- [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
+
+## 2. Local logistics
+- [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
+- [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
+
+## 3. Fields and personal gardening
+- [ ] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
+- [ ] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
+
+## 4. Visible production
+- [ ] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
+- [ ] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
+
+## 5. Priorities and stewardship
+- [ ] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.
+- [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
+
+## 6. People, regions and magic
+- [ ] 6.1 Balance experience, tools, traits, relationships, happiness and housing against automatic and personal play.
+- [ ] 6.2 Compare viable regional starts and test harbour trade for missing goods.
+- [ ] 6.3 Return from a discovery, change production and save the result. Extend the proven loop to the remaining discoveries in the design.
+
+## Across every phase
+- [ ] Replay settlement-first and resident-first journeys, cancellation, pause, same-build restore and foreign-build rejection. Track phone, desktop and web evidence separately.
+
+## 1.1 evidence
+
+The initial regression failed at “Keep workplace during personal play”. After the fix, `dotnet run --project Tests -c Release` passed 57 groups, including the loaded return, single hall credit, roster switch, replacement, suspension and malformed pickup. The packaged Mac player passed the full `-valleyProof` in [portrait](../../../captures/ResumeJob.png) and [landscape](../../../captures/ResumeJobWide.png) including save recovery and foreign build rejection. Replay the focused proof with `-valleyScenario forager`. The proof calls the same handback action as the button. Physical touch and live web acceptance remain open.
+
+Next is 1.2. Retain the current meal cap and shore access while giving a hut a named fisherman. Verify what the appointment does when supper is already covered before generalising it.

@@ -99,6 +99,11 @@ namespace Hills
                         }
                 }
                 if(w==null) { hut.Status="Waiting for a villager"; continue; }
+                if(Controlled>=0 && Workers[Controlled]==w)
+                {
+                    hut.Status=w.Task==Work.Forage ? "Returning to hut" : "Under your control";
+                    continue;
+                }
                 if(w.Task==Work.Idle)
                 {
                     w.Task=Work.Forage;
@@ -173,6 +178,12 @@ namespace Hills
             }
 
             if(w.Basket) { hut.Baskets++; w.Basket=false; }
+            if(Controlled>=0 && Workers[Controlled]==w)
+            {
+                w.GoHome();
+                BeginManual(w);
+                return;
+            }
             if(DayTick>=NightTick) { w.GoHome(); return; }
             w.Timer=40;
             if(Berries>=Villagers || WaitingBaskets(hut)>=PatchLimit) { w.Status="Berry baskets full"; return; }
@@ -215,8 +226,7 @@ namespace Hills
                 if(hut.ForagerFace>=0)
                 {
                     var w=Forager(hut);
-                    if(w==null || w.Adventurer || hut.Suspended || !faces.Add(w.Face) ||
-                        (Controlled>=0 && Workers[Controlled]==w)) return false;
+                    if(w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
                 }
                 foreach(var p in hut.Patches)
                 {
@@ -229,9 +239,11 @@ namespace Hills
             {
                 if(w.Basket && ((w.Task!=Work.Back && w.Task!=Work.Forage) || w.Cargo!=Good.None || w.Catch || w.Metal!=MetalLoad.None)) return false;
                 if(w.Task!=Work.Forage) continue;
+                if(Controlled>=0 && Workers[Controlled]==w && !w.Basket) return false;
                 if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || Forager(Sites[w.SiteIndex])!=w ||
                     w.Cargo!=Good.None || w.Timer<1 || w.Timer>40 || !Known(w.PickupX,w.PickupZ)) return false;
                 var s=Sites[w.SiteIndex];
+                if(w.Basket && (w.PickupX!=s.X || w.PickupZ!=s.Z+1)) return false;
                 int x=w.PickupX-s.X,z=w.PickupZ-s.Z;
                 if(x*x+z*z>16) return false;
             }

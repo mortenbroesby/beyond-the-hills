@@ -11,7 +11,7 @@ namespace Hills
             switch(frame)
             {
                 case 350:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     reduced=false;
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
@@ -32,7 +32,7 @@ namespace Hills
                     Shot("TreadleMill");
                     return ProofAction.Hold;
                 case 351:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     Deselect();
                     toast="";
@@ -53,7 +53,7 @@ namespace Hills
                     Shot("VillageCast");
                     return ProofAction.Hold;
                 case 352:
-                    StartValley();
+                    StartSettlementProof();
                     town.SetStock(Good.Plank,9);
                     town.SetStock(Good.Stone,6);
                     town.Iron=1;
