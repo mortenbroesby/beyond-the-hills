@@ -36,7 +36,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
 - [x] 3.1a Verify boundaries, staggered jobs, crop changes, finite rounds, seed custody and recovery.
 - [x] 3.1b Add field orders, preview and visible beds and verify both player layouts and the existing opening.
-- [ ] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
+- [x] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
+- [x] 3.2a Check row custody, crop timing, competing ground, delivery and village uses.
+- [x] 3.2b Show seed choices and row actions and verify both layouts and restore.
 
 ## 4. Visible production
 - [ ] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
@@ -123,5 +125,16 @@ Decisions 17, 19, 20 and 27. Spec 135d9e3 preceded implementation 6930b04. A far
 - `dotnet run --project Tests -c Release` passed 66 groups including field boundaries, interrupted work, seed recovery and finite rounds. The field checks also run with `-- --dispatch`.
 - Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. Run the Mac player with `-valleyProof <capture-directory> -valleyScenario fields` at 390×844 and 844×390. Both restored growing barley and a loaded harvester, then delivered eight grain and returned eight seeds in one round.
 - [Two corners](../../../captures/FieldPlan.png), [field orders](../../../captures/FieldOrders.png), [staggered barley](../../../captures/VillageBarley.png) and [carrying a sheaf](../../../captures/FieldHarvest.png).
-- Physical phone, live web and long-term balance remain unverified. Next in 3.2, share soil and seed rules with personal hoeing and compare six crops.
+- Physical phone, live web and long-term balance remain unverified.
 - Both full Mac playthroughs passed before the final screenshot-only refresh. Both focused runs passed again after it. OpenSpec strict validation and the cumulative change check passed.
+
+## 3.2 evidence
+
+Decisions 17, 19, 20 and 27. Spec dd3fbd5 preceded implementation f127971. [Crop table and controls](../../../README.md#play-as-runa) compare growth at normal speed and output. Runa can prepare up to three cells along one grid axis. There is no separate tool purchase. Wheat and barley share farm grain seed. The other four varieties use mixed seed and return by basket. Roots supplement supper. A blanket or remedy can delay a matching dawn warning without meeting the underlying need.
+
+- `dotnet run --project Tests -c Release -- --crops` exercised arrival, steering, interrupted soil, wild seed, six growth periods, custody, supper and dawn. The full Release suite passed 67 groups after preserving queued walking for a loaded porter.
+- Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At 390×844 and 844×390 the Mac player passed `-valleyProof <capture-directory> -valleyScenario crops` with Runa, hints off. Restored a three-square row after one sowing and a basket before credit. One hand order plus Harvest focus delivered three servings and returned three mixed seeds.
+- [Seed menu](../../../captures/SeedChoices.png), [prepared row](../../../captures/PreparedRow.png) and [ripe turnips](../../../captures/TurnipRow.png). Physical touch, hosted WebGL and long-term crop balance remain open. Next in 4.1, follow a loaf from grain to bread without opening menus.
+- Review regression bf5c0f9 covers interrupting an empty cast while preserving a loaded catch. Integrated #98 at 6c218c2, moving root portions and packed-supper coverage into the shared supper plan. All 67 Release groups, both focused crop runs, both full Mac player runs and strict OpenSpec validation passed together.
+- Final integration bf6189b retains #97, #98, #99 and #100. All 68 Release groups, both full Mac runs, and both crops scenarios passed on the same game and test files as the merged integration.
+- The button-level crops scenario reproduced a nullable selection error in both layouts before 31242e7. Both then passed with the bound Turnip, Hoe row, Hoe 3 squares, Sow 3 and single Plant buttons. The final single Plant spent exactly one grain seed.

@@ -76,7 +76,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 **Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs. [Compare trades and exchange tools](README.md#packs-and-tools) at the hall.
 
-**Try a garden.** [Decorate the village](README.md#decorate-the-village) from **More**. [Play as Runa](README.md#play-as-runa) to tend grain and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
+**Try a garden.** [Decorate the village](README.md#decorate-the-village) from **More**. [Play as Runa](README.md#play-as-runa) to hoe a short row, try six crops and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
 **Watch construction.** The hall sends one load at a time. A plot stays marked until all its supplies arrive and a villager starts work at the gate. The [foundation, timber frame and enclosure](README.md#captures) show thirds of the labour. The last carrier can do the building. A replacement brings their own tools and experience to the remaining work.
 

@@ -259,7 +259,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries);
+        public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries,Roots);
         public int Beds
         {
             get
@@ -305,6 +305,8 @@ namespace Hills
                     w.Warnings=0;
                     continue;
                 }
+                if(w.MissedMeals>0 && Remedies>0) { Remedies--; continue; }
+                if(HomeOf(w)==null && Blankets>0) { Blankets--; continue; }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
                 if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
                 uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Day*17+w.Face);
@@ -426,10 +428,11 @@ namespace Hills
             if (DayTick == SupperTick)
             {
                 LastDiners=Villagers;
-                var meal=SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
+                var meal=SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,Roots,PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
                 Fish-=meal.Fish;
                 SmokedFish-=meal.Smoked;
                 Berries-=meal.Fruit;
+                Roots-=meal.Roots;
                 Take(Good.Bread,meal.Loaves);
                 Today.Supper+=meal.Loaves;
                 LastSupper=meal.Served;

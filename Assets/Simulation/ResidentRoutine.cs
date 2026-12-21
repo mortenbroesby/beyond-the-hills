@@ -26,6 +26,7 @@ namespace Hills
             StopFishing();
             if (Controlled < 0 || Workers[Controlled].Task != Work.Manual) return;
             HasTarget = false;
+            RowLeft=0;
             Tool = PlotKind.Walk;
         }
 
@@ -89,12 +90,12 @@ namespace Hills
             }
             if(best==int.MaxValue)
             {
-                GardenIntent=gather ? "Explore for seeds" : "Waiting for grain";
+                GardenIntent=gather ? "Explore for seeds" : "Waiting for crops";
                 return;
             }
             if(Tend(gx,gz,kind)!="") return;
             Independent=true;
-            GardenIntent=gather ? "Gathering wild seed" : "Harvesting grain";
+            GardenIntent=gather ? "Gathering wild seed" : "Harvesting crops";
         }
         public bool ValidGardenWork()
         {
@@ -179,8 +180,8 @@ namespace Hills
             var crop = Plots.Find(p => p.Tended && p.Ripe) ?? Plots.Find(p => p.Tended);
             if (crop != null)
             {
-                if (!crop.Ripe) GardenIntent = "Waiting for grain";
-                else if (!Visit(crop.GX,crop.GZ,PlotKind.Harvest,"Harvesting grain"))
+                if (!crop.Ripe) GardenIntent = "Waiting for crops";
+                else if (!Visit(crop.GX,crop.GZ,PlotKind.Harvest,"Harvesting crops"))
                     GardenIntent = "Can't reach the crop";
                 return;
             }

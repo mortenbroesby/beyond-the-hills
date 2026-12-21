@@ -59,7 +59,7 @@ namespace Hills
             var worker=town.Workers[town.Controlled];
             int x=Town.Fine(worker.X), z=Town.Fine(worker.Z);
             // Continue a nearby row only on an explicit sow preview.
-            if(kind==PlotKind.Plant && town.GrainSeeds>0)
+            if(kind==PlotKind.Plant && town.Seeds(seed)>0)
             {
                 for(int n=town.Plots.Count-1;n>=0;n--)
                 {
@@ -68,7 +68,7 @@ namespace Hills
                     foreach(var offset in Neighbours)
                     {
                         var cell=new Vector2Int(p.GX,p.GZ)+offset;
-                        if(town.SpotIssue(cell.x,cell.y,PlotKind.Plant)!=null) continue;
+                        if(town.SpotIssue(cell.x,cell.y,PlotKind.Plant,seed)!=null) continue;
                         world.Focus(Town.FineCentre(cell.x),Town.FineCentre(cell.y));
                         SelectSpot(cell);
                         return;
@@ -80,7 +80,7 @@ namespace Hills
                 for(int j=-ring;j<=ring;j++)
                     for(int i=-ring;i<=ring;i++)
                     {
-                        if(Max(Abs(i),Abs(j))!=ring || town.SpotIssue(x+i,z+j,kind)!=null) continue;
+                        if(Max(Abs(i),Abs(j))!=ring || town.SpotIssue(x+i,z+j,kind,seed)!=null) continue;
                         world.Focus(Town.FineCentre(x+i),Town.FineCentre(z+j));
                         SelectSpot(new Vector2Int(x+i,z+j));
                         return;
@@ -211,7 +211,7 @@ namespace Hills
             }
             else if(ripe!=null)
             {
-                if(!Offer("Golden grain! Pick it for the hall or your pack.","Show crop")) return;
+                if(!Offer($"{ripe.Crop} ready. Harvest for the hall.","Show crop")) return;
                 PreviewCrop(ripe);
             }
             else if(needSeed || (!gathered && growing==null))
@@ -229,12 +229,12 @@ namespace Hills
             }
             else if(growing!=null)
             {
-                int seconds=CeilToInt((1-growing.Growth)*30/SimulationClock.ClockRate);
-                if(Offer($"Grain in {seconds}s. Check the growing ears.","View crop")) PreviewCrop(growing);
+                int seconds=GrowSeconds(growing.Crop,1-growing.Growth);
+                if(Offer($"{growing.Crop} in {seconds}s. Check the bed.","View crop")) PreviewCrop(growing);
             }
             else if(town.GrainSeeds>0)
             {
-                if(Offer($"You have {town.GrainSeeds} grain seeds. Sow one nearby.","Find soil")) SuggestPlot();
+                if(Offer($"You have {town.GrainSeeds} grain seeds. Sow one nearby.","Find soil")) ChooseCrop(Crop.Wheat);
             }
             else if(Offer("No seeds. Return grain or explore at dawn.","Pack")) Open(Panel.Pack);
         }

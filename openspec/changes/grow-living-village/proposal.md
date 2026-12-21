@@ -29,3 +29,7 @@ Connect existing farm beds, windmill and bakery stores, public stock and supper.
 ## 3.1 Field orders
 
 Extend a completed farm with an optional player-marked rectangle. Preserve the two starter beds and existing village and resident controls. Try wheat and barley as grain crops using the same seeds and mill. The personal garden and wider six-crop comparison remain in 3.2.
+
+### 3.2 Runa's garden
+
+Let Runa prepare and sow a short row without reopening the seed controls per square. Preserve one-tap orders and the automatic grain garden. Give exploration a purpose through mixed seed and compare six crops by how long they tie up land and what comes home.
