@@ -89,19 +89,51 @@ namespace Hills
             return today+(remaining-today*rate)/tomorrow;
         }
 
+        public readonly struct WinterPlan
+        {
+            public readonly int Suppers, Fed, Nights, Warm, LoavesMissing, LogsMissing, GrainEstimate;
+            internal WinterPlan(Town t)
+            {
+                Suppers=YearDays-(t.Day-1)%YearDays-(t.DayTick>=SupperTick ? 1 : 0);
+                Fed=t.RehearseSuppers(t.Villagers,true,Suppers,out LoavesMissing);
+                Nights=Math.Min(Suppers,SeasonDays);
+                int demand=t.HeatingTrial ? t.HeatDemand : 0;
+                int logs=t.Available(Good.Log);
+                Warm=demand>0 ? Math.Min(Nights,logs/demand) : 0;
+                LogsMissing=Math.Max(0,Nights*demand-logs);
+                GrainEstimate=0;
+                foreach(var farm in t.Sites)
+                    if(farm.Kind==Kind.Farm && farm.Complete)
+                        foreach(int bed in farm.Beds)
+                            if(bed>0) GrainEstimate++;
+            }
+        }
+
+        public WinterPlan WinterOutlook() => new WinterPlan(this);
+
         // Rehearse the same serving order without touching inventories. Exclude
         // private packs, standing crops and cargo that has not arrived.
         public int FullSuppers() => FullSuppers(Villagers);
 
-        int FullSuppers(int diners,bool includePacked=true)
+        int FullSuppers(int diners,bool includePacked=true) =>
+            RehearseSuppers(diners,includePacked,SeasonDays,out _);
+
+        int RehearseSuppers(int diners,bool includePacked,int limit,out int missing)
         {
+            missing=0;
             int fish=Fish,smoked=SmokedFish,fruit=Berries,roots=Roots,bread=Available(Good.Bread);
             int meals=includePacked && PackedSupper ? 1 : 0;
-            if(diners<=0) return 0;
-            while(meals<SeasonDays)
+            if(diners<=0 || limit<=0) return 0;
+            while(meals<limit)
             {
                 var meal=SupperPlan.Serve(diners,fish,smoked,fruit,roots,bread,false);
-                if(meal.Served<diners) break;
+                if(meal.Served<diners)
+                {
+                    // A partial supper has used every other portion. Round each later night separately.
+                    missing=SupperPlan.Cost(diners-meal.Served,0,0,0,0)+
+                        (limit-meals-1)*SupperPlan.Cost(diners,0,0,0,0);
+                    break;
+                }
                 fish-=meal.Fish;
                 smoked-=meal.Smoked;
                 fruit-=meal.Fruit;

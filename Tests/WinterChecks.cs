@@ -40,8 +40,48 @@ static class WinterChecks
         t.DayTick=Town.SupperTick-1;
         t.Tick(.05f);
     }
+    static void Outlook()
+    {
+        var t=Autumn(Difficulty.Normal);
+        t.Day=29;
+        t.HeatingTrial=true;
+        t.PackedSupper=true;
+        t.SetStock(Good.Log,5);
+        t.SetStock(Good.Bread,60);
+        t.Sites.Add(new Site{Kind=Kind.Farm,Complete=true,Beds=new[]{1,Site.Ripe}});
+        var before=JsonSerializer.Serialize(t,Fields);
+        var plan=t.WinterOutlook();
+        Check(plan.Suppers==28 && plan.Fed==16 && t.FullSuppers()==14 &&
+            plan.Nights==14 && plan.Warm==2 && plan.LoavesMissing==48 && plan.LogsMissing==23 && plan.GrainEstimate==2 &&
+            JsonSerializer.Serialize(t,Fields)==before,"Autumn horizon and unclaimed harvest");
+        t.DayTick=Town.SupperTick;
+        Check(t.WinterOutlook().Suppers==27 && t.WinterOutlook().Nights==14,"Autumn supper complete");
+        t.Day=56;
+        t.DayTick=Town.SupperTick-1;
+        t.PackedSupper=false;
+        t.SetStock(Good.Bread,3);
+        t.SetStock(Good.Log,1);
+        t.Fish=1;
+        plan=t.WinterOutlook();
+        Check(plan.Suppers==1 && plan.Fed==0 && plan.Nights==1 && plan.Warm==0 && plan.LoavesMissing==1 && plan.LogsMissing==1,
+            "One missing portion and one missing log");
+        t.Fish++;
+        t.SetStock(Good.Log,2);
+        Check(t.WinterOutlook().Fed==1 && t.WinterOutlook().Warm==1,"Same serving order as supper");
+        t.Tick(.05f);
+        plan=t.WinterOutlook();
+        Check(plan.Suppers==0 && plan.Fed==0 && plan.Nights==0 && plan.Warm==0 && plan.LoavesMissing==0 && plan.LogsMissing==0 &&
+            t.LastHeatUsed==2 && t.LastSupper==8,"No phantom supper at thaw");
+        t.Day=57;
+        t.DayTick=0;
+        t.HeatingTrial=false;
+        plan=t.WinterOutlook();
+        Check(plan.Suppers==56 && plan.Nights==14 && plan.LogsMissing==0,"Next year and trial off");
+    }
+
     public static void Run()
     {
+        Outlook();
         var mill=Autumn(Difficulty.Normal);
         mill.SetStock(Good.Plank,0);
         mill.Sites.Add(new Site{Kind=Kind.Sawmill,X=5,Z=5,Complete=true});

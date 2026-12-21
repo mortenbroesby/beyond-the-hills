@@ -143,7 +143,7 @@ namespace Hills
         void OnApplicationPause(bool hidden) { if(hidden && playing && !proof) Save(); }
         void OnApplicationQuit() { if(playing && !proof) Save(); }
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
-        bool growthBread;
+        Panel? breadOrigin;
         void Open(Panel p)
         {
             requested=default;
@@ -155,7 +155,7 @@ namespace Hills
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
             steering=false; stickInput=Vector2.zero;
-            if(p!=Panel.Bread && p!=Panel.Chain) growthBread=false;
+            if(p!=Panel.Bread && p!=Panel.Chain) breadOrigin=null;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -178,7 +178,12 @@ namespace Hills
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
             if(panel==Panel.Trends) { Open(Panel.Overview); return; }
             if(panel==Panel.Chain) { OpenBread(page); return; }
-            if(panel==Panel.Bread && growthBread) { Open(Panel.Growth); return; }
+            if(panel==Panel.Bread && breadOrigin.HasValue)
+            {
+                Open(breadOrigin.Value);
+                if(panel==Panel.Daily) page=ReadinessPage;
+                return;
+            }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
@@ -186,7 +191,7 @@ namespace Hills
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
-            if(panel==Panel.Daily && page==HeatPage) { page=1; return; }
+            if(panel==Panel.Daily && (page==HeatPage || page==ReadinessPage)) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }

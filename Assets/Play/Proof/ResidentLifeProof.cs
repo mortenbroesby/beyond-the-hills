@@ -117,6 +117,12 @@ namespace Hills
                     Shot("Autumn");
                     break;
                 case 2:
+                    GuestAction("Readiness");
+                    GuestAction("Bread report");
+                    GuestAction("Trace bread chain");
+                    Back();
+                    Back();
+                    if(panel!=Panel.Daily || page!=ReadinessPage) throw new Exception("Back to readiness");
                     GuestAction("Winter fires");
                     GuestAction("Start heating trial");
                     if(!town.HeatingTrial || town.HeatTarget!=6) throw new Exception("Reserve");
@@ -143,6 +149,64 @@ namespace Hills
                     Back();
                     if(town.HeatingTrial || panel!=Panel.Daily || page!=0) throw new Exception("Stop reserve");
                     Shot("Daily");
+                    break;
+                case 5:
+                    town.HeatingTrial=true;
+                    town.Day=42;
+                    town.DayTick=1200;
+                    town.SetStock(Good.Bread,20);
+                    town.SetStock(Good.Log,6);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("Readiness");
+                    break;
+                case 6:
+                    int planks=town.Available(Good.Plank);
+                    GuestAction("Build cottage");
+                    if(tool!=Tool.Place || blueprint!=Kind.Cottage || town.Available(Good.Plank)!=planks)
+                        throw new Exception("Plan a winter cottage");
+                    Map();
+                    ExecuteMap(MapCommand.Role,0);
+                    town.Day=56;
+                    town.SetStock(Good.Bread,3);
+                    town.SetStock(Good.Log,1);
+                    var runa=town.Workers[town.Controlled];
+                    if(!town.GuidingHero || !runa.Add(Good.Log) || !runa.Add(Good.Bread)) throw new Exception("Gifts");
+                    town.MoveTo(0,-3);
+                    Advance(15);
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("WalkHome");
+                    break;
+                case 7:
+                    GuestAction("Walk to the hall");
+                    Advance(15);
+                    if(!town.AtHall || town.Available(Good.Bread)!=3 || town.Available(Good.Log)!=1)
+                        throw new Exception("Walking should not give gifts");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("Gifts");
+                    break;
+                case 8:
+                    GuestAction("Give 1 loaf");
+                    if(town.WinterOutlook().Fed!=1 || town.WinterOutlook().Warm!=0) throw new Exception("Give a loaf");
+                    GuestAction("Give 1 log");
+                    if(!town.GuidingHero || town.WinterOutlook().Warm!=1 || town.Available(Good.Log)!=2 ||
+                        town.Available(Good.Bread)!=4 || !Save()) throw new Exception("Warm supper");
+                    Shot("Ready");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    town.DayTick=Town.SupperTick-1;
+                    Advance(.1f);
+                    if(town.LastHeatUsed!=2 || town.LastSupper!=8 || town.WinterOutlook().Suppers!=0)
+                        throw new Exception("Delivered supper");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("Thaw");
                     break;
             }
             return ProofAction.Hold;
