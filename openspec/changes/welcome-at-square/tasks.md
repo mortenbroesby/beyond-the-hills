@@ -15,3 +15,14 @@ Select a finished hall, build the square and leave one more bed and supper porti
 - `dotnet run --project Tests -c Release` passed 77 groups. The generated checks passed 680 cases at seed 1739.
 - `openspec validate --all --strict` passed 95 items. `python3 Tools/check-openspec.py origin/main`, generated catalog checks and four production tests passed.
 - Unity 6000.3.31f1 Mac build with the integrated Marta model passed `-valleyScenario square` at 390×844 and 844×390. Reviewed the square, Welcome Astrid and nine-diner captures. No hosted or physical phone acceptance.
+
+## Village economy roadmap · 3a
+
+- [x] 3a.1 Share supper and reserve calculations with a read-only guest projection. Check bunk cancellation and delivery, building completion, food rounding, packed supper, role, restore and actual acceptance.
+- [x] 3a.2 Open the forecast in Village and in person. Check cancellation, a blocked invitation and explicit acceptance at phone and desktop sizes.
+- [x] 3a.3 Check the simulation, Village Lab and replay, strict scope, guide and roadmap evidence. Keep growth pacing for the owner.
+
+- Release simulation passed. The ninth diner required five loaves or four plus one fish. Packed food covered tonight without changing the square's stored food requirement. Planned cottage beds, cancelled bunks and delivered bunks stayed separate from current beds. The post-welcome household matched its projection after restore.
+- Mac scenarios `square` and `population` passed at 390×844 and 1280×720. [Ten beds planned](../../../captures/Economy/PreparingSquare.png) granted no early places. [Four loaves](../../../captures/Economy/ShortWelcome.png) blocked confirmation. Back retained Astrid, [five loaves](../../../captures/Economy/GuestPreview.png) allowed Runa to accept at the door, and the saved valley fed nine. Planner confirmations grew to 16.
+- Eight five-day Hard Village Lab comparisons against 2b.ii matched on all daily outcomes except state digests. Replay verified all eight and five lab tests passed on the final simulation. A preliminary replay correctly rejected an edit made during its run.
+- Verify public navigation after publication. Physical touch and owner feedback remain open. Next review the household growth trial before making arrivals standard.

@@ -7,6 +7,13 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void GuestAction(string title)
+        {
+            RefreshScreen();
+            SubmitButton(hitLayer.Q<ScreenAction>(title) ?? throw new Exception("Missing "+title));
+            RefreshScreen();
+        }
+
         ProofAction CheckPopulation(int step)
         {
             if(step==1)
@@ -39,7 +46,8 @@ namespace Hills
                 if(!town.VisitorWaiting || !Save()) throw new Exception("Missing visitor "+step);
                 if(step==2) StartValley(saved);
                 SelectSite(0,true);
-                ExecuteMap(MapCommand.Welcome,0);
+                PressOrder(MapCommand.ReviewGuest);
+                GuestAction("Welcome "+town.VisitorName);
                 if(town.Villagers!=8+step || !world.ResidentPortrait(face) || !town.ValidHomes())
                     throw new Exception("Welcome "+step);
                 Deselect();
@@ -96,6 +104,15 @@ namespace Hills
                     for(int z=-5;z<=5 && town.Sites.Count<6;z+=5)
                         for(int x=-5;x<=5 && town.Sites.Count<6;x+=5)
                             town.Place(Kind.Cottage,x,z);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.ReviewGuest);
+                    if(panel!=Panel.Square || town.VisitorWaiting || town.PlannedBeds()!=10 || town.Beds!=0)
+                        throw new Exception("Unavailable planned beds");
+                    Shot("PreparingSquare");
+                    break;
+                case 2:
+                    GuestAction("Back");
+                    Deselect();
                     Advance(140);
                     if(town.Beds!=10) throw new Exception("Prepare homes "+town.Beds);
                     town.SetStock(Good.Bread,10);
@@ -111,16 +128,33 @@ namespace Hills
                     toast="";
                     break;
                 case 3:
+                    SelectSite(0,true);
+                    town.SetStock(Good.Bread,4);
+                    PressOrder(MapCommand.ReviewGuest);
+                    if(panel!=Panel.Square || town.WelcomeIssue=="" || Personal) throw new Exception("Blocked guest");
+                    Shot("ShortWelcome");
+                    break;
+                case 4:
+                    GuestAction("Back");
+                    if(!town.VisitorWaiting || town.Villagers!=8) throw new Exception("Decline without dismissal");
+                    town.SetStock(Good.Bread,5);
+                    Deselect();
                     if(!world.transform.Find("Hall/Astrid waiting")) throw new Exception("Missing visitor");
                     Shot("VillageSquare");
                     break;
-                case 4:
+                case 5:
                     GuideRuna();
                     SelectSite(0,true);
                     break;
                 case 6: Shot("Welcome"); break;
                 case 7:
-                    ExecuteMap(MapCommand.Welcome,0);
+                    PressOrder(MapCommand.ReviewGuest);
+                    if(panel!=Panel.Square || !Personal || town.Household(true).BedMargin!=1)
+                        throw new Exception("Meet at the square");
+                    Shot("GuestPreview");
+                    break;
+                case 8:
+                    GuestAction("Welcome Astrid");
                     if(!town.GuidingHero || town.Villagers!=9 || !world.ResidentPortrait(Worker.AstridFace) || !Save())
                         throw new Exception("Welcome at hall");
                     StartValley(saved);
@@ -130,7 +164,7 @@ namespace Hills
                     Open(Panel.Daily);
                     toast="";
                     break;
-                case 11: Shot("NineDiners"); break;
+                case 12: Shot("NineDiners"); break;
             }
             return ProofAction.Hold;
         }

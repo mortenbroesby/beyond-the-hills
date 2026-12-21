@@ -286,7 +286,11 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Village square
 
-Select the finished hall in Village to lay a square for one spare plank. Two free neighbours can meet by the benches. Prepare a spare cottage bed and enough supper for one more person before dawn. With eight residents, five loaves cover all nine people. The guest waits by the hall until you select **Welcome** there in Village or walk over as Runa and invite them in person. Check **Meals and homes** for their new address. Keep preparing beds and supper to attract one visitor at a time, up to 16 residents plus Runa. The square checks at dawn. A guest waits through shortages. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
+Select the finished hall in Village to lay a square for one spare plank. Two free neighbours can meet by the benches. Open **Square** at the hall to see [what one more neighbour would need](captures/Economy/PreparingSquare.png). The **Workers** row counts the village workforce, including people already busy and excluding a neighbour under direct control. New cottage beds and bunk orders count as planned until finished. Check **Meals and homes** for addresses.
+
+The square checks for a spare bed and stored food at dawn. With eight neighbours and only bread, [four loaves leave one guest short](captures/Economy/ShortWelcome.png). Five feed all nine. A packed supper covers tonight without satisfying the stored food check. **Full suppers** includes that meal and shows up to 14 days.
+
+Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](captures/Economy/GuestPreview.png), then choose **Welcome**. Back leaves the guest waiting, as does a shortage. Prepare beds and meals for one arrival at a time, up to 16 residents plus Runa. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
 
 ## Fishing for supper
 

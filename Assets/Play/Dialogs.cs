@@ -51,13 +51,13 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
+                Panel.Square=>"Village square",Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain=>12,
+                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain=>12,
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
@@ -68,6 +68,7 @@ namespace Hills
             switch(panel)
             {
                 case Panel.Trades: Trades(x,y,width); break;
+                case Panel.Square: WelcomeReport(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;

@@ -53,10 +53,12 @@ namespace Hills
 
         // Rehearse the same serving order without touching inventories. Exclude
         // private packs, standing crops and cargo that has not arrived.
-        public int FullSuppers()
+        public int FullSuppers() => FullSuppers(Villagers);
+
+        int FullSuppers(int diners)
         {
             int fish=Fish,smoked=SmokedFish,fruit=Berries,roots=Roots,bread=Available(Good.Bread);
-            int diners=Villagers,meals=PackedSupper ? 1 : 0;
+            int meals=PackedSupper ? 1 : 0;
             if(diners<=0) return 0;
             while(meals<SeasonDays)
             {

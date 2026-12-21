@@ -6,6 +6,54 @@ namespace Hills
     {
         static string Signed(int n) => n.ToString("+0;-0;0");
 
+        void WelcomeReport(float x,float y,float width)
+        {
+            var now=town.Household(false);
+            var next=town.Household(true);
+            Color shortage=new Color(1,.7f,.51f);
+            string visitor=town.VisitorName;
+            bool waiting=town.VisitorWaiting;
+            int planned=town.PlannedBeds();
+            Picture(new Rect(x+4,y,72,72),world.BuildPortrait(Kind.Cottage));
+            Label(x+76,y,width-80,34,waiting ? visitor+" is waiting" : "One more neighbour",20,true,Gold);
+            Label(x+76,y+33,width-80,30,$"{town.Beds} beds · {planned} planned",15);
+            void Row(int index,string name,string present,string future,bool warn=false)
+            {
+                float top=y+76+index*32, col=width*.235f;
+                if(index%2==1) Box(new Rect(x,top,width,31),Walnut,3);
+                Label(x,top,width-2*col,31,name,15,true,index==0 ? Gold : Cream);
+                Label(x+width-2*col,top,col,31,present,15,true);
+                Label(x+width-col,top,col,31,future,15,true,warn ? shortage : Gold);
+            }
+            string Count(int n) => n==Town.SeasonDays ? $"{n}+" : n.ToString();
+            string Beds(int n) => n<0 ? $"{-n} short" : n.ToString();
+            Row(0,"Household","Now","+1");
+            Row(1,"Neighbours",now.People.ToString(),next.People.ToString());
+            Row(2,"Workers",now.Workers.ToString(),next.Workers.ToString());
+            Row(3,"Free beds",Beds(now.BedMargin),Beds(next.BedMargin),next.BedMargin<0);
+            Row(4,town.DayTick<Town.SupperTick ? "Tonight at 20:00" : "Tomorrow at 20:00",
+                $"{now.Covered}/{now.People}",$"{next.Covered}/{next.People}",next.Covered<next.People);
+            Row(5,"Full suppers",Count(now.Suppers),Count(next.Suppers),next.Suppers==0);
+            Row(6,"Loaves needed",now.Loaves.ToString(),next.Loaves.ToString(),next.Loaves>town.Available(Good.Bread));
+            string issue=town.WelcomeIssue;
+            Label(x,y+303,width,30,town.PackedSupper ? $"Packed tonight · {town.Available(Good.Bread)} loaves stored" :
+                $"Loaves in stores · {town.Available(Good.Bread)}",15);
+            int missing=next.Loaves-town.Available(Good.Bread);
+            string advice=next.BedMargin<0 ? (planned>=-next.BedMargin ? "Wait for the new beds." : "Add beds before inviting.") :
+                missing>0 ? (missing==1 ? "Store one more loaf." : $"Store {missing} more loaves.") :
+                waiting ? "A bed and food are ready." : "Expect a visitor at dawn.";
+            Label(x,y+333,width,30,advice,16,true,issue=="" ? Gold : shortage);
+            if(Button(x,y+371,100,"Back",size:16)) { Back(); return; }
+            if(Button(x+106,y+371,width-106,waiting ? "Welcome "+visitor : "No visitor yet",true,
+                waiting && issue=="" && (!Personal || town.AtDoor(town.Sites[0])),16) &&
+                site==0 && town.WelcomeVisitor(Personal))
+            {
+                world.AddFigures();
+                Map();
+                Notice(visitor+" has joined the village");
+            }
+        }
+
         void VillageOverview(float x,float y,float width)
         {
             int diners=town.Villagers, covered=town.CoveredAtNextSupper();

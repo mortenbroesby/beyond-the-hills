@@ -77,7 +77,12 @@ if(args.Contains("--flows")) return;
     t.SetStock(Good.Plank,8);
     foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0),(-5,5)})
         Check(t.Place(Kind.Cottage,x,z),"Place cottages on the near bank");
+    Check(t.PlannedBeds()==10 && t.Household(true).BedMargin==-9,"Plans grant no beds early");
+    t.Suspend(1);
+    Check(t.PlannedBeds()==8,"Paused beds outside active construction");
+    t.Suspend(1);
     t.Tick(120);
+    Check(t.PlannedBeds()==0 && t.Household(true).BedMargin==1,"Finish beds before promising them");
     Check(t.Beds==10 && t.ValidHomes(),"Five cottages with two spare beds");
     t.Tick(84);
     Check(!t.VisitorWaiting,"No arrival without food");
@@ -92,6 +97,17 @@ if(args.Contains("--flows")) return;
     t.Tick(26);
     Check(t.Workers.Count(w=>w.Task==Work.Square)==2 && t.ValidSquare(),"Meet Astrid before the morning house visits");
     t.SetStock(Good.Bread,4);
+    var guest=t.Household(true);
+    Check(guest.People==9 && guest.Workers==9 && guest.BedMargin==1 && guest.Covered==8 &&
+        guest.Loaves==5 && guest.Suppers==0 && t.Household(false).Suppers==1,"One more diner needs a fifth loaf");
+    t.PackedSupper=true;
+    Check(t.Household(true).Covered==9 && t.Household(true).Suppers==1 &&
+        t.WelcomeIssue!="" && !t.WelcomeVisitor(false),"Packed food cannot satisfy the stored meal check");
+    t.PackedSupper=false;
+    t.Fish=1;
+    Check(t.Household(true).Loaves==4 && t.Household(true).Suppers==1 && t.WelcomeIssue=="" &&
+        t.Fish==1 && t.Available(Good.Bread)==4,"Odd portion forecast leaves stores unchanged");
+    t.Fish=0;
     Check(!t.WelcomeVisitor(false),"Recheck supper");
     t.SetStock(Good.Bread,5);
     var spare=t.Sites.Single(s=>s.Kind==Kind.Cottage && s.ResidentFaces==0);
@@ -103,7 +119,10 @@ if(args.Contains("--flows")) return;
     var optionsSquare=new JsonSerializerOptions{IncludeFields=true};
     Town RestoreSquare(Town state)=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(state,optionsSquare),optionsSquare);
     var planner=RestoreSquare(t);
+    var expected=planner.Household(true);
     Check(planner.ValidSquare() && planner.WelcomeVisitor(false),"Planner can welcome from afar");
+    var actual=planner.Household(false);
+    Check(expected.Equals(actual) && actual.People==9 && actual.Suppers==1,"Forecast matches a restored welcome");
     runa.X=0;
     Check(t.WelcomeVisitor(true) && !t.WelcomeVisitor(false) && t.Villagers==9,"One welcome at the gate");
     Check(t.Workers[t.Controlled]==runa && t.Workers[t.Player]==runa && t.GuidingHero &&

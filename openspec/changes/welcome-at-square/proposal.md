@@ -6,3 +6,7 @@ Build a square outside the hall for a spare plank. Let residents gather there an
 
 ## Impact
 Simulation, hall controls, resident rendering, roster limits, checkpoints and player guide.
+
+## Village economy 3a · One more place at supper
+
+Show the consequences of another neighbour before the player commits. Keep invitations deliberate. Let the planner prepare before dawn and Runa meet a waiting visitor personally.
