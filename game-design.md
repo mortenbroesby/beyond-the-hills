@@ -156,7 +156,9 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
-**21 December 2026 · Map entry (04, 27).** The owner requested [direct dungeon access](openspec/changes/enter-dungeon-from-map/design.md). The Adventure map offers immediate entry with available Runa. Return her to the same outdoor position in Village. Leave active journeys, fog and the ruins choice untouched. The arch remains open for players exploring on foot.
+**21 December 2026 · Cave defence (04, 08, 27).** The owner found repeated thrusts too simple and asked for distinct monster sounds, different survival tactics and a return to base. [Monster counterplay](openspec/changes/deepen-cave-counterplay/tasks.md) pairs each call with a visible warning. Strike heavy enemies during recovery and avoid lingering venom. The original exit preserved the exploration position. Keep that for retreat, but return Runa to the supply camp or completed hall after defeat with gear and coins intact on every difficulty. The unclaimed vault wager still applies.
+
+**21 December 2026 · Map entry (04, 27).** The owner requested [direct dungeon access](openspec/changes/enter-dungeon-from-map/design.md). The Adventure map offers immediate entry with available Runa. On retreat, return her to the same outdoor position in Village. Leave active journeys, fog and the ruins choice untouched. The arch remains open for players exploring on foot.
 
 **21 December 2026 · Vault challenge (04, 08, 27).** The owner requested more varied encounters and a reason to take risks. Two spiders guard the side trails. After defeating both trolls, Runa may secure the original reward or confirm a single [warden challenge](openspec/changes/awaken-vault-guardian/design.md). Only the unclaimed chest value changes. The first balance pass uses 12 safe, 24 on victory and 6 on defeat or retreat. These numbers remain open to playtesting.
 
@@ -672,7 +674,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
-| [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a wooden spear, guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
+| [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with [monster warnings and recovery windows](openspec/changes/deepen-cave-counterplay/tasks.md), guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
 | [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | The grove expedition improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |

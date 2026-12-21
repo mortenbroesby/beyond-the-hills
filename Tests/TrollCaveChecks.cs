@@ -64,11 +64,27 @@ static class TrollCaveChecks
                 Check(chart.Cave.Defeated && !chart.Cave.Active && chart.Controlled<0 &&
                     chart.CanEnterMappedCave && chart.ValidCave(),"Defeat returns to village");
             }
+            void Defeat(Town visit)
+            {
+                var hero=visit.Workers[visit.Adventurer];
+                var hall=visit.Sites[0];
+                int purse=visit.Coins;
+                hero.Slots[0]=new PackSlot{Tool=Gear.Axe,Count=1};
+                Check(visit.CaveMove(0,2),"Approach troll");
+                visit.Tick(24);
+                Check(visit.Cave.Defeated && hero.FootX==hall.GateX && hero.FootZ==hall.GateZ &&
+                    !visit.HasTarget && visit.Coins==purse && hero.Slots[0].Tool==Gear.Axe && Restore(visit).Cave.Defeated,
+                    "Defeat at hall with gear");
+            }
+            runa.X+=2;
+            Check(chart.EnterMappedCave(),"Revisit");
+            Defeat(chart);
             var gate=t.SecretAt(Secret.Ruins);
             t.Tick(1);
             Check(t.MoveTo(gate.X,gate.Z+1)=="","Reach ruins");
             for(int i=0;i<2000 && t.HasTarget;i++) t.Tick(.05f);
             Check(t.EnterCave() && !t.EnterCave(),"Voluntary entrance");
+            Defeat(Restore(t));
         }
         void Step(int ticks)
         {
@@ -108,9 +124,12 @@ static class TrollCaveChecks
         Step(4);
         Check(stopped>0 && t.Cave.X==stopped && t.Cave.Z==CaveTrail.StartZ,"Stick overrides tap and release stops");
         Meet(0,2);
+        var retry=Restore(t);
         Step(250);
-        Check(t.Cave.Defeated && !t.Cave.Active && t.EnterCave(),"Defeat");
+        Check(t.Cave.Defeated && !t.Cave.Active && !t.EnterCave(),"No arch entry from base");
+        t=retry;
         Meet(0,2);
+        Check(!t.CaveAction() && t.Cave.Stamina==100,"Armoured troll");
         var foe=t.Cave.Enemy;
         float dx=t.Cave.X-foe.X,dz=t.Cave.Z-foe.Z;
         float length=MathF.Sqrt(dx*dx+dz*dz);
@@ -148,10 +167,21 @@ static class TrollCaveChecks
         for(int i=0;i<48 && spider.Windup==0;i++) Step(1);
         int purse=t.Coins;
         Check(spider.Windup>0 && t.Cave.Health==100,"Ranged tell");
+        var venom=Restore(t);
+        venom.Tick(spider.Windup*.05f+.001f);
+        venom=Restore(venom);
+        Check(venom.Cave.Health==84,"Venom impact");
+        var escape=Restore(venom);
+        var invalid=Restore(venom);
+        invalid.Cave.Guards[3].Recovery=0;
+        Check(!invalid.ValidCave(),"No lingering venom outside recovery");
+        for(int i=0;i<24;i++) escape.Tick(.05f,1,0);
+        venom.Tick(1.2f);
+        Check(venom.Cave.Health==68 && escape.Cave.Health==84,"Leave lingering venom");
         Step(Math.Max(0,spider.Windup-6));
         Check(t.CaveGuard(),"Guard venom");
         Step(7);
-        Check(t.Cave.Health==100 && t.CaveAction() && spider.Health==0 && t.Coins==purse+3,"Counter and collect spider bounty");
+        Check(t.Cave.Health==100 && t.Cave.VenomPool==null && t.CaveAction() && spider.Health==0 && t.Coins==purse+3,"Counter and collect spider bounty");
         Step(24);
         Meet(10,-10);
         Fight();
@@ -189,12 +219,26 @@ static class TrollCaveChecks
         Check(t.CaveGuard() && t.Cave.GoalX==t.Cave.X && t.Cave.GoalZ==t.Cave.Z,"Guard stops approach");
         Step(9);
         Check(boss.Counter>0,"Parry club");
-        for(int i=0;i<5;i++)
+        for(int i=0;i<2;i++)
         {
             for(int wait=0;wait<25 && t.Cave.Stamina<20;wait++) Step(1);
             Check(t.CaveAction(),$"Spear {i} hp={boss.Health} stamina={t.Cave.Stamina} distance={boss.Range(t.Cave.X,t.Cave.Z)} hero={t.Cave.Health} counter={boss.Counter}");
             Step(9);
         }
+        Check(boss.Health==3 && !t.CaveAction(),"Warden closes armour");
+        for(int i=0;i<90 && boss.Windup==0;i++) Step(1);
+        Check(boss.Quake && boss.Windup>0,"Second quake");
+        for(int i=0;i<20;i++) t.Tick(.05f,1,0);
+        Step(4);
+        Check(t.Cave.Health==100 && t.CaveMove(10,-10),"Evade again");
+        for(int i=0;i<120 && boss.Windup==0;i++) Step(1);
+        Check(!boss.Quake && boss.Windup>0,"Second club");
+        Step(boss.Windup-6);
+        Check(t.CaveGuard(),"Second parry");
+        Step(6);
+        Check(t.CaveAction(),"Second counter");
+        Step(8);
+        Check(t.CaveAction(),"Final thrust");
         Check(t.Cave.Trial==TrollCave.Challenge.Won && t.Cave.Prize==24,"Victory");
         Walk(12,-14);
         Check(t.CaveAction() && t.Coins==coins+24 && !t.CaveAction(),"Double payout once");

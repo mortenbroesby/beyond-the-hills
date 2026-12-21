@@ -8,6 +8,26 @@ namespace Hills
         readonly Transform[] copperSites=new Transform[TrollCave.CopperSites.Length];
         Transform cavern,caveHero,cavePick,caveSpear,caveTreasure,venom;
         Camera caveCamera;
+        AudioSource caveVoice;
+        AudioClip growl,hiss,snarl,roar;
+        TrollCave.Monster calling;
+
+        void Warn(TrollCave.Monster enemy,bool audible)
+        {
+            if(!audible)
+            {
+                caveVoice.Stop();
+                calling=null;
+                return;
+            }
+            if(!(enemy?.Windup>0)) { calling=null; return; }
+            if(calling==enemy) return;
+            calling=enemy;
+            caveVoice.clip=enemy.Quake ? roar : enemy.Kind==TrollCave.Species.Spider ? hiss :
+                enemy.Kind==TrollCave.Species.Warden ? snarl : growl;
+            caveVoice.Play();
+        }
+
         Material caveStone;
         ResidentRig caveRig;
         Mesh sealedChest;
@@ -27,6 +47,13 @@ namespace Hills
             cavern=new GameObject("Beneath the ruins").transform;
             cavern.SetParent(transform,false);
             cavern.position=Vector3.up*600;
+            caveVoice=cavern.gameObject.AddComponent<AudioSource>();
+            caveVoice.playOnAwake=false;
+            caveVoice.volume=.62f;
+            growl=Resources.Load<AudioClip>("TrollGrowl");
+            hiss=Resources.Load<AudioClip>("SpiderHiss");
+            snarl=Resources.Load<AudioClip>("WardenSnarl");
+            roar=Resources.Load<AudioClip>("VaultRoar");
             caveCamera=new GameObject("Cave camera").AddComponent<Camera>();
             caveCamera.transform.SetParent(cavern,false);
             caveCamera.clearFlags=CameraClearFlags.SolidColor;
@@ -91,6 +118,7 @@ namespace Hills
 
         public void HideCave()
         {
+            calling=null;
             if(cavern) cavern.gameObject.SetActive(false);
             View.enabled=true;
         }
@@ -105,7 +133,7 @@ namespace Hills
             return new Vector2(point.x,point.z);
         }
 
-        public void CaveFrame(TrollCave c,float dt,bool reduced)
+        public void CaveFrame(TrollCave c,float dt,bool reduced,bool nature=false)
         {
             caveCamera.orthographicSize=Max(4.6f,3.55f/caveCamera.aspect);
             if(!reduced) caveTime+=dt;
@@ -120,6 +148,10 @@ namespace Hills
             caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
             caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));
             var enemy=c.Enemy;
+            Warn(enemy,nature && dt>0);
+            var pool=c.VenomPool;
+            caveStone.SetVector("_Pool",pool==null ? Vector4.zero :
+                new Vector4(pool.AimX,pool.AimZ,pool.Radius,1));
             caveStone.SetVector("_Enemy",enemy==null ? new Vector4(50,50,0) :
                 new Vector4(enemy.X,enemy.Z,enemy.Windup>0 ? 1 : 0));
             caveStone.SetVector("_Impact",enemy?.Windup>0 ?
@@ -183,7 +215,7 @@ namespace Hills
                 var step=entering ? 0 : Vector3.Distance(prev,foe);
                 model.Stride+=step*6;
                 float sway=reduced || step<.0001f ? 0 : Sin(model.Stride);
-                float slam=!reduced && g.Recovery>18 ? (g.Recovery-18)*.125f : 0;
+                float slam=reduced ? 0 : Clamp01(1-(g.RecoveryTicks-g.Recovery)*.125f);
                 model.Body.localPosition=foe;
                 var aim=g.Windup>0 ? new Vector3(g.AimX,0,g.AimZ) : hero;
                 if(g.Kind==TrollCave.Species.Spider)
@@ -197,7 +229,7 @@ namespace Hills
                 if((aim-foe).sqrMagnitude>.0001f)
                     model.Body.localRotation=Quaternion.LookRotation(aim-foe)*Quaternion.Euler(slam*13-model.Flinch*24,0,sway*5);
                 model.Club.localRotation=Quaternion.Euler(g.Windup>0 ? -118 : -16-sway*20+slam*32,0,9);
-                model.Hand.localRotation=Quaternion.Euler(g.Windup>0 ? -47 : -23+sway*18,0,-12);
+                model.Hand.localRotation=Quaternion.Euler(g.Windup>0 ? -47 : g.Armoured ? -72 : -12+sway*18,0,-12);
             }
             entering=false;
         }

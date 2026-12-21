@@ -7,7 +7,7 @@ Shader "Valley/Cave" {
  #pragma fragment frag
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; float3 glow:TEXCOORD2; };
- float4 _Runa, _Enemy, _Impact;
+ float4 _Runa, _Enemy, _Impact, _Pool;
  float _Fire, _Treasure;
  float4 _Braziers[15];
  Output vert(appdata_full v) {
@@ -79,6 +79,8 @@ Shader "Valley/Cave" {
     c+=float3(.61,.12,.028)*_Enemy.z*exp(-foe2*.82);
     c+=float3(.19,.42,.49)*_Runa.z*exp(-hero2*1.45);
     c*=1-.76*max(exp(-hero2*8),exp(-foe2*4));
+    float pool=1-smoothstep(_Pool.z-.08,_Pool.z,distance(p.xz,_Pool.xy));
+    c=lerp(c,float3(.21,.88,.12),pool*.62*_Pool.w*(1-smoothstep(.03,.18,p.y)));
     float radius=distance(p.xz,_Impact.xy);
     float ring=1-smoothstep(.03,.095,abs(radius-_Impact.z));
     float danger=(1-smoothstep(_Impact.z-.04,_Impact.z,radius))*.27+ring*.64;
