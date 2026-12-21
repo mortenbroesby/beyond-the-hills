@@ -512,6 +512,33 @@ foreach (Difficulty mode in Enum.GetValues<Difficulty>())
 }
 
 Console.WriteLine("Passed independent gardening, hand planting, steering and planning across all starts.");
+{
+    var t=EasyStart();
+    t.SetPlanning(false);
+    Check(t.SetFocus(ResidentFocus.Gather),"Choose seed gathering");
+    t.Tick(45);
+    Check(t.FoundSeeds && t.Plots.Count==0 && t.GrainSeeds>4,"Gather focus keeps seed and does not sow");
+    t.Hold();
+    Check(t.Tend(Town.Fine(4),Town.Fine(4),PlotKind.Plant)=="","Plant for harvest focus");
+    t.Tick(42);
+    int seeds=t.GrainSeeds;
+    Check(t.Plots.Single().Ripe,"Ripe focus fixture");
+    Check(t.SetFocus(ResidentFocus.Harvest),"Choose harvest");
+    Until(t,()=>t.Carried(Good.Grain)==1);
+    Check(t.GrainSeeds==seeds && t.Available(Good.Grain)==0,"No remote credit");
+    t.Hold();
+    Until(t,()=>t.Available(Good.Grain)==1);
+    Check(!t.Independent && t.GrainSeeds==seeds+1,"Hold keeps delivery");
+    Check(t.SetFocus(ResidentFocus.Fish),"Choose fishing");
+    Until(t,()=>t.Fish==1);
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    Until(t,()=>t.Fish==2);
+    Until(t,()=>t.Workers[t.Controlled].Task==Work.Fishing);
+    t.Hold();
+    t.Tick(15);
+    Check(!t.Independent && t.Fish==2 && t.Workers[t.Controlled].Task==Work.Manual,"Hold cancels next cast");
+}
+Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore.");
 
 {
     var t=EasyStart();

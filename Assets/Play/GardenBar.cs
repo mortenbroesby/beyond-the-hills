@@ -8,9 +8,79 @@ namespace Hills
         static readonly int[] GardenIcons={4,5,6,8,9,10,10,5,6,12};
         static readonly PlotKind[] Decorations={PlotKind.Flowers,PlotKind.Fence,PlotKind.Stone,PlotKind.Clear};
         string spotIssue;
+        bool previewNext, choosingWork;
+
+        void WorkChoices(float x,float y)
+        {
+            Card(x,y,232,155);
+            Label(x+8,y+3,164,45,"Work focus",18,true,Gold);
+            if(Button(x+181,y+4,44,"×",size:22)) choosingWork=false;
+            void Job(int column,int row,ResidentFocus focus,string name)
+            {
+                if(Button(x+7+column*111,y+50+row*49,107,name,size:16) && town.SetFocus(focus))
+                    choosingWork=false;
+            }
+            Job(0,0,ResidentFocus.Garden,"Garden");
+            Job(1,0,ResidentFocus.Harvest,"Harvest");
+            Job(0,1,ResidentFocus.Gather,"Gather");
+            Job(1,1,ResidentFocus.Fish,"Fish");
+        }
+
+        bool SeedBar => Personal && gardenTool is PlotKind.Plant or PlotKind.Sapling or PlotKind.Harvest or PlotKind.Gather;
+
+        void SeedChoice(PlotKind kind)
+        {
+            if(kind==PlotKind.Gather)
+            {
+                var patch=town.Finds.Find(f=>town.Known(f.X,f.Z) && !town.AcrossRiver(f.X,f.Z));
+                if(patch!=null) PreviewSeeds(patch);
+                else { Choose(kind); Notice("Explore for wild seed patches."); }
+                return;
+            }
+            if(kind==PlotKind.Harvest)
+            {
+                var w=town.Workers[town.Controlled];
+                var ripe=NextCrop(Town.Fine(w.X),Town.Fine(w.Z));
+                if(ripe!=null) PreviewCrop(ripe);
+                else Choose(kind);
+                return;
+            }
+            var spot=gardenCell;
+            Choose(kind);
+            if(spot.HasValue && Issue(spot.Value)==null) SelectSpot(spot.Value);
+            else SuggestPlot(kind);
+        }
+
+        Plot NextCrop(int x,int z)
+        {
+            int range=int.MaxValue;
+            Plot closest=null;
+            foreach(var p in town.Plots)
+            {
+                if(p.Kind!=PlotKind.Plant || !p.Ripe) continue;
+                int distance=Mathf.Max(Mathf.Abs(p.GX-x),Mathf.Abs(p.GZ-z));
+                if(distance>range || town.SpotIssue(p.GX,p.GZ,PlotKind.Harvest)!=null) continue;
+                closest=p;
+                range=distance;
+            }
+            return closest;
+        }
+
+        void GardenChoices(float x,float y)
+        {
+            if(Button(x,y,82,$"Grain {town.GrainSeeds}",gardenTool==PlotKind.Plant,town.GrainSeeds>0,15))
+                SeedChoice(PlotKind.Plant);
+            if(Button(x+85,y,68,$"Fir {town.FirSeeds}",gardenTool==PlotKind.Sapling,town.FirSeeds>0,15))
+                SeedChoice(PlotKind.Sapling);
+            if(Button(x+156,y,88,"Harvest",gardenTool==PlotKind.Harvest,true,15))
+                SeedChoice(PlotKind.Harvest);
+            if(Button(x+247,y,81,"Gather",gardenTool==PlotKind.Gather,true,15))
+                SeedChoice(PlotKind.Gather);
+        }
 
         void Choose(PlotKind kind)
         {
+            choosingWork=previewNext=false;
             orders=false;
             gardenTool=kind;
             spotIssue=null;
@@ -59,6 +129,7 @@ namespace Hills
                 best=distance;
                 spot=new Vector2Int(Town.Fine(x),Town.Fine(z));
             }
+            if(gardenTool==PlotKind.Harvest) return world.GrainAt(point,spot,12*scale) ?? spot;
             if(gardenTool==PlotKind.Gather)
                 foreach(var f in town.Finds) Snap(f.X,f.Z);
             if(gardenTool==PlotKind.Fell)
@@ -146,6 +217,22 @@ namespace Hills
             else if(order==PlotKind.Plant) FieldResult($"Planted  ·  Seeds left {town.GrainSeeds}");
             else if(packing) FieldResult($"Packed grain  ·  {worker.Packed}/{Town.PackSize}");
             else if(!worker.PersonalGrain) FieldResult(GrainReceipt);
+            if(!previewNext) return;
+            previewNext=false;
+            if(!completed || !WalkingMode || panel!=Panel.Map || site>=0 || follow>=0) return;
+            if(order==PlotKind.Plant && town.GrainSeeds>0)
+            {
+                var last=new Vector2Int(town.TargetGX,town.TargetGZ);
+                foreach(var offset in Neighbours)
+                {
+                    var next=last+offset;
+                    if(town.SpotIssue(next.x,next.y,PlotKind.Plant)!=null) continue;
+                    Choose(PlotKind.Plant);
+                    world.Focus(Town.FineCentre(next.x),Town.FineCentre(next.y));
+                    SelectSpot(next);
+                    return;
+                }
+            }
         }
 
         void BringGrainHome()
@@ -196,18 +283,25 @@ namespace Hills
                 if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade & contracts",true)) ShowPost();
                 return;
             }
-            if(!worker.Adventurer && worker.Task==Work.Manual && !town.HeadingUnderground && (town.Independent || !town.HasTarget))
+            if(!worker.Adventurer && !town.HeadingUnderground)
             {
-                bool onRoute=town.HasTarget;
-                float top=onRoute ? y+34 : y-59;
-                Card(x,top,232,54);
                 if(town.Independent)
                 {
-                    Label(x+5,top+3,148,48,town.GardenIntent,15,true,Gold);
+                    bool busy=town.HasTarget || worker.Task!=Work.Manual;
+                    float top=busy ? y+34 : y-59;
+                    Card(x,top,232,54);
+                    string job=worker.Catch ? "Bringing fish home" : worker.PersonalGrain ? "Bringing grain home" :
+                        worker.Task==Work.Fishing ? worker.Status : town.GardenIntent;
+                    Label(x+5,top+3,148,48,job,15,true,Gold);
                     if(Button(x+158,top+5,68,"Hold",size:15)) town.Hold();
+                    if(busy) return;
                 }
-                else if(Button(x+6,top+5,220,"Carry on gardening",size:16)) town.CarryOn();
-                if(onRoute) return;
+                else if(worker.Task==Work.Manual && !town.HasTarget)
+                {
+                    if(choosingWork) { WorkChoices(x,y-59); return; }
+                    Card(x,y-59,232,54);
+                    if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
+                }
             }
             if(worker.Task!=Work.Manual || town.HasTarget)
             {
@@ -245,9 +339,9 @@ namespace Hills
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
                 ripe ? "Ready to harvest" : crop!=null ? $"Growing  ·  {Mathf.CeilToInt((1-crop.Growth)*30/SimulationClock.ClockRate)}s" :
                 seeds || gather ? $"Grain seeds  ·  {town.GrainSeeds}" : "Explore for wild seeds";
-            string action=packed ? town.AtHall ? "Give hall 1 grain" : "Go home" :
+            string action=packed ? town.AtHall ? "Give 1 grain" : "Go home" :
                 inspect ? ripe ? "Harvest" : "View crop" : gather ? "Find seeds" :
-                seeds ? (crop==null ? "Sow" : "Sow next") + $"  ·  {town.GrainSeeds}" : "Open pack";
+                seeds ? (crop==null ? "Sow" : "Sow next") : "Open pack";
             Card(x,y,232,96);
             if(packed || ripe) Icon(x+10,y+6,32,3);
             else Emblem(x+10,y+6,32,gather ? 12 : 5);
@@ -257,12 +351,17 @@ namespace Hills
                 Box(new Rect(x+12,y+36,208,4),Ink,2);
                 Box(new Rect(x+12,y+36,208*crop.Growth,4),ripe ? Gold : new Color32(167,201,97,255),2);
             }
-            if(Button(x+150,y+43,73,"Fish",size:16,h:45))
+            if(Button(x+116,y+43,60,"Seeds",size:15,h:45))
+            {
+                SeedChoice(seeds ? PlotKind.Plant : town.FirSeeds>0 ? PlotKind.Sapling : PlotKind.Gather);
+                return;
+            }
+            if(Button(x+179,y+43,46,"Fish",size:15,h:45))
             {
                 if(!town.FishFromShore()) Notice("Explore closer to a shore to fish.");
                 return;
             }
-            if(!Button(x+9,y+43,135,action,true,true,16,45)) return;
+            if(!Button(x+7,y+43,106,action,true,true,15,45)) return;
             if(packed) { if(town.AtHall) GiveGrain(); else BringGrainHome(); }
             else if(inspect) PreviewCrop(crop);
             else if(gather) PreviewSeeds(patch);
@@ -276,16 +375,18 @@ namespace Hills
             SelectSpot(new Vector2Int(Town.Fine(patch.X),Town.Fine(patch.Z)));
         }
 
-        void ConfirmSpot(bool pack=false)
+        void ConfirmSpot(bool pack=false,bool next=false)
         {
             if(!gardenCell.HasValue || spotIssue!=null) return;
             var cell=gardenCell.Value;
             if(Personal)
             {
                 string result=town.Tend(cell.x,cell.y,gardenTool,pack);
-                if(result=="" &&
-                   (gardenTool==PlotKind.Gather || gardenTool==PlotKind.Plant || gardenTool==PlotKind.Harvest))
+                if(result=="" && SeedBar)
+                {
                     Choose(PlotKind.Walk);
+                    previewNext=next;
+                }
                 Notice(result);
             }
             else if(!town.Decorate(cell.x,cell.y,gardenTool)) return;
@@ -297,7 +398,12 @@ namespace Hills
         {
             bool direct=!Personal;
             float x=W/2-164,y=H-(direct?154:98);
-            Card(x-10,y-6,348,direct?146:90);
+            if(SeedBar)
+            {
+                Card(x-10,y-58,348,142);
+                GardenChoices(x,y-50);
+            }
+            else Card(x-10,y-6,348,direct?146:90);
             if(direct)
             {
                 for(int i=0;i<Decorations.Length;i++)
@@ -335,7 +441,9 @@ namespace Hills
                     detail=$"Wild seeds  ·  {patch.GrainSeeds} grain and {patch.FirSeeds} fir";
                 }
                 if(gardenTool==PlotKind.Harvest)
-                    detail="Give the hall 1 grain to return a seed";
+                    detail="Harvest · Bring grain home and return 1 seed";
+                if(gardenTool==PlotKind.Sapling)
+                    detail="Choose a clear patch · 1 fir seed";
             }
             if(Personal && !gardenCell.HasValue)
             {
@@ -348,22 +456,25 @@ namespace Hills
                     detail=$"Seeds left   ·   Grain {town.GrainSeeds}    Fir {town.FirSeeds}";
             }
             Label(x,y,328,30,detail,14,true,spotIssue==null ? Cream : Gold);
-            if(Personal && (gardenTool==PlotKind.Harvest || gardenTool==PlotKind.Fell))
+            if(Personal && gardenTool==PlotKind.Fell)
             {
                 if(Button(x+3,y+31,95,"To hall",true,ready)) ConfirmSpot();
-                bool room=town.Workers[town.Controlled].Room(gardenTool==PlotKind.Fell ? Good.Log : Good.Grain)>0;
+                bool room=town.Workers[town.Controlled].Room(Good.Log)>0;
                 if(Button(x+102,y+31,97,room?"Pack":"Pack full",false,ready && room)) ConfirmSpot(true);
             }
             else if(Personal && gardenTool==PlotKind.Plant)
             {
-                if(Button(x+3,y+31,95,"Plant",true,ready)) ConfirmSpot();
-                if(Button(x+102,y+31,97,"Tend here",false,ready,15))
+                if(Button(x,y+31,63,"Plant",true,ready,15)) ConfirmSpot();
+                if(Button(x+66,y+31,103,"Plant + next",false,ready && town.GrainSeeds>1,15)) ConfirmSpot(next:true);
+                if(Button(x+172,y+31,83,"Tend here",false,ready,15))
                 {
                     var c=gardenCell.Value;
                     string result=town.GuidePlant(c.x,c.y);
                     if(result=="") Choose(PlotKind.Walk);
                     else Notice(result);
                 }
+                if(Button(x+258,y+31,70,"Cancel",size:15)) Choose(PlotKind.Walk);
+                return;
             }
             else if(Button(x+3,y+31,196,action,true,ready)) ConfirmSpot();
             if(Button(x+205,y+31,120,ready && Personal ? "Cancel" : "Done"))

@@ -440,6 +440,8 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 
 **Role amendment · 20 December 2026.** The single badge kept the valley quiet but hid the distinction between personal work and planning. In the [owner’s role choices](openspec/changes/distinguish-play-modes/design.md#owner-direction), a fresh start offers Resident or Village. Give the resident one prominent contextual action and a tools drawer. Give Village direct access to construction and roads with planks, stone, bread and beds visible. The player chooses construction in Village until returning to a resident, when the appointed steward resumes. Preserve explicit changes of appointment, explicit role changes under [26](#decision-26) and the existing labour and stock rules of [19](#decision-19) and [20](#decision-20). Exact styling remains under review.
 
+**Resident work amendment · 21 December 2026.** The owner wants jobs to repeat without a destination prompt. [Choose work](README.md#find-seeds-and-grow-a-grove) offers Garden, Gather, Harvest and Fish. A meadow harvest travels to the hall or camp. Picking a wild patch supplies seed directly. Keep separate workplace pickup for trades with local stores. Hold and steering interrupt work without discarding a load.
+
 **Proposed phone trial.** The exact control arrangement is open. Try one thumb-sized action beside the portrait. Name the verb and show its target. A tap on an object selects it. With the stick, suggest a nearby object in front of the resident. Keep an explicit selection stable when someone passes. Offer a small choice only when the outcome differs. Keep the same verbs available with mouse and keyboard.
 
 | What Marta sees | What the player can do | What stays protected |
@@ -448,7 +450,7 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 | A wild seed patch | Select it and press **Gather** | Walk into reach before collecting. Steering away cancels the approach. |
 | Clear soil with grain selected | Preview one square and press **Plant** for one seed or **Tend here** for the harvest too. | Ordinary ground taps still walk outside planting. Recheck the square and stock on arrival. A failed or cancelled order costs nothing. |
 | Growing grain | Inspect growth. Offer **Harvest** once ripe. | A second tap cannot remove an immature plant. |
-| Ripe grain | Choose **Pack** or **To hall** at the crop | Show where the load goes. One crop yields one load, even if another worker arrives. |
+| Ripe grain | Press **Harvest** for one delivery or choose **Harvest** as an ongoing focus | Show where the load goes. One crop yields one load, even if another worker arrives. |
 | A workshop | Inspect the building, then open its orders if desired | Keep production and staffing under the same village rules. |
 
 If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. If combat is introduced later, reserve an explicit attack for a valid hostile target. Keep it away from friendly residents and ordinary chores.
