@@ -32,7 +32,7 @@ namespace Hills
                     chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
                     StartGuidedProof();
                     if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
-                    BeginVillageProof();
+                    BeginVillageProof(true);
                     if(Personal || town.Map!=chosenValley || !Save()) throw new Exception("Village map");
                     ClearScene();
                     EnterValley();
@@ -160,7 +160,6 @@ namespace Hills
                 case 373:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;
-                    autoBuild=false;
                     BeginVillageProof();
                     Advance(40);
                     if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
@@ -215,7 +214,7 @@ namespace Hills
                     if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                         throw new Exception("Hard steward opening");
                     difficulty=Difficulty.Easy;
-                    BeginVillageProof();
+                    BeginVillageProof(true);
                     if(!town.HallReady || town.Bridges.Count!=1 || !town.PackedSupper || !Save())
                         throw new Exception("Easy settlement");
                     toast="";
@@ -260,7 +259,6 @@ namespace Hills
                     Shot("Tutorials");
                     return ProofAction.Hold;
                 case 381:
-                    autoBuild=false;
                     BeginVillageProof();
                     StartTutorial(Lesson.Village);
                     if(town.Tutorial!=Lesson.Village || !town.Sites[0].Suspended) throw new Exception("Village tutorial start");

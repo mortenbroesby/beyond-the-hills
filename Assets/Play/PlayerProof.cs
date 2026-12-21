@@ -30,10 +30,10 @@ namespace Hills
             StartValley(null,Town.NewSettlement(0,terrain,mode));
         }
 
-        void BeginVillageProof()
+        void BeginVillageProof(bool mayor=false)
         {
-            BeginValley();
-            if(!town.GuidingHero || town.Planning!=autoBuild) throw new Exception("New valley setup");
+            BeginValley(mayor);
+            if(!town.GuidingHero || town.Planning!=mayor) throw new Exception("New valley setup");
             RequestVillage();
             Centre();
             world.Size=zoom;
@@ -42,8 +42,7 @@ namespace Hills
 
         void StartGuidedProof()
         {
-            autoBuild=true;
-            BeginValley();
+            BeginValley(true);
             if(!Personal || !town.GuidingHero || !town.Planning) throw new Exception("Hero opening");
         }
 
@@ -257,8 +256,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                autoBuild=false;
-                BeginValley();
+                BeginValley(false);
                 Village();
                 town.Trees.Clear();
                 world.VerifyMillStyles();
@@ -330,8 +328,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                autoBuild=false;
-                BeginValley();
+                BeginValley(false);
                 Village();
                 if(!town.HallReady || Array.IndexOf(Projects,(Kind?)Kind.Hall)>=0 || town.Place(Kind.Hall,5,0))
                     throw new Exception("Expected one founding hall");
@@ -381,6 +378,7 @@ namespace Hills
             {
                 "orientation" => (0,26),
                 "hall" => (0,10),
+                "mayor" => (0,10),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "crops" => (698,705),
@@ -499,6 +497,7 @@ namespace Hills
                 var action=scenario switch
                 {
                     "hall" => CheckHall(frame),
+                    "mayor" => CheckMayor(frame),
                     "orientation" => CheckOrientation(frame),
                     _ => RunProofFrame(frame)
                 };

@@ -27,7 +27,11 @@ async function exercise(browser, phone) {
   const scale = phone?1:720/560
   const width = phone?330:450
   const at = (x,y) => click(viewport.width/2+x*scale,viewport.height/2+y*scale)
-  const rows = [-115,-69,5,51,125]
+  // The title dialog is 396 units high. Each group has a 28-unit
+  // heading followed by two 46-unit switches.
+  const top = -396/2
+  const rows = [120,166,240,286].map(y => top+y)
+  const footer = top+357
   // Compare only the switch interior, excluding hover labels and the painting.
   const read = i => page.screenshot({clip:{
     x:Math.round(viewport.width/2+(width/2-92)*scale),
@@ -54,19 +58,19 @@ async function exercise(browser, phone) {
     await snap('')
     const start=await readAll()
     const changed=start.slice()
-    for (let i=0;i<5;i++) {
+    for (let i=0;i<rows.length;i++) {
       await at(i%2===0 ? -65 : width/2-60, rows[i])
       changed[i]=await read(i)
       assert.ok(!changed[i].equals(start[i]),name+' unchanged switch '+i)
     }
     await check(changed)
     await snap('-changed')
-    await at(-width/4,196)
+    await at(-width/4,footer)
     assert.ok(!(await read(0)).equals(changed[0]),'roadmap did not open')
     await at((phone?336:626)/2-22,-(phone?768:484)/2+24)
     await check(changed)
     if (!phone) {
-      await page.mouse.move(viewport.width/2+width/4*scale,viewport.height/2+196*scale)
+      await page.mouse.move(viewport.width/2+width/4*scale,viewport.height/2+footer*scale)
       await page.mouse.down()
       await settle()
       await snap('-held')
@@ -75,7 +79,7 @@ async function exercise(browser, phone) {
       await settle()
       await check(changed)
     }
-    for (const close of [()=>at(width/4,196),()=>at(width/2-32,-202),
+    for (const close of [()=>at(width/4,footer),()=>at(width/2-32,top+32),
       ...phone?[]:[async()=>{await page.keyboard.press('Escape',{delay:180});await settle()}]]) {
       await close()
       assert.ok(!(await read(0)).equals(changed[0]),'Settings did not close')
@@ -89,7 +93,6 @@ async function exercise(browser, phone) {
     await page.waitForTimeout(1000)
     await check(changed)
     await load()
-    changed[4]=start[4]
     await check(changed)
     assert.deepEqual(errors,[])
     console.log(name,'PASS')

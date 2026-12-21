@@ -61,8 +61,9 @@ async function journey(browser,phone) {
     await snap('maps')
     await click(phone?w/2:w/2-265,phone?260:h/2)
     await snap('setup')
-    await click(w/2-(phone?105:145),h/2-83)
-    await click(w/2+50,h/2+144)
+    await click(w/2-(phone?105:145),h/2-113)
+    await click(w/2+75,h/2+36) // Appoint mayor
+    await click(w/2+50,h/2+174)
     await page.waitForTimeout(3400)
     await snap('resident')
     // Check the lettering independently of hover and the animated world.
