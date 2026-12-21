@@ -83,3 +83,11 @@ Use the current palette and staged construction, workshop props, visible furnitu
 Decisions 13, 16, 17, 18, 23 and 27. Use the existing Village toolbar and framed reports. Open Overview in the fourth slot. Keep G, the plank and stone counters for Goods and the bread counter for the chain. Retain the four existing counters. Runa keeps her own controls. No simulation time advances in the report.
 
 Read the same SupperPlan the village will serve and the existing FullSuppers reserve. Packed food covers a complete meal and leaves stocks intact. Count eligible public bread, fish, smoked fish, berries and roots. Carried loaves can explain a shortfall but cannot feed anyone before arriving. Show the previous result separately, including straight after supper. Read directly from the restored town with no duplicate counters or save changes. Use the existing art, colours, controls and screen sizes.
+
+## Daily flows · roadmap 1b
+
+Decisions 16–18, 20, 23 and 28. Extend EconomyDay with small per-resource counters. Retain yesterday and up to six earlier complete ledgers at dawn. The next opening is the previous close. Show today separately and mark it partial. Never fabricate missing days. Use stock, workplace and recoverable goods and cargo as the shared inventory boundary. Crossings of the private pack boundary are personal transfers. Show trade separately and leave any remaining difference visible as other gains or losses. Keep control of private goods with the player.
+
+Use edible portions for the food trend. Each loaf counts twice, including the half left by an odd number of diners. Count packed supper separately from ordinary stores. Record roots and catches when added to public food, bread at the bakery and material batches when made. Count processing inputs, construction and service at consumption. Smoking converts two fresh fish into three portions. The food trend includes carried loaves. The supper preview uses only food available now.
+
+Use the current report frame with touch controls, a seven-day table and a selected day's reconciliation. Compare the completed period separately from today. Keep Runa's controls, existing Goods and Bread links and daily stock reports. No simulation step, balance or version policy changes.

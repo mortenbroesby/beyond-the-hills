@@ -112,3 +112,10 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - `dotnet run --project Tests -c Release` passed (79 result lines). SeasonChecks verifies mixed stores, carried bread, packed service, next supper, a ninth diner and read-only restore.
 - Unity 6000.3.31f1 Mac player passed `-valleyScenario supper` at 390×844 and 1280×720. The first run exposed a missing toolbar binding. Matched the UXML name and reran both. Compare [packed](../../../captures/Economy/PackedOverview.png), [two short](../../../captures/Economy/ShortOverview.png) and [covered after restore](../../../captures/Economy/ReadyOverview.png). The scenario invokes the map command directly. Physical touch and live browser play remain unverified.
 - `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict` passed. Next measure real production and consumption for 1b. Inspection still assumes today’s diner count and excludes future harvests.
+
+## Village economy roadmap · 1b
+
+- [ ] 1b.1 Retain and validate seven completed ledgers and a partial day. Test missing history, dawn, rollover and same-build recovery.
+- [ ] 1b.2 Record material and meal flows at source and use. Reconcile production, trade, gifts, deliveries, cancellation and other gains or losses.
+- [ ] 1b.3 Add the Trends report with daily selection, totals and return navigation. Check a surplus, deficit and incomplete day on desktop and phone layouts.
+- [ ] 1b.4 Run simulation, replay, player and strict coverage checks. Record evidence, release state and next milestone.

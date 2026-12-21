@@ -42,3 +42,22 @@ Village players SHALL see the next meal, reserve and last outcome together befor
 #### Scenario: Inspect and return
 - **WHEN** a player opens Overview from Village on a phone or desktop and inspects Goods or the bread chain
 - **THEN** the reports remain reachable, inspection changes no orders, time or supplies, and the resident toolbar remains personal
+
+### Requirement: Seven days of resource flows
+Village players SHALL compare daily production, use and net change for food portions and individual shared goods, with trade and personal movements distinguished from unexplained gains or losses.
+
+#### Scenario: History at dawn
+- **WHEN** a village advances through nine days and the player resumes a checkpoint
+- **THEN** the last seven completed days remain in order, today is partial and earlier missing history is never represented by invented zero days
+
+#### Scenario: Production and transfer
+- **WHEN** a bakery produces two loaves that cross dawn on a carrier, reach the hall and feed three people
+- **THEN** the history records four portions made once, four used at service and no new production on delivery
+
+#### Scenario: Sustainable supply
+- **WHEN** a player imports a good, gives a personal item, consumes supplies or removes stock
+- **THEN** production and use remain distinct from trade, personal transfers and other changes and the movements reconcile to shared closing stock
+
+#### Scenario: Read a week on the phone
+- **WHEN** the player opens Trends from Village overview and switches from food to a material and selects a day
+- **THEN** the completed period, partial day and selected day's breakdown fit the screen and closing Trends returns to Overview without issuing orders
