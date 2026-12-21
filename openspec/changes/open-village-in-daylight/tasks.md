@@ -1,3 +1,4 @@
 - [ ] 1.1 Exercise both fresh starts and the handoff to Runa in the player.
 - [ ] 1.2 Open in Village at 09:00 and update setup, examples and captures.
 - [ ] 1.3 Verify restore, simulation, both player orientations, strict validation and coverage.
+- [ ] 1.4 Verify cottage sleep at 07:00 or later, same-morning sleep, winter sunrise and cancellation.
