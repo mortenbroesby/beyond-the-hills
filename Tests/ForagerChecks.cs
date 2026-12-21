@@ -124,8 +124,95 @@ static class ForagerChecks
         Check(t.HutWorker(t.Sites[1])==null && t.ValidForaging(),"Suspension releases the appointment");
     }
 
+    static void FarmCrew()
+    {
+        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+        Town Restore(Town source) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(source,options),options);
+        var t=Town.NewValley(mode:Difficulty.Easy);
+        t.SetPlanning(false);
+        var farm=new Site { Kind=Kind.Farm,X=5,Complete=true };
+        t.Sites.Add(farm);
+        t.GrainSeeds=1;
+        Check(!t.AssignHut(1,t.Adventurer) && t.AssignHut(1,2) && !t.AssignHut(1,2,true) &&
+            t.AssignHut(1,3,true) && !t.CanStaffHut(3) && t.ValidForaging(),"Distinct field roles");
+        var busy=Restore(t);
+        busy.Workers[2].X=4;
+        busy.Workers[2].GoHome();
+        busy.Tick(.05f);
+        Check(busy.Sites[1].Status.Contains("finishing") && !busy.Workers.Exists(w=>w.Task==Work.Sow),
+            "No substitute during another trip");
+        Until(busy,()=>busy.Workers[2].Task==Work.Sow);
+        var blocked=Restore(t);
+        blocked.GrainSeeds=0;
+        blocked.Tick(.05f);
+        Check(blocked.FarmNeedsSeed && blocked.Sites[1].Status=="Needs grain seeds","No free planting");
+        blocked.GrainSeeds=1;
+        blocked.SetStock(Good.Grain,blocked.SpaceFor(Good.Grain));
+        blocked.Tick(.05f);
+        Check(blocked.Sites[1].Status=="Grain store full" && blocked.GrainSeeds==1,"Wait for storage");
+        blocked.SetStock(Good.Grain,0);
+        blocked.AutomaticField(1,false);
+        foreach(var w in blocked.Workers) if(!w.Adventurer) w.Task=Work.Sleeping;
+        blocked.Tick(.05f);
+        Check(blocked.Sites[1].Status=="Needs a farmer","Automatic labour shortage");
+        blocked.Workers[1].Task=Work.Idle;
+        blocked.Tick(.05f);
+        Check(blocked.Workers[1].Task==Work.Sow,"Resume automatic staffing when a worker returns");
+
+        var bad=Restore(t);
+        bad.Sites[1].HarvestFace=farm.HutFace;
+        Check(!bad.ValidForaging(),"Duplicate farm assignment");
+        bad.Sites[1].HarvestFace=Worker.HeroFace;
+        Check(!bad.ValidForaging(),"Hero is not a field worker");
+        bad.Sites[1].HarvestFace=99;
+        Check(!bad.ValidForaging(),"Missing harvester");
+        bad.Sites[1].HarvestFace=farm.HarvestFace;
+        bad.Sites[1].Kind=Kind.Woodcutter;
+        Check(!bad.ValidForaging(),"Harvest role outside a farm");
+        t.Tick(.05f);
+        Check(t.Workers[2].Task==Work.Sow && t.GrainSeeds==1 && t.AssignHut(1,4),"Replace during sowing");
+        var paused=Restore(t);
+        paused.Suspend(1);
+        paused.Tick(20);
+        Check(paused.GrainSeeds==1 && !paused.Sites[1].Sown && paused.CanStaffHut(3) && paused.CanStaffHut(4) &&
+            !paused.AssignHut(1,2),"Suspend before spending seed");
+        Until(t,()=>farm.Sown);
+        Check(t.GrainSeeds==0 && t.Workers[2].Task==Work.Back,"Finish one sowing trip");
+        Until(t,()=>t.Workers[4].Task==Work.TendField);
+        t=Restore(t);
+        farm=t.Sites[1];
+        Until(t,()=>t.Workers[3].Task==Work.Harvest);
+        Check(t.AssignHut(1,5,true) && t.Workers[3].Task==Work.Harvest,"Replace during harvest");
+        Until(t,()=>t.Workers[3].CarriesSeed);
+        Check(!farm.Sown && t.GrainSeeds==0 && t.Available(Good.Grain)==0,"Grain still travelling");
+        t=Restore(t);
+        farm=t.Sites[1];
+        Check(t.ValidForaging() && t.HutWorker(farm)==t.Workers[4] && t.HutWorker(farm,true)==t.Workers[5] &&
+            t.Profession(t.Workers[5])=="Harvester","Restore both appointments");
+        Check(t.AutomaticField(1,false) && farm.HutFace<0 && farm.HarvestFace==5,"Dismiss just the farmer");
+        t.Suspend(1);
+        t.Tick(25);
+        Check(t.Available(Good.Grain)==1 && t.GrainSeeds==1 && t.CanStaffHut(5),"One seed and one grain after suspension");
+
+        var night=Town.NewValley(mode:Difficulty.Easy);
+        night.SetPlanning(false);
+        var plot=new Site {Kind=Kind.Farm,Complete=true,X=5};
+        night.Sites.Add(plot);
+        night.DayTick=Town.NightTick;
+        Check(night.AssignHut(1,3),"Appoint before rest");
+        night.Tick(2);
+        Check(!plot.Sown && plot.Status.Contains("rest") && night.HutWorker(plot)==night.Workers[3],"Honour rest");
+        night.DayTick=Town.DaySeconds*20-1;
+        Until(night,()=>night.Workers[3].Task==Work.Sow);
+        Check(night.AutomaticField(1,false) && night.AssignHut(1,2,true),"Automatic farmer and named harvest");
+        Until(night,()=>night.Workers[2].Task==Work.Harvest);
+        Check(night.AutomaticField(1,true) && !night.HasHut(night.Workers[2]),"Release the harvest role");
+        Console.WriteLine("Passed farm staffing, rest, reassignment, seed custody and saved grain delivery.");
+    }
+
     public static void Run()
     {
+        FarmCrew();
         FishingHandoff();
         Handoff();
         var garden=Town.NewValley(3,Valley.Meadow,Difficulty.Easy);
