@@ -25,8 +25,19 @@ static class BreadShiftChecks
         Step();
         Check(a.Shift.Last==BreadWork.Labour && b.Shift.Last==BreadWork.Labour,"Ingredient present without staff");
         t.Workers[0].Task=Work.Idle;
+        var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        var start=JsonSerializer.Serialize(t,fields);
+        var ordered=JsonSerializer.Deserialize<Town>(start,fields);
+        var ordinary=JsonSerializer.Deserialize<Town>(start,fields);
+        ordered.Prioritize(2);
+        ordered.Tick(16);
+        ordinary.Tick(16);
+        Check(ordered.Sites[1].MadeToday==0 && ordered.Sites[2].MadeToday==2,
+            "Work first directs the only flour to the second oven");
         Step();
         Check(a.Shift.Last==BreadWork.Delivery && b.Shift.Last==BreadWork.Flour,"One load cannot supply both ovens");
+        Check(ordinary.Sites[1].MadeToday==2 && ordinary.Sites[2].MadeToday==0,
+            "Without intervention the same flour and worker supply the first oven");
         t.Suspend(2);
         t.Tick(16);
         Check(a.Shift.Ticks(BreadWork.Baking)>0 && b.Shift.Ticks(BreadWork.Paused)==320 &&
@@ -61,9 +72,10 @@ static class BreadShiftChecks
         Check(farm.Shift.Ticks(BreadWork.Fieldwork)>0 && mill.Shift.Ticks(BreadWork.Milling)>0 &&
             t.Sites[3].Shift.Ticks(BreadWork.Delivery)>0,"Trace the local bread chain");
         for(int i=1;i<=3;i++) Check(t.Sites[i].Shift.Time.Sum()==1200,"One observation per completed site and tick");
+        int flour=mill.MadeToday;
+        Check(flour>0 && mill.Shift.Working>0 && mill.EarlierShift.Observed==0,"First partial mill day");
         t.DayTick=Town.DaySeconds*20-1;
         Step();
-        var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         var copy=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,fields),fields);
         Check(copy.ValidEconomy() && copy.Sites[2].PreviousShift.Time.SequenceEqual(mill.PreviousShift.Time) &&
             copy.Sites[2].Shift.Time.Sum()==1 && copy.Sites[2].PreviousShift.Time.Sum()==1200,"Dawn and restore");
@@ -71,6 +83,19 @@ static class BreadShiftChecks
         Check(!copy.ValidEconomy(),"Reject impossible shift");
         copy.Sites[1].Shift.Time=null;
         Check(!copy.ValidEconomy(),"Reject missing shift");
+        t.Suspend(2);
+        t.Tick(5);
+        t.DayTick=Town.DaySeconds*20-1;
+        Step();
+        copy=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,fields),fields);
+        var saved=copy.Sites[2];
+        Check(copy.ValidEconomy() && saved.EarlierShift.Made==flour && saved.EarlierShift.Observed==1200 &&
+            saved.PreviousShift.Made==0 && saved.PreviousShift.Observed==101 && saved.Shift.Observed==1,
+            "Two closed shifts survive another dawn without counting today");
+        saved.EarlierShift.Made=-1;
+        Check(!copy.ValidEconomy(),"Reject invalid historical output");
+        saved.EarlierShift=null;
+        Check(!copy.ValidEconomy(),"Reject missing comparison");
         Console.WriteLine("Passed per-site bread activity, competing ovens, named workers, capacity and restore.");
     }
 }

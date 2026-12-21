@@ -302,6 +302,11 @@ namespace Hills
             }
             if(step==4)
             {
+                Press("Compare");
+                Shot("EarlyDays");
+            }
+            if(step==5)
+            {
                 Map();
                 foreach(var worker in town.Workers) worker.Task=Work.Standby;
                 town.SetStock(Good.Flour,1);
@@ -312,7 +317,7 @@ namespace Hills
                 if(town.Sites[1].Shift.Last!=BreadWork.Labour) throw new Exception("Missing labour");
                 Shot("LabourWait");
             }
-            if(step==5)
+            if(step==6)
             {
                 Map();
                 town.Workers[0].Task=Work.Idle;
@@ -324,7 +329,7 @@ namespace Hills
                     throw new Exception("Competing bakeries");
                 Shot("IncomingFlour");
             }
-            if(step==6)
+            if(step==7)
             {
                 Press("›");
                 Press("View site");
@@ -332,7 +337,29 @@ namespace Hills
                     throw new Exception("Wrong workplace or changed order");
                 Shot("SecondBakery");
             }
-            if(step==7)
+            if(step==8)
+            {
+                Advance(Town.DaySeconds);
+                PressOrder(MapCommand.Orders);
+                PressOrder(MapCommand.Priority);
+                if(town.Priority!=2) throw new Exception("Work first did not reach second bakery");
+                town.SetStock(Good.Flour,2);
+                foreach(var worker in town.Workers) worker.Task=Work.Idle;
+            }
+            if(step==9)
+            {
+                Advance(Town.DaySeconds);
+                OpenBread();
+                RefreshScreen();
+                Press("Trace bread chain");
+                Press("›");
+                Press("Compare");
+                var oven=town.Sites[2];
+                if(oven.EarlierShift.Made!=0 || oven.PreviousShift.Made==0 || town.Priority!=2 || chainSite!=1)
+                    throw new Exception("Expected output at the prioritised oven");
+                Shot("SecondOvenDays");
+            }
+            if(step==10)
             {
                 BeginVillageProof(true);
                 Advance(3*Town.DaySeconds);
@@ -344,15 +371,28 @@ namespace Hills
                 if(page!=1 || town.Yesterday.Diners!=8) throw new Exception("Yesterday after restore");
                 Shot("YesterdayOven");
             }
-            if(step==8)
+            if(step==11)
             {
                 Press("Farm");
                 Press("Windmill");
                 if(chainKind!=Kind.Windmill || page!=1) throw new Exception("Follow chain");
                 Shot("YesterdayMill");
             }
-            if(step==9)
+            if(step==12)
             {
+                Press("Compare");
+                if(!compareShifts || page!=1 || Personal) throw new Exception("Lost day on comparison");
+                Shot("MillDays");
+            }
+            if(step==13)
+            {
+                Press("Bakery");
+                Shot("BakeryDays");
+            }
+            if(step==14)
+            {
+                Press("Details");
+                if(compareShifts || page!=1 || chainKind!=Kind.Bakery) throw new Exception("Lost comparison selection");
                 Press("Today");
                 Press("Yesterday");
                 Press("×");
@@ -684,7 +724,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
-                "chain" => (0,10),
+                "chain" => (0,15),
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),

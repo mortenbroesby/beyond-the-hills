@@ -168,6 +168,7 @@ namespace Hills
                 int dayPage=page;
                 Open(Panel.Chain);
                 page=dayPage;
+                compareShifts=false;
                 chainKind=Kind.Bakery;
                 chainSite=0;
                 return;

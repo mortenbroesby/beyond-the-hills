@@ -44,6 +44,8 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 
 **Pass** when two identical empty bakeries with different causes lead to different successful actions. Reproduce the [late delivery](../captures/SupperLate.png) and [on-time delivery](../captures/SupperRouted.png) with equal inputs. Measure diners fed, delays and time to identify the cause.
 
+Within 2b, first compare two closed days after a food order. Follow with the timber and stone routes, then fuel when its production rules are available. Measure identification time with a player before accepting this stage.
+
 ## 3. Grow a household
 
 - [ ] **3a** Preview a guest’s effect on beds, meals, reserve and available labour before Welcome. Keep the square and personal invitation. A queued bed opens on delivery.
@@ -92,5 +94,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) · 180738f | [v170](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50844501168) | Live Chrome at 1280×720 and 390×844 simulated touch reached Trends, planks and back. [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png) in the Mac scenario. |
 | 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | Pending | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Releases #146–149 were superseded and #150 failed export. Verify the next public release.
 | 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | Pending | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Verify public navigation. |
+| 2b.i | [Closed days](changes/develop-village-economy/tasks.md#village-economy-roadmap--2bi) | In review | Pending | [Second oven](../captures/Economy/SecondOvenDays.png) and [mill](../captures/Economy/MillDays.png). Matched priority test shifted two loaves between bakeries without increasing total output. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

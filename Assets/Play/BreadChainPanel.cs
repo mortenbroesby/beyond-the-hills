@@ -6,6 +6,42 @@ namespace Hills
     {
         Kind chainKind;
         int chainSite;
+        bool compareShifts;
+
+        void ClosedDays(Site site,Good output,float x,float y,float width)
+        {
+            if(town.History.Count<2 || site==null)
+            {
+                Label(x,y+74,width,48,site==null ? "No "+chainKind+" yet" : "Compare after two days have ended.",16,true,Gold);
+                return;
+            }
+            var left=site.EarlierShift;
+            var right=site.PreviousShift;
+            float cell=width*.25f;
+            void Row(int line,string caption,string before,string after,bool highlight=false)
+            {
+                float top=y+line*28;
+                if(line%2==0) Box(new Rect(x,top,width,27),Walnut,3);
+                Label(x,top,width/2,27,caption,15,true);
+                Label(x+width/2,top,cell,27,before,15,true,highlight ? Gold : Cream);
+                Label(x+width-cell,top,cell,27,after,15,true,highlight ? Gold : Cream);
+            }
+            string Seconds(int ticks) => ticks>0 && ticks<20*SimulationClock.ClockRate ? "<1s" :
+                Mathf.RoundToInt(ticks/(20*SimulationClock.ClockRate))+"s";
+            void TimeRow(int line,string caption,int a,int b) =>
+                Row(line,caption,left.Observed==0 ? "—" : Seconds(a),right.Observed==0 ? "—" : Seconds(b));
+            string Fed(EconomyDay d) => d.Diners>0 ? $"{d.Fed}/{d.Diners}" : "—";
+            Row(0,"Time at 1×",$"Day {town.Day-2}",$"Day {town.Day-1}",true);
+            TimeRow(1,"Recorded",left.Observed,right.Observed);
+            Row(2,output+" made",left.Observed==0 ? "—" : left.Made.ToString(),right.Observed==0 ? "—" : right.Made.ToString(),true);
+            TimeRow(3,"Working",left.Working,right.Working);
+            TimeRow(4,"Missing inputs",left.Missing,right.Missing);
+            TimeRow(5,"No worker",left.Ticks(BreadWork.Labour),right.Ticks(BreadWork.Labour));
+            TimeRow(6,"Delivery",left.Ticks(BreadWork.Delivery),right.Ticks(BreadWork.Delivery));
+            Row(7,"Village fed",Fed(town.History[1]),Fed(town.History[0]),true);
+            Label(x,y+226,width,32,left.Observed==0 || right.Observed==0 ? "—  No record for that day" :
+                "View site to change orders or staff.",15);
+        }
 
         static string ActivityName(BreadWork state) => state switch {
             BreadWork.Flour=>"No flour", BreadWork.Grain=>"No grain", BreadWork.Seeds=>"No seeds",
@@ -96,6 +132,15 @@ namespace Hills
             var output=ProductionCatalog.Building(chainKind).Product;
             Label(x+46,y+48,width-92,24,site==null ? "No "+chainKind : $"{chainKind} {chainSite+1} of {count}",16,true,Gold);
             Label(x+46,y+71,width-92,24,$"{output} now · {town.Available(output)} stored · {town.Carried(output)} carried",14);
+            if(compareShifts) ClosedDays(site,output,x,y+101,width);
+            else ShiftDetail(site,x,y,width);
+            if(Button(x,y+371,third,page==0?"Yesterday":"Today",false,!compareShifts && town.History.Count>0,15)) page=1-page;
+            if(Button(x+third+4,y+371,third,compareShifts?"Details":"Compare",compareShifts,size:15)) compareShifts=!compareShifts;
+            if(Button(x+2*third+8,y+371,third,"View site",true,index>=0,15)) SelectSite(index,true);
+        }
+
+        void ShiftDetail(Site site,float x,float y,float width)
+        {
             var day=page==0 ? town.Today : town.Yesterday;
             string meal=day.Diners>0 ? $"{day.Fed} of {day.Diners} fed" : "Supper ahead";
             Label(x,y+98,width,26,$"Day {town.Day-page}  ·  {meal}  ·  Site time at 1×",15,true,Gold);
@@ -119,9 +164,6 @@ namespace Hills
                 string load=site.ReadyCount==0 ? "Nothing ready" : $"{site.ReadyCount} {site.Ready} ready";
                 Label(x,y+338,width,26,$"Now · {load} · Gate {site.GateX}, {site.GateZ}",14);
             }
-            float half=(width-6)/2;
-            if(Button(x,y+371,half,page==0?"Yesterday":"Today",false,town.History.Count>0,16)) page=1-page;
-            if(Button(x+half+6,y+371,half,"View site",true,index>=0,16)) SelectSite(index,true);
         }
     }
 }

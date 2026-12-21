@@ -7,21 +7,22 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void PressOrder(MapCommand command,string label=null)
+        {
+            RefreshScreen();
+            for(int i=0;i<siteLayer.childCount;i++)
+                if(siteLayer[i] is SiteAction key && key.Command==command && (label==null || key.text==label))
+                {
+                    if(!key.enabledSelf) throw new Exception("Inactive order "+command);
+                    SubmitButton(key);
+                    ConsumeMapCommand();
+                    return;
+                }
+            throw new Exception("Missing order "+command);
+        }
+
         ProofAction CheckOrders(int step)
         {
-            void Press(MapCommand command,string label=null)
-            {
-                RefreshScreen();
-                for(int i=0;i<siteLayer.childCount;i++)
-                    if(siteLayer[i] is SiteAction key && key.Command==command && (label==null || key.text==label))
-                    {
-                        if(!key.enabledSelf) throw new Exception("Inactive order "+command);
-                        SubmitButton(key);
-                        ConsumeMapCommand();
-                        return;
-                    }
-                throw new Exception("Missing order "+command);
-            }
             switch(step)
             {
                 case 1:
@@ -37,24 +38,24 @@ namespace Hills
                     Advance(.25f);
                     SelectSite(1,true);
                     FrameWorkshop(5,-4,3);
-                    Press(MapCommand.Orders);
+                    PressOrder(MapCommand.Orders);
                     Shot("OrdersIdle");
                     break;
                 case 2:
                     paused=true;
                     int tick=town.DayTick;
-                    Press(MapCommand.StockTarget,"+");
+                    PressOrder(MapCommand.StockTarget,"+");
                     if(town.Sites[1].StockTarget!=64) throw new Exception("Raise automatic flour target");
-                    Press(MapCommand.StockTarget,"Auto target");
-                    Press(MapCommand.StockTarget,"−");
+                    PressOrder(MapCommand.StockTarget,"Auto target");
+                    PressOrder(MapCommand.StockTarget,"−");
                     if(town.Sites[1].StockTarget!=32) throw new Exception("Lower automatic flour target");
-                    Press(MapCommand.Priority);
-                    Press(MapCommand.DoneOrders);
+                    PressOrder(MapCommand.Priority);
+                    PressOrder(MapCommand.DoneOrders);
                     SelectSite(2,true);
                     FrameWorkshop(-4,-1,3);
-                    Press(MapCommand.Orders);
-                    Press(MapCommand.HaulFirst);
-                    for(int i=0;i<4;i++) Press(MapCommand.StockTarget,"−");
+                    PressOrder(MapCommand.Orders);
+                    PressOrder(MapCommand.HaulFirst);
+                    for(int i=0;i<4;i++) PressOrder(MapCommand.StockTarget,"−");
                     Advance(1);
                     if(town.DayTick!=tick || town.Priority!=1 || town.HaulPriority!=2 ||
                         town.Sites[1].StockTarget!=32 || town.Sites[2].StockTarget!=2 || !Save())
@@ -71,7 +72,7 @@ namespace Hills
                     Advance(.1f);
                     SelectSite(2,true);
                     FrameWorkshop(-4,-1,3);
-                    Press(MapCommand.Orders);
+                    PressOrder(MapCommand.Orders);
                     toast="";
                     Shot("OrdersBaking");
                     break;
@@ -83,13 +84,13 @@ namespace Hills
                     Shot("OrdersMet");
                     break;
                 case 5:
-                    Press(MapCommand.HaulFirst);
-                    Press(MapCommand.StockTarget,"Auto target");
+                    PressOrder(MapCommand.HaulFirst);
+                    PressOrder(MapCommand.StockTarget,"Auto target");
                     if(town.HaulPriority!=0 || town.Priority!=1 || town.Sites[2].StockTarget!=0)
                         throw new Exception("Reset shipment");
                     SelectSite(1,true);
-                    Press(MapCommand.Orders);
-                    Press(MapCommand.Priority);
+                    PressOrder(MapCommand.Orders);
+                    PressOrder(MapCommand.Priority);
                     if(town.Priority!=0) throw new Exception("Reset labour");
                     break;
                 case 6: return ProofAction.Finish;

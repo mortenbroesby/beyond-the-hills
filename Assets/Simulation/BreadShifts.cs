@@ -15,11 +15,18 @@ namespace Hills
         public const int Slots=(int)BreadWork.Resting+1;
         public int[] Time=new int[Slots];
         public BreadWork Last;
+        public int Made;
+        public int Observed
+        {
+            get { int total=0; foreach(int ticks in Time) total+=ticks; return total; }
+        }
+        public int Working => Ticks(BreadWork.Fieldwork)+Ticks(BreadWork.Milling)+Ticks(BreadWork.Baking);
+        public int Missing => Ticks(BreadWork.Seeds)+Ticks(BreadWork.Grain)+Ticks(BreadWork.Flour)+Ticks(BreadWork.Bread);
         public int Ticks(BreadWork state) => Time[(int)state];
 
         public bool Valid()
         {
-            if(Time?.Length!=Slots || (uint)Last>=Slots) return false;
+            if(Made<0 || Made>Town.DaySeconds*20 || Time?.Length!=Slots || (uint)Last>=Slots) return false;
             int left=Town.DaySeconds*20;
             foreach(int n in Time)
             {
@@ -32,7 +39,7 @@ namespace Hills
 
     public partial class Site
     {
-        public BreadShift Shift=new BreadShift(), PreviousShift=new BreadShift();
+        public BreadShift Shift=new BreadShift(), PreviousShift=new BreadShift(), EarlierShift=new BreadShift();
         [NonSerialized] internal BreadWork? Observation;
     }
 
