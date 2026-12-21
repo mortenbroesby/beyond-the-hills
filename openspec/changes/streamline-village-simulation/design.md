@@ -11,3 +11,19 @@ Keep generated checks separate from the existing dependency-free runner. Pin and
 ## Later decisions
 
 Use one recipe edit and an invalid edit to assess editor authoring. Compare the same mayor decisions under changing food and winter demand. Measure large saves and crossing frames before any engine integration. Require a separate design and approval for each follow-up.
+
+## Headless balancing
+
+Reuse Town.NewValley with Runa stationary, SetPlanning, the fixed clock and EconomyDay records. Run one bounded data-defined batch at a time in a separate .NET project. Use standard Python argument parsing and JSON for experiment orchestration and comparison. Scenarios select maps, difficulties, seeds, duration, optional starting bread and dated mayor decisions. Keep experimental stock separate from normal starts. No gameplay patches, random seed substitutions or parallel shared towns.
+
+Report the completed day before confusing it with the next dawn. Attribute food and oven ticks to that day, describe population and storage as observations at the next dawn, and distinguish sampled worker states from per-tick counters. Record departures and meal deficits separately because two villagers are protected from departure. Pair cases by identity and require equal horizons. Capture simulation source identity and replay inputs. Reject malformed or duplicate runs and detect drift at the first differing observation. Cap workloads and keep routine CI small. Defer automated parameter search until there are multiple validated knobs and a chosen objective.
+
+### Isolated recipe trials
+
+The first seeded year showed the oven spending long periods at stock limits. To test whether faster baking improves meals, allow numeric recipe tick and yield experiments using the existing production generator in a private temporary build. Reject unrecognized fields, stale source catalogs and invalid ranges. Include inputs in comparisons and replay. Do not write to the real catalog, generated game code or player builds.
+
+### Opening time
+
+Coordinate with the daylight opening work in #119. Name the experimental opening explicitly. A full day with Runa stationary begins at 03:00. Village at 09:00 applies the same planning choice and releases control with a quarter day elapsed and no earlier work. Advance only the remaining ticks on day one. Keep opening choice in the report so paired comparisons can distinguish the cases.
+
+Observe stock, production and completed ovens one tick before supper. Split only the ten-second batch containing the serving deadline. Compare the resulting state digests with ordinary unsplit stepping on matched cases.

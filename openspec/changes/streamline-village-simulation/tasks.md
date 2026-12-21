@@ -8,7 +8,7 @@
 - [x] 5. Add and run the generated check commands used in CI, compare the complete settlement replay and run the existing suite.
 
 ## Future work outside this implementation
-- [ ] 6. Trial catalog editing and validation in Unity.
+- [ ] 6. Deferred by owner. Reconsider visual catalog editing only if headless balancing cannot answer an authoring need.
 - [ ] 7. Separate decisions from task execution and compare Unity Behavior.
 - [ ] 8. Profile larger villages and assess Jobs, Burst and ECS.
 
@@ -27,3 +27,20 @@
 - FsCheck 3.6.0 (BSD-3-Clause) and FSharp.Core 5.0.2 are locked in the separate .NET project. No dependency changes to the ordinary suite or Unity. Run seeds 1739, 42, 5801 and 65537 individually. Each passed 300 inventory, 300 meal and 80 delivery cases. CI uses 1739. Generated trips cover one farm load, intermediate claims and JSON round trips through the .NET fixture. This does not test the platform storage layer or an entire village lifetime.
 - An early property shrank a failure to pickup, suspend mill, resume mill. Dispatch can immediately issue a returned grain unit to another worker. Count it once and retain the seed credit. A separate temporary copy awarding two seeds per handoff failed on seed 1739 at tick 121 and shrank to a trip with no interventions. Two runs returned failure and identical output. No fault injection ships.
 - No Mac or Web player build was run for this simulation-only change. The next open question is which catalog edit benefits most from an editor.
+
+## Headless balancing amendment
+- [x] 9. Assess existing tools and run real seeded villages with explicit settings and policy changes.
+- [x] 10. Report food, retention, work and bakery evidence. Compare matched cases and replay recorded observations.
+- [x] 11. Test failures, CI smoke, clock boundaries and policy timing. Document a first-winter experiment and its limits.
+- [x] 12. Verify an isolated recipe comparison, invalid tuning and unchanged source files.
+- [x] 13. Verify a daylight Village start and distinguish the full-day Runa control case.
+- [x] 14. Check the pre-supper observation against the daily ledger and verify that observing it leaves the replay unchanged.
+
+## Headless balancing results
+
+- The [runner and reproduction instructions](../../../Tools/VillageLab/README.md) reuse the actual C# clock, mayor, supply accounting, bakery ledger, production generator and .NET serialization pattern. Python's standard library handles batch input, comparisons and reports. Retain the game's fixed steps. A second discrete-event model such as [SimSharp](https://github.com/heal-research/SimSharp) would require mirroring gameplay. Consider [SALib](https://salib.readthedocs.io/en/latest/user_guide/basics.html) for sensitivity analysis once several independent parameters need joint sampling. No new package, Unity editor or player change.
+- Checks use .NET 8 Release and Python 3. Run `python3 -B Tools/VillageLab/test_lab.py` and `python3 Tools/production.py --check`. The smoke suite covers replay, tampering, reversed and missing matches, ordered mayor changes, malformed settings, and a private compiled recipe. An unknown map and five starting loaves in a four-loaf camp each failed without creating a report.
+- On simulation base `3ad1633` (source fingerprint beginning `4ffe78de`), compare the two [Hard opening scenarios](../../../Tools/VillageLab/opening.json) with and without `--bread 4`. Sixteen five-day runs span all four maps with seeds 7 and 17, Village at 09:00, automatic planning and no player input. The original eight runs missed 128 of 320 individual meals. Four starting loaves reduced that to 64 by covering day one. All eight villages in each group retained their eight villagers. At tick 3399 on day two, the original eight had zero completed bakeries and no public bread. Each produced four to six loaves later that day.
+- Replaying the eight original Hard cases verified all forty days. A separate .NET build on the same simulation advanced in uninterrupted ten-second batches. All forty daily rows matched after removing only the extra pre-supper observation, including the serialized state fingerprints. These are checks of simulation outcomes, not interactive player or save tests.
+- [Normal winter](../../../Tools/VillageLab/winter.json) covers Meadow and Pine, the same two seeds, Village opening and 56 days. Compare with the same scenario plus `"recipes":{"Bread":{"ticks":40}}` instead of 80 ticks. Both groups missed 32 of 1,792 meals, all at the second supper. All 448 winter portions were served in each group. All 32 residents stayed in each group. Faster baking saved 16,494 recorded baking ticks across the four villages. Total loaves changed from 952 to 950. The baseline recorded 914,498 of 994,338 oven ticks as Full, a category including stock targets and available storage.
+- The 528 village days in these two paired experiments are small deterministic samples. They do not predict every seed, real player choices or a population beyond the starting eight. Test earlier supply or construction decisions next. No economy tuning, Mac build, Web build or release was performed.

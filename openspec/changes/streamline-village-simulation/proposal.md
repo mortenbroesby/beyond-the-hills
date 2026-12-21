@@ -6,10 +6,14 @@ Food deliveries share worker assignments, gate stock, haul claims and seed custo
 
 1. Give the existing food delivery lifecycle one owner. Compare an explicit C# transition policy with Stateless.
 2. Add generated, reproducible simulation checks with FsCheck in .NET and exercise them in CI.
-3. Later, extend validated data definitions and an editor for village balancing.
+3. Run headless balancing experiments with validated game definitions. Defer visual editing.
 4. Later, compare independent resident and mayor decisions with Unity Behavior.
 5. Later, measure large settlements before evaluating Jobs, Burst or Entities.
 
 ## Impact
 
-Only steps 1 and 2 are authorized for implementation here. Players should see identical assignments, timings, returns, inventories and recovery. No new gameplay, player package, stored field or change to the catalog. Keep the four later technology decisions (editor, Behavior, parallelism and ECS) evidence driven.
+The first delivery covered steps 1 and 2. The amendment below covers step 3. Players should see identical assignments, timings, returns, inventories and recovery. No new gameplay, player package, stored field or change to the catalog. Keep the four later technology decisions (editor, Behavior, parallelism and ECS) evidence driven.
+
+## Headless balancing amendment
+
+Following the owner decision, defer the custom editor in step 3. Give developers and agents a reproducible way to ask what a mayor achieves, who goes without supper and where ovens spend their time. Extend the existing headless .NET simulation with a command-line experiment runner, machine-readable daily evidence, paired comparisons and verification. Decisions 17–20, 23 and 28 remain unchanged. No player changes, Unity dependencies, arbitrary code execution, gameplay tuning or engine replacement.

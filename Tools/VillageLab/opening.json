@@ -1,0 +1,8 @@
+{
+  "opening": "village",
+  "maps": ["Meadow", "Pine", "Crown", "Inlet"],
+  "difficulties": ["Hard"],
+  "seeds": [7, 17],
+  "days": 5,
+  "mayor": true
+}
