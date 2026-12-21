@@ -7,6 +7,37 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void SubmitMap(Button button)
+        {
+            if(button==null) throw new Exception("Missing bound map button");
+            using var submit=NavigationSubmitEvent.GetPooled();
+            submit.target=button;
+            proof=false;
+            try { button.SendEvent(submit); }
+            finally { proof=true; }
+        }
+
+        void CheckInspectorCommand()
+        {
+            RefreshScreen();
+            var remove=siteLayer.Q<Button>("Remove");
+            SubmitMap(remove);
+            RefreshScreen();
+            if(panel!=Panel.Map || siteLayer.Q<Button>("Remove")!=remove)
+                throw new Exception("Inspector command ran during presentation");
+            int selected=site;
+            site=0;
+            ConsumeMapCommand();
+            if(panel!=Panel.Map) throw new Exception("Stale inspector target");
+            site=selected;
+            SubmitMap(remove);
+            ConsumeMapCommand();
+            if(panel!=Panel.Remove) throw new Exception("Missing inspector confirmation");
+            Back();
+            if(panel!=Panel.Map || site!=selected) throw new Exception("Changed inspected building");
+            Debug.Log("VALLEY stale inspector command and cancellation passed");
+        }
+
         void CheckStockBinding()
         {
             RefreshScreen();
@@ -25,7 +56,15 @@ namespace Hills
                     throw new Exception("Stock update changed unrelated controls");
             }
             finally { town.Loose[(int)Good.Plank]--; }
-            Debug.Log("VALLEY isolated stock binding passed");
+            bool wasPaused=paused;
+            SubmitMap(screen.Q<Button>("Pause"));
+            RefreshScreen();
+            if(paused!=wasPaused) throw new Exception("Premature pause");
+            ConsumeMapCommand();
+            ConsumeMapCommand();
+            if(paused==wasPaused) throw new Exception("Pause did not run exactly once");
+            ExecuteMap(MapCommand.Pause,0);
+            Debug.Log("VALLEY isolated stock binding and single pause passed");
         }
 
         void CheckRetainedTitle()

@@ -42,7 +42,7 @@ namespace Hills
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(worker.Adventurer)
                 {
-                    if(Button(x,y+150,316,"Guide Runa",true)) { PlayAs(); return; }
+                    SiteButton(MapCommand.Guide,x,y+150,316,"Guide Runa",true);
                 }
                 else
                 {
@@ -53,17 +53,12 @@ namespace Hills
                 }
                 if(worker.Adventurer || Town.Travelling(worker))
                 {
-                    if(Button(x,y+200,316,"Adventure map")) OpenAtlas();
+                    SiteButton(MapCommand.Atlas,x,y+200,316,"Adventure map");
                     return;
                 }
                 bool steward=town.Steward==follow;
-                if(Button(x,y+200,201,steward?"Council":"Appoint steward",size:17))
-                {
-                    if(steward) { Open(Panel.Council); return; }
-                    if(!town.Appoint(follow)) { Notice("Choose another resident."); return; }
-                    Notice(worker.Name+" will plan new buildings. Review orders in Council.");
-                }
-                if(Button(x+206,y+200,110,"Next")) SelectWorker((follow+1)%town.Workers.Count);
+                SiteButton(steward ? MapCommand.Council : MapCommand.Appoint,x,y+200,201,steward?"Council":"Appoint steward",size:17);
+                SiteButton(MapCommand.NextResident,x+206,y+200,110,"Next");
                 return;
             }
 
@@ -307,25 +302,12 @@ namespace Hills
             {
                 var member=town.Builder(i);
                 bool enabled=i<=town.BuilderPositions;
-                if(Button(x+(i-1)*107,y+97,102,enabled ? member?.Name ?? $"Auto {i}" : "—",builderPosition==i,enabled,15))
-                {
-                    builderPosition=i;
-                    hutCandidate=null;
-                }
+                SiteButton(MapCommand.BuilderSlot,x+(i-1)*107,y+97,102,enabled ? member?.Name ?? $"Auto {i}" : "—",builderPosition==i,enabled,15,arg:i);
             }
-            StaffPicker(x,y,"Choose builder",builderSlot:builderPosition);
-            if(Button(x,y+200,114,town.BuilderLimit==0?"Limit · Auto":"Limit · "+town.BuilderLimit,size:15))
-            {
-                town.SetBuilderLimit((town.BuilderLimit+1)%4);
-                builderPosition=Min(builderPosition,town.BuilderPositions);
-                hutCandidate=null;
-            }
-            if(Button(x+119,y+200,104,"Automatic",false,named!=null,15))
-            {
-                town.AssignBuilder(builderPosition,-1);
-                hutCandidate=null;
-            }
-            if(Button(x+228,y+200,88,"Done",size:16)) { builderPosition=0; hutCandidate=null; }
+            StaffPicker(x,y,"Choose builder");
+            SiteButton(MapCommand.BuilderLimit,x,y+200,114,town.BuilderLimit==0?"Limit · Auto":"Limit · "+town.BuilderLimit,size:15);
+            SiteButton(MapCommand.AutoBuilder,x+119,y+200,104,"Automatic",false,named!=null,15);
+            SiteButton(MapCommand.DoneBuilder,x+228,y+200,88,"Done",size:16);
         }
 
         void CrewButton(int index,float x,float y,float width)

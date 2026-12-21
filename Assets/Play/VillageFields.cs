@@ -18,21 +18,13 @@ namespace Hills
             void Role(float left,bool harvest)
             {
                 string name=town.HutWorker(farm,harvest)?.Name ?? "Automatic";
-                if(Button(left,y+94,155,(harvest?"Harvest":"Sow & tend")+"\n"+name,staffHarvest==harvest,size:15))
-                {
-                    staffHarvest=harvest;
-                    hutCandidate=null;
-                }
+                SiteButton(harvest ? MapCommand.Harvester : MapCommand.Farmer,left,y+94,155,(harvest?"Harvest":"Sow & tend")+"\n"+name,staffHarvest==harvest,size:15);
             }
             Role(x,false);
             Role(x+161,true);
-            StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer",staffHarvest);
-            if(Button(x,y+200,155,"Automatic",town.HutWorker(farm,staffHarvest)==null))
-            {
-                town.AutomaticField(site,staffHarvest);
-                hutCandidate=null;
-            }
-            if(Button(x+161,y+200,155,"Done")) { staffingFarm=false; hutCandidate=null; }
+            StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer");
+            SiteButton(MapCommand.AutoFarm,x,y+200,155,"Automatic",town.HutWorker(farm,staffHarvest)==null);
+            SiteButton(MapCommand.DoneFarm,x+161,y+200,155,"Done");
         }
 
         void FieldReport(Site farm,float x,float y)

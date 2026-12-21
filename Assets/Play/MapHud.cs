@@ -35,7 +35,7 @@ namespace Hills
         {
             readonly float width,height;
             readonly int resident;
-            readonly VisualElement header,stocks,toolbar,progress,pauseBars;
+            readonly VisualElement stocks,toolbar,progress,pauseBars;
             readonly Control role,pause,speedKey;
             readonly TextLabel day;
             readonly TextLabel[] amounts=new TextLabel[4];
@@ -44,6 +44,8 @@ namespace Hills
             readonly float track;
             int lastTick=-1,lastPeople=-1;
             string focusName;
+            bool? paused,visible,showCounts;
+            int rate;
 
             public bool Fits(ValleyGame g) => width==g.W && height==g.H &&
                 resident==(g.Personal ? g.town.Controlled : -1);
@@ -86,14 +88,19 @@ namespace Hills
                     section.StretchToParentSize();
                     return section;
                 }
-                header=Section("Header");
+                var header=Section("Header");
                 stocks=Section("Stocks");
                 toolbar=Section("Toolbar");
                 Control Key(string name,Rect r,MapCommand command)
                 {
                     var key=root.Q<Control>(name);
                     PositionAt(key,r);
-                    key.clicked+=()=> { if(g.mapHud==this && key.panel!=null) g.QueueMap(command); };
+                    key.clicked+=()=>
+                    {
+                        if(g.mapHud!=this || key.panel==null || !g.playing || !Fits(g)) return;
+                        if(key.parent!=header && !g.showVillage) return;
+                        g.QueueMap(command);
+                    };
                     return key;
                 }
                 TextLabel Text(VisualElement parent,Rect r,string text,int size,bool gold=false)
@@ -144,6 +151,7 @@ namespace Hills
                 float span=Min(500,width-16),x=(width-span)/2;
                 toolArea=new Rect(x,height-86,span,80);
                 stockArea=width>=874 ? new Rect(212,8,Min(500,width-466),62) : new Rect(x,72,span,62);
+                if(resident>=0) return;
                 Bar(toolbar,toolArea);
                 Bar(stocks,stockArea);
                 void Tile(int index,int icon,string name,MapCommand command)
@@ -196,12 +204,28 @@ namespace Hills
                 }
                 string focus=resident>=0 ? "Village" : t.Workers[t.Controlled>=0 ? t.Controlled : t.Player].Name;
                 if(focusName!=focus) { focusName=focus; role.text=focus+"  ›"; }
-                pause.text=g.paused ? "Play" : "";
-                pauseBars.style.display=g.paused ? DisplayStyle.None : DisplayStyle.Flex;
-                speedKey.text=g.speed==1 ? "1x" : g.speed==3 ? "3x" : "6x";
-                toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
+                if(paused!=g.paused)
+                {
+                    paused=g.paused;
+                    pause.text=g.paused ? "Play" : "";
+                    pauseBars.style.display=g.paused ? DisplayStyle.None : DisplayStyle.Flex;
+                }
+                if(rate!=g.speed)
+                {
+                    rate=g.speed;
+                    speedKey.text=rate==1 ? "1x" : rate==3 ? "3x" : "6x";
+                }
+                if(visible!=village)
+                {
+                    visible=village;
+                    toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
+                }
                 bool counts=village && (width>=874 || !g.ShowingNotice);
-                stocks.style.display=counts ? DisplayStyle.Flex : DisplayStyle.None;
+                if(showCounts!=counts)
+                {
+                    showCounts=counts;
+                    stocks.style.display=counts ? DisplayStyle.Flex : DisplayStyle.None;
+                }
                 if(village) g.zones.Add(toolArea);
                 if(!counts) return;
                 g.zones.Add(stockArea);

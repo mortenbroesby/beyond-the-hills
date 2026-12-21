@@ -8,18 +8,23 @@ namespace Hills
     {
         enum MapCommand
         {
-            None, Daily, Role, Pause, Speed, Settings, Goods, Bread, Build, Road, People, More,
+            None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, People, More,
             Priority, BuildPriority, Suspend, Remove, Builders, Crew, Sow, FarmStaff, WorkshopStaff,
-            Biscuits, Knowledge, Batch, FoundHall, Atlas, Enter, Walk, DeliverLog, TakeLog, Close
+            Biscuits, Knowledge, Batch, FoundHall, Atlas, Enter, Walk, DeliverLog, TakeLog, Close,
+            LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
+            PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
+            Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
+            PrevFurniture, NextFurniture, Furnish, MillRuns, HallFirst, VisitShop, Invite, Birch, Fir
         }
 
+        Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
         Site SelectedSite => site>=0 && site<town.Sites.Count ? town.Sites[site] : null;
-        (MapCommand action, Town owner, Site target, Tool tool, bool personal, bool orders, int follow) requested;
+        (MapCommand action, Town owner, Site target, Tool tool, bool personal, bool orders, Worker worker, int arg) requested;
 
-        void QueueMap(MapCommand action)
+        void QueueMap(MapCommand action,int arg=0)
         {
             if(proof || pinching || panel!=Panel.Map || !playing || requested.action!=MapCommand.None) return;
-            requested=(action,town,SelectedSite,tool,Personal,orders,follow);
+            requested=(action,town,SelectedSite,tool,Personal,orders,SelectedWorker,arg);
         }
 
         void ConsumeMapCommand()
@@ -28,11 +33,11 @@ namespace Hills
             requested=default;
             if(next.action==MapCommand.None || next.owner!=town || panel!=Panel.Map || !playing ||
                 pinching || Input.touchCount>1 || next.target!=SelectedSite || next.tool!=tool ||
-                next.personal!=Personal || next.orders!=orders || next.follow!=follow) return;
-            ExecuteMap(next.action);
+                next.personal!=Personal || next.orders!=orders || next.worker!=SelectedWorker) return;
+            ExecuteMap(next.action,next.arg);
         }
 
-        void ExecuteMap(MapCommand action)
+        void ExecuteMap(MapCommand action,int arg)
         {
             var s=SelectedSite;
             switch(action)
@@ -42,6 +47,13 @@ namespace Hills
                     if(Personal) RequestVillage();
                     else { follow=town.Controlled>=0 ? town.Controlled : town.Player; PlayAs(); }
                     break;
+                case MapCommand.Guide: PlayAs(); break;
+                case MapCommand.Council: Open(Panel.Council); break;
+                case MapCommand.Appoint:
+                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" will plan new buildings. Review orders in Council." :
+                        "Choose another resident.");
+                    break;
+                case MapCommand.NextResident: SelectWorker((follow+1)%town.Workers.Count); break;
                 case MapCommand.Pause: paused=!paused; break;
                 case MapCommand.Speed: speed=speed==1 ? 3 : speed==3 ? 6 : 1; break;
                 case MapCommand.Settings: Settings(); break;
@@ -77,17 +89,39 @@ namespace Hills
                 case MapCommand.DeliverLog: town.DeliverLog(s); break;
                 case MapCommand.TakeLog: town.TakeLog(s); break;
                 case MapCommand.Close: Deselect(); break;
+                case MapCommand.Smoking: OpenSmoking(); break;
+                case MapCommand.Replant: s.Forester=!s.Forester; break;
+                case MapCommand.MillRuns: s.SupplyHall=false; break;
+                case MapCommand.HallFirst: s.SupplyHall=true; break;
+                case MapCommand.VisitShop: SelectSite(arg,true); break;
+                case MapCommand.Invite: town.Invite(site); break;
+                case MapCommand.Furnish: town.OrderFurniture(site,arg); break;
+                case MapCommand.PrevFurniture: furnitureTarget=(furnitureTarget+arg-1)%arg; break;
+                case MapCommand.NextFurniture: furnitureTarget=(furnitureTarget+1)%arg; break;
+                case MapCommand.Birch:
+                case MapCommand.Fir:
+                    plantBirch=action==MapCommand.Birch;
+                    tool=Tool.Grove;
+                    target=null;
+                    world.Focus(s.X,s.Z);
+                    zoom=Mathf.Max(zoom,narrow?13:8);
+                    break;
+                default: ExecuteStaffing(action,arg); break;
             }
         }
 
         sealed class SiteAction : Control
         {
             public readonly MapCommand Command;
+            public readonly int Argument;
+            public readonly Worker Person;
             public readonly Site Target;
             public readonly Rect Bounds;
-            public SiteAction(ValleyGame game,MapCommand command,Rect rect)
+            public SiteAction(ValleyGame game,MapCommand command,Rect rect,int arg)
             {
+                Argument=arg;
                 Command=command;
+                Person=game.SelectedWorker;
                 Target=game.SelectedSite;
                 Bounds=rect;
                 name=command.ToString();
@@ -97,7 +131,7 @@ namespace Hills
                 AddToClassList("site-action");
                 clicked+=()=>
                 {
-                    if(panel!=null && game.playing && Target==game.SelectedSite) game.QueueMap(Command);
+                    if(panel!=null && game.playing && Target==game.SelectedSite && Person==game.SelectedWorker) game.QueueMap(Command,Argument);
                 };
             }
         }
@@ -106,16 +140,16 @@ namespace Hills
         int siteIndex;
 
         void SiteButton(MapCommand command,float x,float y,float width,string title,
-            bool active=false,bool enabled=true,int size=18)
+            bool active=false,bool enabled=true,int size=18,int arg=0)
         {
             var r=new Rect(x,y,width,44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
-            if(key==null || key.Command!=command || key.Target!=SelectedSite || key.Bounds!=r)
+            if(key==null || key.Command!=command || key.Argument!=arg || key.Target!=SelectedSite || key.Person!=SelectedWorker || key.Bounds!=r)
             {
                 if(key!=null) siteLayer.RemoveAt(i);
-                key=new SiteAction(this,command,r);
+                key=new SiteAction(this,command,r,arg);
                 siteLayer.Insert(i,key);
             }
             key.text=title;
