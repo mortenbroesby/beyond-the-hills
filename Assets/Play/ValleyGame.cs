@@ -145,11 +145,21 @@ namespace Hills
             else if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
-            else if(site!=-1 || follow!=-1) Deselect();
+            else if(site!=-1 || follow!=-1 || salvageGate.HasValue) Deselect();
             else Settings();
         }
 
-        void Deselect() { follow=site=-1; atlas=false; }
+        Vector2Int? salvageGate;
+
+        bool GuideForRecovery()
+        {
+            if(Personal) return true;
+            follow=town.Adventurer;
+            PlayAs();
+            return Personal;
+        }
+
+        void Deselect() { salvageGate=null; follow=site=-1; atlas=false; }
         void Centre()
         {
             Map();
@@ -598,6 +608,14 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(tool==Tool.Inspect && (!Personal || WalkingMode))
+                foreach(var pile in town.SalvagePiles)
+                    if(pile.X==cell.x && pile.Z==cell.y)
+                    {
+                        Deselect();
+                        salvageGate=cell;
+                        return;
+                    }
             if(tool==Tool.Grove)
             {
                 target=cell;

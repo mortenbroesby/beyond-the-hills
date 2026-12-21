@@ -136,7 +136,7 @@ namespace Hills
             if(SpareFurniture<0) return false;
             foreach(var r in Recoveries)
                 if(r==null || !Inside(r.X,r.Z) || (uint)r.Good>(uint)Good.Biscuit ||
-                    r.Wait<0 || r.Wait>80 || !r.Freight.Valid() || r.Freight.Fresh!=0 ||
+                    r.Wait<0 || r.Wait>240 || !r.Freight.Valid() || r.Freight.Fresh!=0 ||
                     (!r.Freight.Empty && (!r.Salvage || r.Freight.Good!=r.Good)) ||
                     (r.Furniture && (!r.Salvage || !r.Freight.Empty || r.Good!=Good.None))) return false;
             foreach(var w in Workers)

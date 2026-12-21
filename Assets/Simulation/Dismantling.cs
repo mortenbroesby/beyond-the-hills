@@ -29,7 +29,7 @@ namespace Hills
         void BeginDismantling(Site s)
         {
             RebuildAfter[(int)s.Kind]=VillageTime+DaySeconds*20;
-            s.HutFace=-1;
+            s.HutFace=s.HarvestFace=-1;
             // Porters heading to this rack are assigned to a different building.
             if(s.Kind==Kind.Woodcutter)
                 foreach(var w in Workers)

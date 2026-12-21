@@ -37,6 +37,10 @@ static class SalvageChecks
         for(int i=0;i<1200 && t.Dismantling.Count>0;i++) t.Tick(.05f);
         Check(t.SalvagePiles.Count==1 && t.SalvagePiles[0].Count==8,"One pile at gate");
         t=Restore(t);
+        for(int i=0;i<600 && !t.Workers.Exists(w=>w.Task==Work.Back && !w.Freight.Empty);i++)
+            t.Tick(.05f);
+        Check(t.Workers.Exists(w=>w.Task==Work.Back && !w.Freight.Empty),"Worker carrying public stack");
+        t=Restore(t);
         t.Tick(30);
         Check(t.Available(Good.Log)==3 && t.Ore==2 && t.Available(Good.Plank)==planks+1 &&
             t.SpareFurniture==1 && t.SalvagePiles.Count==0,"Deliver once");
@@ -46,6 +50,33 @@ static class SalvageChecks
         Check(t.OrderFurniture(1,2),"Reuse recovered furniture");
         t.Tick(24);
         Check(t.Sites[2].Furnished && t.SpareFurniture==0 && t.Available(Good.Plank)==planks+1,"No second charge");
+        t=new Town();
+        var plank=new Recovery{X=-5,Z=1,Good=Good.Plank,Salvage=true};
+        t.Recoveries.Add(plank);
+        Check(t.TakeControl(0) && !t.PackSalvage(plank),"Must reach gate first");
+        var player=t.Workers[0];
+        player.X=-5;
+        player.Z=1;
+        Check(t.PackSalvage(plank) && !t.PackSalvage(plank) && player.Count(Good.Plank)==1,"Pack only once");
+        t=new Town();
+        foreach(var c in t.Sites[0].Chests)
+            Array.Fill(c.Slots,new PackSlot{Tool=Gear.Axe,Count=1});
+        t.Recoveries.Add(new Recovery {X=-5,Z=1,Salvage=true,
+            Freight=new PackSlot{Tool=Gear.Hammer,Iron=true,Count=1}});
+        t.Tick(10);
+        Check(t.Recoveries.Count==1 && t.SalvagePiles[0].Count==1,"Full hall leaves tool at gate");
+        var storage=t.Sites[0].Chests[0].Slots;
+        storage[0]=default;
+        for(int i=0;i<400 && t.Recoveries.Count!=0;i++) t.Tick(.05f);
+        Check(t.Recoveries.Count==0,"Worker claimed tool");
+        storage[0]=storage[1];
+        t.Tick(20);
+        Check(t.Recoveries.Count==1 && t.Recoveries[0].X==0 && t.Recoveries[0].Freight.Iron,
+            "Hall filled during return, upgraded tool waits outside");
+        storage[0]=default;
+        t.Tick(10);
+        Check(storage[0].Tool==Gear.Hammer && storage[0].Iron && t.SalvagePiles.Count==0,
+            "Deposit after space opens");
         Console.WriteLine("Passed private veto, public gate salvage, ore, upgraded tools, recovery and furniture reuse.");
     }
 }
