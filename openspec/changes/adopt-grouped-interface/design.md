@@ -17,3 +17,5 @@ Review [the in-game HUD](https://jsemgamer.cz/uploads/1775132914678-395233669.we
 The [toolbar study](https://timberborn.wiki.gg/wiki/Tool_group) informed the spacing and grouping of icons. The owner rejected an extra row of projects. Keep Build, Road, People, Goods and More in their current order. Build continues to open the existing catalog. Its placement and cost confirmations are unchanged.
 
 All batches target Unity UI Toolkit. Use the existing UIDocument, shared styles and game commands. Move one complete flow at a time, remove the corresponding IMGUI path and leave simulation and world rendering separate. Verify hit exclusion, navigation, touch, mouse, keyboard and idle allocations at each handoff. Retain the browser loading document outside Unity until the player starts.
+
+Use the unused space in the existing atlas for a clock symbol. This is a static identifier. The live day progress stays on the bar. Leave the housing count and Home command alone.

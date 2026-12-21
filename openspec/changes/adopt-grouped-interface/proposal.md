@@ -9,3 +9,5 @@ Share one retained surface for title and in-valley Settings, New valley, Quit an
 ## Scope
 
 Preserve the five village actions and the complete Build catalog. No extra project shortcuts, new input package, save schema, economy change or deployment. The owner rejected the raised orange treatment, worn edges, plain swatches and additional Build row.
+
+Replace only the house beside the village day with a small clock. Keep the resident portrait, day text, progress and daily report hit target.

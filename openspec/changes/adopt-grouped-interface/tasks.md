@@ -10,6 +10,7 @@
 - [x] 1.9 Inspect the village HUD, services and sawmill alongside in-play Settings.
 - [x] 1.10 Remove the rejected second row and verify the original five actions and direct Build entry.
 
+- [ ] 1.11 Check the village clock and unchanged resident portrait at both widths.
 ## Following Unity UI Toolkit batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
 - [ ] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.

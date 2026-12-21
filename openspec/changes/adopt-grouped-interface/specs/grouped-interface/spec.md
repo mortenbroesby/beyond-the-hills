@@ -61,3 +61,7 @@ Each migrated game screen SHALL use Unity UI Toolkit with shared visual styles a
 #### Scenario: Migrating a flow
 - **WHEN** a screen passes its adoption checks
 - **THEN** its older IMGUI controls are removed, the game action occurs once and closing or switching screens leaves no active hidden controls
+
+#### Scenario: Identifying the current day
+- **WHEN** a player switches from the resident to the village
+- **THEN** a small clock replaces the portrait beside the village day, with the existing progress bar and daily report action intact
