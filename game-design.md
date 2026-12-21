@@ -559,6 +559,8 @@ The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-di
 
 [About & roadmap](Assets/Resources/Roadmap.txt) is the player roadmap shown in the game. It separates playable features from ideas under consideration and the longer-term vision.
 
+Follow the [village economy and expansion roadmap](openspec/village-economy-roadmap.md) for milestones, acceptance checks and current progress.
+
 Track the current combination of personal play and settlement work in [A life in the valley](valley-epic.md).
 
 The order below explains the design dependencies. It assigns no tasks.
