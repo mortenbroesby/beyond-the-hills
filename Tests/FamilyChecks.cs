@@ -65,6 +65,12 @@ static class FamilyChecks
         Check(t.ValidHomes() && t.ValidSquare() && t.ChildHome(c)==t.Sites[1] && t.VisitorName=="Astrid" &&
             c.Face!=t.WaitingFace && t.Adults==control.Adults && control.Children.Count==0 &&
             t.Villagers==9 && t.Workers.Count==9 && !t.Appoint(t.Adults),"One child and eight adults plus Runa");
+        var lastPortion=Copy(t);
+        lastPortion.Fish=1;
+        Supper(lastPortion,0);
+        Check(lastPortion.Children.Single().Meals.Latest==Plate.Fish &&
+            lastPortion.Workers.Take(lastPortion.Adults).All(w=>w.Meals.Latest==Plate.Missed),
+            "Child gets the last portion before adults");
         var trial=Copy(t);
         var replay=Copy(t);
         // Keep the adult invitation waiting. Compare one full day with identical stores.
@@ -103,7 +109,7 @@ static class FamilyChecks
             if(i<Town.GrowingNights) Check(t.Children.Single().Nights==i && t.Adults==9,"Wait for adulthood");
         }
         Check(t.Villagers==10 && t.Adults==10 && t.Children.Count==0 && t.GuidingHero && t.ValidSquare() &&
-            t.Workers[9].Face==face && t.Workers[9].Name==name && t.HomeOf(t.Workers[9])==t.Sites[1] && t.ValidHomes(),
+            t.Workers[9].Meals.Latest==Plate.Bread && t.Workers[9].Face==face && t.Workers[9].Name==name && t.HomeOf(t.Workers[9])==t.Sites[1] && t.ValidHomes(),
             "One new worker in the same home with Runa still controlled");
         Console.WriteLine("Passed family trial, reserved visitor, hunger, housing, restore and adulthood.");
     }

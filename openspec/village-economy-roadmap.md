@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. [v187](https://github.com/mortenbroesby/beyond-the-hills/pull/162) shipped the heating trial and [school milestones](https://github.com/mortenbroesby/beyond-the-hills/pull/161). [v188](https://github.com/mortenbroesby/beyond-the-hills/pull/163) shipped Readiness. Current focus is **4c** owner pacing review. Next tackle **5a** with a basic diet control and visible household benefits.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. [v187](https://github.com/mortenbroesby/beyond-the-hills/pull/162) shipped the heating trial and [school milestones](https://github.com/mortenbroesby/beyond-the-hills/pull/161). [v188](https://github.com/mortenbroesby/beyond-the-hills/pull/163) shipped Readiness. [v189](https://github.com/mortenbroesby/beyond-the-hills/pull/164) added the short first year and three-supper outlook. Calendar and heating defaults await owner review. Current focus is **5a**. Next connect household comfort and a gathering in **5b**.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ A player should be able to say “We can feed eight tonight. To welcome two more
 | 2 · P0 | [What is holding us back?](#2-find-and-fix-the-delay) | 1 | In progress |
 | 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | In progress |
 | 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | In progress |
-| 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | Planned |
+| 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | In progress |
 | 6 · P1 | [Where should we settle next?](#6-choose-land-for-a-reason) | 2, 4–5 | Planned |
 | 7 · P2 | [What can we build together?](#7-build-something-that-lasts) | 1–6 | Planned |
 
@@ -70,7 +70,7 @@ The closed-day comparison and supply routes are live. Winter firewood belongs to
 
 ## 5. Make life better
 
-- [ ] **5a** Reward variety and preserved meals. Make a basic diet viable. Show which household benefits and why.
+- [x] **5a** [Compare two suppers by diner and home](changes/reward-varied-suppers/tasks.md). In the matched sawmill test a first plank arrived in 159 ticks on bread, 155 with variety and 151 with variety plus smoked fish. Repeated bread restores the ordinary 15% benefit. [Player view](../captures/Economy/SupperTable.png).
 - [ ] **5b** Connect furnished homes, warmth, shared meals and gathering places to visible comfort, retention and work. Let Runa attend a gathering. Test a bathhouse or festival before expanding the catalogue.
 
 **Pass** when two equally fed villages can feel and perform differently, players can explain the difference and losing a luxury leaves a viable recovery path.
@@ -110,5 +110,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | 3c.iv | [School choices](changes/grow-square-households/tasks.md#four-choices-from-ordinary-starts) | [#161](https://github.com/mortenbroesby/beyond-the-hills/pull/161) · 0de6c62 | v187 | Initial export failed. All four goals checked in the following release. |
 | 4a | [Household heat](changes/heat-village-homes/tasks.md) | [#162](https://github.com/mortenbroesby/beyond-the-hills/pull/162) · fa2ff32 | [v187](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50894597863) | Browser toggles passed on desktop and on a simulated phone repeat. Mac winter recovery checked. |
 | 4b | [Readiness](changes/forecast-winter-stores/tasks.md) | [#163](https://github.com/mortenbroesby/beyond-the-hills/pull/163) · ece5742 | [v188](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50899065969) | Both roles in both browser layouts. Last-night donation and restore checked in Mac player. |
+| 4c.i | [First year](changes/compare-first-year-pacing/tasks.md) | [#164](https://github.com/mortenbroesby/beyond-the-hills/pull/164) · eba3d73 | [v189](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50903810517) | Desktop and simulated phone covered both schedules and the three-meal forecast. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

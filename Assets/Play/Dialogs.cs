@@ -57,7 +57,7 @@ namespace Hills
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain=>12,
+                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
@@ -71,6 +71,7 @@ namespace Hills
                 case Panel.Growth: GrowthReport(x,y,width); break;
                 case Panel.Families: FamilyReport(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;
+                case Panel.Suppers: SupperReport(x,y,width); break;
                 case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;

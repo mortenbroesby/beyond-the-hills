@@ -44,7 +44,7 @@ In Village, open the bread report, review winter fires or plan a cottage. As Run
 
 With a completed hall, open **Seasons → Winter fires → Start heating trial** in Village. From autumn, haulers bring logs from woodcutters for up to three nights before sawmills and kilns take their share. No hauling post is needed. With three logs in the reserve you can stop the trial to release them for planks. Personal withdrawals and crafting can still draw on the reserve.
 
-At winter supper one log heats two occupied cottages, or four with insulating furniture. The village rounds up once. A shortage pauses the 15% happy work bonus on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
+At winter supper one log heats two occupied cottages, or four with insulating furniture. The village rounds up once. A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
 
 | Spring | Summer | Autumn | Winter |
 | --- | --- | --- | --- |
@@ -327,7 +327,7 @@ At most one child joins every two dawns. A [child at home](captures/Economy/Fami
 
 ## Fishing for supper
 
-After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall serves fresh fish first, then smoked portions, then bread. Packed supper leaves the portions for another day.
+After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
 - **Resident** · Choose **Tools → Fish** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
@@ -430,6 +430,10 @@ Each room you can furnish has space for up to nine pieces in addition to the fix
 ### Happiness and warnings
 
 Open the day report to see each villager’s happiness. A bed is worth 50 points. Keeping up with supper is worth another 50. At 100%, village construction, forestry and workshop jobs take about 15% less time. This stacks with tools and practice. Travel, personal actions and the cost of goods stay the same.
+
+Open **Clock → Suppers** in either role. [Compare two evenings](captures/Economy/SupperTable.png) beside each resident’s current cottage. Bread every night keeps the standard 15% reduction for a fed, housed worker. A different food group from the previous supper adds five percentage points. Smoked fish tonight adds another five. Bread followed by smoked fish gives 25% less job time. Fresh fish followed by smoked fish gives 20% because both count as fish.
+
+The village rotates the portions it used among the people who ate. Children and those who missed supper keep their priority. The packed first meal and a missed supper break the variety streak. New meals affect the next jobs. Returning to bread costs no happiness and creates no warnings. Cold homes can pause the entire bonus during the heating trial.
 
 At dawn, a missing bed or missed supper adds a [warning](captures/Warnings.png). **Three warnings still leave a full day to help.** Finish a cottage and make sure there is enough bread for supper. A fed, housed villager clears all warnings at the next dawn.
 
