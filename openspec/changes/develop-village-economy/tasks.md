@@ -20,7 +20,7 @@
 
 - [ ] 3.1 Trace one plank to a consumer and another to a physical depot. Test filters, capacity, reserves, cancellation, unreachable destinations and rerouting during restore.
 - [ ] 3.2 Trial porter jobs, cart workshop, handcarts and later wagons. Compare equal loads on foot and road and detect congestion and starvation.
-- [ ] 3.3 Add nursery, fuel, charcoal, furniture and food variety in playable increments. Show competing inputs, stock targets and effects on households. Test basic food and timber without advanced recipes.
+- [ ] 3.3 Add managed forestry, fuel, charcoal, furniture and food variety in playable increments. Show competing inputs, stock targets and effects on households. Test basic food and timber without advanced recipes.
 
 ## 4. Guide a specialist village
 
@@ -47,7 +47,7 @@
 - [ ] 8.1 For each slice update its scenarios before coding, then record revision, commands and results alongside completed tasks. Follow [Build and check](../../../README.md#build-and-check), including deterministic simulation, same-build restore, foreign-build rejection and relevant packaged proofs.
 - [ ] 8.2 Compare portrait and landscape controls, pause and speed, long-running performance and existing opening trials against the prior build. Record gaps and update player documentation only for delivered behaviour. Archive after all applicable acceptance checks and owner review.
 
-Planning evidence on ce6a861 is linked in [Starting point](design.md#starting-point). No gameplay trial has been run for this proposal. The first open question is whether players can identify the correct remedy using the existing three studies and a daily report.
+Planning evidence on ce6a861 is linked in [Starting point](design.md#starting-point). This initial planning evidence predates the gameplay trials below. The first open question is whether players can identify the correct remedy using the existing three studies and a daily report.
 
 Planning checks passed on the staged proposal with `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --cached --check`. All 23 relative links in the proposal directory resolved, including section anchors.
 
@@ -83,11 +83,22 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - [x] H. Record all five choices, dependencies and the fuel comparison in [the plan](design.md#five-workplaces).
 - [x] I. Test and deliver the paired unlock, catalog entries, staffed batches, conservation, interruptions, restore and hall parity.
 - [x] J. Build distinct staged kiln and smithy models, locked cards, study and contextual controls. Verify in portrait and landscape and update the guide.
-- [ ] K. Prototype a nursery bed, seedling delivery and forester handoff against direct sowing.
-- [ ] L. Route one carpenter furnishing order to a home and recover an interrupted delivery.
-- [ ] M. Furnish a tavern, reserve supper before service and track one off-duty visit.
 
 ### Paired workshop evidence · 21 December 2026
 
 - Decisions 11–12, 15–20, 24 and 27–29. All 53 groups in `dotnet run --project Tests -c Release` passed, including queued research, building both sites, competing for the last log, worker takeover, cancellation, demolition, delivery restoration and comparison with the hall. Generated production data matched and all four catalog tests passed.
 - Unity 6000.3.31f1 packaged Mac `-valleyProof` passed at 1280×720 and 390×844, including rejection of a foreign checkpoint, a reload mid-smelt and delivery of the second iron. Reviewed [phone studies](../../../captures/MetalPhone.png), [Build](../../../captures/MetalBuild.png), [kiln](../../../captures/CharcoalKiln.png), [smithy](../../../captures/Blacksmith.png) and [phone order](../../../captures/IronOrder.png). WebGL and a physical phone remain untested.
+
+## Four village trades
+- [x] K. Test and implement Joinery, targeted furnishing and interruption recovery.
+- [x] L. Test and implement staffed post priority, rack claims and hall delivery.
+- [x] M. Test and implement furnished tavern visits with a supper reserve.
+- [x] N. Test and implement designated woodland, birch, harvesting and regrowth.
+- [x] O. Integrate research, catalog, staged models, controls and saved state. Check both player layouts, first harvest, guides and evidence.
+
+### Four trades evidence · 21 December 2026
+
+- Planning a515f81 preceded implementation fb5cbca. Integrated main f5bed86, keeping its turning and checkpoint changes. Decisions 11–12, 15–20, 22, 24 and 27. The earlier nursery concept is parked.
+- All 55 groups in `dotnet run --project Tests -c Release` passed. TradeChecks covers interruption, target selection, protected planks, supper at arrival and three haulers competing for one storage slot. ForestChecks covers overlapping groves, recovery, both growth rates, timber and replanting. The catalog check and all four generator tests passed.
+- Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` passed at 1280×720 and 390×844, including harvest at four bearings, foreign checkpoint rejection, delivery restore, a shared meal and restored birch. Reviewed [research](../../../captures/VillageTrades.png), [Build](../../../captures/TradeBuild.png), [carpenter](../../../captures/Carpenter.png), [post](../../../captures/HaulingPost.png), [guests](../../../captures/TavernGuests.png), [lodge](../../../captures/Forester.png) and [planting](../../../captures/GrovePlan.png).
+- Chrome loader template checked with a local version placeholder at 390×844 and 844×390. Physical phone, manual mouse play, new WebGL export and long-run balance remain open. Next question is whether players prefer frequent birch harvests over the extra collection trip for fir. Broader logistics tasks remain active.

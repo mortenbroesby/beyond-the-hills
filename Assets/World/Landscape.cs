@@ -482,13 +482,11 @@ namespace Hills
                 int x=site.X,z=site.Z;
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
-                int key=stage+8*((int)site.Kind&7);
-                if(Town.Furnace(site.Kind)) key|=1<<21;
-                if(site.Kind==Kind.School) key|=1<<20;
-                if(site.Kind==Kind.Warehouse) key|=1<<18;
+                // Keep the full building kind above the apron, delivery and field flags.
+                int key=stage | ((int)site.Kind<<20);
+                if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
-                if(site.Kind==Kind.Fishery) key|=1<<17;
                 if (RouteAt(x-1,z+1)) key|=64;
                 if (RouteAt(x+1,z+1)) key|=128;
                 if (!site.Complete && site.Planks>0) key|=256;

@@ -1,0 +1,194 @@
+namespace Hills
+{
+    public partial class Town
+    {
+        public int PostIndex => Sites.FindIndex(s=>s.Kind==Kind.HaulingPost);
+        bool HallPriority => Sites.Exists(s=>s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended && s.SupplyHall);
+        public int FurnishedHomes => Sites.FindAll(s=>s.Kind==Kind.Cottage && s.Furnished).Count;
+        static bool FurnitureTrip(Worker w) => w.Task==Work.Joinery || w.Task==Work.DeliverFurniture;
+        static bool ForHouse(Worker w,Site s) => FurnitureTrip(w) && w.PickupX==s.X && w.PickupZ==s.Z;
+
+        void RecallFurniture(Site s)
+        {
+            foreach(var w in Workers) if(ForHouse(w,s)) w.GoHome();
+        }
+
+        public bool NeedsFurniture(Site s) => s.Complete && !s.Suspended && !s.Furnished &&
+            (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !Workers.Exists(w=>ForHouse(w,s));
+
+        public string FurnitureIssue(int index) => FurnitureIssue(index,out _);
+
+        string FurnitureIssue(int index,out Worker free)
+        {
+            free=null;
+            if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Carpenter ||
+                !Sites[index].Complete || Sites[index].Suspended) return "Shop closed";
+            if(SparePlanks<1) return "Need a spare plank";
+            if(!new WorkerScheduler(this).TryStaff(index,out free,out _)) return "Order in progress";
+            return free==null?"Need a free worker":"";
+        }
+
+        public bool OrderFurniture(int index,int target)
+        {
+            if(target<=0 || target>=Sites.Count || !NeedsFurniture(Sites[target]) || FurnitureIssue(index,out var w)!="") return false;
+            Take(Good.Plank,1);
+            w.Cargo=Good.Plank;
+            w.PickupX=Sites[target].X;
+            w.PickupZ=Sites[target].Z;
+            w.SiteIndex=index;
+            w.Revision=-1;
+            w.Timer=VillageWork(w,120);
+            w.Task=Work.Joinery;
+            Sites[index].Status=w.Status="Bringing a plank";
+            return true;
+        }
+
+        void Joinery(Worker w)
+        {
+            var shop=Sites[w.SiteIndex];
+            if(w.Task==Work.Joinery)
+            {
+                if(!Walk(w,shop.X,shop.Z+1)) return;
+                shop.Status=w.Status="Making a table and seats";
+                if(--w.Timer>0) return;
+                w.Task=Work.DeliverFurniture;
+                w.Revision=-1;
+                shop.Status=w.Status="Delivering furniture";
+            }
+            if(!Walk(w,w.PickupX,w.PickupZ+1)) return;
+            var house=Sites.Find(s=>ForHouse(w,s));
+            if(house!=null && house.Complete && !house.Suspended && !house.Furnished)
+            {
+                house.Furnished=true;
+                w.Cargo=Good.None;
+            }
+            w.GoHome();
+        }
+
+        // All guests are off duty. Only the second arrival can start a meal.
+        public string GatheringIssue(int index)
+        {
+            if(index<=0 || index>=Sites.Count) return "No tavern";
+            var s=Sites[index];
+            if(s.Kind!=Kind.Tavern || !s.Complete || s.Suspended) return "Tavern closed";
+            if(!s.Furnished) return "Needs furniture";
+            if(Workers.Exists(w=>w.SiteIndex==index && w.Task==Work.Gather)) return "Guests invited";
+            if(DayTick>=SupperTick) return "Opens tomorrow";
+            if(Available(Good.Bread)<=SupperCost) return "Need a spare loaf";
+            var scheduler=new WorkerScheduler(this);
+            int idle=0;
+            foreach(var w in Workers) if(scheduler.Available(w) && ++idle==2) return "";
+            return "Need two free villagers";
+        }
+
+        public bool Invite(int index)
+        {
+            if(GatheringIssue(index)!="") return false;
+            var scheduler=new WorkerScheduler(this);
+            int guests=0;
+            foreach(var w in Workers)
+            {
+                if(!scheduler.Available(w)) continue;
+                w.Task=Work.Gather;
+                w.SiteIndex=index;
+                w.Timer=0;
+                w.Revision=-1;
+                Sites[index].Status=w.Status="Walking to the tavern";
+                if(++guests==2) break;
+            }
+            return true;
+        }
+
+        void Gather(Worker w)
+        {
+            var s=Sites[w.SiteIndex];
+            if(w.Timer>0) { if(--w.Timer==0) w.GoHome(); return; }
+            var other=Workers.Find(v=>v!=w && v.Task==Work.Gather && v.SiteIndex==w.SiteIndex);
+            if(other==null || DayTick>=SupperTick || Available(Good.Bread)<=SupperCost)
+            {
+                w.GoHome();
+                other?.GoHome();
+                return;
+            }
+            if(!Walk(w,s.X,s.Z+1) || other.X!=s.X || other.Z!=s.Z+1 || other.Steps!=0) return;
+            Take(Good.Bread,1);
+            s.Gatherings++;
+            w.Timer=other.Timer=FullRest;
+            s.Status=w.Status=other.Status="Sharing a loaf";
+        }
+
+        int HallBookings()
+        {
+            int n=0;
+            foreach(var w in Workers) if(w.Task==Work.FetchHall) n++;
+            return n;
+        }
+
+        int HallRoom()
+        {
+            int room=BinLimit-Available(Good.Log)-HallBookings();
+            foreach(var w in Workers)
+                if(w.Task==Work.Back && w.Cargo==Good.Log) room-=w.LoadCount;
+            return room;
+        }
+
+        void DispatchHall()
+        {
+            if(Haulers==0 || !HallPriority) return;
+            int index=PostIndex;
+            foreach(var w in Workers)
+            {
+                if(w.Task!=Work.Idle || !IsHauler(w)) continue;
+                if(HallRoom()<=0) break;
+                var source=Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended && FreeLogs(s)>0);
+                if(source==null) break;
+                w.Task=Work.FetchHall;
+                w.SiteIndex=index;
+                w.PickupX=source.X;
+                w.PickupZ=source.Z;
+                w.Revision=-1;
+                Sites[index].Status=w.Status="Collecting for hall";
+            }
+        }
+
+        void FetchHall(Worker w)
+        {
+            var shed=LogSource(w);
+            if(shed==null || shed.Suspended || shed.Logs==0 || HallRoom()<0) { w.GoHome(); return; }
+            if(!Walk(w,shed.X,shed.Z+1)) return;
+            w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && HallRoom()>0;
+            w.Cargo=Good.Log;
+            shed.Stores[(int)Good.Log]-=w.LoadCount;
+            w.GoHome();
+            w.Status=w.CartLog?"Cart to hall":"Log to hall";
+        }
+
+        public bool ValidTrades()
+        {
+            if(PostIndex>=0 && Sites.FindIndex(PostIndex+1,s=>s.Kind==Kind.HaulingPost)>=0) return false;
+            foreach(var s in Sites)
+                if((s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && s.Kind!=Kind.Cottage))) ||
+                    (s.SupplyHall && (!s.Complete || s.Kind!=Kind.HaulingPost)) ||
+                    s.Gatherings<0 || (s.Gatherings>0 && (s.Kind!=Kind.Tavern || !s.Furnished))) return false;
+            foreach(var w in Workers)
+            {
+                if(!FurnitureTrip(w) && w.Task!=Work.Gather && w.Task!=Work.FetchHall) continue;
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count) return false;
+                var s=Sites[w.SiteIndex];
+                if(!s.Complete || s.Suspended) return false;
+                if(FurnitureTrip(w))
+                {
+                    if(s.Kind!=Kind.Carpenter || w.Cargo!=Good.Plank ||
+                        (w.Task==Work.Joinery ? w.Timer<=0 || w.Timer>120 : w.Timer!=0) ||
+                        Workers.Exists(v=>v!=w && FurnitureTrip(v) && (v.SiteIndex==w.SiteIndex ||
+                            (v.PickupX==w.PickupX && v.PickupZ==w.PickupZ))) ||
+                        !Sites.Exists(h=>ForHouse(w,h) && h.Complete && !h.Suspended && !h.Furnished &&
+                            (h.Kind==Kind.Cottage || h.Kind==Kind.Tavern))) return false;
+                }
+                else if(w.Cargo!=Good.None || (w.Task==Work.FetchHall ? s.Kind!=Kind.HaulingPost :
+                    s.Kind!=Kind.Tavern || !s.Furnished || w.Timer<0 || w.Timer>FullRest)) return false;
+            }
+            return true;
+        }
+    }
+}

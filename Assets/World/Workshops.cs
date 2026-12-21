@@ -57,7 +57,7 @@ namespace Hills
         {
             bool cottage=kind==Kind.Cottage, wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
             bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
-            bool open=saw || lodge || pit || Town.Furnace(kind);
+            bool open=saw || lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
             float w=wind ? .77f : cottage ? .96f : barn ? 1.31f : 1.17f;
             float d=cottage ? .68f : .76f;
             float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : cottage ? 1.46f : 1.59f;
@@ -67,6 +67,10 @@ namespace Hills
             if(kind==Kind.Warehouse) { paint=Dye(0x46635c); roof=Slate; }
             if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
             if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
+            if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; rise=.72f; }
+            if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.28f; rise=.51f; }
+            if(kind==Kind.Tavern) { roof=Dye(0x70382a); eave=1.78f; rise=1.03f; w=1.27f; }
+            if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
             string label=kind+" stage "+stage;
             if(stage==0)
             {
@@ -108,6 +112,10 @@ namespace Hills
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim);
             if(saw) SawBench(style);
+            if(kind==Kind.Carpenter) JoinersBench();
+            if(kind==Kind.HaulingPost) LoadingBay();
+            if(kind==Kind.Tavern) InnFront();
+            if(kind==Kind.Forester) SaplingBeds();
             if(Town.Furnace(kind)) Metalworks(kind);
             if(!pit)
             {

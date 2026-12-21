@@ -283,6 +283,8 @@ namespace Hills
         }
 
         // The hall is never a build option. A missing workshop means a road node.
+        public void GroveGuide(int x,int z,bool valid) => GuideArea(Town.Yard(x,z),valid);
+
         public void Preview(int x,int z,Kind kind,bool valid)
         {
             bool building=kind!=Kind.Hall;
