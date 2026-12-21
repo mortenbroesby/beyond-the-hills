@@ -73,7 +73,7 @@ namespace Hills
                     Back();
                     town.MoveTo(0,1);
                     Advance(24);
-                    if(!town.UnloadOre() || !town.Refine() || !town.Recycle() || !town.Equip(Gear.Hammer) || !town.Upgrade())
+                    if(!town.Transfer(Good.Log,false) || !town.UnloadOre() || !town.Refine() || !town.Recycle() || !town.Equip(Gear.Hammer) || !town.Upgrade())
                         throw new Exception("Iron hammer");
                     neighbour=town.Controlled;
                     Open(Panel.Trades);

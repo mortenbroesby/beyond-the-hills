@@ -72,7 +72,7 @@ namespace Hills
                     Back();
                     town.MoveTo(0,1);
                     Advance(24);
-                    if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
+                    if(!town.Transfer(Good.Log,false) || !town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
                     Open(Panel.Forge);
                     metalwork=true;
                     break;
@@ -132,7 +132,8 @@ namespace Hills
                 case 187: Shot("Night"); break;
                 case 188:
                     Advance(7*Town.DaySeconds-age+1);
-                    if(town.Day!=8 || town.MealsServed!=56 || town.Beds!=8) throw new Exception("week");
+                    if(town.Day!=8 || town.MealsServed!=56 || town.Beds!=8)
+                        throw new Exception($"Week ended on day {town.Day}, {town.MealsServed} meals and {town.Beds} beds");
                     Open(Panel.Daily);
                     break;
                 case 191: Shot("Week"); break;

@@ -213,7 +213,7 @@ namespace Hills
                 if(!town.TakeLog(shed)) throw new Exception("Take log from rack");
             town.MoveTo(0,1);
             Advance(24);
-            if(!town.Transfer(Good.Log,false)) throw new Exception("Leave forge fuel");
+            // Keep the extra log in the pack until the ore returns. A sawmill can use public fuel.
         }
 
         void ScoutSecret(Secret kind)
