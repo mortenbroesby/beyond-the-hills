@@ -5,22 +5,22 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        // Keep the outside camera on the gate. This small stage is above its far plane.
-        Transform interior,roomWalker,surveyor;
+        // Keep the outside camera at the approach point. This small stage is above its far plane.
+        Transform interior,roomWalker,surveyor,merchant;
         public bool SurveyorVisible => surveyor && surveyor.gameObject.activeInHierarchy;
 
-        void ShowSurveyor(bool visible)
+        void ShowHost(ref Transform host,bool visible,int face,string role)
         {
-            if(visible && !surveyor)
+            if(visible && !host)
             {
-                var visitor=new ResidentRig(3,"Surveyor");
+                var visitor=new ResidentRig(face,role);
                 visitor.Pose(0,0,Good.None,0);
-                surveyor=Draw("Surveyor",Keep(visitor.Skin),roomWalker.GetComponent<MeshRenderer>().sharedMaterial,interior).transform;
-                surveyor.localPosition=RoomPoint(RoomVisit.SurveyorCell);
-                surveyor.localScale=roomWalker.localScale;
-                surveyor.localRotation=Quaternion.LookRotation(RoomPoint(RoomVisit.Door)-surveyor.localPosition);
+                host=Draw(role,Keep(visitor.Skin),roomWalker.GetComponent<MeshRenderer>().sharedMaterial,interior).transform;
+                host.localPosition=RoomPoint(RoomVisit.SurveyorCell);
+                host.localScale=roomWalker.localScale;
+                host.localRotation=Quaternion.LookRotation(RoomPoint(RoomVisit.Door)-host.localPosition);
             }
-            if(surveyor && surveyor.gameObject.activeSelf!=visible) surveyor.gameObject.SetActive(visible);
+            if(host && host.gameObject.activeSelf!=visible) host.gameObject.SetActive(visible);
         }
 
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
@@ -37,6 +37,10 @@ namespace Hills
         static Vector3 CentreOfPiece(int cell,Furnishing item) =>
             RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
+
+        public Vector2 MerchantPixel => inside.WorldToScreenPoint(merchant.position+Vector3.up*.42f);
+        public bool HitMerchant(Vector2 point) =>
+            Vector2.Distance(point,MerchantPixel)<=Max(22,Screen.height*.055f);
 
         // A lid may project beyond its floor cells, especially against a cutaway wall.
         public int FurnitureCell(RoomVisit room,Vector2 pixel)
@@ -138,7 +142,8 @@ namespace Hills
         {
             // Reserve the header and the action strip even on a short landscape phone.
             inside.orthographicSize=Max(4.58f,3.69f/inside.aspect);
-            ShowSurveyor(room.SurveyorPresent);
+            ShowHost(ref surveyor,room.SurveyorPresent,3,"Surveyor");
+            ShowHost(ref merchant,room.Merchant,5,"Merchant");
             var foot=RoomPoint(room.Feet);
             if(dt<=0) roomWalker.localPosition=foot;
             Vector3 step=foot-roomWalker.localPosition;

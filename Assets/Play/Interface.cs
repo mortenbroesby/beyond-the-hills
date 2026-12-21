@@ -407,8 +407,8 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
-                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
-                if(Button(x,y+98,316,gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true))
+                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : s.Kind==Kind.Hall ? "Village stores" : s.Status);
+                if(Button(x,y+98,316,gate ? "Enter "+RoomName(s) : "Walk to door",true))
                 {
                     if(gate) { EnterRoom(s); return; }
                     Notice(town.MoveTo(s.X,s.Z+1));
@@ -418,7 +418,7 @@ namespace Hills
                     if(Button(x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s))) town.DeliverLog(s);
                     if(rack && Button(x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0)) town.TakeLog(s);
                 }
-                else Label(x,y+150,316,44,gate ? "Tap furniture inside to use it" : "Enter when you reach the door",16);
+                else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
                 if(Button(x,y+200,316,"Close")) Deselect();
                 return;
             }

@@ -13,18 +13,21 @@ namespace Hills
         public bool Empty => Array.TrueForAll(Slots,s=>s.Empty);
     }
 
-    // Only the furnishing persists. The walker remains at the gate in world space.
+    // Only the furnishing persists. The walker remains at the approach point in world space.
     public sealed class RoomVisit
     {
         public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10, SecondStore=15;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public readonly Town Ruin;
-        internal RoomVisit(Town town)
+        public readonly bool Merchant;
+        internal RoomVisit(Town town,bool merchant=false)
         {
-            Ruin=town;
-            House=new Site { Kind=Kind.Cottage, Complete=true };
+            Merchant=merchant;
+            Ruin=merchant ? null : town;
+            House=new Site { Kind=merchant ? Kind.Warehouse : Kind.Cottage, Complete=true };
             House.Floor[12]=Furnishing.Chest;
+            if(merchant) House.Floor[15]=Furnishing.Chest;
             IndexFloor();
         }
 
@@ -37,7 +40,7 @@ namespace Hills
         public const int SurveyorCell=42;
         public bool SurveyorPresent => Ruin?.Survey==SurveyState.Searching && Ruin.GuidingHero;
         public bool Open(int cell) => cell>=0 && cell<Cells && anchors[cell]<0 &&
-            (cell!=SurveyorCell || !SurveyorPresent);
+            (cell!=SurveyorCell || (!SurveyorPresent && !Merchant));
 
         bool IndexFloor()
         {
@@ -135,7 +138,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
+            if(Merchant || Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
             House.Floor[cell]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
@@ -155,7 +158,7 @@ namespace Hills
         public bool CanEdit(int cell)
         {
             int anchor=Anchor(cell);
-            return Ruin==null && anchor>=0 && !House.FixedChest(anchor) &&
+            return !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(anchor) &&
                 !House.Chests.Exists(c=>c.Cell==anchor && !c.Empty);
         }
 
@@ -197,7 +200,32 @@ namespace Hills
             return true;
         }
 
-        public bool AtDoor(Site house) => house.Enterable && AtGate(house);
+        const float BuildingReachSquared=2.5f*2.5f;
+
+        float BuildingDistanceSquared(int x,int z)
+        {
+            var w=Workers[Controlled];
+            float dx=w.X-x, dz=w.Z-z;
+            return dx*dx+dz*dz;
+        }
+
+        public Site NearbyBuilding()
+        {
+            if(!CanArrangePack) return null;
+            Site closest=null;
+            float best=BuildingReachSquared;
+            foreach(var s in Sites)
+            {
+                if(!s.Enterable) continue;
+                float distance=BuildingDistanceSquared(s.X,s.Z);
+                if(distance>best || (closest!=null && distance==best)) continue;
+                closest=s;
+                best=distance;
+            }
+            return closest;
+        }
+
+        public bool AtDoor(Site house) => AtGate(house);
 
         public bool SleepUntilMorning(RoomVisit room,int cell)
         {
@@ -210,10 +238,8 @@ namespace Hills
 
         public bool AtGate(Site house)
         {
-            if(!CanArrangePack ||
-                !house.Complete || !Sites.Contains(house)) return false;
-            var w=Workers[Controlled];
-            return w.X==house.X && w.Z==house.Z+1;
+            return CanArrangePack && house!=null && house.Enterable && Sites.Contains(house) &&
+                BuildingDistanceSquared(house.X,house.Z)<=BuildingReachSquared;
         }
 
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;

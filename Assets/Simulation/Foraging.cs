@@ -118,7 +118,7 @@ namespace Hills
             return kind switch
             {
                 Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
-                Secret.Cabin => w.X==clue.X && w.Z==clue.Z+1,
+                Secret.Cabin => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
                 _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f
             };
         }

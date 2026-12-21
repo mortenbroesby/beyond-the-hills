@@ -6,6 +6,69 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckNearbyDoors()
+        {
+            switch(frame)
+            {
+                case 550:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    SeedStudy(Study.Sawing);
+                    SeedStudy(Study.Joinery);
+                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Stone,3);
+                    if(!town.Place(Kind.Carpenter,-5,0)) throw new Exception("Carpenter site");
+                    Advance(50);
+                    GuideRuna();
+                    if(town.AtDoor(town.Sites[1])) throw new Exception("Remote entry");
+                    town.MoveTo(-3,1);
+                    Advance(10);
+                    if(town.NearbyBuilding()!=town.Sites[1]) throw new Exception("Nearby carpenter");
+                    toast="";
+                    Shot("NearbyDoor");
+                    return ProofAction.Hold;
+                case 551:
+                    var shop=town.Sites[1];
+                    Pick(world.View.WorldToScreenPoint(world.Ground(shop.X,shop.Z)+world.View.transform.up*1.15f));
+                    if(site!=1) throw new Exception("Pick workshop");
+                    EnterRoom(shop);
+                    if(panel!=Panel.Room || visit.Count!=0 || !town.BuildChest(visit,10)) throw new Exception("Workshop chest");
+                    Advance(.05f);
+                    Shot("WorkshopInside");
+                    return ProofAction.Hold;
+                case 552:
+                    Back();
+                    var hero=town.Workers[town.Controlled];
+                    if(hero.X!=-3 || hero.Z!=1 || !Save()) throw new Exception("Exit at original position");
+                    StartValley(saved);
+                    if(!town.Sites[1].HasStore) throw new Exception("Workshop restore");
+                    VisitPost();
+                    Advance(35);
+                    if(!town.AtPost) throw new Exception("Walk to post");
+                    town.Workers[town.Controlled].X+=1.75f;
+                    ShowPost();
+                    if(!town.AtPost) throw new Exception("Merchant reach");
+                    Shot("NearbyExchange");
+                    return ProofAction.Hold;
+                case 553:
+                    OpenRoom(town.EnterPost());
+                    if(panel!=Panel.Room || !visit.Merchant || visit.Place(3,Furnishing.Chest))
+                        throw new Exception("Merchant room");
+                    Shot("MerchantInside");
+                    return ProofAction.Hold;
+                case 554:
+                    RoomTap(world.MerchantPixel);
+                    if(panel!=Panel.Post || visit!=null || !town.AtPost || !world.View.enabled)
+                        throw new Exception("Return to trade");
+                    Debug.Log("VALLEY nearby workshop, chest restore, merchant and exit passed");
+                    return ProofAction.Hold;
+                default: return ProofAction.Finish;
+            }
+        }
+
         ProofAction CheckRoomsAndStorage()
         {
             switch(frame)

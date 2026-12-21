@@ -268,9 +268,11 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     int seeds=t.FirSeeds;
     t.MoveTo(rack.X,rack.Z+1);
     Until(t,()=>t.AtGate(rack));
+    w.X+=1.75f;
     Check(t.DeliverLog(rack) && t.TakeLog(rack) && !t.TakeLog(rack) && rack.Logs==0 && t.FirSeeds==seeds+1,"Stack and take once");
     t.MoveTo(mill.X,mill.Z+1);
     Until(t,()=>t.AtGate(mill));
+    w.X-=1.75f;
     Check(t.DeliverLog(mill) && !t.DeliverLog(mill) && w.Count(Good.Log)==1 && t.FirSeeds==seeds+2,"One mill input");
     SeedResearch(t,Study.Sawing);
     Check(t.Place(Kind.Warehouse,5,0),"Warehouse site");
@@ -810,9 +812,35 @@ foreach(var type in Enum.GetValues<Kind>())
 {
     var building=new Site { Kind=type,Complete=true };
     var room=new RoomVisit(building);
-    bool allowed=type==Kind.Cottage || type==Kind.Hall || type==Kind.Warehouse || type==Kind.Woodcutter || type==Kind.Sawmill;
-    Check(room.Place(2,Furnishing.Chest)==allowed && !room.Place(3,Furnishing.Chest) &&
+    rooms.Sites.Add(building);
+    var doorVisitor=rooms.Workers[rooms.Controlled];
+    doorVisitor.X=1.5f;
+    doorVisitor.Z=-2;
+    Check(rooms.AtDoor(building),"Side entrance "+type);
+    doorVisitor.X=1.51f;
+    Check(!rooms.AtDoor(building),"Outside radius "+type);
+    rooms.Sites.Remove(building);
+    Check(room.Place(2,Furnishing.Chest) && !room.Place(3,Furnishing.Chest) &&
         room.Place(0,Furnishing.Bed)==(type==Kind.Cottage),"Room access and furniture by building type");
+}
+{
+    var t=Town.NewValley(mode:Difficulty.Easy);
+    var shopVisitor=t.Workers[t.Controlled];
+    var shop=new Site { Kind=Kind.Carpenter, Complete=true, X=4 };
+    t.Sites.Add(shop);
+    shop.Furnish();
+    shopVisitor.X=2.2f;
+    shopVisitor.Z=0;
+    Check(t.AtDoor(t.Sites[0]) && t.NearbyBuilding()==shop && !shop.HasStore,"Nearest building without free storage");
+    var workshop=new RoomVisit(shop);
+    Check(workshop.Place(2,Furnishing.Chest) && !workshop.Place(6,Furnishing.Bed),"Workshop furnishings");
+    workshop.SelectChest(2);
+    Check(t.CanOpenChest(workshop) && RoomVisit.Valid(shop),"Off-axis chest access");
+    t.HasTarget=true;
+    Check(t.NearbyBuilding()==null && !t.AtDoor(shop) && !t.CanOpenChest(workshop),"No interaction while travelling");
+    t.HasTarget=false;
+    t.Sites.Remove(shop);
+    Check(!t.AtDoor(shop),"Removed site cannot be entered");
 }
 var layout=new RoomVisit(new Site {Complete=true,Kind=Kind.Cottage});
 Check(layout.Place(0,Furnishing.Bed,preview:true) && layout.Count==0 && layout.Open(10) &&
@@ -912,6 +940,7 @@ Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and r
     var camp=Town.NewValley(7,Valley.Meadow,Difficulty.Hard);
     var cabin=camp.SecretAt(Secret.Cabin);
     Explore(camp,cabin.X,cabin.Z+1);
+    camp.Workers[camp.Controlled].X+=1.75f;
     var ruin=camp.EnterRuin();
     var finder=camp.Workers[camp.Controlled];
     Check(!camp.TakeLantern(ruin) && camp.SearchSecret(Secret.Cabin,ruin),"First uncover the lantern");
@@ -953,9 +982,14 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(!t.AcrossRiver(t.PostX,Town.PostZ) && !t.AtPost &&
         !t.Trade(Good.Log,false),"Visit before dealing");
     Explore(t,t.PostX,Town.PostZ+1);
-    t.Workers[t.Controlled].X+=.18f;
-    Check(t.AtPost,"Allow manual steering within the post entrance");
-    t.Workers[t.Controlled].X=t.PostX;
+    var postGuest=t.Workers[t.Controlled];
+    postGuest.X=t.PostX+2.6f;
+    postGuest.Z=Town.PostZ;
+    Check(!t.AtPost && t.EnterPost()==null && !t.Trade(Good.Log,false) && !t.AcceptParcel(t.Day),"Outside the post");
+    postGuest.X=t.PostX+2.25f;
+    var merchant=t.EnterPost();
+    Check(t.AtPost && merchant!=null && merchant.Merchant && !merchant.Place(0,Furnishing.Store) &&
+        !merchant.Open(RoomVisit.SurveyorCell),"Visit without editing the merchant room");
     Check(t.AtPost && t.Coins==0 && !t.Trade(Good.Stone,true),"Arrive without free money");
     t.SetStock(Good.Log,2);
     int seeds=t.FirSeeds;
@@ -963,6 +997,8 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.Trade(Good.Log,false) && t.Trade(Good.Log,false) && !t.Trade(Good.Log,false) &&
         t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
         t.FirSeeds==seeds,"Logging village buys stone without mining");
+    postGuest.X=t.PostX;
+    postGuest.Z=Town.PostZ+1;
     t.Sites[0].Complete=true;
     t.Sites[0].Furnish();
     t.SetStock(Good.Plank,3);

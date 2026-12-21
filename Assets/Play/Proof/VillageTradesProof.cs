@@ -452,7 +452,7 @@ namespace Hills
                     Debug.Log("VALLEY one harvest fed supper");
                     return ProofAction.Hold;
                 case 549:
-                    return ProofAction.Finish;
+                    return ProofAction.Hold;
             }
             return ProofAction.Advance;
         }

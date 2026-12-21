@@ -173,6 +173,13 @@ namespace Hills
 
         string Purse => town.Coins==1 ? "1 coin" : town.Coins+" coins";
 
+        void MeetMerchant()
+        {
+            if(visit?.Merchant!=true || !town.AtPost) return;
+            Back();
+            ShowPost();
+        }
+
         void ShowPost()
         {
             Deselect();
@@ -247,8 +254,9 @@ namespace Hills
             bool playingHero=hero>=0 && town.Controlled==hero;
             if(here)
             {
-                if(Button(x+9,y+426,318,playingHero ? "Return to Runa" :
-                    "Guide Runa",true, size:17))
+                if(Button(x+9,y+426,154,"Enter post",true,size:17)) OpenRoom(town.EnterPost());
+                else if(Button(x+169,y+426,158,playingHero ? "Return to Runa" :
+                    "Guide Runa",size:16))
                 {
                     if(playingHero) Back(); else GuideRuna();
                 }
