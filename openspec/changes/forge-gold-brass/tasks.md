@@ -1,0 +1,3 @@
+- [ ] 1. Test and implement ore custody, paid trade, depth restrictions and smelting.
+- [ ] 2. Verify fitting, recovery, work times and quarry production.
+- [ ] 3. Integrate crafting, mine, trade, cave and inventory controls. Verify the player journey and update guidance.
