@@ -104,12 +104,23 @@ async function journey(browser,phone) {
     assert.ok(!await matches(village),'day report from left edge')
     await click(w/2+(phone?141:282),h/2-220)
     assert.ok(await matches(village),'return from day report')
+    const title=()=>region(w/2-64,h/2-235,128,31)
+    let shortcutTitle
+    if(!phone) {
+      await page.keyboard.press('b',{delay:180})
+      await wait()
+      assert.ok(!await matches(village),'B opens the build catalog')
+      shortcutTitle=await title()
+      await page.keyboard.press('Escape',{delay:180})
+      await wait()
+      assert.ok(await matches(village),'Escape restores the village')
+    }
     const slot=(Math.min(500,w-16)-18)/5
     await click(w/2-2*slot,h-46)
     await snap('build')
     assert.ok(!await matches(village),'open catalog')
-    const title=()=>region(w/2-64,h/2-235,128,31)
     const catalog=await title(), cards=await reading()
+    if(!phone) assert.ok(shortcutTitle.equals(catalog),'B and Build open the same catalog')
     await scroll()
     assert.ok(catalog.equals(await title()),'drag selected a building')
     assert.ok(!cards.equals(await reading()),'catalog scroll')
