@@ -5,7 +5,7 @@
 - [ ] 1.4 Verify layout, mouse and touch, packaged proofs, version and build checks. Record captures and limitations.
 
 - [ ] 1.5 Verify matching flat primary and secondary controls, stable labels and release outside.
-- [ ] 1.6 Compare muted alternatives on the same screens.
+- [ ] 1.6 Compare muted alternatives and both Settings surrounds on the same screens.
 - [ ] 1.7 Obtain owner palette selection before adoption.
 ## Following batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.

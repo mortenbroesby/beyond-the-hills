@@ -7,3 +7,5 @@ Each subsequent batch needs paired captures, a normal player journey and a narro
 Use the shared generated atlas with clipped corners and a fine inner line. Scale only the middle horizontally. Preserve native activation, focus, selection, inventory recesses and original hit rectangles. This supersedes the earlier raised amber trial.
 
 Use native flat fills and thin keylines at fixed corner radii. Compare identical player states with the same typography and layout. Let the landscape, headings and primary action establish hierarchy. Keep alternatives in proof captures. Owner selection precedes merge.
+
+Compare the existing decorated surround with a quiet, plain panel in Settings. Preserve control placement and the owner selection gate.

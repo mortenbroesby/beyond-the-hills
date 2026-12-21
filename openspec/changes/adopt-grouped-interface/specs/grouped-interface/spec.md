@@ -39,3 +39,7 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Choosing a palette
 - **WHEN** the owner compares the muted alternatives
 - **THEN** the same landing screen and grouped Settings are visible in each palette before any color is adopted
+
+#### Scenario: Panel treatment
+- **WHEN** comparing Settings within one palette
+- **THEN** the player can compare plain and decorated surrounds with identical control layout
