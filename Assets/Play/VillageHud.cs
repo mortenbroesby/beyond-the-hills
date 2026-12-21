@@ -46,7 +46,7 @@ namespace Hills
                 var hit=new Rect(left,y+8,slot,46);
                 if(index>0) Box(new Rect(left,y+14,1,34),Brass,0);
                 bool housing=good==Good.None;
-                if(housing) WorkshopPicture((int)Kind.Cottage,new Rect(left+4,y+15,32,32));
+                if(housing) WorkshopPicture(Kind.Cottage,new Rect(left+4,y+15,32,32));
                 else Icon(left+4,y+15,32,(int)good-1);
                 string value=housing ? $"{town.Beds}/{town.Villagers}" : town.Available(good).ToString();
                 Label(left+34,y+10,slot-34,18,title,14,true,Cream);

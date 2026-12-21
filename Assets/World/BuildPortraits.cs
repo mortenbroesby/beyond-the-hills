@@ -9,28 +9,24 @@ namespace Hills
         static int PortraitPixels => Mathf.Min(Screen.width/390f,Screen.height/560f)>1.5f ? 288 : 192;
         readonly Dictionary<(Kind?,int),RenderTexture> buildPictures=new();
         Material catalogueSurface,unavailable;
-        readonly Dictionary<(Texture,Rect),RenderTexture> lockedPictures=new();
+        readonly Dictionary<RenderTexture,RenderTexture> lockedPictures=new();
 
         internal RenderTexture BuildChoice(Kind? project)
         {
             var picture=BuildPortrait(project);
             return project.HasValue && !town.Unlocked(project.Value)
-                ? LockedPicture(picture,new Rect(0,0,picture.width,picture.height)) : picture;
+                ? LockedPicture(picture) : picture;
         }
 
-        // Copy only the requested icon from an atlas, once per world.
-        internal RenderTexture LockedPicture(Texture source,Rect pixels)
+        internal RenderTexture LockedPicture(RenderTexture source)
         {
-            var key=(source,pixels);
-            if(lockedPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
+            if(lockedPictures.TryGetValue(source,out var picture) && picture.IsCreated()) return picture;
             if(!picture) picture=Keep(new RenderTexture(PortraitPixels,PortraitPixels,0));
             if(!unavailable) unavailable=Keep(new Material(Resources.Load<Shader>("Unavailable")));
-            unavailable.SetVector("_Region",new Vector4(pixels.x/source.width,1-pixels.yMax/source.height,
-                pixels.width/source.width,pixels.height/source.height));
             var previous=RenderTexture.active;
             try { Graphics.Blit(source,picture,unavailable); }
             finally { RenderTexture.active=previous; }
-            lockedPictures[key]=picture;
+            lockedPictures[source]=picture;
             return picture;
         }
 
