@@ -472,7 +472,7 @@ namespace Hills
                 if(input.Tracked!=null) follow=town.Workers.IndexOf(input.Tracked);
                 if(input.Trading!=null) neighbour=Max(0,town.Workers.IndexOf(input.Trading));
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
-                else if(town.AstridWaiting) Notice("Astrid is waiting in the village square");
+                else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");
                 else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);

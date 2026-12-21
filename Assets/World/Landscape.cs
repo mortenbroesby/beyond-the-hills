@@ -514,8 +514,8 @@ namespace Hills
                 int x=site.X,z=site.Z;
                 // Keep the full building kind above the delivery and field flags.
                 int key=stage | (site.Facing<<16) | ((int)site.Kind<<20);
-                if(i==0 && town.SquareOpen) key|=1<<26;
-                if(i==0 && town.AstridWaiting) key|=1<<27;
+                if(i==0 && town.SquareOpen) key|=1<<25;
+                if(i==0 && town.VisitorWaiting) key|=(town.WaitingFace+1)<<26;
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;

@@ -130,7 +130,7 @@ namespace Hills
             {
                 string issue=town.WelcomeIssue;
                 SiteButton(MapCommand.Welcome,x,y+ (Personal ? 150 : 95),316,
-                    issue=="" ? "Welcome Astrid" : "Astrid · "+issue,true,issue=="",16);
+                    issue=="" ? "Welcome "+town.VisitorName : town.VisitorName+" · "+issue,true,issue=="",16);
             }
             if(Personal && s.Enterable && !workplacePage)
             {
@@ -143,8 +143,8 @@ namespace Hills
                 Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);
-                if(site==0 && town.AstridWaiting && gate) WelcomeButton();
-                else if(site==0 && town.AstridWaiting) Label(x,y+150,316,44,"Astrid waits in the square",16);
+                if(site==0 && town.VisitorWaiting && gate) WelcomeButton();
+                else if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
                 else if(gate && timber)
                 {
                     SiteButton(MapCommand.DeliverLog,x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s));
@@ -173,9 +173,9 @@ namespace Hills
                 }
                 else if(!town.SquareOpen)
                     SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
-                else if(town.AstridWaiting) WelcomeButton();
-                else if(!town.AstridWelcomed)
-                    Label(x,y+94,316,46,town.WelcomeIssue=="" ? "Astrid will visit at dawn" : "Square · "+town.WelcomeIssue,16,true,Gold);
+                else if(town.VisitorWaiting) WelcomeButton();
+                else if(town.Villagers<Town.PopulationLimit)
+                    Label(x,y+94,316,46,town.WelcomeIssue=="" ? "Expect a visitor at dawn" : "Square · "+town.WelcomeIssue,16,true,Gold);
                 else Detail(15,"Village square");
                 SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");
                 SiteButton(MapCommand.Atlas,x+158,y+150,158,"Adventure map",true,size:16);

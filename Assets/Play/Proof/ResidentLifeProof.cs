@@ -7,6 +7,77 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckPopulation(int step)
+        {
+            if(step==1)
+            {
+                CheckCast();
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.DayTick=0;
+                town.Trees.Clear();
+                town.SetStock(Good.Plank,14);
+                SelectSite(0,true);
+                ExecuteMap(MapCommand.BuildSquare,0);
+                Deselect();
+                for(int z=-10;z<=5 && town.Sites.Count<9;z+=5)
+                    for(int x=-10;x<=5 && town.Sites.Count<9;x+=5)
+                        town.Place(Kind.Cottage,x,z);
+                town.SetStock(Good.Bread,20);
+                Advance(241);
+                if(town.Beds!=16) throw new Exception("Eight homes "+town.Beds);
+            }
+            if(step<=8)
+            {
+                if(step>1)
+                {
+                    town.SetStock(Good.Bread,20);
+                    Advance(Town.DaySeconds);
+                }
+                int face=town.WaitingFace;
+                if(!town.VisitorWaiting || !Save()) throw new Exception("Missing visitor "+step);
+                if(step==2) StartValley(saved);
+                SelectSite(0,true);
+                ExecuteMap(MapCommand.Welcome,0);
+                if(town.Villagers!=8+step || !world.ResidentPortrait(face) || !town.ValidHomes())
+                    throw new Exception("Welcome "+step);
+                Deselect();
+            }
+            if(step==9)
+            {
+                Advance(170);
+                if(town.LastSupper!=16 || !Save()) throw new Exception("Supper for sixteen");
+                StartValley(saved);
+                if(town.Villagers!=16 || town.Workers[town.Player].Name!="Runa") throw new Exception("Lost roster");
+                Open(Panel.Daily);
+                toast="";
+            }
+            if(step==11) Shot("Founders");
+            if(step==12) page=2;
+            if(step==14) Shot("Neighbours");
+            if(step==15)
+            {
+                Map();
+                GuideRuna();
+                neighbour=town.Controlled;
+                Open(Panel.Trades);
+                page=1;
+                toast="";
+            }
+            if(step==17) Shot("Tools");
+            if(step==18)
+            {
+                Village();
+                Centre();
+                world.Focus(0,1);
+                world.Size=zoom=narrow ? 6 : 4;
+                toast="";
+            }
+            if(step==21) Shot("Gathering");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSquare(int step)
         {
             switch(step)
@@ -29,7 +100,7 @@ namespace Hills
                     if(town.Beds!=10) throw new Exception("Prepare homes "+town.Beds);
                     town.SetStock(Good.Bread,10);
                     Advance(101);
-                    if(!town.AstridWaiting || !Save()) throw new Exception("Invitation at dawn");
+                    if(!town.VisitorWaiting || !Save()) throw new Exception("Invitation at dawn");
                     StartValley(saved);
                     Village();
                     Advance(26);
@@ -50,10 +121,10 @@ namespace Hills
                 case 6: Shot("Welcome"); break;
                 case 7:
                     ExecuteMap(MapCommand.Welcome,0);
-                    if(!town.GuidingHero || town.Villagers!=9 || !world.AstridPortrait || !Save())
+                    if(!town.GuidingHero || town.Villagers!=9 || !world.ResidentPortrait(Worker.AstridFace) || !Save())
                         throw new Exception("Welcome at hall");
                     StartValley(saved);
-                    if(!town.ValidHomes() || town.AstridWaiting || !town.AstridWelcomed) throw new Exception("Lost household");
+                    if(!town.ValidHomes() || town.VisitorWaiting || town.Workers[8].Name!="Astrid") throw new Exception("Lost household");
                     Advance(144);
                     if(town.LastSupper!=9 || !Save()) throw new Exception("Ninth diner");
                     Open(Panel.Daily);

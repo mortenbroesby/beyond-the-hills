@@ -32,7 +32,7 @@ namespace Hills
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
                     (t.PackedSupper && (t.Day!=1 || t.DayTick>=Town.SupperTick)) ||
-                    t.LastDiners<0 || t.LastDiners>Worker.HeroFace || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
+                    t.LastDiners<0 || t.LastDiners>Town.PopulationLimit || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
                     t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
@@ -82,7 +82,7 @@ namespace Hills
                 int faces=0;
                 foreach(var w in t.Workers)
                 {
-                    if(w.Face<0 || w.Face>Worker.HeroFace || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
+                    if((!w.Adventurer && !Town.ResidentFace(w.Face)) || (faces & (1<<w.Face))!=0 || w.Warnings<0 || w.Warnings>Town.WarningLimit) return null;
                     if(!w.ValidPack()) return null;
                     if(w.Adventurer && (t.Adventurer<0 || t.Workers[t.Adventurer]!=w || t.Steward==t.Adventurer ||
                         w.Task==Work.Idle || w.MissedMeals!=0 || w.Warnings!=0)) return null;

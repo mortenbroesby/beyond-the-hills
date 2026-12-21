@@ -1,4 +1,4 @@
-// Stable face order, followed by the two indoor hosts and a study for the next arrival.
+// Stable face order, including the two indoor hosts at 10 and 11.
 // Waist, belly, shoulders, cheek width, chin width. The boots and grasp stay anchored.
 const compact=[1,1,1,1,1], round=[1.36,1.51,1.11,1.14,1.14],
       broad=[1.17,1.13,1.28,1.09,1.31], long=[.92,.94,.98,.95,.94];
@@ -16,6 +16,13 @@ const cast=[
  ['Runa',compact,'tail',0x582e20,0xab3430,0x235556,0xc08b43,0x32455e,0xc98e66,.022,.005],
  ['Surveyor',long,'bun',0x705048,0x50516a,0x465b74,0xdbbc8b,0x684832,0xcf8655,.012,.02],
  ['Merchant',broad,'whiskers',0x47241d,0x613348,0x88405a,0xe4b55c,0x413947,0x965b41,.042,.06],
+ ['Tor',broad,'cap',0x773c20,0x243b57,0xa5442c,0xffcf76,0x363547,0xd78a58,.052,.04],
+ ['Ingrid',long,'bun',0xb7ae9d,0x8e452c,0x355d84,0xebd2a2,0x563d40,0xb87750,.033,-.056],
+ ['Leif',compact,'beard',0xd27d38,0x945d38,0x527948,0xf4db86,0x4c4344,0xe29b6e,.061,.027],
+ ['Solveig',broad,'bob',0x342421,0x5b4173,0x76486b,0xf0cd91,0x273b4b,0x865039,.070,-.039],
+ ['Birk',round,'cap',0xe8c085,0xbc4622,0x2a6672,0xd6ded1,0x584234,0xd0885b,.029,-.074],
+ ['Alva',compact,'scarf',0x402828,0x395384,0xe0a137,0x953929,0x424862,0x9f613d,.056,.069],
+ ['Rune',long,'whiskers',0x503425,0x61492a,0x7d4234,0xdac29e,0x394b48,0xe1a272,.021,-.023],
 ];
 export const names=cast.map(([name])=>name);
 const index=Number(process.argv[2]||0);

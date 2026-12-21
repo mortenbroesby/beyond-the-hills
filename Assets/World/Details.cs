@@ -11,10 +11,10 @@ namespace Hills
         {
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             Draw("Village square",squareMesh,solidSurface,house);
-            if(!town.AstridWaiting) return;
-            var guest=new ResidentRig(Worker.AstridFace,"Astrid");
+            if(!town.VisitorWaiting) return;
+            var guest=new ResidentRig(town.WaitingFace,town.VisitorName);
             guest.Pose(0,0,Good.None,0);
-            var figure=Draw("Astrid waiting",Keep(guest.Skin),figureKnit,house).transform;
+            var figure=Draw(town.VisitorName+" waiting",Keep(guest.Skin),figureKnit,house).transform;
             figure.localPosition=new Vector3(1,.03f,-1.28f);
             figure.localRotation=Quaternion.Euler(0,-120,0);
             Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(1,.15f,-1.75f);

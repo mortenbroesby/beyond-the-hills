@@ -186,7 +186,8 @@ namespace Hills
 
         public RenderTexture HeroPortrait { get; private set; }
 
-        public RenderTexture AstridPortrait { get; private set; }
+        readonly RenderTexture[] portraits=new RenderTexture[ResidentRig.Cast.Length];
+        public RenderTexture ResidentPortrait(int face) => portraits[face];
 
         // Capture the same head and coat once, before the rig starts walking.
         void MakePortrait(Walker actor)
@@ -210,7 +211,7 @@ namespace Hills
                 camera.transform.position=actor.Root.position+Vector3.up*.948f-camera.transform.forward;
                 var portrait=Keep(new RenderTexture(160,160,16));
                 if(actor.Resident.Adventurer) HeroPortrait=portrait;
-                else AstridPortrait=portrait;
+                else portraits[actor.Resident.Face]=portrait;
                 camera.targetTexture=portrait;
                 camera.Render();
             }
@@ -272,7 +273,7 @@ namespace Hills
                     Model=model, Body=Draw("Walk",model.Skin,knit,root),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
-                if(w.Adventurer || w.Face==Worker.AstridFace) MakePortrait(walkers[i]);
+                if(w.Adventurer || (w.Face>=Worker.AstridFace && !portraits[w.Face])) MakePortrait(walkers[i]);
             }
         }
 

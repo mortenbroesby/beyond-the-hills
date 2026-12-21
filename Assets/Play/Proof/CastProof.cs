@@ -10,7 +10,7 @@ namespace Hills
         // All designs at the same scale and light.
         void CheckCast()
         {
-            if(ResidentRig.Cast.Length!=12 || ResidentRig.Cast[Worker.HeroFace].asset!="Runa" ||
+            if(ResidentRig.Cast.Length!=Town.PopulationLimit+3 || ResidentRig.Cast[Worker.HeroFace].asset!="Runa" ||
                 ResidentRig.Cast[Worker.AstridFace].asset!="Astrid") throw new Exception("Resident identity");
             const int width=384,height=600;
             var body=new GameObject("Cast study",typeof(MeshFilter),typeof(MeshRenderer));
