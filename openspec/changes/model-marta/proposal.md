@@ -13,3 +13,5 @@ Unity resident renderer and Mac player proof. No replacement menu or interface. 
 ## 21 December trial
 
 Bring the approved-for-testing standalone Marta sculpt into the playable valley. Compare the revised face, kerchief, braid and laced boots beside the existing residents before any broader adoption.
+
+The in-game comparison exposed an oversized shared hammer. Replace its block silhouette with a compact hand tool for all builders and smiths.

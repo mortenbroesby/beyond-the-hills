@@ -21,3 +21,4 @@ The face and clothing still look carved beside the illustrated cast. Hands suppo
 - [ ] 2.1 Bake and bind the kerchief study to Marta alone, retaining work, grip and gait.
 - [ ] 2.2 Verify a WebGL build and inspect close and village views through a temporary public preview.
 - [ ] 2.3 Owner reviews the playable comparison before any other resident changes.
+- [ ] 2.4 Rebuild the shared hammer and check its size, working pose and stowed placement.
