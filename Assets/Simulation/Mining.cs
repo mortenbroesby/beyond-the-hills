@@ -1,10 +1,29 @@
 namespace Hills
 {
+    public enum StoneSeam { Plain, Highland, FarBank }
     public enum Ingot { Iron, Copper, Brass, Gold }
 
     public partial class Town
     {
-        // Every quarry leads into the same seams. Rebuilding cannot replenish them.
+        public const int RichCuts=8;
+        public int HighlandCuts=RichCuts, FarBankCuts=RichCuts;
+
+        public StoneSeam SeamAt(int x,int z) => FarBank(x,z) ? StoneSeam.FarBank :
+            Rise(x,z)>=3 ? StoneSeam.Highland : StoneSeam.Plain;
+
+        public int CutsLeft(StoneSeam seam) => seam==StoneSeam.Highland ? HighlandCuts :
+            seam==StoneSeam.FarBank ? FarBankCuts : 0;
+
+        bool CutSeam(Site quarry)
+        {
+            var seam=SeamAt(quarry.X,quarry.Z);
+            if(CutsLeft(seam)<=0) return false;
+            if(seam==StoneSeam.Highland) HighlandCuts--;
+            else FarBankCuts--;
+            return true;
+        }
+
+        // Every quarry leads into the same underground seams. Rebuilding cannot replenish them.
         public int[] Veins = { 6, 12, 18 };
         public int Depth, MiningTicks, Iron, CopperIngots;
         public Good MiningOre;

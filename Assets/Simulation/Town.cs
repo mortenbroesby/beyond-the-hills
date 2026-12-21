@@ -803,7 +803,7 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted);
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,w.Product==Good.Stone && CutSeam(s));
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w, s);
         }

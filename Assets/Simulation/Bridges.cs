@@ -8,7 +8,8 @@ namespace Hills
         public List<int> Bridges=new();
         public const int BridgeTicks=80;
         public Worker BridgeBuilder => Workers.Find(w=>w.Task==Work.Bridge);
-        public bool AcrossRiver(int x,int z) => Bridges.Count==0 && (x-RiverX(z))*RiverX(0)>0;
+        bool FarBank(int x,int z) => (x-RiverX(z))*RiverX(0)>0;
+        public bool AcrossRiver(int x,int z) => Bridges.Count==0 && FarBank(x,z);
         public bool Narrow(int z)
         {
             if(z<=-Radius || z>=MaxCoord || !Known(RiverX(z),z)) return false;

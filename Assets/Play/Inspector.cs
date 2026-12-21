@@ -243,9 +243,12 @@ namespace Hills
                 activity=$"Logs · Hall {town.Available(Good.Log)} · In transit {town.Carried(Good.Log)}";
             if(s.HomeBeds>0)
             {
-                activity=$"{s.Occupants}/{s.HomeBeds} beds"+(s.Bunks ? " · Bunks" : "");
+                string shelter=town.Sheltered(s.X,s.Z) ? "Sheltered" : "Exposed";
+                activity=$"{s.Occupants}/{s.HomeBeds} beds · {shelter}\n";
                 if(s.Furnished) activity+=town.Workers.FindAll(w=>w.Task==Work.Visit && w.SiteIndex==site &&
-                    w.Timer>0 && town.HomeOf(w)==s).Count>=2 ? "\nResting together" : "\nTable and seats";
+                    w.Timer>0 && town.HomeOf(w)==s).Count>=2 ? "Resting together · " : "Furnished · ";
+                else activity+=town.HeatingTrial ? "Winter · " : "If heating · ";
+                activity+=s.Occupants==0 ? "No fuel" : HeatShare(s.X,s.Z,s.Furnished);
             }
             if(s.Kind==Kind.School && s.Complete)
             {
@@ -329,6 +332,8 @@ namespace Hills
                 HaulerControls(x+130,y+94,true);
             }
             else if(farm) FieldReport(s,x,y);
+            else if(s.Complete && s.Kind==Kind.Quarry)
+                Detail((int)s.Kind-1,QuarryYield(s.X,s.Z));
             else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)

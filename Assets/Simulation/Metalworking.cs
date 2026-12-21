@@ -89,6 +89,7 @@ namespace Hills
 
         public bool ValidIndustry()
         {
+            if((uint)HighlandCuts>RichCuts || (uint)FarBankCuts>RichCuts) return false;
             if(Charcoal<0 || (Charcoal>0 && !Learned(Study.Metalworking))) return false;
             foreach(var s in Sites)
                 if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
