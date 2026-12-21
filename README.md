@@ -78,7 +78,9 @@ Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to requ
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. Travel and tool pickup take extra time.
 
-Open **Goods** to check free hammers and stock. The camp holds four of each listed good. When the hall opens, its six [public chests](#go-inside) provide 144 stack slots. A new chest adds 24. A warehouse starts with another 144. Extra deliveries stay available in outdoor crates. Fish, seeds and iron have separate counters.
+Tap **Overview** on the Village toolbar to check the next 20:00 supper. Gold marks one covered diner per segment. The [packed supper](captures/Economy/PackedOverview.png) counts once. After service, compare the last result with [tomorrow’s shortfall](captures/Economy/ShortOverview.png). Two fish or one more loaf can [cover the last two places](captures/Economy/ReadyOverview.png). Fish includes smoked portions. The reserve assumes the same diners and no new deliveries.
+
+Open **Overview → Goods**, tap the plank or stone count or press **G** to check free hammers and stock. The camp holds four of each listed good. When the hall opens, its six [public chests](#go-inside) provide 144 stack slots. A new chest adds 24. A warehouse starts with another 144. Extra deliveries stay available in outdoor crates. Fish, seeds and iron have separate counters.
 
 ### Workshop orders
 

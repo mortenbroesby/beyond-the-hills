@@ -397,6 +397,10 @@ namespace Hills
             return true;
         }
 
+        SupperPlan NextSupper() => SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,Roots,
+            PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
+        public int CoveredAtNextSupper() => NextSupper().Served;
+
         public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries,Roots);
         public int Beds
         {
@@ -621,7 +625,7 @@ namespace Hills
             if (DayTick == SupperTick)
             {
                 LastDiners=Villagers;
-                var meal=SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,Roots,PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
+                var meal=NextSupper();
                 Fish-=meal.Fish;
                 SmokedFish-=meal.Smoked;
                 Berries-=meal.Fruit;

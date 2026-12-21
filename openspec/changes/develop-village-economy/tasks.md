@@ -105,6 +105,10 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 
 ## Village economy roadmap · 1a
 
-- [ ] 1a.1 Share the next supper calculation with service. Check packed and mixed meals, carried bread, odd diners, shortfall and restore.
-- [ ] 1a.2 Open the overview from Village and link to Goods and the bread chain without disturbing personal controls.
-- [ ] 1a.3 Check both screen shapes, the clock boundary, simulation, strict validation and cumulative coverage. Record evidence and update the roadmap.
+- [x] 1a.1 Share the next supper calculation with service. Check packed and mixed meals, carried bread, odd diners, shortfall and restore.
+- [x] 1a.2 Open the overview from Village and link to Goods and the bread chain without disturbing personal controls.
+- [x] 1a.3 Check both screen shapes, the clock boundary, simulation, strict validation and cumulative coverage. Record evidence and update the roadmap.
+
+- `dotnet run --project Tests -c Release` passed (79 result lines). SeasonChecks verifies mixed stores, carried bread, packed service, next supper, a ninth diner and read-only restore.
+- Unity 6000.3.31f1 Mac player passed `-valleyScenario supper` at 390×844 and 1280×720. The first run exposed a missing toolbar binding. Matched the UXML name and reran both. Compare [packed](../../../captures/Economy/PackedOverview.png), [two short](../../../captures/Economy/ShortOverview.png) and [covered after restore](../../../captures/Economy/ReadyOverview.png). The scenario invokes the map command directly. Physical touch and live browser play remain unverified.
+- `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict` passed. Next measure real production and consumption for 1b. Inspection still assumes today’s diner count and excludes future harvests.
