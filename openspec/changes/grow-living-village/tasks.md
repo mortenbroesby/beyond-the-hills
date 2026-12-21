@@ -78,3 +78,5 @@ Decisions 17, 19 and 27. After integrating #89, `dotnet run --project Tests -c R
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario haul-staff` at 390×844 and 844×390 on 0c94673. At the [woodcutter](../../../captures/HaulerChange.png), Erik finishes a cart trip while Signe waits. After two logs reach the hall, the [post](../../../captures/HaulerPost.png) shows Signe fetching the third. Suspending the post leaves the last log on the rack. Physical phone comfort and live web play remain unverified.
 
 `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Building, milling and baking remain under 1.3.
+
+Full Mac player proofs passed at both sizes on 45d6f14. After integrating the building portraits from #91, both sizes passed the hauling scenario again on 57b7a95. Captures above show that final run.
