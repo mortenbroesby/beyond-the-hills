@@ -452,6 +452,67 @@ namespace Hills
                     Debug.Log("VALLEY one harvest fed supper");
                     return ProofAction.Hold;
                 case 549:
+                    return ProofAction.Hold;
+                case 550:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.GrainSeeds=0;
+                    if(!town.Place(Kind.Farm,5,0)) throw new Exception("Field farm yard");
+                    Advance(40);
+                    SelectSite(1,true);
+                    tool=Tool.Field;
+                    world.Focus(4,2);
+                    world.Size=zoom=narrow ? 11 : 7;
+                    Pick(world.View.WorldToScreenPoint(world.Ground(3,3)));
+                    Pick(world.View.WorldToScreenPoint(world.Ground(5,4)));
+                    if(fieldIssue!=null || town.Sites[1].Extended) throw new Exception("Field preview "+fieldIssue);
+                    toast="";
+                    Shot("FieldPlan");
+                    return ProofAction.Hold;
+                case 551:
+                    ConfirmTool();
+                    if(town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
+                        !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
+                    town.Sites[1].SowBarley=true;
+                    town.Sites[1].SowFirst=true;
+                    town.GrainSeeds=8;
+                    editingField=true;
+                    return ProofAction.Hold;
+                case 552:
+                    world.Refresh(0);
+                    Shot("FieldOrders");
+                    return ProofAction.Hold;
+                case 553:
+                    editingField=false;
+                    for(int n=0;n<2000 && town.Sites[1].Beds[7]==0;n++) town.Tick(.05f);
+                    if(town.Sites[1].Beds[7]==0 || !Save()) throw new Exception("Staggered barley");
+                    StartValley(saved);
+                    SelectSite(1,false);
+                    FrameField(town.Sites[1]);
+                    toast="";
+                    Shot("VillageBarley");
+                    return ProofAction.Hold;
+                case 554:
+                    for(int n=0;n<2000 && town.Workers[3].Task!=Work.CarrySheaf;n++) town.Tick(.05f);
+                    if(town.Workers[3].Task!=Work.CarrySheaf || !Save()) throw new Exception("Carry sheaf");
+                    StartValley(saved);
+                    if(town.Workers[3].Cargo!=Good.Grain || town.Sites[1].Policy!=Planting.Once)
+                        throw new Exception("Restore field delivery");
+                    SelectSite(1,false);
+                    FrameField(town.Sites[1]);
+                    toast="";
+                    Shot("FieldHarvest");
+                    return ProofAction.Hold;
+                case 555:
+                    for(int n=0;n<5000 && town.Available(Good.Grain)<8;n++) town.Tick(.05f);
+                    if(town.Available(Good.Grain)!=8 || town.GrainSeeds!=8 || !town.ClearField(1))
+                        throw new Exception("Finish field round and release");
+                    Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");
+                    return ProofAction.Hold;
+                case 556:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

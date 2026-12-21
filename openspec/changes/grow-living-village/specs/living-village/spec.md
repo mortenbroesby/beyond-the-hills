@@ -224,3 +224,26 @@ The village SHALL keep one harvest or batch at each gate and supply reachable lo
 #### Scenario: Supper takes precedence among automatic jobs
 - **WHEN** public loaves fall short of the next supper and a completed automatic bakery can work
 - **THEN** it gets first access to spare hands after explicit priorities and appointments, preserving the guided opening's 56 meals over seven days
+
+### Requirement: Village field orders
+A farm SHALL keep its starter pair and offer optional extra beds with explicit planting orders.
+
+#### Scenario: Choose land
+- **WHEN** a player marks a rectangle by dragging or tapping corners on the map
+- **THEN** the preview explains availability, confirmation reserves one to six clear reachable nearby cells, cancel leaves the land untouched and competing farms, roads, groves, gardens and buildings respect the boundary
+
+#### Scenario: Change next crop
+- **WHEN** a player switches between wheat and barley
+- **THEN** planted crops keep their growth and care needs, wheat needs tending, barley ripens more slowly without it and sowing consumes one actual grain seed per bed
+
+#### Scenario: Plan the next round
+- **WHEN** repeat, one round or finish is chosen
+- **THEN** the farmer staggers sowing in expanded fields, keeps caring for standing crops and delivers harvests through the farm gate, with no repeat harvest on a spent single-round bed or new planting under finish
+
+#### Scenario: Interruption and recovery
+- **WHEN** a field is paused, restored, suspended, dismantled or cleared
+- **THEN** keep bed state, assignments and goods accounted for once, reject impossible field saves, protect occupied beds and release empty land explicitly
+
+#### Scenario: Follow the work
+- **WHEN** a player inspects an expanded farm
+- **THEN** the inspector and world show crop progress, policy and actual trips to marked ground in portrait and landscape

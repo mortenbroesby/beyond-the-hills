@@ -33,7 +33,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 2.5 Keep all 56 meals in the guided opening and check priority under a labour shortage.
 
 ## 3. Fields and personal gardening
-- [ ] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
+- [x] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
+- [x] 3.1a Verify boundaries, staggered jobs, crop changes, finite rounds, seed custody and recovery.
+- [x] 3.1b Add field orders, preview and visible beds and verify both player layouts and the existing opening.
 - [ ] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
 
 ## 4. Visible production
@@ -110,6 +112,16 @@ Decisions 17, 19, 20 and 27. At 12fdfda, `dotnet run --project Tests -c Release`
 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario bread-route` at 390×844 and 844×390. Oskar [collects grain](../../../captures/FarmPickup.png) and [walks it directly to the mill](../../../captures/MillDelivery.png). The [oven receives flour](../../../captures/OvenDelivery.png). The player restored the pickup, loaded trip and oven input. Two loaves reached the hall. Easy's packed supper preserved both and the next supper consumed both.
 
-Physical phone, live WebGL comfort and longer balance trials remain open. Next is 3.1, field boundaries, crop selection and replanting policy.
+Physical phone, live WebGL comfort and longer balance trials remain open.
 
 After merging #92 the full Mac player passed at both sizes, including both mining trips with a rack log kept in the pack until smelting. The guided harvest initially left two diners short on day two. When the next meal is short the automatic bakery now takes spare hands ahead of routine work. Both full runs verified 56 meals and eight beds in seven days. The same 65 simulation groups passed with a one-worker priority test. Captures reflect the integrated interface.
+
+## 3.1 evidence
+
+Decisions 17, 19, 20 and 27. Spec 135d9e3 preceded implementation 6930b04. A farm retains its two automatic starter beds. One additional rectangle of up to six beds keeps the first expansion manageable. Wheat and slower, untended barley share grain seed and the mill. The choice changes future sowings only.
+
+- `dotnet run --project Tests -c Release` passed 66 groups including field boundaries, interrupted work, seed recovery and finite rounds. The field checks also run with `-- --dispatch`.
+- Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. Run the Mac player with `-valleyProof <capture-directory> -valleyScenario fields` at 390×844 and 844×390. Both restored growing barley and a loaded harvester, then delivered eight grain and returned eight seeds in one round.
+- [Two corners](../../../captures/FieldPlan.png), [field orders](../../../captures/FieldOrders.png), [staggered barley](../../../captures/VillageBarley.png) and [carrying a sheaf](../../../captures/FieldHarvest.png).
+- Physical phone, live web and long-term balance remain unverified. Next in 3.2, share soil and seed rules with personal hoeing and compare six crops.
+- Both full Mac playthroughs passed before the final screenshot-only refresh. Both focused runs passed again after it. OpenSpec strict validation and the cumulative change check passed.

@@ -19,7 +19,7 @@ namespace Hills
         {
             if(lodge.Kind!=Kind.Forester || !lodge.Complete || !Known(x,z) || !Inside(lodge.X,lodge.Z)) return false;
             int distance=Math.Max(Math.Abs(x-lodge.X),Math.Abs(z-lodge.Z));
-            if(distance<3 || distance>7) return false;
+            if(distance<3 || distance>7 || FieldIn(Yard(x,z))) return false;
             foreach(var s in Sites)
                 if(s!=lodge && s.GroveSet && Math.Abs((long)s.GroveX-x)<=2 && Math.Abs((long)s.GroveZ-z)<=2) return false;
             for(int i=x-1;i<=x+1;i++)
