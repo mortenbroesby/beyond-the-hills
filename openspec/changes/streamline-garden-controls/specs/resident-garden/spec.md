@@ -5,10 +5,10 @@ A resident SHALL be able to change seed and see available quantities without reo
 - **WHEN** a resident previews grain, fir, harvest or wild seeds
 - **THEN** the preview costs nothing and each plant still needs a seed and an explicit order
 #### Scenario: Repeat
-- **WHEN** a resident requests another preview while planting or packing grain
-- **THEN** successful work previews a neighbouring bed or nearby ripe crop without starting another order
+- **WHEN** a resident requests another preview while planting grain
+- **THEN** successful work previews a neighbouring bed without starting another order
 #### Scenario: Cancel or run out
-- **WHEN** the player steers away, runs out of seeds or fills the pack
+- **WHEN** the player steers away, runs out of seeds or cancels
 - **THEN** no further crop is ordered or spent and the player retains control
 
 ### Requirement: Resident work focus
@@ -16,6 +16,9 @@ A controlled resident SHALL sustain a selected activity and resume after each de
 #### Scenario: Focus on one job
 - **WHEN** a resident chooses Garden, Gather, Harvest or Fish
 - **THEN** the resident repeatedly tends their own garden, gathers discovered wild seed, collects ripe crops or fishes respectively
+#### Scenario: Automatic destination
+- **WHEN** a resident chooses a single ripe crop in the meadow
+- **THEN** one Harvest action delivers to the hall or camp without a pack prompt
 #### Scenario: Bring it home
 - **WHEN** a focused resident harvests grain or catches a fish
 - **THEN** the load travels back to the hall or camp and counts once on arrival before the resident sets out again
