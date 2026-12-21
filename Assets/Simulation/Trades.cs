@@ -101,6 +101,22 @@ namespace Hills
             w.GoHome();
         }
 
+        public int FestivalDay;
+
+        public bool SharingBonus(Worker w) => w.SharedDay==Day && DayTick<SupperTick;
+
+        public bool LeadToast(RoomVisit room)
+        {
+            if(!GuidingHero || FestivalDay==Day || room?.House?.Kind!=Kind.Tavern || !AtDoor(room.House)) return false;
+            var first=InsideAtWork(room.House);
+            if(first==null) return false;
+            var second=InsideAtWork(room.House,first);
+            if(second==null || first.SharedDay!=Day || second.SharedDay!=Day) return false;
+            FestivalDay=Day;
+            first.Toasted=second.Toasted=true;
+            return true;
+        }
+
         // All guests are off duty. Only the second arrival can start a meal.
         public string GatheringIssue(int index)
         {
@@ -150,6 +166,7 @@ namespace Hills
             Take(Good.Bread,1);
             Today.Consume(Good.Bread);
             s.Gatherings++;
+            w.SharedDay=other.SharedDay=Day;
             w.Timer=other.Timer=FullRest;
             s.Status=w.Status=other.Status="Sharing a loaf";
         }
@@ -214,6 +231,8 @@ namespace Hills
 
         public bool ValidTrades()
         {
+            if(FestivalDay<0 || FestivalDay>Day) return false;
+            int toasted=0;
             if(PostIndex>=0 && Sites.FindIndex(PostIndex+1,s=>s.Kind==Kind.HaulingPost)>=0) return false;
             foreach(var s in Sites)
                 if((s.Bunks && s.HomeBeds!=4) || (s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && s.Kind!=Kind.Cottage))) ||
@@ -221,6 +240,8 @@ namespace Hills
                     s.Gatherings<0 || (s.Gatherings>0 && (s.Kind!=Kind.Tavern || !s.Furnished))) return false;
             foreach(var w in Workers)
             {
+                if(w.SharedDay<0 || w.SharedDay>Day || (w.Adventurer && (w.SharedDay!=0 || w.ReliefUsed)) ||
+                    (w.Toasted && (w.SharedDay!=Day || FestivalDay!=Day || ++toasted>2))) return false;
                 if(w.DeliverBunks && !FurnitureTrip(w)) return false;
                 if(!FurnitureTrip(w) && w.Task!=Work.Gather && w.Task!=Work.FetchHall) continue;
                 if(w.Task==Work.FetchHall && w.SiteIndex==0)

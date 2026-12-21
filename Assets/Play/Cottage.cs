@@ -268,6 +268,31 @@ namespace Hills
             world.RoomFrame(visit,roomGoal,placing!=Furnishing.None,dt,reduced);
         }
 
+        void FestivalHud(float x,Site inn)
+        {
+            int index=town.Sites.IndexOf(inn);
+            if(index<0) return;
+            var first=town.InsideAtWork(inn);
+            var second=first==null ? null : town.InsideAtWork(inn,first);
+            bool together=second!=null;
+            bool held=town.FestivalDay==town.Day;
+            string issue=town.GatheringIssue(index);
+            Card(x,74,364,67);
+            string title=together ? first.Name+" & "+second.Name : "Hearth festival";
+            Label(x+4,79,177,25,title,16,true,Gold);
+            Label(x+4,104,177,28,held ? "Toast led today" : together ? "One dawn of help" :
+                issue=="Guests invited" ? "Guests on the way" : "Two neighbours",14);
+            if(held)
+                Label(x+182,80,174,54,"See Suppers → Comfort",15,true,Cream);
+            else if(together)
+            {
+                if(Button(x+181,85,175,"Lead a toast",true,size:16) && town.LeadToast(visit))
+                    roomHint="You raised a cup with "+first.Name+" and "+second.Name;
+            }
+            else if(Button(x+181,85,175,issue=="" ? "Invite two · 1 loaf" : issue,true,issue=="",15))
+                town.Invite(index);
+        }
+
         void RoomHud()
         {
             if(!confirmSleep && placing==Furnishing.None) WalkControls();
@@ -317,6 +342,8 @@ namespace Hills
                 return;
             }
             if(usingRack) { RackHud(x,y,still); return; }
+            if(town.GuidingHero && house.Kind==Kind.Tavern && house.Furnished && !house.Suspended &&
+                placing==Furnishing.None && selectedFurniture<0) FestivalHud(x,house);
             bool fixedChest=house.FixedChest(selectedFurniture);
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;

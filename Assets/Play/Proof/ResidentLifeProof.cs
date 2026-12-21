@@ -179,6 +179,89 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckHearth(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    FourCottages();
+                    town.PackedSupper=false;
+                    town.DayTick=0;
+                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Stone,4);
+                    town.SetStock(Good.Bread,5);
+                    SeedStudy(Study.Sawing);
+                    SeedStudy(Study.Joinery);
+                    SeedStudy(Study.Hospitality);
+                    if(!town.Place(Kind.Tavern,3,0)) throw new Exception("Place festival tavern");
+                    var inn=town.Sites[5];
+                    Advance(60);
+                    if(!inn.Complete) throw new Exception("Finish tavern");
+                    inn.Furnished=true;
+                    foreach(var s in town.Sites) if(s.HomeBeds>0) s.Furnished=true;
+                    SelectSite(5,true);
+                    Shot("Village");
+                    break;
+                case 2:
+                    Deselect();
+                    ExecuteMap(MapCommand.Role,0);
+                    var tavern=town.Sites[5];
+                    town.MoveTo(tavern.GateX,tavern.GateZ);
+                    Advance(15);
+                    SelectSite(5,true);
+                    PressOrder(MapCommand.Enter);
+                    if(!town.GuidingHero || panel!=Panel.Room) throw new Exception("Enter as Runa");
+                    Shot("Host");
+                    break;
+                case 3:
+                    GuestAction("Invite two · 1 loaf");
+                    for(int i=0;i<600 && town.Sites[5].Gatherings==0;i++) town.Tick(.05f);
+                    if(town.Sites[5].Gatherings!=1 || town.Available(Good.Bread)!=4)
+                        throw new Exception("Protect village supper");
+                    break;
+                case 4:
+                    Advance(.05f);
+                    if(world.RoomActivity?.Contains("Sharing a loaf")!=true) throw new Exception("Show both guests");
+                    Shot("Guests");
+                    break;
+                case 5:
+                    GuestAction("Lead a toast");
+                    if(town.Workers.FindAll(w=>w.Toasted && town.WorkSaving(w)==25).Count!=2 ||
+                        town.FestivalDay!=town.Day || !Save()) throw new Exception("Toast and checkpoint");
+                    Shot("Toast");
+                    break;
+                case 6:
+                    Back();
+                    StartValley(saved);
+                    if(town.Workers.FindAll(w=>w.Toasted).Count!=2) throw new Exception("Remember festival");
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    GuestAction("Comfort");
+                    Shot("Comfort");
+                    break;
+                case 7:
+                    GuestAction("Meals");
+                    Back();
+                    if(panel!=Panel.Daily || !Personal) throw new Exception("Personal clock");
+                    Map();
+                    Village();
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    GuestAction("Comfort");
+                    GuestAction("Next");
+                    Shot("Homes");
+                    break;
+                case 8:
+                    Map();
+                    town.DayTick=Town.SupperTick-1;
+                    Advance(.1f);
+                    if(town.LastSupper!=8 || town.Workers.Exists(w=>town.SharingBonus(w)))
+                        throw new Exception("Festival end");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMeals(int step)
         {
             void Supper(int bread)

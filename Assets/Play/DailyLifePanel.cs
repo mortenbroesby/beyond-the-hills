@@ -186,6 +186,8 @@ namespace Hills
                 true,!Personal && town.HallReady,16)) town.HeatingTrial=!on;
         }
 
+        bool showComfort;
+
         void SupperReport(float x,float y,float width)
         {
             string Dish(Plate food) => food switch {
@@ -193,10 +195,13 @@ namespace Hills
             };
             int last=(town.Villagers-1)/4;
             page=Clamp(page,0,last);
-            Label(x,y,width,30,$"Earlier → Latest    ·    {page+1} / {last+1}",16,true,Gold);
+            if(Button(x+width-104,y,104,showComfort ? "Meals" : "Comfort",true,size:15))
+                showComfort=!showComfort;
+            string section=showComfort ? "Home & table" : "Earlier → Latest";
+            Label(x,y,width-110,43,$"{section}   ·   {page+1} / {last+1}",16,true,Gold);
             for(int i=page*4;i<Min(page*4+4,town.Villagers);i++)
             {
-                float top=y+34+i%4*63;
+                float top=y+49+i%4*60;
                 Inset(new Rect(x,top,width,59),Walnut);
                 Worker w=i<town.Adults ? town.Workers[i] : null;
                 var child=w==null ? town.Children[i-town.Adults] : null;
@@ -208,17 +213,28 @@ namespace Hills
                 Label(x+48,top+3,width-148,25,$"{name} · {bed}",15,true,Gold);
                 string dishes=meals.Latest==Plate.None ? "Awaiting supper" :
                     $"{Dish(meals.Earlier)} → {Dish(meals.Latest)}";
+                if(showComfort)
+                {
+                    dishes=home==null ? "Hall floor" : home.Furnished ? "Furnished" : "Plain home";
+                    if(w!=null && town.SharingBonus(w)) dishes+=" · Shared loaf";
+                }
                 Label(x+42,top+28,width-136,26,dishes,14);
                 int saving=w==null ? 0 : town.WorkSaving(w);
                 string reason=w==null ? "Growing" : w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" :
                     town.ColdWork ? "Cold night" : meals.Varied && meals.Latest==Plate.Smoked ? "Both" :
                     meals.Varied ? "Variety" : meals.Latest==Plate.Smoked ? "Smoked" : "Basic";
+                if(showComfort && w!=null)
+                    reason=w.ReliefUsed ? "Help used" : w.Toasted ? "Toast" :
+                        w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" :
+                        town.ColdWork ? "Cold night" : town.LastHeatNeed>0 ? "Warm" : "Settled";
                 Label(x+width-96,top+3,94,25,w==null ? "Child" : $"{saving}% less",16,true,saving>15 ? Gold : Cream);
                 Label(x+width-96,top+28,94,26,reason,14);
             }
-            Label(x,y+290,width,28,town.ColdWork ? "Cold night · Work bonus paused" :
+            Label(x,y+291,width,28,town.ColdWork ? "Cold night · Work bonus paused" :
+                showComfort ? "Furniture +5% · Shared loaf +5% until supper" :
                 "Bed and supper · 15% less job time",15,true,Gold);
-            Label(x,y+320,width,32,"New food group +5% · Smoked fish +5%",15);
+            Label(x,y+319,width,40,showComfort ? "A tavern toast can delay one warning or departure at dawn." :
+                "New food group +5% · Smoked fish +5%",15);
             float third=(width-12)/3;
             if(Button(x,y+366,third,"Daily life",size:15)) { Back(); return; }
             if(Button(x+third+6,y+366,third,"Previous",false,page>0,15)) page--;
@@ -270,7 +286,7 @@ namespace Hills
             float third=(width-12)/3;
             if(Button(x,y+255,paged ? third : width-third-6,"Families",size:16)) { Open(Panel.Families); return; }
             if(Button(x+(paged ? third+6 : width-third),y+255,third,"Suppers",true,size:16))
-            { Open(Panel.Suppers); page=first/4; return; }
+            { Open(Panel.Suppers); showComfort=false; page=first/4; return; }
             if(paged)
             {
                 int last=Min(end+8,town.Villagers);

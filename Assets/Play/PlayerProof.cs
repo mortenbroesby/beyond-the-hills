@@ -819,6 +819,7 @@ namespace Hills
                 "orientation" => (0,26),
                 "hall" => (0,10),
                 "pacing" => (0,9),
+                "hearth" => (0,10),
                 "meals" => (0,7),
                 "winter" => (0,10),
                 "growth" => (0,302),
@@ -966,6 +967,7 @@ namespace Hills
                 {
                     "hall" => CheckHall(frame),
                     "pacing" => CheckPacing(frame),
+                    "hearth" => CheckHearth(frame),
                     "meals" => CheckMeals(frame),
                     "winter" => CheckWinter(frame),
                     "growth" => CheckGrowth(frame),

@@ -188,7 +188,8 @@ namespace Hills
             }
             if(s.Kind==Kind.Tavern)
             {
-                Label(x,y+94,316,46,$"Gatherings {s.Gatherings} · Spare loaves {Max(0,town.Available(Good.Bread)-town.SupperCost)}",17,true,Gold);
+                Label(x,y+94,316,46,$"Gatherings {s.Gatherings} · Spare loaves {Max(0,town.Available(Good.Bread)-town.SupperCost)}\n"+
+                    (s.Furnished ? "Runa can lead a toast inside." : "Order a table and seats."),16,true,Gold);
                 string issue=town.GatheringIssue(site);
                 int shop=town.Sites.FindIndex(b=>b.Kind==Kind.Carpenter && b.Complete && !b.Suspended);
                 if(!s.Furnished && shop>0)
