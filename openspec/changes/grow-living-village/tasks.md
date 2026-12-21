@@ -45,6 +45,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 4.1a Replace static props with exact local stock, carriers, baking state and the four-loaf hall display.
 - [x] 4.1b Verify a five-minute menu-free shift in phone and desktop layouts and record device gaps.
 - [ ] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
+- [ ] 4.2a Match carried bread to the grip and show fresh fish at delivery.
+- [ ] 4.2b Connect timber, quarry, construction and metalworking visuals to real stock and working poses.
+- [ ] 4.2c Exercise handoffs and reduced motion in the player and compare captures.
 
 ## 5. Priorities and stewardship
 - [ ] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.

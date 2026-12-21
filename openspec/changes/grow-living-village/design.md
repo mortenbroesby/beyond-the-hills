@@ -73,3 +73,7 @@ Decisions 17, 19, 20 and 27. Use the existing fine plots. Hoe up to three consec
 ### 4.1 Visible bread production
 
 Decisions 12, 16, 17, 19 and 20. Use the existing gate inventories and worker loads directly. Show each local input and output on a timber shelf that rotates with its workplace. Reuse the grain sheaf, model a tied flour sack, scored loaf and biscuit, and carry the same shapes at the worker's grip. Show the first four available loaves at the hall to make the recipe threshold visible. Smoke and fire belong to active baking. Keep reduced motion and pause useful. No new stock counters in the save, simulation orders or floating labels.
+
+## 4.2 Visible trades
+
+Decisions 12, 16, 17, 19, 20 and 27. Use worker state, staged materials and actual local counts. Keep fish and quarried stone on direct deliveries. Show fresh fish at the hall, log inputs and ready boards at the mill, stone deliveries on sites and a charge at an operating furnace. Reuse the rig and clock for casting, chopping, quarrying and forging. Keep still poses with reduced motion. Scale bread only in hands. Leave rates, custody, personal mining and save data intact.

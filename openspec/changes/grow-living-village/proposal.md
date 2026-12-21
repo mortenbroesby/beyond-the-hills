@@ -37,3 +37,7 @@ Let Runa prepare and sow a short row without reopening the seed controls per squ
 ### 4.1 Follow bread by sight
 
 Show what is waiting, moving and baking from the normal village camera. Retire the permanent mill barrel and idle bakery smoke. Keep the existing economy, controls and Nordic buildings.
+
+## 4.2 Visible trades
+
+Follow the same evidence of work from shore, forest and quarry to hall, building site and forge. Remove permanent stock props that imply a delivery. Reduce the loaf in a carrier’s hands so it fits the arms.
