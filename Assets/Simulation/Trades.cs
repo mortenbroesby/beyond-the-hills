@@ -23,7 +23,7 @@ namespace Hills
             free=null;
             if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Carpenter ||
                 !Sites[index].Complete || Sites[index].Suspended) return "Shop closed";
-            if(SparePlanks<1) return "Need a spare plank";
+            if(SpareFurniture==0 && SparePlanks<1) return "Need a spare plank";
             var staffing=DispatchRoster().Staff(Sites[index],index);
             if(staffing.Occupant!=null) return "Order in progress";
             free=staffing.Candidate;
@@ -33,15 +33,15 @@ namespace Hills
         public bool OrderFurniture(int index,int target)
         {
             if(target<=0 || target>=Sites.Count || !NeedsFurniture(Sites[target]) || FurnitureIssue(index,out var w)!="") return false;
-            Take(Good.Plank,1);
-            w.Cargo=Good.Plank;
+            if(SpareFurniture>0) { SpareFurniture--; w.SalvagedSet=true; }
+            else { Take(Good.Plank,1); w.Cargo=Good.Plank; }
             w.PickupX=Sites[target].X;
             w.PickupZ=Sites[target].Z;
             w.SiteIndex=index;
             w.Revision=-1;
-            w.Timer=VillageWork(w,120);
-            w.Task=Work.Joinery;
-            Sites[index].Status=w.Status="Bringing a plank";
+            w.Timer=w.SalvagedSet ? 0 : VillageWork(w,120);
+            w.Task=w.SalvagedSet ? Work.DeliverFurniture : Work.Joinery;
+            Sites[index].Status=w.Status=w.SalvagedSet?"Delivering recovered set":"Bringing a plank";
             return true;
         }
 
@@ -62,6 +62,7 @@ namespace Hills
             if(house!=null && house.Complete && !house.Suspended && !house.Furnished)
             {
                 house.Furnished=true;
+                w.SalvagedSet=false;
                 w.Cargo=Good.None;
             }
             w.GoHome();
@@ -183,7 +184,7 @@ namespace Hills
                 if(!s.Complete || s.Suspended) return false;
                 if(FurnitureTrip(w))
                 {
-                    if(s.Kind!=Kind.Carpenter || w.Cargo!=Good.Plank ||
+                    if(s.Kind!=Kind.Carpenter || w.Cargo!=(w.SalvagedSet ? Good.None : Good.Plank) ||
                         (w.Task==Work.Joinery ? w.Timer<=0 || w.Timer>120 : w.Timer!=0) ||
                         Workers.Exists(v=>v!=w && FurnitureTrip(v) && (v.SiteIndex==w.SiteIndex ||
                             (v.PickupX==w.PickupX && v.PickupZ==w.PickupZ))) ||

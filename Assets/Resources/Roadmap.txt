@@ -58,6 +58,9 @@ Two hammers are available to borrow. A builder with a personal hammer leaves bot
 ### When production stops
 The camp holds four of each good. The hall starts with six blue chests and 144 stack slots. Open a chest to store or retrieve items. Workers spend the same supplies. Add another 24 slots for a plank. A well-stocked workshop waits at two stacks unless you prioritise it.
 
+## Making room
+Select a building in village view and choose Demolish to review its beds, workers and supplies. Empty red private chests first. A worker takes the building down in three stages. Paid materials and blue chest contents wait at the gate for collection. Runa can take unclaimed items. The hall stays and the steward waits a day before replacing that kind of building.
+
 Goods shows what changed since dawn. Choose Yesterday to compare the previous day. The last column counts supplies at the hall, on the road and held at workplaces together. A delivery moves flour without changing the total.
 
 Tap Bread to see how many loaves went to supper or biscuits. If the bakery waited for flour, check the windmill. If flour spent a long time on the road, follow the route. If there was no free worker, another mill may sit idle too.

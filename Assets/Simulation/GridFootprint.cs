@@ -64,6 +64,19 @@ namespace Hills
             return false;
         }
 
+        // A shell has no stock or residents but remains solid until clearance.
+        int SolidCount => Sites.Count+Dismantling.Count;
+        GridFootprint SolidArea(int index,bool yard=false)
+        {
+            if(index<Sites.Count)
+            {
+                var s=Sites[index];
+                return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z);
+            }
+            var d=Dismantling[index-Sites.Count];
+            return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z);
+        }
+
         bool SiteIn(GridFootprint area, bool includeFront)
         {
             if(area.Overlaps(includeFront ? Yard(PostX,PostZ) : Body(PostX,PostZ))) return true;
@@ -72,8 +85,8 @@ namespace Hills
                 var place=Lead(i);
                 if(area.Overlaps(place.Body) || (includeFront && area.Overlaps(StepArea(place.X,place.Z+1)))) return true;
             }
-            foreach (Site s in Sites)
-                if (area.Overlaps(includeFront ? Yard(s.X, s.Z) : Body(s.X, s.Z))) return true;
+            for(int n=0;n<SolidCount;n++)
+                if(area.Overlaps(SolidArea(n,includeFront))) return true;
             return false;
         }
 

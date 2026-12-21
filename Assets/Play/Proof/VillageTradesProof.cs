@@ -1,6 +1,7 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -64,7 +65,6 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
                     BeginVillageProof();
-                    town.Trees.Clear();
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Nursery);
                     town.FirSeeds=6;
@@ -103,7 +103,6 @@ namespace Hills
                     autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
                     BeginVillageProof();
-                    town.Trees.Clear();
                     if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
                     Advance(50);
                     var hut=town.Sites[1];
@@ -234,7 +233,76 @@ namespace Hills
                     Shot("FarmControls");
                     Debug.Log("VALLEY farm roles, replacement and loaded recovery passed");
                     return ProofAction.Hold;
+                case 529:
+                    return ProofAction.Hold;
                 case 530:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Demolition site");
+                    Advance(30);
+                    SelectSite(1,true);
+                    var house=town.Sites[1];
+                    var box=house.Chests[0];
+                    house.Floor[box.Cell]=Furnishing.Chest;
+                    box.Slots[0]=new PackSlot{Good=Good.Log,Count=3};
+                    toast="";
+                    Open(Panel.Remove);
+                    return ProofAction.Hold;
+                case 531:
+                    SyncDialog();
+                    if(dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm").enabledSelf ||
+                        dialogRoot.Q<UnityEngine.UIElements.Button>("Visit chest")==null)
+                        throw new Exception("Private chest actions");
+                    Shot("PrivateDemolition");
+                    return ProofAction.Hold;
+                case 532:
+                    if(town.Demolish(1)) throw new Exception("Private goods lost");
+                    Back();
+                    SyncDialog();
+                    var cottage=town.Sites[1];
+                    cottage.Floor[cottage.Chests[0].Cell]=Furnishing.Store;
+                    Open(Panel.Remove);
+                    Shot("Demolition");
+                    return ProofAction.Hold;
+                case 533:
+                    if(!town.Demolish(1)) throw new Exception("Public goods blocked");
+                    Map();
+                    Deselect();
+                    for(int i=0;i<800 && town.Dismantling[0].Stage>2;i++) town.Tick(.05f);
+                    Advance(.1f);
+                    FrameWorkshop(-5,0,2.7f);
+                    if(!world.transform.Find("Dismantling") || town.Dismantling[0].Stage!=2 ||
+                       !Save() || saved.Town.Dismantling.Count!=1) throw new Exception("Clearance checkpoint");
+                    Shot("Dismantle");
+                    return ProofAction.Hold;
+                case 534:
+                    StartValley(saved);
+                    for(int i=0;i<500 && town.Dismantling.Count>0;i++) town.Tick(.05f);
+                    Advance(.25f);
+                    FrameWorkshop(-5,1,2.3f);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-5,1)));
+                    if(!world.transform.Find("Salvage") || !salvageGate.HasValue || !Save() ||
+                        saved.Town.SalvagePiles.Count!=1) throw new Exception("Gate checkpoint");
+                    toast="";
+                    Shot("Salvage");
+                    return ProofAction.Hold;
+                case 535:
+                    var stack=town.PickableSalvage(-5,1);
+                    WalkToSalvage(stack);
+                    Advance(8);
+                    if(!Personal || !town.PackSalvage(stack) || town.PackSalvage(stack))
+                        throw new Exception("Runa gate recovery");
+                    StartValley(saved);
+                    Advance(30);
+                    if(town.SalvagePiles.Count!=0 || town.Available(Good.Log)!=3 ||
+                        town.Available(Good.Plank)!=3) throw new Exception("Salvage delivery");
+                    Debug.Log("VALLEY staffed clearance, gate and delivery passed");
+                    return ProofAction.Hold;
+                case 536:
+                    return ProofAction.Hold;
+                case 537:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
@@ -260,7 +328,7 @@ namespace Hills
                     toast="";
                     Shot("HaulerChange");
                     return ProofAction.Hold;
-                case 531:
+                case 538:
                     for(int n=0;n<600 && town.Available(Good.Log)<2;n++) town.Tick(.05f);
                     if(town.Available(Good.Log)!=2 || town.Workers[3].Task!=Work.FetchHall || town.Sites[1].Logs!=1)
                         throw new Exception("Single cart delivery");
@@ -269,7 +337,7 @@ namespace Hills
                     crewSlot=1;
                     Shot("HaulerPost");
                     return ProofAction.Hold;
-                case 532:
+                case 539:
                     if(!town.AutomaticHauler(1)) throw new Exception("Automatic crew");
                     town.Suspend(2);
                     Advance(15);
@@ -277,7 +345,7 @@ namespace Hills
                         !town.ValidHauling() || town.HaulerAt(1)?.HaulSlot!=0) throw new Exception("Paused post");
                     Debug.Log("VALLEY named hauling, saved handoff and suspension passed");
                     return ProofAction.Hold;
-                case 533:
+                case 540:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

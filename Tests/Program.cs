@@ -5,6 +5,8 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+SalvageChecks.Run();
+DismantleChecks.Run();
 foreach(var land in Enum.GetValues<Valley>())
 foreach(var mode in Enum.GetValues<Difficulty>())
 foreach(bool planning in new[]{false,true})
@@ -654,7 +656,7 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
     Check(t.CanOpenChest(depot) && !t.CanOpenChest(hallRoom) && storeKeeper.Add(Good.Log,2,true) &&
         t.TransferChest(true,0,true,depot) && t.Available(Good.Log)==2 && t.FirSeeds==seeds+2 &&
         t.TransferChest(false,0,true,depot) && t.Available(Good.Log)==0 &&
-        t.TransferChest(true,0,true,depot) && t.FirSeeds==seeds+2 && !t.Demolish(1),
+        t.TransferChest(true,0,true,depot) && t.FirSeeds==seeds+2 && !t.Sites[1].HasBelongings,
         "Warehouse uses trade stock once, never private slots");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     depot=new RoomVisit(t.Sites[1]);
@@ -2255,7 +2257,7 @@ Check(takeover.Appoint(1) && takeover.TakeControl(1) && takeover.Steward == 1, "
 var veto = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 veto.Cancel(1);
 veto.Tick(100);
-Check(veto.Sites.Count == 1 && veto.Steward == -1, "Respect cancellation");
+Check(veto.Planning && veto.Steward==1 && !veto.Sites.Exists(s=>s.Kind==Kind.Woodcutter), "Respect cancellation without dismissing steward");
 var delegated = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 Until(delegated, () => delegated.Recipe);
 Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count >= 8 &&

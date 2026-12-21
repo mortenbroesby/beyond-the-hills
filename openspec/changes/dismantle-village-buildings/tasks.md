@@ -1,0 +1,15 @@
+## Deliver demolition
+- [x] 1. Test and implement staffed removal, interrupted work, clearance, appointments and steward cooldown.
+- [x] 2. Test and implement private blockers, public salvage, furniture reuse, capacity and manual pickup.
+- [x] 3. Add consequences, controls, staged rendering, salvage visuals and same-build recovery.
+- [x] 4. Check simulation and packaged layouts, update the player guide and record evidence.
+
+## Evidence
+
+Decisions 12, 16–20, 24 and 27. Run `dotnet run --project Tests -c Release` for the [clearance](../../../Tests/DismantleChecks.cs) and [custody](../../../Tests/SalvageChecks.cs) checks. All 61 groups passed, including interrupted work, public gear in transit, a full hall, carpenter reuse, pickup distance and repeat pickup rejection.
+
+Built with Unity 6000.3.31f1 and `ValleyBuild.Mac`. The full `-valleyProof` run passed in 1280×720 and 390×844, including foreign-build rejection. After copy and proof refinements, reran `-valleyProof <folder> -valleyScenario demolition` at both sizes. The focused run covers the [private veto](../../../captures/PrivateDemolition.png), [preview](../../../captures/Demolition.png), [solid frame](../../../captures/Dismantle.png), [gate pickup](../../../captures/Salvage.png), two mid-process checkpoints and separate manual and automatic recovery from the gate.
+
+Checked `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, `python3 Tools/production.py --check`, `python3 -B Tools/test_production.py` and whitespace. No previous-build readers.
+
+Open for player acceptance. Is the window to claim an item before the haulers leave long enough on a real phone? Desktop portrait covers layout only. WebGL and physical touch remain untested. Moving a house intact is outside this change.
