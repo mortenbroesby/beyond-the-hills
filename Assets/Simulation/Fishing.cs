@@ -68,13 +68,18 @@ namespace Hills
 
         void StaffHut(Site hut,int index,Worker fisher)
         {
+            if(fisher==null) { hut.Status="Needs a fisherman"; return; }
+            hut.HutFace=fisher.Face;
+            if(Controlled>=0 && Workers[Controlled]==fisher) { hut.Status="Under your control"; return; }
+            if(fisher.Catch) { hut.Status="Bringing fish home"; return; }
+            if(fisher.Task==Work.Fishing) { hut.Status=fisher.Status; return; }
             int supply=Fish+SmokedFish+Berries;
             foreach(var w in Workers) if(w.Catch || w.Basket || w.Task==Work.Fishing) supply++;
             if(supply>=Villagers) { hut.Status="Supper covered"; return; }
-            if(fisher==null) { hut.Status="Needs a fisherman"; return; }
+            if(fisher.Task!=Work.Idle) { hut.Status="Finishing another job"; return; }
             if(!Shore(hut.X,hut.Z,6,out int x,out int z)) { hut.Status="Explore the shore"; return; }
             StartCast(fisher,index,x,z);
-            hut.Status="Fisherman · "+fisher.Name;
+            hut.Status=fisher.Status;
         }
 
         void StartCast(Worker w,int index,int x,int z)

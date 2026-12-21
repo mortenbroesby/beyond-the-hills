@@ -23,3 +23,7 @@ Let practice, traits, relationships, equipment, happiness and housing influence 
 ## Personal controls
 
 Village is an overview, so preserve it as a way to check the settlement without dismissing the worker. Offer Resume job beside Choose work when an appointed forager is idle. Leave other residents' default routines intact.
+
+## 1.2 Fisher hut
+
+Decisions 8, 17, 19 and 27. Reuse the hut assignment by face and the existing inspector controls. Keep fish smoking, prioritisation, suspension and demolition accessible. Village is an overview. Resume job and switching workers explicitly hand control back. Each active fisherman finishes a catch already in hand at the hall. Replacing the worker cancels only the hut’s unfinished cast. The personal shore order has no workplace. Respect the existing supper calculation and leave local fish baskets to the later logistics phase. Let a named worker help elsewhere when demand is met. Test one and two huts, interruptions, mixed food, malformed appointments and player recovery.
