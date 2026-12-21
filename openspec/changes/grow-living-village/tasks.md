@@ -23,6 +23,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 - [x] 1.3d.1 Test camp hiring, optional village limit, priority and blocked work, replacement, cancellation, tool custody and recovery.
 - [x] 1.3d.2 Surface the shared crew and site priorities in Village and verify both layouts and the automatic opening.
+- [ ] 1.3e.1 Test independent mill and bakery appointments, rest, reassignment, batch custody, shortages, release and recovery.
+- [ ] 1.3e.2 Verify the shared Staff controls and bakery options in portrait and landscape with same-build restore.
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
 - [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
