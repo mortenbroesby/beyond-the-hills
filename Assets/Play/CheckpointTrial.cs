@@ -83,6 +83,7 @@ namespace Hills
 #if UNITY_WEBGL
                 return new Uri(Application.absoluteURL).Query switch
                 {
+                    "?checkpoint=cost" => "cost",
                     "?checkpoint=write" => "write",
                     "?checkpoint=latest" => "latest",
                     "?checkpoint=backup" => "backup",
@@ -97,7 +98,7 @@ namespace Hills
             }
         }
 
-        static void Clear()
+        internal static void Clear()
         {
             foreach (string suffix in new[]{"0","1","head"})
                 PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
@@ -113,6 +114,28 @@ namespace Hills
             string prefix=ValleySave.Prefix;
             int pair=Bytes(PlayerPrefs.GetString(prefix+"0"))+Bytes(PlayerPrefs.GetString(prefix+"1"));
             Debug.Log($"CHECKPOINT sites={save.Town.Sites.Count} pairBytes={pair}");
+        }
+
+        internal static void CheckReplacement(ValleySave source)
+        {
+            Clear();
+            var first=source.Write();
+            source.Seconds++;
+            var second=source.Write();
+            Require(first!=null && second!=null && second.Sequence==2, "Rotation failed");
+            second.Town.Coins++;
+            Require(second.Town.Coins!=source.Town.Coins &&
+                ValleySave.Load().Town.Coins==source.Town.Coins, "Shared checkpoint state");
+            string prefix=ValleySave.Prefix;
+            int head=PlayerPrefs.GetInt(prefix+"head");
+            string backup=PlayerPrefs.GetString(prefix+(1-head));
+            PlayerPrefs.SetString(prefix+head,"damaged");
+            Require(source.Write()?.Sequence==2 && PlayerPrefs.GetString(prefix+(1-head))==backup,
+                "Replaced sole readable slot");
+            PlayerPrefs.SetInt(prefix+"head",1-head);
+            Require(source.Write()?.Sequence==2 && PlayerPrefs.GetString(prefix+(1-head))==backup,
+                "Ignored changed marker");
+            Clear();
         }
 
         public static void Run(string phase)

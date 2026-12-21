@@ -245,11 +245,66 @@ namespace Hills
         }
 #endif
 
+        IEnumerator CheckpointCost()
+        {
+            var save=CheckpointTrial.Developed();
+            ValleySave.Prefix="cost-a.";
+            CheckpointTrial.CheckReplacement(save);
+            string[] keys={"cost-a.","cost-b."};
+            foreach(string key in keys)
+            {
+                ValleySave.Prefix=key;
+                CheckpointTrial.Clear();
+            }
+            const int count=40;
+            var switched=new double[count];
+            var repeated=new double[count];
+#if UNITY_STANDALONE_OSX
+            var switchedGc=new double[count];
+            var repeatedGc=new double[count];
+            using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
+#endif
+            suppressHud=true;
+            for(int pair=-4;pair<count;pair++)
+            {
+                ValleySave.Prefix=keys[pair&1];
+                for(int i=0;i<2;i++)
+                {
+                    save.Seconds++;
+                    yield return null;
+                    double start=Now;
+                    var copy=save.Write();
+                    double elapsed=Now-start;
+                    CheckpointTrial.Require(copy!=null && copy.Seconds==save.Seconds &&
+                        copy.Sequence==((pair+4)/2)*2+i+1, "Save trial failed");
+                    yield return null;
+                    if(pair<0) continue;
+                    (i==0 ? switched : repeated)[pair]=elapsed;
+#if UNITY_STANDALONE_OSX
+                    if(gc.Valid) (i==0 ? switchedGc : repeatedGc)[pair]=gc.LastValue;
+#endif
+                }
+            }
+            Report("switched",switched,count);
+            Report("repeated",repeated,count);
+#if UNITY_STANDALONE_OSX
+            Report("switched.gc",switchedGc,gc.Valid ? count : 0,1);
+            Report("repeated.gc",repeatedGc,gc.Valid ? count : 0,1);
+#endif
+            foreach(string key in keys)
+            {
+                ValleySave.Prefix=key;
+                CheckpointTrial.Clear();
+            }
+            Debug.Log("CHECKPOINT PASS cost");
+        }
+
         IEnumerator Start()
         {
             if (CheckpointTrial.Phase is string phase)
             {
-                CheckpointTrial.Run(phase);
+                if(phase=="cost") yield return CheckpointCost();
+                else CheckpointTrial.Run(phase);
 #if !UNITY_WEBGL
                 Application.Quit();
 #endif
