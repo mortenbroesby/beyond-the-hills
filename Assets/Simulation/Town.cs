@@ -19,7 +19,7 @@ namespace Hills
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
-        public int ForagerFace=-1, NextFarmer;
+        public int ForagerFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;
         public bool GroveSet, Birch;
@@ -133,7 +133,7 @@ namespace Hills
         {
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
-            Status = BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
             Product = Good.None;
@@ -346,6 +346,7 @@ namespace Hills
                 if (w.SiteIndex == site) w.GoHome();
                 else if (w.SiteIndex > site) w.SiteIndex--;
             }
+            for(int i=0;i<s.Baskets;i++) Recoveries.Add(new Recovery { X=s.X,Z=s.Z+1,Good=Good.None });
             if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
             // Salvage staged timber and stone at the former gate, one carry per item.
             for (int i = 0; i < s.Planks + s.Stones; i++)
@@ -557,6 +558,7 @@ namespace Hills
             if (w.Task == Work.Recover)
             {
                 if (!Walk(w, w.PickupX, w.PickupZ)) return;
+                w.Basket = w.Product==Good.None;
                 w.Cargo = w.Product;
                 w.GoHome();
                 return;

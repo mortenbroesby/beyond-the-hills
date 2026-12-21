@@ -391,7 +391,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsForager(worker)?" · Forager":town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -470,6 +470,13 @@ namespace Hills
             }
 
             WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
+            if(s.Complete && s.Kind==Kind.Forager)
+            {
+                var assigned=town.Forager(s);
+                Heading(BuildingName(s.Kind),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
+                ForagerPanel(s,x,y);
+                return;
+            }
             string activity=s.Suspended?"Suspended":s.Status;
             if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
             {

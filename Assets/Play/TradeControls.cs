@@ -5,6 +5,38 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        int foragerCandidate=-1;
+
+        void ForagerPanel(Site hut,float x,float y)
+        {
+            int ripe=hut.Patches.FindAll(p=>p.Ripe).Count;
+            Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{hut.Baskets} waiting · {town.Berries} at hall",15,true,Gold);
+            if(!hut.Suspended)
+            {
+                if(!town.CanForage(foragerCandidate)) foragerCandidate=-1;
+                void Cycle(int direction)
+                {
+                    int count=town.Workers.Count;
+                    int start=foragerCandidate<0 ? (direction>0?-1:0) : foragerCandidate;
+                    for(int i=1;i<=count;i++)
+                    {
+                        int next=(start+i*direction+count)%count;
+                        if(town.CanForage(next)) { foragerCandidate=next; return; }
+                    }
+                    Notice("No other villager available");
+                }
+                if(Button(x,y+150,48,"‹")) Cycle(-1);
+                if(Button(x+268,y+150,48,"›")) Cycle(1);
+                if(Button(x+54,y+150,208,foragerCandidate<0?"Change forager":"Assign "+town.Workers[foragerCandidate].Name,true))
+                {
+                    if(foragerCandidate<0) Cycle(1);
+                    else if(town.AssignForager(site,foragerCandidate)) foragerCandidate=-1;
+                }
+            }
+            if(Button(x,y+200,155,hut.Suspended?"Resume":"Suspend")) town.Suspend(site);
+            if(Button(x+161,y+200,155,"Demolish")) Open(Panel.Remove);
+        }
+
         int furnitureTarget;
         bool plantBirch;
 

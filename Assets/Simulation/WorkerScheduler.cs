@@ -22,7 +22,7 @@ namespace Hills
             int remaining = haulers;
             for (int i = villagers-1; i >= 0 && remaining > 0; i--)
             {
-                if (i == controlled) continue;
+                if (i == controlled || workers[i].Task == Work.Forage) continue;
                 if (workers[i] == worker) return true;
                 remaining--;
             }

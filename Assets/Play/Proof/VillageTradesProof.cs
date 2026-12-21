@@ -94,6 +94,32 @@ namespace Hills
                     return ProofAction.Hold;
                 case 518:
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
+                    BeginValley();
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
+                    Advance(50);
+                    var hut=town.Sites[1];
+                    if(town.Forager(hut)==null || hut.Patches.Count!=3) throw new Exception("Forager staffing "+hut.Status);
+                    SelectSite(1,true);
+                    FrameWorkshop(5,0,4);
+                    toast="";
+                    Shot("Forager");
+                    return ProofAction.Hold;
+                case 519:
+                    int replacement=town.Workers.FindIndex(w=>town.CanForage(town.Workers.IndexOf(w)));
+                    if(!town.AssignForager(1,replacement)) throw new Exception("Assign forager");
+                    for(int n=0;n<3000 && !town.Workers[replacement].Basket;n++) town.Tick(.05f);
+                    if(!town.Workers[replacement].Basket || !Save() || !saved.Town.ValidForaging())
+                        throw new Exception("Forager recovery");
+                    StartValley(saved);
+                    Advance(.1f);
+                    FrameWorkshop(5,0,5);
+                    Shot("BerryPatch");
+                    return ProofAction.Hold;
+                case 520:
+                    Advance(20);
+                    if(town.Berries<1) throw new Exception("Berry delivery");
+                    Debug.Log("VALLEY forager and berry delivery passed");
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

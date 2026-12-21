@@ -41,10 +41,48 @@ static class ForagerChecks
         field.Tick(.05f);
         var first=field.Workers.Find(w=>w.Task==Work.Sow);
         Check(first!=null,"First sower");
-        first.Task=Work.Idle;
-        first.SiteIndex=-1;
-        field.Tick(.05f);
-        Check(field.Workers.Exists(w=>w!=first && w.Task==Work.Sow),"Rotate when the previous sower is free too");
+        UntilGarden(field,()=>field.Workers.Exists(w=>w!=first && w.Task==Work.Sow));
+        UntilGarden(field,()=>field.Workers.Exists(w=>w.Task==Work.TendField));
+        UntilGarden(field,()=>field.Workers.Exists(w=>w.Task==Work.Harvest));
+        UntilGarden(field,()=>field.Available(Good.Grain)>=2);
+        Check(field.GrainSeeds+Array.FindAll(field.Sites[1].Beds,n=>n>0).Length+
+            field.Workers.FindAll(w=>w.CarriesSeed).Count==4,"Two beds preserve grain seed");
+
+        foreach(bool staffed in new[]{false,true})
+        {
+            var village=new Town();
+            var stand=new Site { Kind=Kind.Forager,X=5,Complete=true };
+            village.Sites.Add(stand);
+            if(staffed) village.Sites.Add(new Site { Kind=Kind.HaulingPost,X=-5,Complete=true });
+            village.Tick(.05f);
+            var picker=village.Forager(stand);
+            Until(village,()=>picker.Basket);
+            Check(village.Berries==0 && stand.Baskets==0,"Fruit on the way to hut");
+            if(staffed)
+            {
+                village.Day=3;
+                village.DayTick=Town.NightTick;
+                village.Tick(10);
+                Check(!picker.Basket && stand.Baskets==1 && village.Berries==0,"Night delivery waits at hut");
+                village.DayTick=Town.DaySeconds*20-1;
+            }
+            Until(village,()=>village.Workers.Exists(w=>w.Task==Work.Recover));
+            var porter=village.Workers.Find(w=>w.Task==Work.Recover);
+            Check(porter!=picker && (!staffed || village.IsHauler(porter)) && porter.PickupX==5 &&
+                porter.PickupZ==1 && !picker.Basket && village.Berries==0,"Hut pickup and Post priority");
+            village.Suspend(1);
+            Until(village,()=>village.Berries>0);
+            village.Tick(10);
+            Check(village.Berries==1 && stand.Baskets==0,"Single hall credit");
+        }
+
+        var pair=new Town();
+        pair.Sites.Add(new Site {Kind=Kind.Forager,X=5,Complete=true});
+        pair.Sites.Add(new Site {Kind=Kind.Forager,X=-5,Complete=true});
+        pair.Tick(.05f);
+        Check(pair.Workers.FindAll(w=>w.Task==Work.Forage).Count==2 && pair.ValidForaging(),"One worker per hut");
+        pair.Sites[2].ForagerFace=pair.Sites[1].ForagerFace;
+        Check(!pair.ValidForaging(),"Reject duplicate assignment");
 
         var t=new Town();
         Check(t.Place(Kind.Forager,5,0) && !t.AssignForager(1,1),"Build before assigning");

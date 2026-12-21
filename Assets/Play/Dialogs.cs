@@ -280,7 +280,7 @@ namespace Hills
 
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
-            Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,
+            Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Forager,Kind.Windmill,
             Kind.Bakery,Kind.Cottage,Kind.School,Kind.Kiln,Kind.Blacksmith,
             Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
         };
@@ -364,7 +364,7 @@ namespace Hills
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
                 float left=row.x+96, span=row.width-102;
-                Caption(left,row.y+8,span,26,name,project==Kind.School || project==Kind.Forester?17:20,locked?Color.white:Gold);
+                Caption(left,row.y+8,span,26,name,project==Kind.School || project==Kind.Forester || project==Kind.Forager?17:20,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
