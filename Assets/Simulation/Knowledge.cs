@@ -7,23 +7,10 @@ namespace Hills
         public Study Topic;
         public int QueuedStudy=-1;
 
-        const int StudyCount=(int)Study.Hospitality+1;
-        public static Study? Prerequisite(Study topic) => topic switch
-        {
-            Study.Practice => null,
-            Study.Smoking => Study.Milling,
-            Study.Nursery or Study.Joinery => Study.Sawing,
-            Study.Hospitality => Study.Joinery,
-            _ => Study.Practice
-        };
+        StudyRules Studies => new StudyRules(StudyProgress);
+        public bool CanStudy(Study topic) => Studies.CanStudy(topic);
 
-        public bool CanStudy(Study topic) => (uint)topic<StudyCount &&
-            (Prerequisite(topic) is not Study required || Learned(required));
-
-        bool Follows(Study next) => (uint)next<StudyCount && next!=Topic && !Learned(next) &&
-            (CanStudy(next) || Prerequisite(next)==Topic);
-
-        public bool CanQueue(Study next) => Scholar>=0 && Follows(next);
+        public bool CanQueue(Study next) => Scholar>=0 && Studies.Follows(Topic,next);
 
         public bool QueueStudy(Study next)
         {
@@ -32,7 +19,7 @@ namespace Hills
             return true;
         }
 
-        public int[] StudyProgress=new int[StudyCount];
+        public int[] StudyProgress=new int[StudyRules.Count];
         // Derive the assignment from the worker. Taking control interrupts work,
         // and a neighbour moving away cannot leave a stale worker index.
         public int Scholar => Workers.FindIndex(w=>w.Task==Work.Studying);
@@ -63,9 +50,9 @@ namespace Hills
 
         public bool Unlocked(Kind kind) => RequiredStudy(kind) is not Study required || Learned(required);
 
-        public int StudyCost(Study topic) => topic==Study.Practice ? 400 : 800;
+        public int StudyCost(Study topic) => StudyRules.Cost(topic);
         public int StudyTicks(Study topic) => StudyProgress[(int)topic];
-        public bool Learned(Study topic) => StudyTicks(topic)==StudyCost(topic);
+        public bool Learned(Study topic) => Studies.Learned(topic);
 
         public bool StartStudy(Study topic)
         {
@@ -92,11 +79,11 @@ namespace Hills
 
         public bool ValidStudy()
         {
-            if(StudyProgress?.Length!=StudyCount || !CanStudy(Topic)) return false;
+            if(StudyProgress?.Length!=StudyRules.Count || !CanStudy(Topic)) return false;
             for(int i=0;i<StudyProgress.Length;i++)
                 if(StudyProgress[i]<0 || StudyProgress[i]>StudyCost((Study)i) ||
                     (StudyProgress[i]>0 && (!HallReady || !CanStudy((Study)i)))) return false;
-            if(QueuedStudy != -1 && (!HallReady || Learned(Topic) || !Follows((Study)QueuedStudy))) return false;
+            if(QueuedStudy != -1 && (!HallReady || Learned(Topic) || !Studies.Follows(Topic,(Study)QueuedStudy))) return false;
             if(SmokedFish<0 || (SmokedFish>0 && !Learned(Study.Smoking))) return false;
             foreach(var carrier in Workers)
                 if(carrier.CartLog && (!Learned(Study.Handcarts) || carrier.Cargo!=Good.Log ||

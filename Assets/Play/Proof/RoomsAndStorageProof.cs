@@ -1,6 +1,7 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -34,7 +35,11 @@ namespace Hills
                     var shop=town.Sites[1];
                     Pick(world.View.WorldToScreenPoint(world.Ground(shop.X,shop.Z)+world.View.transform.up*1.15f));
                     if(site!=1) throw new Exception("Pick workshop");
-                    EnterRoom(shop);
+                    RefreshScreen();
+                    var enter=siteLayer.Q<Button>("Enter");
+                    if(enter==null || enter.text!="Enter Carpenter") throw new Exception("Nearby inspector");
+                    SubmitMap(enter);
+                    ConsumeMapCommand();
                     if(panel!=Panel.Room || visit.Count!=0 || !town.BuildChest(visit,10)) throw new Exception("Workshop chest");
                     Advance(.05f);
                     Shot("WorkshopInside");

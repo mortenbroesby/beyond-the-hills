@@ -2,6 +2,21 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    internal static class FoodDelivery
+    {
+        public static bool Accepts(Site s,Good g) => s.Complete && !s.Suspended && s.Ready==Good.None &&
+            s.Stores[(int)g]==0 && (g==Good.Grain && s.Kind==Kind.Windmill ||
+            g==Good.Flour && s.Kind==Kind.Bakery && s.Stores[(int)Good.Bread]==0);
+
+        public static bool Reserved(List<Worker> workers,int index)
+        {
+            foreach(var w in workers)
+                if(w.SiteIndex==index && w.Task is Work.Out or Work.Processing or Work.FetchFood or Work.DeliverFood)
+                    return true;
+            return false;
+        }
+    }
+
     public partial class Town
     {
         static bool FoodSite(Site s) => s.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery;
@@ -14,10 +29,6 @@ namespace Hills
             return true;
         }
 
-        static bool Accepts(Site s,Good g) => s.Complete && !s.Suspended && s.Ready==Good.None &&
-            s.Stores[(int)g]==0 && (g==Good.Grain && s.Kind==Kind.Windmill ||
-            g==Good.Flour && s.Kind==Kind.Bakery && s.Stores[(int)Good.Bread]==0);
-
         // A job owns the receiver until delivery. No separate stock or reservation ledger.
         int Customer(Site source,Good good)
         {
@@ -27,13 +38,9 @@ namespace Hills
             for(int i=1;i<Sites.Count;i++)
             {
                 var s=Sites[i];
-                if(!Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product) || !GateReachable(s)) continue;
+                if(!FoodDelivery.Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product) || !GateReachable(s)) continue;
                 if(good==Good.Flour && Recipe && BakeBiscuits && Available(Good.Bread)>=4 && Available(Good.Biscuit)<6) continue;
-                bool busy=false;
-                foreach(var w in Workers)
-                    if(w.SiteIndex==i && w.Task is Work.Out or Work.Processing or Work.FetchFood or Work.DeliverFood)
-                        { busy=true; break; }
-                if(busy) continue;
+                if(FoodDelivery.Reserved(Workers,i)) continue;
                 float time=TravelTime(source.X,source.Z+1,s.X,s.Z+1);
                 if(time<0 || (i!=Priority && time>=shortest)) continue;
                 if(i==Priority) return i;
@@ -115,7 +122,7 @@ namespace Hills
         void CarryFood(Worker w)
         {
             var target=Sites[w.SiteIndex];
-            if(w.SiteIndex!=0 && (!Accepts(target,w.Product) || !GateReachable(target))) { w.GoHome(); return; }
+            if(w.SiteIndex!=0 && (!FoodDelivery.Accepts(target,w.Product) || !GateReachable(target))) { w.GoHome(); return; }
             if(w.Task==Work.FetchFood)
             {
                 var source=Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
@@ -155,7 +162,7 @@ namespace Hills
             {
                 if(w.Task is not (Work.FetchFood or Work.DeliverFood)) continue;
                 if(w.Adventurer || w.CartLog || !w.Freight.Empty || w.SiteIndex<0 || w.SiteIndex>=Sites.Count || w.Product is not (Good.Grain or Good.Flour or Good.Bread or Good.Biscuit)) return false;
-                if(w.SiteIndex!=0 && (!Accepts(Sites[w.SiteIndex],w.Product) || !targets.Add(w.SiteIndex))) return false;
+                if(w.SiteIndex!=0 && (!FoodDelivery.Accepts(Sites[w.SiteIndex],w.Product) || !targets.Add(w.SiteIndex))) return false;
                 if(w.Task==Work.FetchFood)
                 {
                     var s=Sites.Find(p=>p.X==w.PickupX && p.Z==w.PickupZ);

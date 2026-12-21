@@ -29,7 +29,7 @@ namespace Hills
             foreach(var site in sites)
                 foreach(var chest in site.Chests)
                     if(site.Floor[chest.Cell]==Furnishing.Store)
-                        count+=Worker.Total(chest.Slots,Item(good),false);
+                        count+=SlotInventory.Total(chest.Slots,Item(good),false);
             return count;
         }
 
@@ -52,7 +52,7 @@ namespace Hills
             foreach(var site in sites)
                 foreach(var chest in site.Chests)
                     if(site.Floor[chest.Cell]==Furnishing.Store)
-                        space+=Worker.Total(chest.Slots,Item(good),true);
+                        space+=SlotInventory.Total(chest.Slots,Item(good),true);
             return space;
         }
 
@@ -64,7 +64,7 @@ namespace Hills
             for(int pass=0;pass<2;pass++)
                 foreach(var site in sites)
                     foreach(var chest in site.Chests)
-                        if(site.Floor[chest.Cell]==Furnishing.Store && Worker.Fill(chest.Slots,ref part,pass==1)) return;
+                        if(site.Floor[chest.Cell]==Furnishing.Store && SlotInventory.Fill(chest.Slots,ref part,pass==1)) return;
             stock[(int)good]+=part.Count;
         }
 

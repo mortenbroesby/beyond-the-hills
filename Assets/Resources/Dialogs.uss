@@ -30,3 +30,12 @@
 .saves > .face, .pair { margin-bottom: 5px; }
 .dialog { background-color: #16272a; border-radius: 7px; border-width: 1.5px; border-color: #b7a072; }
 .screen-action:focus { border-width: 1px; border-color: #ffde97; border-radius: 5px; }
+.map-hud Button { position: absolute; -unity-text-align: middle-center; color: #efeddd; font-size: 15px; }
+.map-hud Label { -unity-text-align: middle-center; color: #efeddd; }
+.map-hud .hud-key { background-color: #1f373b; border-color: #76816f; border-width: 1px; border-radius: 5px; }
+.map-hud .hud-key:hover, .map-hud Button:focus, .map-hud #Speed:hover { background-color: #344f4f; border-color: #e1c78e; border-width: 1px; border-radius: 5px; }
+.map-hud .hud-key:hover > Label { color: #e1c78e; }
+.hud-border { border-radius: 7px; border-width: 1.5px; border-color: #b7a072; background-color: rgba(22,39,42,0.988); }
+.site-action { color: #efeddd; -unity-text-align: middle-center; }
+.site-action:disabled { background-color: #0f1a1d; color: #a3adbd; border-color: #76816f; }
+.site-action:focus { border-color: #ffde97; }

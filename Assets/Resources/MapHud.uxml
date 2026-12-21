@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="Header" picking-mode="Ignore">
+    <ui:Button name="Daily" />
+    <ui:Button name="Role" class="hud-key" />
+    <ui:Button name="Pause" />
+    <ui:Button name="Speed" />
+    <ui:Button name="Settings" />
+  </ui:VisualElement>
+  <ui:VisualElement name="Stocks" picking-mode="Ignore">
+    <ui:Button name="Planks" />
+    <ui:Button name="Stone" />
+    <ui:Button name="Bread" />
+    <ui:Button name="Beds" />
+  </ui:VisualElement>
+  <ui:VisualElement name="Toolbar" picking-mode="Ignore">
+    <ui:Button name="Build" class="hud-key" />
+    <ui:Button name="Road" class="hud-key" />
+    <ui:Button name="People" class="hud-key" />
+    <ui:Button name="Goods" class="hud-key" />
+    <ui:Button name="More" class="hud-key" />
+  </ui:VisualElement>
+</ui:UXML>
