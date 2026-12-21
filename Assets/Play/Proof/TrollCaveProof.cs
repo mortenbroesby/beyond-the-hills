@@ -368,13 +368,15 @@ namespace Hills
                     Advance(2);
                     CheckSpiders(1);
                     Meet(10,-10);
-
+                    Shot("MossTroll");
+                    break;
+                case 572:
                     Fight();
                     if(!town.TakeCaveOre()) throw new Exception("Collect vault ore");
                     Walk(12,-14);
                     Shot("CaveChest");
                     break;
-                case 572 when scenario=="vault":
+                case 573 when scenario=="vault":
                     if(!town.Cave.CanChallenge) throw new Exception("Missing wager");
                     Press("Challenge");
                     if(!offeringWager || town.Cave.Trial!=TrollCave.Challenge.Available)
@@ -384,7 +386,7 @@ namespace Hills
                     Press("Challenge");
                     Shot("VaultOffer");
                     break;
-                case 573 when scenario=="vault":
+                case 574 when scenario=="vault":
                     if(vaultFrame==0) Press("Risk 6");
                     if(Environment.GetEnvironmentVariable("VALLEY_VAULT_FRAMES")=="1")
                     {
@@ -410,7 +412,7 @@ namespace Hills
                     CheckCall("VaultRoar");
                     Shot("VaultQuake");
                     break;
-                case 574 when scenario=="vault":
+                case 575 when scenario=="vault":
                     StartValley(saved);
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
                     if(Quaternion.Angle(BossArm(),quakePose)>1) throw new Exception("Lost quake on restore");
@@ -434,12 +436,12 @@ namespace Hills
                     world.CaveFrame(town.Cave,0,reduced);
                     Shot("VaultClub");
                     break;
-                case 575 when scenario=="vault":
+                case 576 when scenario=="vault":
                     Advance(town.Cave.Enemy.Windup*.05f);
                     CheckCall("ClubThud");
                     Shot("VaultImpact");
                     break;
-                case 576 when scenario=="vault":
+                case 577 when scenario=="vault":
                     if(!town.CaveAction()) throw new Exception("Hit exposed boss");
                     Advance(.05f);
                     CheckCall("WardenGrunt");
@@ -451,13 +453,13 @@ namespace Hills
                         throw new Exception($"Defeat panel={panel} saved={saved.Town.Cave.Defeated} prize={saved.Town.Cave.Prize} ore={runa.Ore} at {runa.FootX},{runa.FootZ}");
                     Shot("CaveReturn");
                     break;
-                case 572:
+                case 573:
                     int coins=town.Coins;
                     Press("Take 12");
                     if(town.Coins!=coins+12 || !saved.Town.Cave.ChestOpen) throw new Exception("Cave coins");
                     Shot("CaveReward");
                     break;
-                case 573:
+                case 574:
                     StartValley(saved);
                     if(town.CaveAction() || town.Workers[town.Adventurer].Ore!=4)
                         throw new Exception("Repeat loot");
@@ -466,7 +468,7 @@ namespace Hills
                     ReadRumour(3);
                     Shot("CaveClear");
                     break;
-                case 574:
+                case 575:
                     BeginExpedition();
                     Walk(0,2);
                     if(!town.Cave.Active || town.Cave.Enemy!=null || town.Cave.Ore!=null)
