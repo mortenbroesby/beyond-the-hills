@@ -128,6 +128,11 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 
 ## Village economy roadmap · 1c
 
-- [ ] 1c.1 Derive site and village commitments with protected timber, dispatch, delivery, pause, recovery, cancellation and completion tests.
-- [ ] 1c.2 Show supply consequences before confirmation and open the project browser from Overview and preview. Preserve the plan on return and link to unfinished sites.
-- [ ] 1c.3 Verify the simulated outcomes, save and replay, both player layouts, strict validation and roadmap evidence. Keep public and owner acceptance separate.
+- [x] 1c.1 Derive site and village commitments with protected timber, dispatch, delivery, pause, recovery, cancellation and completion tests.
+- [x] 1c.2 Show supply consequences before confirmation and open the project browser from Overview and preview. Preserve the plan on return and link to unfinished sites.
+- [x] 1c.3 Verify the simulated outcomes, save and replay, both player layouts, strict validation and roadmap evidence. Keep public and owner acceptance separate.
+
+- Full `dotnet run --project Tests -c Release` passed (84 result lines). The focused `--projects` checks follow an actual windmill delivery, a restored carrier, pause, cancellation and recovery. The camp only counts after founding. Multiple supplier orders share one safeguard per supplier type.
+- Village Lab `run`, `compare` and `replay` on opening.json against the v170 simulation. All 40 days matched across four maps and two seeds on Hard, including dawn state fingerprints.
+- Mac Unity 6000.3.31f1 `projects`, `flows` and `supper` passed at 390×844 and 1280×720. The earlier preview pass also checked `orientation`. With lessons off, the [rotated windmill](../../../captures/Economy/MillCost.png) remains placeable during a shortfall. After save and restore, [one plank travels to the mill](../../../captures/Economy/CottagePlan.png) and the [paused cottage](../../../captures/Economy/PausedProject.png) stops competing. The scenario submits the bound controls, returns to the same plan and opens the mill. First production raised [empty stores](../../../captures/Economy/FirstProduction.png) to 24 portions on day two.
+- Strict OpenSpec validation (116/116), cumulative coverage and diff checks passed. The full phone proof rejected a foreign build checkpoint and restored the current one. See the PR for full-player results. Physical touch, public navigation and owner judgement remain separate. Next trace bread-chain delays in 2a.

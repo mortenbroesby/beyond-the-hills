@@ -33,18 +33,80 @@ namespace Hills
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y);
             Label(x+66,y-80,294,29,bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
                 BuildingName(blueprint)+"  ·  "+hint,blueprint==Kind.School?15:17,true,Gold);
-            int stone=Town.StoneCost(blueprint);
-            void Supply(float left,Good good,int need,string name)
+            var budget=town.Projects(blueprint);
+            string cost=budget.Proposal.Stone==0 ? "1 plank" : $"1 plank · {budget.Proposal.Stone} stone";
+            Label(x+64,y-51,196,25,"Cost · "+cost,15,true);
+            string Balance(int value) => value<0 ? $"{-value} short" : $"{value} left";
+            var left=budget.Left;
+            string result="Planks "+Balance(left.Planks);
+            if(budget.Proposal.Stone>0) result+=" · Stone "+Balance(left.Stone);
+            Label(x+6,y-26,260,26,result,15,true,left.Planks<0 || (budget.Proposal.Stone>0 && left.Stone<0) ? Gold : Cream);
+            if(Button(x+269,y-47,94,"Projects",size:15)) ShowProjects(blueprint);
+        }
+
+        Kind? projectPlan;
+        void ShowProjects(Kind? plan)
+        {
+            projectPlan=plan;
+            Open(Panel.Projects);
+        }
+
+        void ProjectReport(float x,float y,float width)
+        {
+            var report=town.Projects(projectPlan,page);
+            float col=width*.235f, first=width-2*col;
+            void Row(int row,string label,string planks,string stone,Color ink)
             {
-                int available=town.Available(good);
-                Icon(left,y-49,31,(int)good-1);
-                Label(left+31,y-50,114,32,$"{need} {name}  ·  {available} free",14,true,
-                    available<need ? Gold : Cream);
+                float top=y+row*26;
+                if(row%2==1) Box(new Rect(x,top,width,26),Walnut,3);
+                Label(x,top,first,26,label,15,true,ink);
+                Label(x+first,top,col,26,planks,16,true,ink);
+                Label(x+first+col,top,col,26,stone,16,true,ink);
             }
-            Supply(x+(stone>0 ? 64 : 136),Good.Plank,1,"plank");
-            if(stone>0) Supply(x+210,Good.Stone,stone,"stone");
-            bool missing=town.Available(Good.Plank)<1 || town.Available(Good.Stone)<stone;
-            if(missing) Label(x+8,y-21,354,24,"Work will wait for supplies",14,true,Gold);
+            void Amount(int row,string label,BuildingCost cost) =>
+                Row(row,label,cost.Planks.ToString(),cost.Stone.ToString(),Cream);
+            Row(0,$"{report.Active} active","Planks","Stone",Gold);
+            Amount(1,"Delivered",report.Delivered);
+            Amount(2,"On the way",report.Travelling);
+            Rule(x,y+79,width);
+            Amount(3,town.HallReady ? "In stores" : "In camp",report.Stock);
+            Amount(4,"Still to send",report.ToSend);
+            Amount(5,"Timber reserve",report.Timber);
+            if(projectPlan.HasValue) Amount(6,BuildingName(projectPlan.Value),report.Proposal);
+            else Label(x,y+156,width,26,"Paused sites excluded",14);
+            string Remaining(int n) => n<0 ? $"{-n} short" : n.ToString();
+            Row(7,"Left after orders",Remaining(report.Left.Planks),Remaining(report.Left.Stone),Gold);
+            Label(x,y+210,width,35,report.Timber.Planks>0 ? "Reserve protects the woodcutter and sawmill." :
+                "Delivered and travelling loads already paid for.",14);
+            Rule(x,y+247,width);
+            if(report.Index<0)
+            {
+                Label(x,y+263,width,52,"No buildings under construction",18,true,Gold);
+                Label(x,y+313,width,34,projectPlan.HasValue ? "Preview only · No order placed" : "Check costs before you build.",15);
+                if(Button(x,y+369,width,projectPlan.HasValue ? "Back to plan" : "Back to overview",true,size:16)) Back();
+                return;
+            }
+            var s=town.Sites[report.Index];
+            if(Button(x,y+258,48,"‹",false,page>0,24)) page--;
+            if(Button(x+width-48,y+258,48,"›",false,page+1<report.Count,24)) page++;
+            Label(x+48,y+253,width-96,30,BuildingName(s.Kind),17,true,Gold);
+            string state=s.Suspended ? "Paused" : "Active";
+            Label(x+48,y+280,width-96,24,$"{page+1} of {report.Count} · {state}",14);
+            void SiteRow(float top,string material,string here,string moving,string need,Color ink)
+            {
+                float cell=width/4;
+                Label(x,top,cell,21,material,14,true,ink);
+                Label(x+cell,top,cell,21,here,14,true,ink);
+                Label(x+2*cell,top,cell,21,moving,14,true,ink);
+                Label(x+3*cell,top,cell,21,need,14,true,ink);
+            }
+            var paid=report.SiteDelivered;
+            var moving=report.SiteTravelling;
+            var need=report.SiteToSend;
+            SiteRow(y+303,"","Here","Moving","Needed",Gold);
+            SiteRow(y+324,"Planks",paid.Planks.ToString(),moving.Planks.ToString(),need.Planks.ToString(),Cream);
+            SiteRow(y+345,"Stone",paid.Stone.ToString(),moving.Stone.ToString(),need.Stone.ToString(),Cream);
+            if(Button(x,y+370,width,"View site",true,size:16)) SelectSite(report.Index,true);
         }
     }
 }

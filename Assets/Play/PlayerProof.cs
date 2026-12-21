@@ -263,6 +263,87 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckProjects(int step)
+        {
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing button: "+caption));
+                RefreshScreen();
+            }
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.SetStock(Good.Stone,1);
+                PlaceMode(Kind.Windmill);
+                target=new Vector2Int(-5,0);
+                PreviewPlan(target.Value);
+                RotatePlan();
+                Shot("MillCost");
+            }
+            if(step==2)
+            {
+                Press("Projects");
+                if(town.Tutorial!=Lesson.Off || panel!=Panel.Projects || town.Projects(projectPlan).Left.Stone!=-1) throw new Exception("Forecast stone");
+                Shot("MillPlan");
+            }
+            if(step==3)
+            {
+                Press("Back to plan");
+                if(panel!=Panel.Map || tool!=Tool.Place || target!=new Vector2Int(-5,0) || planFacing!=1 ||
+                    town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Preserve plan");
+                Press("Build here");
+                if(town.Sites.Count!=2 || town.Sites[1].Facing!=1) throw new Exception("Place despite shortage");
+                Deselect();
+                Advance(.05f);
+                if(!Save() || saved.Town.Projects().Travelling.Planks!=1) throw new Exception("Save building cargo");
+                StartValley(saved);
+                PlaceMode(Kind.Cottage);
+                target=new Vector2Int(0,-5);
+                PreviewPlan(target.Value);
+                Shot("CottageCost");
+            }
+            if(step==4)
+            {
+                Press("Projects");
+                if(town.Projects(projectPlan).Left.Planks!=-1) throw new Exception("Timber protection");
+                Shot("CottagePlan");
+            }
+            if(step==5)
+            {
+                Press("×");
+                if(tool!=Tool.Place || target!=new Vector2Int(0,-5)) throw new Exception("Close to cottage");
+                Press("Build here");
+                if(town.Sites.Count!=3) throw new Exception("Cottage placement");
+                town.Suspend(2);
+                Deselect();
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Projects");
+                if(panel!=Panel.Projects || projectPlan.HasValue || town.Projects().Active!=1)
+                    throw new Exception("Active projects");
+                Shot("ActiveProjects");
+            }
+            if(step==6)
+            {
+                Press("›");
+                if(page!=1) throw new Exception("Browse paused sites");
+                Shot("PausedProject");
+            }
+            if(step==7)
+            {
+                Press("×");
+                if(panel!=Panel.Overview || Personal) throw new Exception("Return to Overview");
+                Press("Projects");
+                Press("View site");
+                if(site!=1 || panel!=Panel.Map || town.Sites.Count!=3) throw new Exception("Focus mill");
+                Shot("MillSite");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFlows(int step)
         {
             void Press(string caption)
@@ -323,6 +404,19 @@ namespace Hills
                 Press("×");
                 if(panel!=Panel.Overview || town.Day!=10 || town.DayTick!=Town.DaySeconds*20/4) throw new Exception("Reading changed time");
                 Shot("WeekEntry");
+            }
+            if(step==6)
+            {
+                Back();
+                BeginVillageProof(true);
+                Advance(3*Town.DaySeconds/4 + Town.SupperTick/20-1);
+                var food=town.Flow(0);
+                if(town.Day!=2 || town.Tutorial!=Lesson.Off || food.Opening!=0 || food.Net<=0 || food.Made!=food.Net)
+                    throw new Exception($"First harvest from empty stores: {food.Opening} to {food.Closing}, made {food.Made}");
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Trends");
+                Shot("FirstProduction");
             }
             return ProofAction.Hold;
         }
@@ -492,6 +586,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
                 "orientation" => (0,26),
@@ -641,6 +736,7 @@ namespace Hills
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
+                    "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
                     "orientation" => CheckOrientation(frame),

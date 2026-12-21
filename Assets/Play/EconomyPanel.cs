@@ -42,7 +42,8 @@ namespace Hills
             Label(x,y+280,width,25,carried>0 ? $"Bread in transit · {carried} excluded" : "Each loaf feeds two · Other food feeds one",15);
             Rule(x+12,y+314,width-24);
             string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
-            Label(x,y+319,width,42,result,17,true,Gold);
+            Label(x,y+319,width-110,44,result,16,true,Gold);
+            if(Button(x+width-104,y+319,104,"Projects",size:15)) { ShowProjects(null); return; }
             float third=(width-8)/3;
             if(Button(x,y+372,third,"Goods",size:15)) Open(Panel.Goods);
             if(Button(x+third+4,y+372,third,"Trends",true,size:15)) { trendAge=0; Open(Panel.Trends); }
