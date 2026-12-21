@@ -176,8 +176,8 @@ namespace Hills
             float span=(HalfWidth+HalfDepth)*.707107f;
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
-            ShowHost(ref surveyor,room.SurveyorPresent,3,"Surveyor");
-            ShowHost(ref merchant,room.Merchant,5,"Merchant");
+            ShowHost(ref surveyor,room.SurveyorPresent,10,"Surveyor");
+            ShowHost(ref merchant,room.Merchant,11,"Merchant");
             var foot=RoomPoint(room.Feet);
             if(dt<=0) roomWalker.localPosition=foot;
             Vector3 step=foot-roomWalker.localPosition;

@@ -85,6 +85,14 @@ namespace Hills
             }
             Oval(coat,.053f,.68f,.102f,.022f,.012f,.019f,gold);
             Oval(coat,.053f,.655f,.102f,.015f,.024f,.013f,hair);
+
+            // Fit the mantle under the new jaw, keeping the hem and bag at hip level.
+            for(int i=cloakStart;i<rest.Count;i++)
+            {
+                var point=rest[i];
+                float upper=SmoothStep(0,1,InverseLerp(.50f,.80f,point.y));
+                rest[i]=new Vector3(point.x*.93f,point.y-.092f*upper,point.z);
+            }
         }
     }
 }

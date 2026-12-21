@@ -529,9 +529,11 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 **3D clearing** · [Marta, the hall and three firs](captures/HallGrove.png) · [Felling a fir](captures/FirWork.png) · [Proof and depth checks](openspec/changes/model-hall-and-firs/tasks.md). Switch to Runa and zoom out slightly to see the grove in front of the hall. The [eight residents](captures/PaintedFolk.png), hall, managed firs and bridge use 3D geometry. Workshops still use illustrated surfaces. See the [camera checks](openspec/changes/rotate-village/tasks.md) and [first harvest trial](openspec/changes/try-resident-harvest/tasks.md).
 
-**Adult resident models** · [All eight at one scale](captures/VillageCast.jpg) · [Marta in portrait](captures/ResidentPortrait.png) · [Walking and carrying](captures/ResidentHeadings.gif) · [Checks and limitations](openspec/changes/refine-village-detail/tasks.md). These are staged player captures. The menu portraits still use the illustrated sheets.
+**[Meet the valley](captures/ValleyCast.jpg)** · Four builds and twelve individual designs share Marta’s rig. Compare the eight founding villagers, Astrid, Runa, the surveyor and the merchant. [Rebuild the models and check the lineup](openspec/changes/shape-cozy-cast/tasks.md).
 
-**Earlier Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/model-marta/tasks.md). These are staged close-ups from the Mac player. The other seven residents now use the same rig. Earlier captures below show the pre-trial baseline.
+**Earlier adult resident models** · [All eight at one scale](captures/VillageCast.jpg) · [Marta in portrait](captures/ResidentPortrait.png) · [Walking and carrying](captures/ResidentHeadings.gif) · [Checks and limitations](openspec/changes/refine-village-detail/tasks.md). These are staged player captures. The menu portraits still use the illustrated sheets.
+
+**Earlier Marta prototype** · [Eight headings with and without timber](captures/MartaBearings.gif) · [Prototype checks](openspec/changes/archive/2026-12-21-model-marta/tasks.md). These are staged close-ups from the Mac player. The other seven residents now use the same rig. Earlier captures below show the pre-trial baseline.
 
 [Cottage foundation](captures/Foundation.png) · [Timber frame](captures/TimberFrame.png) · [Enclosure](captures/Enclosure.png) · [Finished cottage](captures/FinishedCottage.png)
 
