@@ -5,8 +5,9 @@ namespace Hills
     // One floor shared by the renderer, tap routes, steering and checkpoint checks.
     public static class CaveTrail
     {
-        public const int Radius=22, Side=Radius*2+1;
-        public const int SpringX=-12, SpringZ=-6, ChestX=12, ChestZ=-15, StartZ=15;
+        public const int Radius=46, Side=Radius*2+1;
+        public const int SpringX=-12, SpringZ=-6, ChestX=12, ChestZ=-38, StartZ=15;
+        public const int WardenX=ChestX-2, WardenZ=ChestZ+5;
         static readonly bool[] floor=new bool[Side*Side];
         static readonly int[] offsets={1,-1,Side,-Side};
         public static int Cell(float x,float z) => ((int)Math.Round(z)+Radius)*Side+(int)Math.Round(x)+Radius;
@@ -40,6 +41,11 @@ namespace Hills
             Carve(3.6f,(-12,-6),(-11,-7));
             Carve(2,(-1,1),(-4,-5),(0,-9));
             Carve(5,(10,-9),(12,-13));
+            // An unguarded outer gallery joins the old ore route before the throat.
+            Carve(2.1f,(1,15),(21,15),(21,-18),(12,-18));
+            Carve(3.5f,(20,3),(22,1));
+            Carve(1.1f,(14,-18),(14,-33));
+            Carve(5,(10,-32),(12,-36));
         }
 
         // Flood from the destination only on a new tap. The route is disposable on restore.

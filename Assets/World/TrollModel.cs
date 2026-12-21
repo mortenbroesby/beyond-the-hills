@@ -54,7 +54,7 @@ namespace Hills
             }
         }
 
-        static readonly Color Hide=Dye(0x89986c),Mane=Dye(0x3e4335),Ivory=Dye(0xffe6aa);
+        static readonly Color Hide=Dye(0x718362),Mane=Dye(0x3e4335),Ivory=Dye(0xffe6aa);
 
         internal Mesh Venom()
         {
@@ -168,8 +168,8 @@ namespace Hills
         {
             void Shape(float x,float y,float z,float w,float h,float d,Color c,float roll=0) =>
                 Nodule(new Vector3(x,y,z),new Vector3(w,h,d),c,false,roll);
-            var ridge=Dye(0x637556);
-            var lip=Dye(0x82795a);
+            var ridge=Dye(0x384837);
+            var lip=Dye(0x675046);
             Contour(Hide,(.46f,0,0,.32f,.26f),(.76f,0,0,.38f,.31f),
                 (.97f,0,-.02f,.43f,.35f),(1.29f,0,-.04f,.61f,.41f),
                 (1.45f,0,-.07f,.54f,.39f),(1.64f,0,-.04f,.29f,.26f),(1.7f,0,0,0,0));
@@ -205,15 +205,23 @@ namespace Hills
                 Shape(s*.4f,1.594f,.28f,.116f,.039f,.028f,lip,s*29);
                 Shape(s*.213f,1.46f,.524f,.113f,.094f,.109f,Hide,s*32);
                 Shape(s*.144f,1.571f,.605f,.086f,.056f,.048f,Mane);
-                Shape(s*.144f,1.566f,.644f,.047f,.032f,.024f,Gold);
-                Shape(s*.14f,1.566f,.665f,.017f,.026f,.011f,Iron);
+                Shape(s*.144f,1.566f,.644f,.063f,.038f,.032f,Dye(0xff8024));
+                Shape(s*.14f,1.566f,.676f,.014f,.027f,.011f,Iron);
                 Shape(s*.149f,1.64f,.578f,.167f,.066f,.083f,ridge,s*19);
                 Shape(s*.073f,1.443f,.786f,.031f,.019f,.019f,Mane);
-                Contour(Ivory,(1.287f,s*.142f,.657f,.022f,.021f),(1.33f,s*.158f,.702f,.039f,.036f),
-                    (1.409f,s*.18f,.709f,.02f,.021f),(1.457f,s*.182f,.69f,0,0));
+                Contour(Ivory,(1.287f,s*.142f,.657f,.022f,.021f),(1.33f,s*.158f,.702f,.058f,.056f),
+                    (1.445f,s*.203f,.73f,.033f,.032f),(1.53f,s*.18f,.697f,0,0));
+                // Overlapping dark hackles rise towards the neck on both shoulders.
+                for(int i=0;i<4;i++)
+                {
+                    float x=s*(.22f+.116f*i),y=1.56f-.052f*i;
+                    Contour(i%2==0 ? ridge : Mane,(y-.39f,x,-.32f,0,0),
+                        (y-.12f,x,-.26f,.139f,.21f),(y,x,-.21f,.113f,.16f),
+                        (y+.188f,x+s*.096f,-.345f,0,0));
+                }
                 Contour(Ivory,(1.688f,s*.217f,.165f,.114f,.127f),(1.825f,s*.311f,.154f,.098f,.105f),
                     (1.936f,s*.386f,.132f,.069f,.073f),(2.035f,s*.402f,.149f,.039f,.04f),
-                    (2.13f,s*.38f,.205f,0,0));
+                    (2.21f,s*.34f,.273f,0,0));
             }
             // Broken moss crest runs down the spine between the shoulder blades.
             for(int i=0;i<7;i++)
@@ -239,6 +247,14 @@ namespace Hills
             {
                 Log(new Vector3(0,-.76f,-.16f),new Vector3(0,-.76f,.89f),.064f,Pine,Heart);
                 Log(new Vector3(0,-.76f,.51f),new Vector3(0,-.76f,1.02f),.163f,Bark,Heart);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*PI/3;
+                    var edge=new Vector3(Cos(a),Sin(a),0);
+                    var centre=new Vector3(0,-.76f,.76f);
+                    Nodule(centre+edge*.18f,new Vector3(.055f,.055f,.116f),Iron,
+                        Quaternion.FromToRotation(Vector3.forward,edge),true);
+                }
                 for(int i=0;i<2;i++)
                     Log(new Vector3(0,-.76f,.555f+.334f*i),new Vector3(0,-.76f,.626f+.334f*i),.179f,Iron,Iron);
             }

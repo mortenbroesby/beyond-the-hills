@@ -10,7 +10,7 @@ RATE = 24000
 
 def call(name, length, pitch, fall, flutter):
     noise = Random(name)
-    phase = low = previous = 0
+    phase = low = previous = throat_low = 0
     samples = []
     for i in range(round(length * RATE)):
         t = i / RATE
@@ -19,9 +19,24 @@ def call(name, length, pitch, fall, flutter):
         low += .13 * (air - low)
         envelope = min(1, t * 55) * (1 - u**3)
         if name == 'SpiderHiss':
-            # A burst of mandible clicks above a falling hiss.
-            click = exp(-48 * (t % .087))
-            value = (air - previous) * (.16 + .34 * click) + .36 * click * sin(9200 * t)
+            # Accelerating jaw snaps break into a rasping, descending shriek.
+            snap = sum(exp(-68 * (t - onset)) for onset in
+                       (.012, .123, .21, .274, .32, .356) if t >= onset)
+            phase += 2*pi*(710 + 440*sin(pi*u**.56) + 115*sin(82*t) + 175*low)/RATE
+            rasp = sin(phase + 1.4*sin(.49*phase)) + .44*sin(phase*2.03)
+            hiss = (air - previous)*(.17 + .31*sin(pi*u))
+            value = tanh(hiss + snap*(.81*sin(phase*2.7) + .62*air)
+                         + .34*rasp*min(1, t*4)*(.72 + .28*sin(177*t)))
+        elif name == 'TrollGrowl':
+            # A guttural intake, then a broken growl with a second low register.
+            hz = pitch + fall*(1-u) + 48*exp(-95*(t-.17)**2) + 9*sin(31*t) + 28*low
+            phase += 2*pi*hz/RATE
+            teeth = sin(phase*3 + .8*sin(phase*.52)) + .52*sin(phase*6.04)
+            breath = low*(1.9 + .85*sin(phase)) + .16*air
+            pulse = .76 + .16*sin(flutter*t + 1.3*sin(24*t)) + .08*sin(phase*.48)
+            raw = pulse*tanh(.85*sin(phase) + .62*sin(.508*phase) + .54*teeth + breath)
+            throat_low += .18 * (raw - throat_low)
+            value = 1.15 * throat_low + .08 * air * pulse
         else:
             # Irregular vocal pulses, a resonant throat and breath.
             hz = pitch + fall * (1 - u) + 6 * sin(27 * t) + 16 * low
@@ -67,8 +82,8 @@ def write(name, samples):
 
 
 if __name__ == '__main__':
-    call('TrollGrowl', .54, 72, 58, 95)
-    call('SpiderHiss', .56, 0, 0, 0)
+    call('TrollGrowl', .68, 51, 41, 79)
+    call('SpiderHiss', .76, 0, 0, 0)
     call('WardenSnarl', .55, 160, -80, 56)
     call('VaultRoar', .95, 55, 40, 74)
 

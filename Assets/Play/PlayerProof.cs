@@ -624,6 +624,7 @@ namespace Hills
                 "copper" => (0,19),
                 "map-dungeon" => (0,5),
                 "troll-cave" => (562,576),
+                "warden-pass" => (562,569),
                 "vault" => (562,578),
                 "crew" => (389,393),
                 "studies" => (483,503),

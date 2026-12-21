@@ -14,7 +14,9 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
-**Moss troll · owner trial.** Look for a low jaw, swept horns and a forward lean on the [second trail](captures/MossTroll.png). The [first guard](captures/TrollGuardPortrait.png) should carry its weight through bent knees with a clear club silhouette. Keep the olive hide and iron bands distinct from the larger blue-green vault warden.
+**Warden’s pass · owner trial.** The red diamonds lead through a [stone throat](captures/WardenPass.png) into the [warden’s hall](captures/WardenHall.png). Check the idle silhouette before the wager.
+
+**Moss troll · owner trial.** Look for long tusks, amber eyes and raised dark hackles on the [second trail](captures/MossTroll.png). The [first guard](captures/TrollGuardPortrait.png) should carry its weight through bent knees with a clear club silhouette. Keep the olive hide and iron bands distinct from the larger blue-green vault warden.
 
 **Cave spider · owner trial.** Use the [wolf spider](https://australian.museum/learn/animals/spiders/wolf-spiders/) as a guide for stance and eye placement. Keep the cave character material, plum body and simple copper markings. Check the tapered legs and amber eyes in [portrait](captures/CaveSpider.png) and [landscape with reduced motion](captures/CaveSpiderWide.png). Check the stripes beside the green pool from the [other bearing](captures/VenomPool.png).
 
