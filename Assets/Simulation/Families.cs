@@ -102,6 +102,11 @@ namespace Hills
             return true;
         }
 
+        public Study GrowthStudy() => BedGoal switch {
+            12=>Study.Milling, 16=>Study.Joinery, 24=>Study.Handcarts, 32=>Study.Hospitality,
+            _=>throw new InvalidOperationException("Choose a bed goal first")
+        };
+
         public int GoalDiners => Math.Max(Villagers,BedGoal);
         public int GoalSuppers => FullSuppers(GoalDiners,false);
         public int MissingLoaves(int diners) => Math.Max(0,StoredLoavesNeeded(diners)-Available(Good.Bread));

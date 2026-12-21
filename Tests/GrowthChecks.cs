@@ -126,13 +126,18 @@ static class GrowthChecks
         Check(replayed && peak<=.28f,"Check ordinary arrivals and save recovery");
     }
 
-    static void Build(Town t)
+    internal static void Build(Town t,int beds=32)
     {
         if(t.Sites.Any(s=>!s.Complete)) return;
         var kind=new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,Kind.Bakery,Kind.Cottage}
             .First(k=>k==Kind.Cottage || !t.Sites.Any(s=>s.Kind==k));
         if(t.Villagers>=24 && t.Sites.Count(s=>s.Kind==Kind.Bakery)<2) kind=Kind.Bakery;
-        if((t.SparePlanks<1 && kind!=Kind.Woodcutter && kind!=Kind.Sawmill) || (kind==Kind.Cottage && t.Beds>=32)) return;
+        if((t.SparePlanks<1 && kind!=Kind.Woodcutter && kind!=Kind.Sawmill) || (kind==Kind.Cottage && t.Beds>=beds)) return;
+        Place(t,kind);
+    }
+
+    internal static void Place(Town t,Kind kind)
+    {
         for(int r=4;r<=34;r++)
             for(int x=-r;x<=r;x++)
                 for(int z=-r;z<=r;z++)
