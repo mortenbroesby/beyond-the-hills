@@ -437,7 +437,7 @@ namespace Hills
                 }
                 EndShift();
                 SpaceWorkers(false);
-                if (Available(Good.Bread) >= 4) Recipe = true;
+                if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
                 ScheduleWork();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.

@@ -13,6 +13,24 @@ static class SettlementChecks
         if (!ok) throw new Exception(issue);
     }
 
+    static void CheckStorageSpace()
+    {
+        var sites=new List<Site> { new Site { Kind=Kind.Hall,Complete=true } };
+        var supply=new HallSupply(new int[8],sites,new List<Worker>(),new List<Recovery>());
+        var hall=sites[0];
+        hall.Furnish();
+        var last=hall.Chests[^1];
+        foreach(var chest in hall.Chests)
+            Array.Fill(chest.Slots,new PackSlot {Good=Good.Log,Count=ProductionCatalog.Item(Good.Log).Stack});
+        Check(!supply.HasSpace(Good.Log) && !supply.HasSpace(Good.Bread),"Full public stores");
+        last.Slots[^1].Count--;
+        Check(supply.HasSpace(Good.Log) && !supply.HasSpace(Good.Bread),"One partial stack at the end");
+        last.Slots[^1]=default;
+        Check(supply.HasSpace(Good.Bread),"Last slot empty");
+        hall.Floor[last.Cell]=Furnishing.Chest;
+        Check(!supply.HasSpace(Good.Bread),"Exclude private chest");
+    }
+
     // No Town or running clock is needed to challenge the decision rules.
     static void CheckPlanner()
     {
@@ -147,6 +165,7 @@ static class SettlementChecks
 
     public static void Verify()
     {
+        CheckStorageSpace();
         CheckPlanner();
         CheckConstructionChanges();
         CheckTickOutcomes();

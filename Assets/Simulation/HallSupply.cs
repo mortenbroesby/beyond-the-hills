@@ -45,14 +45,21 @@ namespace Hills
             }
         }
 
-        public int SpaceFor(Good good)
+        public bool HasSpace(Good good) => SpaceFor(good,true)>0;
+
+        public int SpaceFor(Good good) => SpaceFor(good,false);
+
+        int SpaceFor(Good good,bool firstMatch)
         {
             if(!sites[0].Complete) return Math.Max(0,4-stock[(int)good]);
             int space=0;
             foreach(var site in sites)
                 foreach(var chest in site.Chests)
                     if(site.Floor[chest.Cell]==Furnishing.Store)
+                    {
                         space+=SlotInventory.Total(chest.Slots,Item(good),true);
+                        if(firstMatch && space>0) return space;
+                    }
             return space;
         }
 
