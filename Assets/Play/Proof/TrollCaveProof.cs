@@ -1,6 +1,7 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -8,6 +9,12 @@ namespace Hills
     {
         ProofAction CheckTrollCave()
         {
+            void Press(string caption)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(caption));
+                RefreshScreen();
+            }
             void Walk(int x,int z)
             {
                 CaveTap(world.CavePixel(x,z));
@@ -93,18 +100,53 @@ namespace Hills
                     break;
                 case 570:
                     Walk(0,-9);
-                    Meet(10,-10);
-                    Shot("TrollVault");
+                    var spider=town.Cave.Guards[3];
+                    for(int i=0;i<50 && spider.Windup<10;i++) town.Tick(.05f);
+                    Advance(.05f);
+                    if(spider.Windup==0) throw new Exception("Venom warning");
+                    Shot("CaveSpider");
                     break;
                 case 571:
+                    int purse=town.Coins;
+                    UseSpearOrCollect();
+                    Advance(.45f);
+                    UseSpearOrCollect();
+                    if(town.Coins!=purse+3) throw new Exception("Spider bounty");
+                    Advance(2);
+                    Meet(10,-10);
+
                     Fight();
                     if(!town.TakeCaveOre()) throw new Exception("Collect vault ore");
                     Walk(12,-14);
                     Shot("CaveChest");
                     break;
+                case 572 when scenario=="vault":
+                    if(!town.Cave.CanChallenge) throw new Exception("Missing wager");
+                    Press("Challenge");
+                    if(!offeringWager || town.Cave.Trial!=TrollCave.Challenge.Available)
+                        throw new Exception("Wager must wait for confirmation");
+                    Press("Cancel");
+                    if(offeringWager || !town.Cave.CanChallenge) throw new Exception("Cancel wager");
+                    Press("Challenge");
+                    Shot("VaultOffer");
+                    break;
+                case 573 when scenario=="vault":
+                    Press("Risk 6");
+                    Advance(1.75f);
+                    if(!town.Cave.Enemy.Quake || town.Cave.Enemy.Windup==0 || town.CanCaveGuard)
+                        throw new Exception("Quake warning");
+                    if(!Save()) throw new Exception("Warden checkpoint");
+                    Shot("VaultQuake");
+                    break;
+                case 574 when scenario=="vault":
+                    StartValley(saved);
+                    if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
+                    Back();
+                    if(!saved.Town.ValidCave() || saved.Town.Cave.Prize!=6) throw new Exception("Vault retreat");
+                    break;
                 case 572:
                     int coins=town.Coins;
-                    UseSpearOrCollect();
+                    Press("Take 12");
                     if(town.Coins!=coins+12 || !saved.Town.Cave.ChestOpen) throw new Exception("Cave coins");
                     Shot("CaveReward");
                     break;

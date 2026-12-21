@@ -420,6 +420,7 @@ namespace Hills
                 "daylight" => (0,10),
                 "interiors" => (0,82),
                 "troll-cave" => (562,575),
+                "vault" => (562,575),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)

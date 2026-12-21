@@ -209,9 +209,11 @@ Guide Runa, open **Tools → Rumours**, turn to **4 / 4** and choose **Follow th
 2. Watch for the [raised club and red circle](captures/TrollGuard.png). Move out before the blow lands or raise **Guard** (**G**) just before impact. A successful block gives you a brief **Counter** for double damage. Tap **Thrust** or press **F** in reach. Guard and thrust each cost 20 stamina. Rest between strikes to recover.
 3. Pick up [two ore](captures/TrollOre.png) from each fallen troll. Leave it and return later if your pack is full.
 4. At the [branch](captures/CaveFork.png), follow blue stones toward the [hidden spring](captures/CaveSpring.png) and **Drink** to recover. Gold leads toward the treasure hall. The galleries loop back, so you can explore in either order.
-5. Defeat both trolls and approach the [treasure chest](captures/CaveChest.png). **Open chest** awards 12 coins once. Spend them at the trading post.
+5. Watch for two [jade spiders](captures/CaveSpider.png) on the side trails. Their venom lands where the circle first appeared. Keep moving to dodge, or time a guard and close in for a counter. Each spider pays 3 coins once. You can bypass both.
+6. Defeat both trolls and approach the [treasure chest](captures/CaveChest.png). **Take 12** pays immediately. **Challenge** shows the [warden’s terms](captures/VaultOffer.png). Cancel freely or choose **Risk 6** to awaken him. He alternates a [ground quake](captures/VaultQuake.png) with a club strike. Run clear of the quake even if your guard is up. Block the club and counter.
+7. Return to the chest to collect 24 coins for a victory or 6 if you fell or retreated during the challenge. The choice is final once you take the safe payout or confirm the challenge. The warden can never take coins from your purse.
 
-**Retreat** returns Runa to the arch. A defeat also sends her outside with her belongings. She recovers on re-entry. Defeated trolls stay down, surviving trolls recover and unclaimed ore waits inside. A saved fight resumes paused. The [dungeon vision](openspec/changes/explore-troll-cave/design.md) describes later ideas for swords, practice and new destinations.
+**Retreat** returns Runa to the arch. A defeat also sends her outside with her belongings. She recovers on re-entry. Defeated monsters stay down and unclaimed ore waits inside. Surviving trolls and spiders recover on re-entry. A saved fight resumes paused. The [dungeon vision](openspec/changes/explore-troll-cave/design.md) describes later ideas for swords, practice and new destinations.
 
 ### Risk the ruins
 

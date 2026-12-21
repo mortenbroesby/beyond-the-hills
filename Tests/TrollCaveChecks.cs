@@ -61,6 +61,7 @@ static class TrollCaveChecks
             Step(9);
             Check(c.Ore!=null && !c.ChestOpen,"Drop");
         }
+        Check(t.Cave.Guards.Length==5 && t.Cave.Enemy==null,"Five encounters and safe arrival");
         Check(!t.CaveMove(21,21) && !t.CaveMove(12,-15) && !t.CaveAction(),"Walls, chest and safe entrance");
         Check(t.CaveMove(-12,-6),"Start distant tap");
         t.Tick(.05f,1,0);
@@ -102,7 +103,17 @@ static class TrollCaveChecks
         t.Cave.Health=75;
         Walk(-12,-6);
         Check(t.CaveAction() && t.Cave.Health==100,"Drink");
+        Check(t.Cave.Guards[2].Health==2,"Bypass the spring spider");
         Walk(0,-9);
+        var spider=t.Cave.Guards[3];
+        for(int i=0;i<48 && spider.Windup==0;i++) Step(1);
+        int purse=t.Coins;
+        Check(spider.Windup>0 && t.Cave.Health==100,"Ranged tell");
+        Step(Math.Max(0,spider.Windup-6));
+        Check(t.CaveGuard(),"Guard venom");
+        Step(7);
+        Check(t.Cave.Health==100 && t.CaveAction() && spider.Health==0 && t.Coins==purse+3,"Counter and collect spider bounty");
+        Step(24);
         Meet(10,-10);
         Fight();
         Check(t.TakeCaveOre() && hero.Ore==4,"Second ore");
@@ -110,7 +121,50 @@ static class TrollCaveChecks
         int coins=t.Coins;
         Check(!t.CaveAction(),"Out of range");
         Walk(12,-14);
-        Check(t.CaveAction() && t.Coins==coins+12 && !t.CaveAction(),"Chest once");
+        var choice=Restore(t);
+        Check(t.CaveAction() && t.Coins==coins+12 && !t.CaveAction() && !t.ChallengeVault(),"Chest once");
+        var safe=t;
+        t=Restore(choice);
+        Check(t.ChallengeVault() && !t.ChallengeVault() && !t.CaveAction(),"Explicit wager locks chest");
+        var broken=Restore(t);
+        broken.Cave.ChestOpen=true;
+        Check(!broken.ValidCave(),"No paid challenge checkpoint");
+        t.LeaveCave();
+        Check(t.Coins==coins && t.Cave.Prize==6 && t.EnterCave(),"Retreat costs only unclaimed loot");
+        Walk(12,-14);
+        Check(!t.ChallengeVault() && t.CaveAction() && t.Coins==coins+6,"Reduced payout once");
+        t=choice;
+        Check(t.ChallengeVault(),"Challenge");
+        Step(35);
+        t=Restore(t);
+        var boss=t.Cave.Guards[TrollCave.Warden];
+        Check(boss.Windup>0 && boss.Quake && !t.CaveGuard(),"Restored unblockable quake");
+        var lose=Restore(t);
+        for(int i=0;i<16;i++) t.Tick(.05f,1,0);
+        Step(8);
+        Check(t.Cave.Health==100,"Run out of quake");
+        Check(t.CaveMove(10,-10),"Approach guardian");
+        for(int i=0;i<120 && boss.Windup==0;i++) Step(1);
+        Check(!boss.Quake && boss.Windup>0,"Alternating club");
+        Step(boss.Windup-9);
+        Check(t.CaveGuard() && t.Cave.GoalX==t.Cave.X && t.Cave.GoalZ==t.Cave.Z,"Guard stops approach");
+        Step(9);
+        Check(boss.Counter>0,"Parry club");
+        for(int i=0;i<5;i++)
+        {
+            for(int wait=0;wait<25 && t.Cave.Stamina<20;wait++) Step(1);
+            Check(t.CaveAction(),$"Spear {i} hp={boss.Health} stamina={t.Cave.Stamina} distance={boss.Range(t.Cave.X,t.Cave.Z)} hero={t.Cave.Health} counter={boss.Counter}");
+            Step(9);
+        }
+        Check(t.Cave.Trial==TrollCave.Challenge.Won && t.Cave.Prize==24,"Victory");
+        Walk(12,-14);
+        Check(t.CaveAction() && t.Coins==coins+24 && !t.CaveAction(),"Double payout once");
+        t=Restore(t);
+        Check(!t.ChallengeVault() && !t.CaveAction() && t.Cave.Guards[3].Health==0 && t.Coins==coins+24,"No repeat challenge or bounty");
+        t=lose;
+        Step(300);
+        Check(t.Cave.Defeated && t.Coins==coins && t.Cave.Prize==6,"Defeat protects purse");
+        t=safe;
         t=Restore(t);
         Walk(0,15);
         t.LeaveCave();

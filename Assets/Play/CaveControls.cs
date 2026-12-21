@@ -4,6 +4,8 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        bool offeringWager;
+        float bountyUntil;
         void BeginExpedition()
         {
             if(!town.EnterCave()) return;
@@ -13,6 +15,8 @@ namespace Hills
 
         void ShowExpedition(bool restoring)
         {
+            offeringWager=false;
+            bountyUntil=0;
             Deselect();
             Open(Panel.Cave);
             // Never start a fight on fast-forward or take a hit during restore.
@@ -26,11 +30,13 @@ namespace Hills
 
         void EndExpedition()
         {
+            bool lost=town.Cave.Trial==TrollCave.Challenge.Fighting ||
+                (town.Cave.Defeated && town.Cave.Trial==TrollCave.Challenge.Lost && !town.Cave.ChestOpen);
             town.LeaveCave();
             world.HideCave();
             Map();
             paused=false;
-            if(Save()) Notice(town.Cave.Defeated ? "Driven back · Your pack is safe" :
+            if(Save()) Notice(lost ? "6 coins remain in the chest" : town.Cave.Defeated ? "Driven back · Your pack is safe" :
                 town.Cave.ChestOpen ? "Troll cave cleared" : "Back at the arch · Progress saved");
         }
 
@@ -46,8 +52,19 @@ namespace Hills
 
         void UseSpearOrCollect()
         {
-            if(paused || !town.CaveAction()) return;
-            if(town.Cave.Thrust==0 || town.Cave.Enemy==null) Save();
+            if(paused || offeringWager) return;
+            int coins=town.Coins;
+            if(!town.CaveAction()) return;
+            if(town.Coins>coins && !town.Cave.AtVault) bountyUntil=Time.unscaledTime+2;
+            else bountyUntil=0;
+            if(town.Cave.Thrust==0 || town.Cave.Enemy==null || town.Coins!=coins) Save();
+        }
+
+        void WakeWarden()
+        {
+            if(paused || !offeringWager || !town.ChallengeVault()) return;
+            offeringWager=false;
+            Save();
         }
 
         void CaveMeter(float x,string label,int amount,Color fill)
@@ -70,23 +87,43 @@ namespace Hills
 
             WalkControls();
             var enemy=c.Enemy;
-            bool full=c.Ore!=null && town.Workers[town.Adventurer].OreRoom<2;
+            bool full=enemy==null && !c.AtVault && c.Ore!=null && town.Workers[town.Adventurer].OreRoom<2;
             string hint=paused ? "Paused · Resume when ready" :
                 full ? "Pack full · You can return for ore" : c.Hint;
-            if(enemy!=null && !paused) hint=$"Troll {enemy.Health}/3   ·   "+hint;
+            if(!c.CanChallenge || paused) offeringWager=false;
+            if(enemy!=null && !paused) hint=$"{enemy.Name} {enemy.Health}/{enemy.Maximum}   ·   "+hint;
+            else if(!paused && !c.AtVault && !c.NearSpring && Time.unscaledTime<bountyUntil) hint="Spider bounty · +3 coins";
             HudPanel(x,86,374,32);
             Label(x,86,374,31,hint,15,true,enemy?.Windup>0 ? new Color32(255,172,140,255) : Cream);
             float right=W-14;
+            if(c.CanChallenge && !paused)
+            {
+                if(offeringWager)
+                {
+                    HudPanel(right-218,y-84,218,78);
+                    Label(right-216,y-81,214,24,"Wake the vault warden?",16,true,Gold);
+                    Label(right-216,y-57,214,24,"Win · 24 coins",15,true);
+                    Label(right-216,y-35,214,24,"Fall or retreat · 6 coins",15,true);
+                    if(Button(right-210,y,92,"Cancel",false,true,16,58)) offeringWager=false;
+                    else if(Button(right-110,y,110,"Risk 6",true,true,17,58)) WakeWarden();
+                }
+                else
+                {
+                    if(Button(right-214,y,111,"Challenge",false,true,16,58)) offeringWager=true;
+                    else if(Button(right-96,y,96,"Take 12",true,true,16,58)) UseSpearOrCollect();
+                }
+                return;
+            }
             if(enemy!=null)
             {
                 if(Button(right-207,y,94,Input.touchSupported ? "Guard" : "Guard G",false,
-                    !paused && c.Ready && c.Stamina>=20,16,58)) town.CaveGuard();
+                    !paused && town.CanCaveGuard,16,58)) town.CaveGuard();
             }
-            if(c.Ore!=null && Button(right-112,y,112,"Take ore",true,!paused && !full && c.Ready,17,58))
+            if(c.Ore!=null && enemy==null && !c.AtVault && Button(right-112,y,112,"Take ore",true,!paused && !full && c.Ready,17,58))
             {
                 if(town.TakeCaveOre()) Save();
             }
-            else if(c.Ore==null && (enemy!=null || c.NearChest || c.NearSpring))
+            else if(enemy!=null || c.AtVault || c.NearSpring)
             {
                 string action=c.ActionLabel;
                 if(enemy!=null && !Input.touchSupported) action+=" F";

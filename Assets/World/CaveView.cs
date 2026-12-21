@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        Transform cavern,caveHero,caveSpear,caveTreasure;
+        Transform cavern,caveHero,caveSpear,caveTreasure,venom;
         Camera caveCamera;
         Material caveStone;
         ResidentRig caveRig;
@@ -17,7 +17,7 @@ namespace Hills
             public int Health;
             public Vector2 Velocity;
         }
-        readonly Sentinel[] sentinels=new Sentinel[2];
+        readonly Sentinel[] sentinels=new Sentinel[TrollCave.Warden+1];
         bool entering;
         float caveStride,caveTime,caveWeight;
 
@@ -33,6 +33,7 @@ namespace Hills
             caveCamera.orthographic=true;
             caveCamera.farClipPlane=32;
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
+            caveStone.SetVectorArray("_Braziers",BuildingModel.Braziers);
             var cloth=Keep(new Material(Resources.Load<Shader>("Resident")));
             Transform Actor(string label,Mesh mesh,Transform parent) =>
                 Draw(label,Keep(mesh),cloth,parent).transform;
@@ -47,13 +48,22 @@ namespace Hills
             for(int i=0;i<sentinels.Length;i++)
             {
                 var guard=sentinels[i]=new Sentinel();
-                guard.Body=Actor("Moss troll",new BuildingModel().TrollTorso(),cavern);
+                var kind=TrollCave.KindAt(i);
+                if(kind==TrollCave.Species.Spider)
+                {
+                    guard.Body=Actor("Jade widow",new BuildingModel().VaultSpider(),cavern);
+                    continue;
+                }
+                bool boss=kind==TrollCave.Species.Warden;
+                guard.Body=Actor(boss ? "Vault warden" : "Moss troll",new BuildingModel().TrollTorso(boss),cavern);
+                if(boss) guard.Body.localScale=Vector3.one*1.19f;
                 guard.Club=Actor("Club",new BuildingModel().TrollArm(true),guard.Body);
                 guard.Club.localPosition=new Vector3(.595f,1.32f,0);
                 guard.Hand=Actor("Fist",new BuildingModel().TrollArm(false),guard.Body);
                 guard.Hand.localPosition=new Vector3(-.595f,1.32f,0);
-                guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
+                if(!boss) guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
             }
+            venom=Actor("Venom",new BuildingModel().Venom(),cavern);
             caveTreasure=Actor("Vault",new BuildingModel().PersonalChest(),cavern);
             caveTreasure.localRotation=Quaternion.Euler(0,180,0);
             caveTreasure.localScale=Vector3.one*1.43f;
@@ -99,13 +109,23 @@ namespace Hills
             caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
             caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
             caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
-            caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen ? 1 : 0);
+            caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
             caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));
             var enemy=c.Enemy;
             caveStone.SetVector("_Enemy",enemy==null ? new Vector4(50,50,0) :
                 new Vector4(enemy.X,enemy.Z,enemy.Windup>0 ? 1 : 0));
             caveStone.SetVector("_Impact",enemy?.Windup>0 ?
-                new Vector4(enemy.AimX,enemy.AimZ,TrollCave.Impact,1) : Vector4.zero);
+                new Vector4(enemy.AimX,enemy.AimZ,enemy.Radius,1) : Vector4.zero);
+            bool flying=!reduced && enemy?.Kind==TrollCave.Species.Spider && enemy.Windup>0;
+            venom.gameObject.SetActive(flying);
+            if(flying)
+            {
+                float t=Clamp01((16-enemy.Windup+(float)town.Fraction)/16);
+                var from=new Vector3(enemy.X,.56f,enemy.Z);
+                var to=new Vector3(enemy.AimX,.05f,enemy.AimZ);
+                venom.localPosition=Vector3.Lerp(from,to,t)+Vector3.up*(4*t*(1-t));
+                venom.localRotation=Quaternion.LookRotation(to-from+Vector3.up*(4-8*t));
+            }
             var motion=entering ? Vector3.zero : hero-caveHero.localPosition;
             var facing=enemy!=null && (motion.sqrMagnitude<.000001f || c.Thrust>0 || c.Guard>0) ?
                 new Vector3(enemy.X,0,enemy.Z)-hero : motion;
@@ -125,8 +145,11 @@ namespace Hills
                 var model=sentinels[i];
                 var g=c.Guards[i];
                 model.Body.gameObject.SetActive(g.Health>0);
-                model.Ore.gameObject.SetActive(g.Health==0 && !g.Taken);
-                model.Ore.localPosition=new Vector3(g.X,0,g.Z);
+                if(model.Ore)
+                {
+                    model.Ore.gameObject.SetActive(g.Health==0 && !g.Taken);
+                    model.Ore.localPosition=new Vector3(g.X,0,g.Z);
+                }
                 if(g.Health==0) continue;
                 if(entering || reduced) model.Flinch=0;
                 else if(g.Health<model.Health) model.Flinch=1;
@@ -143,6 +166,14 @@ namespace Hills
                 float slam=!reduced && g.Recovery>18 ? (g.Recovery-18)*.125f : 0;
                 model.Body.localPosition=foe;
                 var aim=g.Windup>0 ? new Vector3(g.AimX,0,g.AimZ) : hero;
+                if(g.Kind==TrollCave.Species.Spider)
+                {
+                    float rear=reduced ? 0 : g.Windup>0 ? Sin(PI*g.Windup/17) : 0;
+                    model.Body.localPosition=foe+Vector3.up*(rear*.18f);
+                    if((aim-foe).sqrMagnitude>.0001f)
+                        model.Body.localRotation=Quaternion.LookRotation(aim-foe)*Quaternion.Euler(-rear*21+slam*12,0,0);
+                    continue;
+                }
                 if((aim-foe).sqrMagnitude>.0001f)
                     model.Body.localRotation=Quaternion.LookRotation(aim-foe)*Quaternion.Euler(slam*13-model.Flinch*24,0,sway*5);
                 model.Club.localRotation=Quaternion.Euler(g.Windup>0 ? -118 : -16-sway*20+slam*32,0,9);
