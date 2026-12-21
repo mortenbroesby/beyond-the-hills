@@ -139,7 +139,7 @@ namespace Hills
                     RequestVillage();
                     world.Focus(town.Workers[0].X,town.Workers[0].Z);
                     Magnify(100);
-                    if(Personal || WalkingMode || zoom!=2.4f) throw new Exception("Village close zoom changed role");
+                    if(Personal || WalkingMode || zoom!=.75f) throw new Exception("Village close zoom changed role");
                     follow=0;
                     PlayAs();
                     if(!WalkingMode) throw new Exception("Explicit character return");

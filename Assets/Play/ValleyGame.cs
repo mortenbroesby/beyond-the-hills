@@ -241,11 +241,11 @@ namespace Hills
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             overview=false;
-            zoom=PersonalZoom;
             speed=1;
             framingResident=!initial;
             if(initial)
             {
+                zoom=PersonalZoom;
                 var point=world.Feet(town.Workers[town.Controlled])+Headroom;
                 world.Focus(point.x,point.y);
             }
@@ -271,7 +271,6 @@ namespace Hills
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             world.HideGarden();
-            zoom=7.5f;
             toast="";
         }
 
@@ -639,7 +638,7 @@ namespace Hills
 
         void Magnify(float factor)
         {
-            zoom=Clamp(zoom/factor,Personal ? .75f : 2.4f,24);
+            zoom=Clamp(zoom/factor,.75f,24);
         }
         static Vector2Int Anchor(Vector2 at) =>
             new Vector2Int(Town.Parent(Town.Fine(at.x)),Town.Parent(Town.Fine(at.y)));
