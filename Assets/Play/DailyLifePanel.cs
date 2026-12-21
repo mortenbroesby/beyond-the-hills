@@ -72,16 +72,20 @@ namespace Hills
                 Label(x,y+139,width,32,gap>0 ? $"For {diners} · {missing}" :
                     $"Stored suppers for {diners} · {town.GoalSuppers}",18,true,Gold);
                 Label(x,y+171,width,28,WelcomeAdvice(beds,planned),15);
-                var skill=goal switch {12=>Study.Milling,16=>Study.Joinery,24=>Study.Handcarts,_=>Study.Hospitality};
-                Label(x,y+207,width,32,gap>0 ? "Check grain, flour and oven delays." : skill switch {
-                    Study.Milling=>"Stretch the grain harvest.",
-                    Study.Joinery=>"Fit more beds into each cottage.",
-                    Study.Handcarts=>"Move supplies with a hauling post.",
-                    _=>"Give neighbours a tavern."},16);
+                var skill=town.GrowthStudy();
+                int seconds=SimulationClock.NormalSeconds(town.RemainingStudy(skill));
+                Rule(x,y+204,width);
+                Label(x,y+209,width,26,seconds==0 ? StudyName(skill)+" learned" :
+                    $"1 scholar · {seconds} s left at school (1×)",15,true,Gold);
+                Label(x,y+235,width,26,skill switch {
+                    Study.Milling=>"Windmill · "+MillingRate,
+                    Study.Joinery=>"Carpenter · bunks add 2 beds",
+                    Study.Handcarts=>"Hauling post · Hall first for logs",
+                    _=>"Tavern · 2 guests share a spare loaf"},15);
                 float half=(width-6)/2;
-                if(Button(x,y+250,half,"Bread report",gap>0,size:15,h:59))
+                if(Button(x,y+266,half,"Bread report",gap>0,size:15,h:52))
                 { OpenBread(); growthBread=true; return; }
-                if(Button(x+half+6,y+250,half,"Explore\n"+StudyName(skill),size:15,h:59))
+                if(Button(x+half+6,y+266,half,"Explore\n"+StudyName(skill),size:15,h:52))
                 { OpenKnowledge(); inspected=skill; return; }
             }
             Label(x,y+323,width,35,town.Planning ? "Mayor plans homes. You welcome guests." :

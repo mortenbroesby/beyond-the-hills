@@ -184,6 +184,13 @@ namespace Hills
             }
             if(step==37) Shot("Village");
             if(step>=38 && step<300) MeasureGrowth(step-38);
+            if(step==300)
+            {
+                Open(Panel.Growth);
+                GuestAction("16");
+                if(town.RemainingStudy(town.GrowthStudy())!=0) throw new Exception("Completed joinery");
+            }
+            if(step==301) Shot("LearnedGoal");
             return ProofAction.Hold;
         }
 

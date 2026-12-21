@@ -58,3 +58,24 @@ Both layouts passed growth, families and square. At zoom 12 around 09:00 measure
 Both layouts showed 37.8 tiles of summed foot movement and 653 pair observations below 0.42 tile in the ordinary run, versus 61.3 and zero in the fixture. Count each awake pair once per sample using foot positions. Shared route coordinates would exaggerate contact. These morning samples include proof overhead and different settlement layouts. They indicate crowding to investigate near the hall, without isolating the cost of any one route. Physical phones, other maps, full playthrough and the economic benefits of each suggested study remain unverified.
 
 [Release v184](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50882873189) deployed 60262a9 including #158. [Public browser checks](https://github.com/mortenbroesby/beyond-the-hills/pull/159) confirmed the bed goal, bread chain, return and clear actions, plus starting and stopping the family trial, with desktop mouse and simulated portrait touch. The full growth proof remains local.
+
+## 3c.iv · Weigh the next study
+
+- [x] 1. Compare ordinary matched villages at four milestones. Check costs, delivery, recovery and a second map and difficulty.
+- [x] 2. Show remaining prerequisite time and practical effects on Growth. Test both player layouts.
+- [ ] 3. Record simulation, Lab, release checks and open tuning questions.
+
+### Four choices from ordinary starts
+
+`dotnet run --project Tests -c Release -- --milestones` uses seed 7, River Meadow Easy and Pine Steps Normal. Place workshops and cottages manually up to the current goal. Accept individual adults until the goal, then hold invitations and leave the family trial off. Both maps reached 12/16/24/32 on days 6/10/18/26. Each comparison branches from the same save and runs for three days. Keep the unstudied branch for subsequent expansion. A study branch builds and staffs a school, follows prerequisites and pays for the relevant buildings and orders. Each branch verifies one second of replay at the end of the first 240 simulated seconds. Each row represents a fresh choice, so earlier studies are still unlearned.
+
+| Goal | Minimum school time at 1× | Assigned ticks, Meadow / Pine | Outcome over three days |
+| --- | --- | --- | --- |
+| 12 · Milling | 72 s | 1396 / 1486 | Meadow used 20 grain for 36 flour against 29 for 29. Pine used 9 for 17 against 9 for 9. All four baked 18 loaves. |
+| 16 · Joinery | 120 s | 2384 / 2402 | The carpenter delivered two more beds in each valley. Controls stayed at 16. |
+| 24 · Handcarts | 72 s | 1472 / 1630 | Hall first ended with 44 public logs in each valley. Default post and control ended at zero. Pine baked 34 loaves in both post branches against 40 in control. Meadow baked 38 in each. |
+| 32 · Hospitality | 168 s | 3404 / 3208 | Furnishing the tavern and inviting two neighbours gave one gathering per valley. Both controls had none. All baked 48 loaves. One spare loaf is shared. No happiness bonus. |
+
+The assignment count includes travel. The displayed study path includes outstanding prerequisites, excludes travel and building time, and falls as work is completed. All 18 branches fed every diner. The bundled building, staffing and order choices make these examples, not isolated causal estimates for the unlock alone. Other seeds, Hard growth and multi-year resilience remain tuning questions. [First choice](../../../captures/Economy/BedGoal.png) and [completed Joinery](../../../captures/Economy/LearnedGoal.png) show the Mac player.
+
+Release simulation and milestone comparisons passed. Village Lab matched 4d5ba75 for eight five-day Hard openings apart from state hashes. All replayed and five Lab tests passed. Mac growth, studies and families passed at 390×844 and 1280×720. The completed Joinery screen uses the existing separate stress save. Physical phone and annual tuning remain open.

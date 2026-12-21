@@ -296,6 +296,15 @@ Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](
 
 Build the square at the hall. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. If food is short, Growth shows the extra loaves needed after counting fish, berries and roots. Choosing fewer beds than current residents still counts everyone living here. The next guest can have enough even while the full goal is short. Use **Bread report → Trace bread chain** to investigate. Close both reports to return to Growth. **Explore** previews a useful study. You still need a staffed school to learn it.
 
+[Growth](captures/Economy/BedGoal.png) shows how much time one scholar still needs at school at 1× speed, including unfinished prerequisites. Allow extra time for building the school and walking there. The suggestions are optional. Choose what fits your bottleneck.
+
+| Bed goal | First study path from scratch | What to try |
+| --- | --- | --- |
+| 12 | Improved milling · 72 s | Turn one grain into two flour. If the bakery already meets its target, check the target and deliveries before expecting more loaves. |
+| 16 | Joinery · 120 s | Build a carpenter and order bunks. One delivered set adds two beds without another cottage. |
+| 24 | Handcarts · 72 s | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
+| 32 | Hospitality · 168 s | Furnish a tavern and invite two free neighbours to share one spare loaf. The gathering has no happiness bonus. |
+
 Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. The family trial is optional and separate.
 
 Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.

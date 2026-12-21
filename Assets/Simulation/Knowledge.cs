@@ -54,6 +54,14 @@ namespace Hills
         public int StudyTicks(Study topic) => StudyProgress[(int)topic];
         public bool Learned(Study topic) => Studies.Learned(topic);
 
+        public int RemainingStudy(Study topic)
+        {
+            int ticks=0;
+            for(Study? next=topic;next.HasValue;next=StudyRules.Prerequisite(next.Value))
+                ticks+=StudyCost(next.Value)-StudyTicks(next.Value);
+            return ticks;
+        }
+
         public bool StartStudy(Study topic)
         {
             if(!HallReady || !CanStudy(topic) || Learned(topic)) return false;
