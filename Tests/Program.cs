@@ -249,8 +249,9 @@ SettlementPolicyChecks.Run();
     Check(t.Equip(Gear.Pickaxe) && t.FitTool(Fitting.Gold) && t.ExchangeTool(2),"Transfer inlay");
     Until(t,()=>quarry.MadeToday>0);
     Check(quarry.MadeToday==2 && quarry.ReadyCount==1 && t.Workers[2].Cargo==Good.Stone,"Second stone awaits pickup");
+    Check(t.Flow(0,Good.Stone).Made==2 && t.Flow(0,Good.Stone).Other==0,"Gold bonus belongs to the quarry batch");
     Until(t,()=>quarry.ReadyCount==0);
-    Check(quarry.MadeToday==2,"Pickup cannot duplicate the bonus");
+    Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
 TrollCaveChecks.Run();
 SalvageChecks.Run();

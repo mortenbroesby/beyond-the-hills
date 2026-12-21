@@ -45,7 +45,7 @@ static class SettlementPolicyChecks
         Check(ConstructionWork.Advance(site,worker) && !ConstructionWork.Staged(site),"Complete once");
         site.Stores[(int)Good.Log]=1;
         int gifts=1;
-        ProductionWork.Finish(site,Good.Plank,studies,new EconomyDay(),ref gifts);
+        ProductionWork.Finish(site,Good.Plank,studies,new EconomyDay(),ref gifts,Fitting.None);
         Check(site.ReadyCount==4 && gifts==0 && site.Stores[(int)Good.Log]==0,"Sawing and mill gift stack");
 
         var mill=new Site { Kind=Kind.Windmill, Complete=true };

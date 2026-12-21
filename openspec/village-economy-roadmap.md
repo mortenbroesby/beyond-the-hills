@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. Check **1a** on the public player and verify **1b** against the Village Lab baseline. Next show construction commitments in **1c**.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. Check **1a** and **1b** on the public player when the release queue catches up. Next show construction commitments in **1c**.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -89,6 +89,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | Increment | OpenSpec | Main | Live | Acceptance and next action |
 | --- | --- | --- | --- | --- |
 | 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | Pending | [WebGL retry](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50835018431/attempts/2) built v161. Chrome passed locally on both layouts. Pages skipped the superseded commit. Verify the next public release. |
-| 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | In review | Pending | [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png). Both player layouts passed. Verify the public report. |
+| 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) in review | Pending | [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png). Both player layouts passed. Verify the public report. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

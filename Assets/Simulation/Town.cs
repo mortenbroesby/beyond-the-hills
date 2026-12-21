@@ -782,12 +782,7 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts);
-            if(s.Kind==Kind.Quarry && w.Fitted==Fitting.Gold)
-            {
-                s.ReadyCount++;
-                s.MadeToday++;
-            }
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted);
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w, s);
         }
