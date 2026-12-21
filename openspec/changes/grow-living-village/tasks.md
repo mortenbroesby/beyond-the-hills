@@ -17,6 +17,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
 - [x] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
 - [x] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
+- [ ] 1.3c.1 Verify named and automatic crew, rest, departure, replacement, in-flight saves and physical delivery.
+- [ ] 1.3c.2 Expose the same crew editor at sheds and the post, preserving quantity and priority controls.
+- [ ] 1.3c.3 Verify both player orientations, Release simulation and strict coverage.
 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
