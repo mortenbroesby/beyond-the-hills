@@ -1,3 +1,4 @@
 - [ ] 1. Check for the retired sheet and sightings in the packaged player.
 - [x] 2. Remove temporary animals and wandering troll, obsolete captures and stale player instructions.
-- [ ] 3. Verify both Mac layouts, keeper interaction, OpenSpec coverage and CI.
+- [ ] 3. Verify both Mac layouts, normal harvest and keeper removal, OpenSpec coverage and CI.
+- [ ] 4. Remove the hill keeper, both benefits, carrier, territory reservation, controls and checkpoint state. Test ordinary growth and food custody.

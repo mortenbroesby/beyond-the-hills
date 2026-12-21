@@ -7,10 +7,10 @@ The playable valley SHALL omit temporary hare and fox sightings in all motion mo
 - **WHEN** a player waits through several previous sighting intervals
 - **THEN** no hare or fox appears and the animal sprite sheet is absent from the player
 
-#### Scenario: Existing village life continues
-- **WHEN** the farm wakes the hill keeper and a resident offers bread
-- **THEN** the keeper remains visible and the offering completes as before
-
-#### Scenario: Only the interactive keeper remains
+#### Scenario: No temporary visitors
 - **WHEN** time passes in an explored clearing with motion enabled
-- **THEN** no wandering stone troll or temporary woodland visitor object appears and the keeper still has its original artwork
+- **THEN** no wandering stone troll or temporary woodland visitor object appears
+
+#### Scenario: Harvest without the hill keeper
+- **WHEN** the farm delivers its first harvest and the player restores a checkpoint
+- **THEN** the keeper artwork, encounter, controls and saved gift state are absent and no land is reserved for the keeper

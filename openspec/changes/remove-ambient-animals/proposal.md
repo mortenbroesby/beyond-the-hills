@@ -1,11 +1,11 @@
 ## Why
 
-The owner wants temporary animal sightings removed until wildlife has a deliberate implementation. This affects the visible world under decisions 06 and 22.
+The owner wants temporary wildlife removed until animals have a deliberate implementation. The clarified scope also retires the hill keeper and the entire offering loop under decisions 06, 12, 19, 20 and 22.
 
 ## What Changes
 
-Retire the hare, fox and wandering troll, the animal-only artwork and their animation checks. Update current player guidance and record wildlife as deferred.
+Retire the hare, fox, wandering troll and hill keeper, their dedicated artwork, work orders, field and discovery bonuses, controls, saves and associated guidance.
 
 ## Impact
 
-Presentation only. Protect woodland, fog, resident visits, fishing, food and the playable hill keeper. No changes to saves, economy or controls.
+Keep ordinary planting, tending, harvest, seed return, food, fishing and exploration. Leave the separate grove expedition and title artwork unchanged.
