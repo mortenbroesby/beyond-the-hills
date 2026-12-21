@@ -5,3 +5,5 @@ Use odd dimensions for a centred threshold. Compact huts have the smallest footp
 ## Art
 
 Use the existing model primitives and materials for recognisable 3D fittings. Place signature details at the edges so the cutaway reveals them at all four bearings. Keep inventories and decoration separate. Vary wood, painted boarding, masonry and textiles. Preserve unambiguous functional chest colours, darkness beyond walls and phone controls. Check actual player captures and adjust crowded layouts.
+
+Owner decision. In addition to wall fittings, reserve a central three-by-two equipment footprint toward the back of each workplace. Keep space around it, route around its cells and reject placement across it. Cottages and the lost cabin remain residential. The merchant counter reopens the existing trade interface. No new workstation commands or goods.
