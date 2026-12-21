@@ -37,13 +37,28 @@ namespace Hills
             if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
             // Give the oven spare hands before routine jobs when the next meal is short.
             bool needsBread=!PackedSupper && Available(Good.Bread)<SupperCost;
+            int supply=-1;
             if(needsBread)
+            {
                 for(int i=1;i<Sites.Count;i++)
                     if(i!=Priority && Sites[i].Complete && Sites[i].Kind==Kind.Bakery) Assign(i,scheduler);
+                if(!directed) supply=FirstBreadProjectNeedingStone();
+                if(supply>0) Assign(supply,scheduler);
+            }
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && (!directed || Sites[i].Complete) &&
+                if (i != Priority && i!=supply && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
             StartVisit(scheduler);
+        }
+
+        // Never move a mill or bakery ahead of an earlier construction order.
+        int FirstBreadProjectNeedingStone()
+        {
+            int first=Sites.FindIndex(s=>!s.Complete);
+            if(first<=0 || first==Priority) return -1;
+            var site=Sites[first];
+            if(site.Kind is not (Kind.Windmill or Kind.Bakery) || site.Planks==0) return -1;
+            return site.Stones<StoneCost(site.Kind) ? first : -1;
         }
 
         WorkerScheduler Roster(bool reserveCrew) =>

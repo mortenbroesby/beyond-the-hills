@@ -80,8 +80,40 @@ static class BreadRouteChecks
         Check(town.PlanningReview==3 && town.PlanningTicks==0,"Resume at the saved deadline");
     }
 
+    static void StoneDelivery()
+    {
+        foreach(var kind in new[]{Kind.Windmill,Kind.Bakery})
+        {
+            var t=new Town();
+            var spare=t.Workers[1];
+            t.Workers.RemoveRange(1,t.Workers.Count-1);
+            t.SetHaulers(0);
+            t.Sites.Add(new Site {Kind=Kind.Quarry,Complete=true,X=-5});
+            t.Sites.Add(new Site {Kind=kind,X=5,Planks=1,CrewLimit=3});
+            var queue=Copy(t);
+            queue.Sites.Insert(2,new Site {Kind=Kind.Cottage,Z=5,Planks=1});
+            queue.Tick(.05f);
+            Check(queue.Crew(3)==0,"No leapfrogging an earlier construction order");
+            var priority=Copy(t);
+            priority.Priority=1;
+            priority.Tick(.05f);
+            Check(priority.Crew(1)==1 && priority.Available(Good.Stone)==2,"Keep the player's workshop first");
+            var packed=Copy(t);
+            packed.PackedSupper=true;
+            packed.Tick(.05f);
+            Check(packed.Crew(1)==1,"No rush while supper is packed");
+            t.Tick(.05f);
+            Check(t.Workers[0].SiteIndex==2 && t.Workers[0].Cargo==Good.Stone,"Send stone before routine quarry work");
+            t=Copy(t);
+            t.Workers.Add(spare);
+            t.Tick(.05f);
+            Check(t.Crew(2)==1 && t.Available(Good.Stone)==1 && t.Sites[2].Stones==0,"One stone in transit after restore");
+        }
+    }
+
     public static void Supper()
     {
+        StoneDelivery();
         VillageOpening();
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
         t.SetPlanning(true);
