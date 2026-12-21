@@ -1,0 +1,4 @@
+- [ ] 1.1 Derive calendar and weather from the existing day and verify rollover and recovery.
+- [ ] 1.2 Render seasonal terrain, trees, daylight and weather in the existing valley.
+- [ ] 1.3 Show both roles the season, outlook, winter crop behaviour and food preparedness.
+- [ ] 1.4 Run simulation, four-season visual checks, both orientations, OpenSpec and coverage. Record evidence and remaining owner acceptance.
