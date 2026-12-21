@@ -8,8 +8,38 @@ namespace Hills
         Worker hutCandidate;
 
         bool staffingForest;
+        int crewSlot;
 
-        void StaffPicker(float x,float y,string prompt,bool harvest=false)
+        void HaulerControls(float x,float y,bool compact)
+        {
+            int side=compact ? 44 : 48;
+            int width=compact ? 98 : 220;
+            int count=town.CrewSize;
+            if(Button(x,y,side,"−",false,count>0)) town.SetHaulers(count-1);
+            if(Button(x+side,y,width,(compact ? "Crew " : "Haulers · ")+count+" ›",false,count>0,16))
+            {
+                crewSlot=1;
+                hutCandidate=null;
+            }
+            if(Button(x+side+width,y,side,"+",false,count<town.HaulerLimit)) town.SetHaulers(count+1);
+        }
+
+        void HaulStaffing(float x,float y,Worker next)
+        {
+            if(Button(x,y+94,48,"‹",false,crewSlot>1)) { crewSlot--; hutCandidate=null; }
+            if(Button(x+268,y+94,48,"›",false,crewSlot<town.CrewSize)) { crewSlot++; hutCandidate=null; }
+            bool named=next!=null && next.HaulSlot>0;
+            Label(x+54,y+94,208,44,(named ? "Named" : "Auto")+" · "+(next?.Name ?? "Waiting"),17,true,Gold);
+            StaffPicker(x,y,"Choose hauler",haulSlot:crewSlot);
+            if(Button(x,y+200,155,"Automatic",false,named))
+            {
+                town.AutomaticHauler(crewSlot);
+                hutCandidate=null;
+            }
+            if(Button(x+161,y+200,155,"Done")) { crewSlot=0; hutCandidate=null; }
+        }
+
+        void StaffPicker(float x,float y,string prompt,bool harvest=false,int haulSlot=0)
         {
             // A dawn departure can shift roster indices while the picker is open.
             int candidate=hutCandidate==null ? -1 : town.Workers.IndexOf(hutCandidate);
@@ -30,7 +60,7 @@ namespace Hills
             if(Button(x+54,y+150,208,candidate<0?prompt:"Assign "+hutCandidate.Name,true))
             {
                 if(candidate<0) Cycle(1);
-                else if(town.AssignHut(site,candidate,harvest)) hutCandidate=null;
+                else if(haulSlot>0 ? town.AssignHauler(haulSlot,candidate) : town.AssignHut(site,candidate,harvest)) hutCandidate=null;
             }
         }
 
@@ -126,9 +156,7 @@ namespace Hills
             }
             if(s.Kind==Kind.HaulingPost)
             {
-                if(Button(x,y+94,48,"−",false,town.Haulers>0)) town.Haulers--;
-                Label(x+48,y+94,220,44,$"Dedicated haulers · {Min(town.Haulers,town.HaulerLimit)}",17,true,Gold);
-                if(Button(x+268,y+94,48,"+",false,town.Haulers<town.HaulerLimit)) town.Haulers++;
+                HaulerControls(x,y+94,false);
                 if(Button(x,y+150,155,"Mill runs",!s.SupplyHall,!s.Suspended)) s.SupplyHall=false;
                 if(Button(x+161,y+150,155,"Hall first",s.SupplyHall,!s.Suspended)) s.SupplyHall=true;
             }

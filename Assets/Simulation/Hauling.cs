@@ -1,0 +1,74 @@
+namespace Hills
+{
+    public partial class Town
+    {
+        public int CrewSize => System.Math.Min(Haulers,HaulerLimit);
+
+        public bool SetHaulers(int count)
+        {
+            if(count<0 || count>HaulerLimit) return false;
+            Haulers=count;
+            foreach(var w in Workers) if(w.HaulSlot>count) w.HaulSlot=0;
+            return true;
+        }
+
+        public bool AutomaticHauler(int slot)
+        {
+            if(slot<1 || slot>CrewSize) return false;
+            foreach(var w in Workers) if(w.HaulSlot==slot) w.HaulSlot=0;
+            return true;
+        }
+
+        public bool AssignHauler(int slot,int i)
+        {
+            if(!CanStaffHut(i) || !AutomaticHauler(slot)) return false;
+            Workers[i].HaulSlot=slot;
+            return true;
+        }
+
+        public Worker HaulerAt(int slot)
+        {
+            if(slot<1 || slot>CrewSize) return null;
+            var roster=Roster(true);
+            foreach(var w in Workers) if(roster.SlotOf(w)==slot) return w;
+            return null;
+        }
+
+        public Worker TripCarrier(int slot)
+        {
+            foreach(var w in Workers) if(slot>0 && w.HaulTrip==slot) return w;
+            return null;
+        }
+
+        int FreeHaulSlot(Worker w)
+        {
+            int slot=Roster(true).SlotOf(w);
+            return slot>0 && TripCarrier(slot)==null ? slot : 0;
+        }
+
+        public bool ValidHauling()
+        {
+            if(Haulers<0 || Haulers>Worker.HeroFace) return false;
+            int named=0, trips=0;
+            foreach(var w in Workers)
+            {
+                int slot=w.HaulSlot, trip=w.HaulTrip;
+                if(slot<0 || slot>CrewSize || trip<0 || trip>Worker.HeroFace) return false;
+                if((slot>0 || trip>0) && (w.Adventurer || (Controlled>=0 && Workers[Controlled]==w))) return false;
+                if(slot>0)
+                {
+                    if(HasHut(w) || (named & (1<<slot))!=0) return false;
+                    named |= 1<<slot;
+                }
+                bool timber=w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.HaulLog;
+                if(timber && trip==0) return false;
+                if(trip==0) continue;
+                if((trips & (1<<trip))!=0) return false;
+                if(!timber && !(w.Task==Work.Recover && w.Product==Good.None) &&
+                    !(w.Task==Work.Back && (w.Cargo==Good.Log || w.Basket))) return false;
+                trips |= 1<<trip;
+            }
+            return true;
+        }
+    }
+}

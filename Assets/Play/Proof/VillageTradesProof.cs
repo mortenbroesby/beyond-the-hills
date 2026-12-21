@@ -234,7 +234,50 @@ namespace Hills
                     Shot("FarmControls");
                     Debug.Log("VALLEY farm roles, replacement and loaded recovery passed");
                     return ProofAction.Hold;
-                case 529:
+                case 530:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    SeedStudy(Study.Handcarts);
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.HaulingPost,0,-5))
+                        throw new Exception("Hauling sites");
+                    town.Sites[1].Complete=town.Sites[2].Complete=true;
+                    town.Sites[1].Forester=false;
+                    town.Sites[2].SupplyHall=true;
+                    town.Sites[1].Stores[(int)Good.Log]=3;
+                    if(!town.AssignHauler(1,2) || town.AssignHauler(1,town.Adventurer))
+                        throw new Exception("Hauler appointment");
+                    for(int n=0;n<600 && !town.Workers[2].CartLog;n++) town.Tick(.05f);
+                    if(!town.Workers[2].CartLog || !town.AssignHauler(1,3) || !Save())
+                        throw new Exception("Replace loaded hauler");
+                    StartValley(saved);
+                    if(town.TripCarrier(1)!=town.Workers[2] || town.HaulerAt(1)!=town.Workers[3])
+                        throw new Exception("Hauling restore");
+                    SelectSite(1,true);
+                    crewSlot=1;
+                    toast="";
+                    Shot("HaulerChange");
+                    return ProofAction.Hold;
+                case 531:
+                    for(int n=0;n<600 && town.Available(Good.Log)<2;n++) town.Tick(.05f);
+                    if(town.Available(Good.Log)!=2 || town.Workers[3].Task!=Work.FetchHall || town.Sites[1].Logs!=1)
+                        throw new Exception("Single cart delivery");
+                    SelectSite(2,true);
+                    FrameWorkshop(0,-5,3.2f);
+                    crewSlot=1;
+                    Shot("HaulerPost");
+                    return ProofAction.Hold;
+                case 532:
+                    if(!town.AutomaticHauler(1)) throw new Exception("Automatic crew");
+                    town.Suspend(2);
+                    Advance(15);
+                    if(town.Available(Good.Log)!=2 || town.Sites[1].Logs!=1 || town.TripCarrier(1)!=null ||
+                        !town.ValidHauling() || town.HaulerAt(1)?.HaulSlot!=0) throw new Exception("Paused post");
+                    Debug.Log("VALLEY named hauling, saved handoff and suspension passed");
+                    return ProofAction.Hold;
+                case 533:
                     return ProofAction.Finish;
             }
             return ProofAction.Advance;

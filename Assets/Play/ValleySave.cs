@@ -72,7 +72,7 @@ namespace Hills
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds?.Length!=2 || Array.Exists(s.Beds,n=>n<0 || n>Site.Ripe) || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
-                if(t.Haulers<0 || t.Haulers>8 || t.FreeHammers<0) return null;
+                if(t.FreeHammers<0) return null;
                 for(int i=0;i<t.Sites.Count;i++)
                 {
                     var site=t.Sites[i];
@@ -123,7 +123,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
+                if(!t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }

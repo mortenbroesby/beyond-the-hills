@@ -33,7 +33,7 @@ namespace Hills
 
         public bool CanStaffHut(int i) => i>=0 && i<Workers.Count && i!=Controlled &&
             !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !Travelling(Workers[i]) &&
-            !HasHut(Workers[i]);
+            Workers[i].HaulSlot==0 && !HasHut(Workers[i]);
 
         public bool AssignHut(int site,int i,bool harvest=false)
         {
@@ -66,6 +66,7 @@ namespace Hills
 
         public string Profession(Worker worker)
         {
+            if(worker.HaulSlot>0) return "Hauler";
             foreach(var s in Sites)
                 if(s.HarvestFace==worker.Face) return "Harvester";
                 else if(s.HutFace==worker.Face) return s.Kind switch {
@@ -103,7 +104,10 @@ namespace Hills
                     Workers.Exists(w=>IsHauler(w) && !HasHut(w,Kind.Forager) && w.Task!=Work.Studying);
                 foreach(var carrier in Workers)
                 {
-                    if(carrier.Task!=Work.Idle || HasHut(carrier,Kind.Forager) || (staffed && !IsHauler(carrier))) continue;
+                    if(carrier.Task!=Work.Idle || HasHut(carrier,Kind.Forager)) continue;
+                    int slot=staffed ? FreeHaulSlot(carrier) : 0;
+                    if(staffed && slot==0) continue;
+                    carrier.HaulTrip=slot;
                     // Transfer custody to a standard pickup. No material product means a berry basket.
                     carrier.Task=Work.Recover;
                     carrier.Product=Good.None;

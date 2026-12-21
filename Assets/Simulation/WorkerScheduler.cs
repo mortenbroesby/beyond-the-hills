@@ -7,7 +7,7 @@ namespace Hills
     internal readonly struct WorkerScheduler
     {
         readonly List<Worker> workers;
-        readonly int villagers, controlled, haulers;
+        readonly int villagers, controlled, haulers, named;
 
         public WorkerScheduler(List<Worker> workers, int villagers, int controlled, int haulers)
         {
@@ -15,18 +15,31 @@ namespace Hills
             this.villagers = villagers;
             this.controlled = controlled;
             this.haulers = haulers;
+            named=0;
+            for(int i=0;i<villagers && haulers>0;i++)
+                if(i!=controlled && workers[i].HaulSlot>0) named |= 1 << workers[i].HaulSlot;
         }
 
-        public bool IsHauler(Worker worker)
+        public bool IsHauler(Worker worker) => SlotOf(worker)>0;
+
+        public int SlotOf(Worker worker)
         {
-            int remaining = haulers;
-            for (int i = villagers-1; i >= 0 && remaining > 0; i--)
+            int slot=1;
+            for(int i=villagers-1;i>=0 && haulers>0;i--)
             {
-                if (i == controlled || workers[i].Task == Work.Forage) continue;
-                if (workers[i] == worker) return true;
-                remaining--;
+                if(i==controlled) continue;
+                var w=workers[i];
+                if(w.HaulSlot>0)
+                {
+                    if(w==worker && w.HaulSlot<=haulers) return w.HaulSlot;
+                    continue;
+                }
+                if(w.Task==Work.Forage) continue;
+                while(slot<=haulers && (named & (1<<slot))!=0) slot++;
+                if(w==worker) return slot<=haulers ? slot : 0;
+                slot++;
             }
-            return false;
+            return 0;
         }
 
         public bool Available(Worker worker) => worker.Task == Work.Idle && !IsHauler(worker);
