@@ -407,7 +407,10 @@ namespace Hills
                 }
                 else
                 {
-                    Label(x,y+147,316,24,ToolName(worker),16,true,Gold);
+                    // A steward may also hold a hut appointment.
+                    string trade=follow!=town.Steward ? "" : town.HasHut(worker,Kind.Fishery) ? "Fisherman · " :
+                        town.HasHut(worker,Kind.Forager) ? "Forager · " : "";
+                    Label(x,y+147,316,24,trade+ToolName(worker),16,true,Gold);
                     Label(x,y+170,316,25,$"Build {worker.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {worker.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {worker.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",15,true);
                 }
                 if(worker.Adventurer || Town.Travelling(worker))

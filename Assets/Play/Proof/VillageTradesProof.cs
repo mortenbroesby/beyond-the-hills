@@ -152,12 +152,18 @@ namespace Hills
                     if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fisher placement");
                     for(int n=0;n<1000 && town.HutWorker(town.Sites[1])==null;n++) town.Tick(.05f);
                     var job=town.HutWorker(town.Sites[1]);
-                    if(job==null || job.Task!=Work.Fishing || !Save()) throw new Exception("Fisher appointment");
+                    if(job==null || job.Task!=Work.Fishing) throw new Exception("Fisher appointment");
+                    int duration=job.Timer;
+                    for(int n=0;n<800 && job.Timer>duration-25;n++) town.Tick(.05f);
+                    if(job.Task!=Work.Fishing || job.Timer>duration-25 || !Save()) throw new Exception("Mid-cast checkpoint");
+                    int remaining=job.Timer;
                     StartValley(saved);
                     SelectWorker(town.Workers.IndexOf(town.HutWorker(town.Sites[1])));
-                    if(follow<0 || Personal || town.TakeControl(follow) || town.Workers[follow].Task!=Work.Fishing)
-                        throw new Exception("Fisherman lost the cast");
+                    if(follow<0 || Personal || town.TakeControl(follow) || town.Workers[follow].Task!=Work.Fishing ||
+                        town.Workers[follow].Timer!=remaining) throw new Exception("Fisherman lost the cast");
                     Advance(.1f);
+                    if(town.Workers[follow].Timer>=remaining) throw new Exception("Inspection paused fishing");
+                    toast="";
                     Shot("InspectFisher");
                     return ProofAction.Hold;
                 case 524:
