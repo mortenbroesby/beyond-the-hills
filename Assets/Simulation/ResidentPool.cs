@@ -34,7 +34,9 @@ namespace Hills
             t.SquareOpen=true;
             t.Reveal(0,0,30);
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
-            var trades=new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Farm,Kind.Windmill,Kind.Bakery,Kind.Farm,Kind.Quarry};
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            var trades=new[]{Kind.Carpenter,Kind.Woodcutter,Kind.Sawmill,Kind.Farm,Kind.Windmill,Kind.Bakery,Kind.Farm,Kind.Quarry};
             int trade=0;
             foreach(int z in new[]{-5,5,0,-10,10,-15,15,-20,20})
                 foreach(int x in new[]{0,-5,5,-10,-15,-20})
@@ -43,6 +45,7 @@ namespace Hills
                     bool workshop=trade<trades.Length;
                     if(!t.Place(workshop ? trades[trade] : Kind.Cottage,x,z)) continue;
                     t.Sites[t.Sites.Count-1].Complete=true;
+                    t.Sites[t.Sites.Count-1].Furnish();
                     if(workshop) trade++;
                 }
             if(t.Beds!=StressPopulation) throw new InvalidOperationException("Missing stress valley cottages");

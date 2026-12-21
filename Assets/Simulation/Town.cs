@@ -32,7 +32,17 @@ namespace Hills
         public int GroveX, GroveZ;
         public bool GroveSet, Birch;
         public bool Complete, Suspended;
-        public bool Furnished, SupplyHall;
+        public bool Furnished, Bunks, SupplyHall;
+        public int HomeBeds => Kind==Kind.Cottage && Complete ? (Bunks ? 4 : 2) : 0;
+        public int Occupants
+        {
+            get
+            {
+                int count=0;
+                for(long mask=ResidentFaces;mask!=0;mask&=mask-1) count++;
+                return count;
+            }
+        }
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         public int RoomWidth => Kind switch {
@@ -129,7 +139,7 @@ namespace Hills
 
         public Work Task;
         public Good Cargo, Product;
-        public bool CartLog, SalvagedSet, Salvaging;
+        public bool CartLog, SalvagedSet, Salvaging, DeliverBunks;
         public PackSlot Freight;
         public MetalLoad Metal;
         public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : Freight.Empty ? 1 : Freight.Count;
@@ -158,6 +168,7 @@ namespace Hills
         internal void GoHome()
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
+            DeliverBunks=false;
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;

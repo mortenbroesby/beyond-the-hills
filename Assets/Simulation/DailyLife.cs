@@ -358,7 +358,7 @@ namespace Hills
             return true;
         }
 
-        public string WelcomeIssue => Beds<=Villagers ? "Add a cottage" :
+        public string WelcomeIssue => Beds<=Villagers ? "Add beds" :
             SupperPlan.Cost(Villagers+1,Fish,SmokedFish,Berries,Roots)>Available(Good.Bread) ?
             $"Store food for {Villagers+1}" : "";
 
@@ -403,7 +403,7 @@ namespace Hills
             get
             {
                 int beds = 0;
-                foreach (Site s in Sites) if (s.Kind == Kind.Cottage && s.Complete) beds += 2;
+                foreach (Site s in Sites) beds += s.HomeBeds;
                 return beds;
             }
         }
@@ -423,9 +423,7 @@ namespace Hills
                 if(w.Adventurer || HomeOf(w)!=null) continue;
                 foreach(var s in Sites)
                 {
-                    if(s.Kind!=Kind.Cottage || !s.Complete) continue;
-                    long mask=s.ResidentFaces;
-                    if((mask & (mask-1))!=0) continue; // Both beds occupied.
+                    if(s.HomeBeds==0 || s.Occupants>=s.HomeBeds) continue;
                     s.ResidentFaces |= 1L<<w.Face;
                     break;
                 }
@@ -443,9 +441,8 @@ namespace Hills
                 if(mask==0) continue;
                 if(s.Kind!=Kind.Cottage || !s.Complete || (mask & ~eligible)!=0) return false;
                 eligible &= ~mask;
-                int count=0;
-                for(;mask!=0;mask &= mask-1) count++;
-                if(count>2) return false;
+                int count=s.Occupants;
+                if(count>s.HomeBeds) return false;
                 housed+=count;
             }
             return housed==Math.Min(Beds,Villagers);

@@ -173,7 +173,7 @@ namespace Hills
             return Join("Cottage wall");
         }
 
-        internal Mesh RoomBed()
+        internal Mesh RoomBed(bool bunks=false)
         {
             // Pine frame with turned knobs, a linen pillow and striped wool cover.
             foreach(int side in new[]{-1,1})
@@ -195,7 +195,26 @@ namespace Hills
                 Block(0,.513f,-.49f+.061f*i,.884f,.012f,.026f,i==1 ? Ochre : Trim);
             Block(0,.502f,.177f,.91f,.079f,.135f,Trim);
             Block(0,.33f,-.61f,.84f,.19f,.069f,Red);
-            return Join("Pine bed");
+            if(!bunks) return Join("Pine bed");
+
+            // The upper berth shares the existing bed footprint and aisle.
+            foreach(int side in new[]{-1,1})
+            {
+                foreach(int end in new[]{-1,1})
+                    Block(.445f*side,.99f,.61f*end,.085f,1.05f,.085f,Pine);
+                Block(.446f*side,1.06f,0,.068f,.18f,1.31f,Bark);
+                Block(.446f*side,1.43f,.12f,.064f,.085f,1.06f,Heart);
+                Block(.445f*side,1.5f,.61f,.104f,.084f,.11f,Ochre);
+            }
+            Block(0,1.34f,.61f,.84f,.30f,.072f,Red);
+            Block(0,1.14f,0,.84f,.19f,1.16f,Trim);
+            Block(0,1.28f,.377f,.62f,.109f,.285f,Dye(0xffedcd));
+            Block(0,1.24f,-.176f,.89f,.124f,.816f,Red);
+            for(int i=0;i<3;i++)
+                Block(0,1.307f,-.49f+.061f*i,.884f,.012f,.026f,i==1 ? Ochre : Trim);
+            foreach(float x in new[]{-.29f,.08f}) Block(x,.61f,-.64f,.052f,1.22f,.054f,Pine);
+            for(int i=0;i<4;i++) Block(-.105f,.22f+i*.245f,-.656f,.38f,.048f,.061f,Heart);
+            return Join("Pine bunks");
         }
     }
 }

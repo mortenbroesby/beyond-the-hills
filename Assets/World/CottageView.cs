@@ -25,7 +25,7 @@ namespace Hills
 
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
-        Mesh bedMesh,storeMesh,chestMesh;
+        Mesh bedMesh,bunkMesh,storeMesh,chestMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards,equipment;
@@ -56,7 +56,7 @@ namespace Hills
             {
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
-                var bounds=(item==Furnishing.Bed ? bedMesh : chestMesh).bounds;
+                var bounds=(item==Furnishing.Bed ? (room.House.Bunks ? bunkMesh : bedMesh) : chestMesh).bounds;
                 float scale=PieceScale(item);
                 bounds.center=interior.position+CentreOfPiece(cell,item)+bounds.center*scale;
                 bounds.size*=scale;
@@ -110,6 +110,7 @@ namespace Hills
             chestMesh=Keep(new BuildingModel().PersonalChest());
             storeMesh=Keep(new BuildingModel().PersonalChest(shared:true));
             bedMesh=Keep(new BuildingModel().RoomBed());
+            bunkMesh=Keep(new BuildingModel().RoomBed(true));
             for(int i=0;i<furniture.Length;i++)
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
             roomWalker=Draw("Visitor",null,Keep(new Material(Resources.Load<Shader>("Resident"))),interior).transform;
@@ -195,7 +196,7 @@ namespace Hills
                 var item=room.House.Floor[cell];
                 if(item==Furnishing.None) continue;
                 var piece=furniture[used];
-                var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
+                var model=item==Furnishing.Bed ? (room.House.Bunks ? bunkMesh : bedMesh) : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=Vector3.one*PieceScale(item);

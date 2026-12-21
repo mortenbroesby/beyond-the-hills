@@ -7,6 +7,50 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckBunks(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartSettlementProof();
+                    TakeCharge(false);
+                    foreach(var study in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+                        town.StudyProgress[(int)study]=town.StudyCost(study);
+                    town.Trees.Clear();
+                    town.SetStock(Good.Plank,12);
+                    town.SetStock(Good.Stone,8);
+                    if(!town.Place(Kind.Cottage,-5,0) || !town.Place(Kind.Carpenter,0,-5))
+                        throw new Exception("Cottage and carpenter");
+                    Advance(70);
+                    SelectSite(1,true);
+                    break;
+                case 3: Shot("BunkOrder"); break;
+                case 4:
+                    SubmitButton(siteLayer.Q<Button>("Bunks"));
+                    ConsumeMapCommand();
+                    if(!town.Workers.Exists(w=>w.DeliverBunks) || town.Beds!=2 || !Save())
+                        throw new Exception("Bunk order");
+                    StartValley(saved);
+                    break;
+                case 5:
+                    Advance(45);
+                    if(town.Beds!=4 || town.Sites[1].Occupants!=4 || !Save()) throw new Exception("Bunk delivery");
+                    SelectSite(1,true);
+                    break;
+                case 7: Shot("BunkHousehold"); break;
+                case 8:
+                    StartValley(saved);
+                    if(!town.TakeControl(0)) throw new Exception("Visit bunks");
+                    town.MoveTo(-5,1);
+                    Advance(15);
+                    EnterRoom(town.Sites[1]);
+                    if(panel!=Panel.Room || !visit.House.Bunks || visit.Count!=3) throw new Exception("Bunk layout");
+                    break;
+                case 11: Shot("BunkInterior"); break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckRackTransfers(int step)
         {
             void Press(string caption)

@@ -1,3 +1,9 @@
-- [ ] 1. Check capacity, occupants, cancellation, restore and recovery.
-- [ ] 2. Add the cottage order and render bunks in the existing footprint.
-- [ ] 3. Check the player and document the upgrade.
+- [x] 1. Check capacity, occupants, cancellation, restore and recovery.
+- [x] 2. Add the cottage order and render bunks in the existing footprint.
+- [x] 3. Check the player and document the upgrade.
+
+## Evidence
+
+- `dotnet run --project Tests -c Release` passed 79 groups. Trade checks cover duplicate orders, cancellation, saved delivery, retaining occupants, rejection of excess occupants, salvage and reuse.
+- Unity 6000.3.31f1 `ValleyBuild.Mac`, then `-valleyProof <folder> -valleyScenario bunks` at 390×844 and 1280×720. The [order](../../../captures/BunkOrder.jpg) survived a checkpoint before delivery. The [four residents](../../../captures/BunkHousehold.jpg) and [two bunks](../../../captures/BunkInterior.jpg) survived a second restore.
+- The crowd scenario also passed at 1280×720 with the carpenter available. Household capacity is independent of the two movable furniture positions. Ordinary and test population limits are unchanged. Physical phone play remains unverified.
