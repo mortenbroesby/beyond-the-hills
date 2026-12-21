@@ -231,7 +231,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish+1)/2;
+        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish-Berries+1)/2;
         public int Beds
         {
             get
@@ -288,6 +288,7 @@ namespace Hills
             DepartureDay=Day;
             foreach(var slot in guest.Slots) if(!slot.Empty) Receive(slot);
             foreach(var slot in guest.Chest) if(!slot.Empty) Receive(slot);
+            ReleaseHut(guest);
             Workers.RemoveAt(leaving);
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
@@ -402,6 +403,9 @@ namespace Hills
                 int smoked=PackedSupper ? 0 : Math.Min(SmokedFish,Villagers-portions);
                 SmokedFish-=smoked;
                 portions+=smoked;
+                int fruit=PackedSupper ? 0 : Math.Min(Berries,Villagers-portions);
+                Berries-=fruit;
+                portions+=fruit;
                 Take(Good.Bread, loaves);
                 Today.Supper+=loaves;
                 LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);

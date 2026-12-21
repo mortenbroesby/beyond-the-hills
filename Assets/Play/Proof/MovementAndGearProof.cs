@@ -13,42 +13,25 @@ namespace Hills
                 case 237:
                     Debug.Log("VALLEY listener peak "+peak);
                     if((music || nature) && peak<=.00001f) throw new Exception("No audio output");
-                    // Begin the sighting sequence in fresh woodland. A full
-                    // week of construction can cover every nearby clearing.
                     StartValley();
                     Village();
                     zoom=world.Size=19; world.Focus(0,0);
                     break;
                 case 239:
                     if(town.Known(-30,20)) throw new Exception("Camera revealed distant ground");
+                    if(Resources.Load<Texture2D>("Visitors")) throw new Exception("Animal artwork still bundled");
                     Shot("Habitats"); break;
-                case 244: world.Refresh(2.5f); Shot("FoxLooking"); break;
-                case 245:
-                    var fox=world.transform.Find("Woodland visitor/Visitor");
-                    var paws=fox.localPosition;
-                    var size=fox.localScale;
-                    world.Refresh(3.7f);
-                    if(!fox.gameObject.activeInHierarchy || fox.localScale!=size || fox.localPosition!=paws)
-                        throw new Exception("Fox sank during departure");
-                    Shot("FoxLeaving");
+                case 240:
+                    world.Size=zoom=narrow ? 19 : 9;
+                    for(int interval=0;interval<4;interval++)
+                    {
+                        world.Refresh(45);
+                        if(world.transform.Find("Woodland visitor")) throw new Exception("Temporary visitor spawned");
+                    }
+                    Debug.Log("VALLEY woodland clear of temporary visitors");
+                    frame=249;
                     break;
-                case 240: case 242: case 246: case 247:
-                    world.Focus(0,0); world.Size=zoom=narrow ? 19 : 9;
-                    world.Refresh(45); world.Refresh(1.3f);
-                    var wildlife=world.transform.Find("Woodland visitor");
-                    if(!wildlife || !wildlife.gameObject.activeSelf) throw new Exception("Missing woodland visitor");
-                    world.Focus(wildlife.position.x,-wildlife.position.z);
-                    zoom=world.Size=2.65f;
-                    break;
-                case 241: Shot("Hare"); break;
-                case 243:
-                    Shot("Fox");
-                    break;
-                case 248: Shot("Troll"); break;
-                case 249: world.Refresh(1.5f); Shot("TrollAwake"); break;
                 case 250:
-                    world.Refresh(10);
-                    if(world.transform.Find("Woodland visitor").gameObject.activeSelf) throw new Exception("Visitor lingered");
                     StartValley();
                     StartTutorial(Lesson.Iron);
                     toast="";

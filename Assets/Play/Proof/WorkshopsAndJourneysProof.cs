@@ -97,46 +97,20 @@ namespace Hills
                     Centre(); toast="";
                     break;
                 case 64:
-                    if(!town.KeeperAwake || Personal) throw new Exception("No keeper after harvest");
+                    if(Personal || world.transform.Find("Hill keeper") || Resources.Load<Texture2D>("StoneTroll"))
+                        throw new Exception("Unexpected encounter after harvest");
                     SelectSite(4,true);
                     toast="";
                     Shot("VillageFields");
                     break;
                 case 65:
-                    Deselect();
-                    world.Focus(Town.KeeperX,Town.KeeperZ);
-                    for(int turn=0;turn<4;turn++)
-                    {
-                        world.Turn(1);
-                        Pick(world.KeeperPoint);
-                        if(!atKeeper) throw new Exception("Keeper bearing "+turn);
-                        Deselect();
-                    }
-                    MeetKeeper();
-                    Shot("RiverKeeper");
+                    SelectSite(0,true);
+                    Shot("HallAfterHarvest");
                     break;
                 case 66:
-                    int bread=town.Available(Good.Bread);
+                    Deselect();
                     if(!Save()) throw new Exception("Field checkpoint");
-                    beforeGift=saved;
-                    for(int i=0;i<200 && !town.OfferingUnderway;i++)
-                    {
-                        SendLoaf(false);
-                        Advance(.05f);
-                    }
-                    if(!town.OfferingUnderway || town.Available(Good.Bread)!=bread-1 || !Save())
-                        throw new Exception("Missing offering");
-                    StartValley(saved);
-                    zoom=narrow ? 16 : 9;
-                    Advance(14);
-                    if(!town.Known(0,-24) || town.OfferingDay==0) throw new Exception("No far sight after restore");
-                    foreach(int north in new[]{Town.KeeperZ,-24})
-                    {
-                        var v=world.View.WorldToViewportPoint(world.Ground(0,north));
-                        if(v.x<=0 || v.x>=1 || v.y<=0 || v.y>=1) throw new Exception("Far sight camera");
-                    }
-                    toast="";
-                    Shot("FarSight");
+                    beforeJourney=saved;
                     break;
                 case 67:
                     // Hauling can occupy both night workers. Allow the next shift to arrive.
@@ -164,11 +138,11 @@ namespace Hills
                     Advance(40);
                     if(town.Hero!=null || town.Ore!=2) throw new Exception("Ore delivery");
                     Debug.Log("VALLEY journey with bakery provisions and both legs restored passed");
-                    StartValley(beforeGift);
-                    beforeGift=null;
+                    StartValley(beforeJourney);
+                    beforeJourney=null;
                     Centre();
                     toast="";
-                    Debug.Log("VALLEY village field, four keeper bearings and restored offering passed");
+                    Debug.Log("VALLEY village fields and hall after harvest passed");
                     break;
             }
             return ProofAction.Advance;

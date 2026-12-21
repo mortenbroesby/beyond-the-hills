@@ -369,7 +369,7 @@ namespace Hills
         {
             if(atlas) { AdventureMap(); return; }
             float x=W/2-158,y=H-286;
-            if(!narrow && (atKeeper || (site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)))
+            if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
             StonePanel(new Rect(x-6,y-3,328,256));
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
@@ -394,7 +394,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.IsForager(worker)?" · Forager":town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -446,7 +446,6 @@ namespace Hills
             }
             if(site==0)
             {
-                if(atKeeper) { KeeperPanel(x,y); return; }
                 Sprite(new Rect(x+3,y+6,76,76),workshops,new Rect(2,2,508,508));
                 Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
                 if(!town.HallReady)
@@ -461,10 +460,6 @@ namespace Hills
                         CrewButton(0,x+161,y+95,155);
                     }
                 }
-                else if(town.KeeperAwake)
-                {
-                    if(Button(x,y+95,316,"Visit the hill keeper")) MeetKeeper();
-                }
                 else Detail(15,"Village stores");
                 if(Button(x,y+150,152,"Inventory")) Open(Panel.Goods);
                 if(Button(x+158,y+150,158,"Adventure map",true,size:16)) OpenAtlas();
@@ -473,6 +468,13 @@ namespace Hills
             }
 
             WorkshopPicture(id,new Rect(x+2,y+6,78,78),s);
+            if(s.Complete && s.Kind==Kind.Forager)
+            {
+                var assigned=town.Forager(s);
+                Heading(BuildingName(s.Kind),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
+                ForagerPanel(s,x,y);
+                return;
+            }
             string activity=s.Suspended?"Suspended":s.Status;
             if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
             {

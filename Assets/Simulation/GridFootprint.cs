@@ -80,6 +80,10 @@ namespace Hills
         public bool Occupied(GridFootprint area)
         {
             if (SiteIn(area, true) || PlotIn(area)) return true;
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Forager)
+                    foreach(var patch in s.Patches)
+                        if(area.Overlaps(StepArea(patch.X,patch.Z))) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
                     if (RiverStrip(x,z) || Road(x, z)) return true;

@@ -25,7 +25,8 @@
     "Carpenter":  {"name": "Carpenter", "job": "Furnish homes and inns", "stone": 0, "product": "None"},
     "HaulingPost":{"name": "Hauling post", "job": "Direct log deliveries", "stone": 0, "product": "None"},
     "Tavern":     {"name": "Tavern", "job": "Share a spare loaf", "stone": 1, "product": "None"},
-    "Forester":   {"name": "Forester’s lodge", "job": "Plant fir or birch", "stone": 0, "product": "None"}
+    "Forester":   {"name": "Forester’s lodge", "job": "Plant fir or birch", "stone": 0, "product": "None"},
+    "Forager":    {"name": "Forager’s hut", "job": "Grow berries for supper", "stone": 0, "product": "None"}
   },
   "recipes": {
     "Plank":   {"input": "Log",   "amount": 1, "yield": 2, "ticks": 80},

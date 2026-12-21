@@ -1,0 +1,19 @@
+## Why
+
+The owner wants a villager to have a persistent food role and grow food organically around a tiny workplace. Decision 19 currently leaves ordinary employment automatic. Decision 18 needs a visible connection between labour and supper.
+
+## What Changes
+
+- Give the forager a compact Nordic hut and one assignable place. Preserve automatic jobs elsewhere.
+- Establish up to three scattered berry patches within four tiles. Growth, picking and delivery are distinct.
+- Show who works here, where the food grows and how much reaches supper.
+
+## Capabilities
+
+### New Capabilities
+- `forager-hut` covers the role, local plants, food and interruptions.
+
+## Impact
+
+Construction catalog, simulation, worker scheduling, meal accounting, saved state, rendered buildings and plants, phone controls, tests and manual.
+Route picked food through the hut and existing hauling roles.

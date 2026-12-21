@@ -18,7 +18,7 @@ Place a sawmill on the first strip of clear land beside either riverbank. Look f
 
 Farther inland the preview says **Foot treadle**. This workshop uses a lever to drive the saw. Both designs accept the same deliveries and make the same number of planks. Neither needs fuel. [Compare the two drives](#captures).
 
-Zoom out to see the [woodland and riverbanks](captures/Habitats.png). Watch the edge of a grove for a hare, a fox or a [stone troll](captures/TrollAwake.png) waking up. They are occasional visitors and leave the economy untouched. Reduce motion switches them off.
+Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 ## First valley
 
@@ -81,7 +81,7 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Up close**, [watch Marta work](captures/ResidentWork.png). **Hold** stops her garden routine. Walk with the stick or tap a path. She waits after a direct order until you choose **Carry on gardening**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Both cost one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
+- **Up close**, [watch the garden](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. She waits after a direct order until you choose **Carry on gardening**. Use **Plant** for a single seed or **Tend here** for planting and harvest. Both cost one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
 - Tap **Village** at the top for [construction](captures/VillagePlan.png). Liv keeps planning unless you turn **Automatic building** off. Tap stocks for details, **Plan site** to preview a workshop or **Inspect** for the current job.
 
 Pinch or scroll to change the view. Keep steering or tap a destination at any distance, even as Runa. In Village, tap a character’s name to play as them. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
@@ -125,6 +125,7 @@ Use the [Trades tab](captures/VillageTrades.png) for Joinery and Hospitality. Ha
 - **[Carpenter](captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. Order a table and seats for one spare plank. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. Furniture is visible outside and leaves private room layouts alone.
 - **[Hauling post](captures/HaulingPost.png)** — One post directs the village crew. Adjust its size here or at a woodcutter. Mill runs keeps the original rack-to-mill service. Hall first sends available haulers to collect logs for shared stock before filling mill requests. Existing trips finish. Suspend the post to return to basic hauling.
 - **[Tavern](captures/Tavern.png)** — Furnish it first. Before supper, invite two idle neighbours to share a loaf. The pair walk there, eat and return. Bread is spent only once both arrive and enough remains to feed the village. Each successful gathering counts once.
+- **[Forager’s hut](captures/Forager.png)** — Build near open ground. One neighbour automatically plants up to three berry bushes within four tiles. Select the hut, choose **Change forager**, browse with the arrows and tap **Assign** to confirm. A busy replacement finishes their current job first. **Suspend** frees the worker. A hauler collects [waiting baskets](captures/HutPickup.png) from the hut when the Hauling Post is staffed. Otherwise a free neighbour collects them. Each basket feeds one person once delivered to the hall.
 - **[Forester’s lodge](captures/Forester.png)** — Choose fir or birch and [mark a 3 × 3 grove](captures/GrovePlan.png) on explored land 3–7 tiles from the lodge. Confirm to send a forester. Each tree uses one shared fir seed. [Birch](captures/Birches.png) matures in half the time for one log. A lodge fir gives two, one collected separately for the hall. Woodcutters still fell mature trees. The lodge replants free ground while seeds last. Changing the grove leaves existing trees standing.
 
 ### Build a crossing
@@ -202,7 +203,7 @@ After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or ope
 - **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
-Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
+Each fish feeds one villager. Save bread for biscuits and expeditions, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
 
 ### The first sheaf
 
@@ -210,12 +211,7 @@ In village view, inspect a [working farm](captures/VillageFields.png). The woodc
 
 Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspend the farm to free its worker. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
 
-The first farm delivery wakes the [hill keeper](captures/RiverKeeper.png). Tap the stone troll eleven tiles north of the hall or choose **Visit the hill keeper** at the hall. Check supper before giving up a loaf. A free carrier takes it to the hills. Choose one gift each day.
-
-- **Far sight** opens [the northern hills](captures/FarSight.png) for building and road planning. The village remembers the land. Once the hills are revealed this option closes.
-- **Sunlight** ripens tended grain across active farms until dawn. You still need seed, a farmer and a harvester. If the last active crop disappears before the offering arrives, the loaf comes home.
-
-[Phone farm](captures/PortraitFields.png) · [Phone encounter](captures/PortraitKeeper.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
+[Phone farm](captures/PortraitFields.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
 
 ### Your first supper
 
@@ -275,7 +271,7 @@ To visit another resident, tap them in the overview or select them in **People**
 
 One [building yard](captures/Scale.png) spans three walking steps on each side, or **6 × 6** garden squares. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for the villager to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 36 seconds at 1×. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** when you want the resident to tend their crops again. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
+Grain turns golden after 36 seconds at 1×. After **Harvest** or **Fell fir**, choose **To hall** to deliver the load or **Pack** to keep exploring. Pulling back preserves deliveries. Choose **Carry on gardening** to let available villagers take turns gathering wild seed, sowing and harvesting. You still harvest your own hand-planted grain. Farm workers also rotate between trips. Reclaim a finished workshop with **Demolish** and confirm. Workers retrieve its materials. The hall stays.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
@@ -422,7 +418,7 @@ Set `VALLEY_WHEEL_FRAMES=1` on a separate Mac player proof run to capture 40 fra
 
 Set `VALLEY_WALK_FRAMES=1` when running the Mac player proof to record 40 consecutive frames of a [morning walk](captures/CasualWalk.gif) at 20 simulation frames per second.
 
-The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mesh and windmill motion while a worker mills flour. It verifies that reduced motion stops the sails and waterwheel, and that pausing or suspending the sawmill holds the wheel still. It drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It checks both zoom limits, cancelling dismissal and confirming the return to village work. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It restores a partial haul and an iron hammer given to a neighbour. It follows the guided harvest, restores the first night and checks seven suppers and four cottages. It checks a visitor halfway through a step, verifies weight transfer with and without cargo, and samples the 3D boots over 32 poses. It also checks that the visitor stays still when time stops. It compares the fox’s position and size [before](captures/Fox.png) and [during departure](captures/FoxLeaving.png) so its feet stay planted. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation, recovery and a week of foot spacing and building clearance. These checks do not establish human playtime or iPhone performance.
+The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mesh and windmill motion while a worker mills flour. It verifies that reduced motion stops the sails and waterwheel, and that pausing or suspending the sawmill holds the wheel still. It drives production code with accelerated time and programmatic orders. It checks projection and picking, restores a delivery, unlocks biscuits at the hall, produces a batch and builds a road. It checks both zoom limits, cancelling dismissal and confirming the return to village work. It also picks every square in one garden parcel, restores the crops and follows a harvest to hall stock. It restores a steward appointment and checks that all six workshops and the recipe unlock arrive while another villager remains under personal control. It also collects a seed patch, restores a villager mid-chop, delivers a log and regrows a fir. It exercises both council handoffs and restores equipment and a mining swing before smelting and upgrading. It restores a partial haul and an iron hammer given to a neighbour. It follows the guided harvest, restores the first night and checks seven suppers and four cottages. It checks a visitor halfway through a step, verifies weight transfer with and without cargo, and samples the 3D boots over 32 poses. It checks that a visiting villager stays still when time stops and that the woodland remains free of temporary visitors. It checks the three audio sources, independent muting, distance mix and output signal. The [simulation checks](Tests/Program.cs) also cover different opening orders, supply shortages, road timing, conservation, recovery and a week of foot spacing and building clearance. These checks do not establish human playtime or iPhone performance.
 
 ### Art and sound sources
 

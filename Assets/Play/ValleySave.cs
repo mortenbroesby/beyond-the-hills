@@ -111,7 +111,6 @@ namespace Hills
                         (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
                             (w.SiteIndex==-1 ? t.Controlled<0 || t.Workers[t.Controlled]!=w :
                                 w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
-                        (w.Task==Work.Offering && (w.Cargo!=Good.Bread || !t.KeeperAwake)) ||
                         ((w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest) &&
                             (w.Field<0 || w.Field>1 || w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Farm)) ||
                         (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
@@ -123,7 +122,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
+                if(!t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidContract() || !t.ValidRuin()) return null;
                 return save;
             }
             catch(Exception) { return null; }

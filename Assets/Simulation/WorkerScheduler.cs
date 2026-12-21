@@ -22,7 +22,7 @@ namespace Hills
             int remaining = haulers;
             for (int i = villagers-1; i >= 0 && remaining > 0; i--)
             {
-                if (i == controlled) continue;
+                if (i == controlled || workers[i].Task == Work.Forage) continue;
                 if (workers[i] == worker) return true;
                 remaining--;
             }
@@ -40,8 +40,10 @@ namespace Hills
             Gear trade = !site.Complete ? Gear.Hammer : site.Kind == Kind.Woodcutter ? Gear.Axe : Gear.None;
             Worker best = null;
             int assigned = 0, bestScore = 0;
-            foreach (var worker in workers)
+            bool farm = site.Complete && site.Kind == Kind.Farm;
+            for (int n=0; n<workers.Count; n++)
             {
+                var worker = workers[farm ? (site.NextFarmer+n)%workers.Count : n];
                 if (worker.SiteIndex == index && worker.Task != Work.Visit &&
                     worker.Task != Work.Sleeping && worker.Task != Work.Rest &&
                     (!staged || ++assigned >= site.CrewLimit))

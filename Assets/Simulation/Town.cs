@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Offering, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden }
 
     [Serializable]
     public class Recovery
@@ -19,6 +19,8 @@ namespace Hills
     {
         public Kind Kind;
         public int X, Z, Planks, Stones;
+        public int ForagerFace=-1, NextFarmer, Baskets;
+        public List<BerryPatch> Patches=new List<BerryPatch>();
         public int GroveX, GroveZ;
         public bool GroveSet, Birch;
         public bool Complete, Suspended;
@@ -111,7 +113,6 @@ namespace Hills
         public const int PickupDuration=9;
         public int BuildTicks, HammerPickup;
         public bool HasHammer => BorrowedHammer || Gear==Gear.Hammer;
-        public bool Sunlight;
         public bool CarriesSeed, PersonalGrain, GardenHarvest;
         // The tool identifies the trade. Practice stays with the person.
         public const int Trained = 3;
@@ -121,6 +122,8 @@ namespace Hills
             Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
             Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : 5) : 0);
+        public bool Basket;
+        public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, Revision = -1;
@@ -129,7 +132,7 @@ namespace Hills
         {
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
-            Status = BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
             Product = Good.None;
@@ -221,7 +224,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z)
         {
-            if (!HallReady || kind <= Kind.Hall || kind > Kind.Forester || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if (!HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z)) return false;
@@ -230,7 +233,7 @@ namespace Hills
             var body = Body(x, z);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
-                    if(!Known(i,j) || RiverStrip(i,j) || (i==KeeperX && j==KeeperZ)) return false;
+                    if(!Known(i,j) || RiverStrip(i,j)) return false;
             if (!LevelYard(x,z) || SiteIn(yard, true) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
@@ -309,6 +312,7 @@ namespace Hills
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
+                s.ForagerFace=-1;
                 s.BatchOrdered=false;
                 RecallFurniture(s);
                 foreach (Worker w in Workers)
@@ -341,6 +345,7 @@ namespace Hills
                 if (w.SiteIndex == site) w.GoHome();
                 else if (w.SiteIndex > site) w.SiteIndex--;
             }
+            for(int i=0;i<s.Baskets;i++) Recoveries.Add(new Recovery { X=s.X,Z=s.Z+1,Good=Good.None });
             if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
             // Salvage staged timber and stone at the former gate, one carry per item.
             for (int i = 0; i < s.Planks + s.Stones; i++)
@@ -363,8 +368,8 @@ namespace Hills
             if (batch.Steps == 0) return default;
             var changes = new TickChanges();
             Study? study = Scholar >= 0 ? Topic : null;
-            int day = Day, tick = DayTick, gift = OfferingDay, route = Destination;
-            bool recipe = Recipe, awake = KeeperAwake, shortage = FarmNeedsSeed;
+            int day = Day, tick = DayTick, route = Destination;
+            bool recipe = Recipe, shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
             for (int step=0; step<batch.Steps; step++)
@@ -372,6 +377,7 @@ namespace Hills
                 DailyLife();
                 GrowPlots();
                 GrowFields();
+                GrowBerries();
                 PlanConstruction(ref changes);
                 foreach (Worker w in Workers)
                 {
@@ -391,8 +397,6 @@ namespace Hills
             changes.NewDay = day != Day;
             changes.SupperServed = tick < SupperTick && DayTick >= SupperTick;
             changes.NeedsSeed = !shortage && FarmNeedsSeed;
-            changes.KeeperWoke = !awake && KeeperAwake;
-            changes.OfferingMade = gift != OfferingDay;
             changes.ParcelExpired = carrying && changes.NewDay;
             changes.RecipeUnlocked = !recipe && Recipe;
             if (route >= 0 && (Destination < 0 || (!returning && FindInTransit)))
@@ -461,7 +465,8 @@ namespace Hills
         {
             if (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z) return true;
             foreach (Worker other in Workers)
-                if ((other.Task==Work.Chop || other.Task==Work.Replant) && other.PickupX==x && other.PickupZ==z) return true;
+                if(other.Task==Work.Garden && Parent(other.PickupX)==x && Parent(other.PickupZ)==z) return true;
+                else if ((other.Task==Work.Chop || other.Task==Work.Replant) && other.PickupX==x && other.PickupZ==z) return true;
             return false;
         }
 
@@ -516,6 +521,8 @@ namespace Hills
                 StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task==Work.Forage) { Forage(w); return; }
+            if (w.Task==Work.Garden) { SharedGarden(w); return; }
             if (w.Task==Work.Joinery || w.Task==Work.DeliverFurniture) { Joinery(w); return; }
             if (w.Task==Work.Gather) { Gather(w); return; }
             if (w.Task==Work.FetchHall) { FetchHall(w); return; }
@@ -548,6 +555,7 @@ namespace Hills
             if (w.Task == Work.Recover)
             {
                 if (!Walk(w, w.PickupX, w.PickupZ)) return;
+                w.Basket = w.Product==Good.None;
                 w.Cargo = w.Product;
                 w.GoHome();
                 return;
@@ -560,6 +568,7 @@ namespace Hills
                 if (!Walk(w, 0, 1)) return;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
+                if(w.Basket) { Berries++; w.Basket=false; }
                 if(w.Catch) { Fish++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
                 if (w.Cargo != Good.None) Supply.Deposit(w.Cargo,w.LoadCount);
@@ -571,8 +580,7 @@ namespace Hills
                     if (w.Cargo == Good.Grain)
                     {
                         GrainSeeds++;
-                        if (w.GardenHarvest) { GardenSeeds++; w.GardenHarvest = false; }
-                        if (!w.PersonalGrain) KeeperAwake=true;
+                        if (w.GardenHarvest) { GardenSeeds++; DeliveredGrain=true; w.GardenHarvest = false; }
                     }
                     if (w.PersonalGrain) { DeliveredGrain = true; w.PersonalGrain = false; }
                     if (w.Cargo == Good.Log) FirSeeds++;
@@ -589,7 +597,6 @@ namespace Hills
                 return;
             }
 
-            if(w.Task==Work.Offering) { VisitKeeper(w); return; }
             Site s = Sites[w.SiteIndex];
             if(w.Task==Work.FetchLog)
             {

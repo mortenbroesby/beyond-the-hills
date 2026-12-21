@@ -61,7 +61,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 1. Choose [River Meadow](README.md#first-valley) and **Start village**. On Normal, Liv orders the hall using one of three planks. To place orders yourself, turn off **Automatic building** before starting. Tap **Marta** to follow her seed hunt, then pull back to see the builders.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
-4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The first delivery wakes a keeper in the northern hills. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
+4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
 **Meet a hero.** Visit the [trading post](README.md#trade-timber-and-recruit-runa) to invite Runa or trade timber for stone. She can explore under direct control or wait for a journey without displacing a village worker.
@@ -210,7 +210,7 @@ Distance should create a planning problem. Leave a stocked settlement working, t
 
 **Coast and crossings amendment · 20 December 2026.** The previous fixed bridge guaranteed immediate access to both banks. The owner requested buildable crossings and a landscape mixing hills, a river and the sea. On Normal and Hard start with open water and let the player choose when and where to spend a plank. A completed span opens routes for [heroes](#decision-03), deliveries and [roads](#decision-24). Stone Crown’s river reaches a fishable northern beach. [Implementation and checks](openspec/changes/build-river-crossings/tasks.md) cover the starting layouts. Lakes, desert terrain and sailing remain open.
 
-**Long valleys and fishing amendment · 20 December 2026.** The owner chose ten times each dimension after the starting map trial. Each [690 × 690 valley](openspec/changes/sculpt-fjord-valleys/design.md) has its own connected river and bridge. Keep discovery rewards and mill production independent of river position. The keeper lives inland. The owner added [shore fishing](openspec/changes/fish-from-shore/design.md) as the exception. A resident may fish by choice under [27](#decision-27), or a village may commission a fisherman under [08](#decision-08). A delivered catch feeds one person and spares bread under [19](#decision-19). Keep the farm route viable. Harbour trade remains a [later transport trial](openspec/changes/sculpt-fjord-valleys/design.md#later-harbour-trial).
+**Long valleys and fishing amendment · 20 December 2026.** The owner chose ten times each dimension after the starting map trial. Each [690 × 690 valley](openspec/changes/sculpt-fjord-valleys/design.md) has its own connected river and bridge. Keep discovery rewards and mill production independent of river position. The owner added [shore fishing](openspec/changes/fish-from-shore/design.md) as the exception. A resident may fish by choice under [27](#decision-27), or a village may commission a fisherman under [08](#decision-08). A delivered catch feeds one person and spares bread under [19](#decision-19). Keep the farm route viable. Harbour trade remains a [later transport trial](openspec/changes/sculpt-fjord-valleys/design.md#later-harbour-trial).
 
 **Starting maps amendment · 20 December 2026.** The first demo used one valley to isolate economy problems. The owner requested three maps with trade-offs and levels of terrain. Keep River Meadow as the baseline. Pine Steps and Stone Crown introduce a narrower floor or a high hall in return for starting supplies. This makes [placement](#decision-11) and [slope](#decision-21) part of the opening without requiring procedural generation. See the [map trial](openspec/changes/choose-valley-terrain/design.md).
 
@@ -316,11 +316,13 @@ A stopped workshop can be short of hands, tools, inputs or a way out. Looking at
 
 ### 19 · Who assigns a worker to a job?
 
-**Fully automatic employment (A)**
+**Automatic employment with one named forager per hut**
 
-Available workers collect the tools needed for open jobs and change professions as demand shifts. They retain experience. Players influence the workforce by building workshops and supplying tools. Individual job assignment stays automatic. Let the steward plan by default at both scales. A player can disable automatic building before the first order or later in Settings. Existing jobs continue.
+Available workers collect the tools needed for open jobs and change professions as demand shifts. They retain experience. Players influence the workforce by building workshops and supplying tools. Available villagers take turns gathering wild seed, planting, tending and harvesting. Each forager’s hut reserves one worker automatically. Players may choose a replacement there. Let the steward plan by default at both scales. A player can disable automatic building before the first order or later in Settings. Existing jobs continue.
 
 Choose to expand a sawmill and make the right tools available. Watch for someone to collect one and start work. Then reduce demand and see where that person goes. The player's problem is creating useful opportunities and removing shortages. There is no routine roster to edit. [Site priority](#decision-12) names a destination, [distribution](#decision-17) directs a load and [hero orders](#decision-03) are an explicit exception to ordinary labour autonomy.
+
+**Forager amendment · 21 December 2026.** Automatic jobs kept roster management light, but one familiar face did most garden work. The owner chose shared everyday work and one automatic, replaceable specialist per hut. The specialist tends berries for supper (18), carriers collect them (17) and personal plantings stay private (27). [Owner choices](openspec/changes/tend-forager-patches/design.md)
 
 **One valley amendment · 20 December 2026.** Taking over planning protected a manual layout but interrupted growth on every visit. Keep automatic orders independent of the view and respect explicit pauses. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
@@ -350,7 +352,9 @@ A steep ridge should be a reason to compare a long cart road today with a costly
 
 **Configurable resources (Configurable A to C, default C)**
 
-Normal uses regenerating forests, wildlife and fish, managed soil and finite mineral deposits with deeper extraction opportunities. Casual favours generous regeneration and abundant minerals. The exact depletion rules remain open.
+**Wildlife amendment · 21 December 2026.** The owner [retired woodland visitors and the hill keeper](openspec/changes/remove-ambient-animals/tasks.md). Tended crops grow at their normal rate. Fishing and exploration remain playable.
+
+Normal uses regenerating forests and fish, managed soil and finite mineral deposits with deeper extraction opportunities. Casual favours generous regeneration and abundant minerals. The exact depletion rules remain open.
 
 A player needs time to respond to a thinning wood or an exhausted seam. Compare the visible return of trees with the effort of extending a mine. Should you protect nearby supply, dig deeper or support a [distant camp](#decision-25)? The [mode comparison](#normal-and-casual) changes the pressure on that choice while keeping discovery worthwhile.
 
@@ -380,7 +384,7 @@ Choose the connection that suits the cargo. A barge can move timber in bulk, yet
 
 | Pressure | Normal | Casual |
 | --- | --- | --- |
-| Resources | Renewing woodland, wildlife and fish, managed soil, finite deposits with opportunities to dig deeper | More abundant deposits and generous renewal. Whether any particular supply is inexhaustible is open. |
+| Resources | Renewing woodland and fish, managed soil, finite deposits with opportunities to dig deeper | More abundant deposits and generous renewal. Whether any particular supply is inexhaustible is open. |
 | Winter | Anticipate harvests, heating, stores and vulnerable routes | Gentler consequences and more room to recover while scenery and opportunities still change |
 | Reasons to explore | Seasonal passages, festivals and discoveries can reward preparation | Keep those same reasons to explore even when survival pressure is low |
 
@@ -493,7 +497,7 @@ The meaningful ending is another decision. After the party returns, let the play
 
 ## Reading the valley
 
-The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. The previous illustration references are historical. See the [3D review](art-direction.md#reference-order).
+The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. The previous illustration references are historical. See the [3D review](art-direction.md#reference-order).
 
 The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#captures) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
 
@@ -601,6 +605,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
+
 [Visible timber and direct delivery](openspec/changes/stack-woodcutter-logs/tasks.md) covers decisions 12, 16, 17, 19, 20, 22 and 27. [Follow a log](README.md#follow-a-log) in Village or Resident play.
 
 [Optional tutorial checks](openspec/changes/offer-role-tutorials/tasks.md) extend the difficulty opening at `6657ebe` for decisions 01, 04, 08, 27 and 30.
@@ -618,7 +624,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
 | [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
-| [06 · Low fantasy](#decision-06) | A [hill keeper](README.md#the-first-sheaf) trades one loaf in the hills for far sight or sunlight. One keeper gift per day. A separate grove blessing improves three sawmill loads. No spell tree. |
+| [06 · Low fantasy](#decision-06) | The grove expedition improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, [garden initiative](Assets/Simulation/ResidentRoutine.cs), personal control, jobs, cargo and practice in three tool trades plus [fishing](README.md#fishing-for-supper). [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |
 | [09 · World](#decision-09) | Four [starting maps](README.md#first-valley) from the [valley catalog](Maps/README.md), including a [highland coast](captures/Coast.png), with a [3D starting hall](Assets/World/HallModel.cs) and player or steward orders during personal play. [Landscape](Assets/World/Landscape.cs) |
@@ -631,7 +637,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [16 · Ownership](#decision-16) | [Posted prices and village coins](Assets/Simulation/TradingPost.cs), shared stores, [personal stacks and tools](Assets/Simulation/Backpack.cs) exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. A hauling post directs log deliveries. A carpenter [delivers furniture to a cottage or tavern](README.md#four-village-trades). [Tests](Tests/Program.cs) |
 | [18 · Needs](#decision-18) | Fresh fish and smoked portions feed one each. Bread feeds two per loaf. Hard skips the packed first supper. A bed and supper each contribute 50 happiness. Happy residents finish village work about 15% sooner. [Warnings and recovery](README.md#happiness-and-warnings). [Daily life](Assets/Simulation/DailyLife.cs) |
-| [19 · Employment](#decision-19) | Automatic sowing, tending and harvest trips with a farm work preference. The steward can plan at both scales and explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
+| [19 · Employment](#decision-19) | Rotating sowing, tending and harvest trips with a farm work preference. Each [forager’s hut](Assets/Simulation/Forager.cs) reserves a replaceable worker. The steward can plan at both scales and explains each order. The [construction planner](Assets/Simulation/ConstructionPlanner.cs) searches possible building sequences for shelter and supply chains, with a saved seed to vary equivalent orders and sites. Tools and practice guide automatic building and forestry work. [Town](Assets/Simulation/Town.cs) |
 | [20 · Production](#decision-20) | [Daily balances and the bread report](README.md#where-did-the-bread-go) show net change and bakery delays. Timber, stone, [two managed grain beds](Assets/Simulation/VillageFields.cs), bread, biscuits, [staffed charcoal and iron batches](Assets/Simulation/Metalworking.cs) and [iron tools](Assets/Simulation/Mining.cs). [Town](Assets/Simulation/Town.cs) |
 | [21 · Terrain](#decision-21) | [Height](Assets/Simulation/Terrain.cs) sets level yards and uphill travel costs. A climb costs five extra ticks per rise on both grass and paving. [Bridges](Assets/Simulation/Bridges.cs) require a plank and a worker. Earthworks remain open. [Routes](Assets/Simulation/Routes.cs) |
 | [22 · Resources](#decision-22) | [Solid managed firs and birches](Assets/World/FirModel.cs), renewing [wild seed patches](Assets/Simulation/Foraging.cs) and seed-funded planting. Three finite ore seams support full and single-piece hauls. Stone remains unlimited. No mode selection. [Meadow](Assets/Simulation/Meadow.cs) |
