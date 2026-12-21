@@ -1,0 +1,100 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyWorld
+    {
+        readonly MeshFilter[] roomUnits=new MeshFilter[Site.LogCapacity];
+        int shownUnits;
+        (Kind kind,int logs,int grain,int bread,int flour,Good output,int ready) lastStock;
+        public string RoomStock { get; private set; }
+
+        void ShowRoomStock(Site site)
+        {
+            int logs=site.Kind is Kind.Woodcutter or Kind.Sawmill ? site.Logs : 0;
+            int grain=site.Kind==Kind.Windmill ? site.Stores[(int)Good.Grain] : 0;
+            int bread=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Bread] : 0;
+            int flour=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Flour] : 0;
+            int ready=site.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Sawmill ? site.ReadyCount : 0;
+            var stock=(site.Kind,logs,grain,bread,flour,site.Ready,ready);
+            if(lastStock==stock) return;
+            lastStock=stock;
+            int previous=shownUnits;
+            shownUnits=0;
+            RoomStock=null;
+            if(site.Kind==Kind.Woodcutter)
+            {
+                for(int i=0;i<logs;i++)
+                    PlaceUnit(Good.Log,-.52f,.115f+.14f*(i/6),.14f*(i%6-2.5f),.42f,.14f);
+            }
+            else
+            {
+                float top=.55f;
+                void Stack(Good good,int amount)
+                {
+                    if(amount==0) return;
+                    RoomStock+=(RoomStock==null ? "In · " : " · ")+$"{good} ×{amount}";
+                    for(int i=0;i<amount;i++)
+                        top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
+                }
+                Stack(Good.Log,logs);
+                Stack(Good.Grain,grain);
+                Stack(Good.Bread,bread);
+                Stack(Good.Flour,flour);
+                if(ready>0)
+                {
+                    RoomStock=(RoomStock==null ? "" : RoomStock+" · ")+$"Ready · {site.Ready} ×{ready}";
+                    if(site.Kind==Kind.Farm)
+                        PlaceUnit(Good.Grain,-.145f,.597f,0,.70f,.47f);
+                    else
+                    {
+                        top=.32f;
+                        for(int i=0;i<ready;i++)
+                            top+=PlaceUnit(site.Ready,-.525f,top,-.22f,.385f,.39f);
+                    }
+                }
+            }
+            for(int i=shownUnits;i<previous;i++) roomUnits[i].gameObject.SetActive(false);
+        }
+
+        // Reuse the carrier's mesh, aligned to the board even for off-centre loads.
+        float PlaceUnit(Good good,float x,float y,float z,float width,float depth)
+        {
+            var mesh=SolidLoad(good);
+            if(!mesh || shownUnits>=roomUnits.Length) return 0;
+            var unit=roomUnits[shownUnits];
+            if(!unit)
+                unit=roomUnits[shownUnits]=Draw("Room supply",mesh,equipment,station).GetComponent<MeshFilter>();
+            shownUnits++;
+            unit.sharedMesh=mesh;
+            unit.gameObject.SetActive(true);
+            var bounds=mesh.bounds;
+            float scale=Min(width/bounds.size.x,depth/bounds.size.z);
+            var size=Vector3.one*scale;
+            if(good==Good.Log) size.y=size.z=Min(.17f,depth)/bounds.size.z;
+            unit.transform.localScale=size;
+            unit.transform.localPosition=new Vector3(x,y,z)-Vector3.Scale(size,
+                new Vector3(bounds.center.x,bounds.min.y,bounds.center.z));
+            return bounds.size.y*size.y;
+        }
+
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        public void CheckRoomStock(params Good[] expected)
+        {
+            for(int i=0;i<roomUnits.Length;i++)
+            {
+                var unit=roomUnits[i];
+                bool visible=unit && unit.gameObject.activeInHierarchy;
+                if(visible!=(i<expected.Length) || visible && unit.sharedMesh!=SolidLoad(expected[i]))
+                    throw new System.Exception($"Room stock {layout.House.Kind} slot {i}, expected {expected.Length}, saw {shownUnits}");
+                if(!visible) continue;
+                var bounds=unit.GetComponent<MeshRenderer>().bounds;
+                var offset=bounds.center-station.position;
+                if(Abs(offset.x)+bounds.extents.x>.75f || Abs(offset.z)+bounds.extents.z>.50f)
+                    throw new System.Exception("Stock outside station");
+            }
+        }
+#endif
+    }
+}

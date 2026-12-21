@@ -396,6 +396,7 @@ namespace Hills
                 "bread-shift" => (800,1802),
                 "fields" => (549,556),
                 "nearby" => (556,562),
+                "room-supplies" => (0,15),
                 "interior-work" => (0,10),
                 "interiors" => (0,82),
                 "troll-cave" => (562,575),
@@ -511,6 +512,7 @@ namespace Hills
                     "orders" => CheckOrders(frame-1816),
                     "trade-shift" => CheckTradeShift(frame-1802),
                     "bread-shift" => CheckBreadShift(frame-800),
+                    "room-supplies" => CheckRoomSupplies(frame),
                     "interior-work" => CheckInteriorWork(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)
