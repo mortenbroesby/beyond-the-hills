@@ -64,3 +64,30 @@ A player taking over an appointed forager SHALL retain control without automatic
 #### Scenario: Resume job
 - **WHEN** the idle forager chooses Resume job
 - **THEN** the village view opens, personal control ends and the retained appointment is eligible for normal scheduling
+
+### Requirement: Keep a named fisherman
+A finished fisher hut SHALL remember one eligible neighbour across trips, personal control and same-build recovery. A resident may hold only one hut appointment.
+
+#### Scenario: Choose a worker
+- **WHEN** a hut opens with eligible neighbours
+- **THEN** it selects the most experienced available fisherman, shows their name and allows explicit replacement without taking another hut’s worker
+
+#### Scenario: Supper covered
+- **WHEN** stored portions and work underway cover supper
+- **THEN** the hut retains its appointment, stops ordering catches and lets the worker help elsewhere until demand returns
+
+#### Scenario: Take over before and after a catch
+- **WHEN** a player takes over during a cast or on the return trip
+- **THEN** an unfinished cast grants nothing, a caught fish reaches the hall once and the hut waits for the named worker without starting personal gardening
+
+#### Scenario: Return to the bank
+- **WHEN** the worker uses Resume job or the player switches residents
+- **THEN** the named worker returns to a known fishing bank when free and needed, unless replaced, suspended or removed
+
+#### Scenario: Personal fishing
+- **WHEN** a resident fishes independently from shore
+- **THEN** personal catches and experience still work without a hut and a personal cast survives replacement of their hut appointment
+
+#### Scenario: Invalid staffing
+- **WHEN** a save duplicates an appointment across huts, names a missing worker or gives a hut cast to another worker
+- **THEN** restore rejects the inconsistent state
