@@ -219,10 +219,17 @@ namespace Hills
         public (int X, int Z)? FindYard(Kind kind, int spacing, IReadOnlyList<Site> sites,
             Func<Kind,int,int,bool> clear)
         {
-            // Search every cell, including touching yards. One missing cell of
-            // garden is worth up to three extra steps from the supply camp.
+            // Prefer shorter supply trips for the bread chain. A bakery gives up
+            // its last gap only when it saves at least four steps from the hall.
+            int gapCost=kind==Kind.Bakery ? 4 : 3;
             (int X,int Z)? best=null;
-            int preferred=kind==Kind.Cottage ? Town.Parcel+3 : spacing;
+            int preferred=kind switch
+            {
+                Kind.Cottage => Town.Parcel+3,
+                Kind.Windmill => Town.Parcel+2,
+                Kind.Bakery => Town.Parcel+1,
+                _ => spacing
+            };
             int bestCost=int.MaxValue;
             uint tie=0;
             for(int ring=Town.Parcel; ring<34 && ring<=bestCost; ring++)
@@ -237,7 +244,7 @@ namespace Hills
                             int distance=Math.Max(Math.Abs(site.X-x),Math.Abs(site.Z-z));
                             shortfall=Math.Max(shortfall,preferred-distance);
                         }
-                        int cost=ring+3*shortfall;
+                        int cost=ring+gapCost*shortfall;
                         if(cost>bestCost) continue;
                         uint rank=Preference((x+34+(z+34)*69)*8+(int)kind);
                         if(cost==bestCost && rank>=tie) continue;

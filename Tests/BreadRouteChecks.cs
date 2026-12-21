@@ -57,6 +57,15 @@ static class BreadRouteChecks
             Check(village.PlanningInterval>=33*20,"Return to regular reviews "+start);
         }
 
+        foreach(var map in new[]{Valley.Meadow,Valley.Inlet,Valley.Pine})
+        {
+            var late=Town.NewValley(map==Valley.Pine ? 13 : 18,map,Difficulty.Hard);
+            late.DayTick=Town.DaySeconds*20/4;
+            late.ReleaseControl();
+            late.Tick(Town.DaySeconds+(Town.SupperTick-late.DayTick)/20f);
+            Check(late.LastSupper==8,"Deliver the last loaf before supper on "+map);
+        }
+
         var town=Town.NewValley(7);
         for(int i=0;i<2;i++) town.Tick(town.PlanningInterval/20f);
         int wait=town.PlanningInterval;

@@ -36,6 +36,11 @@ static class SettlementChecks
             Check(planner.FindYard(project, 5, sites, (_, x, z) => z==0 && x==3) == (3,0),
                 $"Never reject the only legal adjacent yard for {project}");
         }
+        foreach(var (project,expected) in new[]{(Kind.Windmill,5),(Kind.Bakery,4),(Kind.Quarry,6)})
+        {
+            Check(planner.FindYard(project,6,sites,(_,x,z)=>z==0 && x>=4 && x<=6)==(expected,0),
+                $"Short bread routes preserve ordinary spacing for other workshops ({project})");
+        }
         sites[1].Suspended = true;
         var paused = planner.Choose(sites, 0, 8, 1);
         Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
