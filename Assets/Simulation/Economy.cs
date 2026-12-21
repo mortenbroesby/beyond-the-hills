@@ -21,13 +21,27 @@ namespace Hills
     {
         public EconomyDay Today=new EconomyDay(), Yesterday=new EconomyDay();
 
-        public bool ValidEconomy() => Today?.Valid()==true && Yesterday?.Valid()==true;
+        public bool ValidEconomy()
+        {
+            if(Today?.Valid()!=true || Yesterday?.Valid()!=true ||
+                HaulPriority<0 || HaulPriority>=Sites.Count || HaulPriority!=0 && !Sites[HaulPriority].SharedRoute) return false;
+            foreach(var s in Sites)
+                if(s.StockTarget<0 || s.StockTarget>s.MaxTarget || s.MadeToday<0 || s.MadeToday>DaySeconds*20 ||
+                    (!s.HasOrders && (s.StockTarget!=0 || s.MadeToday!=0))) return false;
+            return true;
+        }
+
+        public int OrderStock(Site s) => s.Kind==Kind.Woodcutter ? s.Logs :
+            Available(ProductionCatalog.Building(s.Kind).Product);
+
+        public bool TargetMet(Site s) => s.StockTarget>0 && OrderStock(s)>=s.StockTarget;
 
         // A load moving between a rack, a carrier and a workshop stays in the village.
         int Inventory(Good g) => Available(g)+Carried(g)+Reserved(g);
 
         internal void OpenDay()
         {
+            foreach(var s in Sites) s.MadeToday=0;
             for(int i=1;i<Today.Opening.Length;i++) Today.Opening[i]=Inventory((Good)i);
         }
 

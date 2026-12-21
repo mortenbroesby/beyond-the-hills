@@ -145,7 +145,14 @@ namespace Hills
                 int slot=FreeHaulSlot(w);
                 if(slot==0) continue;
                 if(HallRoom()<=0) break;
-                var source=Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended && FreeLogs(s)>0);
+                Site source=null;
+                for(int order=0;order<Sites.Count;order++)
+                {
+                    var s=Sites[DeliveryIndex(order)];
+                    if(s.Kind!=Kind.Woodcutter || !s.Complete || s.Suspended || FreeLogs(s)<=0 || !GateReachable(s)) continue;
+                    source=s;
+                    break;
+                }
                 if(source==null) break;
                 w.HaulTrip=slot;
                 w.Task=Work.FetchHall;

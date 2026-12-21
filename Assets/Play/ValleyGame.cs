@@ -187,7 +187,7 @@ namespace Hills
             hutCandidate=null;
             builderPosition=0;
             crewSlot=0;
-            editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
+            editingOrders=editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);

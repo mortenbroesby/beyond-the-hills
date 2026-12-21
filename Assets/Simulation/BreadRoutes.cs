@@ -51,8 +51,8 @@ namespace Hills
                 if(good==Good.Flour && Recipe && BakeBiscuits && Available(Good.Bread)>=4 && Available(Good.Biscuit)<6) continue;
                 if(FoodDelivery.Reserved(Workers,i)) continue;
                 float time=TravelTime(source.GateX,source.GateZ,s.GateX,s.GateZ);
-                if(time<0 || (i!=Priority && time>=shortest)) continue;
-                if(i==Priority) return i;
+                if(time<0 || (i!=HaulPriority && time>=shortest)) continue;
+                if(i==HaulPriority) return i;
                 best=i;
                 shortest=time;
             }

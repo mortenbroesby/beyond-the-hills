@@ -66,13 +66,21 @@ Two shared hammers travel with builders and come back when they return. A person
 
 Open **Goods** to check free hammers and stock. The camp holds four of each listed good. When the hall opens, its six [public chests](#go-inside) provide 144 stack slots. A new chest adds 24. A warehouse starts with another 144. Extra deliveries stay available in outdoor crates. Fish, seeds and iron have separate counters.
 
-Ordinary workshops and farms wait at **Well stocked** once the village has two stacks of their output. You can still add goods and trade. Choose **Prioritise** to keep a workshop producing beyond that target while space remains.
+### Workshop orders
+
+Select a finished woodcutter, sawmill, quarry, farm, windmill or bakery and tap **Orders**. Check [why the mill is idle](captures/OrdersIdle.png), [who is baking](captures/OrdersBaking.png) and how much the site has made since dawn. The stock figure counts public stores across the village. A woodcutter uses its own log rack. A bakery counts bread here and keeps its separate biscuit recipe.
+
+- **Work first** gives this site first choice of spare labour. It can keep producing past the usual two stacks while space remains. Named workers keep their jobs.
+- **Haul first** favours this stop when choosing between waiting food pickups, eligible customers or timber routes. The quarry worker carries stone straight home, so there’s no haul switch there. The hauling post still sets whether hall logs come first.
+- Each switch can favour one workplace. Tap again to clear it. A new preference leaves booked trips and active work alone.
+
+Try giving the windmill **Work first** and the bakery [**Haul first**](captures/HaulFirst.png). Tap **−** at the bakery four times to go from the usual 20 loaves to 16, 8, 4 and 2. At [two stored loaves](captures/OrdersMet.png) this bakery stops starting bread batches until someone uses a loaf. Other bakeries keep their own orders. Workers finish batches and deliveries already underway, so stock can exceed the target. **Auto target** restores the ordinary rules, including direct supply to a waiting customer.
 
 ### Where did the bread go?
 
 Watch the benches by the doors. A [sheaf](captures/WaitingSheaf.png) waiting at the farm needs a pickup. A [blue-striped sack](captures/WaitingFlour.png) at the mill means the flour is ready. Follow the [carrier](captures/CarrySack.png) to the bakery. A [lit oven](captures/BusyOven.png) means a baker is working. [Finished loaves](captures/FreshLoaves.png) still need a [ride home](captures/CarryLoaf.png) before anyone can eat them. The [hall benches](captures/HallLoaves.png) show up to four available loaves. Check the bread counter for the full amount.
 
-Try placing your farm, windmill and bakery close together. The [farm gate](captures/FarmPickup.png) holds one harvest. A reachable [windmill](captures/MillDelivery.png) can take the grain straight from the farm. The [bakery](captures/OvenDelivery.png) takes flour the same way. Each workshop holds one batch at a time. A prioritised customer gets first choice, then the shortest eligible walk wins.
+Try placing your farm, windmill and bakery close together. The [farm gate](captures/FarmPickup.png) holds one harvest. A reachable [windmill](captures/MillDelivery.png) can take the grain straight from the farm. The [bakery](captures/OvenDelivery.png) takes flour the same way. Each workshop holds one batch at a time. A customer with **Haul first** gets first choice, then the shortest eligible walk wins.
 
 With an active hauling post, an available carrier can collect at the gate. Without one, a producer can make the delivery. If supper is short, an automatic bakery gets spare workers ahead of routine jobs. Your explicit priorities still come first. Watch the building inspector for the carrier, destination and local stock. A closed customer sends a loaded worker home. Surplus and finished loaves go to public storage, where the loaves become available for supper.
 
@@ -480,7 +488,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario trade-shift` (fishing, timber, quarry, building and forge handoffs), `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (Runa, five rooms, combat, treasure and return), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario orders` (workshop preferences, targets and restore), `-valleyScenario trade-shift` (fishing, timber, quarry, building and forge handoffs), `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (Runa, five rooms, combat, treasure and return), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 

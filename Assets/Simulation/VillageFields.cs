@@ -115,6 +115,7 @@ namespace Hills
         {
             farm.Ready=Good.Grain;
             farm.ReadyCount=1;
+            farm.MadeToday++;
             SendFood(farm,w);
         }
     }

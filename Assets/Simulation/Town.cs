@@ -92,6 +92,10 @@ namespace Hills
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
         public Good Ready;
         public int ReadyCount;
+        public int StockTarget, MadeToday;
+        public bool HasOrders => Complete && Kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or Kind.Windmill or Kind.Bakery;
+        public bool SharedRoute => HasOrders && Kind!=Kind.Quarry;
+        public int MaxTarget => Kind==Kind.Woodcutter ? LogCapacity : 128;
         public const int LogCapacity=18;
         public int Logs => Stores[(int)Good.Log];
         public int[] Stores = new int[ProductionCatalog.GoodSlots];
@@ -171,7 +175,7 @@ namespace Hills
         public List<Recovery> Recoveries = new List<Recovery>();
         // Outdoor camp and overflow. Index zero is ore, which has no Good code.
         public int[] Loose = new int[ProductionCatalog.GoodSlots];
-        public int Priority;
+        public int Priority, HaulPriority;
         public int Haulers=1;
         public bool Recipe, BakeBiscuits;
         public double Fraction;
@@ -379,6 +383,8 @@ namespace Hills
             Sites.RemoveAt(site);
             if (Priority == site) Priority = 0;
             else if (Priority > site) Priority--;
+            if(HaulPriority==site) HaulPriority=0;
+            else if(HaulPriority>site) HaulPriority--;
             MapRevision++;
         }
 
@@ -676,6 +682,7 @@ namespace Hills
                 if(s.Complete && s.Kind==Kind.Woodcutter)
                 {
                     s.Stores[(int)Good.Log]++;
+                    s.MadeToday++;
                     w.Cargo=Good.None;
                     if(w.CarriesSeed) FirSeeds++;
                     w.CarriesSeed=false;
