@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Marta, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You arrive above a village of eight people. Liv is planning the next building. Marta is looking for wild seed. Tap her name to follow her down to the garden. Zoom out to see her path. Tap Village at the top to lay out a road.
+You start as Runa beside eight villagers. Tap the ground to walk or use the stick. Tap Village at the top to plan buildings, then Runa to return. You can also choose a villager like Marta and guide her through the day.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -152,7 +152,7 @@ One carving offers a choice between a loose stone and a view beyond the mist. A 
 Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
 
 ### A visitor at the trading post
-Choose Trading post in Goods, More or Tools. Visit the striped awning to meet Runa. She can join for free and keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
+Choose Trading post in Goods, More or Tools. Visit the striped awning to trade. Runa keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.
 
 The post trades directly with village stores. Sell a spare plank for two coins, then spend those coins on one stone. Try building a windmill with planks from your own sawmill and stone bought at the post.
 

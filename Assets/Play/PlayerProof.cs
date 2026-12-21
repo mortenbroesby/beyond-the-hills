@@ -25,11 +25,30 @@ namespace Hills
             Village();
         }
 
+        void StartSettlementProof(Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
+        {
+            StartValley(null,Town.NewSettlement(0,terrain,mode));
+        }
+
+        // Isolated resident scenarios use Marta and her independent routine.
+        void BeginVillageProof()
+        {
+            BeginValley();
+            if(!town.GuidingHero || town.Planning!=autoBuild) throw new Exception("New valley setup");
+            follow=0;
+            PlayAs();
+            town.MakeMine();
+            RequestVillage();
+            Centre();
+            world.Size=zoom;
+            if(saved!=null) Save();
+        }
+
         void StartGuidedProof()
         {
             autoBuild=true;
-            BeginValley();
-            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village-first opening");
+            BeginVillageProof();
+            if(Personal || !town.Planning || !town.Independent) throw new Exception("Village handoff");
             follow=town.Player;
             PlayAs();
         }

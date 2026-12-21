@@ -58,13 +58,13 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose [River Meadow](README.md#first-valley) and **Start village**. On Normal, Liv orders the hall using one of three planks. To place orders yourself, turn off **Automatic building** before starting. Tap **Marta** to follow her seed hunt, then pull back to see the builders.
+1. Choose [River Meadow](README.md#first-valley) and **Start as Runa**. On Normal, Liv orders the hall using one of three planks. To place orders yourself, turn off **Automatic building** before starting. Walk as Runa, then tap **Village** for construction or select Marta to guide her.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [two farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
 5. Once the hall holds **four loaves**, select a completed bakery and switch **Biscuits** on. Unlocking the recipe keeps all four loaves. Each batch turns two loaves into one biscuit, and the recipe stays available as stocks fall. Watch the first biscuit arrive at the hall. You can keep building, change the bakery’s output or improve another route. There is no deadline or final turn.
 
-**Meet a hero.** Visit the [trading post](README.md#trade-timber-and-recruit-runa) to invite Runa or trade timber for stone. She can explore under direct control or wait for a journey without displacing a village worker.
+**Trade as a hero.** Visit the [trading post](README.md#trade-timber-as-runa) to trade timber for stone. She can explore under direct control or wait for a journey without displacing a village worker.
 
 **Send a scout.** Open [More → Adventure map](README.md#paths-beyond-the-bridge) in Village. Scout a destination on your side of the river, or [build a crossing](README.md#build-a-crossing) before sending a worker to the other bank. The worker must bring the find home to change the stock. Compare a loaf sent to the grove for three extra planks with one kept for supper.
 
@@ -116,7 +116,9 @@ The first path tells you where people have already decided to go. The first expe
 
 Hard uses the same camp and workers. As a tuning trial, remove the first packed supper so one [food decision](#decision-18) matters on day one. Keep work speeds, resource yields and hunger consequences unchanged. Check [both roles](openspec/changes/choose-starting-difficulty/tasks.md) before settling the tuning.
 
-Open on village tools after map and difficulty. Offer personal play from the first moment. The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
+Open in direct control of Runa after map and difficulty. Keep Village and the option to guide any villager within reach. The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
+
+**Starting hero amendment · 21 December 2026.** The overview prioritised construction and the post offered a later introduction to adventuring. The owner chose a consistent protagonist from day one. Runa begins at camp, separate from the workforce. Other villagers remain playable. [Owner direction and implementation](openspec/changes/start-as-runa/proposal.md)
 
 **One valley amendment · 20 December 2026.** Choosing a role made both paths visible but delayed building. Start above the village and let the player choose a person in the world. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
@@ -607,6 +609,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Starting as Runa](openspec/changes/start-as-runa/tasks.md) updates the opening at `257070f` for decisions 01, 03, 14 and 26.
+
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
 
 [Visible timber and direct delivery](openspec/changes/stack-woodcutter-logs/tasks.md) covers decisions 12, 16, 17, 19, 20, 22 and 27. [Follow a log](README.md#follow-a-log) in Village or Resident play.
@@ -621,7 +625,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and a village overview with [resident access](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
@@ -634,7 +638,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [11 · Placement](#decision-11) | Discover the whole yard before placing a workshop. A [riverbank or inland sawmill](README.md#build-a-sawmill) previews its drive. Road orders require a known route. No rotation. [Town](Assets/Simulation/Town.cs) |
 | [12 · Construction](#decision-12) | Deliver from camp or hall, borrow tools, request up to three workers and build in three [solid phases](Assets/World/Workshops.cs), suspend, resume and recover cancelled deliveries. Demolish workshops and salvage materials. [Tests](Tests/Program.cs) |
 | [13 · Population](#decision-13) | Pairs share cottages. [Room visits](Assets/Play/Cottage.cs) support five building types, [nine pieces on a 9×9 grid](README.md#go-inside), starter furniture, public blue chests with 24 stack slots each backing the village supply, two permanent hall chests, private red chests with individual contents and confirmed sleep in cottage beds. Even an empty cottage houses two. After three warnings persistent hardship can lead to one departure per dawn. No arrivals or family growth. [Homes](Assets/Simulation/DailyLife.cs) |
-| [14 · Hero histories](#decision-14) | [Invite Runa](README.md#trade-timber-and-recruit-runa) for free. She keeps her own pack and skills, lodges at the post and gains reputation through [merchant deliveries](README.md#deliver-a-merchant-parcel). At three deliveries she can [find the missing surveyor](README.md#find-the-missing-surveyor). Other hero careers remain open. |
+| [14 · Hero histories](#decision-14) | [Runa](README.md#trade-timber-as-runa) starts beside the village. She keeps her own pack and skills, lodges at the post and gains reputation through [merchant deliveries](README.md#deliver-a-merchant-parcel). At three deliveries she can [find the missing surveyor](README.md#find-the-missing-surveyor). Other hero careers remain open. |
 | [15 · Research](#decision-15) | [Village knowledge](README.md#village-knowledge) requires a staffed House of Learning. Nine studies include [forestry, handcarts, joinery and hospitality](README.md#four-village-trades). A scholar can [continue into one queued branch](captures/QueuedStudy.png). Workshop practice unlocks the fisher hut and Efficient sawing unlocks the warehouse. Metalworking opens the [kiln and blacksmith](README.md#charcoal-and-iron). Biscuits still unlock at four loaves. [Study rules](Assets/Simulation/Knowledge.cs) |
 | [16 · Ownership](#decision-16) | [Posted prices and village coins](Assets/Simulation/TradingPost.cs), shared stores, [personal stacks and tools](Assets/Simulation/Backpack.cs) exchanged at the hall. No wages. [Equipment](Assets/Simulation/Equipment.cs) |
 | [17 · Distribution](#decision-17) | Hall supplies jobs in priority order. A hauling post directs log deliveries. A carpenter [delivers furniture to a cottage or tavern](README.md#four-village-trades). [Tests](Tests/Program.cs) |

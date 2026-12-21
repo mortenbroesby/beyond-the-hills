@@ -48,12 +48,12 @@ namespace Hills
             saved=ValleySave.Load();
         }
 
-        void StartValley(ValleySave restore=null,Valley terrain=Valley.Meadow,Difficulty mode=Difficulty.Easy)
+        void StartValley(ValleySave restore,Town fresh=null)
         {
             ClearScene();
             back.enabled=false;
             overview=restore?.Overview ?? false;
-            town=restore?.Town ?? Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),terrain,mode);
+            town=restore?.Town ?? fresh;
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();

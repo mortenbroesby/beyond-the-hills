@@ -280,7 +280,7 @@ namespace Hills
             {
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,"Trading post · "+Purse,17,true,Gold);
-                if(Button(x+9,y+42,214,town.Adventurer<0 ? "Trade & meet Runa" : "Trade & contracts",true)) ShowPost();
+                if(Button(x+9,y+42,214,"Trade & contracts",true)) ShowPost();
                 return;
             }
             if(!worker.Adventurer && !town.HeadingUnderground)

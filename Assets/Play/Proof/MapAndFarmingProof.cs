@@ -42,7 +42,7 @@ namespace Hills
                     Shot("Crossing"); break;
                 case 90:
                     if(!town.Sites[7].Complete || !town.Sites[8].Complete) throw new Exception("distant delivery");
-                    StartValley(); Village(); Open(Panel.People);
+                    StartSettlementProof(); Village(); Open(Panel.People);
                     Shot("People"); break;
                 case 91:
                     Map(); zoom=narrow?5.8f:2.55f; world.Size=zoom; world.Focus(-.6f,1.55f);
@@ -58,7 +58,7 @@ namespace Hills
                     world.Size=zoom=narrow?5.8f:2.55f;
                     Shot("Folk"); break;
                 case 94:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     world.Focus(2,3);
                     var beforeSelection=world.Centre;
@@ -201,7 +201,7 @@ namespace Hills
                 case 122: Shot("PullBack"); break;
                 case 123:
                     Debug.Log("VALLEY zoom, 36 plots, save, harvest and direct planning passed");
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     DecorateMode();
                     world.Focus(1.7f,1.3f);

@@ -45,7 +45,22 @@ namespace Hills
                     if(panel!=Panel.Title) throw new Exception("Lost title");
                     break;
                 case 12:
-                    StartValley();
+                    BeginValley();
+                    if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !world.HeroPortrait ||
+                       !town.AtHall) throw new Exception("Hero opening");
+                    Shot("HeroOpening");
+                    break;
+                case 13:
+                    RequestVillage();
+                    follow=0;
+                    PlayAs();
+                    if(!Personal || town.Controlled!=0 || town.Workers[town.Player].Task!=Work.Standby)
+                        throw new Exception("Guide a villager");
+                    follow=town.Player;
+                    PlayAs();
+                    if(!town.GuidingHero) throw new Exception("Return to Runa");
+                    Debug.Log("VALLEY starting hero and villager handoff passed");
+                    StartSettlementProof();
                     world.VerifyTerrainWindow();
                     if(DayLabel(1,"Morning")!="Day 1 · Morning" ||
                        DayLabel(1,"Midday")!="Day 1 · Midday" || DayLabel(1,"")!="Day 1" ||

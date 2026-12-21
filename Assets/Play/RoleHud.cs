@@ -17,12 +17,9 @@ namespace Hills
         void BeginValley()
         {
             bool replace=saved!=null;
-            StartValley(terrain:chosenValley,mode:difficulty);
-            town.SetPlanning(autoBuild);
-            town.CarryOn();
-            Village();
-            Centre();
-            world.Size=zoom;
+            var valley=Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty);
+            valley.SetPlanning(autoBuild);
+            StartValley(null,valley);
             if(replace) Save();
         }
 
@@ -53,7 +50,7 @@ namespace Hills
                 "Liv plans new buildings while you play. You can place your own at any time." :
                 "Only you order buildings. Change this anytime in Settings.",16);
             if(Button(x+12,y+304,90,"Maps",size:16)) Back();
-            if(Button(x+110,y+304,width-122,"Start village",true)) BeginValley();
+            if(Button(x+110,y+304,width-122,"Start as Runa",true)) BeginValley();
         }
 
         int shownDay;

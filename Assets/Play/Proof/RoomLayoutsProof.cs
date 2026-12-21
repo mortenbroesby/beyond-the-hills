@@ -107,7 +107,7 @@ namespace Hills
                     frame=426;
                     break;
                 case 427:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Lodge placement");
                     for(int tick=0;tick<2000 && town.Carried(Good.Log)==0;tick++) town.Tick(.05f);

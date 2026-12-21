@@ -111,7 +111,7 @@ namespace Hills
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
             View.transform.up*(clue.Kind is Secret.Cabin or Secret.Ruins ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
 
-        Transform post, guestAtPost;
+        Transform post;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
 
         void ShowSecrets()
@@ -132,17 +132,7 @@ namespace Hills
                 post.position=new Vector3(x,high,-z);
                 var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
                 Draw("Trading post",Keep(awning),solidSurface,post);
-                if(town.Adventurer<0)
-                {
-                    guestAtPost=Root("Runa",x,z+1);
-                    guestAtPost.position+=Vector3.right*.72f;
-                    var guest=new ResidentRig(Worker.HeroFace,"Runa");
-                    guest.Pose(0,0,Good.None,0);
-                    Draw("Adventurer",Keep(guest.Skin),figureKnit,guestAtPost);
-                    guestAtPost.rotation=Quaternion.Euler(0,200,0);
-                }
             }
-            if(guestAtPost && town.Adventurer>=0) guestAtPost.gameObject.SetActive(false);
             for(int i=0;i<Town.LeadCount;i++)
             {
                 var clue=town.Lead(i);

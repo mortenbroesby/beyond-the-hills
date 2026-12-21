@@ -24,7 +24,7 @@ namespace Hills
                 case 131: Shot("Decorate"); break;
                 case 134:
                     if(!Save() || saved.Town.Plots.Count!=6) throw new Exception("Decoration save");
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     SelectWorker(1);
                     break;
@@ -45,7 +45,7 @@ namespace Hills
                     Advance(600);
                     if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
                     // Capture a default village after the separate Brisk check.
-                    StartValley();
+                    StartSettlementProof();
                     AdvanceFrame(720);
                     if(town.Beds<4 || !town.Recipe) throw new Exception("Relaxed village growth");
                     Village();
@@ -56,7 +56,7 @@ namespace Hills
                     Shot("Growth");
                     break;
                 case 151:
-                    StartValley();
+                    StartSettlementProof();
                     TakeCharge(false);
                     SelectWorker(0);
                     PlayAs();
