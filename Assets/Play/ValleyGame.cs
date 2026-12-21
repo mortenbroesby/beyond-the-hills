@@ -44,6 +44,9 @@ namespace Hills
             nature=PlayerPrefs.GetInt("nature",1)!=0;
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
+#if VALLEY_SETTINGS_TRIAL
+            StartSettingsTrial();
+#endif
             StartProofIfRequested();
             saved=ValleySave.Load();
         }
