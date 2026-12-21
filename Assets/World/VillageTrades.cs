@@ -113,6 +113,26 @@ namespace Hills
             return Join("Bundled table and stools");
         }
 
+        internal Mesh Square()
+        {
+            // Stagger the paving and leave a clear path between the benches.
+            for(int row=0;row<4;row++)
+                for(int x=-3;x<=3;x++)
+                    Block(x*.46f+(row%2==0 ? .08f : -.08f),.012f,-.89f-row*.28f,
+                        .448f,.036f,.27f,Weather(Dye(0xa19784)));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*1.48f;
+                for(int end=-1;end<=1;end+=2)
+                    Block(x,.13f,-1.34f+end*.28f,.22f,.24f,.09f,Bark);
+                Block(x,.27f,-1.34f,.29f,.07f,.88f,Pine);
+                for(int end=-1;end<=1;end+=2)
+                    Block(x+side*.12f,.4f,-1.34f+end*.35f,.051f,.34f,.066f,Bark);
+                Block(x+side*.12f,.54f,-1.34f,.055f,.13f,.87f,Red);
+            }
+            return Join("Village square");
+        }
+
         internal Mesh DiningSet()
         {
             Tabletop(.395f);
