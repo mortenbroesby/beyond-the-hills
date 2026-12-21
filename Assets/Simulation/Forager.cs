@@ -37,6 +37,11 @@ namespace Hills
             if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester) || !hut.Complete || hut.Suspended) return false;
             Worker prior=HutWorker(hut);
             if(prior!=null && prior.SiteIndex==site && prior.Task is Work.Forage or Work.Fishing) prior.GoHome();
+            if(hut.Kind is Kind.Woodcutter or Kind.Forester)
+            {
+                var busy=Workers.Find(w=>w.SiteIndex==site && w.Task is Work.Chop or Work.Replant or Work.Out);
+                if(busy!=null && busy!=Workers[i]) hut.Status="Waiting for "+busy.Name;
+            }
             hut.HutFace=Workers[i].Face;
             return true;
         }

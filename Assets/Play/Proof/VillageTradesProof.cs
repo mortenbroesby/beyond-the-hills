@@ -60,6 +60,9 @@ namespace Hills
                     Shot("HaulingPost");
                     return ProofAction.Hold;
                 case 515:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Sawing);

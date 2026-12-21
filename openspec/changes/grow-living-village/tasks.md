@@ -12,8 +12,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
   - [x] 1.2.1 Verify exclusive automatic and manual appointments, meal demand, handoffs, suspension and save integrity.
   - [x] 1.2.2 Verify the inspector, personal takeover and Resume job in the packaged player.
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
-  - [ ] 1.3a.1 Verify named and automatic forestry, grove boundaries, full rack relief, resumption, delivery and restore.
-  - [ ] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
+- [x] 1.3a.1 Verify named and automatic forestry, grove boundaries, full rack relief, resumption, delivery and restore.
+- [x] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
@@ -49,4 +49,10 @@ The first test failed because the hut forgot the experienced fisherman. The two-
 
 The full packaged Mac proof passed in [portrait](../../../captures/NamedFisher.png) and [landscape](../../../captures/NamedFisherWide.png) with save boundaries. It restores a cast, enters personal control, checks that gardening did not start, uses the [Resume job](../../../captures/FisherResume.png) action and verifies the first delivered catch. Repeat with `-valleyScenario fisher` alongside `-valleyProof`. The two-hut priority regression is covered in simulation. Physical phone taps and live WebGL acceptance remain open.
 
-Next in 1.3, start with the woodcutter and forester. Verify that a named cutter can help while the log rack is full and a forester respects the chosen grove. Leave unassigned workers available for automatic rotation.
+## 1.3a evidence
+
+The initial check failed at “Appoint a cutter”. All 58 groups subsequently passed with `dotnet run --project Tests -c Release`. Tests include full-rack relief at a quarry, takeover during a loaded trip, automatic staffing, both species, same-build restore and marking a grove before the last seed is spent.
+
+Full Mac proofs passed in portrait and landscape before #84. After integrating Runa-only play, both `-valleyScenario grove` and `-valleyScenario rack` passed alongside `-valleyProof` at 390×844 and 844×390. See [Staff](../../../captures/ForesterStaff.png), [wide Staff](../../../captures/ForesterStaffWide.png) and [rack](../../../captures/VillageRack.png). Physical touch and live browser play remain open.
+
+Next in 1.3 is farm and harvest staffing. Keep automatic rotation viable and preserve each seed and delivery through reassignment.

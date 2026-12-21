@@ -28,7 +28,7 @@ static class ForestChecks
         rack.Stores[(int)Good.Log]--;
         Until(t,()=>t.Workers[0].Task==Work.Chop);
         Until(t,()=>t.Workers[0].Cargo==Good.Log);
-        Check(t.AssignHut(1,2) && t.Workers[0].Cargo==Good.Log,"Replacement keeps the load");
+        Check(t.AssignHut(1,2) && rack.Status=="Waiting for "+t.Workers[0].Name && t.Workers[0].Cargo==Good.Log,"Replacement keeps the load");
         Until(t,()=>rack.Logs==Site.LogCapacity);
         Check(t.Carried(Good.Log)==0 && t.HutWorker(rack)==t.Workers[2],"Log arrives once");
         rack.Stores[(int)Good.Log]--;

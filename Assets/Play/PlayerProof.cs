@@ -259,7 +259,7 @@ namespace Hills
                 "residents" => (299,333),
                 "forager" => (517,522),
                 "grove" => (514,517),
-                "rack" => (426,433),
+                "rack" => (426,434),
                 "fisher" => (522,525),
                 "crew" => (389,393),
                 "studies" => (483,503),
