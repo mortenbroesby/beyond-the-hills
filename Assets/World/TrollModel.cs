@@ -62,30 +62,6 @@ namespace Hills
             return Join("Venom");
         }
 
-        internal Mesh VaultSpider()
-        {
-            var shell=Dye(0x50335a);
-            var rune=Dye(0x84f5b5);
-            Nodule(new Vector3(0,.49f,-.27f),new Vector3(.42f,.38f,.51f),shell);
-            Nodule(new Vector3(0,.39f,.21f),new Vector3(.325f,.27f,.32f),Dye(0x322535));
-            for(int side=-1;side<=1;side+=2)
-            {
-                for(int leg=0;leg<4;leg++)
-                {
-                    float z=(leg-1.5f)*.38f;
-                    var knee=new Vector3(side*(.76f-Abs(z)*.34f),.59f,z);
-                    Beam(new Vector3(side*.16f,.34f,z*.45f),knee,.099f,shell);
-                    Beam(knee,new Vector3(knee.x*1.35f,.04f,z*1.47f),.074f,Iron);
-                    Nodule(knee,Vector3.one*.079f,Gold,true);
-                }
-                for(int eye=0;eye<2;eye++)
-                    Nodule(new Vector3(side*(.075f+.116f*eye),.47f,.51f-.044f*eye),Vector3.one*.057f,rune);
-                Beam(new Vector3(side*.115f,.31f,.43f),new Vector3(side*.079f,.16f,.57f),.064f,Ivory);
-                Beam(new Vector3(0,.867f,-.24f),new Vector3(side*.23f,.807f,-.4f),.055f,rune);
-            }
-            return Join("Jade widow");
-        }
-
         internal Mesh TrollTorso()
         {
             void Shape(float x,float y,float z,float w,float h,float d,Color c,float roll=0) =>
