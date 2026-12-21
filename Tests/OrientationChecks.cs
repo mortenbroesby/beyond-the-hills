@@ -39,6 +39,9 @@ static class OrientationChecks
             var (dx,dz)=offsets[turn];
             int x=-5+dx,z=dz;
             Check(!t.CanPlace(Kind.Cottage,-5,0,-1) && !t.CanPlace(Kind.Cottage,-5,0,4),"Invalid facing");
+            var farm=new Site{Kind=Kind.Farm,X=-5,Z=0,Facing=turn,FieldX=-4,FieldZ=3,FieldWidth=2,FieldDepth=1};
+            Check(farm.BedAt(0)==(x-dz,z+dx) && farm.BedAt(1)==(x+dz,z-dx) &&
+                farm.BedAt(2)==(-4,3) && farm.BedAt(3)==(-3,3),"Turn farm frontage but keep marked plots fixed");
             t.Workers.Add(new Worker{X=x,Z=z});
             Check(t.CanPlace(Kind.Cottage,-5,0,turn) && !t.CanPlace(Kind.Cottage,-5,0,(turn+2)%4),"Keep visitors outside the walls");
             t.Workers.RemoveAt(t.Workers.Count-1);
