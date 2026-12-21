@@ -452,16 +452,21 @@ namespace Hills
                     var tool=quarry ? pickaxe : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
-                    var belt=tool==hammer ? new Vector3(.12f,.58f,-.064f) : new Vector3(.19f,.56f,-.12f);
-                    actor.Hammer.transform.localPosition=facing*(packed ? belt : actor.Model.ToolGrip);
+                    var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;
                     float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
-                    if(packed && tool==hammer) pitch=196;
+                    if(packed && tool==hammer)
+                    {
+                        // Hang the head from the moving belt, handle down behind the thigh.
+                        pitch=16;
+                        position=actor.Model.Belt-Quaternion.Euler(pitch,0,0)*(Vector3.up*.172f);
+                    }
                     if(picking)
                     {
                         bool reaching=w.HammerPickup>Worker.PickupDuration/2;
-                        if(reaching) actor.Hammer.transform.localPosition=facing*new Vector3(.085f,.11f,.34f);
+                        if(reaching) position=new Vector3(.085f,.11f,.34f);
                         pitch=Lerp(150,90,reaching ? 1 : toolReach);
                     }
+                    actor.Hammer.transform.localPosition=facing*position;
                     actor.Hammer.transform.localRotation=facing*Quaternion.Euler(pitch,0,0);
                 }
                 var centre=facing*actor.Model.Grip;

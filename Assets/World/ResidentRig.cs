@@ -18,6 +18,7 @@ namespace Hills
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
         (float cycle,float weight,Good cargo,float strike,float tend,float lift)? previous;
+        internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
 
@@ -258,6 +259,8 @@ namespace Hills
                 Matrix4x4.Rotate(gaze)*Matrix4x4.Scale(new Vector3(.5f,.64f,.63f));
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             Grip=handle*stature;
+            Belt=torso.MultiplyPoint3x4(bind==null ? new Vector3(.084f,.64f,0)
+                : new Vector3(.078f,.569f,0))*stature;
             for(int side=0;side<2;side++)
             {
                 float s=side==0 ? -1 : 1;
