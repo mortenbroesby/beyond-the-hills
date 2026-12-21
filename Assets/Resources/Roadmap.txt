@@ -174,7 +174,9 @@ The fourth rumour also leads to the troll cave. Steer as you do outdoors with th
 
 Explore the winding galleries in either direction. Follow blue stones to the hidden spring and choose Drink to restore health and stamina. Gold marks the way to the treasure hall.
 
-Each troll leaves two ore. Defeat both and open the chest for 12 coins. You can retreat at any time. Runa keeps her pack even if she falls, and defeated trolls stay down. The vault above is a separate choice.
+Each troll leaves two ore. On the side trails, avoid a spider’s venom by stepping out of the circle or guarding as it lands. Defeat a spider for 3 coins. You can bypass both spiders.
+
+After both trolls fall, take 12 coins from the chest or choose Challenge to see the stakes. Confirm Risk 6 to wake the warden. Run clear of his quake, then guard his club strike and counter. Victory leaves 24 coins in the chest. Falling or retreating during the challenge leaves 6. You always keep your pack and the coins already in your purse. The vault above is a separate choice.
 
 ### A visitor at the trading post
 Choose Trading post in Goods, More or Tools. Visit the striped awning to trade. Runa keeps her own pack. Guide her yourself or return to Village to leave her waiting for orders. Her supper and lodging are covered by the post.

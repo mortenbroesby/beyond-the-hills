@@ -5,6 +5,34 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        // Place paired lamps on the lip of the stone, never in the walkable aisle.
+        internal static readonly Vector4[] Braziers={
+            new(-5,14,0),new(5,13,0),new(-6,8,0),new(0,8,0),
+            new(-5,6,0),new(5,4,0),new(2,-4,0),new(-6,-3,1),
+            new(-14,-2,1),new(-4,-13,1),new(2,-13,0),new(5,-6,0),
+            new(14,-5,0),new(7,-15,0),new(17,-15,0)
+        };
+
+        void Brazier(Vector4 lamp)
+        {
+            float x=lamp.x,z=lamp.y;
+            var metal=Dye(0xb98343);
+            var flame=lamp.z>0 ? Dye(0x62f9ed) : Dye(0xffac36);
+            Block(x,.32f,z,1.08f,.94f,1.08f,Slate);
+            Block(x,.81f,z,1.14f,.13f,1.14f,Stone);
+            for(int j=0;j<3;j++)
+                Block(x,1.01f+j*.296f,z,.786f,.28f,.786f,Weather(Slate));
+            Block(x,1.77f,z,.98f,.15f,.98f,Stone);
+            Block(x,1.91f,z,.78f,.11f,.78f,metal);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Board(new Vector3(x+side*.4f,1.28f,z),new Vector3(.055f,.29f,.29f),metal,Quaternion.Euler(45,0,0));
+                Board(new Vector3(x,1.28f,z+side*.4f),new Vector3(.29f,.29f,.055f),metal,Quaternion.Euler(0,0,45));
+            }
+            for(int i=-1;i<=1;i++)
+                Nodule(new Vector3(x+i*.17f,2.1f,z),new Vector3(.155f,i==0 ? .43f : .223f,.16f),flame,true,i*21);
+        }
+
         internal Mesh CaveHall(int row)
         {
             for(int z=row;z<row+8;z++)
@@ -14,8 +42,8 @@ namespace Hills
                 var accent=blue ? Dye(0x49dfdd) : Gold;
                 if(CaveTrail.Floor(x,z))
                 {
-                    var stone=blue ? Dye(0x608182) : z<-7 ? Dye(0x857374) : Dye(0x74778a);
-                    Block(x,-.155f,z,.998f,.3f,.998f,Weather(stone));
+                    var stone=blue ? Dye(0x567475) : z<-7 ? Dye(0x80727d) : Dye(0x707182);
+                    Block(x,-.155f,z,1,.3f,1,stone);
                     // Inlaid waystones mark the two branches. Keep fighting ground clear.
                     if((z==1 && x<=-3 && x>=-10) || (x==-12 && z<=0 && z>=-4) ||
                        (z==-1 && x>=2 && x<=6) || (x==8 && z<=-3 && z>=-6) ||
@@ -29,10 +57,14 @@ namespace Hills
                 bool edge=CaveTrail.Floor(x+1,z) || CaveTrail.Floor(x-1,z) ||
                     CaveTrail.Floor(x,z+1) || CaveTrail.Floor(x,z-1);
                 if(!edge) continue;
-                float height=.5f+.67f*Roll();
+                bool pillar=false;
+                foreach(var lamp in Braziers)
+                    if(lamp.x==x && lamp.y==z) { pillar=true; break; }
+                if(pillar) continue;
+                float height=.47f+.58f*Roll();
                 Nodule(new Vector3(x,-.08f,z),new Vector3(.68f,height,.68f),Weather(Dye(0x455168)),true);
                 Nodule(new Vector3(x+.26f,0,z+.19f),new Vector3(.38f,height*.63f,.41f),Weather(Slate),true);
-                if((x+z)%4!=0) continue;
+                if((x+z)%6!=0 || !blue) continue;
                 for(int j=-1;j<=1;j++)
                     Nodule(new Vector3(x+j*.15f,height*.73f,z),new Vector3(.11f,.26f+Roll()*.32f,.11f),accent,true,j*24);
             }
@@ -41,6 +73,7 @@ namespace Hills
 
         internal Mesh CaveLandmarks()
         {
+            foreach(var lamp in Braziers) Brazier(lamp);
             CaveArch(18,0,false);
             CaveArch(-17,12,true);
             int start=vertices.Count;

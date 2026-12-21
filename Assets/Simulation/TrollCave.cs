@@ -7,34 +7,62 @@ namespace Hills
     public sealed class TrollCave
     {
         [Serializable]
-        public sealed class Troll
+        public sealed class Monster
         {
             public float X,Z,AimX,AimZ;
             public int Health=3,Windup,Recovery,Counter;
-            public bool Taken;
+            public bool Taken,Quake;
+            public Species Kind;
+            public int Maximum => Kind==Species.Spider ? 2 : Kind==Species.Warden ? 6 : 3;
+            public string Name => Kind==Species.Spider ? "Spider" : Kind==Species.Warden ? "Warden" : "Troll";
+            public float Radius => Quake ? 2.45f : Kind==Species.Spider ? 1.13f : 1.48f;
             public float Range(float x,float z) => Distance(x-X,z-Z);
         }
-        public Troll[] Guards={new Troll{Z=2},new Troll{X=10,Z=-10}};
+        public enum Species { Troll, Spider, Warden }
+        public enum Challenge { Available, Fighting, Won, Lost }
+        public Challenge Trial;
+        public int Prize => Trial==Challenge.Won ? 24 : Trial==Challenge.Lost ? 6 : 12;
+        public bool AtVault => NearChest && Cleared==2 && Trial!=Challenge.Fighting;
+        public bool CanChallenge => Ready && AtVault && !ChestOpen && Trial==Challenge.Available;
+        public const int Warden=4;
+        public static Species KindAt(int index) => index<2 ? Species.Troll : index==Warden ? Species.Warden : Species.Spider;
+        static Monster Spawn(int index)
+        {
+            var g=new Monster { Kind=KindAt(index) };
+            (g.X,g.Z)=index switch {0=>(0,2),1=>(10,-10),2=>(-13,-1),3=>(0,-11),_=>(10,-10)};
+            g.Health=g.Maximum;
+            return g;
+        }
+        public Monster[] Guards={ Spawn(0),Spawn(1),Spawn(2),Spawn(3),new Monster{Kind=Species.Warden,Health=0,X=10,Z=-10} };
         public bool Active,Defeated,ChestOpen;
         public int Health=100,Stamina=100,Thrust,Guard;
         public float X,Z,GoalX,GoalZ;
         [NonSerialized] int[] route;
         [NonSerialized] public float PreviousX,PreviousZ;
-        public const float Impact=1.48f;
         public int Cleared => (Guards[0].Health==0 ? 1 : 0)+(Guards[1].Health==0 ? 1 : 0);
-        public Troll Enemy
+        public Monster Enemy
         {
             get
             {
-                foreach(var g in Guards) if(g.Health>0 && g.Range(X,Z)<7) return g;
-                return null;
+                Monster target=null;
+                float closest=7;
+                foreach(var g in Guards)
+                {
+                    if(g.Health==0) continue;
+                    if(g.Windup>0) return g;
+                    float distance=g.Range(X,Z);
+                    if(distance>=closest || (g.Kind==Species.Spider && distance>4.5f)) continue;
+                    closest=distance;
+                    target=g;
+                }
+                return target;
             }
         }
-        public Troll Ore
+        public Monster Ore
         {
             get
             {
-                foreach(var g in Guards) if(g.Health==0 && !g.Taken && g.Range(X,Z)<1.9f) return g;
+                foreach(var g in Guards) if(g.Kind==Species.Troll && g.Health==0 && !g.Taken && g.Range(X,Z)<1.9f) return g;
                 return null;
             }
         }
@@ -43,19 +71,24 @@ namespace Hills
         public bool Ready => Active && Thrust==0 && Guard==0;
         public bool InReach => Enemy!=null && Enemy.Range(X,Z)<=2.1f;
         public bool CanUse => Ready && (NearSpring ? Health<100 || Stamina<100 :
-            NearChest && Cleared==2 ? !ChestOpen : InReach && Stamina>=20);
+            AtVault ? !ChestOpen : InReach && Stamina>=20);
         public string Name => NearSpring ? "Hidden spring" : Z<-7 && X>5 ? "Treasure hall" :
             Z>7 ? "Troll cave" : "Stone galleries";
-        public string ActionLabel => NearSpring ? "Drink" : NearChest && Cleared==2 ?
-            (ChestOpen ? "Opened" : "Open chest") : Enemy?.Counter>0 ? "Counter!" : "Thrust";
-        public string Hint => Guard>0 ? "Guard raised" : Enemy?.Windup>0 ? "Step out of red or guard!" :
+        public string ActionLabel => NearSpring ? "Drink" : AtVault ?
+            (ChestOpen ? "Opened" : $"Take {Prize}") : Enemy?.Counter>0 ? "Counter!" : "Thrust";
+        public string Hint => Enemy?.Windup>0 && Enemy.Quake ? "Quake · run out of red!" :
+            Guard>0 ? "Guard raised" : Enemy?.Windup>0 ?
+                (Enemy.Kind==Species.Spider ? "Venom · move or guard!" : "Step out of red or guard!") :
             Enemy?.Counter>0 ? "Counter now · double damage" :
             NearSpring ? "Spring · restore health and stamina" :
             NearChest && Cleared<2 ? "Chest locked · defeat both trolls" :
+            CanChallenge ? "Take 12 coins or face the warden" :
+            AtVault && !ChestOpen ? $"Chest unlocked · {Prize} coins" :
+            Trial==Challenge.Fighting && Enemy==null ? "Warden awake · retreat leaves 6" :
             Enemy!=null ? (Stamina<20 ? "Rest to recover stamina" :
                 InReach ? "Thrust in reach" : "Close in with your spear") :
             Ore!=null ? "Two ore · take now or return later" :
-            ChestOpen ? "Treasure claimed · 12 coins" :
+            ChestOpen ? $"Treasure claimed · {Prize} coins" :
             Z>7 ? "Follow the amber stones" : "Blue · spring     Gold · treasure";
 
         static float Distance(float x,float z) => (float)Math.Sqrt(x*x+z*z);
@@ -65,8 +98,16 @@ namespace Hills
             PreviousZ=Z=GoalZ=StartZ;
             Guard=Thrust=0;
             route=null;
-            for(int i=0;i<2;i++)
-                if(Guards[i].Health>0) Guards[i]=i==0 ? new Troll{Z=2} : new Troll{X=10,Z=-10};
+            for(int i=0;i<Warden;i++)
+                if(Guards[i].Health>0) Guards[i]=Spawn(i);
+        }
+        internal bool ChallengeVault()
+        {
+            if(!CanChallenge) return false;
+            Trial=Challenge.Fighting;
+            Guards[Warden]=Spawn(Warden);
+            Target(X,Z);
+            return true;
         }
         internal bool Target(float x,float z)
         {
@@ -136,10 +177,10 @@ namespace Hills
                 {
                     if(--g.Windup==0)
                     {
-                        if(Distance(X-g.AimX,Z-g.AimZ)<=Impact)
+                        if(Distance(X-g.AimX,Z-g.AimZ)<=g.Radius)
                         {
-                            if(blocking) g.Counter=23;
-                            else Health=Math.Max(0,Health-25);
+                            if(blocking && !g.Quake) g.Counter=23;
+                            else Health=Math.Max(0,Health-(g.Quake ? 40 : g.Kind==Species.Spider ? 16 : 25));
                         }
                         Guard=0;
                         g.Recovery=26;
@@ -148,12 +189,17 @@ namespace Hills
                 }
                 if(g.Recovery>0) { g.Recovery--; continue; }
                 float range=g.Range(X,Z);
-                if(range<=1.55f)
+                bool spider=g.Kind==Species.Spider;
+                bool quake=g.Kind==Species.Warden && !g.Quake;
+                if(range<=(spider ? 4.5f : quake ? 2.15f : 1.55f) && Clear(g.X,g.Z) && Enemy==g)
                 {
-                    g.Windup=14;
-                    g.AimX=X; g.AimZ=Z;
+                    g.Quake=quake;
+                    g.Windup=quake ? 22 : spider ? 16 : 14;
+                    g.AimX=quake ? g.X : X;
+                    g.AimZ=quake ? g.Z : Z;
                     continue;
                 }
+                if(spider) continue;
                 float homeX=i==0 ? 0 : 10,homeZ=i==0 ? 2 : -10;
                 bool chase=range<6 && Distance(X-homeX,Z-homeZ)<6;
                 float u=(chase ? X : homeX)-g.X,v=(chase ? Z : homeZ)-g.Z;
@@ -179,7 +225,16 @@ namespace Hills
             Cave.Active=true;
             return true;
         }
-        public void LeaveCave() => Cave.Active=false;
+        public bool ChallengeVault() => Cave.ChallengeVault();
+        public void LeaveCave()
+        {
+            if(Cave.Trial==TrollCave.Challenge.Fighting)
+            {
+                Cave.Trial=TrollCave.Challenge.Lost;
+                Cave.Guards[TrollCave.Warden]=new TrollCave.Monster {Kind=TrollCave.Species.Warden,Health=0,X=10,Z=-10};
+            }
+            Cave.Active=false;
+        }
         void StepCave(float x,float z)
         {
             Cave.Step(x,z);
@@ -188,9 +243,11 @@ namespace Hills
             LeaveCave();
         }
         public bool CaveMove(float x,float z) => Cave.Target(x,z);
+        public bool CanCaveGuard => Cave.Ready && Cave.Enemy!=null && !(Cave.Enemy.Quake && Cave.Enemy.Windup>0) && Cave.Stamina>=20;
         public bool CaveGuard()
         {
-            if(!Cave.Ready || Cave.Enemy==null || Cave.Stamina<20) return false;
+            if(!CanCaveGuard) return false;
+            Cave.Target(Cave.X,Cave.Z);
             Cave.Guard=9;
             Cave.Stamina-=20;
             return true;
@@ -207,33 +264,46 @@ namespace Hills
             var c=Cave;
             if(!c.CanUse) return false;
             if(c.NearSpring) c.Health=c.Stamina=100;
-            else if(c.NearChest && c.Cleared==2)
+            else if(c.AtVault)
             {
-                if(Coins>int.MaxValue-12) return false;
-                Coins+=12;
+                if(Coins>int.MaxValue-c.Prize) return false;
+                Coins+=c.Prize;
                 c.ChestOpen=true;
             }
             else
             {
                 var g=c.Enemy;
+                c.Target(c.X,c.Z);
                 c.Thrust=8;
                 c.Stamina-=20;
                 g.Health=Math.Max(0,g.Health-(g.Counter>0 ? 2 : 1));
                 g.Counter=0;
-                if(g.Health==0) g.Windup=g.Recovery=0;
+                if(g.Health==0)
+                {
+                    g.Windup=g.Recovery=0;
+                    if(g.Kind==TrollCave.Species.Warden) c.Trial=TrollCave.Challenge.Won;
+                    if(g.Kind==TrollCave.Species.Spider) Coins+=Math.Min(3,int.MaxValue-Coins);
+                }
             }
             return true;
         }
         public bool ValidCave()
         {
             var c=Cave;
-            if(c?.Guards?.Length!=2) return false;
-            foreach(var g in c.Guards)
-                if(g==null || !Open(g.X,g.Z) || g.Health<0 || g.Health>3 || (g.Taken && g.Health>0) ||
-                    g.Windup<0 || g.Windup>14 || g.Recovery<0 || g.Recovery>26 ||
+            if(c?.Guards?.Length!=TrollCave.Warden+1 || (uint)c.Trial>(uint)TrollCave.Challenge.Lost) return false;
+            for(int i=0;i<c.Guards.Length;i++)
+            {
+                var g=c.Guards[i];
+                if(g==null || g.Kind!=TrollCave.KindAt(i) || !Open(g.X,g.Z) || g.Health<0 || g.Health>g.Maximum ||
+                    (g.Taken && (g.Health>0 || g.Kind!=TrollCave.Species.Troll)) ||
+                    (g.Quake && g.Kind!=TrollCave.Species.Warden) ||
+                    g.Windup<0 || g.Windup>(g.Quake ? 22 : g.Kind==TrollCave.Species.Spider ? 16 : 14) || g.Recovery<0 || g.Recovery>26 ||
                     g.Counter<0 || g.Counter>g.Recovery || !Open(g.AimX,g.AimZ) ||
                     (g.Windup>0 && g.Recovery>0) || (g.Health==0 && g.Windup+g.Recovery>0)) return false;
-            return (!c.ChestOpen || c.Cleared==2) &&
+            }
+            bool fighting=c.Trial==TrollCave.Challenge.Fighting;
+            return fighting==(c.Guards[TrollCave.Warden].Health>0) && (!fighting || (c.Active && !c.ChestOpen)) &&
+                (c.Cleared==2 || (!c.ChestOpen && c.Trial==TrollCave.Challenge.Available)) &&
                 (!c.Active || (GuidingHero && AtSecret(Secret.Ruins) && !c.Defeated)) &&
                 c.Health>=0 && c.Health<=100 && (c.Health==0)==c.Defeated &&
                 c.Stamina>=0 && c.Stamina<=100 && c.Guard>=0 && c.Guard<=9 &&
