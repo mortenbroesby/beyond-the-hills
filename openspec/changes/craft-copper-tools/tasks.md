@@ -1,0 +1,3 @@
+- [ ] 1. Verify copper custody, paid trade, mining, upgrade, transfer, recovery and quarry benefit.
+- [ ] 2. Add deliberate cave mining and integrate the unified crafting book, upgrade comparisons and sources.
+- [ ] 3. Check simulation, catalog, desktop and portrait player proofs. Refresh guide and record limits.
