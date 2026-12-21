@@ -8,6 +8,7 @@
 - [ ] 1.6 Compare muted alternatives and both Settings surrounds on the same screens.
 - [ ] 1.7 Obtain owner palette selection before adoption.
 - [ ] 1.8 Compare painted controls against the flat baseline at both sizes.
+- [ ] 1.9 Inspect the village HUD, services and sawmill alongside in-play Settings.
 ## Following batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
 - [ ] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.

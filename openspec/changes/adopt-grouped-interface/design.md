@@ -11,3 +11,5 @@ Use native flat fills and thin keylines at fixed corner radii. Compare identical
 Compare the existing decorated surround with a quiet, plain panel in Settings. Preserve control placement and the owner selection gate.
 
 Reference study. [Timberborn main menu](https://www.whisperofthehouse.com/images/timberborn/timberborn-1-0-hard-mode-start.webp) uses related cool faces, a warm perimeter and inset shading. Use original painted blue grain, clipped Nordic corners, ivory type and restrained metal detail. No imported artwork. Compare with the plain baseline and retain owner selection.
+
+Review [the in-game HUD](https://jsemgamer.cz/uploads/1775132914678-395233669.webp), [district controls](https://res.cloudinary.com/featureupvote/image/upload/f_auto/vrgn9x82ppuxcfcp1pjz.png) and [save dialog](https://res.cloudinary.com/featureupvote/image/upload/f_auto/wsfbu1sjohauic23uyfe.png). Test quieter information strips, grouped tool icons and a restrained red for destructive operations. Retain the original icon art, labelled targets, locations and confirmation step.

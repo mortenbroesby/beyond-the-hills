@@ -47,3 +47,7 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Painted control study
 - **WHEN** comparing a short Close action with a full-width save action
 - **THEN** both show stationary clipped ends, quiet inset shading and crisp labels without random edge wear or a raised foot
+
+#### Scenario: Commands over the village
+- **WHEN** a player views resources, opens services or inspects a sawmill
+- **THEN** action labels remain legible on dark surfaces, icon rows retain their targets, and demolition is visually distinct and still requires confirmation

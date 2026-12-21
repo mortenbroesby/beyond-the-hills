@@ -12,3 +12,5 @@ Owner amendment. Apply the same flat silhouette to primary and secondary actions
 Palette study requested before adoption. Compare restrained blue, neutral grey-green and a warm stone highlight on the same screens. Orange is no longer required. Keep this batch in review until owner selection.
 
 The first flat swatches felt too plain. Compare a painted blue family with quiet warm trim and a shadow inside the face. Keep the stationary silhouette and omit the orange fill.
+
+Extend the visual comparison to the in-game village toolbar, services, stocks and workshop inspector. This is a styling study only, preserving commands and touch targets.
