@@ -60,6 +60,7 @@ namespace Hills
             world.Init(town);
             world.BeginAtmosphere();
             if (restore!=null) { world.Focus(restore.X,restore.Z); world.Size=restore.Size; }
+            choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             zoom=world.Size;
@@ -215,6 +216,7 @@ namespace Hills
         void FocusResident(bool initial=false)
         {
             fieldResult="";
+            choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             overview=false;
@@ -244,6 +246,7 @@ namespace Hills
             if(town.Controlled>=0 && town.Controlled==town.Adventurer) town.ReleaseControl();
             orders=false;
             overview=true;
+            choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
             gardenCell=null;
             world.HideGarden();
@@ -329,6 +332,8 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             var input=new FrameInput(this);
+            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map) choosingWork=false;
+            if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             stickInput=Vector2.zero;
             BeginTickSample();
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
@@ -456,7 +461,7 @@ namespace Hills
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
-             gardenCell.HasValue && gardenTool is PlotKind.Plant or PlotKind.Harvest);
+             gardenCell.HasValue && SeedBar);
 
         void TurnView(int steps)
         {
@@ -478,6 +483,7 @@ namespace Hills
             thumb=Vector2.ClampMagnitude(delta,36);
             float strength=InverseLerp(6,36,thumb.magnitude);
             if(strength==0 || paused) return;
+            town.Hold();
             town.StopFishing();
             if(town.Workers[town.Controlled].Task!=Work.Manual) return;
             var view=world.View.transform;

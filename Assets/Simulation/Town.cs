@@ -517,8 +517,8 @@ namespace Hills
         {
             if (w.Task == Work.Manual)
             {
-                if (steerX == 0 && steerZ == 0) TendGarden(w);
-                StepControl(w,steerX,steerZ);
+                if (steerX == 0 && steerZ == 0) FocusWork(w);
+                if(w.Task==Work.Manual) StepControl(w,steerX,steerZ);
                 return;
             }
             if (w.Task==Work.Forage) { Forage(w); return; }

@@ -53,13 +53,13 @@ namespace Hills
 
         static readonly Vector2Int[] Neighbours={Vector2Int.right,Vector2Int.down,Vector2Int.left,Vector2Int.up};
 
-        void SuggestPlot()
+        void SuggestPlot(PlotKind kind=PlotKind.Plant)
         {
-            Choose(PlotKind.Plant);
+            Choose(kind);
             var worker=town.Workers[town.Controlled];
             int x=Town.Fine(worker.X), z=Town.Fine(worker.Z);
             // Continue a nearby row only on an explicit sow preview.
-            if(town.GrainSeeds>0)
+            if(kind==PlotKind.Plant && town.GrainSeeds>0)
             {
                 for(int n=town.Plots.Count-1;n>=0;n--)
                 {
@@ -80,7 +80,7 @@ namespace Hills
                 for(int j=-ring;j<=ring;j++)
                     for(int i=-ring;i<=ring;i++)
                     {
-                        if(Max(Abs(i),Abs(j))!=ring || town.SpotIssue(x+i,z+j,PlotKind.Plant)!=null) continue;
+                        if(Max(Abs(i),Abs(j))!=ring || town.SpotIssue(x+i,z+j,kind)!=null) continue;
                         world.Focus(Town.FineCentre(x+i),Town.FineCentre(z+j));
                         SelectSpot(new Vector2Int(x+i,z+j));
                         return;

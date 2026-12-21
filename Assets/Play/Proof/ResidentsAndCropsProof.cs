@@ -83,11 +83,15 @@ namespace Hills
                 case 320:
                     StartValley();
                     SuggestPlot();
+                    SeedChoice(PlotKind.Sapling);
+                    if(!gardenCell.HasValue || town.HasTarget || town.FirSeeds!=3 || town.GrainSeeds!=4)
+                        throw new Exception("Seed switch spent supplies");
+                    SeedChoice(PlotKind.Plant);
                     var planted=gardenCell.Value;
-                    ConfirmSpot();
+                    ConfirmSpot(next:true);
                     Advance(6);
                     if(town.Plots.Count!=1 || town.GrainSeeds!=3) throw new Exception("First bed");
-                    SuggestPlot();
+                    if(!gardenCell.HasValue) throw new Exception("Requested next bed was not previewed");
                     var nextBed=gardenCell.Value;
                     if(Mathf.Abs(nextBed.x-planted.x)+Mathf.Abs(nextBed.y-planted.y)!=1 ||
                        town.HasTarget || town.GrainSeeds!=3 || spotIssue!=null)
@@ -154,9 +158,11 @@ namespace Hills
                     Advance(6);
                     if(farmer.FreshGrain!=packBefore+1 || town.Plots.Count!=1 || town.GrainSeeds!=2)
                         throw new Exception("Harvest to pack");
-                    Shot("FieldPack");
+                    choosingWork=true;
+                    Shot("WorkFocus");
                     return ProofAction.Hold;
                 case 330:
+                    choosingWork=false;
                     var picker=town.Workers[town.Controlled];
                     var previousSlots=(PackSlot[])picker.Slots.Clone();
                     if(!picker.Add(Good.Grain,picker.Room(Good.Grain))) throw new Exception("Fill backpack");
