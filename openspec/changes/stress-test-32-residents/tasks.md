@@ -1,0 +1,3 @@
+- [ ] 1. Test 32 identities, homes, supper and normal limits.
+- [ ] 2. Add the separate settlement, save controls and portraits.
+- [ ] 3. Verify isolation, reload and play in the built player.
