@@ -1,0 +1,4 @@
+- [ ] 1. Characterize existing title Settings, choose a reversible pilot and verify the ordinary path.
+- [ ] 2. Implement a retained title Settings view with the same actions, safe area and appearance.
+- [ ] 3. Exercise desktop and touch input, preference lifetime, navigation and responsive layout in both modes.
+- [ ] 4. Record paired frame results, maintenance tradeoffs, captures and adoption decision. Run cumulative checks.
