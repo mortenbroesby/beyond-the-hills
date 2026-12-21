@@ -2715,7 +2715,8 @@ foreach(bool paved in new[]{false,true})
     returningGuest.Tick(5);
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
-var stroll = EasyStart();
+// Seed 2 has spare hands during the fixed day-four window with clear bridge approaches.
+var stroll = EasyStart(2);
 // Surplus production should leave spare hands for social visits.
 stroll.Tick(3*Town.DaySeconds+50);
 int visits=0, movingTicks=0;

@@ -482,7 +482,7 @@ namespace Hills
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
-                    RoadPoint(new Vector2Int(5,0));
+                    RoadPoint(new Vector2Int(3,0));
                     if(roadPlan.Issue!="Already connected by road") throw new Exception("Second route to the workshop");
                     int beforeLoop=town.MapRevision;
                     LayRoad();
