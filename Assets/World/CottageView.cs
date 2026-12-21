@@ -30,7 +30,8 @@ namespace Hills
         Camera inside;
         Material boards,equipment;
         ResidentRig roomRig;
-        float stride;
+        float stride,roomWeight;
+        public Camera InteriorCamera(bool cave) => cave ? caveCamera : inside;
 
         RoomVisit layout;
         Transform floor,station;
@@ -150,7 +151,8 @@ namespace Hills
             roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
             roomWalker.localScale=Vector3.one*1.23f;
-            stride=0;
+            roomWalker.localPosition=RoomPoint(room.Feet);
+            stride=roomWeight=0;
         }
 
         public void TurnRoom(int steps)
@@ -180,16 +182,17 @@ namespace Hills
             ShowHost(ref surveyor,room.SurveyorPresent,10,"Surveyor");
             ShowHost(ref merchant,room.Merchant,11,"Merchant");
             var foot=RoomPoint(room.Feet);
-            if(dt<=0) roomWalker.localPosition=foot;
+
             Vector3 step=foot-roomWalker.localPosition;
             if(step.sqrMagnitude>.0001f)
             {
-                roomWalker.localRotation=Quaternion.LookRotation(step);
-                var next=Vector3.MoveTowards(roomWalker.localPosition,foot,dt*4.8f);
+                roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
+                var next=Vector3.MoveTowards(roomWalker.localPosition,foot,dt*3.1f);
                 stride+=Vector3.Distance(next,roomWalker.localPosition)*.8f;
                 roomWalker.localPosition=next;
             }
-            roomRig.Pose(stride,reduced || AtRoomCell(room.Feet) ? 0 : 1,Good.None,0);
+            roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
+            roomRig.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
             int used=0;
             for(int cell=0;cell<layout.Cells;cell++)
             {

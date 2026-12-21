@@ -36,90 +36,87 @@ static class TrollCaveChecks
             for(int i=0;i<ticks;i++) t.Tick(.05f);
             Check(t.ValidCave(),"Consistent encounter");
         }
-        void Door()
+        void Walk(int x,int z)
         {
-            Check(t.CaveMove(0,t.Cave.DoorZ),"Walk to arch");
-            Step(55);
-            Check(t.CaveAction(),"Use arch or chest");
+            Check(t.CaveMove(x,z),"Floor target");
+            for(int i=0;i<600 && (Math.Abs(t.Cave.X-x)>.05 || Math.Abs(t.Cave.Z-z)>.05);i++) Step(1);
+            Check(Math.Abs(t.Cave.X-x)<.06 && Math.Abs(t.Cave.Z-z)<.06,$"Route to {x},{z} stopped at {t.Cave.X},{t.Cave.Z}");
+        }
+        void Meet(int x,int z)
+        {
+            Check(t.CaveMove(x,z),"Pursue");
+            for(int i=0;i<300 && !(t.Cave.Enemy?.Windup>0);i++) Step(1);
+            Check(t.Cave.Enemy?.Windup>0 && t.Cave.Enemy.Health==3,"Walk safely into warning");
         }
         void Fight()
         {
-            for(int i=0;i<120 && t.Cave.Windup==0;i++) Step(1);
-            Check(t.Cave.TrollHealth==3 && t.Cave.Windup==14 && t.CaveGuard(),"Guard a warned attack");
-            Step(t.Cave.Windup);
-            Check(t.Cave.Health==100 && t.Cave.Stamina<100,"Guard absorbs hit");
-            for(int i=0;i<3;i++)
-            {
-                Check(t.CaveAction() && !t.CaveAction(),"Deliberate thrust with cooldown");
-                Step(12);
-            }
-            Check(t.Cave.OreWaiting && !t.Cave.ChestOpen,"Ore drop");
+            var c=t.Cave;
+            var g=c.Enemy;
+            Step(g.Windup-6);
+            Check(t.CaveGuard(),"Guard");
+            Step(6);
+            Check(c.Health==100 && g.Counter>0 && t.CaveAction() && g.Health==1 && !t.CaveAction(),"Timed counter");
+            Step(9);
+            Check(t.CaveAction(),"Finish");
+            Step(9);
+            Check(c.Ore!=null && !c.ChestOpen,"Drop");
         }
-        int before=t.DayTick;
-        t.Tick(.1f,1,1);
-        Check(t.DayTick>before && t.AtSecret(Secret.Ruins) && t.Cave.X==0,"Live village and safe walk");
-        Check(!t.CaveAction() && !t.CaveGuard(),"Approach before interacting");
-        Door();
-        Step(800);
-        Check(!t.Cave.Active && t.Cave.Defeated && t.EnterCave(),"Safe defeat and retry");
-        Door();
-        Fight();
+        Check(!t.CaveMove(21,21) && !t.CaveMove(12,-15) && !t.CaveAction(),"Walls, chest and safe entrance");
+        Check(t.CaveMove(-12,-6),"Start distant tap");
+        t.Tick(.05f,1,0);
+        float stopped=t.Cave.X;
+        Step(4);
+        Check(stopped>0 && t.Cave.X==stopped && t.Cave.Z==CaveTrail.StartZ,"Stick overrides tap and release stops");
+        Meet(0,2);
+        Step(250);
+        Check(t.Cave.Defeated && !t.Cave.Active && t.EnterCave(),"Defeat");
+        Meet(0,2);
+        var foe=t.Cave.Enemy;
+        float dx=t.Cave.X-foe.X,dz=t.Cave.Z-foe.Z;
+        float length=MathF.Sqrt(dx*dx+dz*dz);
+        for(int i=0;i<15;i++) t.Tick(.05f,dx/length,dz/length);
+        Check(t.Cave.Health==100 && foe.Recovery>0,"Dodge committed strike");
+        Meet(0,2);
         t=Restore(t);
+        Fight();
         var hero=t.Workers[t.Adventurer];
         Array.Fill(hero.Slots,new PackSlot{Tool=Gear.Axe,Count=1});
-        Check(!t.TakeCaveOre() && t.Cave.OreWaiting,"Full pack retains drop");
-        var skipped=Restore(t);
-        Door();
-        Check(t.Cave.Room==TrollCave.Fork,"Fork reached");
-        Door();
-        Fight();
-        Door();
-        Check(t.Cave.ChestOpen && t.Cave.OreWaiting && t.Cave.Z>=-2.2f,
-            "Direct route and chest with full pack, no clipping");
-        int paid=t.Coins;
+        Check(!t.TakeCaveOre() && t.Cave.Ore!=null,"Full pack");
+        var springRoute=t;
         t=Restore(t);
         t.LeaveCave();
+        Check(t.EnterCave(),"Return for missed ore");
+        Walk(0,2);
+        Meet(10,-10);
+        Fight();
+        Walk(12,-14);
+        Check(t.CaveAction() && !t.Cave.Guards[0].Taken && !t.Cave.Guards[1].Taken,"Direct route with full pack");
+        t=Restore(t);
         t.Workers[t.Adventurer].Slots[0]=default;
-        Check(t.EnterCave(),"Return for ore after opening chest");
-        Door();
-        Check(t.TakeCaveOre() && !t.TakeCaveOre(),"Passage ore after return");
-        Door();
-        Door();
-        Check(t.TakeCaveOre() && !t.TakeCaveOre() && t.Workers[t.Adventurer].Ore==4,"Vault ore after return");
-        t.CaveMove(0,t.Cave.DoorZ);
-        Step(55);
-        Check(!t.CaveAction() && t.Coins==paid,"No repeat coins after returning for ore");
-        t=skipped;
-        hero=t.Workers[t.Adventurer];
+        Walk(0,2);
+        Walk((int)Math.Round(t.Cave.Guards[0].X),(int)Math.Round(t.Cave.Guards[0].Z));
+        Check(t.TakeCaveOre() && !t.TakeCaveOre(),"Collect missed drop after chest");
+        t=springRoute;
         hero.Slots[0]=default;
-        Check(t.TakeCaveOre() && hero.Ore==2 && !t.TakeCaveOre(),"First drop only once");
-        t.LeaveCave();
-        Check(t.EnterCave(),"Return");
-        Door();
-        Check(t.Cave.TrollHealth==0 && !t.Cave.OreWaiting,"Cleared room");
-        Door();
-        void Blue()
-        {
-            Check(t.CaveMove(-2.5f,0),"Walk to blue arch or water");
-            Step(55);
-            Check(t.CaveAction(),"Use blue arch or spring");
-        }
+        Check(t.TakeCaveOre() && !t.TakeCaveOre(),"Single drop");
         t.Cave.Health=75;
-        Blue();
-        Check(t.Cave.Room==TrollCave.Spring,"Optional spring");
-        Blue();
-        Check(t.Cave.Health==100 && t.Cave.Stamina==100,"Drink at spring");
-        Door();
-        Door();
+        Walk(-12,-6);
+        Check(t.CaveAction() && t.Cave.Health==100,"Drink");
+        Walk(0,-9);
+        Meet(10,-10);
         Fight();
-        Check(t.TakeCaveOre() && hero.Ore==4,"Second drop");
+        Check(t.TakeCaveOre() && hero.Ore==4,"Second ore");
+        Walk(12,-13);
         int coins=t.Coins;
-        Door();
-        Check(t.Coins==coins+12 && t.Cave.ChestOpen && !t.CaveAction(),"Single chest");
+        Check(!t.CaveAction(),"Out of range");
+        Walk(12,-14);
+        Check(t.CaveAction() && t.Coins==coins+12 && !t.CaveAction(),"Chest once");
         t=Restore(t);
-        Check(!t.CaveAction() && t.Coins==coins+12 && t.Workers[t.Adventurer].Ore==4,"Restore rewards");
+        Walk(0,15);
+        t.LeaveCave();
+        Check(t.EnterCave() && t.Cave.Cleared==2 && t.Cave.ChestOpen,"Persistent rewards");
         t.Cave.Health=101;
-        Check(!t.ValidCave(),"Reject invalid health");
-        Console.WriteLine("Passed voluntary troll cave, defeat, guard, spear and persistent loot.");
+        Check(!t.ValidCave(),"Invalid health");
+        Console.WriteLine("Passed continuous troll cave, dodge, guard, counter and persistent loot.");
     }
 }

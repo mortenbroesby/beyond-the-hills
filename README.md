@@ -205,11 +205,11 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 Guide Runa, open **Tools → Rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](captures/CaveArch.png)**. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
 
-1. Tap the floor by the lit arch in the [entrance chamber](captures/CaveEntrance.png), then **Enter**. Walking never swings the spear.
-2. Watch for the [raised club](captures/TrollGuard.png). **Guard** during the warning or step away. Move into reach and use **Thrust spear** between blows. Each action costs 20 stamina. Rest between strikes to recover.
-3. Pick up [two ore](captures/TrollOre.png) from each defeated troll. You can leave the ore and come back later. Bring it to the hall for metalworking.
-4. At [the fork](captures/CaveFork.png), the gold arch leads to the treasure hall. The blue arch leads to the [hidden spring](captures/CaveSpring.png). Walk to the pool and choose **Drink** to replenish lost health and stamina. The far arch returns you to the fork.
-5. Defeat the second troll and approach the [treasure chest](captures/CaveChest.png). **Open chest** awards 12 coins once. Spend them at the trading post.
+1. Walk from the [entrance](captures/CaveEntrance.png) using the outdoor stick, WASD, arrows or a tap on the floor. The camera follows through winding galleries. Steering cancels a tap route. Movement never swings the spear.
+2. Watch for the [raised club and red circle](captures/TrollGuard.png). Move out before the blow lands or raise **Guard** (**G**) just before impact. A successful block gives you a brief **Counter** for double damage. Tap **Thrust** or press **F** in reach. Guard and thrust each cost 20 stamina. Rest between strikes to recover.
+3. Pick up [two ore](captures/TrollOre.png) from each fallen troll. Leave it and return later if your pack is full.
+4. At the [branch](captures/CaveFork.png), follow blue stones toward the [hidden spring](captures/CaveSpring.png) and **Drink** to recover. Gold leads toward the treasure hall. The galleries loop back, so you can explore in either order.
+5. Defeat both trolls and approach the [treasure chest](captures/CaveChest.png). **Open chest** awards 12 coins once. Spend them at the trading post.
 
 **Retreat** returns Runa to the arch. A defeat also sends her outside with her belongings. She recovers on re-entry. Defeated trolls stay down, surviving trolls recover and unclaimed ore waits inside. A saved fight resumes paused. The [dungeon vision](openspec/changes/explore-troll-cave/design.md) describes later ideas for swords, practice and new destinations.
 
@@ -342,7 +342,7 @@ As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable t
 
 ### Go inside
 
-Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
+Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Steer with the touch stick, WASD or arrow keys, or tap a floorboard. Use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
 
 Watch an [idle bakery](captures/Interiors/IdleBakery.png) as flour arrives. When the [baker starts work](captures/Interiors/BakerAtWork.png), the oven lights, the rolling pin moves and the name above the controls tells you who is baking. The fire goes out when the batch finishes. Try ordering charcoal at the [kiln](captures/Interiors/KilnAtWork.png) or following a log to the sawmill. Workers cutting trees or tending fields stay outdoors.
 

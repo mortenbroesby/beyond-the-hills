@@ -410,6 +410,22 @@ namespace Hills
                 if(pixel.x<0 || pixel.x>=Screen.width || pixel.y<0 || pixel.y>=Screen.height ||
                     world.FloorCell(pixel)!=cell) throw new Exception($"Interior projection {index} {turn} {cell}");
             }
+            if(index==(int)Kind.Cottage)
+            {
+                int start=visit.Feet;
+                int next=start-visit.Width;
+                if(!visit.CanStep(next)) throw new Exception("Blocked cottage entry");
+                var pixels=world.RoomPixel(next)-world.RoomPixel(start);
+                Steer(new Vector2(pixels.x,-pixels.y).normalized*36);
+                Advance(.05f);
+                if(visit.Feet!=next || world.AtRoomCell(next)) throw new Exception("Steer from door");
+                Advance(.2f);
+                if(visit.Feet!=next || !world.AtRoomCell(next)) throw new Exception("Release room steering");
+                RoomTap(world.RoomPixel(start));
+                Advance(.2f);
+                Advance(.05f);
+                if(visit.Feet!=start || panel!=Panel.Room) throw new Exception("Tap back to door");
+            }
             if(index==(int)Kind.Hall && turn==3)
             {
                 placing=Furnishing.Store;

@@ -5,14 +5,21 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        Transform cavern,caveHero,caveSpear,troll,trollClub,trollHand,caveTreasure,caveOre;
+        Transform cavern,caveHero,caveSpear,caveTreasure;
         Camera caveCamera;
         Material caveStone;
         ResidentRig caveRig;
         Mesh sealedChest;
-        readonly Transform[] chambers=new Transform[TrollCave.Spring+1];
-        int chamber=-1;
-        float caveStride,caveTime,trollStride;
+        sealed class Sentinel
+        {
+            public Transform Body,Club,Hand,Ore;
+            public float Stride,Flinch;
+            public int Health;
+            public Vector2 Velocity;
+        }
+        readonly Sentinel[] sentinels=new Sentinel[2];
+        bool entering;
+        float caveStride,caveTime,caveWeight;
 
         void BuildCave(Worker worker)
         {
@@ -25,8 +32,6 @@ namespace Hills
             caveCamera.backgroundColor=new Color(.025f,.042f,.068f);
             caveCamera.orthographic=true;
             caveCamera.farClipPlane=32;
-            caveCamera.transform.rotation=Quaternion.LookRotation(new Vector3(-1,-1,-1));
-            caveCamera.transform.localPosition=Vector3.up*.27f-caveCamera.transform.forward*15;
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
             var cloth=Keep(new Material(Resources.Load<Shader>("Resident")));
             Transform Actor(string label,Mesh mesh,Transform parent) =>
@@ -35,12 +40,20 @@ namespace Hills
             caveHero=Actor("Runa",caveRig.Skin,cavern);
             caveHero.localScale=Vector3.one*1.23f;
             caveSpear=Actor("Wooden spear",new BuildingModel().AshSpear(),caveHero);
-            troll=Actor("Moss troll",new BuildingModel().TrollTorso(),cavern);
-            trollClub=Actor("Club",new BuildingModel().TrollArm(true),troll);
-            trollClub.localPosition=new Vector3(.595f,1.32f,0);
-            trollHand=Actor("Fist",new BuildingModel().TrollArm(false),troll);
-            trollHand.localPosition=new Vector3(-.595f,1.32f,0);
-            caveOre=Actor("Ore",new BuildingModel().CaveOre(),cavern);
+            // Bound each mesh to 16-bit indices and cull distant stretches separately.
+            for(int z=-20;z<20;z+=8)
+                Draw("Gallery",Keep(new BuildingModel().CaveHall(z)),caveStone,cavern);
+            Draw("Landmarks",Keep(new BuildingModel().CaveLandmarks()),caveStone,cavern);
+            for(int i=0;i<sentinels.Length;i++)
+            {
+                var guard=sentinels[i]=new Sentinel();
+                guard.Body=Actor("Moss troll",new BuildingModel().TrollTorso(),cavern);
+                guard.Club=Actor("Club",new BuildingModel().TrollArm(true),guard.Body);
+                guard.Club.localPosition=new Vector3(.595f,1.32f,0);
+                guard.Hand=Actor("Fist",new BuildingModel().TrollArm(false),guard.Body);
+                guard.Hand.localPosition=new Vector3(-.595f,1.32f,0);
+                guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
+            }
             caveTreasure=Actor("Vault",new BuildingModel().PersonalChest(),cavern);
             caveTreasure.localRotation=Quaternion.Euler(0,180,0);
             caveTreasure.localScale=Vector3.one*1.43f;
@@ -52,8 +65,10 @@ namespace Hills
             if(!cavern) BuildCave(worker);
             View.enabled=false;
             cavern.gameObject.SetActive(true);
-            chamber=-1;
-            caveTime=caveStride=trollStride=0;
+            caveCamera.transform.rotation=View.transform.rotation;
+            entering=true;
+            caveTime=caveStride=caveWeight=0;
+            caveTreasure.localPosition=new Vector3(CaveTrail.ChestX,.066f,CaveTrail.ChestZ);
         }
 
         public void HideCave()
@@ -74,58 +89,66 @@ namespace Hills
 
         public void CaveFrame(TrollCave c,float dt,bool reduced)
         {
-            caveCamera.orthographicSize=c.Wide ? Max(6.83f,5.63f/caveCamera.aspect) : Max(5.86f,4.72f/caveCamera.aspect);
-            bool arrived=chamber!=c.Room;
-            if(arrived)
-            {
-                chamber=c.Room;
-                if(!chambers[chamber])
-                    chambers[chamber]=Draw("Chamber",Keep(new BuildingModel().CaveHall(c)),caveStone,cavern).transform;
-                for(int i=0;i<chambers.Length;i++)
-                    if(chambers[i]) chambers[i].gameObject.SetActive(i==chamber);
-                caveTreasure.gameObject.SetActive(chamber==TrollCave.Vault);
-                caveTreasure.localPosition=new Vector3(0,.066f,c.DoorZ);
-                caveStone.SetFloat("_Limit",c.Limit);
-                caveStone.SetFloat("_Fork",chamber==TrollCave.Fork ? 1 : 0);
-                caveStone.SetFloat("_Spring",chamber==TrollCave.Spring ? 1 : 0);
-                caveHero.localRotation=Quaternion.LookRotation(Vector3.back);
-            }
+            caveCamera.orthographicSize=Max(4.6f,3.55f/caveCamera.aspect);
             if(!reduced) caveTime+=dt;
-            bool danger=c.TrollHealth>0;
-            bool striking=c.Windup>0;
-            troll.gameObject.SetActive(danger);
-            caveOre.gameObject.SetActive(c.OreWaiting);
-            caveOre.localPosition=new Vector3(c.TrollX,0,c.TrollZ);
-            if(chamber==TrollCave.Vault) caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
-            caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
-            caveStone.SetFloat("_Treasure",chamber==TrollCave.Vault && !danger && !c.ChestOpen ? 1 : 0);
-            caveStone.SetVector("_Runa",new Vector4(c.X,c.Z,c.Guard>0 ? 1 : 0));
-            caveStone.SetVector("_Enemy",danger || c.OreWaiting ?
-                new Vector4(c.TrollX,c.TrollZ,striking ? 1 : 0) : new Vector4(25,25,0));
-
+            // Keep the camera and the feet on the same interpolated sample between 20 Hz ticks.
             var hero=new Vector3(c.X,0,c.Z);
-            var foe=new Vector3(c.TrollX,0,c.TrollZ);
-            var motion=arrived ? Vector3.zero : hero-caveHero.localPosition;
-            var facing=danger && (motion.sqrMagnitude<.0001f || c.Thrust>0 || c.Guard>0) ? foe-hero : motion;
-            if(facing.sqrMagnitude>.0001f) caveHero.localRotation=Quaternion.LookRotation(facing);
+            if(!entering)
+                hero=dt==0 ? caveHero.localPosition :
+                    Vector3.Lerp(new Vector3(c.PreviousX,0,c.PreviousZ),hero,(float)town.Fraction);
+            caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
+            caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
+            caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
+            caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen ? 1 : 0);
+            caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));
+            var enemy=c.Enemy;
+            caveStone.SetVector("_Enemy",enemy==null ? new Vector4(50,50,0) :
+                new Vector4(enemy.X,enemy.Z,enemy.Windup>0 ? 1 : 0));
+            caveStone.SetVector("_Impact",enemy?.Windup>0 ?
+                new Vector4(enemy.AimX,enemy.AimZ,TrollCave.Impact,1) : Vector4.zero);
+            var motion=entering ? Vector3.zero : hero-caveHero.localPosition;
+            var facing=enemy!=null && (motion.sqrMagnitude<.000001f || c.Thrust>0 || c.Guard>0) ?
+                new Vector3(enemy.X,0,enemy.Z)-hero : motion;
+            if(entering) caveHero.localRotation=Quaternion.LookRotation(Vector3.back);
+            else if(facing.sqrMagnitude>.000001f)
+                caveHero.localRotation=TurnBody(caveHero.localRotation,facing,dt);
             caveHero.localPosition=hero;
-            caveStride+=motion.magnitude*.82f;
+            caveStride=Repeat(caveStride+WalkCycle(motion.magnitude,dt,false),1);
+            caveWeight=MoveTowards(caveWeight,motion.sqrMagnitude>.000001f ? 1 : 0,dt*10);
             float thrust=reduced ? 0 : Sin(c.Thrust*PI/9);
-            caveRig.Pose(caveStride,!reduced && motion.sqrMagnitude>.0001f ? 1 : 0,Good.None,thrust,0,.4f+.6f*thrust);
-            caveSpear.localPosition=caveRig.ToolGrip;
+            caveRig.Pose(caveStride,reduced ? 0 : caveWeight,Good.None,thrust,0,.4f+.6f*thrust);
+            caveSpear.localPosition=caveRig.ToolGrip+Vector3.forward*(thrust*.32f);
             caveSpear.localRotation=c.Guard>0 ? Quaternion.Euler(-28,-83,0) :
                 Quaternion.Euler(Lerp(-25,-3,thrust),-5,0);
-            if(!danger) return;
-
-            var step=arrived ? 0 : Vector3.Distance(troll.localPosition,foe);
-            trollStride+=step*6;
-            float sway=reduced || step<.0001f ? 0 : Sin(trollStride);
-            float slam=!reduced && c.Recovery>22 ? (c.Recovery-22)*.1f : 0;
-            troll.localPosition=foe;
-            if((hero-foe).sqrMagnitude>.0001f)
-                troll.localRotation=Quaternion.LookRotation(hero-foe)*Quaternion.Euler(slam*13,0,sway*5);
-            trollClub.localRotation=Quaternion.Euler(striking ? -118 : -16-sway*20+slam*32,0,9);
-            trollHand.localRotation=Quaternion.Euler(striking ? -47 : -23+sway*18,0,-12);
+            for(int i=0;i<sentinels.Length;i++)
+            {
+                var model=sentinels[i];
+                var g=c.Guards[i];
+                model.Body.gameObject.SetActive(g.Health>0);
+                model.Ore.gameObject.SetActive(g.Health==0 && !g.Taken);
+                model.Ore.localPosition=new Vector3(g.X,0,g.Z);
+                if(g.Health==0) continue;
+                if(entering || reduced) model.Flinch=0;
+                else if(g.Health<model.Health) model.Flinch=1;
+                model.Health=g.Health;
+                model.Flinch=MoveTowards(model.Flinch,0,dt*4);
+                var prev=model.Body.localPosition;
+                var target=new Vector2(g.X,g.Z);
+                if(entering) model.Velocity=Vector2.zero;
+                var pos=entering ? target : EaseStride(new Vector2(prev.x,prev.z),target,ref model.Velocity,dt);
+                var foe=new Vector3(pos.x,0,pos.y);
+                var step=entering ? 0 : Vector3.Distance(prev,foe);
+                model.Stride+=step*6;
+                float sway=reduced || step<.0001f ? 0 : Sin(model.Stride);
+                float slam=!reduced && g.Recovery>18 ? (g.Recovery-18)*.125f : 0;
+                model.Body.localPosition=foe;
+                var aim=g.Windup>0 ? new Vector3(g.AimX,0,g.AimZ) : hero;
+                if((aim-foe).sqrMagnitude>.0001f)
+                    model.Body.localRotation=Quaternion.LookRotation(aim-foe)*Quaternion.Euler(slam*13-model.Flinch*24,0,sway*5);
+                model.Club.localRotation=Quaternion.Euler(g.Windup>0 ? -118 : -16-sway*20+slam*32,0,9);
+                model.Hand.localRotation=Quaternion.Euler(g.Windup>0 ? -47 : -23+sway*18,0,-12);
+            }
+            entering=false;
         }
     }
 }

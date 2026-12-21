@@ -18,6 +18,8 @@ namespace Hills
             // Never start a fight on fast-forward or take a hit during restore.
             speed=1;
             paused=restoring;
+            town.Cave.PreviousX=town.Cave.X;
+            town.Cave.PreviousZ=town.Cave.Z;
             world.ShowCave(town.Workers[town.Adventurer]);
             world.CaveFrame(town.Cave,0,reduced);
         }
@@ -35,21 +37,17 @@ namespace Hills
         void CaveTap(Vector2 point)
         {
             if(paused) return;
-            var c=town.Cave;
             var ground=world.CaveGround(point);
-            // A tap on an upright arch projects behind its base. Walk to the sill.
-            bool At(float x,float z) => Vector2.Distance(point,world.CavePixel(x,z))<36*scale;
-            if(At(0,c.DoorZ)) town.CaveMove(0,c.DoorZ);
-            else if(c.Room is TrollCave.Fork or TrollCave.Spring && At(-2.5f,0))
-                town.CaveMove(-2.5f,0);
+            if((Mathf.Abs(ground.x-CaveTrail.ChestX)<1.02f && Mathf.Abs(ground.y-CaveTrail.ChestZ)<1.02f) ||
+               Vector2.Distance(point,world.CavePixel(CaveTrail.ChestX,CaveTrail.ChestZ))<24*scale)
+                town.CaveMove(CaveTrail.ChestX,CaveTrail.ChestZ+1f);
             else town.CaveMove(ground.x,ground.y);
         }
 
         void UseSpearOrCollect()
         {
             if(paused || !town.CaveAction()) return;
-            var c=town.Cave;
-            if(c.TrollHealth==0 || c.Thrust==0) Save();
+            if(town.Cave.Thrust==0 || town.Cave.Enemy==null) Save();
         }
 
         void CaveMeter(float x,string label,int amount,Color fill)
@@ -62,7 +60,7 @@ namespace Hills
         void CaveHud()
         {
             var c=town.Cave;
-            float x=(W-374)/2,y=H-140;
+            float x=(W-374)/2,y=H-76;
             HudPanel(x,4,374,80);
             if(Button(x+6,7,82,"Retreat",size:15)) { EndExpedition(); return; }
             Label(x+90,8,194,41,c.Name,19,true,Gold);
@@ -70,30 +68,30 @@ namespace Hills
             CaveMeter(x+14,"Health",c.Health,new Color32(220,108,88,255));
             CaveMeter(x+194,"Stamina",c.Stamina,new Color32(112,189,145,255));
 
-            bool fighting=c.TrollHealth>0;
-            bool full=c.OreWaiting && town.Workers[town.Adventurer].OreRoom<2;
-            bool ready=!paused && c.Thrust==0 && c.Guard==0;
+            WalkControls();
+            var enemy=c.Enemy;
+            bool full=c.Ore!=null && town.Workers[town.Adventurer].OreRoom<2;
             string hint=paused ? "Paused · Resume when ready" :
-                full && c.NearTroll ? "Pack full · You can return for ore" : c.Hint;
-            HudPanel(x,y,374,134);
-            Label(x+6,y+5,362,28,fighting ? $"Cave troll   ·   {c.TrollHealth} / 3" :
-                c.AtChest ? "Treasure claimed" : c.OreWaiting ? "Troll defeated" :
-                c.Room==TrollCave.Vault ? "Treasure chest" : "Tap the cave floor to move",17,true,Gold);
-            Label(x+6,y+34,362,32,hint,17,true,c.Windup>0 && c.Guard==0 ? new Color32(255,175,143,255) : Cream);
-            if(fighting && Button(x+9,y+74,126,"Guard",false,ready && c.Stamina>=20,18,50))
-                town.CaveGuard();
-            bool pair=fighting || c.OreWaiting;
-            if(c.OreWaiting && Button(x+9,y+74,126,"Take ore",true,ready && !full && c.NearTroll,17,50))
+                full ? "Pack full · You can return for ore" : c.Hint;
+            if(enemy!=null && !paused) hint=$"Troll {enemy.Health}/3   ·   "+hint;
+            HudPanel(x,86,374,32);
+            Label(x,86,374,31,hint,15,true,enemy?.Windup>0 ? new Color32(255,172,140,255) : Cream);
+            float right=W-14;
+            if(enemy!=null)
+            {
+                if(Button(right-207,y,94,Input.touchSupported ? "Guard" : "Guard G",false,
+                    !paused && c.Ready && c.Stamina>=20,16,58)) town.CaveGuard();
+            }
+            if(c.Ore!=null && Button(right-112,y,112,"Take ore",true,!paused && !full && c.Ready,17,58))
             {
                 if(town.TakeCaveOre()) Save();
-                return;
             }
-            float actionX=x+(pair ? 143 : 9),width=pair ? 222 : 356;
-            if(c.AtChest)
+            else if(c.Ore==null && (enemy!=null || c.NearChest || c.NearSpring))
             {
-                if(Button(actionX,y+74,width,"Return to the valley",true,!paused,17,50)) EndExpedition();
+                string action=c.ActionLabel;
+                if(enemy!=null && !Input.touchSupported) action+=" F";
+                if(Button(right-106,y,106,action,true,!paused && c.CanUse,16,58)) UseSpearOrCollect();
             }
-            else if(Button(actionX,y+74,width,c.ActionLabel,true,!paused && c.CanUse,18,50)) UseSpearOrCollect();
         }
     }
 }

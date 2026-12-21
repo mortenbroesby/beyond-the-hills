@@ -1,107 +1,167 @@
 using System;
+using static Hills.CaveTrail;
 
 namespace Hills
 {
     [Serializable]
     public sealed class TrollCave
     {
-        public bool Active,Defeated,ChestOpen;
-        public const int Entrance=0, Passage=1, Vault=2, Fork=3, Spring=4;
-        public int Room,Cleared;
-        public int Health=100,Stamina=100,TrollHealth,Windup,Thrust,Guard,Recovery;
-        public float X,Z,GoalX,GoalZ,TrollX,TrollZ;
         [Serializable]
-        public struct Drop { public bool Taken; public float X,Z; }
-        public Drop[] Drops=new Drop[2];
-
-        public bool Wide => Room is Passage or Vault;
-        public float DoorZ => Wide ? -3.25f : -2.5f;
-        public float Limit => Wide ? 3.75f : 3;
-        public bool OreWaiting => Wide && Room<=Cleared && !Drops[Room-1].Taken;
-        public bool NearTroll => Distance(X-TrollX,Z-TrollZ)<=1.85f;
-        public bool NearDoor => Distance(X,Z-DoorZ)<=1.35f;
-        public bool NearBlue => Room is Fork or Spring && Distance(X+2.5f,Z)<=1.35f;
-        public bool AtChest => Room==Vault && ChestOpen;
-        public bool CanUse => Active && Thrust==0 && Guard==0 &&
-            (TrollHealth>0 ? NearTroll && Stamina>=20 :
-             NearBlue ? Room==Fork || Health<100 || Stamina<100 : NearDoor && !AtChest);
-        public string Name => Room switch {
-            Entrance=>"Troll cave", Passage=>"Stone passage", Fork=>"The fork",
-            Spring=>"Hidden spring", _=>"Treasure hall" };
-        public string ActionLabel => TrollHealth>0 ? "Thrust spear" : Room switch {
-            Fork=>NearBlue ? "Visit spring" : "Enter treasure hall",
-            Spring=>NearBlue ? "Drink" : "Return to fork",
-            Vault=>ChestOpen ? "Opened" : "Open chest",
-            _=>"Enter" };
-        public string Hint => Defeated ? "Driven back · Gear safe" :
-            Guard>0 ? "Guard raised" : Windup>0 ? "Guard now or step away!" :
-            TrollHealth>0 ? (Stamina<20 ? "Rest to recover stamina" :
-                NearTroll ? "In spear reach" : "Close in with your spear") :
-            Room==Fork ? "Blue for healing · Gold for treasure" :
-            Room==Spring ? (NearBlue && Health==100 && Stamina==100 ? "Restored · Return through the arch" :
-                "Drink from the pool to recover") :
-            AtChest ? "Cave cleared · 12 coins found" :
-            NearDoor ? (Room==Vault ? "The chest is unlocked" : "Enter the next chamber") :
-            OreWaiting && NearTroll ? "Take 2 ore or continue" :
-            Room==Vault ? "Walk to the treasure chest" : "Walk to the far arch";
-
-        internal void Arrive(int room)
+        public sealed class Troll
         {
-            Room=room;
-            X=GoalX=0;
-            Z=GoalZ=Wide ? 2.95f : 2.4f;
-            TrollX=OreWaiting ? Drops[Room-1].X : 0;
-            TrollZ=OreWaiting ? Drops[Room-1].Z : -1;
-            TrollHealth=Wide && room>Cleared ? 3 : 0;
-            Guard=Thrust=Recovery=Windup=0;
+            public float X,Z,AimX,AimZ;
+            public int Health=3,Windup,Recovery,Counter;
+            public bool Taken;
+            public float Range(float x,float z) => Distance(x-X,z-Z);
         }
+        public Troll[] Guards={new Troll{Z=2},new Troll{X=10,Z=-10}};
+        public bool Active,Defeated,ChestOpen;
+        public int Health=100,Stamina=100,Thrust,Guard;
+        public float X,Z,GoalX,GoalZ;
+        [NonSerialized] int[] route;
+        [NonSerialized] public float PreviousX,PreviousZ;
+        public const float Impact=1.48f;
+        public int Cleared => (Guards[0].Health==0 ? 1 : 0)+(Guards[1].Health==0 ? 1 : 0);
+        public Troll Enemy
+        {
+            get
+            {
+                foreach(var g in Guards) if(g.Health>0 && g.Range(X,Z)<7) return g;
+                return null;
+            }
+        }
+        public Troll Ore
+        {
+            get
+            {
+                foreach(var g in Guards) if(g.Health==0 && !g.Taken && g.Range(X,Z)<1.9f) return g;
+                return null;
+            }
+        }
+        public bool NearSpring => Distance(X-SpringX,Z-SpringZ)<2;
+        public bool NearChest => Distance(X-ChestX,Z-ChestZ)<2;
+        public bool Ready => Active && Thrust==0 && Guard==0;
+        public bool InReach => Enemy!=null && Enemy.Range(X,Z)<=2.1f;
+        public bool CanUse => Ready && (NearSpring ? Health<100 || Stamina<100 :
+            NearChest && Cleared==2 ? !ChestOpen : InReach && Stamina>=20);
+        public string Name => NearSpring ? "Hidden spring" : Z<-7 && X>5 ? "Treasure hall" :
+            Z>7 ? "Troll cave" : "Stone galleries";
+        public string ActionLabel => NearSpring ? "Drink" : NearChest && Cleared==2 ?
+            (ChestOpen ? "Opened" : "Open chest") : Enemy?.Counter>0 ? "Counter!" : "Thrust";
+        public string Hint => Guard>0 ? "Guard raised" : Enemy?.Windup>0 ? "Step out of red or guard!" :
+            Enemy?.Counter>0 ? "Counter now · double damage" :
+            NearSpring ? "Spring · restore health and stamina" :
+            NearChest && Cleared<2 ? "Chest locked · defeat both trolls" :
+            Enemy!=null ? (Stamina<20 ? "Rest to recover stamina" :
+                InReach ? "Thrust in reach" : "Close in with your spear") :
+            Ore!=null ? "Two ore · take now or return later" :
+            ChestOpen ? "Treasure claimed · 12 coins" :
+            Z>7 ? "Follow the amber stones" : "Blue · spring     Gold · treasure";
 
         static float Distance(float x,float z) => (float)Math.Sqrt(x*x+z*z);
-
-        static void Walk(ref float x,ref float z,float goalX,float goalZ,float speed)
+        internal void Arrive()
         {
-            float dx=goalX-x,dz=goalZ-z;
-            float distance=Distance(dx,dz);
-            if(distance<=speed) { x=goalX; z=goalZ; return; }
-            x+=dx*speed/distance;
-            z+=dz*speed/distance;
+            PreviousX=X=GoalX=0;
+            PreviousZ=Z=GoalZ=StartZ;
+            Guard=Thrust=0;
+            route=null;
+            for(int i=0;i<2;i++)
+                if(Guards[i].Health>0) Guards[i]=i==0 ? new Troll{Z=2} : new Troll{X=10,Z=-10};
+        }
+        internal bool Target(float x,float z)
+        {
+            if(!Active || !Open(x,z)) return false;
+            GoalX=x; GoalZ=z;
+            route=null;
+            return true;
         }
 
-        internal void Step()
+        bool Clear(float x,float z)
         {
+            int steps=(int)(Distance(x-X,z-Z)*5)+1;
+            for(int i=1;i<steps;i++)
+                if(!Open(X+(x-X)*i/steps,Z+(z-Z)*i/steps)) return false;
+            return true;
+        }
+        bool Free(float x,float z)
+        {
+            if(!Open(x,z)) return false;
+            foreach(var g in Guards) if(g.Health>0 && g.Range(x,z)<1) return false;
+            return true;
+        }
+        void Move(float dx,float dz)
+        {
+            bool steering=dx!=0 || dz!=0;
+            if(!steering)
+            {
+                if(X==GoalX && Z==GoalZ) return;
+                float x=GoalX,z=GoalZ;
+                if(!Clear(x,z))
+                {
+                    route??=Route(x,z);
+                    int cell=Cell(X,Z);
+                    do
+                    {
+                        cell=route[cell];
+                        if(cell==0) break;
+                        x=CaveTrail.X(cell); z=CaveTrail.Z(cell);
+                    } while(route[cell]!=cell && Clear(CaveTrail.X(route[cell]),CaveTrail.Z(route[cell])));
+                }
+                dx=x-X; dz=z-Z;
+                float d=Distance(dx,dz);
+                if(d>.15f) { dx*=.15f/d; dz*=.15f/d; }
+            }
+            else { dx*=.15f; dz*=.15f; }
+            if(Free(X+dx,Z+dz)) { X+=dx; Z+=dz; }
+            else if(dx!=0 && Free(X+dx,Z)) X+=dx;
+            else if(dz!=0 && Free(X,Z+dz)) Z+=dz;
+            else steering=true;
+            if(steering) Target(X,Z);
+        }
+
+        internal void Step(float dx,float dz)
+        {
+            PreviousX=X; PreviousZ=Z;
             bool blocking=Guard>0;
             if(blocking) Guard--;
             if(Thrust>0) Thrust--;
             if(Guard==0 && Thrust==0 && Stamina<100) Stamina++;
-            float x=X,z=Z;
-            Walk(ref x,ref z,GoalX,GoalZ,.11f);
-            // Approach solid objects without stepping through them.
-            if(Room==Vault && Math.Abs(x)<1.07f && z<DoorZ+1.06f)
+            Move(dx,dz);
+            for(int i=0;i<Guards.Length;i++)
             {
-                if(Z>=DoorZ+1.06f) z=DoorZ+1.06f;
-                else x=X;
-            }
-            if(TrollHealth>0 && Distance(x-TrollX,z-TrollZ)<1.02f)
-            {
-                GoalX=X;
-                GoalZ=Z;
-            }
-            else { X=x; Z=z; }
-            if(TrollHealth==0) return;
-            float range=Distance(X-TrollX,Z-TrollZ);
-            if(Windup>0)
-            {
-                if(--Windup==0)
+                var g=Guards[i];
+                if(g.Health==0) continue;
+                if(g.Counter>0) g.Counter--;
+                if(g.Windup>0)
                 {
-                    if(range<=1.65f && !blocking) Health=Math.Max(0,Health-25);
-                    Guard=0;
-                    Recovery=32;
+                    if(--g.Windup==0)
+                    {
+                        if(Distance(X-g.AimX,Z-g.AimZ)<=Impact)
+                        {
+                            if(blocking) g.Counter=23;
+                            else Health=Math.Max(0,Health-25);
+                        }
+                        Guard=0;
+                        g.Recovery=26;
+                    }
+                    continue;
                 }
-                return;
+                if(g.Recovery>0) { g.Recovery--; continue; }
+                float range=g.Range(X,Z);
+                if(range<=1.55f)
+                {
+                    g.Windup=14;
+                    g.AimX=X; g.AimZ=Z;
+                    continue;
+                }
+                float homeX=i==0 ? 0 : 10,homeZ=i==0 ? 2 : -10;
+                bool chase=range<6 && Distance(X-homeX,Z-homeZ)<6;
+                float u=(chase ? X : homeX)-g.X,v=(chase ? Z : homeZ)-g.Z;
+                float distance=Distance(u,v);
+                if(distance==0) continue;
+                float step=Math.Min(1,.081f/distance);
+                if(Open(g.X+u*step,g.Z+v*step)) { g.X+=u*step; g.Z+=v*step; }
             }
-            if(Recovery>0) { Recovery--; return; }
-            if(range<=1.25f) Windup=14;
-            else Walk(ref TrollX,ref TrollZ,X,Z,.064f);
         }
     }
 
@@ -113,103 +173,71 @@ namespace Hills
         public bool EnterCave()
         {
             if(Cave.Active || !HasWoodenSpear || !GuidingHero || !AtSecret(Secret.Ruins)) return false;
-            Cave.Arrive(TrollCave.Entrance);
+            Cave.Arrive();
             Cave.Health=Cave.Stamina=100;
             Cave.Defeated=false;
             Cave.Active=true;
             return true;
         }
-
         public void LeaveCave() => Cave.Active=false;
-
-        public void StepCave()
+        void StepCave(float x,float z)
         {
-            if(!Cave.Active) return;
-            Cave.Step();
+            Cave.Step(x,z);
             if(Cave.Health>0) return;
             Cave.Defeated=true;
             LeaveCave();
         }
-
-        static bool CavePoint(float x,float z,float limit) => Math.Abs(x)<=limit && Math.Abs(z)<=limit;
-
-        public bool CaveMove(float x,float z)
-        {
-            if(!Cave.Active || !CavePoint(x,z,Cave.Limit)) return false;
-            if(Cave.Room==TrollCave.Vault && Math.Abs(x)<1.07f) z=Math.Max(z,Cave.DoorZ+1.06f);
-            Cave.GoalX=x;
-            Cave.GoalZ=z;
-            return true;
-        }
-
+        public bool CaveMove(float x,float z) => Cave.Target(x,z);
         public bool CaveGuard()
         {
-            var c=Cave;
-            if(!c.Active || c.TrollHealth==0 || c.Guard>0 || c.Thrust>0 || c.Stamina<20) return false;
-            c.Guard=14;
-            c.Stamina-=20;
+            if(!Cave.Ready || Cave.Enemy==null || Cave.Stamina<20) return false;
+            Cave.Guard=9;
+            Cave.Stamina-=20;
             return true;
         }
-
         public bool TakeCaveOre()
         {
-            var c=Cave;
-            if(!c.Active || !c.OreWaiting || !c.NearTroll || c.Thrust>0 ||
-                !Workers[Adventurer].AddOre(2)) return false;
-            c.Drops[c.Room-1].Taken=true;
+            var ore=Cave.Ore;
+            if(!Cave.Ready || ore==null || !Workers[Adventurer].AddOre(2)) return false;
+            ore.Taken=true;
             return true;
         }
-
         public bool CaveAction()
         {
             var c=Cave;
             if(!c.CanUse) return false;
-            if(c.TrollHealth>0)
+            if(c.NearSpring) c.Health=c.Stamina=100;
+            else if(c.NearChest && c.Cleared==2)
             {
+                if(Coins>int.MaxValue-12) return false;
+                Coins+=12;
+                c.ChestOpen=true;
+            }
+            else
+            {
+                var g=c.Enemy;
                 c.Thrust=8;
                 c.Stamina-=20;
-                if(--c.TrollHealth==0)
-                {
-                    c.Cleared=c.Room;
-                    c.Drops[c.Room-1]=new TrollCave.Drop{X=c.TrollX,Z=c.TrollZ};
-                    c.Windup=c.Recovery=0;
-                }
-                return true;
-            }
-            switch(c.Room)
-            {
-                case TrollCave.Entrance: c.Arrive(TrollCave.Passage); break;
-                case TrollCave.Passage: c.Arrive(TrollCave.Fork); break;
-                case TrollCave.Fork: c.Arrive(c.NearBlue ? TrollCave.Spring : TrollCave.Vault); break;
-                case TrollCave.Spring:
-                    if(c.NearBlue) c.Health=c.Stamina=100;
-                    else c.Arrive(TrollCave.Fork);
-                    break;
-                case TrollCave.Vault:
-                    if(Coins>int.MaxValue-12 || c.Cleared!=2) return false;
-                    Coins+=12;
-                    c.ChestOpen=true;
-                    break;
+                g.Health=Math.Max(0,g.Health-(g.Counter>0 ? 2 : 1));
+                g.Counter=0;
+                if(g.Health==0) g.Windup=g.Recovery=0;
             }
             return true;
         }
-
         public bool ValidCave()
         {
             var c=Cave;
-            if(c==null || c.Drops?.Length!=2 || c.Cleared<0 || c.Cleared>2 ||
-                c.Room<0 || c.Room>TrollCave.Spring || (c.Room>=TrollCave.Vault && c.Cleared<1) ||
-                (c.ChestOpen && c.Cleared!=2)) return false;
-            for(int i=0;i<2;i++)
-                if((c.Drops[i].Taken && c.Cleared<=i) || !CavePoint(c.Drops[i].X,c.Drops[i].Z,3.75f)) return false;
-            return (!c.Active || (GuidingHero && AtSecret(Secret.Ruins) && !c.Defeated)) &&
+            if(c?.Guards?.Length!=2) return false;
+            foreach(var g in c.Guards)
+                if(g==null || !Open(g.X,g.Z) || g.Health<0 || g.Health>3 || (g.Taken && g.Health>0) ||
+                    g.Windup<0 || g.Windup>14 || g.Recovery<0 || g.Recovery>26 ||
+                    g.Counter<0 || g.Counter>g.Recovery || !Open(g.AimX,g.AimZ) ||
+                    (g.Windup>0 && g.Recovery>0) || (g.Health==0 && g.Windup+g.Recovery>0)) return false;
+            return (!c.ChestOpen || c.Cleared==2) &&
+                (!c.Active || (GuidingHero && AtSecret(Secret.Ruins) && !c.Defeated)) &&
                 c.Health>=0 && c.Health<=100 && (c.Health==0)==c.Defeated &&
-                c.Stamina>=0 && c.Stamina<=100 && c.TrollHealth>=0 && c.TrollHealth<=3 &&
-                (c.TrollHealth>0)==(c.Wide && c.Room>c.Cleared) &&
-                c.Windup>=0 && c.Windup<=14 && c.Guard>=0 && c.Guard<=14 &&
-                c.Thrust>=0 && c.Thrust<=8 && c.Recovery>=0 && c.Recovery<=32 &&
-                CavePoint(c.X,c.Z,c.Limit) && CavePoint(c.GoalX,c.GoalZ,c.Limit) &&
-                CavePoint(c.TrollX,c.TrollZ,c.Limit);
+                c.Stamina>=0 && c.Stamina<=100 && c.Guard>=0 && c.Guard<=9 &&
+                c.Thrust>=0 && c.Thrust<=8 && Open(c.X,c.Z) && Open(c.GoalX,c.GoalZ);
         }
     }
 }

@@ -419,9 +419,16 @@ namespace Hills
             bool recipe = Recipe, shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
+            // Keep the entire batch of input underground, even on a defeat tick.
+            float caveX=0,caveZ=0;
+            if(Cave.Active)
+            {
+                caveX=steerX; caveZ=steerZ;
+                steerX=steerZ=0;
+            }
             for (int step=0; step<batch.Steps; step++)
             {
-                if(Cave.Active) StepCave();
+                if(Cave.Active) StepCave(caveX,caveZ);
                 DailyLife();
                 GrowPlots();
                 GrowFields();
