@@ -34,6 +34,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 ## 3. Fields and personal gardening
 - [ ] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.
+- [ ] 3.1a Verify boundaries, staggered jobs, crop changes, finite rounds, seed custody and recovery.
+- [ ] 3.1b Add field orders, preview and visible beds and verify both player layouts and the existing opening.
 - [ ] 3.2 Use the same soil and seeds for personal hoeing and repeat planting. Trial six crops and compare yield, growth and uses.
 
 ## 4. Visible production
