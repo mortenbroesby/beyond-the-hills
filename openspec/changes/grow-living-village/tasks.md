@@ -7,6 +7,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 ## 1. Persistent occupations
 - [x] 1.1 Preserve the named forager on takeover, finish a loaded trip to the hut, show the pause, resume on release and test replacement, switching and restore.
 - [ ] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
+  - [ ] 1.2.1 Verify exclusive automatic and manual appointments, meal demand, handoffs, suspension and save integrity.
+  - [ ] 1.2.2 Verify the inspector, personal takeover and Resume job in the packaged player.
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
 
 ## 2. Local logistics
