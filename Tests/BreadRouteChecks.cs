@@ -38,8 +38,42 @@ static class BreadRouteChecks
         return JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
     }
 
+    static void VillageOpening()
+    {
+        foreach(var map in Enum.GetValues<Valley>())
+        foreach(var mode in Enum.GetValues<Difficulty>())
+        foreach(int seed in new[]{7,17})
+        {
+            var village=Town.NewValley(seed,map,mode);
+            village.DayTick=Town.DaySeconds*20/4;
+            village.ReleaseControl();
+            village.Tick((Town.SupperTick-village.DayTick)/20f);
+            string start=$"{map} {mode} seed {seed}";
+            Check(village.LastSupper==(mode==Difficulty.Hard ? 0 : 8),"Opening provisions "+start);
+            village.Tick(Town.DaySeconds-Town.SupperTick/20f);
+            Check(village.Beds>=2,"First cottage by dawn "+start);
+            village.Tick(Town.SupperTick/20f);
+            Check(village.LastSupper==8 && village.Today.Baked>=4,"Local bread for second supper "+start);
+            Check(village.PlanningInterval>=33*20,"Return to regular reviews "+start);
+        }
+
+        var town=Town.NewValley(7);
+        for(int i=0;i<2;i++) town.Tick(town.PlanningInterval/20f);
+        int wait=town.PlanningInterval;
+        town.Tick(5);
+        Check(wait<=20*20 && town.PausePlanning(),"Pause a shorter opening review");
+        town.Tick((Town.NightTick-town.DayTick)/20f);
+        town=Copy(town);
+        Check(town.SetPlanning(true) && town.PlanningInterval==wait,"Restore the same opening interval");
+        town.Tick((Town.DaySeconds*20-town.DayTick-1)/20f);
+        Check(town.PlanningTicks==100,"Pause and night preserve elapsed daylight");
+        town.Tick((wait-100)/20f);
+        Check(town.PlanningReview==3 && town.PlanningTicks==0,"Resume at the saved deadline");
+    }
+
     public static void Supper()
     {
+        VillageOpening();
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
         t.SetPlanning(true);
         var week=Copy(t);
