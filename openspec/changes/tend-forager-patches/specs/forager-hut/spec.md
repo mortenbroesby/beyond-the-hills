@@ -47,3 +47,10 @@ Ordinary automated gardening and farming SHALL rotate jobs among available villa
 #### Scenario: Basket handoff
 - **WHEN** a basket reaches the hut
 - **THEN** only a hauler collects it with an active staffed Post, another available neighbour can collect otherwise, and supper gains exactly one portion on hall arrival
+
+### Requirement: Visible hut inventory
+The hut counter and inspector SHALL represent baskets physically present.
+
+#### Scenario: Approaching carrier
+- **WHEN** a porter has claimed a waiting basket but has yet to reach the hut
+- **THEN** the basket remains on display until pickup, after which only the carrier shows it

@@ -19,3 +19,5 @@ Reserve one free villager automatically and allow a named replacement at the hut
 Take turns on automatic seed gathering, sowing and harvest, and on the two farm beds. Keep a single active errand for the shared garden, a separate rotation per farm and one dedicated forager per hut. Reuse real walks and handoffs, skip occupied and reserved workers and keep direct commands personal under decision 27. The existing farm work preference still chooses the next job.
 
 Deposit each basket at the hut. With an active Hauling Post use an assigned hauler. Before a Post, let a free neighbour collect. A paused or unstaffed Post permits fallback. Preserve loaded trips and salvage waiting baskets at demolition.
+
+Reuse the stock rack and show reserved baskets until the porter arrives. Keep the three slots bounded even with an approaching carrier.

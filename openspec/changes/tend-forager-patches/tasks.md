@@ -8,3 +8,4 @@
 - [x] 6. Check hut storage, Post collection, fallback and exactly one supper credit.
 
 `dotnet run --project Tests -c Release` exercises real walks on two beds, garden interruption, grain and seed custody, exclusive staffing, named replacement, recovery, removal, meals and the handoff with and without a Post. On day three the hauler sleeps through a late pickup and collects after dawn. `python3 Tools/production.py --check` and all four catalog tests passed.
+- [ ] 7. Check empty counter and pending pickup in both player orientations.
