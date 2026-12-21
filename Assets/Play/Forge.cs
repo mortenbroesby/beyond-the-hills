@@ -168,9 +168,9 @@ namespace Hills
             if(busy) Box(new Rect(x+6,y+269,(width-12)*(1f-(float)town.MiningTicks/town.MiningDuration),4),Gold,2);
             if(chip)
             {
-                if(Button(x,y+282,width,$"Chip 1 ore · {town.MiningDuration/(20f*Town.ClockRate):0.##} s",true,town.CanChip)) town.ChipOre();
+                if(Button(x,y+282,width,$"Chip 1 ore · {town.MiningDuration/(20f*SimulationClock.ClockRate):0.##} s",true,town.CanChip)) town.ChipOre();
             }
-            else if(Button(x,y+282,width,$"Mine {town.Depth} ore · {town.MiningDuration/(20f*Town.ClockRate):0.##} s",true,town.CanMine)) town.MineOre();
+            else if(Button(x,y+282,width,$"Mine {town.Depth} ore · {town.MiningDuration/(20f*SimulationClock.ClockRate):0.##} s",true,town.CanMine)) town.MineOre();
             float half=width/2-3;
             if(Button(x,y+336,half,"Descend · 1 log",false,!busy && logs>0 && town.Depth<3,16)) town.Descend();
             if(Button(x+half+6,y+336,half,"Surface")) { Back(); return; }

@@ -1,0 +1,104 @@
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+using System;
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckEquipment()
+        {
+            switch(frame)
+            {
+                case 350:
+                    StartValley();
+                    TakeCharge(false);
+                    reduced=false;
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                        throw new Exception("Dry saw shed placement");
+                    for(int i=0;i<1200 && !town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Plank);i++)
+                        Advance(.05f);
+                    var lever=world.transform.Find("Sawmill/Treadle");
+                    var blade=world.transform.Find("Sawmill/Blade");
+                    if(!lever || !blade || world.transform.Find("Sawmill/Waterwheel")) throw new Exception("Dry saw drive");
+                    var rest=lever.localRotation;
+                    var stroke=blade.localPosition;
+                    world.Refresh(.12f,true);
+                    if(rest!=lever.localRotation || stroke!=blade.localPosition) throw new Exception("Moving reduced treadle");
+                    world.Refresh(.12f);
+                    if(rest==lever.localRotation || stroke==blade.localPosition) throw new Exception("Idle treadle");
+                    FrameWorkshop(-4,-1.5f,3.25f);
+                    toast="";
+                    Shot("TreadleMill");
+                    return ProofAction.Hold;
+                case 351:
+                    StartValley();
+                    TakeCharge(false);
+                    Deselect();
+                    toast="";
+                    // Staged cast view. Compare the same eight rigs and camera scale.
+                    for(int i=0;i<8;i++)
+                    {
+                        var actor=town.Workers[i];
+                        float along=(i-3.5f)*.281f;
+                        actor.X=2+along;
+                        actor.Z=3+along;
+                        actor.OffsetX=actor.OffsetZ=0;
+                        actor.Task=Work.Out;
+                        actor.SetPreviousFoot(actor.X+.04f, actor.Z-.04f);
+                    }
+                    world.Refresh(0);
+                    world.Focus(2.42f,2.58f);
+                    world.Size=zoom=narrow ? 3.9f : .985f;
+                    Shot("VillageCast");
+                    return ProofAction.Hold;
+                case 352:
+                    StartValley();
+                    town.SetStock(Good.Plank,9);
+                    town.SetStock(Good.Stone,6);
+                    town.Iron=1;
+                    var packer=town.Workers[town.Controlled];
+                    if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Equip(Gear.Pickaxe) ||
+                       !town.Equip(Gear.Hammer) || !packer.Add(Good.Log,7,true) || !packer.Add(Good.Grain,16,true) ||
+                       !packer.Add(Good.Bread,3) || !packer.AddOre(8) || !packer.Add(Good.Stone,11) ||
+                       !packer.Add(Good.Plank,4) || !packer.Add(Good.Flour,6) || !packer.Add(Good.Biscuit,2))
+                        throw new Exception("Resident supplies");
+                    QuickSelect(0);
+                    if(packer.Gear!=Gear.Axe || !packer.IronTool) throw new Exception("Quick axe");
+                    toast="";
+                    Advance(.1f);
+                    Shot("QuickSlots");
+                    return ProofAction.Hold;
+                case 353:
+                    Open(Panel.Pack);
+                    Shot("Backpack");
+                    return ProofAction.Hold;
+                case 354:
+                    hallPage=narrow;
+                    Shot("PackStores");
+                    return ProofAction.Hold;
+                case 355:
+                    if(!town.MoveSlot(4,23,true) || !town.MoveSlot(1,5) || !town.SelectSlot(5) || !Save())
+                        throw new Exception("Move split and save");
+                    StartValley(saved);
+                    var equipped=town.Workers[town.Controlled];
+                    if(equipped.Selected!=5 || equipped.Equipped!=5 || equipped.Gear!=Gear.Pickaxe ||
+                       !equipped.Slots[0].Iron || equipped.Slots[23].Fresh!=8 || equipped.Slots[4].Count!=8)
+                        throw new Exception("Backpack checkpoint");
+                    int oldSeeds=town.GrainSeeds;
+                    if(!town.DepositAll() || equipped.Packed!=3 || town.GrainSeeds!=oldSeeds+16 || town.DepositAll())
+                        throw new Exception("Bulk deposit and tool custody");
+                    RequestVillage();
+                    follow=town.Player;
+                    PlayAs();
+                    if(!Personal || town.Workers[town.Controlled]!=equipped || equipped.Gear!=Gear.Pickaxe || equipped.Selected!=5)
+                        throw new Exception("Gear during handoff");
+                    Debug.Log("VALLEY pack slots, upgraded tools, split, deposit, restore and role switch passed");
+                    frame=409;
+                    return ProofAction.Hold;
+            }
+            return ProofAction.Advance;
+        }
+    }
+}
+#endif

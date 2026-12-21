@@ -22,7 +22,7 @@ namespace Hills
         void FieldReport(Site farm,float x,float y)
         {
             string Crop(int n) => n==0 ? "Empty" : n==Site.Ripe ? "Ripe" : n==Site.NeedsCare ? "Needs care" :
-                n<Site.NeedsCare ? $"Shoots · {Town.NormalSeconds(Site.NeedsCare-n)}s" : $"Tended · {Town.NormalSeconds(Site.Ripe-n)}s";
+                n<Site.NeedsCare ? $"Shoots · {SimulationClock.NormalSeconds(Site.NeedsCare-n)}s" : $"Tended · {SimulationClock.NormalSeconds(Site.Ripe-n)}s";
             Label(x,y+91,316,24,$"1  {Crop(farm.Beds[0])}     2  {Crop(farm.Beds[1])}",16,true,Gold);
             Label(x,y+115,316,27,$"Hall   ·   {town.GrainSeeds} seeds   ·   {town.Available(Good.Grain)} grain",16);
         }
