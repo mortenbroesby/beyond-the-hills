@@ -23,21 +23,33 @@ static class TrollCaveChecks
         t.ReleaseControl();
         Check(t.EnterMappedCave() && t.CaveMove(-3,13),"Approach copper");
         t.Tick(3);
-        Check(t.Cave.Outcrop==0 && !t.MineCaveCopper(),"Walking or empty hands never mine");
+        Check(t.Cave.Outcrop==0 && !t.MineCaveOre(),"Walking or empty hands never mine");
         var caveMiner=t.Workers[t.Adventurer];
         caveMiner.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Count=1};
         caveMiner.Equipped=0;
         var packed=Restore(t);
         Array.Fill(packed.Workers[packed.Adventurer].Slots,new PackSlot{Tool=Gear.Pickaxe,Count=1});
-        Check(!packed.MineCaveCopper() && packed.Cave.MinedMask==0,"Full pack");
-        Check(t.MineCaveCopper() && t.CaveMove(-3,13) && t.Cave.CopperTicks==0 && t.Cave.MinedMask==0,"Cancel swing");
-        Check(t.MineCaveCopper() && !t.MineCaveCopper(),"Single swing");
+        Check(!packed.MineCaveOre() && packed.Cave.MinedMask==0,"Full pack");
+        var fitted=Restore(t);
+        var equipped=fitted.Workers[fitted.Adventurer];
+        equipped.Slots[0].Fit=Fitting.Gold;
+        Check(fitted.CaveYield==3 && fitted.MineCaveOre(),"Gold bonus at a cave vein");
+        fitted.Tick(4);
+        Check(equipped.Count(Good.Copper)==3 && !fitted.MineCaveOre(),"Cave bonus paid once");
+        Check(t.MineCaveOre() && t.CaveMove(-3,13) && t.Cave.ExtractionTicks==0 && t.Cave.MinedMask==0,"Cancel swing");
+        Check(t.MineCaveOre() && !t.MineCaveOre(),"Single swing");
         t.Tick(.5f);
         t=Restore(t);
         t.Tick(4);
-        Check(t.Workers[t.Adventurer].Count(Good.Copper)==2 && t.Cave.MinedMask==1 && !t.MineCaveCopper(),"Complete once");
+        Check(t.Workers[t.Adventurer].Count(Good.Copper)==2 && t.Cave.MinedMask==1 && !t.MineCaveOre(),"Complete once");
         t.LeaveCave();
         Check(t.EnterMappedCave() && t.Cave.MinedMask==1,"Persist depletion");
+        t.Cave.X=t.Cave.GoalX=15;
+        t.Cave.Z=t.Cave.GoalZ=-9;
+        foreach(var guard in t.Cave.Guards) guard.Health=0;
+        Check(t.Cave.VeinOre==Good.Gold && t.MineCaveOre(),"Gold in the deep vein");
+        t.Tick(4);
+        Check(t.Cave.MinedMask==3 && t.Workers[t.Adventurer].Count(Good.Gold)==2,"Gold recovered");
         foreach(var map in Enum.GetValues<Valley>())
         foreach(var mode in Enum.GetValues<Difficulty>())
         {

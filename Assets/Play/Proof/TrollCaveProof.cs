@@ -34,11 +34,11 @@ namespace Hills
                     Shot("CopperVein");
                     Press("Mine copper");
                     Advance(.6f);
-                    if(town.Cave.CopperTicks<=0 || !Save()) throw new Exception("Save swing");
+                    if(town.Cave.ExtractionTicks<=0 || !Save()) throw new Exception("Save swing");
                     break;
                 case 3:
                     StartValley(saved);
-                    if(!paused || town.Cave.CopperTicks<=0) throw new Exception("Restore swing");
+                    if(!paused || town.Cave.ExtractionTicks<=0) throw new Exception("Restore swing");
                     paused=false;
                     Advance(4);
                     break;
@@ -71,9 +71,86 @@ namespace Hills
                     StartValley(saved);
                     if(!town.Workers[town.Adventurer].CopperTool || town.CopperIngots!=0 ||
                         town.Available(Good.Copper)!=0) throw new Exception("Recover pick");
-                    Open(Panel.Post);
-                    RefreshScreen();
+                    ShowPost();
+                    Press("Ores");
                     Shot("CopperTrade");
+                    break;
+                case 9:
+                    town.SetStock(Good.Log,2);
+                    town.SetStock(Good.Zinc,1);
+                    town.SetStock(Good.Gold,2);
+                    town.CopperIngots=1;
+                    Open(Panel.Forge);
+                    Press("Brass ingot");
+                    Shot("BrassRecipe");
+                    break;
+                case 10:
+                    Press("Smelt 1");
+                    if(narrow) Press("All recipes");
+                    Press("Brass grip");
+                    Press("Fit brass grip");
+                    if(!Save()) throw new Exception("Save grip");
+                    break;
+                case 11:
+                    StartValley(saved);
+                    if(town.Workers[town.Adventurer].Fitted!=Fitting.Brass || town.BrassIngots!=0 ||
+                        town.CopperIngots!=0) throw new Exception("Restore brass");
+                    Open(Panel.Forge);
+                    Press("Recycle tool");
+                    Press("Recycle equipped");
+                    if(town.BrassIngots!=1 || !town.Equip(Gear.Pickaxe)) throw new Exception("Reclaim brass");
+                    if(narrow) Press("All recipes");
+                    Press("Gold ingot");
+                    Shot("GoldRecipe");
+                    break;
+                case 12:
+                    Press("Smelt 1");
+                    if(narrow) Press("All recipes");
+                    Press("Gold inlay");
+                    Shot("GoldInlay");
+                    break;
+                case 13:
+                    Press("Fit gold inlay");
+                    if(!Save()) throw new Exception("Save inlay");
+                    break;
+                case 14:
+                    StartValley(saved);
+                    if(town.Workers[town.Adventurer].Fitted!=Fitting.Gold || town.GoldIngots!=0 ||
+                        town.Available(Good.Log)!=0) throw new Exception("Restore gold");
+                    paused=false;
+                    town.SetPlanning(false);
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry plot");
+                    town.Sites[town.Sites.Count-1].Complete=true;
+                    if(!Save()) throw new Exception("Save quarry");
+                    town.SetStock(Good.Log,2);
+                    if(!town.Transfer(Good.Log,true,true)) throw new Exception("Pack two braces");
+                    if(!town.HeadToMine()) throw new Exception("Gold pick to quarry");
+                    Advance(24);
+                    break;
+                case 15:
+                    if(panel!=Panel.Mine || !Save()) throw new Exception("Enter quarry");
+                    Press("Descend · 1 log");
+                    Press("Zinc ×3");
+                    Advance(4);
+                    break;
+                case 16:
+                    if(town.Workers[town.Adventurer].Count(Good.Zinc)!=3 || !Save()) throw new Exception("Zinc yield");
+                    Press("Descend · 1 log");
+                    Shot("GoldQuarry");
+                    break;
+                case 17:
+                    Press("Gold ×4");
+                    Advance(.5f);
+                    if(!Save()) throw new Exception("Save gold swing");
+                    StartValley(saved);
+                    if(town.MiningOre!=Good.Gold) throw new Exception("Restore gold swing");
+                    paused=false;
+                    Advance(4);
+                    break;
+                case 18:
+                    if(town.Workers[town.Adventurer].Count(Good.Gold)!=4 || town.Veins[2]!=15)
+                        throw new Exception("Gold yield");
                     break;
             }
             return ProofAction.Hold;
@@ -126,6 +203,17 @@ namespace Hills
             foreach(var source in world.GetComponentsInChildren<AudioSource>())
                 if(source.clip && source.clip.name==clip && source.clip.samples>0) return;
             throw new Exception("Missing monster warning "+clip);
+        }
+
+        Quaternion quakePose;
+        int vaultFrame;
+
+        Quaternion BossArm()
+        {
+            var skin=world.GetComponentInChildren<SkinnedMeshRenderer>();
+            if(!skin || skin.bones.Length<10 || !skin.sharedMaterial.mainTexture)
+                throw new Exception("Missing textured warden rig");
+            return skin.transform.Find("Hips/Spine/Free arm").localRotation;
         }
 
         ProofAction CheckTrollCave()
@@ -262,10 +350,20 @@ namespace Hills
                     Shot("VaultOffer");
                     break;
                 case 573 when scenario=="vault":
-                    Press("Risk 6");
+                    if(vaultFrame==0) Press("Risk 6");
+                    if(Environment.GetEnvironmentVariable("VALLEY_VAULT_FRAMES")=="1")
+                    {
+                        if(vaultFrame==100) return ProofAction.Finish;
+                        Advance(.05f);
+                        Shot($"Warden{vaultFrame++:D3}");
+                        frame--;
+                        break;
+                    }
                     Advance(1.75f);
                     if(!town.Cave.Enemy.Quake || town.Cave.Enemy.Windup==0 || town.CanCaveGuard)
                         throw new Exception("Quake warning");
+                    Advance(Mathf.Max(0,town.Cave.Enemy.Windup-8)*.05f);
+                    quakePose=BossArm();
                     if(!Save()) throw new Exception("Warden checkpoint");
                     CheckCall("VaultRoar");
                     Shot("VaultQuake");
@@ -273,12 +371,27 @@ namespace Hills
                 case 574 when scenario=="vault":
                     StartValley(saved);
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
+                    if(Quaternion.Angle(BossArm(),quakePose)>1) throw new Exception("Lost quake on restore");
+                    world.CaveFrame(town.Cave,0,true);
+                    var stillQuake=BossArm();
                     paused=false;
                     var boss=town.Cave.Guards[TrollCave.Warden];
                     for(int i=0;i<100 && (boss.Quake || boss.Windup==0);i++) town.Tick(.05f);
-                    Advance(.05f);
+                    Advance(.35f);
                     CheckCall("WardenSnarl");
+                    if(Quaternion.Angle(BossArm(),quakePose)<35) throw new Exception("Indistinct threats");
+                    world.CaveFrame(town.Cave,0,true);
+                    if(Quaternion.Angle(BossArm(),stillQuake)<35) throw new Exception("Reduced motion threats");
+                    world.CaveFrame(town.Cave,0,reduced);
+                    Shot("VaultClub");
+                    break;
+                case 575 when scenario=="vault":
+                    Advance(town.Cave.Enemy.Windup*.05f);
+                    Shot("VaultImpact");
+                    break;
+                case 576 when scenario=="vault":
                     Advance(15);
+                    if(world.GetComponentInChildren<SkinnedMeshRenderer>()) throw new Exception("Warden outside cave");
                     var runa=town.Workers[town.Adventurer];
                     if(panel!=Panel.Map || !saved.Town.ValidCave() || !saved.Town.Cave.Defeated ||
                         saved.Town.Cave.Prize!=6 || runa.Ore!=4 || runa.FootX!=town.Sites[0].GateX || runa.FootZ!=town.Sites[0].GateZ)

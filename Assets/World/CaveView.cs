@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        readonly Transform[] copperSites=new Transform[TrollCave.CopperSites.Length];
+        readonly Transform[] oreSites=new Transform[TrollCave.OreSites.Length];
         Transform cavern,caveHero,cavePick,caveSpear,caveTreasure,venom;
         Camera caveCamera;
         AudioSource caveVoice;
@@ -39,6 +39,8 @@ namespace Hills
             public Vector2 Velocity;
         }
         readonly Sentinel[] sentinels=new Sentinel[TrollCave.Warden+1];
+        WardenRig warden;
+        float wardenWalk;
         bool entering;
         float caveStride,caveTime,caveWeight;
 
@@ -68,11 +70,11 @@ namespace Hills
             caveRig=new ResidentRig(worker.Face,worker.Name);
             caveHero=Actor("Runa",caveRig.Skin,cavern);
             caveHero.localScale=Vector3.one*1.23f;
-            for(int i=0;i<copperSites.Length;i++)
+            for(int i=0;i<oreSites.Length;i++)
             {
-                var p=TrollCave.CopperSites[i];
-                copperSites[i]=Actor("Copper",new BuildingModel().CopperVein(),cavern);
-                copperSites[i].localPosition=new Vector3(p.x,0,p.z);
+                var p=TrollCave.OreSites[i];
+                oreSites[i]=Actor(p.ore.ToString(),new BuildingModel().OreVein(p.ore==Good.Gold),cavern);
+                oreSites[i].localPosition=new Vector3(p.x,0,p.z);
             }
             cavePick=Actor("Pickaxe",new BuildingModel().WorkTool(true),caveHero);
             caveSpear=Actor("Wooden spear",new BuildingModel().AshSpear(),caveHero);
@@ -89,14 +91,18 @@ namespace Hills
                     guard.Body=Actor("Jade widow",new BuildingModel().VaultSpider(),cavern);
                     continue;
                 }
-                bool boss=kind==TrollCave.Species.Warden;
-                guard.Body=Actor(boss ? "Vault warden" : "Moss troll",new BuildingModel().TrollTorso(boss),cavern);
-                if(boss) guard.Body.localScale=Vector3.one*1.19f;
+                if(kind==TrollCave.Species.Warden)
+                {
+                    warden=new WardenRig(this);
+                    guard.Body=warden.Body;
+                    continue;
+                }
+                guard.Body=Actor("Moss troll",new BuildingModel().TrollTorso(),cavern);
                 guard.Club=Actor("Club",new BuildingModel().TrollArm(true),guard.Body);
                 guard.Club.localPosition=new Vector3(.595f,1.32f,0);
                 guard.Hand=Actor("Fist",new BuildingModel().TrollArm(false),guard.Body);
                 guard.Hand.localPosition=new Vector3(-.595f,1.32f,0);
-                if(!boss) guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
+                guard.Ore=Actor("Ore",new BuildingModel().CaveOre(),cavern);
             }
             venom=Actor("Venom",new BuildingModel().Venom(),cavern);
             caveTreasure=Actor("Vault",new BuildingModel().PersonalChest(),cavern);
@@ -112,7 +118,7 @@ namespace Hills
             cavern.gameObject.SetActive(true);
             caveCamera.transform.rotation=View.transform.rotation;
             entering=true;
-            caveTime=caveStride=caveWeight=0;
+            caveTime=caveStride=caveWeight=wardenWalk=0;
             caveTreasure.localPosition=new Vector3(CaveTrail.ChestX,.066f,CaveTrail.ChestZ);
         }
 
@@ -142,7 +148,16 @@ namespace Hills
             if(!entering)
                 hero=dt==0 ? caveHero.localPosition :
                     Vector3.Lerp(new Vector3(c.PreviousX,0,c.PreviousZ),hero,(float)town.Fraction);
-            caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
+            var focus=hero+Vector3.up*.48f;
+            if(c.Trial==TrollCave.Challenge.Fighting)
+            {
+                // Keep the raised weapon clear of the HUD, especially in landscape.
+                var boss=c.Guards[TrollCave.Warden];
+                var offset=new Vector3(boss.X,0,boss.Z)-hero;
+                focus+=Vector3.ClampMagnitude(offset,2.4f)*.38f;
+                focus+=Vector3.up*(caveCamera.aspect>1 ? 1.42f : .45f);
+            }
+            caveCamera.transform.localPosition=focus-caveCamera.transform.forward*15;
             caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
             caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
             caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
@@ -169,14 +184,14 @@ namespace Hills
             var motion=entering ? Vector3.zero : hero-caveHero.localPosition;
             var facing=enemy!=null && (motion.sqrMagnitude<.000001f || c.Thrust>0 || c.Guard>0) ?
                 new Vector3(enemy.X,0,enemy.Z)-hero : motion;
-            for(int i=0;i<copperSites.Length;i++) copperSites[i].gameObject.SetActive((c.MinedMask&(1<<i))==0);
+            for(int i=0;i<oreSites.Length;i++) oreSites[i].gameObject.SetActive((c.MinedMask&(1<<i))==0);
             float thrust=reduced ? 0 : Sin(c.Thrust*PI/9);
-            bool mining=c.CopperTicks>0;
+            bool mining=c.ExtractionTicks>0;
             if(mining)
             {
-                var p=TrollCave.CopperSites[c.Outcrop];
+                var p=TrollCave.OreSites[c.Outcrop];
                 facing=new Vector3(p.x-c.X,0,p.z-c.Z);
-                if(!reduced) thrust=.5f+.5f*Mathf.Cos(c.CopperTicks*.43f);
+                if(!reduced) thrust=.5f+.5f*Mathf.Cos(c.ExtractionTicks*.43f);
             }
             cavePick.gameObject.SetActive(mining);
             caveSpear.gameObject.SetActive(!mining);
@@ -218,6 +233,17 @@ namespace Hills
                 float slam=reduced ? 0 : Clamp01(1-(g.RecoveryTicks-g.Recovery)*.125f);
                 model.Body.localPosition=foe;
                 var aim=g.Windup>0 ? new Vector3(g.AimX,0,g.AimZ) : hero;
+                if(g.Kind==TrollCave.Species.Warden)
+                {
+                    // A quake targets the ground beneath the boss, not its facing direction.
+                    if(g.Quake) aim=hero;
+                    else if(g.Recovery>0) aim=new Vector3(g.AimX,0,g.AimZ);
+                    if((aim-foe).sqrMagnitude>.0001f)
+                        model.Body.localRotation=Quaternion.LookRotation(aim-foe);
+                    wardenWalk=MoveTowards(wardenWalk,step>.0001f ? 1 : 0,dt*8);
+                    warden.Pose(g,(float)town.Fraction,model.Stride,wardenWalk,model.Flinch,reduced);
+                    continue;
+                }
                 if(g.Kind==TrollCave.Species.Spider)
                 {
                     float rear=reduced ? 0 : g.Windup>0 ? Sin(PI*g.Windup/17) : 0;

@@ -3,7 +3,7 @@ namespace Hills
 {
     public static class ProductionCatalog
     {
-        public const int GoodSlots = 9; // Includes Good.None.
+        public const int GoodSlots = 11; // Includes Good.None.
 
         public static (int Stack, int Buy, int Sell) Item(Good good) => good switch
         {
@@ -11,10 +11,12 @@ namespace Hills
             Good.Bread => (10, 5, 3),
             Good.Copper => (20, 4, 2),
             Good.Flour => (20, 4, 2),
+            Good.Gold => (20, 9, 5),
             Good.Grain => (50, 2, 1),
             Good.Log => (10, 2, 1),
             Good.Plank => (20, 4, 2),
             Good.Stone => (20, 2, 1),
+            Good.Zinc => (20, 3, 1),
             _ => default
         };
 

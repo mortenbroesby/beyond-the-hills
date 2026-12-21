@@ -13,8 +13,8 @@ namespace Hills
         Texture2D packArt;
 
         static string ItemName(PackSlot item) => item.Empty ? "Empty" :
-            item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool :
-            item.IsOre ? "Iron ore" : item.Good==Good.Copper ? "Copper ore" : item.Good.ToString();
+            item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool+ (item.Fit==Fitting.None ? "" : " · "+item.Fit) :
+            item.IsOre ? "Iron ore" : item.Good>=Good.Copper ? item.Good+" ore" : item.Good.ToString();
 
         void ItemPicture(PackSlot item,float x,float y,float side)
         {
@@ -32,8 +32,16 @@ namespace Hills
                 Bar(3,5,14,2,Brass);
                 Bar(3,16,14,2,Brass);
             }
-            else if(item.Good==Good.Copper)
+            else if(item.Good>=Good.Copper)
             {
+                if(item.Good!=Good.Copper)
+                {
+                    bool gold=item.Good==Good.Gold;
+                    Box(new Rect(x+side*.1f,y+side*.32f,side*.8f,side*.54f),gold ? Brass : new Color32(102,131,152,255),7);
+                    Box(new Rect(x+side*.22f,y+side*.16f,side*.55f,side*.46f),gold ? Gold : new Color32(192,219,230,255),6);
+                    Label(x,y,side,side,gold ? "Au" : "Zn",12,true,Ink);
+                    return;
+                }
                 Box(new Rect(x+side*.12f,y+side*.32f,side*.76f,side*.54f),new Color32(178,84,48,255),7);
                 Box(new Rect(x+side*.23f,y+side*.18f,side*.48f,side*.41f),new Color32(255,168,95,255),5);
                 Box(new Rect(x+side*.56f,y+side*.46f,side*.23f,side*.26f),new Color32(87,167,134,255),3);
@@ -65,6 +73,11 @@ namespace Hills
             }
             if(item.Tool!=Gear.None)
             {
+                if(item.Fit!=Fitting.None)
+                {
+                    Box(new Rect(r.x+2,r.y+2,17,17),Ink,4);
+                    Label(r.x+2,r.y+1,17,17,item.Fit==Fitting.Brass ? "B" : "G",12,true,Gold);
+                }
                 if(item.Iron || item.Copper)
                 {
                     Box(new Rect(r.xMax-20,r.y+2,18,18),Ink,5);
