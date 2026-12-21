@@ -28,9 +28,14 @@ namespace Hills
         {
             var valley = new Town { Map=map, Mode=mode, LayoutSeed=seed, PackedSupper=mode!=Difficulty.Hard };
             if(mode==Difficulty.Easy) valley.Bridges.Add(valley.CrossingZ);
-            else valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
-            valley.Stock[(int)Good.Log]+=valley.Definition.Logs;
-            valley.Stock[(int)Good.Stone]+=valley.Definition.Stone;
+            else
+            {
+                valley.Loose[(int)Good.Plank]=valley.Available(Good.Plank);
+                valley.Loose[(int)Good.Stone]=valley.Available(Good.Stone);
+                valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
+            }
+            valley.Supply.Deposit(Good.Log,valley.Definition.Logs);
+            valley.Supply.Deposit(Good.Stone,valley.Definition.Stone);
             valley.OpenDay();
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
@@ -61,30 +66,27 @@ namespace Hills
 
         int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
 
-        public bool CanOpenStores(RoomVisit room) => room==null ? AtHall :
-            room.Ruin==null && room.House.HasStore && AtDoor(room.House);
-
-        public bool CanTransfer(Good good,bool toPack,RoomVisit room=null)
+        public bool CanTransfer(Good good,bool toPack)
         {
-            if (!CanOpenStores(room) || good<=Good.None || good>Good.Biscuit) return false;
+            if (!AtHall || good<=Good.None || good>Good.Biscuit) return false;
             Worker w=Workers[Controlled];
             return toPack ? w.Room(good)>0 && Transferable(good)>0 : w.Count(good)>0;
         }
 
-        public bool Transfer(Good good,bool toPack,bool stack=false,RoomVisit room=null)
+        public bool Transfer(Good good,bool toPack,bool stack=false)
         {
-            if (!CanTransfer(good,toPack,room)) return false;
+            if (!CanTransfer(good,toPack)) return false;
             Worker w=Workers[Controlled];
             if (!toPack)
             {
                 // World harvest shortcut gives fresh produce first, even after sorting.
                 int i=Array.FindIndex(w.Slots,s=>s.Good==good && s.Fresh>0);
-                return GiveSlot(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack,room);
+                return GiveSlot(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack);
             }
             int limit=stack ? new PackSlot {Good=good}.Limit : 1;
             int amount=Math.Min(limit,Math.Min(Transferable(good),w.Room(good)));
             if (!w.Add(good,amount)) return false;
-            Stock[(int)good]-=amount;
+            Take(good,amount);
             return true;
         }
 
@@ -95,21 +97,26 @@ namespace Hills
             if(part.IsOre) Ore+=part.Count;
             else if(part.Tool!=Gear.None)
             {
-                Stock[(int)Good.Plank]+=PlanksFor(part.Tool);
-                Stock[(int)Good.Stone]+=StoneFor(part.Tool);
+                Supply.Deposit(Good.Plank,PlanksFor(part.Tool));
+                Supply.Deposit(Good.Stone,StoneFor(part.Tool));
                 if(part.Iron) Iron++;
             }
             else
             {
-                Stock[(int)part.Good]+=part.Count;
-                if(part.Good==Good.Log) FirSeeds+=part.Fresh;
-                if(part.Good==Good.Grain && part.Fresh>0) { GrainSeeds+=part.Fresh; DeliveredGrain=true; }
+                Supply.Deposit(part.Good,part.Count);
+                ReleaseSeeds(part);
             }
         }
 
-        public bool GiveSlot(int index,bool stack=false,RoomVisit room=null)
+        void ReleaseSeeds(PackSlot part)
         {
-            if (!CanOpenStores(room) || index<0 || index>=PackSize) return false;
+            if(part.Good==Good.Log) FirSeeds+=part.Fresh;
+            if(part.Good==Good.Grain && part.Fresh>0) { GrainSeeds+=part.Fresh; DeliveredGrain=true; }
+        }
+
+        public bool GiveSlot(int index,bool stack=false)
+        {
+            if (!AtHall || index<0 || index>=PackSize) return false;
             ref var slot=ref Workers[Controlled].Slots[index];
             if (slot.Empty || slot.Tool!=Gear.None) return false;
             Receive(slot.Remove(stack ? slot.Count : 1));
@@ -178,8 +185,8 @@ namespace Hills
             Worker w=Workers[Controlled];
             w.Spend(Good.Plank,cost.PackPlanks);
             w.Spend(Good.Stone,cost.PackStone);
-            Stock[(int)Good.Plank]-=cost.HallPlanks;
-            Stock[(int)Good.Stone]-=cost.HallStone;
+            Take(Good.Plank,cost.HallPlanks);
+            Take(Good.Stone,cost.HallStone);
             w.Equipped=w.Selected=Array.FindIndex(w.Slots,s=>s.Empty);
             w.Slots[w.Equipped]=new PackSlot {Tool=cost.Tool,Count=1};
             return true;

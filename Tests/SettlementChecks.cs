@@ -109,7 +109,7 @@ static class SettlementChecks
         }
 
         var town = new Town();
-        town.Stock[(int)Good.Plank] = 2;
+        town.SetStock(Good.Plank,2);
         var yard = new Site { Kind = Kind.Woodcutter };
         town.Sites.Add(yard);
         var worker = town.Workers[0];
@@ -125,11 +125,11 @@ static class SettlementChecks
         yard.Complete = true;
         Check(town.SparePlanks == 1, "Completed supplier lost");
 
-        town.Stock[(int)Good.Stone] = 15;
+        town.SetStock(Good.Stone,15);
         var warehouse = new Site { Kind = Kind.Warehouse, Complete = true };
         warehouse.Furnish();
         town.Sites.Add(warehouse);
-        Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 3, "Warehouse capacity stale");
+        Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 0 && town.PublicSlots==144, "Warehouse capacity stale");
         Check(town.Take(Good.Stone, 3) && town.Overflow == 0, "Overflow inaccessible");
         yard.Stores[(int)Good.Grain] = 1;
         town.Recoveries.Add(new Recovery { Good = Good.Grain });
@@ -154,7 +154,7 @@ static class SettlementChecks
             void Record(string step)
             {
                 Console.WriteLine(JsonSerializer.Serialize(new {
-                    step, order = t.NextOrder(), t.SparePlanks, t.BinLimit, t.Overflow,
+                    step, order = t.NextOrder(), t.SparePlanks, t.PublicSlots, t.Overflow,
                     reserved = Enum.GetValues<Good>().Select(t.Reserved).ToArray(),
                     carried = Enum.GetValues<Good>().Select(t.Carried).ToArray(), town = JsonSerializer.SerializeToElement(t, Fields)
                 }, output));

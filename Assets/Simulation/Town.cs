@@ -27,7 +27,7 @@ namespace Hills
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
         public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
             Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
-        public List<PrivateChest> Chests=new List<PrivateChest>();
+        public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>!c.Empty);
         public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==RoomVisit.StoreCell || cell==RoomVisit.SecondStore);
@@ -50,6 +50,9 @@ namespace Hills
                 Floor[79]=Furnishing.Store;
             }
             else Floor[15]=Furnishing.Store;
+            for(int i=0;i<Floor.Length;i++)
+                if(Floor[i]==Furnishing.Store && !Chests.Exists(c=>c.Cell==i))
+                    Chests.Add(new RoomChest { Cell=i });
         }
 
         public int CrewLimit=1;
@@ -140,7 +143,8 @@ namespace Hills
         public List<Site> Sites = new List<Site>();
         public List<Worker> Workers = new List<Worker>();
         public List<Recovery> Recoveries = new List<Recovery>();
-        public int[] Stock = new int[ProductionCatalog.GoodSlots];
+        // Outdoor camp and overflow. Index zero is ore, which has no Good code.
+        public int[] Loose = new int[ProductionCatalog.GoodSlots];
         public int Priority;
         public int Haulers=1;
         public bool Recipe, BakeBiscuits;
@@ -150,8 +154,8 @@ namespace Hills
         {
             Sites.Add(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
             Sites[0].Furnish();
-            Stock[(int)Good.Plank] = 3;
-            Stock[(int)Good.Stone] = 2;
+            Supply.Deposit(Good.Plank,3);
+            Supply.Deposit(Good.Stone,2);
             foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
                 Workers.Add(new Worker { Name = name, Face = Workers.Count });
             OpenDay();
@@ -159,11 +163,19 @@ namespace Hills
             SpaceWorkers(true);
         }
 
-        HallSupply Supply => new HallSupply(Stock, Sites, Workers, Recoveries);
-        public int Available(Good g) => Stock[(int)g];
+        HallSupply Supply => new HallSupply(Loose, Sites, Workers, Recoveries);
+        public int Available(Good g) => g==Good.None ? 0 : Supply.Available(g);
         public int Carried(Good g) => Supply.Carried(g);
         public int Reserved(Good g) => Supply.Reserved(g);
-        public int BinLimit => Supply.BinLimit;
+        public int PublicSlots => Supply.PublicSlots;
+        public int SpaceFor(Good g) => Supply.SpaceFor(g);
+        public void SetStock(Good g,int amount)
+        {
+            if(amount<0) throw new ArgumentOutOfRangeException(nameof(amount));
+            int diff=amount-Supply.Available(g);
+            if(diff>0) Supply.Deposit(g,diff);
+            if(diff<0) Supply.Withdraw(g,-diff);
+        }
         public int Overflow => Supply.Overflow;
         public int SparePlanks => Supply.SparePlanks;
         bool CanSpendPlank(Kind kind) => Supply.CanSpendPlank(kind);
@@ -201,7 +213,7 @@ namespace Hills
         public bool Take(Good g, int count)
         {
             if (count < 0 || count > Available(g)) return false;
-            Stock[(int)g] -= count;
+            Supply.Withdraw(g,count);
             return true;
         }
 
@@ -401,7 +413,7 @@ namespace Hills
             if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
             if(s.Kind==Kind.Warehouse)
             {
-                int spaceLeft=BinLimit-Available(Good.Log);
+                int spaceLeft=SpaceFor(Good.Log);
                 foreach(var carrier in Workers)
                     if(carrier.Task==Work.Back && carrier.Cargo==Good.Log) spaceLeft-=carrier.LoadCount;
                 return spaceLeft>HallBookings();
@@ -426,7 +438,7 @@ namespace Hills
             int i=Array.FindIndex(slots,p=>p.Good==Good.Log && p.Fresh>0);
             if(i<0) i=Array.FindIndex(slots,p=>p.Good==Good.Log);
             FirSeeds+=slots[i].Remove(1).Fresh;
-            if(s.Kind==Kind.Warehouse) Stock[(int)Good.Log]++;
+            if(s.Kind==Kind.Warehouse) Supply.Deposit(Good.Log,1);
             else s.Stores[(int)Good.Log]++;
             return true;
         }
@@ -545,7 +557,7 @@ namespace Hills
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Catch) { Fish++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
-                if (w.Cargo != Good.None) Stock[(int)w.Cargo]+=w.LoadCount;
+                if (w.Cargo != Good.None) Supply.Deposit(w.Cargo,w.LoadCount);
                 w.CartLog=false;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.
@@ -669,6 +681,7 @@ namespace Hills
                 s.Progress=1;
                 s.Complete=true;
                 s.Furnish();
+                if(s.Enterable) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
                 {
                     s.Status="Headquarters";

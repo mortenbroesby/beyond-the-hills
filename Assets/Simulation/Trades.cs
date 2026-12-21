@@ -126,7 +126,7 @@ namespace Hills
 
         int HallRoom()
         {
-            int room=BinLimit-Available(Good.Log)-HallBookings();
+            int room=SpaceFor(Good.Log)-HallBookings();
             foreach(var w in Workers)
                 if(w.Task==Work.Back && w.Cargo==Good.Log) room-=w.LoadCount;
             return room;

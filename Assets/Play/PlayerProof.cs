@@ -944,7 +944,7 @@ namespace Hills
                         Back();
                         town.MoveTo(0,1);
                         Advance(24);
-                        if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception("forge");
+                        if(!town.UnloadOre() || !town.Refine() || town.Iron!=1) throw new Exception($"forge at hall={town.AtHall} logs={town.Available(Good.Log)} ore={town.Ore} iron={town.Iron}");
                         Open(Panel.Forge);
                         metalwork=true;
                         break;
@@ -1602,7 +1602,7 @@ namespace Hills
                         return;
                     case 340:
                         BeginValley();
-                        town.Stock[(int)Good.Stone]=0;
+                        town.SetStock(Good.Stone,0);
                         PlaceMode(Kind.Windmill);
                         target=new Vector2Int(-5,0);
                         Shot("VillageCost");
@@ -1736,8 +1736,8 @@ namespace Hills
                         return;
                     case 352:
                         StartValley();
-                        town.Stock[(int)Good.Plank]=9;
-                        town.Stock[(int)Good.Stone]=6;
+                        town.SetStock(Good.Plank,9);
+                        town.SetStock(Good.Stone,6);
                         town.Iron=1;
                         var packer=town.Workers[town.Controlled];
                         if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Equip(Gear.Pickaxe) ||
@@ -1783,7 +1783,7 @@ namespace Hills
                         town.SetLesson(Lesson.Off);
                         var owner=town.Workers[0];
                         town.Iron=1;
-                        town.Stock[(int)Good.Plank]=6;
+                        town.SetStock(Good.Plank,6);
                         if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Unequip() ||
                             !owner.Add(Good.Grain,4,true) || !owner.Add(Good.Plank) ||
                             !owner.Add(Good.Log,3) || !town.TransferChest(true,0,true) ||
@@ -1939,7 +1939,7 @@ namespace Hills
                         town.FoundHall();
                         Advance(9);
                         // Isolate bridge work with a spare plank after founding.
-                        town.Stock[(int)Good.Plank]++;
+                        town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
                         TakeCharge(false);
                         toast="";
                         if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
@@ -2140,12 +2140,12 @@ namespace Hills
                         return;
                     case 393:
                         Advance(4);
-                        town.Stock[(int)Good.Plank]++;
+                        town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
                         SeedStudy(Study.Sawing);
                         if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                             throw new Exception("Return loans and order warehouse");
                         Advance(18);
-                        if(town.BinLimit!=24) throw new Exception("Warehouse capacity");
+                        if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                         FrameWorkshop(-5,0,2.4f);
                         toast="";
                         Shot("Warehouse");
@@ -2160,23 +2160,26 @@ namespace Hills
                         RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                         if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Blue chest lid");
                         UseFurniture();
-                        if(panel!=Panel.Stores) throw new Exception("Village exchange");
+                        if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Village exchange");
+                        if(visit.ChestSlots[0].Good!=Good.Plank || !town.TransferChest(false,0,false,visit) ||
+                            !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Count!=3)
+                            throw new Exception("Public chest slot exchange");
                         Shot("VillageStores");
                         return;
                     case 396:
                         Back();
                         RoomTap(world.ChestLidPixel(28));
-                        if(selectedFurniture!=28 || !visit.Toggle(28) || town.BinLimit!=10) throw new Exception("Mark private");
+                        if(selectedFurniture!=28 || !visit.Toggle(28) || town.PublicSlots!=120) throw new Exception("Mark private");
                         Advance(.05f);
                         Shot("PrivateAccess");
                         return;
                     case 397:
-                        if(!visit.Toggle(28) || town.BinLimit!=12) throw new Exception("Restore public");
+                        if(!visit.Toggle(28) || town.PublicSlots!=144) throw new Exception("Restore public");
                         selectedFurniture=-1;
                         placing=Furnishing.Store;
                         RoomTap(world.RoomPixel(40));
                         ConfirmPiece();
-                        if(visit.Count!=7 || town.BinLimit!=14) throw new Exception("Build a public chest");
+                        if(visit.Count!=7 || town.PublicSlots!=168) throw new Exception("Build a public chest");
                         Back();
                         StartValley();
                         TakeCharge(false);
@@ -2274,7 +2277,7 @@ namespace Hills
                         UseFurniture();
                         var visitor=town.Workers[town.Controlled];
                         if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
-                            !town.TransferChest(true,0,true,visit) || visit.PrivateSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
+                            !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
                         Shot("RoomChest");
                         return;
                     case 441:
@@ -2378,7 +2381,7 @@ namespace Hills
                                 RoomTap(world.ChestLidPixel(RoomVisit.StoreCell));
                                 if(selectedFurniture!=RoomVisit.StoreCell) throw new Exception("Store selection");
                                 UseFurniture();
-                                if(panel!=Panel.Stores) throw new Exception("Store access");
+                                if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Store access");
                                 Back();
                             }
                             Back();
@@ -2490,8 +2493,8 @@ namespace Hills
                         return;
                     case 460:
                         ShowPost();
-                        town.Stock[(int)Good.Log]=3;
-                        town.Stock[(int)Good.Stone]=0;
+                        town.SetStock(Good.Log,3);
+                        town.SetStock(Good.Stone,0);
                         Exchange(Good.Log,false);
                         Exchange(Good.Log,false);
                         Exchange(Good.Log,false);
@@ -2743,7 +2746,7 @@ namespace Hills
                         if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
                         if(!town.Place(Kind.Bakery,5,0)) throw new Exception("Bakery yard");
                         town.Sites[town.Sites.Count-1].Complete=true;
-                        town.Stock[(int)Good.Flour]=2;
+                        town.SetStock(Good.Flour,2);
                         Advance(43);
                         if(town.Today.Baked==0 || !Save() || saved.Town.Today.Baked!=town.Today.Baked)
                             throw new Exception("Bread balance checkpoint");
@@ -2768,7 +2771,7 @@ namespace Hills
                     case 497:
                         Advance(90);
                         town.Fish=2;
-                        town.Stock[(int)Good.Log]=1;
+                        town.SetStock(Good.Log,1);
                         if(!town.Learned(Study.Nursery) || !town.CanSmoke) throw new Exception("Missing practical skill");
                         Open(Panel.Daily);
                         Shot("MealsAfterStudy");
@@ -2834,11 +2837,11 @@ namespace Hills
                     case 506:
                         Map();
                         Deselect();
-                        town.Stock[(int)Good.Plank]=4;
+                        town.SetStock(Good.Plank,4);
                         if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,5,0))
                             throw new Exception("Workshop placement");
                         Advance(60);
-                        town.Stock[(int)Good.Log]=1;
+                        town.SetStock(Good.Log,1);
                         town.Ore=4;
                         if(!town.OrderBatch(1)) throw new Exception("Kiln order");
                         FrameFiring(1);
@@ -2880,8 +2883,8 @@ namespace Hills
                         return;
                     case 511:
                         Map();
-                        town.Stock[(int)Good.Plank]=8;
-                        town.Stock[(int)Good.Stone]=3;
+                        town.SetStock(Good.Plank,8);
+                        town.SetStock(Good.Stone,3);
                         if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,5,0) ||
                             !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
                             throw new Exception("Trade sites");
@@ -2899,7 +2902,7 @@ namespace Hills
                             throw new Exception("Furniture checkpoint");
                         StartValley(saved);
                         Advance(24);
-                        town.Stock[(int)Good.Bread]=town.SupperCost+1;
+                        town.SetStock(Good.Bread,town.SupperCost+1);
                         if(!town.Invite(2)) throw new Exception("Guests");
                         for(int i=0;i<600 && town.Sites[2].Gatherings==0;i++) town.Tick(.05f);
                         Advance(.2f);

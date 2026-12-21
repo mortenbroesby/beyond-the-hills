@@ -38,7 +38,7 @@ static class ProductionChecks
         var town = new Town { Recipe = true, BakeBiscuits = true };
         var oven = new Site { Kind = Kind.Bakery, Complete = true, X = -5 };
         town.Sites.Add(oven);
-        town.Stock[(int)Good.Bread] = 4;
+        town.SetStock(Good.Bread,4);
         var batch = ProductionCatalog.Batch(Good.Biscuit);
         for (int i = 0; i < 2000; i++)
         {

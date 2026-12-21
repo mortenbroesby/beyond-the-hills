@@ -90,16 +90,19 @@ namespace Hills
             return available;
         }
 
+        bool Stocked(int index,Good good) =>
+            Priority!=index && Available(good)>=2*ProductionCatalog.Item(good).Stack;
+
         void DispatchTimber()
         {
-            if(Haulers==0 || Available(Good.Log)>0 || Available(Good.Plank)>=BinLimit) return;
+            if(Haulers==0 || Available(Good.Log)>0 || SpaceFor(Good.Plank)==0) return;
             int free=Math.Min(Haulers,HaulerLimit);
             foreach(var w in Workers)
                 if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
             for(int i=1;i<Sites.Count && free>0;i++)
             {
                 var mill=Sites[i];
-                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None) continue;
+                if(mill.Kind!=Kind.Sawmill || Stocked(i,Good.Plank) || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None) continue;
                 bool busy=false;
                 foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
                 if(busy) continue;
@@ -136,7 +139,7 @@ namespace Hills
             }
             if(s.Kind==Kind.Warehouse && s.Complete)
             {
-                s.Status="+12 per good";
+                s.Status="Village storage";
                 return;
             }
             if (s.Kind == Kind.Cottage && s.Complete)
@@ -172,10 +175,10 @@ namespace Hills
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;
-                    if (product!=Good.Log && Available(product) >= BinLimit)
+                    if (product!=Good.Log && (SpaceFor(product)==0 || Stocked(index,product)))
                     {
                         RecordOven(s,Oven.Full);
-                        s.Status = "Store full";
+                        s.Status = SpaceFor(product)==0 ? "Store full" : "Well stocked";
                         return;
                     }
                     var batch = ProductionCatalog.Batch(product);

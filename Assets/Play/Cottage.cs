@@ -119,12 +119,7 @@ namespace Hills
         {
             visit.SelectChest(selectedFurniture);
             var item=visit.House.Floor[selectedFurniture];
-            if(item==Furnishing.Chest && town.CanOpenChest(visit)) Open(Panel.Chest);
-            else if(item==Furnishing.Store && town.CanOpenStores(visit))
-            {
-                ResetPack();
-                Open(Panel.Stores);
-            }
+            if(town.CanOpenChest(visit)) Open(Panel.Chest);
             else if(item==Furnishing.Bed) confirmSleep=true;
         }
 
@@ -192,11 +187,11 @@ namespace Hills
             bool affordable=town.SparePlanks>0;
             string hint=confirmSleep ? "Sleep until dawn? Village work continues." :
                 roomHint!="" ? roomHint : placing==Furnishing.Store ?
-                    (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · +2 per good") :
+                    (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · 24 slots") :
                 placing!=Furnishing.None ?
                     (canPlacePiece ? "Tap again to adjust, or confirm below" : "Tap the grid to preview your "+placing.ToString().ToLowerInvariant()) :
-                fixedChest ? $"Fixed public chest · {town.BinLimit} per good" :
-                shared ? $"Public · Village capacity {town.BinLimit} per good" :
+                fixedChest ? "Public chest · 24 slots · Permanent" :
+                shared ? (editable ? "Public chest · 24 slots · Shared with villagers" : "Public · Empty before changing or removing") :
                 selectedFurniture>=0 && !editable ? "Private · Empty before changing or removing" :
                 selectedFurniture>=0 ? (bed ? "Bed" : "Private · Villagers leave these items here") : !still ? "Walking" :
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
@@ -233,7 +228,7 @@ namespace Hills
             }
             else if(shared)
             {
-                if(Button(x+8,y+8,230,"Open village stores",true,still,16)) UseFurniture();
+                if(Button(x+8,y+8,230,"Open public chest",true,still,16)) UseFurniture();
             }
             else if(selectedFurniture>=0)
             {
