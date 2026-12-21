@@ -8,7 +8,35 @@ namespace Hills
         readonly Transform[] oreSites=new Transform[TrollCave.OreSites.Length];
         Transform cavern,caveHero,cavePick,caveSpear,caveTreasure,venom;
         Camera caveCamera;
-        AudioSource caveVoice;
+        AudioSource caveVoice,wardenVoice,wardenImpact;
+        AudioClip bellow,grunt,crash,thud;
+        int previousHealth,previousRecovery;
+
+        void WardenSounds(TrollCave.Monster boss,bool audible)
+        {
+            // Remember quiet frames too. Restoring or unmuting is not an attack.
+            if(!audible)
+            {
+                wardenVoice.Stop();
+                wardenImpact.Stop();
+            }
+            else if(!entering)
+            {
+                if(boss.Health!=previousHealth)
+                {
+                    wardenVoice.clip=previousHealth==0 ? bellow : grunt;
+                    wardenVoice.Play();
+                }
+                if(boss.Recovery>previousRecovery)
+                {
+                    wardenImpact.clip=boss.Quake ? crash : thud;
+                    wardenImpact.Play();
+                }
+            }
+            previousHealth=boss.Health;
+            previousRecovery=boss.Recovery;
+        }
+
         AudioClip growl,hiss,snarl,roar;
         TrollCave.Monster calling;
 
@@ -49,9 +77,20 @@ namespace Hills
             cavern=new GameObject("Beneath the ruins").transform;
             cavern.SetParent(transform,false);
             cavern.position=Vector3.up*600;
-            caveVoice=cavern.gameObject.AddComponent<AudioSource>();
-            caveVoice.playOnAwake=false;
-            caveVoice.volume=.62f;
+            AudioSource Voice()
+            {
+                var source=cavern.gameObject.AddComponent<AudioSource>();
+                source.playOnAwake=false;
+                source.volume=.62f;
+                return source;
+            }
+            caveVoice=Voice();
+            wardenVoice=Voice();
+            wardenImpact=Voice();
+            bellow=Resources.Load<AudioClip>("WardenBellow");
+            grunt=Resources.Load<AudioClip>("WardenGrunt");
+            crash=Resources.Load<AudioClip>("QuakeCrash");
+            thud=Resources.Load<AudioClip>("ClubThud");
             growl=Resources.Load<AudioClip>("TrollGrowl");
             hiss=Resources.Load<AudioClip>("SpiderHiss");
             snarl=Resources.Load<AudioClip>("WardenSnarl");
@@ -164,6 +203,7 @@ namespace Hills
             caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));
             var enemy=c.Enemy;
             Warn(enemy,nature && dt>0);
+            WardenSounds(c.Guards[TrollCave.Warden],nature && dt>0);
             var pool=c.VenomPool;
             caveStone.SetVector("_Pool",pool==null ? Vector4.zero :
                 new Vector4(pool.AimX,pool.AimZ,pool.Radius,1));

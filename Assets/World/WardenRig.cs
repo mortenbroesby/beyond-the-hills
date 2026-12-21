@@ -56,10 +56,15 @@ namespace Hills
                 var normals=new Vector3[count];
                 var uv=new Vector2[count];
                 var weights=new BoneWeight[count];
+                var materials=new Color32[count];
                 Vector3 ReadPoint() => new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
                 for(int i=0;i<count;i++)
                 {
                     vertices[i]=ReadPoint();
+                    // Mask the fused club in the rest pose. Its shaft starts just beyond the fingers.
+                    var p=vertices[i];
+                    bool weapon=p.x>.5f && p.y<.8f && p.z>.36f;
+                    materials[i]=new Color32((byte)(weapon ? 255 : 0),(byte)(weapon && p.z>.73f ? 255 : 0),0,255);
                     normals[i]=ReadPoint();
                     uv[i]=new Vector2(input.ReadSingle(),input.ReadSingle());
                     weights[i]=new BoneWeight {
@@ -71,7 +76,7 @@ namespace Hills
                 }
                 for(int i=0;i<triangles.Length;i++) triangles[i]=input.ReadUInt16();
                 return new Mesh { name="Mint cave troll",vertices=vertices,normals=normals,uv=uv,
-                    triangles=triangles,bindposes=bind,boneWeights=weights };
+                    colors32=materials,triangles=triangles,bindposes=bind,boneWeights=weights };
             }
 
             public void Pose(TrollCave.Monster boss,float fraction,float stride,float walk,float flinch,bool reduced)
