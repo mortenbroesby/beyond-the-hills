@@ -38,7 +38,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **[Paths beyond the bridge](changes/chart-valley-expeditions/tasks.md)** · Send a hero from the hall, follow a discovery home and spend bakery supplies on longer journeys.
 
-**[Settlement fields and hill keeper](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Bring bread to the hills and compare a new building frontier with a faster harvest. Review at both scales.
+**[Settlement fields](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Follow grain back to the hall and check seed return.
 
 **Resident garden · M2 playtest.** [Grow two beds](changes/grow-resident-garden/tasks.md) with the lesson closed. Turn while watching the green shoots ripen. Pack one harvest and give it to the hall, then send the other straight home. Review whether the next action feels rewarding and whether the controls stay within thumb reach. The visual identity and control layout remain open.
 

@@ -63,7 +63,7 @@ The following place and clothing notes describe the starting point for review.
 
 **Landscape.** Mix bright birch trunks with dark spruce, pasture, stone, water, moss and patches of wildflowers. Leave quiet ground beneath busy traffic. Preserve broken banks. Show only placed roads and keep the grass clear of automatic tracks. A handcart, fence opening or worn threshold can explain a delivery route. Follow the eye from source to worker to consumer before adding another building.
 
-**Woodland and folklore.** The owner [retired the temporary sightings](openspec/changes/remove-ambient-animals/tasks.md). Reserve the [stone troll](Assets/Resources/StoneTroll.png) for the hill keeper. Keep the friendly green sleeping troll for the identity and opening artwork.
+**Woodland and folklore.** The owner [retired the temporary sightings](openspec/changes/remove-ambient-animals/tasks.md). Keep the friendly green sleeping troll for the identity and opening artwork.
 
 **Light and scale.** Use warm daylight, consistent shadow direction and contact shadows where feet, stacks and foundations touch the ground. Use doors, a worker, a board and a cart as shared scale references. At settlement zoom a load must read against the road. At neighbourhood zoom the destination and work area should be apparent. Close up, reveal joinery, stitching and grain without replacing the scene.
 

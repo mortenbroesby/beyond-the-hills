@@ -202,7 +202,7 @@ After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or ope
 - **Resident** · Tap **Fish** or choose **Tools → Fish from shore** near an explored bank. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/Fisherman.png) recruits the most experienced available fisherman and stops ordering catches once stock and work underway cover the village. Suspend the hut to free the worker. A catch already in hand still goes home.
 
-Each fish feeds one villager. Save bread for biscuits, expeditions and the keeper, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
+Each fish feeds one villager. Save bread for biscuits and expeditions, or feed everyone from the farm and use your spare worker elsewhere. The steward leaves the hut decision to you.
 
 ### The first sheaf
 
@@ -210,12 +210,7 @@ In village view, inspect a [working farm](captures/VillageFields.png). The woodc
 
 Try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspend the farm to free its worker. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
 
-The first farm delivery wakes the [hill keeper](captures/RiverKeeper.png). Tap the stone troll eleven tiles north of the hall or choose **Visit the hill keeper** at the hall. Check supper before giving up a loaf. A free carrier takes it to the hills. Choose one gift each day.
-
-- **Far sight** opens [the northern hills](captures/FarSight.png) for building and road planning. The village remembers the land. Once the hills are revealed this option closes.
-- **Sunlight** ripens tended grain across active farms until dawn. You still need seed, a farmer and a harvester. If the last active crop disappears before the offering arrives, the loaf comes home.
-
-[Phone farm](captures/PortraitFields.png) · [Phone encounter](captures/PortraitKeeper.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
+[Phone farm](captures/PortraitFields.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
 
 ### Your first supper
 
