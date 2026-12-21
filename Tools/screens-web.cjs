@@ -66,7 +66,7 @@ async function journey(browser,phone) {
     await page.waitForTimeout(3400)
     await snap('resident')
     // Check the lettering independently of hover and the animated world.
-    const header=async()=>page.evaluate(async source=>{
+    const lettering=sourceImage=>page.evaluate(async source=>{
       const image=new Image()
       image.src='data:image/png;base64,'+source
       await image.decode()
@@ -80,7 +80,8 @@ async function journey(browser,phone) {
       for(let i=0;i<pixels.length;i+=4)
         letters.push(pixels[i]>165 && pixels[i+1]>165)
       return letters
-    },(await region(w-228,24,66,23)).toString('base64'))
+    },sourceImage.toString('base64'))
+    const header=async()=>lettering(await region(w-228,24,66,23))
     const hero=await header()
     const matches=async expected=>{
       const actual=await header()
@@ -110,7 +111,8 @@ async function journey(browser,phone) {
       await page.keyboard.press('b',{delay:180})
       await wait()
       assert.ok(!await matches(village),'B opens the build catalog')
-      shortcutTitle=await title()
+      await snap('shortcut')
+      shortcutTitle=await lettering(await title())
       await page.keyboard.press('Escape',{delay:180})
       await wait()
       assert.ok(await matches(village),'Escape restores the village')
@@ -120,7 +122,10 @@ async function journey(browser,phone) {
     await snap('build')
     assert.ok(!await matches(village),'open catalog')
     const catalog=await title(), cards=await reading()
-    if(!phone) assert.ok(shortcutTitle.equals(catalog),'B and Build open the same catalog')
+    if(!phone) {
+      assert.ok(shortcutTitle.some(Boolean),'B shows a catalog heading')
+      assert.deepEqual(shortcutTitle,await lettering(catalog),'B and Build open the same catalog')
+    }
     await scroll()
     assert.ok(catalog.equals(await title()),'drag selected a building')
     assert.ok(!cards.equals(await reading()),'catalog scroll')
