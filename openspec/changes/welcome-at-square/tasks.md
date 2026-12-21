@@ -26,3 +26,10 @@ Select a finished hall, build the square and leave one more bed and supper porti
 - Mac scenarios `square` and `population` passed at 390×844 and 1280×720. [Ten beds planned](../../../captures/Economy/PreparingSquare.png) granted no early places. [Four loaves](../../../captures/Economy/ShortWelcome.png) blocked confirmation. Back retained Astrid, [five loaves](../../../captures/Economy/GuestPreview.png) allowed Runa to accept at the door, and the saved valley fed nine. Planner confirmations grew to 16.
 - Eight five-day Hard Village Lab comparisons against 2b.ii matched on all daily outcomes except state digests. Replay verified all eight and five lab tests passed on the final simulation. A preliminary replay correctly rejected an edit made during its run.
 - Verify public navigation after publication. Physical touch and owner feedback remain open. Next review the household growth trial before making arrivals standard.
+
+## Village economy roadmap · 3b
+
+- [ ] 3b.1 Test matched household trials and implement automatic arrivals, visitor reservation, food, bed, growth, role, validation, save and replay.
+- [ ] 3b.2 Show households, the growth rule and eligibility in the player, keep children outside jobs and exercise both layouts and roles.
+- [ ] 3b.3 Run comparisons, update evidence and roadmap, validate OpenSpec and verify publication.
+- [ ] 3b.4 Review pacing with the owner before adopting standard timing.

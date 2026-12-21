@@ -44,3 +44,26 @@ The square SHALL compare present and prospective household needs before acceptin
 #### Scenario: An upgrade is still on the road
 - **WHEN** a carpenter is making or delivering bunks
 - **THEN** two beds count as planned until delivery, with cancellation dropping the planned pair and delivery adding them exactly once to actual capacity
+
+### Requirement: Grow households automatically in a village trial
+Village SHALL allow the family trial across all homes, show eligibility and children, and keep each child's food, bed, identity and development separate from adult labour until maturity.
+
+#### Scenario: Room and food for everyone
+- **WHEN** an enabled square has a home with two adults and a spare bed, room including a waiting guest and two full stored suppers for two consecutive dawns
+- **THEN** one child joins automatically, occupies a bed, eats at the next meal and cannot work, be assigned or be controlled
+
+#### Scenario: Respect the waiting guest
+- **WHEN** the waiting visitor would lose their bed, roster place or second stored meal to a new child, or an earlier meal was missed
+- **THEN** no child joins and progress towards the next arrival resets, without dismissing or automatically accepting the visitor
+
+#### Scenario: A child grows up
+- **WHEN** four fed nights with a bed have passed, including through a save and reload
+- **THEN** the same named child becomes one worker at dawn with unchanged population and household, retaining Runa and any pending invitation
+
+#### Scenario: Interrupted growth
+- **WHEN** food or a home is lost or the player stops the trial
+- **THEN** existing children remain, a night without food or a bed grants no growth, rebuilding can rehouse them, and stopping prevents new arrivals
+
+#### Scenario: Inspect the trial
+- **WHEN** a player opens Meals and homes or an occupied cottage
+- **THEN** children and growth are visible, site controls remain adult-only and only Village may enable the trial
