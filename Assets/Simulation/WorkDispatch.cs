@@ -14,7 +14,7 @@ namespace Hills
             {
                 var source=Sites[DeliveryIndex(order)];
                 if(source.Complete && !source.Suspended && source.Ready!=Good.None && FoodSite(source) && GateReachable(source) &&
-                    !Workers.Exists(w=>Fetching(w,source))) SendFood(source);
+                    !BeingFetched(source)) SendFood(source);
             }
             // Give existing appointments first refusal before general jobs claim idle hands.
             var scheduler = DispatchRoster();
@@ -61,6 +61,13 @@ namespace Hills
             return site.Stones<StoneCost(site.Kind) ? first : -1;
         }
 
+        // A capturing predicate here allocates even on sites with no output.
+        bool BeingFetched(Site source)
+        {
+            foreach(var worker in Workers) if(Fetching(worker,source)) return true;
+            return false;
+        }
+
         WorkerScheduler Roster(bool reserveCrew) =>
             new WorkerScheduler(Workers, Villagers, Controlled, reserveCrew ? CrewSize : 0);
 
@@ -88,7 +95,7 @@ namespace Hills
 
         void DispatchTimber()
         {
-            if(Haulers==0 || Available(Good.Log)>0 || SpaceFor(Good.Plank)==0) return;
+            if(Haulers==0 || Available(Good.Log)>0 || !Supply.HasSpace(Good.Plank)) return;
             int free=Math.Min(Haulers,HaulerLimit);
             foreach(var w in Workers)
                 if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
@@ -209,11 +216,12 @@ namespace Hills
                         RecordOven(s,Oven.Full);
                         return;
                     }
-                    if (product!=Good.Log && (SpaceFor(product)==0 || Stocked(index,product)) &&
+                    bool full=product!=Good.Log && !Supply.HasSpace(product);
+                    if (product!=Good.Log && (full || Stocked(index,product)) &&
                         (product!=Good.Flour || Customer(s,product)<0))
                     {
                         RecordOven(s,Oven.Full);
-                        s.Status = SpaceFor(product)==0 ? "Store full" : "Well stocked";
+                        s.Status = full ? "Store full" : "Well stocked";
                         return;
                     }
                     var batch = ProductionCatalog.Batch(product);

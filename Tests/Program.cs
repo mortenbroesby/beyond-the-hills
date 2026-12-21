@@ -6,6 +6,7 @@ using Hills;
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
+if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 {
     var crowded=Town.CrowdedValley();
     Check(crowded.Villagers==32 && crowded.Workers.Count==33 && crowded.Beds==32 &&
