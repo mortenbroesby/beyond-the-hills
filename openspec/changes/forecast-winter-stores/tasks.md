@@ -3,7 +3,7 @@
 - [x] 1.1 Characterise the autumn horizon, estimates, supper boundaries and giving. Reuse shared meal and heat rules.
 - [x] 1.2 Connect Village and personal actions, verify return paths and two player layouts.
 - [x] 1.3 Check annual replay, simulation, strict validation and roadmap.
-- [ ] 1.4 Verify review and public browser journeys.
+- [x] 1.4 [Review and public browser journeys](https://github.com/mortenbroesby/beyond-the-hills/pull/163) passed in v188. A 220-loaf opening projection prompted the shorter outlook in 4c.
 
 ## Stage 4b evidence
 

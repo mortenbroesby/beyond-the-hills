@@ -96,12 +96,21 @@ namespace Hills
 
         const int HeatPage=5, ReadinessPage=6; // Pages 2–4 hold additional diners.
 
+        bool nextThree;
+
         void ReadinessReport(float x,float y,float width)
         {
-            var plan=town.WinterOutlook();
+            bool early=town.CurrentSeason is Season.Spring or Season.Summer;
+            if(early)
+            {
+                float half=(width-6)/2;
+                if(Button(x,y,half,"Next 3 suppers",nextThree,size:16)) nextThree=true;
+                if(Button(x+half+6,y,half,"Until spring",!nextThree,size:16)) nextThree=false;
+            }
+            var plan=town.WinterOutlook(early && nextThree);
             int days=plan.Suppers+(town.DayTick>=Town.SupperTick ? 1 : 0);
-            Label(x,y,width,32,days==1 ? "Spring tomorrow" : $"Spring in {days} days",20,true,Gold);
-            Label(x,y+33,width,27,$"Stores for {town.Villagers} · No future deliveries",15);
+            if(!early) Label(x,y,width,32,days==1 ? "Spring tomorrow" : $"Spring in {days} days",20,true,Gold);
+            Label(x,y+(early?44:33),width,24,$"Stores for {town.Villagers} · No future deliveries",15);
 
             string Logs(int n) => n==1 ? "1 log" : $"{n} logs";
             string Loaves(int n) => n==1 ? "1 loaf" : $"{n} loaves";
@@ -115,7 +124,7 @@ namespace Hills
             }
             Meter(0,plan.Suppers==0 ? "Last supper served" : $"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
                 plan.Fed,plan.Suppers);
-            string fires=!town.HeatingTrial ? "Heat · Trial off" : plan.Nights==0 ? "No more fires before spring" :
+            string fires=!town.HeatingTrial ? "Heat · Trial off" : early && nextThree ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
                 town.HeatDemand==0 ? "Heat · No occupied cottages" :
                 $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
             Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
@@ -243,9 +252,9 @@ namespace Hills
 
         void SeasonReport(float x,float y,float width)
         {
-            Label(x,y,width,32,$"Year {town.Year}   ·   {town.CurrentSeason} {town.SeasonDay} of {Town.SeasonDays}",19,true,Gold);
-            float slot=width/Town.SeasonDays;
-            for(int i=1;i<=Town.SeasonDays;i++)
+            Label(x,y,width,32,$"Year {town.Year}   ·   {town.CurrentSeason} {town.SeasonDay} of {town.SeasonLength}",19,true,Gold);
+            float slot=width/town.SeasonLength;
+            for(int i=1;i<=town.SeasonLength;i++)
             {
                 float left=x+(i-1)*slot;
                 var cell=new Rect(left+1,y+38,slot-2,26);
@@ -270,7 +279,7 @@ namespace Hills
                 "Crops survive the cold. Keep tending fields and collect ripe food.",15);
             float third=(width-8)/3;
             if(Button(x,y+366,third,"Daily life",size:15)) page=0;
-            if(Button(x+third+4,y+366,third,"Readiness",true,size:15)) page=ReadinessPage;
+            if(Button(x+third+4,y+366,third,"Readiness",true,size:15)) { nextThree=true; page=ReadinessPage; }
             if(Button(x+2*third+8,y+366,third,"Winter fires",size:14)) page=HeatPage;
         }
 
