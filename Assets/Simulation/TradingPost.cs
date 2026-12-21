@@ -88,8 +88,9 @@ namespace Hills
         public RoomVisit EnterPost() => AtPost ? new RoomVisit(this,merchant:true) : null;
         // The guest always joins last. Departures only remove townspeople.
         public int Adventurer => Workers.Count>0 && Workers[Workers.Count-1].Adventurer ? Workers.Count-1 : -1;
-        public int Villagers => Adventurer<0 ? Workers.Count : Workers.Count-1;
-        int WorkingPopulation => Villagers-(Controlled>=0 && Controlled<Villagers ? 1 : 0);
+        public int Villagers => Adults+Children.Count;
+        public int Adults => Adventurer<0 ? Workers.Count : Workers.Count-1;
+        int WorkingPopulation => Adults-(Controlled>=0 && Controlled<Adults ? 1 : 0);
 
         public static int Price(Good good,bool buy)
         {

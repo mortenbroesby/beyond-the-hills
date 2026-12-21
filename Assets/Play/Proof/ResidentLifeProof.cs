@@ -86,6 +86,95 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFamilies(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.DayTick=0;
+                    town.Trees.Clear();
+                    town.SetStock(Good.Plank,10);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.BuildSquare);
+                    Deselect();
+                    foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+                        if(!town.Place(Kind.Cottage,x,z)) throw new Exception("Family cottage");
+                    Advance(140);
+                    if(town.Beds!=8) throw new Exception("Expected four homes");
+                    town.Sites[1].Bunks=true;
+                    town.SetStock(Good.Bread,20);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Families");
+                    GuestAction("Start family trial");
+                    if(!town.FamilyTrial || Personal || town.Tutorial!=Lesson.Off) throw new Exception("Start household trial");
+                    Shot("FamilyRules");
+                    break;
+                case 2:
+                    Map();
+                    Advance(101);
+                    if(town.SecureDawns!=1 || !town.VisitorWaiting || town.Children.Count!=0) throw new Exception("First secure dawn");
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    Shot("SecureDawn");
+                    break;
+                case 3:
+                    Map();
+                    Advance(Town.DaySeconds);
+                    if(town.Children.Count!=1 || town.Villagers!=9 || town.Adults!=8 || !Save()) throw new Exception("Child at home");
+                    StartValley(saved);
+                    Village();
+                    if(town.Children.Count!=1 || town.VisitorName!="Astrid" || town.ChildHome(town.Children[0])!=town.Sites[1])
+                        throw new Exception("Restore family");
+                    Open(Panel.Daily);
+                    GuestAction("Next · 9");
+                    Shot("ChildDay");
+                    break;
+                case 4:
+                    Map();
+                    SelectSite(1,true);
+                    Shot("FamilyCottage");
+                    break;
+                case 5:
+                    GuideRuna();
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    if(!Personal || !town.FamilyTrial || hitLayer.Q<ScreenAction>("Stop family trial")!=null)
+                        throw new Exception("Runa cannot change household rules");
+                    Shot("PersonalFamily");
+                    break;
+                case 6:
+                    Map();
+                    for(int i=0;i<Town.GrowingNights-1;i++)
+                    {
+                        town.SetStock(Good.Bread,20);
+                        Advance(Town.DaySeconds);
+                    }
+                    if(town.Children.Count!=1 || town.Children[0].Nights!=3 || !Save()) throw new Exception("Growing at home");
+                    Open(Panel.Daily);
+                    GuestAction("Next · 9");
+                    Shot("GrowingUp");
+                    break;
+                case 7:
+                    Map();
+                    int face=town.Children[0].Face;
+                    town.SetStock(Good.Bread,20);
+                    Advance(Town.DaySeconds);
+                    if(!Personal || !town.GuidingHero || town.Workers[8].Face!=face || town.Villagers!=9 ||
+                        town.Children.Count!=0 || !town.VisitorWaiting || !world.ResidentPortrait(face) || !Save())
+                        throw new Exception("One adult at dawn");
+                    StartValley(saved);
+                    Open(Panel.Daily);
+                    GuestAction("Next · 9");
+                    Shot("NewAdult");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSquare(int step)
         {
             switch(step)

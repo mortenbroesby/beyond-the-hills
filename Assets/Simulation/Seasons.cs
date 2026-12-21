@@ -55,10 +55,10 @@ namespace Hills
         // private packs, standing crops and cargo that has not arrived.
         public int FullSuppers() => FullSuppers(Villagers);
 
-        int FullSuppers(int diners)
+        int FullSuppers(int diners,bool includePacked=true)
         {
             int fish=Fish,smoked=SmokedFish,fruit=Berries,roots=Roots,bread=Available(Good.Bread);
-            int meals=PackedSupper ? 1 : 0;
+            int meals=includePacked && PackedSupper ? 1 : 0;
             if(diners<=0) return 0;
             while(meals<SeasonDays)
             {

@@ -29,7 +29,13 @@ Select a finished hall, build the square and leave one more bed and supper porti
 
 ## Village economy roadmap · 3b
 
-- [ ] 3b.1 Test matched household trials and implement automatic arrivals, visitor reservation, food, bed, growth, role, validation, save and replay.
-- [ ] 3b.2 Show households, the growth rule and eligibility in the player, keep children outside jobs and exercise both layouts and roles.
+- [x] 3b.1 Test matched household trials and implement automatic arrivals, visitor reservation, food, bed, growth, role, validation, save and replay.
+- [x] 3b.2 Show households, the growth rule and eligibility in the player, keep children outside jobs and exercise both layouts and roles.
 - [ ] 3b.3 Run comparisons, update evidence and roadmap, validate OpenSpec and verify publication.
 - [ ] 3b.4 Review pacing with the owner before adopting standard timing.
+
+- The 21 December owner choice was automatic arrivals with secure food and beds. A village-level trial controls these provisional values. An adult waiting at the square keeps their invitation. The game has no child rig. Children are at home in the cottage and Meals and homes until adulthood.
+- Release simulation including `--families` exercised visitor priority with one bed remaining, insufficient stored meals, missed supper, demolition and rehousing, duplicate identity rejection, stopping, save and replay. Matched real-day copies with ten loaves and a waiting guest fed eight for four loaves (off) or nine for five (on), both with eight adults. The enabled pair replayed identically.
+- Eight five-day Hard Village Lab defaults compared against 3a matched all daily fields except state digests. Replay verified all eight cases. Five lab tests passed. These opening runs have no eligible household. The matched simulation and player scenario exercise the enabled trial.
+- Packaged Mac `families`, `square` and `population` passed at 390×844 and 1280×720. [First secure dawn](../../../captures/Economy/SecureDawn.png), [home](../../../captures/Economy/FamilyCottage.png), [third fed night](../../../captures/Economy/GrowingUp.png), [fourth dawn as a worker](../../../captures/Economy/NewAdult.png). This fixture grants bunks and replenishes bread to isolate timing. It retains Runa and Astrid’s pending invitation on restore. Real bunk orders have separate coverage in 3a.
+- Verify public release and owner timing. The cap remains 16. Test larger settlements with equivalent openings in 3c.

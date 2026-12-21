@@ -342,7 +342,7 @@ namespace Hills
 
         public bool Appoint(int index)
         {
-            if (index < 0 || index >= Villagers || index == Controlled || Travelling(Workers[index])) return false;
+            if (index < 0 || index >= Adults || index == Controlled || Travelling(Workers[index])) return false;
             Temporary = false;
             if (Steward != index) PlanningTicks = 0;
             Steward = index;

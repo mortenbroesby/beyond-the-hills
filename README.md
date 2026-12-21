@@ -292,6 +292,12 @@ The square checks for a spare bed and stored food at dawn. With eight neighbours
 
 Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](captures/Economy/GuestPreview.png), then choose **Welcome**. Back leaves the guest waiting, as does a shortage. Prepare beds and meals for one arrival at a time, up to 16 residents plus Runa. Former neighbours can return after a departure. Eight cottages and eight loaves cover a full village.
 
+### Family growth trial
+
+In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/SecureDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
+
+At most one child joins every two dawns. A [child at home](captures/Economy/FamilyCottage.png) takes a bed and a share of supper straight away. Children eat first. A night without food or a bed delays growth. See [progress](captures/Economy/GrowingUp.png) in **Meals and homes**. After four fed nights with a bed, the [new adult](captures/Economy/NewAdult.png) can take a job. Adult guests still wait for your invitation. Stopping the trial prevents further births and keeps existing children growing.
+
 ## Fishing for supper
 
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall serves fresh fish first, then smoked portions, then bread. Packed supper leaves the portions for another day.

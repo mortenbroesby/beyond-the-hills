@@ -70,7 +70,7 @@ namespace Hills
         }
 
         WorkerScheduler Roster(bool reserveCrew) =>
-            new WorkerScheduler(Workers, Villagers, Controlled, reserveCrew ? CrewSize : 0);
+            new WorkerScheduler(Workers, Adults, Controlled, reserveCrew ? CrewSize : 0);
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
