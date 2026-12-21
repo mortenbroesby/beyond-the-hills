@@ -11,3 +11,7 @@
 - The player proof exercises steering and zoom directly. It does not reproduce physical pinch input. On a phone, release both fingers after zooming, then steer with the stick and switch via Village. Browser and hardware acceptance remain open.
 
 After integrating #58 at a0a746e, both Mac orientations passed again, including wide steering, tap, restore and explicit role switches. The linked captures show the integrated slate and amber controls. Strict validation passed 61 items.
+
+## Role handoff
+- [ ] 5. Exercise the top role button at close, intermediate and wide scales.
+- [ ] 6. Preserve scale and centre in Village, reframe Runa on return and verify both layouts.
