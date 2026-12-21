@@ -102,6 +102,7 @@ namespace Hills
             caveCamera.orthographic=true;
             caveCamera.farClipPlane=32;
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
+            caveStone.SetVector("_Vault",new Vector4(CaveTrail.ChestX,CaveTrail.ChestZ,CaveTrail.WardenX,CaveTrail.WardenZ));
             caveStone.SetVectorArray("_Braziers",BuildingModel.Braziers);
             var cloth=Keep(new Material(Resources.Load<Shader>("Resident")));
             Transform Actor(string label,Mesh mesh,Transform parent) =>
@@ -118,7 +119,7 @@ namespace Hills
             cavePick=Actor("Pickaxe",new BuildingModel().WorkTool(true),caveHero);
             caveSpear=Actor("Wooden spear",new BuildingModel().AshSpear(),caveHero);
             // Bound each mesh to 16-bit indices and cull distant stretches separately.
-            for(int z=-20;z<20;z+=8)
+            for(int z=-CaveTrail.Radius;z<CaveTrail.StartZ+5;z+=8)
                 Draw("Gallery",Keep(new BuildingModel().CaveHall(z)),caveStone,cavern);
             Draw("Landmarks",Keep(new BuildingModel().CaveLandmarks()),caveStone,cavern);
             var spider=Keep(new BuildingModel().CaveSpider());
@@ -200,7 +201,7 @@ namespace Hills
             caveCamera.transform.localPosition=focus-caveCamera.transform.forward*15;
             caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
             caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
-            caveStone.SetFloat("_Treasure",c.Cleared==2 && !c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
+            caveStone.SetFloat("_Treasure",!c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
             caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));
             var enemy=c.Enemy;
             Warn(enemy,nature && dt>0);
@@ -253,13 +254,14 @@ namespace Hills
             {
                 var model=sentinels[i];
                 var g=c.Guards[i];
-                model.Body.gameObject.SetActive(g.Health>0);
+                bool waiting=i==TrollCave.Warden && c.WardenWaiting;
+                model.Body.gameObject.SetActive(g.Health>0 || waiting);
                 if(model.Ore)
                 {
                     model.Ore.gameObject.SetActive(g.Health==0 && !g.Taken);
                     model.Ore.localPosition=new Vector3(g.X,0,g.Z);
                 }
-                if(g.Health==0) continue;
+                if(g.Health==0 && !waiting) continue;
                 if(entering || reduced) model.Flinch=0;
                 else if(g.Health<model.Health) model.Flinch=1;
                 model.Health=g.Health;

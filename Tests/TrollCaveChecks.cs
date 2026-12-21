@@ -129,7 +129,30 @@ static class TrollCaveChecks
             Check(c.Ore!=null && !c.ChestOpen,"Drop");
         }
         Check(t.Cave.Guards.Length==5 && t.Cave.Enemy==null,"Five encounters and safe arrival");
-        Check(!t.CaveMove(21,21) && !t.CaveMove(12,-15) && !t.CaveAction(),"Walls, chest and safe entrance");
+        var entrance=t;
+        t=Restore(t);
+        Walk(21,15);
+        Walk(21,-18);
+        Walk(14,-18);
+        Walk(14,-24);
+        Check(!t.CaveMove(16,-24) && !t.CaveMove(12,-24),"Narrow warden passage");
+        t=Restore(t);
+        Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
+        Check(t.Cave.Health==100 && t.Cave.Cleared==0 && t.Cave.Enemy==null && t.Cave.CanChallenge,
+            "Walk past all guards to a peaceful warden");
+        foreach(var monster in t.Cave.Guards)
+            if(monster.Kind!=TrollCave.Species.Warden) Check(monster.Health==monster.Maximum,"No kills required");
+        var bypass=Restore(t);
+        Check(t.ChallengeVault(),"Challenge without kills");
+        t=Restore(t);
+        Step(35);
+        Check(t.Cave.Enemy?.Quake==true,"Bypass fight resumes");
+        t.LeaveCave();
+        Check(Restore(t).Cave.Prize==6,"Bypass wager persists");
+        t=bypass;
+        Check(t.CaveAction() && Restore(t).Cave.ChestOpen && !t.CaveAction(),"Bypass safe prize once");
+        t=entrance;
+        Check(!t.CaveMove(21,21) && !t.CaveMove(CaveTrail.ChestX,CaveTrail.ChestZ) && !t.CaveAction(),"Walls, chest and safe entrance");
         Check(t.CaveMove(-12,-6),"Start distant tap");
         t.Tick(.05f,1,0);
         float stopped=t.Cave.X;
@@ -160,7 +183,7 @@ static class TrollCaveChecks
         Walk(0,2);
         Meet(10,-10);
         Fight();
-        Walk(12,-14);
+        Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
         Check(t.CaveAction() && !t.Cave.Guards[0].Taken && !t.Cave.Guards[1].Taken,"Direct route with full pack");
         t=Restore(t);
         t.Workers[t.Adventurer].Slots[0]=default;
@@ -201,7 +224,7 @@ static class TrollCaveChecks
         Walk(12,-13);
         int coins=t.Coins;
         Check(!t.CaveAction(),"Out of range");
-        Walk(12,-14);
+        Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
         var choice=Restore(t);
         Check(t.CaveAction() && t.Coins==coins+12 && !t.CaveAction() && !t.ChallengeVault(),"Chest once");
         var safe=t;
@@ -212,7 +235,7 @@ static class TrollCaveChecks
         Check(!broken.ValidCave(),"No paid challenge checkpoint");
         t.LeaveCave();
         Check(t.Coins==coins && t.Cave.Prize==6 && t.EnterCave(),"Retreat costs only unclaimed loot");
-        Walk(12,-14);
+        Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
         Check(!t.ChallengeVault() && t.CaveAction() && t.Coins==coins+6,"Reduced payout once");
         t=choice;
         Check(t.ChallengeVault(),"Challenge");
@@ -224,7 +247,7 @@ static class TrollCaveChecks
         for(int i=0;i<16;i++) t.Tick(.05f,1,0);
         Step(8);
         Check(t.Cave.Health==100,"Run out of quake");
-        Check(t.CaveMove(10,-10),"Approach guardian");
+        Check(t.CaveMove(CaveTrail.WardenX,CaveTrail.WardenZ),"Approach guardian");
         for(int i=0;i<120 && boss.Windup==0;i++) Step(1);
         Check(!boss.Quake && boss.Windup>0,"Alternating club");
         Step(boss.Windup-9);
@@ -242,7 +265,7 @@ static class TrollCaveChecks
         Check(boss.Quake && boss.Windup>0,"Second quake");
         for(int i=0;i<20;i++) t.Tick(.05f,1,0);
         Step(4);
-        Check(t.Cave.Health==100 && t.CaveMove(10,-10),"Evade again");
+        Check(t.Cave.Health==100 && t.CaveMove(CaveTrail.WardenX,CaveTrail.WardenZ),"Evade again");
         for(int i=0;i<120 && boss.Windup==0;i++) Step(1);
         Check(!boss.Quake && boss.Windup>0,"Second club");
         Step(boss.Windup-6);
@@ -252,7 +275,7 @@ static class TrollCaveChecks
         Step(8);
         Check(t.CaveAction(),"Final thrust");
         Check(t.Cave.Trial==TrollCave.Challenge.Won && t.Cave.Prize==24,"Victory");
-        Walk(12,-14);
+        Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
         Check(t.CaveAction() && t.Coins==coins+24 && !t.CaveAction(),"Double payout once");
         t=Restore(t);
         Check(!t.ChallengeVault() && !t.CaveAction() && t.Cave.Guards[3].Health==0 && t.Coins==coins+24,"No repeat challenge or bounty");

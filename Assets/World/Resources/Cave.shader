@@ -7,9 +7,9 @@ Shader "Valley/Cave" {
  #pragma fragment frag
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; float3 glow:TEXCOORD2; };
- float4 _Runa, _Enemy, _Impact, _Pool;
+ float4 _Runa, _Enemy, _Impact, _Pool, _Vault;
  float _Fire, _Treasure;
- float4 _Braziers[15];
+ float4 _Braziers[28];
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
@@ -17,7 +17,7 @@ Shader "Valley/Cave" {
     o.normal=UnityObjectToWorldNormal(v.normal);
     o.p=v.vertex.xyz;
     o.glow=0;
-    for(int j=0;j<15;j++) {
+    for(int j=0;j<28;j++) {
         float3 lamp=_Braziers[j].xyz;
         float3 delta=o.p-float3(lamp.x,2.15,lamp.y);
         float d=dot(delta,delta);
@@ -43,7 +43,7 @@ Shader "Valley/Cave" {
         c*=.82+.18*smoothstep(.002,.038,seam);
         c+=.035*(1-smoothstep(.003,.026,abs(seam-.045)));
         // A gilt solar seal marks each arena and the old gate.
-        float2 q=p.xz-(p.z>10 ? float2(0,15) : p.z<-5 ? float2(10,-10) : float2(0,2));
+        float2 q=p.xz-(p.z>10 ? float2(0,15) : p.z<-22 ? _Vault.zw : p.z<-5 ? float2(10,-10) : float2(0,2));
         float r=length(q);
         float angle=atan2(q.y,q.x+.00001);
         float rays=abs(cos(8*angle));
@@ -54,7 +54,7 @@ Shader "Valley/Cave" {
         c=lerp(c,float3(.69,.46,.19),saturate(gilt)*.7);
     }
     c+=i.glow*_Fire;
-    float3 torch=float3(abs(p.x-12)-1.04,p.y-1.18,p.z+17);
+    float3 torch=float3(abs(p.x-_Vault.x)-1.04,p.y-1.18,p.z-_Vault.y+2);
     float d=dot(torch,torch);
     c+=float3(1,.51,.13)*_Fire*(.5/(.65+d)+1.2*exp(-d*20));
      {
@@ -71,7 +71,7 @@ Shader "Valley/Cave" {
         float3 water=lerp(float3(.04,.44,.53),float3(.25,.97,.86),r*grain+.08*waves);
         c=lerp(c,water,pool*(1-smoothstep(.01,.05,p.y)));
     }
-    float2 chest=p.xz-float2(12,-15);
+    float2 chest=p.xz-_Vault.xy;
     c+=float3(.68,.4,.06)*_Treasure*exp(-dot(chest,chest)*1.74);
     float2 hero=p.xz-_Runa.xy, foe=p.xz-_Enemy.xy;
     float hero2=dot(hero,hero), foe2=dot(foe,foe);

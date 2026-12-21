@@ -92,8 +92,8 @@ namespace Hills
                 };
                 Label(left,y+94,306,58,story,17,true);
                 string danger=town.Cave.ChestOpen ? $"Chest claimed · {town.Cave.Prize} coins" :
-                    town.Cave.Cleared==2 ? $"Chest awaits · {town.Cave.Prize} coins" :
-                    $"Troll cave · {2-town.Cave.Cleared} of 2 trolls remain";
+                    town.Cave.WardenWaiting ? "Red stones lead to the warden" :
+                    $"Chest awaits · {town.Cave.Prize} coins";
                 Label(left,y+154,306,30,danger,17,true,Gold);
                 Label(left,y+181,306,30,town.GuidingHero ? "Wooden spear · Ore and treasure" :
                     "Guide Runa to explore",15);
