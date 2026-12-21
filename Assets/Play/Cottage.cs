@@ -52,6 +52,7 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
+        int indoorFinger=-1;
         void InputInterior()
         {
             bool cave=panel==Panel.Cave;
@@ -61,6 +62,32 @@ namespace Hills
                 if(Input.GetKeyDown(KeyCode.E)) world.TurnRoom(1);
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
+            if(cave && !paused && !ScreenActionFocused)
+            {
+                if(Input.GetKeyDown(KeyCode.F)) UseSpearOrCollect();
+                if(Input.GetKeyDown(KeyCode.G)) town.CaveGuard();
+            }
+            if(cave || (!confirmSleep && placing==Furnishing.None))
+            {
+                KeyboardWalk();
+                // Track the driving finger independently of a second thumb on Guard.
+                for(int i=0;i<Input.touchCount;i++)
+                {
+                    var t=Input.GetTouch(i);
+                    var delta=HudPoint(t.position)-StickCentre;
+                    if(!steering && t.phase==TouchPhase.Began && delta.magnitude<61)
+                    {
+                        indoorFinger=t.fingerId;
+                        steering=true;
+                    }
+                    if(!steering || t.fingerId!=indoorFinger) continue;
+                    dragging=false;
+                    if(t.phase==TouchPhase.Ended || t.phase==TouchPhase.Canceled) steering=false;
+                    else Steer(delta);
+                    return;
+                }
+            }
+            steering=false;
             if(Input.touchCount>1) { dragging=false; return; }
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;
@@ -69,7 +96,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0))
             {
                 float y=HudPoint(point).y;
-                dragging=y>(cave ? 85 : 70) && y<H-(cave ? 145 : 104) && !OverInterface(point);
+                dragging=y>(cave ? 85 : 70) && y<H-(cave ? 80 : 104) && !OverInterface(point);
                 press=point;
             }
             if(!dragging) return;
@@ -211,6 +238,26 @@ namespace Hills
             Save();
         }
 
+        void DriveRoom(Vector2 direction)
+        {
+            roomGoal=-1;
+            selectedFurniture=-1;
+            usingRack=false;
+            if(!world.AtRoomCell(visit.Feet)) return;
+            int x=Mathf.Abs(direction.x)>.38f*direction.magnitude ? System.Math.Sign(direction.x) : 0;
+            int y=Mathf.Abs(direction.y)>.38f*direction.magnitude ? -System.Math.Sign(direction.y)*visit.Width : 0;
+            int start=visit.Feet;
+            bool across=x!=0 && visit.CanStep(start+x), along=y!=0 && visit.CanStep(start+y);
+            // Diagonals need both clear sides. Never cut the corner of a bed.
+            if(across && along && visit.Open(start+x+y))
+            {
+                visit.Step(start+x);
+                visit.Step(start+x+y);
+            }
+            else if(across && (!along || Mathf.Abs(direction.x)>Mathf.Abs(direction.y))) visit.Step(start+x);
+            else if(along) visit.Step(start+y);
+        }
+
         void AdvanceRoom(float dt)
         {
             if(roomGoal>=0 && world.AtRoomCell(visit.Feet))
@@ -223,6 +270,7 @@ namespace Hills
 
         void RoomHud()
         {
+            if(!confirmSleep && placing==Furnishing.None) WalkControls();
             float x=W/2-182;
             var house=visit.House;
             Card(x,8,364,60);

@@ -156,6 +156,8 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
+**21 December 2026 · Continuous exploration (04, 27).** The owner found separate indoor controls confusing and the walk animation jagged. Share camera-relative steering and tap walking in buildings and the [continuous cave](openspec/changes/open-cavern-trails/design.md). Smooth visible movement between simulation steps. Show the area a troll commits to hitting and reward a well-timed guard with a counter. Walking alone remains safe from accidental orders.
+
 **21 December 2026 · First playable encounter.** The owner approved a first dungeon with a wooden spear, trolls, materials and a guarded chest. Earlier builds deferred combat to protect peaceful play. Choosing to enter below the ruins confines the danger to Runa’s expedition. The village stays peaceful. The [expedition vision](openspec/changes/explore-troll-cave/design.md) keeps broader equipment and practice proposals separate.
 
 Attention is scarce when two things go wrong at once. If a carrier is threatened while you are inspecting a quarry, self-defence buys time. Pause, order the party to withdraw along the road and look back at the quarry. The quarry should have made no further progress until you resume. A player who prefers to avoid the encounter should be able to recognise the risk in advance under [10](#decision-10).

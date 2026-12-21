@@ -152,6 +152,7 @@ namespace Hills
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
+            steering=false; stickInput=Vector2.zero;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -422,6 +423,7 @@ namespace Hills
             var input=new FrameInput(this);
             if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map) choosingWork=false;
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
+            if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             BeginTickSample();
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
@@ -446,7 +448,7 @@ namespace Hills
             public FrameInput(ValleyGame game)
             {
                 var town=game.town;
-                Drive=game.WalkingMode && game.panel==Panel.Map ? game.stickInput : Vector2.zero;
+                Drive=game.panel==Panel.Cave || (game.WalkingMode && game.panel==Panel.Map) ? game.stickInput : Vector2.zero;
                 Tracked=game.follow>=0 ? town.Workers[game.follow] : null;
                 Trading=game.panel==Panel.Trades ? town.Workers[game.neighbour] : null;
                 Resident=game.Personal ? town.Workers[town.Controlled] : null;
@@ -559,7 +561,7 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,H-(narrow ? 142 : 88));
+        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : narrow ? 142 : 88));
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
@@ -584,14 +586,38 @@ namespace Hills
         {
             thumb=Vector2.ClampMagnitude(delta,36);
             float strength=InverseLerp(6,36,thumb.magnitude);
-            if(strength==0 || paused) return;
+            if(strength==0) return;
+            if(panel is Panel.Cave or Panel.Room)
+            {
+                if(panel==Panel.Cave && paused) return;
+                var travel=GroundDirection(world.InteriorCamera(panel==Panel.Cave),thumb);
+                stickInput=travel*strength;
+                return;
+            }
+            if(paused) return;
             town.Hold();
             town.StopFishing();
             if(town.Workers[town.Controlled].Task!=Work.Manual) return;
-            var view=world.View.transform;
+            var walk=GroundDirection(world.View,thumb);
+            stickInput=new Vector2(walk.x,-walk.y)*strength;
+        }
+
+        static Vector2 GroundDirection(Camera camera,Vector2 thumb)
+        {
+            var view=camera.transform;
             var ray=view.right*thumb.x-view.up*thumb.y;
             var level=ray-view.forward*(ray.y/view.forward.y);
-            stickInput=new Vector2(level.x,-level.z).normalized*strength;
+            return new Vector2(level.x,level.z).normalized;
+        }
+        void KeyboardWalk()
+        {
+            if(Input.touchCount==0)
+            {
+                int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
+                var direction=new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
+                    Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
+                if(direction!=Vector2.zero) Steer(direction*36);
+            }
         }
         void InputMap()
         {
@@ -600,13 +626,7 @@ namespace Hills
                 int steps=(Input.GetKeyDown(KeyCode.E) ? 1 : 0)-(Input.GetKeyDown(KeyCode.Q) ? 1 : 0);
                 if(steps!=0) TurnView(steps);
             }
-            if(WalkingMode && Input.touchCount==0)
-            {
-                int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
-                var direction=new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
-                    Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
-                if(direction!=Vector2.zero) Steer(direction*36);
-            }
+            if(WalkingMode) KeyboardWalk();
             if(Input.touchCount>=2)
             {
                 Touch a=Input.GetTouch(0),b=Input.GetTouch(1);

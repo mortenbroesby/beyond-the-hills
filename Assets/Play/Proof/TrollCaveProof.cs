@@ -1,5 +1,6 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
+using UnityEngine;
 
 namespace Hills
 {
@@ -7,31 +8,33 @@ namespace Hills
     {
         ProofAction CheckTrollCave()
         {
-            void WalkToArch()
+            void Walk(int x,int z)
             {
-                CaveTap(world.CavePixel(0,town.Cave.DoorZ));
-                Advance(2.75f);
-                if(!town.Cave.NearDoor) throw new Exception("Cave floor projection");
+                CaveTap(world.CavePixel(x,z));
+                for(int n=0;n<600 && (Mathf.Abs(town.Cave.X-x)>.05f || Mathf.Abs(town.Cave.Z-z)>.05f);n++)
+                    town.Tick(.05f);
+                Advance(.1f);
+                if(Mathf.Abs(town.Cave.X-x)>.06f || Mathf.Abs(town.Cave.Z-z)>.06f)
+                    throw new Exception($"Cave tap {x},{z} targeted {town.Cave.GoalX},{town.Cave.GoalZ} and reached {town.Cave.X},{town.Cave.Z}");
             }
-            void MeetTroll()
+            void Meet(int x,int z)
             {
-                UseSpearOrCollect();
-                for(int n=0;n<120 && town.Cave.Windup==0;n++) town.Tick(.05f);
-                Advance(.05f);
-                if(town.Cave.Windup==0 || town.Cave.TrollHealth!=3)
+                town.CaveMove(x,z);
+                for(int n=0;n<300 && !(town.Cave.Enemy?.Windup>0);n++) town.Tick(.05f);
+                Advance(.35f);
+                if(!(town.Cave.Enemy?.Windup>0) || town.Cave.Enemy.Health!=3)
                     throw new Exception("Missing troll warning");
             }
             void Fight()
             {
                 if(!town.CaveGuard()) throw new Exception("Guard");
-                Advance(.75f);
-                for(int i=0;i<3;i++)
-                {
-                    UseSpearOrCollect();
-                    Advance(.6f);
-                }
-                if(town.Cave.Health!=100 || !town.Cave.OreWaiting)
-                    throw new Exception("Troll battle");
+                Advance(.45f);
+                UseSpearOrCollect();
+                if(town.Cave.Enemy.Health!=1) throw new Exception("Counter");
+                Advance(.5f);
+                UseSpearOrCollect();
+                Advance(.5f);
+                if(town.Cave.Health!=100 || town.Cave.Ore==null) throw new Exception("Troll battle");
             }
             switch(frame)
             {
@@ -49,19 +52,23 @@ namespace Hills
                     BeginExpedition();
                     if(panel!=Panel.Cave || world.View.enabled || town.Ruin!=RuinOutcome.Open)
                         throw new Exception("Voluntary cave entry");
+                    Steer(Vector2.right*36);
+                    Advance(.05f);
+                    var pixel=world.CavePixel(0,CaveTrail.StartZ);
+                    Advance(.025f);
+                    if(world.CavePixel(0,CaveTrail.StartZ).x>=pixel.x) throw new Exception("Intermediate walk frame");
                     Shot("CaveEntrance");
                     break;
                 case 566:
-                    WalkToArch();
-                    MeetTroll();
+                    Meet(0,2);
                     if(!Save() || !saved.Town.Cave.Active) throw new Exception("Cave checkpoint");
                     Shot("TrollGuard");
                     break;
                 case 567:
                     StartValley(saved);
-                    int dayTick=town.DayTick,windup=town.Cave.Windup;
+                    int dayTick=town.DayTick,windup=town.Cave.Enemy.Windup;
                     Advance(2);
-                    if(!paused || panel!=Panel.Cave || town.DayTick!=dayTick || town.Cave.Windup!=windup)
+                    if(!paused || panel!=Panel.Cave || town.DayTick!=dayTick || town.Cave.Enemy.Windup!=windup)
                         throw new Exception("Combat paused on return");
                     paused=false;
                     Fight();
@@ -74,41 +81,31 @@ namespace Hills
                     if(!world.View.enabled || town.Workers[town.Adventurer].Ore!=2)
                         throw new Exception("Keep troll ore on retreat");
                     BeginExpedition();
-                    WalkToArch();
-                    UseSpearOrCollect();
-                    WalkToArch();
-                    UseSpearOrCollect();
-                    Advance(.1f);
+                    Walk(-2,2);
                     Shot("CaveFork");
                     break;
                 case 569:
-                    CaveTap(world.CavePixel(-2.5f,0));
-                    Advance(2);
+                    Walk(-12,-6);
+                    town.Cave.Health=75;
                     UseSpearOrCollect();
-                    Advance(.1f);
-                    if(town.Cave.Room!=TrollCave.Spring) throw new Exception("Spring route");
+                    if(!town.Cave.NearSpring || town.Cave.Health!=100) throw new Exception("Spring route");
                     Shot("CaveSpring");
                     break;
                 case 570:
-                    WalkToArch();
-                    UseSpearOrCollect();
-                    Advance(.1f);
-                    WalkToArch();
-                    MeetTroll();
+                    Walk(0,-9);
+                    Meet(10,-10);
                     Shot("TrollVault");
                     break;
                 case 571:
                     Fight();
                     if(!town.TakeCaveOre()) throw new Exception("Collect vault ore");
-                    WalkToArch();
+                    Walk(12,-14);
                     Shot("CaveChest");
                     break;
                 case 572:
                     int coins=town.Coins;
                     UseSpearOrCollect();
-                    Advance(.1f);
-                    if(town.Coins!=coins+12 || !saved.Town.Cave.ChestOpen)
-                        throw new Exception("Cave coins");
+                    if(town.Coins!=coins+12 || !saved.Town.Cave.ChestOpen) throw new Exception("Cave coins");
                     Shot("CaveReward");
                     break;
                 case 573:
@@ -116,22 +113,17 @@ namespace Hills
                     if(town.CaveAction() || town.Workers[town.Adventurer].Ore!=4)
                         throw new Exception("Repeat loot");
                     Back();
-                    if(!town.AtSecret(Secret.Ruins) || !town.ExploreRuins(false))
-                        throw new Exception("Vault still available");
+                    if(!town.AtSecret(Secret.Ruins) || !town.ExploreRuins(false)) throw new Exception("Vault still available");
                     ReadRumour(3);
                     Shot("CaveClear");
                     break;
                 case 574:
                     BeginExpedition();
-                    Advance(50);
-                    if(!town.Cave.Active) throw new Exception("Return after vault choice");
-                    WalkToArch();
-                    UseSpearOrCollect();
-                    Advance(50);
-                    if(town.Cave.TrollHealth!=0 || town.Cave.OreWaiting)
-                        throw new Exception("Cleared chamber");
+                    Walk(0,2);
+                    if(!town.Cave.Active || town.Cave.Enemy!=null || town.Cave.Ore!=null)
+                        throw new Exception("Cleared cave");
                     Back();
-                    UnityEngine.Debug.Log("VALLEY trolls, spear, retreat, ore, chest and checkpoint passed");
+                    Debug.Log("VALLEY trolls, spear, retreat, ore, chest and checkpoint passed");
                     break;
                 default: return ProofAction.Finish;
             }

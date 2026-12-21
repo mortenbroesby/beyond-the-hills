@@ -170,9 +170,9 @@ One carving offers a choice between a loose stone and a view beyond the mist. A 
 Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
 
 ### Below the arch
-The fourth rumour also leads to the troll cave. Enter with Runa’s wooden spear. Tap the floor near the far arch and choose Enter. Guard when a troll raises its club or step away, then thrust when in reach. Rest between strikes to regain stamina. Pause freezes the fight and village together.
+The fourth rumour also leads to the troll cave. Steer as you do outdoors with the stick, WASD or arrows, or tap the floor. Inside buildings the same controls work around furniture. In the cave, step clear of the red circle or guard just before impact. Thrust during the counter window for double damage. Use G to guard and F to thrust. Pause freezes the fight and village together.
 
-Beyond the first troll, choose the golden arch for the treasure hall or follow the blue light to a hidden spring. Walk up to the water and choose Drink to restore health and stamina. The far arch brings you back to the fork.
+Explore the winding galleries in either direction. Follow blue stones to the hidden spring and choose Drink to restore health and stamina. Gold marks the way to the treasure hall.
 
 Each troll leaves two ore. Defeat both and open the chest for 12 coins. You can retreat at any time. Runa keeps her pack even if she falls, and defeated trolls stay down. The vault above is a separate choice.
 
