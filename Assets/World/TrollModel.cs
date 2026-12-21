@@ -86,7 +86,7 @@ namespace Hills
             return Join("Jade widow");
         }
 
-        internal Mesh TrollTorso(bool warden=false)
+        internal Mesh TrollTorso()
         {
             void Shape(float x,float y,float z,float w,float h,float d,Color c,float roll=0) =>
                 Nodule(new Vector3(x,y,z),new Vector3(w,h,d),c,false,roll);
@@ -118,24 +118,7 @@ namespace Hills
             }
             for(int i=-3;i<=3;i++)
                 Shape(.084f*i,1.88f-.013f*i*i,.28f,.09f,.147f,.22f,Mane,i*-13);
-            if(warden)
-            {
-                for(int i=0;i<10;i++)
-                {
-                    float a=2*PI*i/10;
-                    var point=new Vector3(.386f*Cos(a),1.92f,.37f*Sin(a)+.21f);
-                    Board(point,new Vector3(.092f,.208f,.26f),Gold,Quaternion.Euler(0,-a*Rad2Deg,0));
-                    Beam(point,point+Vector3.up*(i%2==0 ? .43f : .23f),.083f,Gold);
-                }
-                for(int side=-1;side<=1;side+=2)
-                {
-                    Shape(side*.56f,1.34f,0,.32f,.25f,.42f,Slate);
-                    Shape(side*.56f,1.29f,0,.34f,.13f,.44f,Gold);
-                    Beam(new Vector3(0,.97f,.49f),new Vector3(side*.51f,1.35f,.32f),.105f,Gold);
-                }
-                Board(new Vector3(0,.97f,.54f),Vector3.one*.187f,Red,Quaternion.Euler(0,0,45));
-            }
-            return Join(warden ? "Vault warden" : "Moss troll");
+            return Join("Moss troll");
         }
 
         internal Mesh TrollArm(bool club)

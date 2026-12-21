@@ -128,6 +128,17 @@ namespace Hills
             throw new Exception("Missing monster warning "+clip);
         }
 
+        Quaternion quakePose;
+        int vaultFrame;
+
+        Quaternion BossArm()
+        {
+            var skin=world.GetComponentInChildren<SkinnedMeshRenderer>();
+            if(!skin || skin.bones.Length<10 || !skin.sharedMaterial.mainTexture)
+                throw new Exception("Missing textured warden rig");
+            return skin.transform.Find("Hips/Spine/Free arm").localRotation;
+        }
+
         ProofAction CheckTrollCave()
         {
             void Press(string caption)
@@ -262,10 +273,20 @@ namespace Hills
                     Shot("VaultOffer");
                     break;
                 case 573 when scenario=="vault":
-                    Press("Risk 6");
+                    if(vaultFrame==0) Press("Risk 6");
+                    if(Environment.GetEnvironmentVariable("VALLEY_VAULT_FRAMES")=="1")
+                    {
+                        if(vaultFrame==100) return ProofAction.Finish;
+                        Advance(.05f);
+                        Shot($"Warden{vaultFrame++:D3}");
+                        frame--;
+                        break;
+                    }
                     Advance(1.75f);
                     if(!town.Cave.Enemy.Quake || town.Cave.Enemy.Windup==0 || town.CanCaveGuard)
                         throw new Exception("Quake warning");
+                    Advance(Mathf.Max(0,town.Cave.Enemy.Windup-8)*.05f);
+                    quakePose=BossArm();
                     if(!Save()) throw new Exception("Warden checkpoint");
                     CheckCall("VaultRoar");
                     Shot("VaultQuake");
@@ -273,12 +294,27 @@ namespace Hills
                 case 574 when scenario=="vault":
                     StartValley(saved);
                     if(!paused || town.Cave.Trial!=TrollCave.Challenge.Fighting) throw new Exception("Restore warden");
+                    if(Quaternion.Angle(BossArm(),quakePose)>1) throw new Exception("Lost quake on restore");
+                    world.CaveFrame(town.Cave,0,true);
+                    var stillQuake=BossArm();
                     paused=false;
                     var boss=town.Cave.Guards[TrollCave.Warden];
                     for(int i=0;i<100 && (boss.Quake || boss.Windup==0);i++) town.Tick(.05f);
-                    Advance(.05f);
+                    Advance(.35f);
                     CheckCall("WardenSnarl");
+                    if(Quaternion.Angle(BossArm(),quakePose)<35) throw new Exception("Indistinct threats");
+                    world.CaveFrame(town.Cave,0,true);
+                    if(Quaternion.Angle(BossArm(),stillQuake)<35) throw new Exception("Reduced motion threats");
+                    world.CaveFrame(town.Cave,0,reduced);
+                    Shot("VaultClub");
+                    break;
+                case 575 when scenario=="vault":
+                    Advance(town.Cave.Enemy.Windup*.05f);
+                    Shot("VaultImpact");
+                    break;
+                case 576 when scenario=="vault":
                     Advance(15);
+                    if(world.GetComponentInChildren<SkinnedMeshRenderer>()) throw new Exception("Warden outside cave");
                     var runa=town.Workers[town.Adventurer];
                     if(panel!=Panel.Map || !saved.Town.ValidCave() || !saved.Town.Cave.Defeated ||
                         saved.Town.Cave.Prize!=6 || runa.Ore!=4 || runa.FootX!=town.Sites[0].GateX || runa.FootZ!=town.Sites[0].GateZ)

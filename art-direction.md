@@ -14,6 +14,8 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ## Reference order
 
+**Vault warden · owner trial.** The owner selected the [Mint cave troll](README.md#art-and-sound-sources) for the boss. Compare the [quake](captures/VaultQuake.png) and [club windup](captures/VaultClub.png) in the [packaged encounter](captures/VaultWarden.gif). Check the weapon silhouette against the floor and the gap above Runa. The trial is confined to the vault.
+
 **Building placement · Unity trial.** Compare the House of Learning [entrance](captures/Rotation/Plan0.png) and [opposite elevation](captures/Rotation/Plan2.png) from the same camera. The arrow marks the entrance. Use the [cottage rear](captures/Rotation/RearCottage.png) to check that the quieter wall still looks inhabited.
 
 **Village knowledge · Unity trial.** The owner chose the original illustrated atlas over the three interface studies and requested a quieter palette. Compare [portrait](captures/KnowledgePhone.png) and [landscape](captures/Knowledge.png). Use the same stone and timber border, Bree Serif lettering and workshop sprites as the village. Keep the centre of the painted meadow open for the branching paths. Slate marks the inspected study and gold marks work in progress. The generated meadow and school icon complement the existing sprites. The [House of Learning](captures/LearningHouse.png) uses a red timber shell, slate roof and an amber lantern to signal occupancy. The text, progress, portraits and buildings are live game elements. Wider adoption awaits review.

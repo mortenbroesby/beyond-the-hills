@@ -463,7 +463,7 @@ namespace Hills
                 "copper" => (0,9),
                 "map-dungeon" => (0,5),
                 "troll-cave" => (562,575),
-                "vault" => (562,575),
+                "vault" => (562,578),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -585,6 +585,7 @@ namespace Hills
                     "interior-work" => CheckInteriorWork(frame),
                     "seasons" => CheckSeasons(frame),
                     "bunks" => CheckBunks(frame),
+                    "vault" => CheckTrollCave(),
                     "copper" => CheckCopper(frame),
                     "map-dungeon" => CheckMapDungeon(frame),
                     "resident-cost" => CheckResidentCost(frame),
