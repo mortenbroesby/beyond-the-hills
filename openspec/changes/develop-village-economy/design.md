@@ -75,3 +75,13 @@ Use the existing staged Nordic timber frame, stone sill, shingle roof and Build 
 3. **Tavern** under proposed Hospitality after Joinery. Receive tables from the carpenter and serve surplus bread or smoked fish after reserving household supper. Let off-duty residents visit, meet newcomers and return for work. Test a visitor's journey and a shortage that closes service without increasing hunger. A brewery is optional later. No mandatory alcohol, personal spending or required visit.
 
 These are proposed recipes and effects. Compare paths and yields with the same seed before tuning. Keep each follow-up independently testable and expand its scenarios before coding.
+
+## Four village trades
+This supersedes the nursery building above. Under decisions 11–12, 15–20, 22, 24 and 27, reuse normal research, delivery gates, construction and Nordic timber models. Retain the current study that increases basic planting and extend it with a lodge. Add Joinery after sawing and Hospitality after Joinery. Link the hauling post to Handcarts. Keep private belongings out of every production order.
+
+1. Choose a completed cottage or tavern for a carpenter. Dispatch one spare plank, work at the bench, carry a table and seating set to that specific destination and show the furnishing. Recover the material if interrupted. Count furnished homes separately.
+2. Use a staffed hauling post to assign the existing dedicated crew, choose between mill deliveries and stocking the hall from racks and see their work. Hall deliveries supply building, crafting and fuel. Respect capacity, competing claims and interrupted trips.
+3. A furnished tavern may host a pair of free villagers. They walk there, share a surplus serving and return. Reserve household supper at service time. Count gatherings. No forced spending or mandatory attendance.
+4. Choose a managed planting area near a lodge and fir or birch. Reuse shared forest seed, visible growth stages and actual woodcutters. Birch grows faster with lower timber yield than fir. A worker must reach free ground and replant harvested plots. Protect existing plots and leave personal planting intact.
+
+Use the current palette and staged construction, workshop props, visible furniture loads and light birch foliage. Inspect phone and wide captures. No change of visual identity, new currencies, alcohol, standalone nursery or resin.
