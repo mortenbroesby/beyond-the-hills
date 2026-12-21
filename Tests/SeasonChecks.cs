@@ -72,7 +72,14 @@ static class SeasonChecks
         var tomorrow=t.WeatherTomorrow;
         Check(room.Place(18,Furnishing.Bed) && t.SleepUntilMorning(room,18) &&
             t.CurrentSeason==Season.Winter && t.SeasonDay==1 && t.WeatherToday==tomorrow &&
-            t.Hour==3 && t.MoonUp,"sleep through the first snowfall");
+            t.Hour==7 && t.Minute==0 && !t.MoonUp,"sleep through the first snowfall");
+        t.Day=50;
+        t.DayTick=10*20; // 04:00 after the calendar change
+        Check(t.SleepUntilMorning(room,18) && t.Day==50 && t.Hour==8 && t.Minute==0,"winter sunrise today");
+        t.Day=21;
+        t.DayTick=220*20; // 01:00 before the calendar change
+        Check(t.SleepUntilMorning(room,18) && t.Day==22 && t.Hour==7 && t.Minute==0,"summer wake after midnight");
+        Check(t.SleepUntilMorning(room,18) && t.Day==23 && t.Hour==7,"next morning at the cutoff");
         t=new Town();
         t.PackedSupper=true;
         t.SetStock(Good.Bread,4);

@@ -289,12 +289,17 @@ namespace Hills
 
         public bool AtDoor(Site house) => AtGate(house);
 
+        // The village day rolls over at 03:00, before Runa wakes.
+        bool WakeToday => Hour>=3 && Hour<Math.Max(7,SunriseHour);
+        public int WakeHour => Math.Max(7,WakeToday ? SunriseHour : TomorrowSunriseHour);
+
         public bool SleepUntilMorning(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || room.House.Kind!=Kind.Cottage ||
                 cell<0 || cell>=room.Cells || room.House.Floor[cell]!=Furnishing.Bed) return false;
-            int day=Day;
-            while(Day==day) Tick(.05f);
+            int wakeDay=WakeToday ? Day : Day+1;
+            int wakeTick=(WakeHour-3)*(DaySeconds*20/24);
+            while(Day<wakeDay || DayTick<wakeTick) Tick(.05f);
             return true;
         }
 
@@ -323,7 +328,7 @@ namespace Hills
         public int ClockMark => DayTick*144/(DaySeconds*20);
         public int Hour => (3+ClockMark/6)%24;
         public int Minute => ClockMark%6*10;
-        public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
+        public string Phase => DayTick < 80*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
         public bool SquareOpen, AstridWaiting, AstridWelcomed;
 

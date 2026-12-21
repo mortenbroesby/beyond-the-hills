@@ -150,7 +150,7 @@ Keep a controlled resident’s silhouette clear at every zoom. Use the portrait 
 | State | What to show |
 | --- | --- |
 | [Village](captures/VillagePlan.png) | Lead with Build and Road. Show planks, stone, bread and beds and a route to the current job. |
-| [Start as Runa](captures/ValleySetup.png) | Show difficulty and the choice between **I’ll build** and **Appoint mayor** together. Leave both construction choices unselected. Keep time and settings on the map at both scales. |
+| [Start in Village](captures/ValleySetup.png) | Show difficulty and the choice between **I’ll build** and **Appoint mayor** together. Leave both construction choices unselected. Keep time and settings on the map at both scales. |
 | [Inspection](captures/Workshop.png) | Selected subject, job, progress and relevant actions. For construction, show installed materials. |
 | [Resident](captures/ResidentWork.png) | Keep the portrait visible and one action prominent. Stow other tools in a drawer. Preview one square at a time. |
 | Inventory | Keep goods in transit separate from free stock at the hall. Show building costs during planning. |
