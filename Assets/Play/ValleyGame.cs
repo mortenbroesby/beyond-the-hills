@@ -174,6 +174,7 @@ namespace Hills
             site=index;
             furnitureTarget=0;
             hutCandidate=null;
+            builderPosition=0;
             crewSlot=0;
             staffingForest=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];

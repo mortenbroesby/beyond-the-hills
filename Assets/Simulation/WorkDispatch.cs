@@ -22,14 +22,15 @@ namespace Hills
             if(Priority>0) ResumeAppointment(Priority);
             for(int i=1;i<Sites.Count;i++)
                 if(i!=Priority) ResumeAppointment(i);
+            bool directed=DispatchProjects(scheduler);
             CollectBaskets();
             DispatchHall();
             DispatchTimber();
 
             if (!HallReady) Assign(0, scheduler);
-            if (Priority > 0) Assign(Priority, scheduler);
+            if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority) Assign(i, scheduler);
+                if (i != Priority && (!directed || Sites[i].Complete)) Assign(i, scheduler);
             StartVisit(scheduler);
         }
 
@@ -165,11 +166,22 @@ namespace Hills
                 s.Status = "Needs " + load;
                 return;
             }
+            if(!s.Complete && BuilderLimit>0 && ActiveBuilders>=BuilderLimit)
+            {
+                if(assigned==0) s.Status="Village crew busy";
+                return;
+            }
             if (free == null)
             {
                 if(assigned>0) return;
                 RecordOven(s,Oven.Labour);
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
+                return;
+            }
+            if(!s.Complete && index!=0 && (s.BlockedAtRevision==MapRevision || TravelTime(0,1,s.X,s.Z+1)<0))
+            {
+                s.BlockedAtRevision=MapRevision;
+                s.Status="No path to gate";
                 return;
             }
             if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
