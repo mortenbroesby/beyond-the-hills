@@ -41,3 +41,7 @@ Show what is waiting, moving and baking from the normal village camera. Retire t
 ## 4.2 Visible trades
 
 Follow the same evidence of work from shore, forest and quarry to hall, building site and forge. Remove permanent stock props that imply a delivery. Reduce the loaf in a carrier’s hands so it fits the arms.
+
+## 5.1 Workshop orders
+
+Let the player distinguish a missing worker from missing inputs or sufficient stock, then change the next production or hauling decision independently without recalling workers. Show today’s output and allow an optional stopping point.

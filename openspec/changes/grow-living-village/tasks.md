@@ -51,6 +51,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 ## 5. Priorities and stewardship
 - [ ] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.
+- [ ] 5.1a Separate labour, food and timber dispatch decisions and support optional workshop targets.
+- [ ] 5.1b Show today’s output, staff, blockers and controls in the inspector. Preserve same-build settings.
+- [ ] 5.1c Check competing orders, fallback, custody, recovery and both player layouts.
 - [ ] 5.2 Compare a shortage before and after intervention. Verify Liv can manage an unattended village and resume after override.
 
 ## 6. People, regions and magic

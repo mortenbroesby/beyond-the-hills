@@ -77,3 +77,9 @@ Decisions 12, 16, 17, 19 and 20. Use the existing gate inventories and worker lo
 ## 4.2 Visible trades
 
 Decisions 12, 16, 17, 19, 20 and 27. Use worker state, staged materials and actual local counts. Keep fish and quarried stone on direct deliveries. Show fresh fish at the hall, log inputs and ready boards at the mill, stone deliveries on sites and a charge at an operating furnace. Reuse the rig and clock for casting, chopping, quarrying and forging. Keep still poses with reduced motion. Scale bread only in hands. Leave rates, custody, personal mining and save data intact.
+
+## 5.1 Workshop orders
+
+Decisions 17, 19, 20 and 27. Reuse the Village inspector for completed woodcutters, sawmills, quarries, farms, windmills and bakeries. Show the current job or blocker, actual or appointed worker, output since dawn, stock and target. Keep the existing single labour preference, with a separate optional delivery preference for a workplace on a shared route. Prioritise waiting food pickups, eligible food receivers, sawmill log requests and timber sources within their queues. Keep nearest eligible food routing by default and respect existing post and staffing rules. Stone goes home directly without a shared queue.
+
+A target belongs to one site. Compare the main output against available public goods, or the local log rack for a woodcutter. Custom thresholds take precedence over labour preference, even for direct demand. They govern new work and inbound orders, leave live loads, completed output and existing batches alone, and resume below the threshold. They are soft targets, not reservations. Biscuit orders keep their existing separate recipe rules. Automatic restores the original two-stack, supper, rack and space rules. Preserve one saved economy, including validation, demolition and dawn.

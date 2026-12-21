@@ -300,3 +300,22 @@ Village work SHALL show real materials and distinguish work from travel without 
 #### Scenario: Bread fits the carrier
 - **WHEN** a worker takes a loaf and later carries another item
 - **THEN** the loaf sits between closer hands, bench loaves keep their size and other loads retain their own scale
+
+### Requirement: Independent workshop orders
+The Village inspector SHALL let the player see output, staffing, stock and blockers and change production and haul preferences independently.
+
+#### Scenario: Flour shortage
+- **WHEN** a bakery has delivery priority and a different workplace has production priority
+- **THEN** the next eligible flour shipment favours the bakery and the separate labour preference remains in force, with no redirection of committed loads
+
+#### Scenario: Pickup and timber queues
+- **WHEN** two sources await pickup or two sawmills need the same log
+- **THEN** prefer an eligible selected source or mill, falling back when paused, reserved or blocked
+
+#### Scenario: Enough stock
+- **WHEN** the chosen target is met
+- **THEN** the workshop reports the stop, accepts no new production order for that output, finishes committed work and releases ready goods, and resumes below target or on return to automatic rules
+
+#### Scenario: Save and dawn
+- **WHEN** a player restores the same build, removes a workplace or passes dawn
+- **THEN** preserve valid settings, reject malformed orders, keep preferences attached to surviving sites and reset daily production only at dawn
