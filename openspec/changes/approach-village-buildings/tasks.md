@@ -14,4 +14,6 @@ Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, 
 
 After integrating #98, the test selects the carpenter and submits the actual Enter inspector button. Both the nearby scenario and full Mac run passed at both sizes, including harvest, movement, room storage, sleep, save recovery, the cabin and trading. All 66 Release groups passed. Compared Assets and Tests on 2d9cd97 to the tested tree with no differences.
 
-- [ ] 1.4 Exercise the workplace page, return and entry without changing roles.
+- [x] 1.4 Exercise the workplace page, return and entry without changing roles.
+
+After review, repeated nearby at both sizes. The test submits Workplace, checks Suspend while still guiding Runa, goes back, and submits Enter for the same carpenter.

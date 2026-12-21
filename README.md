@@ -277,7 +277,7 @@ Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on d
 
 ### Go inside
 
-Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
+Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Tap a floorboard to walk, and use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
 
 The [hall and each warehouse](captures/VillageChest.png) start with six blue chests. Two in the hall are permanent. A [new cottage](captures/CottageFurnished.png) comes with two beds and a blue chest. The woodcutter and sawmill each get a blue chest too. Other workplaces start empty. You can [build a chest inside](captures/WorkshopInside.png) for one spare plank.
 

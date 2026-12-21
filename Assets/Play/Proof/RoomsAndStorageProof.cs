@@ -36,6 +36,12 @@ namespace Hills
                     Pick(world.View.WorldToScreenPoint(world.Ground(shop.X,shop.Z)+world.View.transform.up*1.15f));
                     if(site!=1) throw new Exception("Pick workshop");
                     RefreshScreen();
+                    SubmitMap(siteLayer.Q<Button>("Workplace"));
+                    ConsumeMapCommand();
+                    RefreshScreen();
+                    if(!town.GuidingHero || siteLayer.Q<Button>("Suspend")==null) throw new Exception("Workplace orders");
+                    Back();
+                    RefreshScreen();
                     var enter=siteLayer.Q<Button>("Enter");
                     if(enter==null || enter.text!="Enter Carpenter") throw new Exception("Nearby inspector");
                     SubmitMap(enter);
