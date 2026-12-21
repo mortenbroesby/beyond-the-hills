@@ -532,7 +532,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Build menu on a phone](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
 
-[Title](captures/Opening/Title.png) · [Phone title](captures/Opening/TitlePhone.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
+[Main menu](captures/Opening/Title.png) · [Phone menu](captures/Opening/TitlePhone.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
 Set `VALLEY_WHEEL_FRAMES=1` on a separate Mac player proof run to capture 40 frames of the sawmill at 20 simulation frames per second. The player exits after recording. Omit this option for the full check.
 
