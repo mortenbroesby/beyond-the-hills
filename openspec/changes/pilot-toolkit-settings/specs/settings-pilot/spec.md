@@ -18,3 +18,10 @@ The comparison SHALL retain title behavior and leave ordinary players unchanged.
 #### Scenario: Ordinary build
 - **WHEN** the trial define is absent
 - **THEN** no retained panel or comparison instrumentation is created
+
+### Requirement: Reviewable design refinement
+The pilot SHALL show a distinct hierarchy for sound, controls and play while retaining the established materials and actions.
+
+#### Scenario: Owner comparison
+- **WHEN** desktop and portrait captures are compared
+- **THEN** the candidate separates groups, keeps every option visible and presents a clear primary return action
