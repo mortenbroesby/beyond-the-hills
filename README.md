@@ -265,9 +265,24 @@ Work pauses overnight. Steering interrupts an approach. A load already on its wa
 
 **Try working in [free play](captures/FreeResident.png).** Choose **Hold** to garden by hand. If Runa has already found seed, use **Sow** directly. Otherwise tap **Find seeds** and **Gather**. Choose **Sow** and tap the ground to adjust the preview. **Plant** starts the walk and costs one seed on arrival. Steer away before arrival to cancel without spending a seed.
 
-**Grow a pair.** Tap **Seeds** to switch between grain, fir, harvest and gathering. [**Plant + next**](captures/FieldNext.png) previews an adjacent bed after planting one seed. Confirm the second bed or cancel for free. Tap a crop to inspect it. Once the ears turn gold, [**Harvest**](captures/FieldRipe.png) starts a single delivery.
+**Sow a row.** Tap [**Seeds**](captures/SeedChoices.png) and **Hoe a row**. Choose the first square and confirm to prepare up to three clear squares along the grid. Hoeing costs no seed. Choose **Crops**, pick a variety and tap [**Sow 3**](captures/PreparedRow.png) to plant the row. The count shrinks with available seed and prepared ground. Walk away to stop. Finished squares stay planted. **Plant** also works on a single unprepared square.
 
-A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fresh fish, then smoked portions, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+Each crop costs one seed. Wheat and barley share grain seed with village farms. Runa starts with three mixed seeds and finds two more in each wild patch. Tap a [ripe crop](captures/TurnipRow.png) and **Harvest** to bring it home, or choose **Harvest** as Runa's work focus. Each delivery returns one matching seed.
+
+| Crop | Seed | Time at 1× | Delivery |
+| --- | --- | --- | --- |
+| Turnip | Mixed | 18s | One supper portion |
+| Herbs | Mixed | 30s | One remedy for a hungry villager |
+| Wheat | Grain | 36s | One grain for the mill |
+| Flax | Mixed | 54s | One blanket for a villager without a bed |
+| Barley | Grain | 72s | One grain for the mill |
+| Potato | Mixed | 90s | Four supper portions |
+
+At dawn a matching remedy or blanket postpones one warning or departure. It leaves the need for food or housing in place. These are trial values. The farm crew continues to manage its own grain beds.
+
+**Grow a pair.** Switch between crops, fir, harvest and gathering from the planting bar. [**Plant + next**](captures/FieldNext.png) previews an adjacent bed after planting one seed. Confirm the second bed or cancel for free. Tap a crop to inspect it. Once the ears turn gold, [**Harvest**](captures/FieldRipe.png) starts a single delivery.
+
+A day lasts 4 minutes 48 seconds at 1×. Supper is 3 minutes 24 seconds after dawn. Timers show durations at 1×. Open the [day report](captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store or unlocks biscuits. For every unpacked meal the hall serves fresh fish, smoked portions, berries and roots, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can inspect a visitor without stopping their walk.
 
@@ -438,7 +453,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 

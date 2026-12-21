@@ -181,7 +181,7 @@ namespace Hills
             Label(x,y+141,width,28,$"{hallGood}   ·   {spare} free   ·   {w.Count(hallGood)} packed",16,true,Gold);
             string hint=amount==0 && w.Room(hallGood)==0 ? "No room for this item" :
                 hallGood==Good.Plank && spare<town.Available(hallGood) ? "Reserved planks stay at the hall" :
-                $"Seeds   ·   {town.GrainSeeds} grain   ·   {town.FirSeeds} fir";
+                $"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir";
             Label(x,y+167,width,26,hint,15);
             float half=(width-6)/2;
             if(Button(x,y+195,half,"Take one",false,amount>0,16)) Take(w,false);

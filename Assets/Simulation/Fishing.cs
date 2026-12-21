@@ -50,6 +50,7 @@ namespace Hills
             if(w.Task!=Work.Manual || !Shore(Parent(Fine(w.X)),Parent(Fine(w.Z)),14,out int x,out int z)) return false;
             Independent=false;
             HasTarget=HeadingUnderground=PackHarvest=false;
+            RowLeft=0;
             ChopTicks=0;
             Tool=PlotKind.Walk;
             StartCast(w,-1,x,z);

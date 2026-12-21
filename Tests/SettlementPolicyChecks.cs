@@ -19,10 +19,12 @@ static class SettlementPolicyChecks
         grain.Count=grain.Limit;
         Check(!SlotInventory.AddStack(slots,grain) && slots[0].Count==1,"Reject overflow without changes");
 
-        var supper=SupperPlan.Serve(7,1,2,1,1,false);
+        var supper=SupperPlan.Serve(7,1,2,1,0,1,false);
         Check(supper.Served==6 && supper.Loaves==1 && supper.Fruit==1,"One loaf feeds two");
-        supper=SupperPlan.Serve(3,3,3,3,3,true);
-        Check(supper.Served==3 && supper.Fish+supper.Smoked+supper.Fruit+supper.Loaves==0,
+        supper=SupperPlan.Serve(7,1,2,1,4,1,false);
+        Check(supper.Served==7 && supper.Roots==3 && supper.Loaves==0,"Use only needed roots after fruit");
+        supper=SupperPlan.Serve(3,3,3,3,3,3,true);
+        Check(supper.Served==3 && supper.Fish+supper.Smoked+supper.Fruit+supper.Roots+supper.Loaves==0,
             "Packed supper spends no stores");
 
         var progress=new int[StudyRules.Count];

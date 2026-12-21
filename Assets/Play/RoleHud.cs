@@ -81,7 +81,7 @@ namespace Hills
             if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(CanTurnMap)
             {
-                float row=H-(SeedBar ? 227 : tending ? 175 : narrow ? 268 : 71);
+                float row=H-(choosingCrop && SeedBar ? 280 : SeedBar ? 227 : tending ? 175 : narrow ? 268 : 71);
                 TurnKey(!tending && narrow ? 18 : W-(tending ? 142 : 244),row,-1);
                 TurnKey(!tending && narrow ? 76 : W-(tending ? 84 : 188),row,1);
             }
