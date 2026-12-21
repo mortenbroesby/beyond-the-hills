@@ -166,7 +166,7 @@ namespace Hills
             if (find != null) return "Gather the wild seeds first";
             Plot tree = TreeAt(x,z);
             if (tool == PlotKind.Fell)
-                return tree == null ? "Choose a managed fir" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
+                return tree == null ? "Choose a managed tree" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
             if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
             if (tool == PlotKind.Plant && GrainSeeds <= 0) return "No grain seeds left";
             if (tool == PlotKind.Sapling && FirSeeds <= 0) return "No fir seeds left";

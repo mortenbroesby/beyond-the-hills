@@ -20,11 +20,11 @@ Keep staffed time as the initial cost. A generic currency would hide which resid
 | --- | --- | --- |
 | Craft and learning | Workshop practice → Apprenticeship → Library studies | Fisher hut, skill sharing, then a second queued study |
 | Food | Improved milling → Fish smoking → Crop rotation | Extra flour, preserved fish, then soil recovery |
-| Forestry | Efficient sawing → Tree nursery | Extra planks and warehouse, then planned replacement stands |
+| Forestry | Efficient sawing → Forestry | Extra planks and warehouse, then planned replacement stands |
 | Engineering | Handcarts → Water power | Larger loads, then river machinery |
 | Commerce | Market records → Caravan planning | Standing orders, then regional routes |
 
-Trial a smokehouse, nursery and cart workshop as the first new buildings. Keep ordinary fishing, planting, inland milling and the four-loaf biscuit unlock accessible under their existing rules. A coastal find, an experienced fisher, a visiting craftsperson or a purchased manuscript may reveal smoking early. Study alone must suffice inland. Show who taught whom. Consider 40–60 topics only if trials show distinct choices, including later medicine, irrigation, livestock, advanced joinery and navigation.
+Trial a smokehouse, forester’s lodge and hauling post as the first new buildings. Keep ordinary fishing, planting, inland milling and the four-loaf biscuit unlock accessible under their existing rules. A coastal find, an experienced fisher, a visiting craftsperson or a purchased manuscript may reveal smoking early. Study alone must suffice inland. Show who taught whom. Consider 40–60 topics only if trials show distinct choices, including later medicine, irrigation, livestock, advanced joinery and navigation.
 
 ## Following a load
 
@@ -68,16 +68,8 @@ Use the current production catalog for names, jobs and construction stone. Keep 
 
 Use the existing staged Nordic timber frame, stone sill, shingle roof and Build portraits. Differentiate a low smoke-dark kiln with brick firebox, stacked roundwood and charcoal from an open red smithy with tall stone chimney, anvil and iron bars. Route a locked card to the study. Keep cooking and smelting out of the day report. This trial uses the existing paths via the hall. Direct kiln-to-smithy dispatch is a later logistics comparison. Revert the pair together if the second route displaces the basic forge.
 
-### Follow-up buildings in order
-
-1. **Tree nursery** under Tree nursery research. Preserve basic and six-fir forestry. Give a staffed nursery a local bed for raising a seed into a seedling that can be transplanted with a head start. Compare the first mature fir with direct sowing. Show occupied beds and a real delivery to an enabled forester. A closed crossing leaves the seedling recoverable. No automatic planting on occupied or player-reserved ground.
-2. **Carpenter** under proposed Joinery after Efficient sawing. Turn spare planks into tables and benches delivered to named homes or a tavern. Start with one furniture order. Protect timber needed to restart production. A cancelled furnishing job returns its load. Compare an occupied furnished home with an otherwise identical one before tuning comfort.
-3. **Tavern** under proposed Hospitality after Joinery. Receive tables from the carpenter and serve surplus bread or smoked fish after reserving household supper. Let off-duty residents visit, meet newcomers and return for work. Test a visitor's journey and a shortage that closes service without increasing hunger. A brewery is optional later. No mandatory alcohol, personal spending or required visit.
-
-These are proposed recipes and effects. Compare paths and yields with the same seed before tuning. Keep each follow-up independently testable and expand its scenarios before coding.
-
 ## Four village trades
-This supersedes the nursery building above. Under decisions 11–12, 15–20, 22, 24 and 27, reuse normal research, delivery gates, construction and Nordic timber models. Retain the current study that increases basic planting and extend it with a lodge. Add Joinery after sawing and Hospitality after Joinery. Link the hauling post to Handcarts. Keep private belongings out of every production order.
+This replaces the standalone nursery proposal. Under decisions 11–12, 15–20, 22, 24 and 27, reuse normal research, delivery gates, construction and Nordic timber models. Retain the current study that increases basic planting and extend it with a lodge. Add Joinery after sawing and Hospitality after Joinery. Link the hauling post to Handcarts. Keep private belongings out of every production order.
 
 1. Choose a completed cottage or tavern for a carpenter. Dispatch one spare plank, work at the bench, carry a table and seating set to that specific destination and show the furnishing. Recover the material if interrupted. Count furnished homes separately.
 2. Use a staffed hauling post to assign the existing dedicated crew, choose between mill deliveries and stocking the hall from racks and see their work. Hall deliveries supply building, crafting and fuel. Respect capacity, competing claims and interrupted trips.

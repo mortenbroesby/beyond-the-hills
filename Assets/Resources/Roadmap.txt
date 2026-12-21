@@ -74,15 +74,25 @@ Turn to Practical skills in Village knowledge. Each study takes 48 seconds of st
 
 After milling, learn Fish smoking. Choose Fish smoking at the fisher hut or View recipe in the learned study. Smoke one batch spends two fresh fish and a hall log for three supper portions. Fresh fish go first, then smoked portions and finally bread. Leftover portions keep for another day.
 
-After sawing, learn Tree nursery. Foresters with seeds and clear ground can tend six firs instead of three. Turn the forester off at the woodcutter to handle planting yourself.
+After sawing, learn Forestry. Woodcutters with seeds and clear ground can tend six trees instead of three. Turn the forester off at the woodcutter to handle planting yourself.
 
 ### Two iron from one log
 For your first iron, take two ore and one log to the hall forge. To save timber, learn Metalworking after Workshop practice. Choose View both workshops. The charcoal kiln and blacksmith each cost a plank and a stone.
 
 Choose Fire kiln to turn one hall log into two charcoal. Once the worker brings them back, choose Smelt iron at the blacksmith. Each order takes two ore and one charcoal. With four ore you can order twice on the same log.
 
-### Further plans
-We plan to grow seedlings at a dedicated tree nursery and send them to foresters. A carpenter could turn spare planks into furniture for homes and benches for a tavern. The tavern would serve spare food after supper. These three buildings are still on the drawing board.
+### Plant a working woodland
+Forestry opens the forester’s lodge. Choose a fir or birch grove, tap explored ground 3–7 tiles away and confirm the square. A forester plants free spaces one at a time using the village’s fir seeds. A woodcutter can harvest the trees, leaving room to replant.
+
+Birch gives a quick log. A lodge fir takes twice as long and gives two logs. A second worker picks up the extra section for the hall.
+
+### Choose where logs go
+Handcarts opens the hauling post. Choose Mill runs for the existing sawmill route or Hall first to collect rack logs for shared use. Adjust the dedicated crew at the post. A cart can bring two logs if both are free.
+
+### Gather around a table
+After Efficient sawing, open Trades in Village knowledge. Learn Joinery and build a carpenter. Choose a cottage or tavern by number, then order a table and seats for one spare plank. Watch the worker carry the set to the terrace.
+
+Hospitality follows Joinery. Build a tavern and furnish it, then invite two free neighbours to share a loaf. They meet before supper and eat only if there is still enough bread for everyone at home.
 
 ## Roads, rivers and crossings
 ### A shortcut you can see

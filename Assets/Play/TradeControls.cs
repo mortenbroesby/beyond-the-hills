@@ -48,8 +48,8 @@ namespace Hills
                 if(Button(x,y+94,48,"−",false,town.Haulers>0)) town.Haulers--;
                 Label(x+48,y+94,220,44,$"Dedicated haulers · {Min(town.Haulers,town.HaulerLimit)}",17,true,Gold);
                 if(Button(x+268,y+94,48,"+",false,town.Haulers<town.HaulerLimit)) town.Haulers++;
-                if(Button(x,y+150,155,"Mills first",!s.SupplyHall)) s.SupplyHall=false;
-                if(Button(x+161,y+150,155,"Hall first",s.SupplyHall)) s.SupplyHall=true;
+                if(Button(x,y+150,155,"Mill runs",!s.SupplyHall,!s.Suspended)) s.SupplyHall=false;
+                if(Button(x+161,y+150,155,"Hall first",s.SupplyHall,!s.Suspended)) s.SupplyHall=true;
             }
             if(s.Kind==Kind.Tavern)
             {

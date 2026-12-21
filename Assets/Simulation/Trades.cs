@@ -1,5 +1,3 @@
-using System;
-
 namespace Hills
 {
     public partial class Town
@@ -18,19 +16,21 @@ namespace Hills
         public bool NeedsFurniture(Site s) => s.Complete && !s.Suspended && !s.Furnished &&
             (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !Workers.Exists(w=>ForHouse(w,s));
 
-        public string FurnitureIssue(int index)
+        public string FurnitureIssue(int index) => FurnitureIssue(index,out _);
+
+        string FurnitureIssue(int index,out Worker free)
         {
+            free=null;
             if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Carpenter ||
                 !Sites[index].Complete || Sites[index].Suspended) return "Shop closed";
             if(SparePlanks<1) return "Need a spare plank";
-            if(!new WorkerScheduler(this).TryStaff(index,out var free,out _)) return "Order in progress";
+            if(!new WorkerScheduler(this).TryStaff(index,out free,out _)) return "Order in progress";
             return free==null?"Need a free worker":"";
         }
 
         public bool OrderFurniture(int index,int target)
         {
-            if(target<=0 || target>=Sites.Count || !NeedsFurniture(Sites[target]) || FurnitureIssue(index)!="") return false;
-            new WorkerScheduler(this).TryStaff(index,out var w,out _);
+            if(target<=0 || target>=Sites.Count || !NeedsFurniture(Sites[target]) || FurnitureIssue(index,out var w)!="") return false;
             Take(Good.Plank,1);
             w.Cargo=Good.Plank;
             w.PickupX=Sites[target].X;
@@ -179,6 +179,9 @@ namespace Hills
                 if(FurnitureTrip(w))
                 {
                     if(s.Kind!=Kind.Carpenter || w.Cargo!=Good.Plank ||
+                        (w.Task==Work.Joinery ? w.Timer<=0 || w.Timer>120 : w.Timer!=0) ||
+                        Workers.Exists(v=>v!=w && FurnitureTrip(v) && (v.SiteIndex==w.SiteIndex ||
+                            (v.PickupX==w.PickupX && v.PickupZ==w.PickupZ))) ||
                         !Sites.Exists(h=>ForHouse(w,h) && h.Complete && !h.Suspended && !h.Furnished &&
                             (h.Kind==Kind.Cottage || h.Kind==Kind.Tavern))) return false;
                 }

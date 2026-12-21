@@ -2911,13 +2911,18 @@ namespace Hills
                         Shot("Tavern");
                         return;
                     case 513:
+                        SelectSite(2,true);
+                        FrameWorkshop(5,0,3.2f);
+                        Shot("TavernGuests");
+                        return;
+                    case 514:
                         Advance(15);
                         town.Sites[3].SupplyHall=true;
                         SelectSite(3,true);
                         FrameWorkshop(0,-5,3.2f);
                         Shot("HaulingPost");
                         return;
-                    case 514:
+                    case 515:
                         BeginValley();
                         town.Trees.Clear();
                         SeedStudy(Study.Sawing);
@@ -2935,7 +2940,7 @@ namespace Hills
                         toast="";
                         Shot("GrovePlan");
                         return;
-                    case 515:
+                    case 516:
                         ConfirmTool();
                         Advance(70);
                         if(!town.Trees.Exists(t=>t.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet)
@@ -2945,12 +2950,12 @@ namespace Hills
                         toast="";
                         Shot("Forester");
                         return;
-                    case 516:
+                    case 517:
                         Deselect();
                         FrameWorkshop(-5,-3,4);
                         Shot("Birches");
                         return;
-                    case 517:
+                    case 518:
                         Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
                         if(playerError) throw new Exception("Unity reported an error during the player proof");
                         Debug.Log("VALLEY PASS "+age); Application.Quit(); return;

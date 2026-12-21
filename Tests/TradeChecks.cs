@@ -58,6 +58,21 @@ static class TradeChecks
         t.Sites[3].SupplyHall=true;
         Wait(t,()=>t.Available(Good.Log)==3,"Rack to hall");
         Check(shed.Logs==0 && t.ValidTrades(),"No phantom timber");
+        t.Haulers=3;
+        t.Stock[(int)Good.Log]=t.BinLimit-1;
+        shed.Stores[(int)Good.Log]=4;
+        Wait(t,()=>t.Workers.Exists(w=>w.Task==Work.FetchHall),"Post collects a final load");
+        Check(t.Workers.FindAll(w=>w.Task==Work.FetchHall).Count==1,"Reserve the last storage slot once");
+        t.Suspend(3);
+        t.Tick(6);
+        Check(shed.Logs==4 && t.Available(Good.Log)==t.BinLimit-1,"Paused post releases rack");
+        t.Suspend(3);
+        Wait(t,()=>t.Available(Good.Log)==t.BinLimit,"Fill last slot");
+        Check(shed.Logs==3 && t.Carried(Good.Log)==0,"No second log beyond capacity");
+        t.Stock[(int)Good.Plank]=4;
+        Check(t.OrderFurniture(1,4),"Order cottage furniture");
+        Wait(t,()=>t.Sites[4].Furnished,"Furnish cottage");
+        Check(t.FurnishedHomes==1 && t.ValidTrades(),"Count furnished homes separately");
         Console.WriteLine("Passed furniture custody, supper reserve, tavern gathering and staffed hall hauling.");
     }
 }

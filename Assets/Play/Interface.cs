@@ -478,6 +478,8 @@ namespace Hills
                     "Haul · "+string.Join(", ",crew.ConvertAll(w=>w.Name)) : $"Village haulers · {crew.Count}";
                 activity+="\n"+names;
             }
+            if(s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended)
+                activity=$"Logs · Hall {town.Available(Good.Log)} · In transit {town.Carried(Good.Log)}";
             if(s.Kind==Kind.Cottage && s.Furnished) activity="Furnished · Table and seats";
             if(s.Kind==Kind.School && s.Complete)
             {
