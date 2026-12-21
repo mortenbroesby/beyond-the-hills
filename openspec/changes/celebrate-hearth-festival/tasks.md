@@ -3,7 +3,7 @@
 - [x] 1.1 Characterise service, work, interrupted gatherings, warning relief, recovery and replay.
 - [x] 1.2 Implement benefits, personal participation and household explanations. Verify both player sizes and roles.
 - [x] 1.3 Run matched controls, replay, simulation and OpenSpec. Update evidence and roadmap.
-- [ ] 1.4 Verify review and live browser checks.
+- [x] 1.4 [#166](https://github.com/mortenbroesby/beyond-the-hills/pull/166) reviewed and verified live in v191. Both roles opened Comfort in desktop and simulated phone browsers.
 
 ## Stage 5b evidence
 

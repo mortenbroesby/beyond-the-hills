@@ -685,6 +685,59 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckTimber(int step)
+        {
+            void Preview(Kind kind,int x,int z,bool valid=true)
+            {
+                PlaceMode(kind);
+                target=new Vector2Int(x,z);
+                PreviewPlan(target.Value);
+                FrameWorkshop(x,z,4);
+                if(town.CanPlace(kind,x,z)!=valid) throw new Exception("Timber plot "+target);
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginValley(false);
+                    Village();
+                    Preview(Kind.Woodcutter,-7,4);
+                    if(town.TreeDistance(-7,4,0)<0) throw new Exception("Find mature tree");
+                    Shot("Trees");
+                    break;
+                case 2:
+                    town.SetStock(Good.Log,1);
+                    Preview(Kind.Sawmill,5,4);
+                    if(town.SawTicks(5,4)!=60) throw new Exception("Wrong machine");
+                    Shot("Wheel");
+                    break;
+                case 3:
+                    ExecuteMap(MapCommand.RotatePlan,0);
+                    if(town.LogDistance(5,4,planFacing).distance!=7) throw new Exception("Turn toward hall");
+                    Shot("Turn");
+                    break;
+                case 4:
+                    Preview(Kind.Sawmill,3,0);
+                    Shot("Treadle");
+                    break;
+                case 5:
+                    if(town.Available(Good.Log)!=1 || town.Sites.Count!=1) throw new Exception("Spent logs");
+                    town.SetStock(Good.Log,0);
+                    Shot("Empty");
+                    break;
+                case 6:
+                    Preview(Kind.Sawmill,5,0,false);
+                    Shot("Bridge");
+                    break;
+                case 7:
+                    Map();
+                    if(town.Sites.Count!=1 || tool==Tool.Place) throw new Exception("Cancel plot");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOrientation(int step)
         {
             if(step==1)
@@ -816,6 +869,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "timber" => (0,8),
                 "orientation" => (0,26),
                 "hall" => (0,10),
                 "pacing" => (0,9),
@@ -981,6 +1035,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "timber" => CheckTimber(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),
                     "trade-shift" => CheckTradeShift(frame-1802),

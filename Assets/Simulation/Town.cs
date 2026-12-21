@@ -534,6 +534,34 @@ namespace Hills
 
         public int GroveTarget => Learned(Study.Nursery) ? 6 : 3;
 
+        Plot CutTarget(int cx,int cz)
+        {
+            Plot closest = null;
+            int best = int.MaxValue;
+            foreach (Plot tree in Trees)
+            {
+                int x = Parent(tree.GX), z = Parent(tree.GZ);
+                int distance = Math.Abs(x-cx) + Math.Abs(z-cz);
+                if (!tree.Ripe || distance >= best || AcrossRiver(x,z) || Claimed(x,z)) continue;
+                best = distance;
+                closest = tree;
+            }
+            return closest;
+        }
+
+        public int TreeDistance(int x,int z,int facing)
+        {
+            var tree=CutTarget(x,z);
+            if(tree==null || !Known(Parent(tree.GX),Parent(tree.GZ))) return -1;
+            return Math.Abs(Parent(tree.GX)-GateX(x,facing))+Math.Abs(Parent(tree.GZ)-GateZ(z,facing));
+        }
+
+        public int SawTicks(int x,int z)
+        {
+            int ticks=ProductionCatalog.Batch(Good.Plank).Ticks;
+            return MillBank(x,z)==0 ? ticks : ticks*3/4;
+        }
+
         bool ForestJob(Site shed, Worker worker)
         {
             void Send(Work task, int x, int z)
@@ -560,16 +588,7 @@ namespace Hills
                             return true;
                         }
 
-            Plot closest = null;
-            int best = int.MaxValue;
-            foreach (Plot tree in Trees)
-            {
-                int x = Parent(tree.GX), z = Parent(tree.GZ);
-                int distance = Math.Abs(x-shed.X) + Math.Abs(z-shed.Z);
-                if (!tree.Ripe || distance >= best || AcrossRiver(x,z) || Claimed(x,z)) continue;
-                best = distance;
-                closest = tree;
-            }
+            Plot closest=CutTarget(shed.X,shed.Z);
             if (closest == null) return false;
             Send(Work.Chop,Parent(closest.GX),Parent(closest.GZ));
             return true;
@@ -745,7 +764,8 @@ namespace Hills
                     if (s.Ready != Good.None) { Collect(w, s); return; }
                     var recipe = ProductionCatalog.Batch(w.Product);
                     if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                    w.Timer = s.Kind==Kind.Quarry ? w.QuarryTicks(recipe.Ticks) : recipe.Ticks;
+                    w.Timer = s.Kind==Kind.Quarry ? w.QuarryTicks(recipe.Ticks) :
+                        w.Product==Good.Plank ? SawTicks(s.X,s.Z) : recipe.Ticks;
                 }
                 w.Task = Work.Processing;
                 w.Timer = VillageWork(w,w.Timer);
