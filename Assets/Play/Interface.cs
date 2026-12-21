@@ -465,6 +465,13 @@ namespace Hills
                 }
             }
             bool woodland=s.Complete && s.Kind is Kind.Woodcutter or Kind.Forester;
+            bool foodWorkshop=s.Complete && s.Kind is Kind.Windmill or Kind.Bakery;
+            if(foodWorkshop && town.HutWorker(s) is Worker cook)
+            {
+                var current=town.Workers.Find(w=>w.SiteIndex==site && w.Task is Work.Out or Work.Processing);
+                activity=current!=null && current!=cook ? current.Name+" finishing\nNext · "+cook.Name :
+                    cook.Name+" · "+activity;
+            }
             if(woodland && town.HutWorker(s) is Worker appointed && !activity.StartsWith(appointed.Name+" · "))
                 activity=appointed.Name+" · "+activity;
             if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
@@ -501,7 +508,7 @@ namespace Hills
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
-            if(woodland && staffingForest && !s.Suspended) { ForestStaffing(s,x,y); return; }
+            if((woodland || foodWorkshop) && staffingWorkshop && !s.Suspended) { WorkshopStaffing(s,x,y); return; }
             if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
 
             if(s.Complete && Town.Furnace(s.Kind))
@@ -587,14 +594,15 @@ namespace Hills
                 return;
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
-            if(Button(x,y+200,(bakery || farm)?110:316,"Demolish",destructive:true)) Open(Panel.Remove);
+            if(Button(x,y+200,(foodWorkshop || farm)?110:316,"Demolish",destructive:true)) Open(Panel.Remove);
             if(farm)
             {
                 if(Button(x+116,y+200,72,"Staff",false,!s.Suspended,16)) staffingFarm=true;
                 if(Button(x+194,y+200,122,s.SowFirst?"Sow first":"Harvest first",s.SowFirst,size:15))
                     s.SowFirst=!s.SowFirst;
             }
-            if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
+            if(foodWorkshop && Button(x+116,y+200,bakery?72:200,"Staff",false,!s.Suspended,16)) staffingWorkshop=true;
+            if(bakery && Button(x+194,y+200,122,town.Recipe?"Biscuits · "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe,15))
                 town.BakeBiscuits=!town.BakeBiscuits;
         }
 

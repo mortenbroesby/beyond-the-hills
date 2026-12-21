@@ -178,3 +178,22 @@ Players SHALL be able to manage one construction crew across the camp, hall and 
 #### Scenario: An unreachable gate
 - **WHEN** a queued building has no walkable route to its gate
 - **THEN** it waits without booking a new load or loan, explains the blockage and lets the next feasible project proceed
+
+### Requirement: Millers and bakers
+The village SHALL allow independent optional miller and baker appointments on completed active windmills and bakeries.
+
+#### Scenario: Name or release a worker
+- **WHEN** a player opens Staff at either workplace
+- **THEN** they can see the appointment and current work, choose an eligible neighbour or restore automatic staffing while keeping priority, suspension, demolition and bakery recipe controls
+
+#### Scenario: Work and rest
+- **WHEN** the appointment is resting or busy, ingredients are missing or output is full
+- **THEN** the site reports the blockage without charging another batch, and resumes with the appointed worker when possible
+
+#### Scenario: Change shifts
+- **WHEN** a worker is replaced or released with a load or batch in progress
+- **THEN** existing work and goods remain with the current worker, including across same-build restore, and the next order follows the new setting
+
+#### Scenario: Staffing safety
+- **WHEN** a villager leaves or a site is suspended
+- **THEN** the appointment clears, and conflicting, impossible or foreign-build appointments cannot be restored

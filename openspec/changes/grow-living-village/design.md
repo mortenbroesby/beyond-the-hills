@@ -53,3 +53,7 @@ Decisions 17, 19, 20 and 27. The camp grows into the hall and employs a shared c
 Site priorities affect future labour and material orders. Leave default starts and unmodified production order intact. Prefer the earliest eligible project at each tier, with per-site crew and material checks before each order. Give blocked sites a reason and keep existing cancellation and physical returns. A staffing change alone never pulls cargo out of someone's hands.
 
 Check gate reachability before a new construction order spends goods. Reuse village route costs. The site can retry a blocked route when the map changes. Keep a worker already on a journey responsible for its load.
+
+## 1.3e Mill and bakery staff
+
+Decisions 17, 19, 20 and 27. Use the same single workplace appointment and roster exclusions as forestry. Give a named worker the next available order after their existing duty or rest. An occupied site retains its worker and batch until handoff. Keep the existing processing, stock checks and oven accounting. Allow automatic staffing again at either building. No direct villager takeover.

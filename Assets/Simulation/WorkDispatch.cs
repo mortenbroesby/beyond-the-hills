@@ -17,7 +17,7 @@ namespace Hills
                 var hut=Sites[i];
                 if(hut.HutFace<0 && hut.HarvestFace<0) return;
                 if(hut.Kind==Kind.Fishery) StaffHut(hut,i,HutWorker(hut));
-                if(hut.Kind is Kind.Woodcutter or Kind.Forester or Kind.Farm) Assign(i,scheduler,true);
+                if(hut.Kind is Kind.Woodcutter or Kind.Forester or Kind.Farm or Kind.Windmill or Kind.Bakery) Assign(i,scheduler,true);
             }
             if(Priority>0) ResumeAppointment(Priority);
             for(int i=1;i<Sites.Count;i++)
@@ -122,7 +122,12 @@ namespace Hills
                 var named=HutWorker(s);
                 free=named?.Task==Work.Idle ? named : null;
                 if(s.Kind==Kind.Woodcutter && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
-                if(free==null) { s.Status="Finishing another job"; return; }
+                if(free==null)
+                {
+                    RecordOven(s,Oven.Labour);
+                    s.Status=named?.Task is Work.Rest or Work.Sleeping ? "Resting" : "Finishing another job";
+                    return;
+                }
             }
             if(s.Complete && s.Kind==Kind.Forester) { StaffGrove(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Carpenter) { s.Status=free==null?"Waiting for a worker":"Ready for an order"; return; }
