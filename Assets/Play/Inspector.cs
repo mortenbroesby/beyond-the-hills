@@ -20,10 +20,17 @@ namespace Hills
 
             int goal=s.StockTarget;
             int limit=s.Kind==Kind.Woodcutter ? Site.LogCapacity : 2*ProductionCatalog.Item(output).Stack;
-            string target=goal>0 ? goal.ToString() : first && s.Kind!=Kind.Woodcutter ? "Until full" : "Auto · "+limit;
-            SiteButton(MapCommand.StockTarget,x,y+172,48,"−",enabled:goal>0,arg:goal==Site.LogCapacity ? 16 : goal/2);
+            bool unlimited=goal==0 && first && s.Kind!=Kind.Woodcutter;
+            string target=goal>0 ? goal.ToString() : unlimited ? "Until full" : "Auto · "+limit;
+            // Step to either side of the displayed amount, including non-power-of-two defaults.
+            int shown=goal>0 ? goal : unlimited ? s.MaxTarget+1 : limit;
+            int lower=1;
+            while(lower*2<shown) lower*=2;
+            int higher=lower*2;
+            if(higher==shown) higher*=2;
+            SiteButton(MapCommand.StockTarget,x,y+172,48,"−",enabled:shown>1,arg:lower);
             Label(x+50,y+172,216,44,"Target · "+target,16,true);
-            SiteButton(MapCommand.StockTarget,x+268,y+172,48,"+",enabled:goal<s.MaxTarget,arg:goal==0 ? 1 : Min(s.MaxTarget,goal*2));
+            SiteButton(MapCommand.StockTarget,x+268,y+172,48,"+",enabled:shown<s.MaxTarget,arg:Min(s.MaxTarget,higher));
             SiteButton(MapCommand.StockTarget,x,y+221,155,"Auto target",enabled:goal>0,size:16);
             SiteButton(MapCommand.DoneOrders,x+161,y+221,155,"Done",true);
         }

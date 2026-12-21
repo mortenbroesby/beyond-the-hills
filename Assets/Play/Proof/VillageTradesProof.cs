@@ -43,20 +43,21 @@ namespace Hills
                 case 2:
                     paused=true;
                     int tick=town.DayTick;
-                    Press(MapCommand.Priority);
                     Press(MapCommand.StockTarget,"+");
-                    Press(MapCommand.StockTarget,"+");
+                    if(town.Sites[1].StockTarget!=64) throw new Exception("Raise automatic flour target");
+                    Press(MapCommand.StockTarget,"Auto target");
                     Press(MapCommand.StockTarget,"−");
+                    if(town.Sites[1].StockTarget!=32) throw new Exception("Lower automatic flour target");
+                    Press(MapCommand.Priority);
                     Press(MapCommand.DoneOrders);
                     SelectSite(2,true);
                     FrameWorkshop(-4,-1,3);
                     Press(MapCommand.Orders);
                     Press(MapCommand.HaulFirst);
-                    Press(MapCommand.StockTarget,"+");
-                    Press(MapCommand.StockTarget,"+");
+                    for(int i=0;i<4;i++) Press(MapCommand.StockTarget,"−");
                     Advance(1);
                     if(town.DayTick!=tick || town.Priority!=1 || town.HaulPriority!=2 ||
-                        town.Sites[1].StockTarget!=1 || town.Sites[2].StockTarget!=2 || !Save())
+                        town.Sites[1].StockTarget!=32 || town.Sites[2].StockTarget!=2 || !Save())
                         throw new Exception("Paused orders");
                     Shot("HaulFirst");
                     break;
