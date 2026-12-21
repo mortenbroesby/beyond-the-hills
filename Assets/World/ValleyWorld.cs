@@ -137,6 +137,7 @@ namespace Hills
             Gardens(delta,reduced);
             Buildings();
             StackLogs(delta,reduced);
+            ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
             Animate(delta,reduced);

@@ -121,8 +121,13 @@ namespace Hills
                 case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill: Stock(Good.Plank,1); break;
                 case Kind.Quarry: Stock(Good.Stone,-1); break;
-                case Kind.Farm: FieldRows(house,site); break;
-                case Kind.Windmill: Stock(Good.Grain,1); break;
+                case Kind.Farm: FieldRows(house,site); AddShelf(house,site,false); break;
+                case Kind.Hall:
+                case Kind.Bakery:
+                case Kind.Windmill:
+                    AddShelf(house,site,true);
+                    AddShelf(house,site,false);
+                    break;
             }
         }
     }

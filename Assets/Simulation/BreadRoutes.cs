@@ -19,6 +19,15 @@ namespace Hills
 
     public partial class Town
     {
+        public bool Baking(Site site)
+        {
+            if(site.Kind!=Kind.Bakery || !site.Complete || site.Suspended) return false;
+            foreach(var w in Workers)
+                if(w.Task==Work.Processing && w.Product is Good.Bread or Good.Biscuit && Sites[w.SiteIndex]==site)
+                    return true;
+            return false;
+        }
+
         static bool FoodSite(Site s) => s.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery;
         bool GateReachable(Site s)
         {

@@ -53,7 +53,7 @@ namespace Hills
                     {
                         if(!town.Firing(site)) continue;
                     }
-                    else if(!hall && site.Kind!=Kind.Bakery) continue;
+                    else if(!hall && !town.Baking(site)) continue;
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
                     plume.enabled = true;
