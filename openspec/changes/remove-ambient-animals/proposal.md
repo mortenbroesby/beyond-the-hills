@@ -4,7 +4,7 @@ The owner wants temporary animal sightings removed until wildlife has a delibera
 
 ## What Changes
 
-Retire the hare and fox, their packaged artwork and their animation checks. Update current player guidance and record wildlife as deferred.
+Retire the hare, fox and wandering troll, the animal-only artwork and their animation checks. Update current player guidance and record wildlife as deferred.
 
 ## Impact
 

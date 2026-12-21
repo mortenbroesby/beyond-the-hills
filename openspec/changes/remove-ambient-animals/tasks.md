@@ -1,3 +1,3 @@
 - [ ] 1. Check for the retired sheet and sightings in the packaged player.
-- [ ] 2. Remove temporary animals, obsolete captures and stale player instructions.
+- [ ] 2. Remove temporary animals and wandering troll, obsolete captures and stale player instructions.
 - [ ] 3. Verify both Mac layouts, keeper interaction, OpenSpec coverage and CI.
