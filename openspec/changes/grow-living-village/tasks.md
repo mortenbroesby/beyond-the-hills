@@ -41,9 +41,9 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 3.2b Show seed choices and row actions and verify both layouts and restore.
 
 ## 4. Visible production
-- [ ] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
-- [ ] 4.1a Replace static props with exact local stock, carriers, baking state and the four-loaf hall display.
-- [ ] 4.1b Verify a five-minute menu-free shift in phone and desktop layouts and record device gaps.
+- [x] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
+- [x] 4.1a Replace static props with exact local stock, carriers, baking state and the four-loaf hall display.
+- [x] 4.1b Verify a five-minute menu-free shift in phone and desktop layouts and record device gaps.
 - [ ] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
 
 ## 5. Priorities and stewardship
@@ -140,3 +140,13 @@ Decisions 17, 19, 20 and 27. Spec dd3fbd5 preceded implementation f127971. [Crop
 - Review regression bf5c0f9 covers interrupting an empty cast while preserving a loaded catch. Integrated #98 at 6c218c2, moving root portions and packed-supper coverage into the shared supper plan. All 67 Release groups, both focused crop runs, both full Mac player runs and strict OpenSpec validation passed together.
 - Final integration bf6189b retains #97, #98, #99 and #100. All 68 Release groups, both full Mac runs, and both crops scenarios passed on the same game and test files as the merged integration.
 - The button-level crops scenario reproduced a nullable selection error in both layouts before 31242e7. Both then passed with the bound Turnip, Hoe row, Hoe 3 squares, Sow 3 and single Plant buttons. The final single Plant spent exactly one grain seed.
+
+## 4.1 evidence
+
+Decisions 12, 16, 17, 19 and 20. Spec 5e364b5 preceded implementation bf5c830. The [bread route](../../../README.md#where-did-the-bread-go) includes captures of each handoff. No changes to recipes, walking speed, storage limits or save format.
+
+- `dotnet run --project Tests -c Release` passed 68 groups. The focused `--dispatch` group covers idle, suspended and restored baking, including biscuits.
+- Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At both 390×844 and 1280×720, `-valleyProof <capture-directory> -valleyScenario bread-shift` passed 1,000 observations over 5,000 ticks (five minutes of normal play) in an established Easy village. The scenario starts with empty food stores and a ripe bed. It follows nine events through supper without opening a menu.
+- Checks compare visible goods with stock and cargo, including [flour in transit](../../../captures/CarrySack.png), [two finished loaves](../../../captures/FreshLoaves.png) and the [four-loaf hall display](../../../captures/HallLoaves.png). Separate checks cover reduced motion, a mixed recipe bench and supper consuming the final two loaves.
+- Phone-sized coverage uses the Mac player. Physical phone readability and the live release remain unverified. A worker passing the bench can briefly obscure a loaf.
+- Full Mac playthroughs at 390×844 and 844×390 also passed. All 85 OpenSpec items passed strict validation.
