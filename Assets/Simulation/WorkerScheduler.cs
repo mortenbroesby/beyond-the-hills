@@ -22,7 +22,7 @@ namespace Hills
             int remaining = haulers;
             for (int i = villagers-1; i >= 0 && remaining > 0; i--)
             {
-                if (i == controlled || workers[i].Task == Work.Forage) continue;
+                if (i == controlled || workers[i].BuilderSlot>0 || workers[i].Task == Work.Forage) continue;
                 if (workers[i] == worker) return true;
                 remaining--;
             }
@@ -50,6 +50,7 @@ namespace Hills
                     return (null, assigned, worker);
                 if (!Available(worker) || (fishing && town!=null && !town.CanStaffHut(n))) continue;
                 int score = fishing ? worker.FishingSkill : worker.Suitability(trade);
+                if(!site.Complete && worker.BuilderSlot>0) score+=20;
                 if (best != null && score <= bestScore) continue;
                 best = worker;
                 bestScore = score;

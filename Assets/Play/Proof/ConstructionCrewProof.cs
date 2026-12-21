@@ -6,6 +6,15 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void OrderWarehouse()
+        {
+            Advance(4);
+            town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
+            SeedStudy(Study.Sawing);
+            if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
+                throw new Exception("Return loans and order warehouse");
+        }
+
         ProofAction CheckConstructionCrew()
         {
             switch(frame)
@@ -14,6 +23,7 @@ namespace Hills
                     difficulty=Difficulty.Normal;
                     autoBuild=false;
                     BeginVillageProof();
+                    if(!town.AssignBuilder(1,0) || !town.SetBuilderLimit(3)) throw new Exception("Preferred builder");
                     if(!town.FoundHall() || !town.SetCrew(0,3)) throw new Exception("Crew order");
                     Advance(.25f);
                     FrameWorkshop(0,1.8f,1.95f);
@@ -25,7 +35,7 @@ namespace Hills
                     Advance(1.35f);
                     if(town.FreeHammers!=0 || town.Crew(0)!=3 || !Save()) throw new Exception("Hall crew");
                     StartValley(saved);
-                    if(town.Sites[0].CrewLimit!=3 || town.FreeHammers!=0) throw new Exception("Restore loans");
+                    if(town.Sites[0].CrewLimit!=3 || town.FreeHammers!=0 || town.Builder(1)!=town.Workers[0] || town.BuilderLimit!=3) throw new Exception("Restore loans");
                     paused=true;
                     float heldFrame=town.Sites[0].Progress;
                     Advance(3);
@@ -33,18 +43,29 @@ namespace Hills
                     paused=false;
                     FrameWorkshop(0,1,1.8f);
                     toast="";
-                    Shot("HammerLift");
+                    if(scenario=="crew")
+                    {
+                        SelectSite(0,false);
+                        OpenBuilders();
+                        Shot("VillageBuilders");
+                    }
+                    else Shot("HammerLift");
                     return ProofAction.Hold;
                 case 392:
                     Advance(.3f);
-                    Shot("HammerStrike");
+                    if(scenario=="crew")
+                    {
+                        OrderWarehouse();
+                        SelectSite(1,true);
+                        town.Sites[1].BuildPriority=2;
+                        if(!Save() || saved.Town.Sites[1].BuildPriority!=2) throw new Exception("Priority restore");
+                        Shot("BuildOrder");
+                    }
+                    else Shot("HammerStrike");
                     return ProofAction.Hold;
                 case 393:
-                    Advance(4);
-                    town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
-                    SeedStudy(Study.Sawing);
-                    if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
-                        throw new Exception("Return loans and order warehouse");
+                    if(scenario!="crew") OrderWarehouse();
+                    Deselect();
                     Advance(18);
                     if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                     FrameWorkshop(-5,0,2.4f);

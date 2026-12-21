@@ -9,7 +9,7 @@ namespace Hills
 
         bool staffingForest;
 
-        void StaffPicker(float x,float y,string prompt,bool harvest=false)
+        void StaffPicker(float x,float y,string prompt,bool harvest=false,int builderSlot=0)
         {
             // A dawn departure can shift roster indices while the picker is open.
             int candidate=hutCandidate==null ? -1 : town.Workers.IndexOf(hutCandidate);
@@ -30,7 +30,7 @@ namespace Hills
             if(Button(x+54,y+150,208,candidate<0?prompt:"Assign "+hutCandidate.Name,true))
             {
                 if(candidate<0) Cycle(1);
-                else if(town.AssignHut(site,candidate,harvest)) hutCandidate=null;
+                else if(builderSlot>0 ? town.AssignBuilder(builderSlot,candidate) : town.AssignHut(site,candidate,harvest)) hutCandidate=null;
             }
         }
 

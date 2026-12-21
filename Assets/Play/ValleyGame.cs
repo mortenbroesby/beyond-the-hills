@@ -164,6 +164,7 @@ namespace Hills
             site=index;
             furnitureTarget=0;
             hutCandidate=null;
+            builderPosition=0;
             staffingForest=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
