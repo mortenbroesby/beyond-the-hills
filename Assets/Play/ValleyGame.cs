@@ -166,7 +166,7 @@ namespace Hills
             Map(); Deselect();
             site=index;
             furnitureTarget=0;
-            foragerCandidate=-1;
+            hutCandidate=-1;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
@@ -201,7 +201,7 @@ namespace Hills
             Map();
             Deselect();
             FocusResident();
-            if(changed && !town.Workers[town.Controlled].Adventurer && !town.IsForager(town.Workers[town.Controlled]))
+            if(changed && !town.Workers[town.Controlled].Adventurer && !town.HasHut(town.Workers[town.Controlled]))
                 town.CarryOn();
         }
 

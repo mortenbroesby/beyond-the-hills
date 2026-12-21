@@ -1,12 +1,16 @@
 # The Living Village
 
+[Guide only Runa](../guide-only-runa/specs/hero-control/spec.md) supersedes personal takeover and Resume job in playable valleys. Appointments and autonomous delivery stay in effect.
+
 [Design](design.md) · [Acceptance](specs/living-village/spec.md) · [Related economy work](../develop-village-economy/tasks.md)
 
 Work top to bottom. Before each slice refine edge cases, commit the scope, then verify the playable change. Record the revision, commands and remaining acceptance here. Do not mark a phase complete from a proposal.
 
 ## 1. Persistent occupations
 - [x] 1.1 Preserve the named forager on takeover, finish a loaded trip to the hut, show the pause, resume on release and test replacement, switching and restore.
-- [ ] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
+- [x] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
+  - [x] 1.2.1 Verify exclusive automatic and manual appointments, meal demand, handoffs, suspension and save integrity.
+  - [x] 1.2.2 Verify the inspector, personal takeover and Resume job in the packaged player.
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
 
 ## 2. Local logistics
@@ -37,4 +41,10 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 The initial regression failed at “Keep workplace during personal play”. After the fix, `dotnet run --project Tests -c Release` passed 57 groups, including the loaded return, single hall credit, roster switch, replacement, suspension and malformed pickup. The packaged Mac player passed the full `-valleyProof` in [portrait](../../../captures/ResumeJob.png) and [landscape](../../../captures/ResumeJobWide.png) including save recovery and foreign build rejection. Replay the focused proof with `-valleyScenario forager`. The proof calls the same handback action as the button. Physical touch and live web acceptance remain open.
 
-Next is 1.2. Retain the current meal cap and shore access while giving a hut a named fisherman. Verify what the appointment does when supper is already covered before generalising it.
+## 1.2 evidence
+
+The first test failed because the hut forgot the experienced fisherman. The two-hut test also caught dispatch ignoring priority for the last meal. With both fixes, `dotnet run --project Tests -c Release` passed 58 groups including mixed food, independent fishing, loaded takeover, restore, replacement, duplicate and missing workers, and two appointments competing for one meal.
+
+The full packaged Mac proof passed in [portrait](../../../captures/NamedFisher.png) and [landscape](../../../captures/NamedFisherWide.png) with save boundaries. It restores a cast, enters personal control, checks that gardening did not start, uses the [Resume job](../../../captures/FisherResume.png) action and verifies the first delivered catch. Repeat with `-valleyScenario fisher` alongside `-valleyProof`. The two-hut priority regression is covered in simulation. Physical phone taps and live WebGL acceptance remain open.
+
+Next in 1.3, start with the woodcutter and forester. Verify that a named cutter can help while the log rack is full and a forester respects the chosen grove. Leave unassigned workers available for automatic rotation.

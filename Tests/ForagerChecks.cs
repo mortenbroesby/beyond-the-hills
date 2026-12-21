@@ -21,16 +21,76 @@ static class ForagerChecks
         Check(done(),"Shared garden stalled");
     }
 
+    static void FishingHandoff()
+    {
+        var t=new Town();
+        var hut=new Site { Kind=Kind.Fishery,X=5,Z=4,Complete=true };
+        t.Sites.Add(hut);
+        t.Workers[1].FishingSkill=2;
+        t.Tick(.05f);
+        var fisher=t.Workers[1];
+        Check(t.HutWorker(hut)==fisher && fisher.Task==Work.Fishing,"Remember the experienced fisherman");
+        Check(t.TakeControl(1) && fisher.Task==Work.Manual && t.Fish==0 && fisher.FishingSkill==2,"Cancel an unfinished cast");
+        t.Tick(2);
+        Check(t.HutWorker(hut)==fisher && !t.Workers.Exists(w=>w.Task==Work.Fishing),"No substitute during personal play");
+        t.ReleaseControl();
+        Until(t,()=>fisher.Task==Work.Fishing);
+        hut.HutFace=t.Workers[0].Face;
+        Check(!t.ValidForaging(),"Reject a cast for a different worker");
+        hut.HutFace=fisher.Face;
+        Until(t,()=>fisher.Catch);
+        Check(t.TakeControl(1) && t.Fish==0 && t.ValidForaging(),"Keep returning catch");
+        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+        t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
+        hut=t.Sites[1];
+        fisher=t.Workers[1];
+        Until(t,()=>fisher.Task==Work.Manual);
+        Check(t.Fish==1 && t.HutWorker(hut)==fisher && t.ValidForaging(),"Restore and deliver one fish");
+        Check(t.FishFromShore() && t.AssignHut(1,2) && fisher.Task==Work.Fishing,"Keep independent cast after reassignment");
+        t.StopFishing();
+        t.ReleaseControl();
+        t.SmokedFish=t.Villagers-1;
+        t.Tick(2);
+        Check(t.HutWorker(hut)==t.Workers[2] && hut.Status=="Supper covered" &&
+            !t.Workers.Exists(w=>w.Task==Work.Fishing),"Retain appointment at meal cap");
+        t.SmokedFish--;
+        Until(t,()=>t.Workers[2].Task==Work.Fishing);
+        Check(t.AssignHut(1,0) && t.Workers[2].Task!=Work.Fishing && t.Fish==1,"Replacing a hut cast gives no fish");
+        var second=new Site { Kind=Kind.Forager,X=-5,Complete=true };
+        t.Sites.Add(second);
+        Check(!t.AssignHut(2,0),"No double appointment");
+        second.HutFace=hut.HutFace;
+        Check(!t.ValidForaging(),"Reject duplicate across professions");
+        second.HutFace=-1;
+        t.Suspend(1);
+        Check(t.HutWorker(hut)==null && t.ValidForaging(),"Suspension releases the fisherman");
+
+        var pair=new Town();
+        pair.Sites.Add(new Site {Kind=Kind.Fishery,X=5,Z=4,Complete=true});
+        pair.Sites.Add(new Site {Kind=Kind.Fishery,X=5,Z=-4,Complete=true});
+        pair.Fish=pair.Villagers;
+        pair.Tick(.05f);
+        Check(pair.HutWorker(pair.Sites[1])!=null && pair.HutWorker(pair.Sites[2])!=null &&
+            pair.ValidForaging(),"Two distinct appointments while supper is covered");
+        pair.Prioritize(2);
+        pair.Fish--;
+        pair.Tick(.05f);
+        Check(pair.HutWorker(pair.Sites[2]).Task==Work.Fishing &&
+            pair.Workers.FindAll(w=>w.Task==Work.Fishing).Count==1,"Prioritised hut fills the last meal");
+        pair.Sites[1].HutFace=99;
+        Check(!pair.ValidForaging(),"Reject a missing fisherman");
+    }
+
     static void Handoff()
     {
         var t=new Town();
         t.Sites.Add(new Site {Kind=Kind.Forager,X=5,Complete=true});
         t.Tick(.05f);
-        int i=t.Workers.IndexOf(t.Forager(t.Sites[1]));
+        int i=t.Workers.IndexOf(t.HutWorker(t.Sites[1]));
         int other=i==1 ? 2 : 1;
         Check(t.TakeControl(i) && t.Workers[i].Task==Work.Manual,"Immediate personal control");
         t.Tick(2);
-        Check(t.Forager(t.Sites[1])==t.Workers[i] && t.Sites[1].Status=="Under your control" &&
+        Check(t.HutWorker(t.Sites[1])==t.Workers[i] && t.Sites[1].Status=="Under your control" &&
             !t.Workers.Exists(w=>w.Task==Work.Forage),"Keep workplace during personal play");
         Check(t.TakeControl(other),"Switch residents");
         Until(t,()=>t.Workers[i].Task==Work.Forage);
@@ -47,25 +107,26 @@ static class ForagerChecks
         Check(t.WaitingBaskets(t.Sites[1])==1 && t.Berries==0 && !t.Workers[i].Basket,
             "Basket stays at hut before pickup");
         t=Restore();
-        Check(t.ValidForaging() && t.Controlled==i && t.Forager(t.Sites[1])==t.Workers[i],"Restore personal appointment");
+        Check(t.ValidForaging() && t.Controlled==i && t.HutWorker(t.Sites[1])==t.Workers[i],"Restore personal appointment");
         Until(t,()=>t.Berries>0);
         Check(t.Berries==1 && t.WaitingBaskets(t.Sites[1])==0,"One berry credited");
         t.ReleaseControl();
         Until(t,()=>t.Workers[i].Task==Work.Forage);
         t.TakeControl(i);
-        Check(t.AssignForager(1,other),"Replace during personal control");
+        Check(t.AssignHut(1,other),"Replace during personal control");
         t.ReleaseControl();
         Until(t,()=>t.Workers[other].Task==Work.Forage);
-        Check(t.Forager(t.Sites[1])==t.Workers[other] && !t.IsForager(t.Workers[i]),"Replacement wins");
+        Check(t.HutWorker(t.Sites[1])==t.Workers[other] && !t.HasHut(t.Workers[i]),"Replacement wins");
         t.TakeControl(other);
         t.Suspend(1);
         t.ReleaseControl();
         t.Tick(2);
-        Check(t.Forager(t.Sites[1])==null && t.ValidForaging(),"Suspension releases the appointment");
+        Check(t.HutWorker(t.Sites[1])==null && t.ValidForaging(),"Suspension releases the appointment");
     }
 
     public static void Run()
     {
+        FishingHandoff();
         Handoff();
         var garden=Town.NewValley(3,Valley.Meadow,Difficulty.Easy);
         garden.SetPlanning(false);
@@ -99,7 +160,7 @@ static class ForagerChecks
             village.Sites.Add(stand);
             if(staffed) village.Sites.Add(new Site { Kind=Kind.HaulingPost,X=-5,Complete=true });
             village.Tick(.05f);
-            var picker=village.Forager(stand);
+            var picker=village.HutWorker(stand);
             Until(village,()=>picker.Basket);
             Check(village.Berries==0 && stand.Baskets==0,"Fruit on the way to hut");
             if(staffed)
@@ -125,20 +186,20 @@ static class ForagerChecks
         pair.Sites.Add(new Site {Kind=Kind.Forager,X=-5,Complete=true});
         pair.Tick(.05f);
         Check(pair.Workers.FindAll(w=>w.Task==Work.Forage).Count==2 && pair.ValidForaging(),"One worker per hut");
-        pair.Sites[2].ForagerFace=pair.Sites[1].ForagerFace;
+        pair.Sites[2].HutFace=pair.Sites[1].HutFace;
         Check(!pair.ValidForaging(),"Reject duplicate assignment");
 
         var t=new Town();
-        Check(t.Place(Kind.Forager,5,0) && !t.AssignForager(1,1),"Build before assigning");
+        Check(t.Place(Kind.Forager,5,0) && !t.AssignHut(1,1),"Build before assigning");
         Until(t,()=>t.Sites[1].Complete);
         var hut=t.Sites[1];
-        Until(t,()=>t.Forager(hut)!=null);
-        var original=t.Forager(hut);
+        Until(t,()=>t.HutWorker(hut)!=null);
+        var original=t.HutWorker(hut);
         int chosen=original==t.Workers[1] ? 2 : 1;
-        Check(t.AssignForager(1,chosen) && original.Task!=Work.Forage,"Automatic worker can be changed");
+        Check(t.AssignHut(1,chosen) && original.Task!=Work.Forage,"Automatic worker can be changed");
         Check(t.Workers.FindAll(w=>w.Task==Work.Forage).Count<=1,"Only one forager per hut");
         Until(t,()=>hut.Patches.Count==3);
-        Check(t.Forager(hut)==t.Workers[chosen] && t.Berries==0,"Named worker and growing time");
+        Check(t.HutWorker(hut)==t.Workers[chosen] && t.Berries==0,"Named worker and growing time");
         foreach(var p in hut.Patches)
         {
             int dx=p.X-hut.X,dz=p.Z-hut.Z;
@@ -149,7 +210,7 @@ static class ForagerChecks
         var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
         t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         hut=t.Sites[1];
-        Check(t.Forager(hut)==t.Workers[chosen] && t.ValidForaging(),"Restore basket and job");
+        Check(t.HutWorker(hut)==t.Workers[chosen] && t.ValidForaging(),"Restore basket and job");
         t.Suspend(1);
         Until(t,()=>t.Berries==1);
         t.Tick(12);
@@ -163,6 +224,6 @@ static class ForagerChecks
         t.DayTick=Town.SupperTick-1;
         t.Tick(.05f);
         Check(t.LastSupper==2 && t.Berries==0,"Each basket feeds one neighbour");
-        Console.WriteLine("Passed named foraging, local growth, recovery, interruption and supper.");
+        Console.WriteLine("Passed named fishing and foraging, local growth, recovery, interruption and supper.");
     }
 }
