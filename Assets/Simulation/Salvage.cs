@@ -17,7 +17,7 @@ namespace Hills
         {
             void Leave(Good good,PackSlot freight=default,bool set=false)
             {
-                Recoveries.Add(new Recovery {X=s.X,Z=s.Z+1,Good=good,Freight=freight,
+                Recoveries.Add(new Recovery {X=s.GateX,Z=s.GateZ,Good=good,Freight=freight,
                     Furniture=set,Salvage=true,Wait=s.Complete?80:0});
             }
             foreach(var chest in s.Chests)
@@ -50,7 +50,7 @@ namespace Hills
         {
             if(Recoveries.Count==0) return;
             foreach(var r in Recoveries)
-                if(r.Wait>0 && !DismantlingAt(r.X,r.Z-1)) r.Wait--;
+                if(r.Wait>0 && DismantlingGate(r.X,r.Z)==null) r.Wait--;
             int i=0;
             foreach(var w in Workers)
             {
@@ -58,7 +58,7 @@ namespace Hills
                 while(i<Recoveries.Count)
                 {
                     var r=Recoveries[i];
-                    if(r.Wait>0 || (r.Salvage && DismantlingAt(r.X,r.Z-1)) ||
+                    if(r.Wait>0 || (r.Salvage && DismantlingGate(r.X,r.Z)!=null) ||
                         (r.Freight.Tool!=Gear.None && !ToolSpace(r.Freight,false))) { i++; continue; }
                     Recoveries.RemoveAt(i);
                     w.Task=Work.Recover;
@@ -95,7 +95,7 @@ namespace Hills
                 piles??=new List<SalvagePile>();
                 piles.Clear();
                 foreach(var r in Recoveries)
-                    if(r.Salvage && !DismantlingAt(r.X,r.Z-1)) Add(r.X,r.Z,r.Good,r.Units);
+                    if(r.Salvage && DismantlingGate(r.X,r.Z)==null) Add(r.X,r.Z,r.Good,r.Units);
                 foreach(var w in Workers)
                     if(w.Salvaging && w.Task==Work.Recover)
                         Add(w.PickupX,w.PickupZ,w.Product,Math.Max(1,w.Freight.Count));
@@ -119,7 +119,7 @@ namespace Hills
 
         public Recovery PickableSalvage(int x,int z)
         {
-            if(DismantlingAt(x,z-1)) return null;
+            if(DismantlingGate(x,z)!=null) return null;
             return Recoveries.Find(r=>r.X==x && r.Z==z && r.Salvage && (r.Good!=Good.None || !r.Freight.Empty));
         }
 

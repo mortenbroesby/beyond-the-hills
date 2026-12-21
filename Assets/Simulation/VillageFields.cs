@@ -70,13 +70,13 @@ namespace Hills
         {
             if(w.Task==Work.CarrySheaf)
             {
-                if(!Walk(w,farm.X,farm.Z+1)) return;
+                if(!Walk(w,farm.GateX,farm.GateZ)) return;
                 w.Cargo=Good.None;
                 w.CarriesSeed=false;
                 GateHarvest(w,farm);
                 return;
             }
-            var (x,z)=w.Field<2 ? (farm.X,farm.Z+1) : farm.BedAt(w.Field);
+            var (x,z)=w.Field<2 ? (farm.GateX,farm.GateZ) : farm.BedAt(w.Field);
             if(!Walk(w,x,z) || --w.Timer>0) return;
             ref int bed=ref farm.Beds[w.Field];
             if(w.Task==Work.Sow && bed==0 && GrainSeeds>0 && farm.Policy!=Planting.Finish)

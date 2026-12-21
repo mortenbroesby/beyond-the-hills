@@ -8,10 +8,12 @@ namespace Hills
     {
         readonly Dictionary<(Kind,int,int),Mesh> structures=new();
         Mesh wheelMesh,bladeMesh,sailMesh,treadleMesh;
+        readonly Mesh[] axles=new Mesh[2];
+        static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
 
-        Transform Structure(Kind kind,int x,int z,int stage)
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z);
             int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
@@ -22,6 +24,7 @@ namespace Hills
                 structures.Add(key,model);
             }
             var root=Root(kind.ToString(),x,z);
+            root.localRotation=FacingRotation(facing);
             var body=Draw("Structure",model,solidSurface,root);
             props.Clear();
             props.SetFloat("_Hall",1);
@@ -53,7 +56,13 @@ namespace Hills
                 else
                 {
                     if(!wheelMesh) wheelMesh=Keep(new BuildingModel().Wheel());
-                    Machine("Waterwheel",wheelMesh,new Vector3(style*2.52f,.65f,.5f));
+                    // The mill turns on its yard. The axle and wheel stay on the riverbank.
+                    int side=style<0 ? 0 : 1;
+                    if(!axles[side]) axles[side]=Keep(new BuildingModel().MillAxle(style));
+                    var inverse=Quaternion.Inverse(root.rotation);
+                    Machine("Axle",axles[side],Vector3.zero).localRotation=inverse;
+                    var wheel=Machine("Waterwheel",wheelMesh,inverse*new Vector3(style*2.52f,.65f,.5f));
+                    wheel.localRotation=inverse;
                 }
             }
             return root;
@@ -61,9 +70,10 @@ namespace Hills
 
         internal void VerifyMillStyles()
         {
+            for(int facing=0;facing<4;facing++)
             foreach(var cell in new[]{new Vector2Int(5,4),new Vector2Int(11,4),new Vector2Int(-4,-1),new Vector2Int(5,0)})
             {
-                var mill=FinishedBuilding(Kind.Sawmill,cell.x,cell.y);
+                var mill=Structure(Kind.Sawmill,cell.x,cell.y,4,facing);
                 var wheel=mill.Find("Waterwheel");
                 if(cell.y==4)
                 {
@@ -92,7 +102,7 @@ namespace Hills
                 var s=town.Sites[i];
                 var body=houses[i].Find("Structure");
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
-                if(body.position!=Ground(s.X,s.Z) || body.rotation!=Quaternion.identity ||
+                if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
                    bounds.min.y>.01f || bounds.max.y<1 || bounds.size.z<1 ||
                    bounds.min.z<-.83f || bounds.max.z>1.75f)
                     throw new System.Exception("Misaligned building "+s.Kind+" "+bounds);

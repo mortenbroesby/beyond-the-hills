@@ -54,14 +54,14 @@ namespace Hills
         public bool Firing(Site site)
         {
             foreach(var w in Workers)
-                if(w.Task==Work.Fire && Sites[w.SiteIndex]==site && w.X==site.X && w.Z==site.Z+1) return true;
+                if(w.Task==Work.Fire && Sites[w.SiteIndex]==site && w.X==site.GateX && w.Z==site.GateZ) return true;
             return false;
         }
 
         void FireBatch(Worker w)
         {
             Site s=Sites[w.SiteIndex];
-            if(!Walk(w,s.X,s.Z+1)) return;
+            if(!Walk(w,s.GateX,s.GateZ)) return;
             bool kiln=s.Kind==Kind.Kiln;
             s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
             if(--w.Timer>0) return;

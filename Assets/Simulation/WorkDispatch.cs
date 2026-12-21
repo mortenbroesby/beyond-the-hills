@@ -82,7 +82,7 @@ namespace Hills
                 {
                     if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended || shed.Logs==0) continue;
                     int available=FreeLogs(shed);
-                    int trip=Math.Abs(shed.X-mill.X)+Math.Abs(shed.Z-mill.Z);
+                    int trip=Math.Abs(shed.GateX-mill.GateX)+Math.Abs(shed.GateZ-mill.GateZ);
                     if(available>0 && trip<distance) { source=shed; distance=trip; }
                 }
                 if(source==null) return;

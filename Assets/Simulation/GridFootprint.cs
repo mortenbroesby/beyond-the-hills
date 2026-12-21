@@ -42,10 +42,17 @@ namespace Hills
             new GridFootprint(x * Subdivisions, z * Subdivisions, Subdivisions, Subdivisions);
         public static GridFootprint Yard(int x, int z) =>
             new GridFootprint((x - Parcel / 2) * Subdivisions, (z - Parcel / 2) * Subdivisions, GardenSide, GardenSide);
-        public static GridFootprint Body(int x, int z)
+        // Quarter turns about the centre. Positive world yaw turns +grid Z toward -grid X.
+        public static int GateX(int x,int facing) => facing==1 ? x-1 : facing==3 ? x+1 : x;
+        public static int GateZ(int z,int facing) => facing==0 ? z+1 : facing==2 ? z-1 : z;
+
+        public static GridFootprint Body(int x, int z, int facing=0)
         {
             var yard = Yard(x, z);
-            return new GridFootprint(yard.GX, yard.GZ, yard.Width, yard.Height - Subdivisions);
+            // The entire row on the gate side remains open for walking and roads.
+            return (facing & 1)==0
+                ? new GridFootprint(yard.GX, yard.GZ+(facing==2 ? Subdivisions : 0), yard.Width, yard.Height-Subdivisions)
+                : new GridFootprint(yard.GX+(facing==1 ? Subdivisions : 0), yard.GZ, yard.Width-Subdivisions, yard.Height);
         }
 
         public static bool InParcel(int x, int z, int centreX, int centreZ) => Yard(centreX, centreZ).Overlaps(StepArea(x, z));
@@ -72,10 +79,10 @@ namespace Hills
             if(index<Sites.Count)
             {
                 var s=Sites[index];
-                return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z);
+                return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z,s.Facing);
             }
             var d=Dismantling[index-Sites.Count];
-            return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z);
+            return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
         }
 
         bool SiteIn(GridFootprint area, bool includeFront)

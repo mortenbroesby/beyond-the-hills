@@ -18,14 +18,14 @@ namespace Hills
             Worker w = Workers[Controlled];
             Site gate = Entrance;
             if (w.Gear != Gear.Pickaxe || w.Task != Work.Manual || gate == null) return false;
-            if (MoveTo(gate.X,gate.Z+1) != "") return false;
+            if (MoveTo(gate.GateX,gate.GateZ) != "") return false;
             HeadingUnderground = true;
             w.Status = "Walking to the quarry";
             return true;
         }
 
         bool AtEntrance(Worker w) => Sites.Exists(s => s.Kind == Kind.Quarry && s.Complete &&
-            !s.Suspended && s.X == w.X && s.Z+1 == w.Z);
+            !s.Suspended && s.GateX == w.X && s.GateZ == w.Z);
 
         void EnterMine(Worker w)
         {

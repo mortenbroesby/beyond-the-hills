@@ -8,7 +8,7 @@ namespace Hills
     {
         enum MapCommand
         {
-            None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, People, More,
+            None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, RotatePlan, People, More,
             Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
@@ -61,6 +61,7 @@ namespace Hills
                 case MapCommand.Bread: OpenBread(); break;
                 case MapCommand.Build: RequestVillage(()=>Open(Panel.Construct)); break;
                 case MapCommand.Road: RequestVillage(RoadMode); break;
+                case MapCommand.RotatePlan: RotatePlan(); break;
                 case MapCommand.People: Open(Panel.People); break;
                 case MapCommand.More: orders=true; break;
                 case MapCommand.Priority: town.Prioritize(site); break;
@@ -97,7 +98,7 @@ namespace Hills
                 case MapCommand.FoundHall: town.FoundHall(); break;
                 case MapCommand.Atlas: OpenAtlas(); break;
                 case MapCommand.Enter: if(town.AtDoor(s)) EnterRoom(s); break;
-                case MapCommand.Walk: Notice(town.MoveTo(s.X,s.Z+1)); break;
+                case MapCommand.Walk: Notice(town.MoveTo(s.GateX,s.GateZ)); break;
                 case MapCommand.DeliverLog: town.DeliverLog(s); break;
                 case MapCommand.TakeLog: town.TakeLog(s); break;
                 case MapCommand.Close: Deselect(); break;

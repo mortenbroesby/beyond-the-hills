@@ -28,7 +28,7 @@ namespace Hills
                     Map();
                     Deselect();
                     town.SetStock(Good.Plank,4);
-                    if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,5,0))
+                    if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,3,0))
                         throw new Exception("Workshop placement");
                     Advance(60);
                     town.SetStock(Good.Log,1);

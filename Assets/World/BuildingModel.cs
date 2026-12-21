@@ -119,6 +119,114 @@ namespace Hills
             Log(new Vector3(0,eave+rise+.092f,Centre-d-.2f),new Vector3(0,eave+rise+.092f,Centre+d+.2f),.063f,Bark,Heart);
         }
 
+        // The back wall is the positive Z gable even on the open sheds.
+        // Set reliefs between the shutters, clear of the sill and rear path.
+        void RearElevation(Kind kind,float halfWidth,float wall)
+        {
+            float face=wall+.074f;
+            if(kind==Kind.Quarry)
+            {
+                // Brace the stone bin between the shelter posts, before the bay shifts right.
+                for(int row=0;row<5;row++)
+                    Block(0,.29f+.12f*row,wall,.97f,.114f,.085f,Weather(Bark));
+                for(int side=-1;side<=1;side+=2)
+                    Beam(new Vector3(side*.48f,.25f,wall+.045f),new Vector3(0,.80f,wall+.045f),.085f,Heart);
+                Block(0,.86f,wall,1.08f,.082f,.16f,Trim);
+            }
+            else if(kind==Kind.Cottage || kind==Kind.Tavern)
+            {
+                // A pair of planted boxes below the warm windows.
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=halfWidth*.67f*side;
+                    Block(x,.46f,face,.56f,.127f,.18f,Bark);
+                    Block(x,.51f,face,.59f,.044f,.2f,Heart);
+                    for(int i=-2;i<=2;i++)
+                    {
+                        float u=x+i*.105f;
+                        Block(u,.56f,face+.043f,.11f,.093f,.115f,Weather(Spruce));
+                        Block(u,.61f,face+.086f,.065f,.069f,.069f,i%2==0 ? Gold : Trim);
+                    }
+                }
+            }
+            else if(kind==Kind.School || kind==Kind.HaulingPost || kind==Kind.Windmill)
+            {
+                // Compass rose, wagon wheel or millstone.
+                bool compass=kind==Kind.School, stone=kind==Kind.Windmill;
+                var hub=new Vector3(0,compass ? 1f : .76f,face);
+                float radius=stone ? .273f : .36f;
+                Log(hub-Vector3.forward*.066f,hub,radius,compass ? Blue : Bark,compass ? Trim : stone ? Stone : Tar);
+                for(int i=0;i<12;i++)
+                {
+                    float a=i*PI/6;
+                    var ray=new Vector3(Sin(a),Cos(a),0)*radius;
+                    var centre=hub+Vector3.forward*.017f;
+                    if(compass) Beam(centre,centre+ray*(i%3==0 ? .9f : .52f),i%3==0 ? .048f : .029f,Blue);
+                    else if(!stone && i%2==0) Beam(centre,centre+ray,.045f,Heart);
+                    else if(stone) Beam(centre+ray*.37f,centre+ray*.94f,.022f,Ash);
+                }
+                Log(hub,hub+Vector3.forward*.09f,.063f,Iron,Gold);
+            }
+            else if(kind==Kind.Carpenter || kind==Kind.Blacksmith || kind==Kind.Woodcutter)
+            {
+                // Tool handles hang from a pegged rail.
+                Block(0,1.09f,face,.8f,.106f,.129f,Heart);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=.18f*side;
+                    Beam(new Vector3(x,.48f,face+.098f),new Vector3(x,1.22f,face+.098f),.065f,Pine);
+                    Block(x,1.09f,face+.068f,.107f,.065f,.117f,Iron);
+                    Block(x,1.21f,face+.095f,.27f,.119f,.092f,kind==Kind.Carpenter ? Bark : Iron);
+                    if(kind==Kind.Woodcutter)
+                        Block(x+.118f*side,1.2f,face+.095f,.068f,.198f,.096f,Ash);
+                }
+            }
+            else if(kind==Kind.Forester || kind==Kind.Forager)
+            {
+                // Painted spruce or lingonberries, also visible on the little stall.
+                bool fir=kind==Kind.Forester;
+                Block(0,.76f,face,.428f,.61f,.101f,Heart);
+                Block(0,.76f,face+.051f,.376f,.56f,.023f,fir ? Spruce : Trim);
+                if(fir)
+                {
+                    Block(0,.735f,face+.078f,.043f,.43f,.04f,Trim);
+                    for(int side=-1;side<=1;side+=2)
+                    for(int row=0;row<3;row++)
+                        Beam(new Vector3(0,.72f+.11f*row,face+.076f),
+                            new Vector3(side*(.15f-.029f*row),.59f+.11f*row,face+.076f),.04f,Trim);
+                }
+                else
+                {
+                    for(int i=-1;i<=1;i++)
+                    {
+                        var berry=new Vector3(.092f*i,.653f+.108f*Abs(i),face+.06f);
+                        Log(berry,berry+Vector3.forward*.056f,.068f,Red,Red);
+                    }
+                    for(int i=-1;i<=1;i+=2)
+                        Beam(new Vector3(0,.837f,face+.081f),new Vector3(.11f*i,.936f,face+.081f),.071f,Spruce);
+                }
+            }
+            else
+            {
+                // Vent the oven and kiln. Other stores have a timber loading hatch.
+                bool vent=kind==Kind.Kiln || kind==Kind.Bakery;
+                float width=kind==Kind.Fishery ? .52f : .74f;
+                Block(0,.779f,face,width,.79f,.104f,vent ? Iron : Bark);
+                if(vent)
+                    for(int row=0;row<6;row++)
+                        Board(new Vector3(0,.51f+row*.108f,face+.082f),new Vector3(width-.094f,.052f,.129f),
+                            Ash,Quaternion.Euler(28,0,0));
+                else
+                {
+                    for(int i=-2;i<=2;i++)
+                        Block(i*width*.18f,.78f,face+.058f,width*.17f,.71f,.032f,Weather(Pine));
+                    for(int i=-1;i<=1;i+=2)
+                        Beam(new Vector3(i*width*.41f,.47f,face+.09f),new Vector3(0,1.07f,face+.09f),.055f,Bark);
+                }
+                Block(0,1.18f,face,width+.06f,.068f,.21f,Trim);
+            }
+        }
+
         void Cladding(float w,float d,float eave,float rise,Color paint,bool open)
         {
             for(int side=-1;side<=1;side+=2)

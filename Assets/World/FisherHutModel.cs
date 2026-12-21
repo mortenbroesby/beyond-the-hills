@@ -30,6 +30,7 @@ namespace Hills
             if(stage==4)
             {
                 Shingles(w,d,eave,rise,Dye(0x485961),Trim);
+                RearElevation(Kind.Fishery,w,Centre+d);
                 // Silver herring on the lintel sign, clear of the loft window.
                 Block(0,1.31f,-.422f,.79f,.224f,.054f,Spruce);
                 Block(0,1.31f,-.454f,.39f,.112f,.055f,Trim);
