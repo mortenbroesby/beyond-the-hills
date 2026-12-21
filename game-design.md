@@ -350,7 +350,9 @@ A steep ridge should be a reason to compare a long cart road today with a costly
 
 **Configurable resources (Configurable A to C, default C)**
 
-Normal uses regenerating forests, wildlife and fish, managed soil and finite mineral deposits with deeper extraction opportunities. Casual favours generous regeneration and abundant minerals. The exact depletion rules remain open.
+**Wildlife amendment · 21 December 2026.** The owner [removed temporary animal sightings](openspec/changes/remove-ambient-animals/tasks.md) and the wandering troll until wildlife has its own design. Fishing and the hill keeper’s offering remain playable.
+
+Normal uses regenerating forests and fish, managed soil and finite mineral deposits with deeper extraction opportunities. Casual favours generous regeneration and abundant minerals. The exact depletion rules remain open.
 
 A player needs time to respond to a thinning wood or an exhausted seam. Compare the visible return of trees with the effort of extending a mine. Should you protect nearby supply, dig deeper or support a [distant camp](#decision-25)? The [mode comparison](#normal-and-casual) changes the pressure on that choice while keeping discovery worthwhile.
 
@@ -380,7 +382,7 @@ Choose the connection that suits the cargo. A barge can move timber in bulk, yet
 
 | Pressure | Normal | Casual |
 | --- | --- | --- |
-| Resources | Renewing woodland, wildlife and fish, managed soil, finite deposits with opportunities to dig deeper | More abundant deposits and generous renewal. Whether any particular supply is inexhaustible is open. |
+| Resources | Renewing woodland and fish, managed soil, finite deposits with opportunities to dig deeper | More abundant deposits and generous renewal. Whether any particular supply is inexhaustible is open. |
 | Winter | Anticipate harvests, heating, stores and vulnerable routes | Gentler consequences and more room to recover while scenery and opportunities still change |
 | Reasons to explore | Seasonal passages, festivals and discoveries can reward preparation | Keep those same reasons to explore even when survival pressure is low |
 
@@ -493,7 +495,7 @@ The meaningful ending is another decision. After the party returns, let the play
 
 ## Reading the valley
 
-The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. A sleeping troll among the stones rewards a second look. The previous illustration references are historical. See the [3D review](art-direction.md#reference-order).
+The [Nordic art guide](art-direction.md) supersedes the earlier medieval and contemporary visual targets. The valley belongs to a timeless Scandinavian countryside. Daily work comes first. The hill keeper wakes after the first farm delivery. The previous illustration references are historical. See the [3D review](art-direction.md#reference-order).
 
 The three earlier city-management studies below survive as **gameplay questions**. They test what a player can infer from a district. Their previous illustrations, colour schemes and camera angles no longer direct production. Compare the [current game](README.md#captures) with the [new visual target](art-direction.md#current-assessment) before changing any assets.
 
