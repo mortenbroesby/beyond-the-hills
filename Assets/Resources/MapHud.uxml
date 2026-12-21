@@ -16,7 +16,7 @@
     <ui:Button name="Build" class="hud-key" />
     <ui:Button name="Road" class="hud-key" />
     <ui:Button name="People" class="hud-key" />
-    <ui:Button name="Goods" class="hud-key" />
+    <ui:Button name="Overview" class="hud-key" />
     <ui:Button name="More" class="hud-key" />
   </ui:VisualElement>
 </ui:UXML>

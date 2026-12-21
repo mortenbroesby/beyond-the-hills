@@ -262,6 +262,45 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckSupper(int step)
+        {
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                Shot("OverviewEntry");
+            }
+            if(step==2)
+            {
+                ExecuteMap(MapCommand.Overview,0);
+                if(panel!=Panel.Overview || town.CoveredAtNextSupper()!=8 || !town.PackedSupper)
+                    throw new Exception("Packed supper overview");
+                Shot("PackedOverview");
+            }
+            if(step==3)
+            {
+                town.Fish=1;
+                town.Roots=1;
+                town.SetStock(Good.Bread,2);
+                town.DayTick=Town.SupperTick-1;
+                Advance(.05f);
+                if(town.LastSupper!=8 || town.CoveredAtNextSupper()!=6) throw new Exception("Next supper after service");
+                Shot("ShortOverview");
+            }
+            if(step==4)
+            {
+                Back();
+                if(panel!=Panel.Map || Personal || !Save()) throw new Exception("Close overview");
+                StartValley(saved);
+                ExecuteMap(MapCommand.Overview,0);
+                if(town.CoveredAtNextSupper()!=6 || town.LastSupper!=8) throw new Exception("Restore supper");
+                town.SetStock(Good.Bread,3);
+                Shot("ReadyOverview");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOrientation(int step)
         {
             if(step==1)
@@ -388,6 +427,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
                 "square" => (0,12),
@@ -532,6 +572,7 @@ namespace Hills
                     "square" => CheckSquare(frame),
                     "population" => CheckPopulation(frame),
                     "mayor" => CheckMayor(frame),
+                    "supper" => CheckSupper(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),
                     "trade-shift" => CheckTradeShift(frame-1802),

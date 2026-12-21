@@ -2,7 +2,7 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. Start with **1a**.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. Verify **1a** on the public player, then measure **1b**.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -88,6 +88,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 
 | Increment | OpenSpec | Main | Live | Acceptance and next action |
 | --- | --- | --- | --- | --- |
-| 1a | [Economy inspection](changes/develop-village-economy/specs/economy-inspection/spec.md) | Pending | Pending | Verify mixed food, late deliveries and the two sides of 20:00 |
+| 1a | [Economy inspection](changes/develop-village-economy/specs/economy-inspection/spec.md) | [Player checks](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | Pending | [Packed](../captures/Economy/PackedOverview.png) and [short](../captures/Economy/ShortOverview.png) passed locally. Check live access before acceptance. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

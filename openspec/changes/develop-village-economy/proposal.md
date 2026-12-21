@@ -45,3 +45,7 @@ The owner selected five buildings. [The five workplaces](design.md#five-workplac
 
 ## Four village trades
 Replace the proposed standalone nursery with a forester's lodge. Deliver the carpenter, hauling post, tavern and lodge as the next playable part of milestone three. Defer resin. Preserve the existing seed study, early hauling and the ability to play without these buildings.
+
+## Village overview · 1a
+
+The owner approved a Village overview and clearer reasons to expand. Start with one question. At the next supper, how many people can eat from what is already available? Link directly to the existing bread chain and stores. Keep production history and construction demand for 1b and 1c.

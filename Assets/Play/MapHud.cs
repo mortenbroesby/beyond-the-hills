@@ -161,7 +161,7 @@ namespace Hills
                 Tile(0,0,"Build",MapCommand.Build);
                 Tile(1,1,"Road",MapCommand.Road);
                 Tile(2,2,"People",MapCommand.People);
-                Tile(3,12,"Goods",MapCommand.Goods);
+                Tile(3,12,"Overview",MapCommand.Overview);
                 Tile(4,7,"More",MapCommand.More);
                 void Stock(int index,Good good,string title,MapCommand command)
                 {

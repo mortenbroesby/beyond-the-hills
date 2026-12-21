@@ -6,6 +6,47 @@ namespace Hills
     {
         static string Signed(int n) => n.ToString("+0;-0;0");
 
+        void VillageOverview(float x,float y,float width)
+        {
+            int diners=town.Villagers, covered=town.CoveredAtNextSupper();
+            int missing=diners-covered, meals=town.FullSuppers();
+            bool served=town.DayTick>=Town.SupperTick;
+            string when=served ? "Tomorrow" : "Tonight";
+            Color accent=missing>0 ? new Color(1,.7f,.51f) : Gold;
+            Label(x,y,width,28,when+" at 20:00",17,true,Gold);
+            Label(x,y+26,width,42,$"{covered} of {diners} covered",27,true,Cream);
+            float slot=(width-32)/diners;
+            for(int i=0;i<diners;i++)
+                Box(new Rect(x+16+slot*i,y+76,slot-2,12),i<covered ? Gold : Warning,2);
+            string status=town.PackedSupper ? "First supper packed · Stores untouched" :
+                missing==0 ? "Enough in shared stores" :
+                $"Short by {missing} · Bring {missing} fish or {(missing+1)/2} {((missing+1)/2==1 ? "loaf" : "loaves")}";
+            Label(x,y+93,width,30,status,16,true,accent);
+            Rule(x+12,y+129,width-24);
+
+            string count=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
+            Label(x,y+137,width,34,count+(meals==1 ? " full supper" : " full suppers")+" in reserve",21,true,Gold);
+            Label(x,y+171,width,22,town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
+            float half=(width-6)/2;
+            void Supply(int column,int row,string text)
+            {
+                float left=x+column*(half+6), top=y+204+row*37;
+                Box(new Rect(left,top,half,33),Walnut,4);
+                Label(left,top,half,33,text,16,true);
+            }
+            Supply(0,0,$"Bread · {town.Available(Good.Bread)}");
+            Supply(1,0,$"Fish · {town.Fish+town.SmokedFish}");
+            Supply(0,1,$"Berries · {town.Berries}");
+            Supply(1,1,$"Roots · {town.Roots}");
+            int carried=town.Carried(Good.Bread);
+            Label(x,y+280,width,25,carried>0 ? $"Bread in transit · {carried} excluded" : "Each loaf feeds two · Other food feeds one",15);
+            Rule(x+12,y+314,width-24);
+            string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
+            Label(x,y+319,width,42,result,17,true,Gold);
+            if(Button(x,y+372,half,"Goods",size:16)) Open(Panel.Goods);
+            if(Button(x+half+6,y+372,half,"Bread report",true,size:16)) OpenBread();
+        }
+
         void GoodsReport(float x,float y,float width)
         {
             float col=(width-104)/4;

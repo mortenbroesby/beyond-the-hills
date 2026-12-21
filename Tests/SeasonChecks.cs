@@ -89,6 +89,30 @@ static class SeasonChecks
         t.Fish=0;
         t.SetStock(Good.Bread,0);
         Check(t.FullSuppers()==0,"empty stores");
+        t.Roots=1;
+        t.Fish=1;
+        t.SetStock(Good.Bread,2);
+        t.Workers[0].Cargo=Good.Bread;
+        Check(t.Carried(Good.Bread)==1 && t.CoveredAtNextSupper()==6 && t.FullSuppers()==0,"exclude bread on the road");
+        t.Workers[0].Cargo=Good.None;
+        t.PackedSupper=true;
+        t.DayTick=Town.SupperTick-1;
+        Check(t.CoveredAtNextSupper()==8 && t.FullSuppers()==1,"packed food before supper");
+        t.Tick(.05f);
+        Check(t.LastSupper==8 && t.CoveredAtNextSupper()==6 && t.FullSuppers()==0,"keep served and next meal separate");
+        var saveOptions=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        string before=JsonSerializer.Serialize(t,saveOptions);
+        var resumed=JsonSerializer.Deserialize<Town>(before,saveOptions);
+        Check(resumed.CoveredAtNextSupper()==6 && JsonSerializer.Serialize(resumed,saveOptions)==before,"read-only forecast after restore");
+        var odd=new Town();
+        odd.Workers.Add(new Worker());
+        odd.SetStock(Good.Bread,4);
+        odd.SmokedFish=1;
+        odd.Berries=1;
+        int covered=odd.CoveredAtNextSupper();
+        odd.DayTick=Town.SupperTick-1;
+        odd.Tick(.05f);
+        Check(covered==9 && odd.LastSupper==covered && odd.Available(Good.Bread)==0,"odd village serves the whole last loaf");
         Console.WriteLine("Passed four seasons, forecast, winter crops, supper reserves, recovery and thaw.");
     }
 }

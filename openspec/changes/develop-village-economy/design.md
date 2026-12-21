@@ -77,3 +77,9 @@ This replaces the standalone nursery proposal. Under decisions 11–12, 15–20,
 4. Choose a managed planting area near a lodge and fir or birch. Reuse shared forest seed, visible growth stages and actual woodcutters. Birch grows faster with lower timber yield than fir. A worker must reach free ground and replant harvested plots. Protect existing plots and leave personal planting intact.
 
 Use the current palette and staged construction, workshop props, visible furniture loads and light birch foliage. Inspect phone and wide captures. No change of visual identity, new currencies, alcohol, standalone nursery or resin.
+
+## Next supper · roadmap 1a
+
+Decisions 13, 16, 17, 18, 23 and 27. Use the existing Village toolbar and framed reports. Open Overview in the fourth slot. Keep G, the plank and stone counters for Goods and the bread counter for the chain. Retain the four existing counters. Runa keeps her own controls. No simulation time advances in the report.
+
+Read the same SupperPlan the village will serve and the existing FullSuppers reserve. Packed food covers a complete meal and leaves stocks intact. Count eligible public bread, fish, smoked fish, berries and roots. Carried loaves can explain a shortfall but cannot feed anyone before arriving. Show the previous result separately, including straight after supper. Read directly from the restored town with no duplicate counters or save changes. Use the existing art, colours, controls and screen sizes.
