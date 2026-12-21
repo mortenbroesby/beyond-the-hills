@@ -115,7 +115,7 @@ namespace Hills
                     int index=town.Sites.IndexOf(dest);
                     Label(x+46,y+94,224,44,BuildingName(dest.Kind)+" "+(index+1),18,true,Gold);
                     string issue=town.FurnitureIssue(site);
-                    if(Button(x,y+150,316,issue==""?"Table and seats · 1 plank":issue,true,issue==""))
+                    if(Button(x,y+150,316,issue==""?(town.SpareFurniture>0?"Reuse a recovered set":"Table and seats · 1 plank"):issue,true,issue==""))
                         town.OrderFurniture(site,index);
                 }
                 else

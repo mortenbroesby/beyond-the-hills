@@ -129,8 +129,8 @@ namespace Hills
                 count += site.Stores[(int)g];
                 if (site.Ready == g) count += site.ReadyCount;
             }
-            foreach (Recovery r in recoveries) if (r.Good == g) count++;
-            foreach (Worker w in workers) if (w.Task == Work.Recover && w.Product == g) count++;
+            foreach (Recovery r in recoveries) if (r.Good == g) count+=r.Units;
+            foreach (Worker w in workers) if (w.Task == Work.Recover && w.Product == g) count+=w.Freight.Empty ? 1 : w.Freight.Count;
             return count;
         }
 

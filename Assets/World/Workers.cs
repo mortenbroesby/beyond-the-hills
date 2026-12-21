@@ -82,8 +82,10 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh charge,coal,bars,flatPack,basket;
-        Mesh CarriedMesh(Worker w) => w.Basket ? basket : w.Task==Work.DeliverFurniture ? flatPack : w.Metal switch {
+        Mesh charge,coal,bars,flatPack,basket,freightCrate;
+        Mesh CarriedMesh(Worker w) => w.Basket ? basket :
+            w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
+            w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
@@ -167,6 +169,7 @@ namespace Hills
             wheels=Keep(new BuildingModel().CartWheels());
             flatPack=Keep(new BuildingModel().TableBundle());
             basket=Keep(new BuildingModel().Basket());
+            freightCrate=Keep(new BuildingModel().FreightCrate());
             charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
             coal=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charcoal));
             bars=Keep(new BuildingModel().ForgeBundle(MetalLoad.Iron));
@@ -331,15 +334,17 @@ namespace Hills
                     int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
                     if(!reduced) strike=Pow(Sin(PI*(town.ChopTicks%ticks)/ticks),2);
                 }
-                if(building)
+                bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
+                if(building || dismantling)
                 {
-                    var site=town.Sites[w.SiteIndex];
-                    var toward=new Vector3(site.X-pos.x,0,pos.y-site.Z);
+                    var toward=dismantling ? new Vector3(w.PickupX-pos.x,0,pos.y-w.PickupZ+1) :
+                        new Vector3(town.Sites[w.SiteIndex].X-pos.x,0,pos.y-town.Sites[w.SiteIndex].Z);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                     // A long recovery, a fast downswing, then a short hold at contact.
                     float phase=Repeat((w.Timer+w.Face*5)/18f,1);
                     if(!reduced) strike=SmoothStep(0,1,Min(phase*5,(1-phase)*1.6f));
-                    if(w.HasHammer) lift=reduced ? 1 : SmoothStep(0,1,(w.BuildTicks-w.Timer)/7f);
+                    int duration=dismantling ? DismantleSite.Duration : w.BuildTicks;
+                    if(w.HasHammer) lift=reduced ? 1 : SmoothStep(0,1,(duration-w.Timer)/7f);
                 }
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(w==gardener)
@@ -347,12 +352,12 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Basket || w.Metal!=MetalLoad.None || w.Task==Work.DeliverFurniture ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Basket || w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                actor.Hammer.enabled=w.BorrowedHammer || (building && w.HasHammer);
+                actor.Hammer.enabled=w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
                     bool packed=w.Cargo!=Good.None && !picking;

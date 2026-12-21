@@ -23,7 +23,7 @@ namespace Hills
                         for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
                             { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
                 }
-                foreach(var site in town.Sites) Block(Body(site.X,site.Z));
+                for(int n=0;n<town.SolidCount;n++) Block(town.SolidArea(n));
                 Block(Body(town.PostX,PostZ));
                 for(int i=0;i<LeadCount;i++) Block(town.Lead(i).Body);
                 if(Blocked(start) || Blocked(end) || (town.Bridges.Count==0 &&
