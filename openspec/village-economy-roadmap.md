@@ -2,12 +2,12 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. The public player passed **1a** and **1b**. Current focus is **1c**, construction commitments.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. The current stage is 1. The public player passed **1a** and **1b**. Construction commitments **1c** await publication and an owner playtest. Current focus is **2a**, diagnosing the bread chain.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
 | 1 · P0 | [Can we afford to grow?](#1-read-the-village) | Existing supper and inventory rules | In progress |
-| 2 · P0 | [What is holding us back?](#2-find-and-fix-the-delay) | 1 | Next |
+| 2 · P0 | [What is holding us back?](#2-find-and-fix-the-delay) | 1 | In progress |
 | 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | Planned |
 | 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | Planned |
 | 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | Planned |
@@ -90,6 +90,7 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | --- | --- | --- | --- | --- |
 | 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | v170 | Easy packed 8/8 on desktop, Hard covered 0/8 on phone. Both reached Bread report and Goods. |
 | 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) · 180738f | [v170](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50844501168) | Live Chrome at 1280×720 and 390×844 simulated touch reached Trends, planks and back. [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png) in the Mac scenario. |
-| 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | In progress | Pending | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Check public navigation and ask for an owner playtest. |
+| 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | Pending | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Releases #146–149 were superseded and #150 failed export. Verify the next public release.
+| 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | In review | Pending | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Verify public navigation. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.

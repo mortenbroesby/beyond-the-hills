@@ -48,6 +48,7 @@ namespace Hills
             for (int i = 1; i < Sites.Count; i++)
                 if (i != Priority && i!=supply && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
+            RecordBreadShifts();
             StartVisit(scheduler);
         }
 
@@ -137,7 +138,7 @@ namespace Hills
         {
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
-            if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
+            if (s.Suspended) { s.Observation=BreadWork.Paused; return; }
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
@@ -155,19 +156,23 @@ namespace Hills
             }
             if(s.Complete && FoodSite(s))
             {
-                if(!GateReachable(s)) { s.Status="No path to gate"; return; }
-                if(s.Ready!=Good.None) return;
+                if(!GateReachable(s)) { s.Observation=BreadWork.Route; s.Status="No path to gate"; return; }
+                if(s.Ready!=Good.None)
+                {
+                    if(BeingFetched(s)) s.Observation=BreadWork.Collection;
+                    return;
+                }
             }
             var (free, assigned, occupant) = scheduler.Staff(s, index, this);
             if (occupant != null)
             {
                 if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
-                RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :
-                    occupant.Cargo == Good.Flour || occupant.Task==Work.FetchFood ? Oven.Delivery : Oven.Collection);
+                if(s.Complete && FoodSite(s)) s.Observation=AtWork(s,occupant);
                 return;
             }
             if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s))
             {
+                s.Observation=BreadWork.Target;
                 s.Status="Target reached";
                 return;
             }
@@ -179,7 +184,7 @@ namespace Hills
                 if(s.Kind==Kind.Woodcutter && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
                 if(free==null)
                 {
-                    RecordOven(s,Oven.Labour);
+                    s.Observation=BreadWork.Labour;
                     s.Status=named?.Task is Work.Rest or Work.Sleeping ? "Resting" : "Finishing another job";
                     return;
                 }
@@ -213,14 +218,14 @@ namespace Hills
                     if(product==Good.Bread && TargetMet(s))
                     {
                         s.Status="Target reached";
-                        RecordOven(s,Oven.Full);
+                        s.Observation=BreadWork.Target;
                         return;
                     }
                     bool full=product!=Good.Log && !Supply.HasSpace(product);
                     if (product!=Good.Log && (full || Stocked(index,product)) &&
                         (product!=Good.Flour || Customer(s,product)<0))
                     {
-                        RecordOven(s,Oven.Full);
+                        s.Observation=full ? BreadWork.Full : BreadWork.Stocked;
                         s.Status = full ? "Store full" : "Well stocked";
                         return;
                     }
@@ -230,7 +235,7 @@ namespace Hills
             }
             if (load != Good.None && Available(load) == 0)
             {
-                RecordOven(s,Oven.Flour);
+                s.Observation=load==Good.Grain ? BreadWork.Grain : load==Good.Bread ? BreadWork.Bread : BreadWork.Flour;
                 s.Status = "Needs " + load;
                 return;
             }
@@ -242,13 +247,13 @@ namespace Hills
             if (free == null)
             {
                 if(assigned>0) return;
-                RecordOven(s,Oven.Labour);
+                s.Observation=BreadWork.Labour;
                 s.Status = !s.Complete && load==Good.None ? "Waiting for builder" : "Waiting for carrier";
                 return;
             }
             if(!s.Complete && index!=0 && !GateReachable(s))
             {
-                s.Status="No path to gate";
+                s.Observation=BreadWork.Route; s.Status="No path to gate";
                 return;
             }
             if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
@@ -262,7 +267,7 @@ namespace Hills
             if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
                 free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
             if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
-            RecordOven(s,load==Good.Flour ? Oven.Delivery : Oven.Collection);
+            if(s.Complete && FoodSite(s)) s.Observation=load!=Good.None ? BreadWork.Delivery : BreadWork.Collection;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
             free.Cargo = load;

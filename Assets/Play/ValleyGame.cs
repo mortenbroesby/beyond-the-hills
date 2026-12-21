@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Trends, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Trades, Post, Knowledge, Smoking }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Trades, Post, Knowledge, Smoking }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -174,6 +174,7 @@ namespace Hills
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
             if(panel==Panel.Trends) { Open(Panel.Overview); return; }
+            if(panel==Panel.Chain) { OpenBread(page); return; }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }

@@ -57,3 +57,7 @@ After checking a meal, compare a week of food and material flows. Let the player
 ## 1c · Construction commitments
 
 A shared plank can look free in several previews while builders still need it elsewhere. Show the village's outstanding building costs, the timber safeguard and what another order would leave. Preserve placement, site priority, Runa and all movement rules.
+
+## 2a · Trace a supper delay
+
+A bakery waiting for a delivery, a named baker or storage can look equally empty. Let the player trace a meal through the actual farm, windmill and bakery. Show time spent on work, incoming loads, waiting and deliberate stops before changing orders.

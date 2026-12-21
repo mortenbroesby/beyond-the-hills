@@ -80,3 +80,22 @@ Village players SHALL see the remaining plank and stone budget after active proj
 #### Scenario: Check a rotated proposal on a phone
 - **WHEN** a player opens Projects from a rotated preview or from Overview and closes it
 - **THEN** the previous screen, target and bearing survive and no supplies, orders or control roles change, even during a projected shortfall
+
+### Requirement: Trace the bread chain by workplace
+The Village bread report SHALL expose individual farm, windmill and bakery measurements for today and yesterday and link each record to its workplace without changing priorities or staff.
+
+#### Scenario: An empty bakery has different causes
+- **WHEN** flour is absent, a load is booked, or flour is available without a free worker
+- **THEN** the site reports input wait, incoming delivery or labour wait respectively, with different guidance, and continuing the simulation records production when baking starts
+
+#### Scenario: Work is paused, blocked or finished
+- **WHEN** a user pauses a mill, sets a target, runs out of storage, blocks a gate or leaves completed output waiting for pickup
+- **THEN** these states remain distinguishable and every completed site contributes exactly one observation per tick even with an appointment
+
+#### Scenario: Trace yesterday without issuing orders
+- **WHEN** a player resumes across dawn and opens the chain from Yesterday on a phone or desktop
+- **THEN** the previous day's durations and supper result remain available alongside clearly marked current quantities, including in villages with multiple or missing workshops, and returning preserves the selected day
+
+#### Scenario: Follow the failing stage
+- **WHEN** a player selects a stage and opens a particular workplace
+- **THEN** the existing site inspector opens there and priorities, movement, staffing and the player's role remain unchanged

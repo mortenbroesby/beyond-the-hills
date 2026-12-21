@@ -110,7 +110,9 @@ Tap **Bread** at the top of the village or **Goods → Bread report**. The [repo
 
 When supper is close, check the return trip too. In a test with two loaves in storage and one sack of flour, the [bakery nearest the mill](captures/SupperLate.png) baked two more loaves but delivered them after supper. Four of eight villagers ate. With **Haul first** at the [bakery nearer home](captures/SupperRouted.png), the same batch fed the other four in time. Which route works best depends on distance, staff and time left.
 
-Compare time spent waiting for flour, bringing it to the oven and waiting for a worker. Durations add up across all bakeries at 1×. Tap an existing workplace to inspect it. If grain is scarce, **Milling** opens the study that doubles flour per grain. If flour is already travelling, check the route first. [Portrait example](captures/BreadPhone.png).
+Open **Bread report → Trace bread chain**. Choose Farm, Windmill or Bakery and use the arrows to compare individual workplaces. A [missing ingredient](captures/Economy/FlourWait.png) points upstream to the mill. [No worker](captures/Economy/LabourWait.png) means the job needs labour. A [delivery](captures/Economy/IncomingFlour.png) already has someone assigned. **View site** opens that workplace without changing its orders.
+
+Bars show time at that workplace at normal speed. Today highlights the latest observation. [Yesterday](captures/Economy/YesterdayMill.png) highlights the longest activity. The same trip may occupy two workplaces, so avoid adding those durations as worker hours. Stored and carried quantities always describe the village now. The bread summary combines all bakeries. **Milling** opens the study that doubles flour per grain.
 
 ### Watch the village work
 
