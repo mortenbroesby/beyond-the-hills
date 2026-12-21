@@ -14,3 +14,14 @@ Zooming SHALL preserve the active role and controls at every supported scale.
 #### Scenario: Ongoing work
 - **WHEN** the player zooms while travelling, gathering, fishing or choosing a garden square
 - **THEN** the job, preview, pause and speed persist without issuing another order
+
+### Requirement: Switching roles keeps the camera scale
+The role control SHALL preserve the chosen zoom in both directions.
+
+#### Scenario: Plan from a close view
+- **WHEN** the player chooses Village while close to Runa
+- **THEN** the camera keeps its centre and scale and the next small zoom gesture changes scale smoothly
+
+#### Scenario: Find Runa after panning
+- **WHEN** the player pans away in Village and chooses Runa
+- **THEN** the camera moves to Runa at the current scale with the usual headroom

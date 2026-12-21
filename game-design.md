@@ -430,6 +430,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 **Role and zoom amendment · 20 December 2026.** The player could still lose the stick and personal actions when pulling back because scale selected the interface. The owner chose the existing top Village switch. Keep stick, keyboard, tap walking and the personal interface at all scales. Zooming in while planning also keeps the current role. Preserve explicit Village actions under [decision 27](#decision-27). See [keep-character-zoom](openspec/changes/keep-character-zoom/tasks.md).
 
+**Camera handoff amendment · 21 December 2026.** The previous switch restored a close view for Runa and a wider one for planning. This moved players away from their chosen scale. At the [owner’s request](openspec/changes/keep-character-zoom/design.md#role-handoff--21-december-2026), keep the same zoom range and current scale in both roles. Village keeps the current centre. Choosing Runa brings her back into view. The opening camera and explicit Home and Find me actions keep their own framing.
+
 **One valley amendment · 20 December 2026.** Confirmation prevented accidental dismissal on phones. Preserve the job itself and remove the dismissal step when changing scale. [Owner direction](openspec/changes/guide-one-valley/proposal.md)
 
 <a id="decision-27"></a>
