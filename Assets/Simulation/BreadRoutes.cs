@@ -9,7 +9,7 @@ namespace Hills
         {
             if(s.ReachableAtRevision==MapRevision) return true;
             if(s.BlockedAtRevision==MapRevision) return false;
-            if(TravelTime(0,1,s.X,s.Z+1)<0) { s.BlockedAtRevision=MapRevision; return false; }
+            if(TravelTime(0,1,s.GateX,s.GateZ)<0) { s.BlockedAtRevision=MapRevision; return false; }
             s.ReachableAtRevision=MapRevision;
             return true;
         }
@@ -34,7 +34,7 @@ namespace Hills
                     if(w.SiteIndex==i && w.Task is Work.Out or Work.Processing or Work.FetchFood or Work.DeliverFood)
                         { busy=true; break; }
                 if(busy) continue;
-                float time=TravelTime(source.X,source.Z+1,s.X,s.Z+1);
+                float time=TravelTime(source.GateX,source.GateZ,s.GateX,s.GateZ);
                 if(time<0 || (i!=Priority && time>=shortest)) continue;
                 if(i==Priority) return i;
                 best=i;
@@ -120,13 +120,13 @@ namespace Hills
             {
                 var source=Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
                 if(source==null || source.Suspended || source.Ready!=w.Product || !GateReachable(source)) { w.GoHome(); return; }
-                if(!Walk(w,source.X,source.Z+1)) return;
+                if(!Walk(w,source.GateX,source.GateZ)) return;
                 // Public chests may have filled while the porter walked to the gate.
                 if(w.SiteIndex==0 && !HallRoom(w.Product,w)) { w.GoHome(); return; }
                 LoadFood(w,source);
                 return;
             }
-            if(!Walk(w,target.X,target.Z+1)) return;
+            if(!Walk(w,target.GateX,target.GateZ)) return;
             target.Stores[(int)w.Cargo]++;
             if(w.CarriesSeed) { GrainSeeds++; w.CarriesSeed=false; }
             w.Cargo=Good.None;

@@ -67,8 +67,8 @@ namespace Hills
         {
             Card(x,y-86,370,142);
             var cell=ok ? target.Value : Vector2Int.zero;
-            Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y));
-            string hint=ok ? "Site selected" : "Choose open land";
+            Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y,planFacing));
+            string hint=ok ? "Arrow marks door" : "Choose open land";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)

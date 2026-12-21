@@ -10,6 +10,9 @@ namespace Hills
     {
         public const int Duration=120;
         public int X,Z,Remaining=Duration;
+        public int Facing;
+        public int GateX => Town.GateX(X,Facing);
+        public int GateZ => Town.GateZ(Z,Facing);
         public Kind Kind;
         public int Stage => (Remaining+Duration/3-1)/(Duration/3);
     }
@@ -26,6 +29,12 @@ namespace Hills
             return false;
         }
 
+        public DismantleSite DismantlingGate(int x,int z)
+        {
+            foreach(var d in Dismantling) if(d.GateX==x && d.GateZ==z) return d;
+            return null;
+        }
+
         void BeginDismantling(Site s)
         {
             RebuildAfter[(int)s.Kind]=VillageTime+DaySeconds*20;
@@ -35,11 +44,11 @@ namespace Hills
                 foreach(var w in Workers)
                     if((w.Task==Work.FetchLog || w.Task==Work.FetchHall) && w.PickupX==s.X && w.PickupZ==s.Z)
                         w.GoHome();
-            if(s.Complete) Dismantling.Add(new DismantleSite{Kind=s.Kind,X=s.X,Z=s.Z});
+            if(s.Complete) Dismantling.Add(new DismantleSite{Kind=s.Kind,X=s.X,Z=s.Z,Facing=s.Facing});
         }
 
         static bool Removing(Worker w,DismantleSite d) =>
-            w.Task==Work.Dismantle && w.PickupX==d.X && w.PickupZ==d.Z+1;
+            w.Task==Work.Dismantle && w.PickupX==d.GateX && w.PickupZ==d.GateZ;
 
         void ScheduleDismantling()
         {
@@ -54,8 +63,8 @@ namespace Hills
                 worker.BorrowedHammer=worker.Gear!=Gear.Hammer && FreeHammers>0;
                 if(worker.BorrowedHammer) worker.HammerPickup=Worker.PickupDuration;
                 worker.SiteIndex=-1;
-                worker.PickupX=d.X;
-                worker.PickupZ=d.Z+1;
+                worker.PickupX=d.GateX;
+                worker.PickupZ=d.GateZ;
                 worker.Timer=d.Remaining;
                 worker.Revision=-1;
             }
@@ -83,7 +92,7 @@ namespace Hills
             for(int i=0;i<Dismantling.Count;i++)
             {
                 var d=Dismantling[i];
-                if(d==null || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
+                if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
                     d.Remaining<1 || d.Remaining>DismantleSite.Duration ||
                     d.X<=-Radius || d.X>=MaxCoord || d.Z<=-Radius || d.Z>=MaxCoord) return false;
                 var yard=Yard(d.X,d.Z);
@@ -100,7 +109,7 @@ namespace Hills
             }
             foreach(var w in Workers)
                 if(w.Task==Work.Dismantle && (w.SiteIndex!=-1 || w.Cargo!=Good.None ||
-                    !DismantlingAt(w.PickupX,w.PickupZ-1))) return false;
+                    DismantlingGate(w.PickupX,w.PickupZ)==null)) return false;
             return true;
         }
     }

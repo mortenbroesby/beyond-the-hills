@@ -1,8 +1,10 @@
 Shader "Valley/GardenGuide" {
+ Properties { [HideInInspector] _DepthTest("Depth test", Float)=8 }
  SubShader {
  Tags { "Queue"="Overlay" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass {
+ ZTest [_DepthTest] Offset -1,-1
  CGPROGRAM
  #pragma vertex vert_img
  #pragma fragment frag
@@ -26,6 +28,26 @@ Shader "Valley/GardenGuide" {
     if(_Invalid>.5) stroke*=lerp(.22,1,max(hatch,corner));
     float3 key=float3(.12,.10,.045);
     return float4(displayColor(lerp(tint,key,outline*(1-stroke))),lerp(alpha,.95,outline));
+ }
+ ENDCG
+ }
+ Pass {
+ CGPROGRAM
+ #pragma vertex vert_img
+ #pragma fragment frag
+ #include "Valley.cginc"
+ float _Invalid;
+ float2 _Gate;
+ float4 frag(v2f_img i):SV_Target {
+    float3 tint=_Invalid>.5 ? float3(1,.42,.18) : float3(1,.83,.39);
+    float3 key=float3(.12,.10,.045);
+    // A brass chevron points inward from the active front edge, even behind the roof.
+    float2 p=i.uv-.5;
+    float along=dot(p,_Gate);
+    float across=abs(dot(p,float2(-_Gate.y,_Gate.x)));
+    float mark=max(abs(along-.355-across*.8)-.023,across-.105);
+    if(mark<.014) return float4(displayColor(mark<0 ? tint : key),.98);
+    return 0;
  }
  ENDCG
  }

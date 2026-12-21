@@ -62,7 +62,7 @@ namespace Hills
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
                     plume.transform.position = Ground(site.X,site.Z)
-                        + flue - View.transform.right*(.0896f*width);
+                        + FacingRotation(site.Facing)*flue - View.transform.right*(.0896f*width);
                 }
             }
             for (int i=count; i<chimneys.Count; i++) chimneys[i].enabled=false;

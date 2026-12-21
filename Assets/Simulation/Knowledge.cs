@@ -45,7 +45,7 @@ namespace Hills
                 if(index<0) return false;
                 Worker w=Workers[index];
                 Site school=Sites[w.SiteIndex];
-                return school.Complete && !school.Suspended && w.X==school.X && w.Z==school.Z+1;
+                return school.Complete && !school.Suspended && w.X==school.GateX && w.Z==school.GateZ;
             }
         }
 

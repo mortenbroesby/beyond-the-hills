@@ -147,10 +147,11 @@ namespace Hills
             if(tool==Tool.Grove) { GroveControls(x,y); return; }
             if(tool==Tool.Place)
             {
-                bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y);
+                bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing);
                 BuildingPreview(x,y,ok);
-                if(Button(x+6,y+4,209,"Build here",true,ok)) ConfirmTool();
-                if(Button(x+221,y+4,143,"Cancel")) Map();
+                if(Button(x+6,y+4,148,"Build here",true,ok)) ConfirmTool();
+                if(Button(x+160,y+4,110,Input.touchSupported ? "Rotate" : "Rotate (R)",size:16)) RotatePlan();
+                if(Button(x+276,y+4,88,"Cancel",size:16)) Map();
                 return;
             }
             if(salvageGate is Vector2Int gate)
@@ -411,7 +412,7 @@ namespace Hills
                 if(Button(x,y+98,316,gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true))
                 {
                     if(gate) { EnterRoom(s); return; }
-                    Notice(town.MoveTo(s.X,s.Z+1));
+                    Notice(town.MoveTo(s.GateX,s.GateZ));
                 }
                 if(gate && timber)
                 {

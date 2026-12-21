@@ -61,7 +61,7 @@ namespace Hills
 
         void WorkField(Worker w,Site farm)
         {
-            if(!Walk(w,farm.X,farm.Z+1) || --w.Timer>0) return;
+            if(!Walk(w,farm.GateX,farm.GateZ) || --w.Timer>0) return;
             ref int bed=ref farm.Beds[w.Field];
             if(w.Task==Work.Sow && bed==0 && GrainSeeds>0)
             {

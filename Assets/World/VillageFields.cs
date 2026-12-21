@@ -12,9 +12,10 @@ namespace Hills
             for(int i=0;i<2;i++)
             {
                 int side=i==0 ? -1 : 1;
-                if(RouteAt(site.X+side,site.Z+1)) continue;
-                var row=Root("Field "+(i+1),site.X+side,site.Z+1);
-                row.SetParent(house,true);
+                if(ApronRoad(site,side)) continue;
+                var row=new GameObject("Field "+(i+1)).transform;
+                row.SetParent(house,false);
+                row.localPosition=new Vector3(side,0,-1);
                 var soil=Draw("Soil",quad,shade,row);
                 soil.transform.localRotation=Quaternion.Euler(90,0,0);
                 soil.transform.localPosition=new Vector3(-.46f,.012f,-.46f);
