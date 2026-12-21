@@ -7,6 +7,8 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+HearthChecks.Run();
+if(args.Contains("--hearth")) return;
 MealChecks.Run();
 if(args.Contains("--meals")) return;
 WinterChecks.Run();

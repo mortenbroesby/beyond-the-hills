@@ -503,7 +503,8 @@ namespace Hills
         public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
         public int WorkSaving(Worker w) => ColdWork || Happiness(w)<100 ? 0 :
-            15+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0);
+            15+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0)+
+            (HomeOf(w)?.Furnished==true ? 5 : 0)+(SharingBonus(w) ? 5 : 0);
         int VillageWork(Worker w,int ticks) => ticks-ticks*WorkSaving(w)/100;
 
         // A warning is a whole dawn of notice. Only one person can leave at
@@ -515,11 +516,16 @@ namespace Hills
             for(int i=0;i<Workers.Count;i++)
             {
                 Worker w=Workers[i];
-                if(Happiness(w)==100 || i==Controlled || i==Player || Adults<=2)
+                bool relief=w.Toasted && !w.ReliefUsed;
+                w.Toasted=false;
+                bool settled=Happiness(w)==100;
+                if(settled) w.ReliefUsed=false;
+                if(settled || i==Controlled || i==Player || Adults<=2)
                 {
                     w.Warnings=0;
                     continue;
                 }
+                if(relief) { w.ReliefUsed=true; continue; }
                 if(w.MissedMeals>0 && Remedies>0) { Remedies--; continue; }
                 if(HomeOf(w)==null && Blankets>0) { Blankets--; continue; }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }

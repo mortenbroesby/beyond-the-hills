@@ -154,6 +154,8 @@ namespace Hills
                     SiteButton(MapCommand.DeliverLog,x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s));
                     if(rack) SiteButton(MapCommand.TakeLog,x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0);
                 }
+                else if(s.Kind==Kind.Tavern && s.Furnished && town.GuidingHero)
+                    Label(x,y+150,316,44,"Hearth festival · Invite two inside",16,true,Gold);
                 else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
                 bool workplace=s.Kind!=Kind.Hall && s.Kind!=Kind.Cottage;
                 if(workplace) SiteButton(MapCommand.Workplace,x,y+200,155,"Workplace");
