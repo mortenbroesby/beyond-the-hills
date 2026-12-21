@@ -52,12 +52,12 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
-                Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
+                Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Bread=>"Bread report",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread=>12,
+                Panel.Construct or Panel.Forge=>0,Panel.People=>2,Panel.Buildings or Panel.Projects=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread=>12,
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
@@ -80,6 +80,7 @@ namespace Hills
                 case Panel.Tutorials:
                     TutorialMenu(x,y,width);
                     break;
+                case Panel.Projects: ProjectReport(x,y,width); break;
                 case Panel.Trends: ResourceTrends(x,y,width); break;
                 case Panel.Overview: VillageOverview(x,y,width); break;
                 case Panel.Goods: GoodsReport(x,y,width); break;

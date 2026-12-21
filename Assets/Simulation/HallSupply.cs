@@ -143,11 +143,13 @@ namespace Hills
 
         // A supplier can consume its own reserve, never the other supplier's.
         // Founding can use a plank before the hall opens for personal transfers.
-        int ProtectedPlanks(Kind project)
+        int ProtectedPlanks(Kind project) => ProtectedPlanks(project==Kind.Woodcutter,project==Kind.Sawmill);
+
+        internal int ProtectedPlanks(bool woodAccounted,bool millAccounted)
         {
             int floor = 0;
-            if (project != Kind.Woodcutter && !Secured(Kind.Woodcutter)) floor++;
-            if (project != Kind.Sawmill && !Secured(Kind.Sawmill)) floor++;
+            if (!woodAccounted && !Secured(Kind.Woodcutter)) floor++;
+            if (!millAccounted && !Secured(Kind.Sawmill)) floor++;
             return floor;
         }
 

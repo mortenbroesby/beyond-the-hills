@@ -53,3 +53,7 @@ The owner approved a Village overview and clearer reasons to expand. Start with 
 ## Village overview · 1b
 
 After checking a meal, compare a week of food and material flows. Let the player distinguish sustainable supply from a store emptied by consumption or filled by trade, and trace the result back to the existing reports.
+
+## 1c · Construction commitments
+
+A shared plank can look free in several previews while builders still need it elsewhere. Show the village's outstanding building costs, the timber safeguard and what another order would leave. Preserve placement, site priority, Runa and all movement rules.

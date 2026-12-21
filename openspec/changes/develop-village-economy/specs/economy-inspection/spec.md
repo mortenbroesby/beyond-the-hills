@@ -61,3 +61,22 @@ Village players SHALL compare daily production, use and net change for food port
 #### Scenario: Read a week on the phone
 - **WHEN** the player opens Trends from Village overview and switches from food to a material and selects a day
 - **THEN** the completed period, partial day and selected day's breakdown fit the screen and closing Trends returns to Overview without issuing orders
+
+### Requirement: Construction commitments before confirmation
+Village players SHALL see the remaining plank and stone budget after active projects, timber protection and a proposed building, and locate affected sites without issuing orders.
+
+#### Scenario: An early cottage competes with the timber chain
+- **WHEN** three planks remain and a cottage needs one while the first woodcutter and sawmill are unsecured
+- **THEN** the preview shows no spare plank after that cottage, and ordering either timber supplier does not count its protected plank twice
+
+#### Scenario: Materials move between places
+- **WHEN** a windmill needs two stones and one travels from shared stock to the gate
+- **THEN** its outstanding amount drops once at dispatch, stays stable on arrival and disappears at completion without counting unrelated cargo or recoveries as spendable stock
+
+#### Scenario: Review an order
+- **WHEN** a site is paused, resumed or cancelled and a player opens Projects
+- **THEN** only active outstanding costs reduce free stock, paused projects remain identifiable, and the player can focus an unfinished site including the founding hall
+
+#### Scenario: Check a rotated proposal on a phone
+- **WHEN** a player opens Projects from a rotated preview or from Overview and closes it
+- **THEN** the previous screen, target and bearing survive and no supplies, orders or control roles change, even during a projected shortfall
