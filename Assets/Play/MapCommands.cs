@@ -1,0 +1,175 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+using Control = UnityEngine.UIElements.Button;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        enum MapCommand
+        {
+            None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, People, More,
+            Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Biscuits, Knowledge, Batch, FoundHall, Atlas, Enter, Walk, DeliverLog, TakeLog, Close,
+            LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
+            PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
+            Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
+            PrevFurniture, NextFurniture, Furnish, MillRuns, HallFirst, VisitShop, Invite, Birch, Fir
+        }
+
+        Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
+        Site SelectedSite => site>=0 && site<town.Sites.Count ? town.Sites[site] : null;
+        (MapCommand action, Town owner, Site target, Tool tool, bool personal, bool orders, Worker worker, int arg) requested;
+
+        void QueueMap(MapCommand action,int arg=0)
+        {
+            if(proof || pinching || panel!=Panel.Map || !playing || requested.action!=MapCommand.None) return;
+            requested=(action,town,SelectedSite,tool,Personal,orders,SelectedWorker,arg);
+        }
+
+        void ConsumeMapCommand()
+        {
+            var next=requested;
+            requested=default;
+            if(next.action==MapCommand.None || next.owner!=town || panel!=Panel.Map || !playing ||
+                pinching || Input.touchCount>1 || next.target!=SelectedSite || next.tool!=tool ||
+                next.personal!=Personal || next.orders!=orders || next.worker!=SelectedWorker) return;
+            ExecuteMap(next.action,next.arg);
+        }
+
+        void ExecuteMap(MapCommand action,int arg)
+        {
+            var s=SelectedSite;
+            switch(action)
+            {
+                case MapCommand.Daily: Open(Panel.Daily); break;
+                case MapCommand.Role:
+                    if(Personal) RequestVillage();
+                    else { follow=town.Controlled>=0 ? town.Controlled : town.Player; PlayAs(); }
+                    break;
+                case MapCommand.Guide: PlayAs(); break;
+                case MapCommand.Council: Open(Panel.Council); break;
+                case MapCommand.Appoint:
+                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" will plan new buildings. Review orders in Council." :
+                        "Choose another resident.");
+                    break;
+                case MapCommand.NextResident: SelectWorker((follow+1)%town.Workers.Count); break;
+                case MapCommand.Pause: paused=!paused; break;
+                case MapCommand.Speed: speed=speed==1 ? 3 : speed==3 ? 6 : 1; break;
+                case MapCommand.Settings: Settings(); break;
+                case MapCommand.Goods: Open(Panel.Goods); break;
+                case MapCommand.Bread: OpenBread(); break;
+                case MapCommand.Build: RequestVillage(()=>Open(Panel.Construct)); break;
+                case MapCommand.Road: RequestVillage(RoadMode); break;
+                case MapCommand.People: Open(Panel.People); break;
+                case MapCommand.More: orders=true; break;
+                case MapCommand.Priority: town.Prioritize(site); break;
+                case MapCommand.BuildPriority: s.BuildPriority=s.BuildPriority==2 ? -2 : s.BuildPriority+1; break;
+                case MapCommand.Suspend: town.Suspend(site); break;
+                case MapCommand.Remove: Open(Panel.Remove); break;
+                case MapCommand.Builders: OpenBuilders(); break;
+                case MapCommand.Crew:
+                    int count=s.CrewLimit%3+1;
+                    town.SetCrew(site,count);
+                    Notice($"Up to {count} builders · {town.FreeHammers} hammers free");
+                    break;
+                case MapCommand.Fields:
+                    editingField=true;
+                    if(s.Extended) FrameField(s);
+                    break;
+                case MapCommand.Grain: s.SowBarley=!s.SowBarley; break;
+                case MapCommand.Planting:
+                    town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
+                    Notice(s.Policy==Planting.Once ? "One harvest per bed" :
+                        s.Policy==Planting.Finish ? "Tend and harvest without sowing" : "Replant after harvest");
+                    break;
+                case MapCommand.Land: ChangeField(s); break;
+                case MapCommand.DoneFields: editingField=false; break;
+                case MapCommand.Sow: s.SowFirst=!s.SowFirst; break;
+                case MapCommand.FarmStaff: staffingFarm=true; break;
+                case MapCommand.WorkshopStaff: staffingWorkshop=true; break;
+                case MapCommand.Biscuits: if(town.Recipe) town.BakeBiscuits=!town.BakeBiscuits; break;
+                case MapCommand.Knowledge: OpenKnowledge(); break;
+                case MapCommand.Batch:
+                    if(s.BatchOrdered) town.CancelBatch(site);
+                    else town.OrderBatch(site);
+                    break;
+                case MapCommand.FoundHall: town.FoundHall(); break;
+                case MapCommand.Atlas: OpenAtlas(); break;
+                case MapCommand.Enter: if(town.AtDoor(s)) EnterRoom(s); break;
+                case MapCommand.Walk: Notice(town.MoveTo(s.X,s.Z+1)); break;
+                case MapCommand.DeliverLog: town.DeliverLog(s); break;
+                case MapCommand.TakeLog: town.TakeLog(s); break;
+                case MapCommand.Close: Deselect(); break;
+                case MapCommand.Smoking: OpenSmoking(); break;
+                case MapCommand.Replant: s.Forester=!s.Forester; break;
+                case MapCommand.MillRuns: s.SupplyHall=false; break;
+                case MapCommand.HallFirst: s.SupplyHall=true; break;
+                case MapCommand.VisitShop: SelectSite(arg,true); break;
+                case MapCommand.Invite: town.Invite(site); break;
+                case MapCommand.Furnish: town.OrderFurniture(site,arg); break;
+                case MapCommand.PrevFurniture: furnitureTarget=(furnitureTarget+arg-1)%arg; break;
+                case MapCommand.NextFurniture: furnitureTarget=(furnitureTarget+1)%arg; break;
+                case MapCommand.Birch:
+                case MapCommand.Fir:
+                    plantBirch=action==MapCommand.Birch;
+                    tool=Tool.Grove;
+                    target=null;
+                    world.Focus(s.X,s.Z);
+                    zoom=Mathf.Max(zoom,narrow?13:8);
+                    break;
+                default: ExecuteStaffing(action,arg); break;
+            }
+        }
+
+        sealed class SiteAction : Control
+        {
+            public readonly MapCommand Command;
+            public readonly int Argument;
+            public readonly Worker Person;
+            public readonly Site Target;
+            public readonly Rect Bounds;
+            public SiteAction(ValleyGame game,MapCommand command,Rect rect,int arg)
+            {
+                Argument=arg;
+                Command=command;
+                Person=game.SelectedWorker;
+                Target=game.SelectedSite;
+                Bounds=rect;
+                name=command.ToString();
+                style.position=Position.Absolute;
+                style.unityFont=game.lettering;
+                PositionAt(this,rect);
+                AddToClassList("site-action");
+                clicked+=()=>
+                {
+                    if(panel!=null && game.playing && Target==game.SelectedSite && Person==game.SelectedWorker) game.QueueMap(Command,Argument);
+                };
+            }
+        }
+
+        VisualElement siteLayer;
+        int siteIndex;
+
+        void SiteButton(MapCommand command,float x,float y,float width,string title,
+            bool active=false,bool enabled=true,int size=18,int arg=0)
+        {
+            var r=new Rect(x,y,width,44);
+            zones.Add(r);
+            int i=siteIndex++;
+            var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
+            if(key==null || key.Command!=command || key.Argument!=arg || key.Target!=SelectedSite || key.Person!=SelectedWorker || key.Bounds!=r)
+            {
+                if(key!=null) siteLayer.RemoveAt(i);
+                key=new SiteAction(this,command,r,arg);
+                siteLayer.Insert(i,key);
+            }
+            key.text=title;
+            key.style.fontSize=size;
+            key.EnableInClassList("primary",active);
+            key.EnableInClassList("warning",command==MapCommand.Remove);
+            key.EnableInClassList("secondary",!active && command!=MapCommand.Remove);
+            if(key.enabledSelf!=enabled) key.SetEnabled(enabled);
+        }
+    }
+}

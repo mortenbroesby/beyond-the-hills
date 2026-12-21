@@ -7,6 +7,7 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 CropChecks.Run();
 if(args.Contains("--crops")) return;
+SettlementPolicyChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();
 foreach(var land in Enum.GetValues<Valley>())

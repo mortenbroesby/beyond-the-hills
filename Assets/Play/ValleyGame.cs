@@ -86,6 +86,10 @@ namespace Hills
             if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
+            mapHud=null;
+            hudLayer?.Clear();
+            siteLayer?.Clear();
+            requested=default;
             town=null;
             Deselect();
             toast="";
@@ -109,6 +113,7 @@ namespace Hills
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
         void Open(Panel p)
         {
+            requested=default;
             draggingList=draggingThumb=false;
             if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();
@@ -308,16 +313,34 @@ namespace Hills
         void Update()
         {
             if(proof) { ProofStep(); return; }
-            if(Input.GetKeyDown(KeyCode.Escape)) Back();
-            if(panel==Panel.Mine || panel==Panel.Room || panel==Panel.Knowledge)
-            {
-                if(panel==Panel.Room) InputRoom();
-                if(Input.GetKeyDown(KeyCode.F5)) Save();
+            ReadPlayerInput();
+            if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
+        }
+
+        void ReadPlayerInput()
+        {
+            if(Input.GetKeyDown(KeyCode.Escape))
+            {
+                requested=default;
+                Back();
                 return;
             }
             if(panel==Panel.Title && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(panel is Panel.Mine or Panel.Room or Panel.Knowledge)
+            {
+                if(panel==Panel.Room) InputRoom();
+                if(Input.GetKeyDown(KeyCode.F5)) Save();
+                return;
+            }
             if(panel!=Panel.Map || !playing) return;
+            if(requested.action==MapCommand.None) ReadShortcut();
+            ConsumeMapCommand();
+            if(panel==Panel.Map) InputMap();
+        }
+
+        void ReadShortcut()
+        {
             if(Personal && !orders && site<0 && follow<0)
             {
                 if(Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
@@ -325,16 +348,13 @@ namespace Hills
                     for(int i=0;i<QuickCount;i++)
                         if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) QuickSelect(i);
             }
-            if(Input.GetKeyDown(KeyCode.B)) RequestVillage(()=>Open(Panel.Construct));
-            if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);
-            if(Input.GetKeyDown(KeyCode.R)) RequestVillage(RoadMode);
-            if(Input.GetKeyDown(KeyCode.Home)) Centre();
-            if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
+            if(Input.GetKeyDown(KeyCode.B)) QueueMap(MapCommand.Build);
+            else if(Input.GetKeyDown(KeyCode.G)) QueueMap(MapCommand.Goods);
+            else if(Input.GetKeyDown(KeyCode.R)) QueueMap(MapCommand.Road);
+            else if(Input.GetKeyDown(KeyCode.Home)) Centre();
+            else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) QueueMap(MapCommand.Pause);
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
             if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
-            if(panel!=Panel.Map) return;
-            InputMap();
-            AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
         }
 
         // Keep fades responsive while a panel has paused the simulation.
