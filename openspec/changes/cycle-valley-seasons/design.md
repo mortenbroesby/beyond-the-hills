@@ -9,3 +9,7 @@ Use the approved Nordic 3D valley and compare the same view in all four seasons.
 ## Preparation
 
 Use actual shared food, label estimates and explain the winter crop rule in advance. No extra storage, new demands or lost inventory.
+
+## Owner tuning
+
+Each season lasts 14 village days. Winter slows planted garden crops and farm beds without killing crops, removing ripe goods or bypassing tending. Use 75% growth on Easy and 50% on Normal and Hard. Trees, work speeds and stored goods keep their existing rules. Forecast full suppers for current diners using the real serving order. Keep the 03:00 day boundary and 22:00 rest schedule independent of visual sunrise and sunset.
