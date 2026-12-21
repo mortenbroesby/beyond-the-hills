@@ -1,0 +1,3 @@
+- [ ] 1. Exercise bypass, ranged attacks, reward custody, challenge outcomes and same-build recovery.
+- [ ] 2. Add enemies, light, warning feedback and the explicit chest choice.
+- [ ] 3. Check simulation and Mac player views at phone and desktop sizes and update the guide.
