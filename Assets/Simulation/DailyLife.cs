@@ -212,6 +212,30 @@ namespace Hills
 
     public partial class Town
     {
+        // Appointments can change mid-batch. Follow the actual job at the gate.
+        public Worker InsideAtWork(Site site,Worker except=null)
+        {
+            if(!site.Complete || site.Suspended) return null;
+            int index=Sites.IndexOf(site);
+            if(index<0) return null;
+            foreach(var w in Workers)
+            {
+                if(w==except || w.Adventurer || w.SiteIndex!=index || w.Steps!=0 ||
+                    w.X!=site.GateX || w.Z!=site.GateZ) continue;
+                if(w.Task==Work.Studying && site.Kind==Kind.School) return w;
+                if(w.Timer<=0) continue;
+                if(w.Task switch
+                {
+                    Work.Processing => site.Kind is Kind.Bakery or Kind.Windmill or Kind.Quarry or Kind.Sawmill,
+                    Work.Fire => site.Kind is Kind.Blacksmith or Kind.Kiln,
+                    Work.Joinery => site.Kind==Kind.Carpenter,
+                    Work.Gather => site.Kind==Kind.Tavern,
+                    _ => false
+                }) return w;
+            }
+            return null;
+        }
+
         public bool BuildChest(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;

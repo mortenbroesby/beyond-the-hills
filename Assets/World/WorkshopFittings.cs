@@ -51,7 +51,6 @@ namespace Hills
                     Drum(0,0,0,.486f,.443f,Pine,Heart);
                     Drum(0,0,.054f,.119f,.459f,Iron,Iron);
                     Drum(0,0,.369f,.434f,.459f,Iron,Iron);
-                    Drum(0,0,.486f,.597f,.394f,Stone,Dye(0xc9bb9a));
                     Drum(0,0,.595f,.743f,.08f,Iron,Iron);
                     for(int i=-1;i<=1;i+=2)
                     {
@@ -81,13 +80,6 @@ namespace Hills
                     {
                         Block(0,.657f,.31f*i,1.401f,.11f,.087f,Red);
                         Log(new Vector3(.49f*i,.677f,-.29f),new Vector3(.49f*i,.677f,.29f),.072f,Slate,Iron);
-                    }
-                    Log(new Vector3(0,.645f,-.031f),new Vector3(0,.645f,.031f),.303f,Slate,steel);
-                    for(int i=-4;i<=4;i++)
-                    {
-                        var turn=Quaternion.Euler(0,0,i*20);
-                        Board(Vector3.up*.645f+turn*Vector3.up*.318f,new Vector3(.067f,.077f,.048f),steel,
-                            turn*Quaternion.Euler(0,0,33));
                     }
                     break;
                 case Kind.Kiln:
@@ -196,7 +188,7 @@ namespace Hills
 
             void Hearth(bool kiln)
             {
-                // Dark arched throat with amber clinker and a pale stone rim.
+                // Dark arched throat and a pale stone rim.
                 Color casing=kiln ? brick : Stone;
                 Block(0,1.34f,-.21f,kiln ? 1.18f : .91f,1.43f,.27f,soot);
                 for(int i=0;i<4;i++)
@@ -214,12 +206,6 @@ namespace Hills
                         new Vector3(.249f,.385f,.28f),i==0 ? Heart : Weather(casing),Quaternion.Euler(0,0,-20*i));
                 }
                 Block(0,.44f,-.31f,2.16f,.115f,.435f,Slate);
-                for(int i=-2;i<=2;i++)
-                {
-                    float h=.51f-.088f*Abs(i);
-                    Slat(i*.18f,.54f+h*.48f,-.35f,.165f,h,13*i,Dye(0xed5927));
-                    Slat(i*.18f,.575f,-.44f,.14f,h*.46f,-9*i,Gold);
-                }
                 if(kiln)
                     for(int i=-2;i<=2;i++) Block(i*.2f,.77f,-.496f,.044f,.53f,.05f,Iron);
             }

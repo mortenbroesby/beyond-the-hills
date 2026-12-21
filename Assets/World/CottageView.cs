@@ -99,6 +99,8 @@ namespace Hills
             equipment=Keep(new Material(timber));
             equipment.EnableKeyword("EQUIPMENT");
             station=Draw("Work area",null,equipment,interior).transform;
+            apparatus=Draw("Equipment",null,equipment,station).transform;
+            drive=Draw("Moving part",null,equipment,apparatus).transform;
             for(int i=0;i<4;i++)
             {
                 var wall=Draw("Timber wall",null,timber,interior).transform;
@@ -132,7 +134,7 @@ namespace Hills
             station.localPosition=Vector3.forward*(HalfDepth-1);
             boards.SetVector("_HalfSize",new Vector4(HalfWidth,HalfDepth,0,0));
             boards.SetFloat("_Station",room.HasStation ? 1 : 0);
-            boards.SetFloat("_Hearth",room.House.Kind is Kind.Kiln or Kind.Blacksmith or Kind.Bakery ? 1 : 0);
+            PrepareWork(room);
             for(int i=0;i<4;i++)
             {
                 var wall=roomWalls[i];
@@ -173,6 +175,7 @@ namespace Hills
             // Reserve the header and the action strip even on a short landscape phone.
             float span=(HalfWidth+HalfDepth)*.707107f;
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
+            ShowWork(room.House);
             ShowHost(ref surveyor,room.SurveyorPresent,3,"Surveyor");
             ShowHost(ref merchant,room.Merchant,5,"Merchant");
             var foot=RoomPoint(room.Feet);
