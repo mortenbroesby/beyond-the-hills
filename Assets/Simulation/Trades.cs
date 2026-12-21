@@ -141,10 +141,13 @@ namespace Hills
             int index=PostIndex;
             foreach(var w in Workers)
             {
-                if(w.Task!=Work.Idle || !IsHauler(w)) continue;
+                if(w.Task!=Work.Idle) continue;
+                int slot=FreeHaulSlot(w);
+                if(slot==0) continue;
                 if(HallRoom()<=0) break;
                 var source=Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended && FreeLogs(s)>0);
                 if(source==null) break;
+                w.HaulTrip=slot;
                 w.Task=Work.FetchHall;
                 w.SiteIndex=index;
                 w.PickupX=source.X;
