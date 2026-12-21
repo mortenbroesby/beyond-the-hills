@@ -263,7 +263,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "residents" => (299,333),
-                "forager" => (517,521),
+                "forager" => (517,522),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -290,7 +290,7 @@ namespace Hills
             <= 483 => CheckTradeAndContracts(),
             <= 503 => CheckStudiesAndProduction(),
             <= 509 => CheckMetalworking(),
-            <= 521 => CheckVillageTrades(),
+            <= 522 => CheckVillageTrades(),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

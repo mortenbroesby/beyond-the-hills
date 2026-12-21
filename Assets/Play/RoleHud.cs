@@ -113,7 +113,7 @@ namespace Hills
             if(tending) { GardenBar(); return; }
             WalkControls();
             HarvestShortcuts();
-            QuickBar();
+            if(Personal) QuickBar();
         }
     }
 }

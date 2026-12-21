@@ -21,8 +21,52 @@ static class ForagerChecks
         Check(done(),"Shared garden stalled");
     }
 
+    static void Handoff()
+    {
+        var t=new Town();
+        t.Sites.Add(new Site {Kind=Kind.Forager,X=5,Complete=true});
+        t.Tick(.05f);
+        int i=t.Workers.IndexOf(t.Forager(t.Sites[1]));
+        int other=i==1 ? 2 : 1;
+        Check(t.TakeControl(i) && t.Workers[i].Task==Work.Manual,"Immediate personal control");
+        t.Tick(2);
+        Check(t.Forager(t.Sites[1])==t.Workers[i] && t.Sites[1].Status=="Under your control" &&
+            !t.Workers.Exists(w=>w.Task==Work.Forage),"Keep workplace during personal play");
+        Check(t.TakeControl(other),"Switch residents");
+        Until(t,()=>t.Workers[i].Task==Work.Forage);
+        t.ReleaseControl();
+        Until(t,()=>t.Workers[i].Basket);
+        Check(t.TakeControl(i) && t.ValidForaging(),"Take over a loaded forager");
+        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+        Town Restore() => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
+        t=Restore();
+        t.Workers[i].PickupX++;
+        Check(!t.ValidForaging(),"Reject a loaded trip away from the hut");
+        t.Workers[i].PickupX--;
+        Until(t,()=>t.Workers[i].Task==Work.Manual);
+        Check(t.WaitingBaskets(t.Sites[1])==1 && t.Berries==0 && !t.Workers[i].Basket,
+            "Basket stays at hut before pickup");
+        t=Restore();
+        Check(t.ValidForaging() && t.Controlled==i && t.Forager(t.Sites[1])==t.Workers[i],"Restore personal appointment");
+        Until(t,()=>t.Berries>0);
+        Check(t.Berries==1 && t.WaitingBaskets(t.Sites[1])==0,"One berry credited");
+        t.ReleaseControl();
+        Until(t,()=>t.Workers[i].Task==Work.Forage);
+        t.TakeControl(i);
+        Check(t.AssignForager(1,other),"Replace during personal control");
+        t.ReleaseControl();
+        Until(t,()=>t.Workers[other].Task==Work.Forage);
+        Check(t.Forager(t.Sites[1])==t.Workers[other] && !t.IsForager(t.Workers[i]),"Replacement wins");
+        t.TakeControl(other);
+        t.Suspend(1);
+        t.ReleaseControl();
+        t.Tick(2);
+        Check(t.Forager(t.Sites[1])==null && t.ValidForaging(),"Suspension releases the appointment");
+    }
+
     public static void Run()
     {
+        Handoff();
         var garden=Town.NewValley(3,Valley.Meadow,Difficulty.Easy);
         garden.SetPlanning(false);
         garden.CarryOn();
