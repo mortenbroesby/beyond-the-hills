@@ -8,9 +8,19 @@ namespace Hills
         public int LayoutSeed, PlanningRound;
         // Blocked reviews change the wait, but never reroll a proposed yard.
         public int PlanningReview;
-        public const int MinReviewTicks=33*20, MaxReviewTicks=37*20;
-        public int PlanningInterval => MinReviewTicks +
-            (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (MaxReviewTicks-MinReviewTicks+1));
+        const int RegularReviewTicks=33*20, ReviewVariation=4*20;
+        public const int MinReviewTicks=16*20, MaxReviewTicks=RegularReviewTicks+ReviewVariation;
+
+        // Keep the first minute quiet, then leave time for baking and delivery
+        // before the second supper. Blocked reviews also use up the six shorter waits.
+        public int PlanningInterval
+        {
+            get
+            {
+                int minimum=PlanningReview is >=2 and <8 ? MinReviewTicks : RegularReviewTicks;
+                return minimum + (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (ReviewVariation+1));
+            }
+        }
 
         void PlanConstruction(ref TickChanges changes)
         {

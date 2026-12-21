@@ -1434,7 +1434,8 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(managed.TakeControl(managed.Player) && !managed.NextOrder().Ready && managed.SetPlanning(true) && managed.NextOrder().Ready,"Resume the steward");
     managed.Tick((managed.PlanningInterval-managed.PlanningTicks)/20f);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
-    growing.Tick(30);
+    growing.Tick((growing.PlanningInterval-growing.PlanningTicks)/20f);
+    growing.Tick(15);
     Check(growing.Sites.Count==2 && growing.Sites[1].Complete,"First expansion follows the initial review");
     growing.Tick(4*Town.DaySeconds);
     Check(growing.Villagers==8 && growing.GuidingHero && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
@@ -2958,8 +2959,8 @@ foreach(bool paved in new[]{false,true})
     returningGuest.Tick(5);
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
-// Seed 2 has spare hands during the fixed day-four window with clear bridge approaches.
-var stroll = EasyStart(2);
+// Seed 3 has spare hands during the fixed day-four window with clear bridge approaches.
+var stroll = EasyStart(3);
 // Surplus production should leave spare hands for social visits.
 stroll.Tick(3*Town.DaySeconds+50);
 int visits=0, movingTicks=0;

@@ -337,7 +337,7 @@ During quiet hours, watch for [villagers heading out from the hall](captures/Cas
 
 **Watch a house go up.** Select the site to see who is bringing supplies from the hall. The last carrier stays to build. The percentage measures work at the gate. Watch the floor go down, the timber frame rise and the roof take shape. Suspend the project and the builder walks away. The next builder picks up where they left off. Cancel it and villagers recover the materials.
 
-As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
+As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable timber on day one. She checks more often during early construction so the bakery can supply the second supper. Long deliveries can still leave people hungry. On Hard, plan to provide the first meal yourself. Once all six workshops are running she aims for two beds per day until everyone has one. You can also build one for one plank. Matching numbers in the day report identify housemates. Residents without a bed sleep on the hall floor. At [night](captures/Night.png) workers finish their loads and go home, with two places on a rotating night shift. You can keep exploring.
 
 ### Go inside
 
