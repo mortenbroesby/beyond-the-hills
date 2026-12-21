@@ -13,5 +13,5 @@ Based on `90db508`, decisions 06, 12, 19, 20, 25–27 and 30. The session respon
 
 - `dotnet run --project Tests -c Release` passed. Checked competing sowing and harvest orders, care, demolition, carrier interruption, same-build replay, daily gifts, hunger and the automated bread chain.
 - `Tools/unity-batch.sh` with `ValleyBuild.Mac`, then the packaged game with `-valleyProof` at 1280 × 720 and 390 × 844 passed. Checked all four bearings at the bridge, offering in transit after restore, far bank in frame, personal garden, iron handoff, same-build recovery and foreign-build rejection.
-- Inspect [farm](../../../captures/VillageFields.png), [keeper](../../../captures/RiverKeeper.png), [far bank](../../../captures/FarSight.png), [portrait farm](../../../captures/PortraitFields.png) and [portrait keeper](../../../captures/PortraitKeeper.png). The painted farmhouse includes decorative grain. Live grain sits on the apron and yields to roads. The inspector always reports both beds.
-- Next playtest on a physical phone. Can a player see which bed needs care, find the keeper from the hall, and judge when a loaf is worth spending? Leave acceptance open.
+- Inspect the [farm](../../../captures/VillageFields.png) and [portrait farm](../../../captures/PortraitFields.png). The keeper and its captures were [retired](../remove-ambient-animals/tasks.md).
+- Next playtest on a physical phone. Can a player see which bed needs care? Leave acceptance open.

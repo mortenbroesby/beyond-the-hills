@@ -13,7 +13,7 @@ namespace Hills
 #elif UNITY_STANDALONE_OSX
         string folder;
         int frame, wheelFrame, firFrame, fallFrame, firStage;
-        ValleySave beforeGift;
+        ValleySave beforeJourney;
         readonly float[] soundSamples=new float[1024];
         float peak;
         bool playerError;
