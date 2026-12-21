@@ -27,3 +27,18 @@ Goods SHALL show daily net movement across stock, carried and held goods. Bread 
 #### Scenario: Supper interrupted by dawn
 - **WHEN** a player checks the report after supper and again after restoring past dawn
 - **THEN** yesterday retains its totals, today's opening equals the preceding close and unfinished deliveries do not count as new production.
+
+### Requirement: Next village supper
+Village players SHALL see the next meal, reserve and last outcome together before deciding where to intervene.
+
+#### Scenario: Mixed food before supper
+- **WHEN** eight villagers have one fish, one root and two public loaves with another loaf on a worker
+- **THEN** the overview shows six covered, two short and zero full suppers, and distinguishes carried bread without counting it as ready
+
+#### Scenario: Packed and served
+- **WHEN** a packed supper is available and the player checks again after it is served
+- **THEN** the packed meal covers everyone exactly once, the served result stays separate and the next forecast uses remaining supplies
+
+#### Scenario: Inspect and return
+- **WHEN** a player opens Overview from Village on a phone or desktop and inspects Goods or the bread chain
+- **THEN** the reports remain reachable, inspection changes no orders, time or supplies, and the resident toolbar remains personal

@@ -102,3 +102,9 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - All 55 groups in `dotnet run --project Tests -c Release` passed. TradeChecks covers interruption, target selection, protected planks, supper at arrival and three haulers competing for one storage slot. ForestChecks covers overlapping groves, recovery, both growth rates, timber and replanting. The catalog check and all four generator tests passed.
 - Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` passed at 1280×720 and 390×844, including harvest at four bearings, foreign checkpoint rejection, delivery restore, a shared meal and restored birch. Reviewed [research](../../../captures/VillageTrades.png), [Build](../../../captures/TradeBuild.png), [carpenter](../../../captures/Carpenter.png), [post](../../../captures/HaulingPost.png), [guests](../../../captures/TavernGuests.png), [lodge](../../../captures/Forester.png) and [planting](../../../captures/GrovePlan.png).
 - Chrome loader template checked with a local version placeholder at 390×844 and 844×390. Physical phone, manual mouse play, new WebGL export and long-run balance remain open. Next question is whether players prefer frequent birch harvests over the extra collection trip for fir. Broader logistics tasks remain active.
+
+## Village economy roadmap · 1a
+
+- [ ] 1a.1 Share the next supper calculation with service. Check packed and mixed meals, carried bread, odd diners, shortfall and restore.
+- [ ] 1a.2 Open the overview from Village and link to Goods and the bread chain without disturbing personal controls.
+- [ ] 1a.3 Check both screen shapes, the clock boundary, simulation, strict validation and cumulative coverage. Record evidence and update the roadmap.
