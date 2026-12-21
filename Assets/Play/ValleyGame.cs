@@ -321,7 +321,7 @@ namespace Hills
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
 
-        void AdvanceFrame(float elapsed) => Advance(elapsed*Town.ClockRate, elapsed);
+        void AdvanceFrame(float elapsed) => Advance(elapsed*SimulationClock.ClockRate, elapsed);
 
         // Scripted proofs advance in valley seconds. Camera follow uses wall time.
         void Advance(float dt,float? elapsed=null)

@@ -42,7 +42,7 @@ namespace Hills
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"Appoint a steward to plan construction.");
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused. Resume in Settings or Council.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
-            int seconds = NormalSeconds(PlanningInterval-PlanningTicks);
+            int seconds = SimulationClock.NormalSeconds(PlanningInterval-PlanningTicks);
             if(!HallReady)
             {
                 if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);

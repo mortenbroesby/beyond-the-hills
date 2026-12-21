@@ -344,24 +344,19 @@ namespace Hills
             MapRevision++;
         }
 
-        // A 1× wall second advances five sixths of a valley second. Keep all
-        // production, travel and hunger on the same deterministic 20 Hz clock.
-        public const float ClockRate = 5f/6f;
-        public static int NormalSeconds(int ticks) => (ticks*6+99)/100;
-
         public TickChanges Tick(float seconds,float steerX=0,float steerZ=0)
         {
-            if (float.IsNaN(seconds) || seconds > 86400 || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+            var batch = new SimulationClock(Fraction, seconds);
+            Fraction = batch.Fraction;
+            if (batch.Steps == 0) return default;
             var changes = new TickChanges();
             Study? study = Scholar >= 0 ? Topic : null;
             int day = Day, tick = DayTick, gift = OfferingDay, route = Destination;
             bool recipe = Recipe, awake = KeeperAwake, shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
-            Fraction += seconds * 20f;
-            while (Fraction >= 1)
+            for (int step=0; step<batch.Steps; step++)
             {
-                Fraction--;
                 DailyLife();
                 GrowPlots();
                 GrowFields();
@@ -399,17 +394,7 @@ namespace Hills
 
         public int HaulerLimit => Math.Max(1,WorkingPopulation-1);
 
-        public bool IsHauler(Worker worker)
-        {
-            int remaining=Math.Min(Haulers,HaulerLimit);
-            for(int i=Villagers-1;i>=0 && remaining>0;i--)
-            {
-                if(i==Controlled) continue;
-                if(Workers[i]==worker) return true;
-                remaining--;
-            }
-            return false;
-        }
+        public bool IsHauler(Worker worker) => Roster(true).IsHauler(worker);
 
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
