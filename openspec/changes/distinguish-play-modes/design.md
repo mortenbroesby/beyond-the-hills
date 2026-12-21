@@ -2,7 +2,7 @@
 
 For residents, answer “What can I do with my hands?” Keep the face and current day readable, give tools stable labelled positions, show pack capacity and keep the target and cost close to the work. [Stardew Valley controls](https://stardewvalleywiki.com/Controls) separate tool selection and interaction. Its [mobile controls](https://wiki.stardewvalley.net/Mobile_Controls) allow touch movement alongside action buttons. Use original artwork and keep explicit confirmation.
 
-For village play, answer “Who is planning and what needs me?” Show the planner, day, stocks and a single changing priority. [Timberborn’s UI notes](https://steamcommunity.com/app/1062090/discussions/0/2953788154269954325/) group resources apart from time. [Factorio alerts](https://wiki.factorio.com/Alerts) lead to the relevant place. Use local stock and actual site status, link to inspection or planning, and keep construction deliberate. A steward can still be active while the player surveys the village.
+For village play, keep the day, stocks and the five existing actions. Under decisions 19, 26 and 27 the owner retired the planner row. Use More → Village council to check the steward and next order, Build to found the hall or place a project, and the site itself or More → Buildings to inspect work. Leave the released area open to map input. Lower the narrow rotation buttons by one row, preserving their size and separation from the toolbar. Keep the wide rotation buttons beside it.
 
 ## Constraints
 
@@ -14,6 +14,6 @@ Offer two illustrated starting roles before creating a fresh valley. Continue re
 
 The owner selected four visible village measures on 20 December 2026. Show available planks, stone and bread and compare beds to population. Keep those measures off the personal map. The owner selected the roles and action hierarchy, with final visual review still open.
 
-## Playing the shortcut
+## Planning from Build
 
-Plan site bypasses the catalogue. Keep material requirements visible until the player confirms or cancels. Use available hall counts to flag a shortage. Existing rules allow staging a site while supplies are pending. In the first drawer capture a windmill stood for a personal pack and a sickle appeared twice. Use original goods, tree and work illustrations to distinguish personal tasks.
+Choose projects in the catalogue. Keep material requirements visible until the player confirms or cancels. Use available hall counts to flag a shortage. Existing rules allow staging a site while supplies are pending. In the first drawer capture a windmill stood for a personal pack and a sickle appeared twice. Use original goods, tree and work illustrations to distinguish personal tasks.
