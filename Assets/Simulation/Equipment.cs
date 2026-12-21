@@ -34,6 +34,7 @@ namespace Hills
         static Town CreateValley(int seed,Valley map,Difficulty mode,bool withHero)
         {
             var valley = new Town { Map=map, Mode=mode, LayoutSeed=seed, PackedSupper=mode!=Difficulty.Hard };
+            foreach(var resident in valley.Workers) resident.Name=valley.ResidentName(resident.Face);
             if(mode==Difficulty.Easy) valley.Bridges.Add(valley.CrossingZ);
             else
             {
@@ -51,7 +52,7 @@ namespace Hills
             valley.OpenDay();
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
-            valley.Appoint(1);
+            valley.Appoint(MayorSlot);
             return valley;
         }
 

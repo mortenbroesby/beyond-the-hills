@@ -16,6 +16,8 @@ const pieces=[], weights=[];
 scene.traverse(o=>{
     if(!o.isMesh) return;
     const g=o.geometry, tag=o.parent.name, p=g.attributes.position;
+    // A material flag in the unused high bit keeps knit dye off the neck and forearms.
+    const knit=!o.userData.skin && (tag.startsWith('Oat') || tag.startsWith('Folded'));
     g.deleteAttribute('uv');
     pieces.push(g);
     for(let i=0;i<p.count;i++){
@@ -36,7 +38,7 @@ scene.traverse(o=>{
             if(y>3.74){ a=arm; t=blend(3.89,4.32); }
             else { a=arm+1; b=arm; t=blend(3.33,3.73); }
         }
-        weights.push([a,b,Math.round(t*255)]);
+        weights.push([a | (knit ? 128 : 0),b,Math.round(t*255)]);
     }
 });
 

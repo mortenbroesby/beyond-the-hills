@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hills
@@ -21,17 +22,38 @@ namespace Hills
         readonly Matrix4x4[] bind;
         const float SculptScale=.18f;
 
-        Blend[] ReadSkin(string asset)
+        static readonly float[] HeightFactor={1,.97f,1.025f,.985f,1.04f};
+        static readonly Color[] WoolDye={
+            Color.white, Tint(0xa0433c), Tint(0x446693), Tint(0xe4b55c), Tint(0x428078)
+        };
+
+        Blend[] ReadSkin(string asset,int variant)
         {
             using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
             var weights=new Blend[input.ReadInt32()];
             int count=input.ReadInt32();
+            var knit=new List<int>();
+            float brightness=0;
             for(int i=0;i<weights.Length;i++)
             {
                 rest.Add(new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*(SculptScale/5000));
                 colours.Add(new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255));
-                bones.Add(input.ReadByte());
+                byte materialBone=input.ReadByte();
+                bones.Add(materialBone & 127);
+                if(variant>0 && (materialBone & 128)!=0)
+                {
+                    knit.Add(i);
+                    brightness+=colours[i].grayscale;
+                }
                 weights[i]=new Blend(input);
+            }
+            // Preserve baked shadows and the lighter or darker jacquard.
+            foreach(int i in knit)
+            {
+                float shade=colours[i].grayscale*knit.Count/brightness;
+                var dye=WoolDye[variant]*shade;
+                dye.a=1;
+                colours[i]=dye;
             }
             for(int i=0;i<count;i++) indices.Add(input.ReadUInt16());
             return weights;

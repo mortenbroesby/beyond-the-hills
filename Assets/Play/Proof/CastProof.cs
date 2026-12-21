@@ -36,8 +36,8 @@ namespace Hills
                 camera.transform.position=body.transform.position+Vector3.up*.56f-camera.transform.forward*2;
                 camera.targetTexture=target;
                 for(int face=0;face<ResidentRig.Cast.Length;face++)
+                foreach(string name in Town.ResidentFace(face) ? Town.Neighbours(face) : new[]{ResidentRig.Cast[face].asset})
                 {
-                    string name=ResidentRig.Cast[face].asset;
                     var rig=new ResidentRig(face,name);
                     try
                     {
@@ -56,7 +56,7 @@ namespace Hills
                     }
                     finally { Destroy(rig.Skin); }
                 }
-                Debug.Log("VALLEY resident cast "+ResidentRig.Cast.Length+" models, bounds and grip passed");
+                Debug.Log("VALLEY resident pool, bounds and grip passed");
             }
             finally
             {
