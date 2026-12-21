@@ -36,48 +36,30 @@ namespace Hills
             if(Button(x+215,y+31,113,"Back")) choosingCrop=false;
         }
 
-        void WorkChoices(float x,float y)
+        bool WorkKey(float x,float y)
         {
-            Card(x,y,232,286);
-            Label(x+8,y+3,164,45,"Do once",18,true,Gold);
-            if(Button(x+181,y+4,44,"×",size:22)) { choosingWork=false; return; }
-            if(Button(x+7,y+50,107,"Find seeds",size:16)) { SeedChoice(PlotKind.Gather); return; }
-            if(Button(x+118,y+50,107,"Seeds",size:16))
+            var hit=new Rect(x+178,y,54,54);
+            ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
+            Emblem(hit.x+6,hit.y+6,42,6);
+            if(ActionAt(hit,"Choose work")) choosingWork=!choosingWork;
+            if(choosingWork)
             {
-                SeedChoice(PlotKind.Plant);
-                choosingCrop=true;
-                return;
+                Card(x,y-112,232,107);
+                void Job(int column,int row,ResidentFocus focus,string name)
+                {
+                    if(Button(x+7+column*111,y-105+row*49,107,name,size:16) && town.SetFocus(focus))
+                        choosingWork=false;
+                }
+                Job(0,0,ResidentFocus.Garden,"Garden");
+                Job(1,0,ResidentFocus.Harvest,"Harvest");
+                Job(0,1,ResidentFocus.Gather,"Gather");
+                Job(1,1,ResidentFocus.Fish,"Fish");
+                return true;
             }
-            if(Button(x+7,y+99,107,"Sow",false,town.Seeds(seed)>0,16)) { SuggestPlot(); return; }
-            if(Button(x+118,y+99,107,"Fish",size:16))
-            {
-                choosingWork=false;
-                if(!town.FishFromShore()) Notice("Explore closer to a shore to fish.");
-                return;
-            }
-            Label(x,y+145,232,36,"Repeat",17,true,Gold);
-            void Job(int column,int row,ResidentFocus focus,string name)
-            {
-                if(Button(x+7+column*111,y+182+row*49,107,name,size:15) && town.SetFocus(focus))
-                    choosingWork=false;
-            }
-            Job(0,0,ResidentFocus.Garden,"Garden");
-            Job(1,0,ResidentFocus.Harvest,"Harvest");
-            Job(0,1,ResidentFocus.Gather,"Gather");
-            Job(1,1,ResidentFocus.Fish,"Keep fishing");
-        }
-
-        void WorkKey(float x,float y)
-        {
-            Card(x,y,232,54);
             var nearby=town.NearbyBuilding();
-            if(nearby==null)
-            {
-                if(Button(x+6,y+5,220,"Choose work",size:17)) choosingWork=true;
-                return;
-            }
-            if(Button(x+6,y+5,154,"Enter "+RoomName(nearby),true,size:15)) EnterRoom(nearby);
-            if(Button(x+164,y+5,62,"Work",size:15)) choosingWork=true;
+            if(nearby==null || !Button(x,y+5,172,"Enter "+RoomName(nearby),true,size:15)) return false;
+            EnterRoom(nearby);
+            return true;
         }
 
         bool SeedBar => Personal && gardenTool is PlotKind.Plant or PlotKind.Sapling or PlotKind.Harvest or PlotKind.Gather or PlotKind.Hoe;
@@ -318,7 +300,6 @@ namespace Hills
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=H-184;
             bool available=!town.HeadingUnderground && !town.Independent && worker.Task==Work.Manual && !town.HasTarget;
-            if(available && choosingWork) { WorkChoices(x,H-374); return; }
             // The post replaces the work controls. In the field, reserve the
             // extra row above a contextual action for Work or Hold.
             float trailY=y-(town.AtPost || worker.Task!=Work.Manual || town.HasTarget ? 52 : 111);
@@ -331,7 +312,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
                     return;
                 }
-                if(TrailButton(x,trailY,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
+                if(!choosingWork && TrailButton(x,trailY,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
             }
             if(town.GuidingHero && town.Survey==SurveyState.Searching)
             {
@@ -342,7 +323,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
                     return;
                 }
-                if(town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
+                if(!choosingWork && town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
             }
             if(town.AtPost)
             {
@@ -379,8 +360,8 @@ namespace Hills
             {
                 var place=town.Lead(i);
                 if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind))) continue;
+                if(available && WorkKey(x,y-59)) return;
                 Card(x,y,232,96);
-                if(available) WorkKey(x,y-59);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
                     place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
@@ -393,15 +374,15 @@ namespace Hills
             bool report=age<resultUntil && fieldResult.Length>0;
             if(crop==null && !packed)
             {
+                if(available && WorkKey(x,y+42)) return;
                 if(report)
                 {
                     Card(x,y,232,40);
                     Label(x+5,y+4,222,32,fieldResult,15,true,Gold);
                 }
-                if(available) WorkKey(x,y+42);
                 return;
             }
-            if(available) WorkKey(x,y-59);
+            if(available && WorkKey(x,y-59)) return;
             bool ripe=crop!=null && crop.Ripe;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
                 ripe ? "Ready to harvest" : $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s";

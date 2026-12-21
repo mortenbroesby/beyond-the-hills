@@ -9,3 +9,7 @@ Fold Find seeds, Seeds and Fish into Choose work. Preserve direct contextual int
 ## Impact
 
 Updates the resident HUD, tutorial, play guide and Mac player proof. No simulation, Village or economy changes.
+
+## Owner refinement
+
+Use an icon for work, with only Garden, Harvest, Gather and Fish in its menu. Leave one-off actions in Tools.

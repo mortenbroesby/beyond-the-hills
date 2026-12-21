@@ -5,12 +5,16 @@ Runa SHALL have one expandable work control instead of persistent seed and fishi
 
 #### Scenario: Exploring
 - **WHEN** Runa is idle in the meadow
-- **THEN** Choose work is visible and Find seeds, Seeds and Fish are hidden until opened
+- **THEN** a work icon is visible and Find seeds, Seeds and Fish are hidden until opened
 
 #### Scenario: Pick an action
 - **WHEN** the player opens the work selector
-- **THEN** they can preview wild seeds, choose crops, sow, cast once, select repeating work or dismiss without assigning work
+- **THEN** only Garden, Harvest, Gather and Fish are offered and tapping the icon again dismisses the menu without assigning work
 
 #### Scenario: Return to the world
 - **WHEN** the player dismisses the selector, moves, switches roles or picks an action
 - **THEN** the selector folds away and contextual actions remain available
+
+#### Scenario: Manual work
+- **WHEN** the player wants a single action
+- **THEN** Tools still offers wild seed and soil previews, crop selection, harvesting and fishing
