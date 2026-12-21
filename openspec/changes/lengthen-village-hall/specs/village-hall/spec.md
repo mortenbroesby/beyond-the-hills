@@ -17,3 +17,7 @@ Building previews SHALL use the cached Build geometry.
 #### Scenario: Locked knowledge
 - **WHEN** a study or project is locked
 - **THEN** its model is muted according to the state of that study or project
+
+#### Scenario: Village header
+- **WHEN** the player switches between Village and personal play
+- **THEN** the header alternates between the hall model and the player portrait while preserving the day control

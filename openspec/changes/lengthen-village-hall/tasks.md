@@ -1,4 +1,4 @@
 - [ ] 1. Extend hall, roof and side bays within walking clearance.
-- [ ] 2. Unify portraits and remove superseded illustration paths.
+- [ ] 2. Unify the Village badge and building portraits and remove superseded illustration paths.
 - [ ] 3. Check bearings, both roles, locks, variants and phone and desktop layouts in the player.
 - [ ] 4. Validate simulation, coverage, OpenSpec and record evidence.
