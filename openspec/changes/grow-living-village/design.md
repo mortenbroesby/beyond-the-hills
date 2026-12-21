@@ -19,3 +19,7 @@ Show actual piles, baskets, mill sacks, bakery smoke, carried goods, constructio
 ## A home worth returning to
 
 Let practice, traits, relationships, equipment, happiness and housing influence work modestly. Compare woodland, arable, mountain and fishing starts. Preserve inland food options and ordinary river rules. Trade by harbour can cover shortages later. Trial a grove with new seeds, a forgotten forge with tool recipes, a lake spirit revealing fishing grounds, an orchard, a local rune bonus and monastery herbs. Rewards require a player decision and persist after return. Balance values and art remain subject to playtests and the existing art review.
+
+## Personal controls
+
+Village is an overview, so preserve it as a way to check the settlement without dismissing the worker. Offer Resume job beside Choose work when an appointed forager is idle. Leave other residents' default routines intact.

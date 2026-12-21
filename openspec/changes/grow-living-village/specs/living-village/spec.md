@@ -53,3 +53,14 @@ Professions, geography and adventure rewards SHALL change settlement choices.
 #### Scenario: Return from the grove
 - **WHEN** a traveller brings back a new seed variety
 - **THEN** the player can cultivate it using local skills and land or continue supplying meals through an existing route
+
+### Requirement: Explicit personal handback
+A player taking over an appointed forager SHALL retain control without automatically starting garden work.
+
+#### Scenario: Check on the village
+- **WHEN** the player opens Village or changes zoom and returns to the same worker
+- **THEN** the appointment and personal control are retained until the player switches people or explicitly hands back the job
+
+#### Scenario: Resume job
+- **WHEN** the idle forager chooses Resume job
+- **THEN** the village view opens, personal control ends and the retained appointment is eligible for normal scheduling
