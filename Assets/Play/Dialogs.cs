@@ -202,6 +202,14 @@ namespace Hills
                 town.ExchangeTool(neighbour);
         }
 
+        static void TogglePreference(string key,ref bool value)
+        {
+            value=!value;
+            if(key==null) return;
+            PlayerPrefs.SetInt(key,value?1:0);
+            PlayerPrefs.Save();
+        }
+
         void Preferences(float x,float y,float width)
         {
             void Toggle(string name,string key,ref bool value,int i)
@@ -214,11 +222,7 @@ namespace Hills
                 Label(left+(value?2:33),row.y+4,51,39,value?"On":"Off",16,true);
                 Box(new Rect(left+(value?52:5),row.y+10,29,27),value?Gold:Cream,13);
                 if(GUI.Button(row,GUIContent.none,GUIStyle.none))
-                {
-                    value=!value;
-                    if(key==null) return;
-                    PlayerPrefs.SetInt(key,value?1:0); PlayerPrefs.Save();
-                }
+                    TogglePreference(key,ref value);
             }
             Toggle("Music","music",ref music,0);
             Toggle("Nature sounds","nature",ref nature,1);
