@@ -13,6 +13,8 @@ namespace Hills
 
         static string RoomName(Site s) => s.Kind==Kind.Hall ? "Village hall" : BuildingName(s.Kind);
         int roomGoal;
+        bool usingRack;
+        float rackFeedbackUntil;
 
         void EnterRoom(Site house)
         {
@@ -38,6 +40,7 @@ namespace Hills
             if(room==null) return;
             town.Hold();
             visit=room;
+            usingRack=false;
             CancelPlacement();
             selectedFurniture=-1;
             confirmSleep=false;
@@ -84,6 +87,11 @@ namespace Hills
             if(confirmSleep) return;
             if(visit.Merchant && world.HitMerchant(point)) { MeetMerchant(); return; }
             int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
+            if(cell<0 && placing==Furnishing.None && visit.HasRack && world.HitRoomStock(point))
+            {
+                ApproachRack();
+                return;
+            }
             if(cell<0) cell=world.FloorCell(point);
             if(cell<0) return;
             roomHint="";
@@ -101,6 +109,8 @@ namespace Hills
                 MeetMerchant();
                 return;
             }
+            usingRack=false;
+            if(visit.HasRack && visit.WorkArea(cell)) { ApproachRack(); return; }
             if(!visit.Open(cell))
             {
                 if(visit.WorkArea(cell)) roomHint=$"Fixed work area · {visit.Width} × {visit.Rows} room";
@@ -111,6 +121,60 @@ namespace Hills
             selectedFurniture=-1;
             if(cell==visit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
             else roomGoal=cell;
+        }
+
+        void ApproachRack()
+        {
+            selectedFurniture=-1;
+            roomGoal=visit.RackApproach();
+            usingRack=roomGoal>=0;
+            roomHint=usingRack ? "" : "Clear a floor tile beside the rack";
+        }
+
+        void LeaveRack()
+        {
+            usingRack=false;
+            roomGoal=-1;
+            roomHint="";
+        }
+
+        void RackHud(float x,float y,bool still)
+        {
+            var s=visit.House;
+            var input=town.RackInput(s);
+            var output=town.RackOutput(s);
+            if(output!=Good.None && output!=Good.Log) input=Good.None;
+            var hero=town.Workers[town.Controlled];
+            bool shed=s.Kind==Kind.Woodcutter;
+            bool walking=!still || !visit.AtRack;
+            string give=input==Good.None ? null : town.RackBlock(visit,input,true);
+            string take=output==Good.None ? null : town.RackBlock(visit,output,false);
+            string stock=shed ? $"Rack {s.Logs}/{Site.LogCapacity}" : world.RoomStock ?? "Empty";
+            Good item=output!=Good.None ? output : input;
+            string hint=walking ? "Walking to supplies" : s.Suspended ? "Workplace suspended" :
+                item==Good.None ? "Waiting for harvest" :
+                stock+"  ·  Pack · "+item+" ×"+hero.Count(item);
+            if(!walking && roomHint!="" && Time.unscaledTime<rackFeedbackUntil) hint=roomHint+"  ·  "+stock;
+            Label(x,y-34,364,29,hint,15,true,Cream);
+            Card(x,y,364,61);
+            if(walking || s.Suspended || item==Good.None)
+            {
+                if(Button(x+8,y+8,348,walking ? "Cancel" : "Done")) LeaveRack();
+                return;
+            }
+            bool both=input!=Good.None && output!=Good.None;
+            void Transfer(Good good,bool giving,string block,float left)
+            {
+                string label=(giving ? "Give " : "Take ")+good.ToString().ToLowerInvariant();
+                if(!Button(left,y+8,both ? 128 : 262,block ?? label,true,block==null,both ? 14 : 16) ||
+                    !town.UseRack(visit,good,giving)) return;
+                world.RoomFrame(visit,-1,false,0,reduced);
+                roomHint=(giving ? "Gave 1 " : "Took 1 ")+good.ToString().ToLowerInvariant();
+                rackFeedbackUntil=Time.unscaledTime+1.4f;
+            }
+            if(input!=Good.None) Transfer(input,true,give,x+8);
+            if(output!=Good.None) Transfer(output,false,take,x+(both ? 142 : 8));
+            if(Button(x+276,y+8,80,"Done",size:16)) LeaveRack();
         }
 
         void CancelPlacement()
@@ -203,6 +267,7 @@ namespace Hills
                 if(Button(x+244,y+8,112,"Outside",size:17)) Back();
                 return;
             }
+            if(usingRack) { RackHud(x,y,still); return; }
             bool fixedChest=house.FixedChest(selectedFurniture);
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;
@@ -267,7 +332,8 @@ namespace Hills
             {
                 if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
                     { placing=Furnishing.Bed; roomHint=""; }
-                if(Button(x+(cottage?116:8),y+8,cottage?122:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
+                if(visit.HasRack && Button(x+8,y+8,112,"Supplies",true,size:16)) ApproachRack();
+                if(Button(x+(cottage?116:visit.HasRack?126:8),y+8,cottage?122:visit.HasRack?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
                     { placing=Furnishing.Store; roomHint=""; }
             }
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();

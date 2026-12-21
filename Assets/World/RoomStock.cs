@@ -10,6 +10,14 @@ namespace Hills
         (Kind kind,int logs,int grain,int bread,int flour,Good output,int ready) lastStock;
         public string RoomStock { get; private set; }
 
+        public bool HitRoomStock(Vector2 pixel)
+        {
+            var ray=inside.ScreenPointToRay(pixel);
+            for(int i=0;i<shownUnits;i++)
+                if(roomUnits[i].GetComponent<MeshRenderer>().bounds.IntersectRay(ray)) return true;
+            return false;
+        }
+
         void ShowRoomStock(Site site)
         {
             int logs=site.Kind is Kind.Woodcutter or Kind.Sawmill ? site.Logs : 0;
@@ -80,6 +88,8 @@ namespace Hills
         }
 
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        public Vector2 StockPixel => inside.WorldToScreenPoint(roomUnits[0].GetComponent<MeshRenderer>().bounds.center);
+
         public void CheckRoomStock(params Good[] expected)
         {
             for(int i=0;i<roomUnits.Length;i++)

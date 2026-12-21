@@ -1,11 +1,128 @@
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckRackTransfers(int step)
+        {
+            void Press(string caption)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing rack control "+caption));
+                RefreshScreen();
+            }
+            void Arrive()
+            {
+                for(int n=0;n<200 && (roomGoal>=0 || !world.AtRoomCell(visit.Feet));n++) AdvanceRoom(.05f);
+                if(!usingRack || !visit.AtRack || roomGoal>=0) throw new Exception("Rack approach");
+            }
+            void VisitSupplySite(Kind kind,Good ready=Good.None)
+            {
+                var site=new Site { Kind=kind,Complete=true,X=-4,Z=town.Sites.Count*3,
+                    Ready=ready,ReadyCount=ready==Good.None ? 0 : 1 };
+                town.Sites.Add(site);
+                var hero=town.Workers[town.Controlled];
+                hero.X=site.GateX;
+                hero.Z=site.GateZ;
+                EnterRoom(site);
+                Press("Supplies");
+                Arrive();
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginValley(false);
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Place rack");
+                    var shed=town.Sites[1];
+                    shed.Complete=true;
+                    var runa=town.Workers[town.Controlled];
+                    runa.X=shed.GateX;
+                    runa.Z=shed.GateZ;
+                    if(!runa.Add(Good.Log,2,true)) throw new Exception("Pack logs");
+                    EnterRoom(shed);
+                    Press("Supplies");
+                    Press("Cancel");
+                    if(usingRack || shed.Logs!=0) throw new Exception("Cancel approach");
+                    RoomTap(world.RoomPixel(visit.Width+visit.Width/2));
+                    Arrive();
+                    world.CheckRoomStock();
+                    Shot("RackApproach");
+                    break;
+                case 2:
+                    Press("Give log");
+                    world.CheckRoomStock(Good.Log);
+                    if(!Save() || saved==null) throw new Exception("Save rack transfer");
+                    Shot("RackGiven");
+                    break;
+                case 3:
+                    Press("Done");
+                    Press("Outside");
+                    StartValley(saved);
+                    EnterRoom(town.Sites[1]);
+                    world.CheckRoomStock(Good.Log);
+                    Shot("RackRestored");
+                    break;
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    RoomTap(world.StockPixel);
+                    Arrive();
+                    world.CheckRoomStock(Good.Log);
+                    if(step<7) { Press("Done"); world.TurnRoom(1); }
+                    else Shot("RackChoices");
+                    break;
+                case 8:
+                    Press("Take log");
+                    world.CheckRoomStock();
+                    if(town.Workers[town.Controlled].Count(Good.Log)!=2) throw new Exception("Recovered pack");
+                    Press("Done");
+                    Press("Outside");
+                    if(panel!=Panel.Map) throw new Exception("Rack exit");
+                    VisitSupplySite(Kind.Farm,Good.Grain);
+                    Press("Take grain");
+                    world.CheckRoomStock();
+                    if(town.Workers[town.Controlled].FreshGrain!=1) throw new Exception("Seed pickup");
+                    Shot("RackHarvest");
+                    break;
+                case 9:
+                    Press("Done");
+                    Press("Outside");
+                    VisitSupplySite(Kind.Windmill);
+                    int seeds=town.GrainSeeds;
+                    Press("Give grain");
+                    world.CheckRoomStock(Good.Grain);
+                    if(town.GrainSeeds!=seeds+1) throw new Exception("Seed return");
+                    Shot("RackGrain");
+                    break;
+                case 10:
+                    Press("Done");
+                    Press("Outside");
+                    VisitSupplySite(Kind.Windmill,Good.Flour);
+                    Press("Take flour");
+                    Press("Done");
+                    Press("Outside");
+                    VisitSupplySite(Kind.Bakery);
+                    Shot("RackBake");
+                    break;
+                case 11:
+                    Press("Give flour");
+                    world.CheckRoomStock(Good.Flour);
+                    Press("Done");
+                    Press("Outside");
+                    Debug.Log("VALLEY rack transfers passed");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRoomSupplies(int step)
         {
             if(step<=2)
