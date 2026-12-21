@@ -360,8 +360,35 @@ namespace Hills
             return true;
         }
 
+        public readonly struct HouseholdOutlook
+        {
+            public readonly int People, Workers, BedMargin, Covered, Suppers, Loaves;
+            internal HouseholdOutlook(Town town,int extra)
+            {
+                People=town.Villagers+extra;
+                Workers=town.WorkingPopulation+extra;
+                BedMargin=town.Beds-People;
+                Covered=town.NextSupper(People).Served;
+                Suppers=town.FullSuppers(People);
+                Loaves=town.StoredLoavesNeeded(People);
+            }
+        }
+
+        public HouseholdOutlook Household(bool withGuest) => new HouseholdOutlook(this,withGuest ? 1 : 0);
+
+        public int PlannedBeds()
+        {
+            int beds=0;
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Cottage && !s.Complete && !s.Suspended) beds+=2;
+            foreach(var w in Workers) if(w.DeliverBunks && FurnitureTrip(w)) beds+=2;
+            return beds;
+        }
+
+        int StoredLoavesNeeded(int diners) => SupperPlan.Cost(diners,Fish,SmokedFish,Berries,Roots);
+
         public string WelcomeIssue => Beds<=Villagers ? "Add beds" :
-            SupperPlan.Cost(Villagers+1,Fish,SmokedFish,Berries,Roots)>Available(Good.Bread) ?
+            StoredLoavesNeeded(Villagers+1)>Available(Good.Bread) ?
             $"Store food for {Villagers+1}" : "";
 
         public bool WelcomeVisitor(bool inPerson)
@@ -399,11 +426,12 @@ namespace Hills
             return true;
         }
 
-        SupperPlan NextSupper() => SupperPlan.Serve(Villagers,Fish,SmokedFish,Berries,Roots,
+        SupperPlan NextSupper() => NextSupper(Villagers);
+        SupperPlan NextSupper(int diners) => SupperPlan.Serve(diners,Fish,SmokedFish,Berries,Roots,
             PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
         public int CoveredAtNextSupper() => NextSupper().Served;
 
-        public int SupperCost => SupperPlan.Cost(Villagers,Fish,SmokedFish,Berries,Roots);
+        public int SupperCost => StoredLoavesNeeded(Villagers);
         public int Beds
         {
             get

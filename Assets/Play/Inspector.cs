@@ -128,9 +128,9 @@ namespace Hills
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
             {
-                string issue=town.WelcomeIssue;
-                SiteButton(MapCommand.Welcome,x,y+ (Personal ? 150 : 95),316,
-                    issue=="" ? "Welcome "+town.VisitorName : town.VisitorName+" · "+issue,true,issue=="",16);
+                string title=town.VisitorWaiting ? "Meet "+town.VisitorName+" ›" :
+                    town.WelcomeIssue=="" ? "Square · Visitor at dawn ›" : "Square · "+town.WelcomeIssue+" ›";
+                SiteButton(MapCommand.ReviewGuest,x,y+(Personal ? 150 : 95),316,title,true,size:16);
             }
             if(Personal && s.Enterable && !workplacePage)
             {
@@ -173,9 +173,7 @@ namespace Hills
                 }
                 else if(!town.SquareOpen)
                     SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
-                else if(town.VisitorWaiting) WelcomeButton();
-                else if(town.Villagers<town.Capacity)
-                    Label(x,y+94,316,46,town.WelcomeIssue=="" ? "Expect a visitor at dawn" : "Square · "+town.WelcomeIssue,16,true,Gold);
+                else if(town.VisitorWaiting || town.Villagers<town.Capacity) WelcomeButton();
                 else Detail(15,"Village square");
                 SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");
                 SiteButton(MapCommand.Atlas,x+158,y+150,158,"Adventure map",true,size:16);

@@ -818,7 +818,7 @@ namespace Hills
                 "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
-                "square" => (0,12),
+                "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
                 "mayor" => (0,17),
