@@ -12,7 +12,7 @@ async function launch(directory, phase) {
   try {
     const page = await context.newPage()
     page.on('console', message => {
-      if (message.text().includes('CHECKPOINT')) console.log(message.text().trim())
+      if (/CHECKPOINT|PROFILE metric/.test(message.text())) console.log(message.text().trim())
     })
     const done = page.waitForEvent('console', {
       timeout: 120000,
@@ -29,7 +29,7 @@ async function launch(directory, phase) {
 async function run() {
   const directory = await mkdtemp(join(tmpdir(), 'valley-checkpoint-'))
   try {
-    for (const phase of ['write', 'latest', 'backup', 'stress']) await launch(directory, phase)
+    for (const phase of ['write', 'latest', 'backup', 'stress', 'cost']) await launch(directory, phase)
   } finally { await rm(directory, { recursive: true, force: true }) }
 }
 
