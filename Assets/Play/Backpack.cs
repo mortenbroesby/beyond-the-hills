@@ -64,11 +64,7 @@ namespace Hills
                 neighbour=town.Controlled;
                 Open(Panel.Trades);
             }
-            if(town.Controlled!=town.Player)
-            {
-                if(Button(x+2*pitch,top,pitch-6,"Make mine",size:15)) town.MakeMine();
-            }
-            else if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) Map();
+            if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) Map();
         }
 
         void PackGrid(Worker w,float x,float y)

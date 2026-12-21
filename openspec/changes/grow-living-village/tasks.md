@@ -1,5 +1,7 @@
 # The Living Village
 
+[Guide only Runa](../guide-only-runa/specs/hero-control/spec.md) supersedes personal takeover and Resume job in playable valleys. Appointments and autonomous delivery stay in effect.
+
 [Design](design.md) · [Acceptance](specs/living-village/spec.md) · [Related economy work](../develop-village-economy/tasks.md)
 
 Work top to bottom. Before each slice refine edge cases, commit the scope, then verify the playable change. Record the revision, commands and remaining acceptance here. Do not mark a phase complete from a proposal.

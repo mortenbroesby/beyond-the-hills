@@ -44,7 +44,7 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,7,"Run the village","Found the hall, make planks and plan a crossing.");
-                Label(x+14,y+170,width-28,82,"For walking, fishing and harvest lessons, play as a resident and open Tools → Tutorials.",17);
+                Label(x+14,y+170,width-28,82,"For walking, fishing and harvest lessons, guide Runa and open Tools → Tutorials.",17);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
