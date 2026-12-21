@@ -105,6 +105,47 @@ namespace Hills
                 }
                 if(!corrected) break;
             }
+
+            // Only the arriving neighbour can take a final step into open space.
+            foreach(var w in Workers)
+            {
+                if(w.ArrivalTicks==0) continue;
+                if(w.Task!=Work.Idle || !ContinueArrival(w,solids)) w.ArrivalTicks=0;
+                else w.ArrivalTicks--;
+            }
+        }
+
+        bool ContinueArrival(Worker w,int solids)
+        {
+            bool Free(float x,float z,float room)
+            {
+                foreach(var other in Workers)
+                {
+                    if(other==w || other.Task==Work.Sleeping) continue;
+                    float dx=x-other.FootX,dz=z-other.FootZ;
+                    if(dx*dx+dz*dz<room*room) return false;
+                }
+                for(int n=0;n<solids;n++) if(spacingWalls[n].CrowdsWall(x,z)) return false;
+                return true;
+            }
+            if(Free(w.FootX,w.FootZ,.48f)) return false;
+            // Probe nearby rings, then take just one step. Recheck next tick
+            // because the opening can change as a group comes home together.
+            for(int step=1;step<=14;step++)
+                for(int direction=0;direction<24;direction++)
+                {
+                    float angle=direction*MathF.PI/12;
+                    float dx=.12f*MathF.Cos(angle), dz=.12f*MathF.Sin(angle);
+                    if(!Free(w.PreviousFootX+dx*step,w.PreviousFootZ+dz*step,.50f)) continue;
+                    float x=w.PreviousFootX+dx,z=w.PreviousFootZ+dz;
+                    bool wall=false;
+                    for(int n=0;n<solids;n++) if(spacingWalls[n].CrowdsWall(x,z)) wall=true;
+                    if(wall) continue;
+                    w.OffsetX=x-w.X;
+                    w.OffsetZ=z-w.Z;
+                    return step>1;
+                }
+            return false;
         }
 
         // Waiting residents keep their standing place. Arrivals can still

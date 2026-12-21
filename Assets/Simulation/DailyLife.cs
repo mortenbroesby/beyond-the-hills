@@ -423,6 +423,7 @@ namespace Hills
             int guests=0;
             foreach(var w in Workers)
             {
+                if((uint)w.ArrivalTicks>Worker.ArrivalLimit) return false;
                 if(!w.Adventurer && (!InRoster(w.Face) || w.Name!=ResidentName(w.Face) ||
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;

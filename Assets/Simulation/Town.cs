@@ -120,6 +120,8 @@ namespace Hills
         public int SiteIndex = -1;
         public float X, Z = 1;
         public float OffsetX, OffsetZ;
+        public const int ArrivalLimit=12;
+        public int ArrivalTicks;
         public float FootX => X + OffsetX;
         public float FootZ => Z + OffsetZ;
         internal float DeltaX, DeltaZ;
@@ -666,6 +668,8 @@ namespace Hills
                 else
                 {
                     w.Task = Work.Idle;
+                    // The original two rows have eight standing places.
+                    if(Adults>8) w.ArrivalTicks=Worker.ArrivalLimit;
                     w.Status = "Available";
                 }
                 return;
