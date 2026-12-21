@@ -74,7 +74,7 @@ namespace Hills
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
-            (HallPriority || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
+            (HallPriority || NeedsHeatDelivery || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
 
         int FreeLogs(Site shed)
         {
@@ -96,7 +96,7 @@ namespace Hills
 
         void DispatchTimber()
         {
-            if(Haulers==0 || Available(Good.Log)>0 || !Supply.HasSpace(Good.Plank)) return;
+            if(Haulers==0 || WorkshopLogs>0 || !Supply.HasSpace(Good.Plank)) return;
             int free=Math.Min(Haulers,HaulerLimit);
             foreach(var w in Workers)
                 if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
@@ -233,10 +233,10 @@ namespace Hills
                     if (s.Stores[(int)batch.Input] < batch.Amount) load = batch.Input;
                 }
             }
-            if (load != Good.None && Available(load) == 0)
+            if (load != Good.None && (load==Good.Log ? WorkshopLogs : Available(load)) == 0)
             {
                 s.Observation=load==Good.Log ? SiteActivity.Logs : load==Good.Grain ? SiteActivity.Grain : load==Good.Bread ? SiteActivity.Bread : SiteActivity.Flour;
-                s.Status = "Needs " + load;
+                s.Status = load==Good.Log && Available(load)>0 ? "Logs for heating" : "Needs " + load;
                 return;
             }
             if(!s.Complete && BuilderLimit>0 && ActiveBuilders>=BuilderLimit)

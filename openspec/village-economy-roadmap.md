@@ -2,14 +2,14 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. Current focus is **3c.iv**. The four school paths now have paired trials. Next establish the winter baseline for **4a** and test firewood against construction without changing default pacing.
+**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. Current focus is **4a**. The [school trials](https://github.com/mortenbroesby/beyond-the-hills/pull/161) landed at 0de6c62. Their automatic export failed, leaving v185 in public play at the start of this increment. Next combine the food and heat outlook with a personal delivery in **4b**.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
 | 1 · P0 | [Can we afford to grow?](#1-read-the-village) | Existing supper and inventory rules | In progress |
 | 2 · P0 | [What is holding us back?](#2-find-and-fix-the-delay) | 1 | In progress |
 | 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | In progress |
-| 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | Planned |
+| 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | In progress |
 | 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | Planned |
 | 6 · P1 | [Where should we settle next?](#6-choose-land-for-a-reason) | 2, 4–5 | Planned |
 | 7 · P2 | [What can we build together?](#7-build-something-that-lasts) | 1–6 | Planned |
@@ -61,7 +61,7 @@ The closed-day comparison and supply routes are live. Winter firewood belongs to
 
 ## 4. Prepare for winter
 
-- [ ] **4a** Make wood compete between construction, planks and household fuel. Show how insulation or an efficient stove changes consumption. Protect the opening from an unrecoverable shortage.
+- [x] **4a** [Opt-in heating trial](changes/heat-village-homes/tasks.md). In limited timber, three logs became six planks or three logs reserved for heat. Four furnished cottages halved demand. Normal mayor settlements on two maps supplied every fire. Keep default adoption open for pacing review.
 - [ ] **4b** Give autumn a readiness view with food, heat, shelter, days remaining and a way to act. Label future harvests as estimates. Let Runa help with a delivery.
 - [ ] **4c** Compare today’s 14-day seasons with a shorter introductory year. Test all difficulties through spring. Review pacing and severity before changing defaults.
 

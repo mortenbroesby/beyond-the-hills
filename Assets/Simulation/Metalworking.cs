@@ -7,7 +7,7 @@ namespace Hills
     {
         public int Charcoal;
         public static bool Furnace(Kind kind) => kind==Kind.Kiln || kind==Kind.Blacksmith;
-        public bool HasFuel(Kind kind) => kind==Kind.Kiln ? Available(Good.Log)>0 :
+        public bool HasFuel(Kind kind) => kind==Kind.Kiln ? WorkshopLogs>0 :
             kind==Kind.Blacksmith && Charcoal>0 && Ore>=2;
 
         public bool OrderBatch(int index)

@@ -15,6 +15,44 @@ namespace Hills
         public int DaysToChange => SeasonDays+1-SeasonDay;
         public Season NextSeason => (Season)(((int)CurrentSeason+1)%4);
 
+        public bool HeatingTrial;
+        public int LastHeatNeed, LastHeatUsed;
+        public bool ColdWork => HeatingTrial && CurrentSeason==Season.Winter &&
+            Mode!=Difficulty.Easy && LastHeatUsed<LastHeatNeed;
+
+        public int HeatDemand
+        {
+            get
+            {
+                int quarters=0;
+                foreach(var s in Sites)
+                    if(s.HomeBeds>0 && s.Occupants>0) quarters+=s.Furnished ? 1 : 2;
+                return (quarters+3)/4;
+            }
+        }
+
+        public int HeatTarget
+        {
+            get
+            {
+                if(!HeatingTrial) return 0;
+                int nights=CurrentSeason==Season.Autumn ? 3 : CurrentSeason==Season.Winter ?
+                    Math.Min(3,DaysToChange-(DayTick>=SupperTick ? 1 : 0)) : 0;
+                return nights==0 ? 0 : nights*HeatDemand;
+            }
+        }
+
+        int WorkshopLogs => Math.Max(0,Available(Good.Log)-HeatTarget);
+
+        void HeatHomes()
+        {
+            LastHeatNeed=HeatingTrial && CurrentSeason==Season.Winter ? HeatDemand : 0;
+            LastHeatUsed=Math.Min(LastHeatNeed,Available(Good.Log));
+            if(LastHeatUsed==0) return;
+            Take(Good.Log,LastHeatUsed);
+            Today.Consume(Good.Log,LastHeatUsed);
+        }
+
         // Solstices fall near the middle of summer and winter.
         static int SunOffset(int day)
         {

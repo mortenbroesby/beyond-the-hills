@@ -86,6 +86,68 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void FourCottages()
+        {
+            difficulty=Difficulty.Easy;
+            chosenValley=Valley.Meadow;
+            BeginVillageProof();
+            town.DayTick=0;
+            town.Trees.Clear();
+            town.SetStock(Good.Plank,10);
+            SelectSite(0,true);
+            PressOrder(MapCommand.BuildSquare);
+            Deselect();
+            foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+                if(!town.Place(Kind.Cottage,x,z)) throw new Exception("Family cottage");
+            Advance(140);
+            if(town.Beds!=8) throw new Exception("Expected four homes");
+        }
+
+        ProofAction CheckWinter(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    FourCottages();
+                    town.Day=42;
+                    town.SetStock(Good.Log,0);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Seasons");
+                    Shot("Autumn");
+                    break;
+                case 2:
+                    GuestAction("Winter fires");
+                    GuestAction("Start heating trial");
+                    if(!town.HeatingTrial || town.HeatTarget!=6) throw new Exception("Reserve");
+                    Shot("Reserve");
+                    break;
+                case 3:
+                    Map();
+                    town.Day=43;
+                    town.DayTick=Town.SupperTick-1;
+                    Advance(.1f);
+                    if(!Save()) throw new Exception("Save heating");
+                    StartValley(saved);
+                    Village();
+                    if(!town.HeatingTrial || town.LastHeatNeed!=2 || town.LastHeatUsed!=0 || town.ColdWork)
+                        throw new Exception("Easy cold night");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    Shot("Cold");
+                    break;
+                case 4:
+                    GuestAction("Stop heating trial");
+                    GuestAction("Seasons");
+                    Back();
+                    if(town.HeatingTrial || panel!=Panel.Daily || page!=0) throw new Exception("Stop reserve");
+                    Shot("Daily");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckGrowth(int step)
         {
             if(step==1)
@@ -244,19 +306,7 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    difficulty=Difficulty.Easy;
-                    chosenValley=Valley.Meadow;
-                    BeginVillageProof();
-                    town.DayTick=0;
-                    town.Trees.Clear();
-                    town.SetStock(Good.Plank,10);
-                    SelectSite(0,true);
-                    PressOrder(MapCommand.BuildSquare);
-                    Deselect();
-                    foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
-                        if(!town.Place(Kind.Cottage,x,z)) throw new Exception("Family cottage");
-                    Advance(140);
-                    if(town.Beds!=8) throw new Exception("Expected four homes");
+                    FourCottages();
                     town.Sites[1].Bunks=true;
                     town.SetStock(Good.Bread,20);
                     SelectSite(0,true);

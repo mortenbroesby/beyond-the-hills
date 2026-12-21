@@ -186,6 +186,7 @@ namespace Hills
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
+            if(panel==Panel.Daily && page==HeatPage) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }

@@ -1,0 +1,131 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Hills;
+
+static class WinterChecks
+{
+    static void Check(bool ok,string reason)
+    {
+        if(!ok) throw new Exception(reason);
+    }
+    static readonly JsonSerializerOptions Fields=new(){IncludeFields=true,IgnoreReadOnlyProperties=true};
+    static Town Copy(Town t) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,Fields),Fields);
+    static Town Autumn(Difficulty mode)
+    {
+        var t=Town.NewValley(mode:mode);
+        t.SetPlanning(false);
+        t.ReleaseControl();
+        t.Trees.Clear();
+        t.Sites[0].Complete=true;
+        t.Sites[0].Suspended=false;
+        t.Sites[0].Furnish();
+        Check(t.BuildSquare(),"Finished hall");
+        foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+            t.Sites.Add(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
+        t.FillHomes();
+        t.Day=42;
+        t.DayTick=1200;
+        t.SetStock(Good.Log,0);
+        t.SetStock(Good.Bread,16);
+        t.SetHaulers(1);
+        var rack=new Site{Kind=Kind.Woodcutter,X=5,Z=0,Complete=true,Forester=false};
+        rack.Stores[(int)Good.Log]=8;
+        t.Sites.Add(rack);
+        return t;
+    }
+    static void Supper(Town t,int day)
+    {
+        t.Day=day;
+        t.DayTick=Town.SupperTick-1;
+        t.Tick(.05f);
+    }
+    public static void Run()
+    {
+        var mill=Autumn(Difficulty.Normal);
+        mill.SetStock(Good.Plank,0);
+        mill.Sites.Add(new Site{Kind=Kind.Sawmill,X=5,Z=5,Complete=true});
+        mill.Sites[5].Stores[(int)Good.Log]=3;
+        var reserve=Copy(mill);
+        reserve.HeatingTrial=true;
+        mill.Tick(90);
+        reserve.Tick(90);
+        Check(mill.Available(Good.Plank)==6 && reserve.Available(Good.Plank)==0 &&
+            reserve.Available(Good.Log)==3,"Heating takes priority over milling");
+        reserve.HeatingTrial=false;
+        reserve.Tick(18);
+        Check(reserve.Available(Good.Plank)>0,"Releasing the reserve restarts milling");
+        var a=Autumn(Difficulty.Normal);
+        a.SetStock(Good.Log,6);
+        Supper(a,43);
+        Check(a.Available(Good.Log)==6 && !a.ColdWork && a.LastHeatNeed==0,"Winter trial off");
+        a.HeatingTrial=true;
+        Check(a.HeatDemand==2 && a.HeatTarget==6 && !a.HasFuel(Kind.Kiln),"Protect heating");
+        foreach(var s in a.Sites.Where(s=>s.HomeBeds>0)) s.Furnished=true;
+        Check(a.HeatDemand==1 && a.HeatTarget==3 && a.HasFuel(Kind.Kiln),"Insulation frees surplus");
+        Supper(a,44);
+        Check(a.Available(Good.Log)==5 && a.LastHeatUsed==1 && a.Flow(0,Good.Log).Used==1 && !a.ColdWork,"Charge once");
+        foreach(var mode in Enum.GetValues<Difficulty>())
+        {
+            var t=Autumn(mode);
+            t.HeatingTrial=true;
+            var cold=Copy(t);
+            cold.SetHaulers(0);
+            t.Tick(1);
+            Check(t.Workers.Any(w=>w.Task==Work.FetchHall) && t.ValidTrades() && t.ValidHauling(),"Fetch without a post");
+            var replay=Copy(t);
+            t.Tick(90);
+            replay.Tick(90);
+            cold.Tick(91);
+            Check(t.Available(Good.Log)==6 && t.Sites[5].Logs==2 && cold.Available(Good.Log)==0 &&
+                JsonSerializer.Serialize(t,Fields)==JsonSerializer.Serialize(replay,Fields),"Reserve and replay");
+            Supper(t,43);
+            Supper(cold,43);
+            Check(!t.ColdWork && t.LastHeatUsed==2 && t.Available(Good.Log)==4 &&
+                cold.LastHeatNeed==2 && cold.LastHeatUsed==0 && cold.ColdWork==(mode!=Difficulty.Easy),"Cold comparison");
+            cold=Copy(cold);
+            Check(cold.LastHeatNeed==2 && cold.HeatingTrial,"Restored shortage");
+            cold.SetStock(Good.Log,2);
+            Supper(cold,44);
+            Check(!cold.ColdWork && cold.Available(Good.Log)==0 && cold.LastHeatUsed==2,"Reheat");
+            cold.Day=56;
+            cold.DayTick=0;
+            Check(cold.HeatTarget==2,"Last night only");
+            Supper(cold,56);
+            Check(cold.HeatTarget==0,"Release for spring");
+            cold.DayTick=Town.DaySeconds*20-1;
+            cold.Tick(.05f);
+            Check(!cold.ColdWork && cold.LastHeatNeed==0,"Spring thaw");
+        }
+        Console.WriteLine("Passed winter reserve, replay, insulation and recovery on three difficulties.");
+    }
+
+    public static void Year()
+    {
+        foreach(var map in new[]{Valley.Meadow,Valley.Pine})
+        {
+            var t=Town.NewValley(7,map,Difficulty.Normal);
+            t.DayTick=Town.DaySeconds*20/4;
+            t.SetPlanning(true);
+            t.ReleaseControl();
+            while(t.Day<29) t.Tick(10);
+            foreach(bool heat in new[]{false,true})
+            {
+                var village=Copy(t);
+                village.HeatingTrial=heat;
+                int demand=0,used=0,cold=0,fed=0;
+                while(village.Day<=56)
+                {
+                    village.Tick(10);
+                    if(village.CurrentSeason!=Season.Winter || village.DayTick!=Town.SupperTick) continue;
+                    demand+=village.LastHeatNeed;
+                    used+=village.LastHeatUsed;
+                    fed+=village.LastSupper;
+                    if(village.ColdWork) cold++;
+                }
+                Console.WriteLine($"{map} heat {heat} supplied {used}/{demand} cold {cold} fed {fed} people {village.Villagers} planks {village.Available(Good.Plank)}");
+                Check(village.CurrentSeason==Season.Spring && !village.ColdWork && (heat ? used>0 : demand==0),"Through winter");
+            }
+        }
+    }
+}
