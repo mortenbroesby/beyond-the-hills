@@ -15,7 +15,7 @@ A completed hut SHALL let the player dedicate one villager to local food growing
 Each hut SHALL have bounded renewable berry patches and supply food only through completed trips.
 
 #### Scenario: Pick and deliver
-- **WHEN** a forager reaches ripe fruit and carries it to the hall
+- **WHEN** a forager picks ripe fruit and a carrier delivers it to the hall
 - **THEN** one portion is available for supper and the harvested patch must regrow before another harvest
 
 #### Scenario: No usable ground
@@ -43,3 +43,7 @@ Ordinary automated gardening and farming SHALL rotate jobs among available villa
 #### Scenario: Personal work
 - **WHEN** the player stops the garden routine or gives a personal order
 - **THEN** pending unstarted garden actions stop, carried goods reach the hall once and hand-planted crops remain under personal control
+
+#### Scenario: Basket handoff
+- **WHEN** a basket reaches the hut
+- **THEN** only a hauler collects it with an active staffed Post, another available neighbour can collect otherwise, and supper gains exactly one portion on hall arrival
