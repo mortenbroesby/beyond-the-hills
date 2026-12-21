@@ -138,28 +138,6 @@ namespace Hills
                     new(s*.051f,.047f+y,.105f),new(s*.088f,.024f+y,.076f),
                     new(s*.105f,-.012f+y,.036f),new(s*.106f,-.026f+y,.012f));
             }
-            if(face==0)
-            {
-                // A rust-coloured kerchief gathered at the nape.
-                for(int j=0;j<=9;j++)
-                {
-                    int start=rest.Count;
-                    for(int i=0;i<SkullSides;i++)
-                    {
-                        float t=i*2*PI/SkullSides;
-                        float a=Lerp(.53f*Cos(t)+.05f,PI/2,j/9f);
-                        float fold=.002f*Sin(t*8+2*a);
-                        rest.Add(new Vector3((.128f+fold)*Sin(t)*Cos(a),.16f*Sin(a),
-                            (.156f+fold)*Cos(t)*Cos(a)-.011f));
-                        bones.Add(Head);
-                        colours.Add(j==0 ? Tint(0xc18a60) : Red*(.91f+.12f*Cos(8*t+a)));
-                    }
-                    if(j>0) JoinRing(start,SkullSides);
-                }
-                Oval(Head,0,-.066f,-.148f,.027f,.023f,.024f,Red);
-                for(int s=-1;s<=1;s+=2)
-                    Cord(Head,Red,.013f,new(0,-.063f,-.152f),new(.022f*s,-.114f,-.17f),new(.04f*s,-.166f,-.151f));
-            }
             if(face==1 || face==3 || face==5 || face==7)
             {
                 float drop=face==5 ? .115f : .057f;
