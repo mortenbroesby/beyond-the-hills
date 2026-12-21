@@ -1,0 +1,5 @@
+# River soil and food neighbours
+
+Use the existing BedAt coordinates for both starter beds and every expansion tile. A land tile within three dry steps of the river in its row receives one extra growth step every four scheduled crop steps outside winter. Only fresh water helps. Barley follows its own half-speed clock. Clamp wheat at care and both crops at ripeness. Keep winter rates and the labour required to sow, tend, harvest and deliver. Show estimated wheat time to the next boundary using the same clock through seasonal changes.
+
+In the existing placement panel show river bed count, benefit and proximity to the nearest completed, open link in the bread chain. Measure grid steps between actual rotated gates. This is physical proximity. Demand, priority, reservations, paths and storage still determine the destination at dispatch. Do not promise stock or route time. Count fertile beds on a valid expansion before commitment and in the finished farm report. Leave invalid-site warnings and cancellation intact.
