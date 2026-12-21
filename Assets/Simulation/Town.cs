@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood }
 
     [Serializable]
     public class Recovery
@@ -62,7 +62,7 @@ namespace Hills
         }
 
         public int CrewLimit=1, BuildPriority;
-        [NonSerialized] internal int BlockedAtRevision=-1;
+        [NonSerialized] internal int BlockedAtRevision=-1, ReachableAtRevision=-1;
         public bool Forester = true, BatchOrdered;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=new int[2];
@@ -327,7 +327,7 @@ namespace Hills
                 s.BatchOrdered=false;
                 RecallFurniture(s);
                 foreach (Worker w in Workers)
-                    if (w.SiteIndex == site) w.GoHome();
+                    if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
                 s.Status = "Suspended";
             }
             else s.Status = "Resuming";
@@ -353,7 +353,7 @@ namespace Hills
             RecallFurniture(s);
             foreach (Worker w in Workers)
             {
-                if (w.SiteIndex == site) w.GoHome();
+                if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
                 else if (w.SiteIndex > site) w.SiteIndex--;
             }
             StageSalvage(s);
@@ -523,6 +523,7 @@ namespace Hills
                 if(w.Task==Work.Manual) StepControl(w,steerX,steerZ);
                 return;
             }
+            if (w.Task is Work.FetchFood or Work.DeliverFood) { CarryFood(w); return; }
             if (w.Task==Work.Dismantle) { StepDismantling(w); return; }
             if (w.Task==Work.Forage) { Forage(w); return; }
             if (w.Task==Work.Garden) { SharedGarden(w); return; }
@@ -724,7 +725,8 @@ namespace Hills
             if(w.Product==Good.Bread) Today.Baked+=s.ReadyCount;
             if(w.Product==Good.Biscuit) Today.Biscuits+=batch.Amount;
             if(w.Product==Good.Plank && MillGifts>0) { s.ReadyCount++; MillGifts--; }
-            Collect(w, s);
+            if(FoodSite(s)) SendFood(s,w);
+            else Collect(w, s);
         }
 
         static void Collect(Worker w, Site s)

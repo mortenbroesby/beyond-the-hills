@@ -539,6 +539,15 @@ namespace Hills
                 activity=current!=null && current!=cook ? current.Name+" finishing\nNext · "+cook.Name :
                     cook.Name+" · "+activity;
             }
+            if((foodWorkshop || s.Kind==Kind.Farm) && !s.Suspended)
+                foreach(var trip in town.Workers)
+                {
+                    if(trip.Task is not (Work.FetchFood or Work.DeliverFood)) continue;
+                    if(trip.SiteIndex!=site && (trip.PickupX!=s.X || trip.PickupZ!=s.Z)) continue;
+                    string leg=trip.Task==Work.FetchFood ? "collecting" : "carrying";
+                    activity=$"{trip.Name} {leg}\n{trip.Product} to {town.Sites[trip.SiteIndex].Kind}";
+                    break;
+                }
             if(woodland && town.HutWorker(s) is Worker appointed && !activity.StartsWith(appointed.Name+" · "))
                 activity=appointed.Name+" · "+activity;
             if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
@@ -627,8 +636,16 @@ namespace Hills
                 Detail(1,"Blessed loads left · "+town.MillGifts);
             else if(s.Complete)
             {
-                bool biscuits=bakery && town.Recipe && town.BakeBiscuits;
-                Detail(biscuits ? 6 : (int)s.Kind-1,biscuits ? "Bake bread into biscuits" : ProductionCatalog.Building(s.Kind).Job);
+                if(foodWorkshop)
+                {
+                    bool treats=bakery && (s.Ready==Good.Biscuit || s.Stores[(int)Good.Bread]>0);
+                    Good input=!bakery ? Good.Grain : treats ? Good.Bread : Good.Flour;
+                    Good output=!bakery ? Good.Flour : treats ? Good.Biscuit : Good.Bread;
+                    var batch=ProductionCatalog.Batch(output);
+                    int limit=batch.Yield+(!bakery && town.Learned(Study.Milling) ? 1 : 0);
+                    Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}");
+                }
+                else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }
             else
             {
