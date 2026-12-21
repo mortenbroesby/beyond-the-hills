@@ -34,8 +34,7 @@ namespace Hills
         public bool Furnished, SupplyHall;
         public int Gatherings;
         public Furnishing[] Floor=new Furnishing[RoomVisit.Cells];
-        public bool Enterable => Complete && (Kind==Kind.Cottage || Kind==Kind.Hall ||
-            Kind==Kind.Warehouse || Kind==Kind.Woodcutter || Kind==Kind.Sawmill);
+        public bool Enterable => Complete;
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
@@ -58,7 +57,7 @@ namespace Hills
                 Floor[18]=Floor[6]=Furnishing.Bed;
                 Floor[79]=Furnishing.Store;
             }
-            else Floor[15]=Furnishing.Store;
+            else if(Kind==Kind.Woodcutter || Kind==Kind.Sawmill) Floor[15]=Furnishing.Store;
             for(int i=0;i<Floor.Length;i++)
                 if(Floor[i]==Furnishing.Store && !Chests.Exists(c=>c.Cell==i))
                     Chests.Add(new RoomChest { Cell=i });
@@ -703,7 +702,7 @@ namespace Hills
                 if (w.Task!=Work.Processing || s.Suspended || !ConstructionWork.Staged(s)) return;
                 if (!Walk(w,s.GateX,s.GateZ)) return;
                 if(!ConstructionWork.Advance(s,w)) return;
-                if(s.Enterable) Supply.Shelve();
+                if(s.HasStore) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
                 {
                     s.Status="Headquarters";

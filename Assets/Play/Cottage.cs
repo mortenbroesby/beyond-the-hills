@@ -11,7 +11,7 @@ namespace Hills
         bool confirmSleep;
         string roomHint;
 
-        static string RoomName(Site s) => s.Kind==Kind.Hall ? "Village hall" : s.Kind.ToString();
+        static string RoomName(Site s) => s.Kind==Kind.Hall ? "Village hall" : BuildingName(s.Kind);
         int roomGoal;
 
         void EnterRoom(Site house)
@@ -76,6 +76,7 @@ namespace Hills
         void RoomTap(Vector2 point)
         {
             if(confirmSleep) return;
+            if(visit.Merchant && world.HitMerchant(point)) { MeetMerchant(); return; }
             int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
             if(cell<0) cell=world.FloorCell(point);
             if(cell<0) return;
@@ -86,6 +87,11 @@ namespace Hills
                 previewCell=Mathf.Min(cell/side,side-RoomVisit.Height(placing))*side+Mathf.Min(cell%side,side-2);
                 canPlacePiece=visit.Place(previewCell,placing,preview:true);
                 if(!canPlacePiece) roomHint="Keep the door, paths and furniture clear";
+                return;
+            }
+            if(visit.Merchant && (cell==RoomVisit.SurveyorCell || visit.Anchor(cell)>=0))
+            {
+                MeetMerchant();
                 return;
             }
             if(!visit.Open(cell))
@@ -149,7 +155,7 @@ namespace Hills
             var house=visit.House;
             Card(x,8,364,60);
             Portrait(town.Controlled,x+5,10,52);
-            Label(x+57,10,191,28,visit.Ruin!=null ? "Lost cabin" : RoomName(house),19,true,Gold);
+            Label(x+57,10,191,28,visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house),19,true,Gold);
             Label(x+57,36,191,23,"Day "+town.Day+"  ·  "+town.Phase+(paused ? "  ·  Paused" : "  ·  "+speed+"×"),14);
             TurnKey(x+248,10,-1);
             TurnKey(x+304,10,1);
@@ -160,6 +166,13 @@ namespace Hills
             bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
             bool shared=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Store;
             float y=H-72;
+            if(visit.Merchant)
+            {
+                Card(x,y,364,60);
+                if(Button(x+8,y+8,230,"Trade & contracts",true,still,16)) MeetMerchant();
+                else if(Button(x+244,y+8,112,"Outside",size:17)) Back();
+                return;
+            }
             if(visit.Ruin!=null)
             {
                 if(town.GuidingHero && town.Survey==SurveyState.Searching &&

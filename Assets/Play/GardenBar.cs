@@ -337,7 +337,20 @@ namespace Hills
                 {
                     if(choosingWork) { WorkChoices(x,y-59); return; }
                     Card(x,y-59,232,54);
-                    if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
+                    var nearby=town.NearbyBuilding();
+                    if(nearby==null)
+                    {
+                        if(Button(x+6,y-54,220,"Choose work",size:16)) choosingWork=true;
+                    }
+                    else
+                    {
+                        if(Button(x+6,y-54,154,"Enter "+RoomName(nearby),true,size:15))
+                        {
+                            EnterRoom(nearby);
+                            return;
+                        }
+                        if(Button(x+164,y-54,62,"Work",size:15)) choosingWork=true;
+                    }
                 }
             }
             if(worker.Task!=Work.Manual || town.HasTarget)

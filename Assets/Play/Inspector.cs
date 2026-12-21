@@ -5,6 +5,14 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        bool workplacePage;
+
+        void CloseInspector()
+        {
+            if(workplacePage && SelectedSite!=null) SelectSite(site,false);
+            else Deselect();
+        }
+
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
@@ -12,7 +20,7 @@ namespace Hills
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
             HudPanel(x-10,y-5,336,260,94);
-            if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
+            if(Dismiss(new Rect(x+264,y+2,50,44))) { CloseInspector(); return; }
 
             void Heading(string name,string status,int size=22)
             {
@@ -69,7 +77,7 @@ namespace Hills
                 return;
             }
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
-            if(Personal && s.Enterable)
+            if(Personal && s.Enterable && !workplacePage)
             {
                 bool rack=s.Kind==Kind.Woodcutter;
                 bool gate=town.AtDoor(s);
@@ -77,16 +85,18 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
-                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
+                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
-                    gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true);
+                    gate ? "Enter "+RoomName(s) : "Walk to door",true);
                 if(gate && timber)
                 {
                     SiteButton(MapCommand.DeliverLog,x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s));
                     if(rack) SiteButton(MapCommand.TakeLog,x+162,y+150,154,"Take log",false,s.Logs>0 && resident.Room(Good.Log)>0);
                 }
-                else Label(x,y+150,316,44,gate ? "Tap furniture inside to use it" : "Enter when you reach the door",16);
-                SiteButton(MapCommand.Close,x,y+200,316,"Close");
+                else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
+                bool workplace=s.Kind!=Kind.Hall && s.Kind!=Kind.Cottage;
+                if(workplace) SiteButton(MapCommand.Workplace,x,y+200,155,"Workplace");
+                SiteButton(MapCommand.Close,x+(workplace?161:0),y+200,workplace?155:316,"Close");
                 return;
             }
             if(site==0)
