@@ -153,23 +153,10 @@ namespace Hills
             Map(); Choose(PlotKind.Walk); Notice(town.MoveTo(0,1));
         }
 
-        void VillageStores()
+        void Stores(Worker w,float x,float y,float width)
         {
-            float x=W/2-172,y=H/2-209;
-            StonePanel(new Rect(x,y,344,418));
-            Lintel(x,y+1,344);
-            Emblem(x+5,y+4,42,12);
-            Label(x+50,y+5,244,40,"Village stores",21,true,Gold);
-            if(Button(x+294,y+4,44,"×",size:24)) { Back(); return; }
-            Label(x+10,y+47,324,28,$"Work and trade  ·  Capacity {town.BinLimit} per good",16);
-            Stores(town.Workers[town.Controlled],x+10,y+80,324,visit);
-        }
-
-        void Stores(Worker w,float x,float y,float width,RoomVisit room=null)
-        {
-            if(!town.CanOpenStores(room))
+            if(!town.AtHall)
             {
-                if(room!=null) { Label(x,y+100,width,44,"Stores unavailable",16); return; }
                 Emblem(x+width/2-36,y+37,72,7);
                 Label(x,y+122,width,64,"Visit the hall to exchange supplies.\nYour pack travels with you.",16,true);
                 WalkToStores(x,y+210,width);
@@ -202,15 +189,9 @@ namespace Hills
                 $"Seeds   ·   {town.GrainSeeds} grain   ·   {town.FirSeeds} fir";
             Label(x,y+167,width,26,hint,15);
             float half=(width-6)/2;
-            if(Button(x,y+195,half,"Take one",false,amount>0,16)) Take(w,false,room);
-            if(Button(x+half+6,y+195,half,amount>1 ? "Take "+amount : "Take stack",true,amount>1,16)) Take(w,true,room);
-            if(room!=null)
-            {
-                Label(x,y+243,width,35,packResult!="" ? packResult : "Give goods from your pack to the village.",15);
-                if(Button(x,y+282,half,"Give one",false,w.Count(hallGood)>0,16)) GiveGood(w,false);
-                if(Button(x+half+6,y+282,half,"Give stack",false,w.Count(hallGood)>1,16)) GiveGood(w,true);
-            }
-            else if(confirmDeposit)
+            if(Button(x,y+195,half,"Take one",false,amount>0,16)) Take(w,false);
+            if(Button(x+half+6,y+195,half,amount>1 ? "Take "+amount : "Take stack",true,amount>1,16)) Take(w,true);
+            if(confirmDeposit)
             {
                 Label(x,y+243,width,35,"Give all goods and ore? Keep tools.",15,true,Gold);
                 if(Button(x,y+282,half,"Cancel",size:16)) confirmDeposit=false;
@@ -228,17 +209,10 @@ namespace Hills
             }
         }
 
-        void GiveGood(Worker w,bool stack)
+        void Take(Worker w,bool stack)
         {
             int before=w.Count(hallGood);
-            if(town.Transfer(hallGood,false,stack,visit))
-                packResult=$"Gave {before-w.Count(hallGood)} {hallGood}";
-        }
-
-        void Take(Worker w,bool stack,RoomVisit room)
-        {
-            int before=w.Count(hallGood);
-            if(!town.Transfer(hallGood,true,stack,room)) return;
+            if(!town.Transfer(hallGood,true,stack)) return;
             movingSlot=confirmDeposit=false;
             town.SelectSlot(System.Array.FindIndex(w.Slots,s=>s.Good==hallGood));
             packResult=$"Packed {w.Count(hallGood)-before} {hallGood}";

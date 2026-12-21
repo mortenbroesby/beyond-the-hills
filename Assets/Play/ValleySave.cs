@@ -27,7 +27,7 @@ namespace Hills
                 if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
                     !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
-                    t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Stock?.Length!=ProductionCatalog.GoodSlots ||
+                    t.Sites[0].Kind!=Kind.Hall || t.Villagers==0 || t.Coins<0 || t.Loose?.Length!=ProductionCatalog.GoodSlots || Array.Exists(t.Loose,n=>n<0) ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||

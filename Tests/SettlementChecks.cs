@@ -44,7 +44,7 @@ static class SettlementChecks
 
     static void CheckConstructionChanges()
     {
-        static void Quiet(ConstructionChanges changes)
+        static void Quiet(TickChanges changes)
         {
             Check(!changes.HallOrdered && !changes.HallCompleted && !changes.BridgeCompleted &&
                 changes.FirstProject == null, "Replayed a construction notice");
@@ -83,10 +83,69 @@ static class SettlementChecks
         Quiet(bridge.Tick(.05f));
     }
 
+    static void CheckTickOutcomes()
+    {
+        var t = new Town();
+        t.Sites.Add(new Site { Kind=Kind.School, Complete=true, X=-5 });
+        Check(t.StartStudy(Study.Practice) && t.QueueStudy(Study.Milling), "Queue study");
+        Check(t.Tick(0).LearnedStudy == null, "Pause emitted study");
+        var result = t.Tick(100);
+        Check(result.LearnedStudy == Study.Practice && t.Topic == Study.Milling, "Lost original study");
+        t.DayTick = Town.SupperTick - 1;
+        Check(t.Tick(.1f).SupperServed && !t.Tick(.05f).SupperServed, "Supper transition");
+        t.SetStock(Good.Bread,4);
+        t.Recipe = false;
+        Check(t.Tick(.1f).RecipeUnlocked, "Missed bakery unlock");
+        var restored = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t, Fields), Fields);
+        var next = restored.Tick(.05f);
+        Check(!next.RecipeUnlocked && !next.SupperServed, "Replayed notices after restore");
+    }
+
+    static void CheckClockAndStaffing()
+    {
+        var half = new SimulationClock(0, .025f);
+        Check(half.Steps == 0 && half.Fraction == .5, "Retain half step");
+        var pause = new SimulationClock(half.Fraction, 0);
+        var next = new SimulationClock(pause.Fraction, .125f);
+        Check(pause.Steps == 0 && next.Steps == 3 && next.Fraction == 0, "Resume fractional time");
+        Check(SimulationClock.NormalSeconds(100) == 6 && SimulationClock.NormalSeconds(101) == 7,
+            "Round up at normal speed");
+        foreach (float invalid in new[]{float.NaN, -1f, 86401f})
+        {
+            try { _ = new SimulationClock(0, invalid); }
+            catch (ArgumentOutOfRangeException) { continue; }
+            throw new Exception("Invalid advance accepted");
+        }
+
+        var first = new Worker();
+        var second = new Worker();
+        var porter = new Worker { FishingSkill=4 };
+        var player = new Worker { Task=Work.Manual };
+        var guest = new Worker { Task=Work.Standby };
+        var workers = new List<Worker> { first, second, porter, player, guest };
+        var scheduler = new WorkerScheduler(workers, villagers:4, controlled:3, haulers:1);
+        var hut = new Site { Kind=Kind.Fishery, Complete=true };
+        Check(scheduler.IsHauler(porter) && !scheduler.IsHauler(player) && !scheduler.IsHauler(guest),
+            "Reserve the last eligible villager");
+        Check(scheduler.Staff(hut, 1).Candidate == first, "Stable tie, reserved fisher excluded");
+        second.FishingSkill = 1;
+        Check(scheduler.Staff(hut, 1).Candidate == second, "Prefer skilled fisher");
+        second.Task = Work.Processing;
+        second.SiteIndex = 1;
+        Check(scheduler.Staff(hut, 1).Occupant == second, "Existing crew wins");
+        var yard = new Site { Kind=Kind.Cottage, Planks=1, Stones=5, CrewLimit=2 };
+        var crew = scheduler.Staff(yard, 1);
+        Check(crew.Candidate == first && crew.Assigned == 1 && crew.Occupant == null,
+            "Fill a staged crew without mutating workers");
+        Check(first.Task == Work.Idle && second.Task == Work.Processing, "Staffing preview mutated work");
+    }
+
     public static void Verify()
     {
         CheckPlanner();
         CheckConstructionChanges();
+        CheckTickOutcomes();
+        CheckClockAndStaffing();
         foreach (var map in Enum.GetValues<Valley>())
         {
             var a = Town.NewValley(3, map, Difficulty.Easy);
@@ -109,7 +168,7 @@ static class SettlementChecks
         }
 
         var town = new Town();
-        town.Stock[(int)Good.Plank] = 2;
+        town.SetStock(Good.Plank,2);
         var yard = new Site { Kind = Kind.Woodcutter };
         town.Sites.Add(yard);
         var worker = town.Workers[0];
@@ -125,11 +184,11 @@ static class SettlementChecks
         yard.Complete = true;
         Check(town.SparePlanks == 1, "Completed supplier lost");
 
-        town.Stock[(int)Good.Stone] = 15;
+        town.SetStock(Good.Stone,15);
         var warehouse = new Site { Kind = Kind.Warehouse, Complete = true };
         warehouse.Furnish();
         town.Sites.Add(warehouse);
-        Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 3, "Warehouse capacity stale");
+        Check(town.Overflow == 0 && town.Demolish(2) && town.Overflow == 0 && town.PublicSlots==144, "Warehouse capacity stale");
         Check(town.Take(Good.Stone, 3) && town.Overflow == 0, "Overflow inaccessible");
         yard.Stores[(int)Good.Grain] = 1;
         town.Recoveries.Add(new Recovery { Good = Good.Grain });
@@ -154,7 +213,7 @@ static class SettlementChecks
             void Record(string step)
             {
                 Console.WriteLine(JsonSerializer.Serialize(new {
-                    step, order = t.NextOrder(), t.SparePlanks, t.BinLimit, t.Overflow,
+                    step, order = t.NextOrder(), t.SparePlanks, t.PublicSlots, t.Overflow,
                     reserved = Enum.GetValues<Good>().Select(t.Reserved).ToArray(),
                     carried = Enum.GetValues<Good>().Select(t.Carried).ToArray(), town = JsonSerializer.SerializeToElement(t, Fields)
                 }, output));

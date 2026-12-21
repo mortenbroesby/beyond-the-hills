@@ -86,7 +86,7 @@ namespace Hills
 
             foreach(var worker in Workers)
                 if(worker.Task==Work.Garden || worker.GardenHarvest) return;
-            var scheduler=new WorkerScheduler(this);
+            var scheduler=DispatchRoster();
             int next=NextGardener%Workers.Count;
             while(Workers[next]!=w && !scheduler.Available(Workers[next])) next=(next+1)%Workers.Count;
             var gardener=Workers[next];

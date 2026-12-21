@@ -73,7 +73,7 @@ namespace Hills
                 GUI.DrawTexture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y));
             }
             string hint=ok ? "Site selected" : "Choose open land";
-            if(blueprint==Kind.Warehouse && ok) hint="+12 per good";
+            if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
                 hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";

@@ -99,15 +99,19 @@ namespace Hills
             if (stack.Count<=0 || (stack.Fresh>0 && stack.Good!=Good.Log && stack.Good!=Good.Grain) ||
                 Total(slots,stack,true)<stack.Count) return false;
             // Fill partial stacks before taking another slot, even after rearranging.
-            for(int pass=0; pass<2; pass++)
-                for(int i=0; i<slots.Length; i++)
-                {
-                    if (pass==0 ? !slots[i].Matches(stack) : !slots[i].Empty) continue;
-                    int amount=Math.Min(stack.Count,stack.Limit-slots[i].Count);
-                    if (amount==0) continue;
-                    slots[i].Merge(stack.Remove(amount));
-                    if (stack.Empty) return true;
-                }
+            return Fill(slots,ref stack,false) || Fill(slots,ref stack,true);
+        }
+
+        internal static bool Fill(PackSlot[] slots,ref PackSlot stack,bool empty)
+        {
+            for(int i=0; i<slots.Length; i++)
+            {
+                if (empty ? !slots[i].Empty : !slots[i].Matches(stack)) continue;
+                int amount=Math.Min(stack.Count,stack.Limit-slots[i].Count);
+                if (amount==0) continue;
+                slots[i].Merge(stack.Remove(amount));
+                if (stack.Empty) return true;
+            }
             return false;
         }
 
@@ -133,16 +137,17 @@ namespace Hills
         }
 
         public bool CanOpenChest(RoomVisit room) => room==null ? AtHall :
-            AtDoor(room.House) && room.PrivateSlots!=null;
+            AtDoor(room.House) && room.ChestSlots!=null;
 
         public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null)
         {
             if (!CanOpenChest(roomVisit) || index<0 || index>=PackSize) return 0;
             Worker w=Workers[Controlled];
             if (store && w.Equipped==index) return 0;
-            PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.PrivateSlots)[index];
+            PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots)[index];
             if (item.Empty) return 0;
-            int room=Worker.Total(store ? (roomVisit==null ? w.Chest : roomVisit.PrivateSlots) : w.Slots,item,true);
+            int room=Worker.Total(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,item,true);
+            if(!store && roomVisit?.Shared==true && item.Good==Good.Plank) room=Math.Min(room,SparePlanks);
             return Math.Min(stack ? item.Count : 1,room);
         }
 
@@ -151,9 +156,14 @@ namespace Hills
             int amount=ChestAmount(store,index,stack,roomVisit);
             if (amount==0) return false;
             Worker w=Workers[Controlled];
-            var source=store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.PrivateSlots;
+            var source=store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots;
             var remainder=source[index];
-            if (!Worker.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.PrivateSlots) : w.Slots,remainder.Remove(amount))) return false;
+            var part=remainder.Remove(amount);
+            bool shared=store && roomVisit?.Shared==true;
+            var deposit=part;
+            if(shared) deposit.Fresh=0;
+            if (!Worker.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,deposit)) return false;
+            if(shared) ReleaseSeeds(part);
             source[index]=remainder;
             return true;
         }

@@ -10,14 +10,15 @@ namespace Hills
 
         void ResetChest()
         {
-            storing=true;
-            chestIndex=town.Workers[town.Controlled].Selected;
+            storing=visit?.Shared!=true;
+            chestIndex=storing ? town.Workers[town.Controlled].Selected : System.Array.FindIndex(visit.ChestSlots,s=>!s.Empty);
+            if(chestIndex<0) storing=true;
             chestReceipt="";
         }
 
         void ChestGrid(Worker w,bool pack,float x,float y)
         {
-            var slots=pack ? w.Slots : visit==null ? w.Chest : visit.PrivateSlots;
+            var slots=pack ? w.Slots : visit==null ? w.Chest : visit.ChestSlots;
             int used=0;
             foreach(var slot in slots) if(!slot.Empty) used++;
             string title=(pack ? "Pack" : "Chest")+"   "+used+" / "+slots.Length;
@@ -50,7 +51,7 @@ namespace Hills
             StonePanel(new Rect(x,y,width,492));
             Lintel(x,y,width);
             Portrait(town.Controlled,x+5,y+2,46);
-            Label(x+50,y,width-100,47,visit==null ? w.Name+"’s chest" : "Private chest",22,true,Gold);
+            Label(x+50,y,width-100,47,visit==null ? w.Name+"’s chest" : visit.Shared ? "Public chest" : "Private chest",22,true,Gold);
             if(Button(x+width-49,y+2,44,"×",size:24)) { if(visit!=null) Back(); else Map(); return; }
             x+=10;
             y+=52;
@@ -68,7 +69,7 @@ namespace Hills
                 ChestGrid(w,true,x,y);
                 ChestGrid(w,false,narrow ? x : x+336,y);
                 float mid=x+width/2-162;
-                PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : visit==null ? w.Chest : visit.PrivateSlots)[chestIndex];
+                PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : visit==null ? w.Chest : visit.ChestSlots)[chestIndex];
                 bool locked=storing && chestIndex>=0 && chestIndex==w.Equipped;
                 int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true,visit);
                 string target=storing ? "chest" : "pack";
@@ -76,6 +77,8 @@ namespace Hills
                 string status=item.Empty ? "Choose an item from either side" :
                     ItemName(item)+"  × "+item.Count+(item.Fresh>0 ? "   ·   "+item.Fresh+" with seed" : "");
                 if(locked) status=ItemName(item)+"   ·   equipped";
+                else if(!storing && visit?.Shared==true && item.Good==Good.Plank && town.SparePlanks<item.Count)
+                    status=$"Planks · {town.SparePlanks} free · Keep timber for building";
                 else if(!item.Empty && amount==0) status="No room in your "+target;
                 else if(amount>0 && amount<item.Count) status=ItemName(item)+"   ·   room for "+amount+" of "+item.Count;
                 Label(x,y+247,width,38,chestReceipt!="" ? chestReceipt : status,16,true,Gold);
@@ -90,7 +93,8 @@ namespace Hills
                     else if(Button(mid+165,y+287,159,action+(amount>1 ? " "+amount : " stack"),amount>1,amount>1,16))
                         MoveBelonging(item,amount,true);
                 }
-                Label(x,y+336,width,40,"Private   ·   No goods go to the hall",15);
+                Label(x,y+336,width,40,visit?.Shared==true ?
+                    "Public   ·   Villagers use these supplies" : "Private   ·   No goods go to the hall",15);
             }
             Inlay(x,y+375,width);
             if(Button(x,y+381,width,visit==null ? "Back to pack" : "Back to room",size:17)) Back();

@@ -5,7 +5,7 @@ namespace Hills
     public enum Furnishing { None, Bed, Chest, Store }
 
     [Serializable]
-    public sealed class PrivateChest
+    public sealed class RoomChest
     {
         public int Cell;
         public PackSlot[] Slots=new PackSlot[Town.PackSize];
@@ -15,7 +15,7 @@ namespace Hills
     // Only the furnishing persists. The walker remains at the gate in world space.
     public sealed class RoomVisit
     {
-        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10, SecondStore=15, Capacity=2;
+        public const int Side=9, Cells=Side*Side, Door=Cells-Side/2-1, Limit=9, StoreCell=10, SecondStore=15;
         public readonly Site House;
         public int Feet { get; private set; } = Door;
         public readonly Town Ruin;
@@ -102,13 +102,18 @@ namespace Hills
             if(house.Floor?.Length!=Cells || house.Chests==null || house.Chests.Count>Limit) return false;
             if(house.Complete && house.Kind==Kind.Hall &&
                 (house.Floor[StoreCell]!=Furnishing.Store || house.Floor[SecondStore]!=Furnishing.Store)) return false;
-            int privateCount=0;
-            foreach(var item in house.Floor) if(item==Furnishing.Chest) privateCount++;
-            if(privateCount!=house.Chests.Count) return false;
+            int chestCount=0;
+            foreach(var item in house.Floor) if(item==Furnishing.Chest || item==Furnishing.Store) chestCount++;
+            if(chestCount!=house.Chests.Count) return false;
             foreach(var chest in house.Chests)
-                if(chest==null || chest.Cell<0 || chest.Cell>=Cells || house.Floor[chest.Cell]!=Furnishing.Chest ||
-                    house.Chests.Find(c=>c.Cell==chest.Cell)!=chest || chest.Slots?.Length!=Town.PackSize ||
-                    !Array.TrueForAll(chest.Slots,s=>s.Valid())) return false;
+            {
+                if(chest==null || chest.Cell<0 || chest.Cell>=Cells || chest.Slots?.Length!=Town.PackSize ||
+                    house.Chests.Find(c=>c.Cell==chest.Cell)!=chest) return false;
+                var kind=house.Floor[chest.Cell];
+                if(kind!=Furnishing.Chest && kind!=Furnishing.Store) return false;
+                foreach(var slot in chest.Slots)
+                    if(!slot.Valid() || (kind==Furnishing.Store && slot.Fresh!=0)) return false;
+            }
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
             var room=new RoomVisit(house);
             return room.IndexFloor() && room.Accessible();
@@ -137,13 +142,14 @@ namespace Hills
                 House.Floor[cell]=Furnishing.None;
                 IndexFloor();
             }
-            else if(item==Furnishing.Chest) House.Chests.Add(new PrivateChest {Cell=cell});
+            else if(item!=Furnishing.Bed) House.Chests.Add(new RoomChest {Cell=cell});
             return allowed;
         }
 
         int selectedChest=-1;
         public void SelectChest(int cell) => selectedChest=Anchor(cell);
-        public PackSlot[] PrivateSlots => House.Chests.Find(c=>c.Cell==selectedChest)?.Slots;
+        public bool Shared => selectedChest>=0 && House.Floor[selectedChest]==Furnishing.Store;
+        public PackSlot[] ChestSlots => House.Chests.Find(c=>c.Cell==selectedChest)?.Slots;
 
         public bool CanEdit(int cell)
         {
@@ -158,12 +164,10 @@ namespace Hills
             int anchor=Anchor(cell);
             if(House.Floor[anchor]==Furnishing.Store)
             {
-                House.Chests.Add(new PrivateChest {Cell=anchor});
                 House.Floor[anchor]=Furnishing.Chest;
             }
             else if(House.Floor[anchor]==Furnishing.Chest)
             {
-                House.Chests.RemoveAll(c=>c.Cell==anchor);
                 House.Floor[anchor]=Furnishing.Store;
             }
             else return false;
@@ -186,7 +190,8 @@ namespace Hills
         public bool BuildChest(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;
-            Stock[(int)Good.Plank]--;
+            Take(Good.Plank,1);
+            Supply.Shelve();
             return true;
         }
 

@@ -47,7 +47,6 @@ namespace Hills
             if(panel==Panel.Smoking) { SmokingPanel(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
-            if(panel==Panel.Stores) { VillageStores(); return; }
             if(panel==Panel.Chest) { PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
@@ -97,7 +96,7 @@ namespace Hills
                 case Panel.Remove:
                 case Panel.Quit:
                     Label(x,y,width,72,panel==Panel.StartOver?"Replace your saved settlement with a new valley?":
-                        panel==Panel.Remove?(town.Sites[site].HasBelongings ? "Empty the private chests before demolition." : town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
+                        panel==Panel.Remove?(town.Sites[site].HasBelongings ? "Empty all chests before demolition." : town.Sites[site].Complete ? "Demolish this "+town.Sites[site].Kind+"?" : "Remove this unfinished site? Workers will recover the materials."):"Leave Beyond the Hills?",19);
                     if(Button(x,y+86,width/2-4,"Go back")) Back();
                     else if(Button(x+width/2+4,y+86,width/2-4,"Confirm",true,panel!=Panel.Remove || !town.Sites[site].HasBelongings))
                     {
@@ -153,7 +152,7 @@ namespace Hills
                     town.SetPlanning(!town.Planning);
                 Label(x,y+242,width,60,"Existing projects continue. You can always order buildings yourself.",16);
             }
-            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({Town.NormalSeconds(town.PlanningInterval)}s)",size:16))
+            if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({SimulationClock.NormalSeconds(town.PlanningInterval)}s)",size:16))
             {
                 town.TogglePace();
                 return;

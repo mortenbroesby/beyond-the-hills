@@ -114,7 +114,7 @@ namespace Hills
                 Inset(card,inspected==study ? Moss : Walnut);
                 string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
                     town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(Town.Prerequisite(study).Value):
-                    Town.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
+                    SimulationClock.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
                 Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
                 if(GUI.Button(new Rect(x,top,width,row),GUIContent.none,GUIStyle.none)) inspected=study;
@@ -227,7 +227,7 @@ namespace Hills
                 Box(new Rect(x+18,bar,filled,3),Gold,2);
             }
             Label(x,bar+10,width,22,done?"Study complete":
-                (paused?"Time paused · ":"")+Town.NormalSeconds(cost-work)+" s of study left",15);
+                (paused?"Time paused · ":"")+SimulationClock.NormalSeconds(cost-work)+" s of study left",15);
             y+=height-(narrow?51:65);
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
             Kind? reward=inspected switch {
