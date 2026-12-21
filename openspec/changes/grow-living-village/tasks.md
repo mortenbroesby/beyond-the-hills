@@ -42,6 +42,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 ## 4. Visible production
 - [ ] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
+- [ ] 4.1a Replace static props with exact local stock, carriers, baking state and the four-loaf hall display.
+- [ ] 4.1b Verify a five-minute menu-free shift in phone and desktop layouts and record device gaps.
 - [ ] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
 
 ## 5. Priorities and stewardship

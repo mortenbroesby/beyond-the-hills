@@ -33,3 +33,7 @@ Extend a completed farm with an optional player-marked rectangle. Preserve the t
 ### 3.2 Runa's garden
 
 Let Runa prepare and sow a short row without reopening the seed controls per square. Preserve one-tap orders and the automatic grain garden. Give exploration a purpose through mixed seed and compare six crops by how long they tie up land and what comes home.
+
+### 4.1 Follow bread by sight
+
+Show what is waiting, moving and baking from the normal village camera. Retire the permanent mill barrel and idle bakery smoke. Keep the existing economy, controls and Nordic buildings.

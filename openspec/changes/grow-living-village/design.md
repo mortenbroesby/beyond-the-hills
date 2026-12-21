@@ -69,3 +69,7 @@ Decisions 17, 19, 20 and 27. Preview a drag or two corners, then explicitly conf
 ### 3.2 Short rows and the six-crop trial
 
 Decisions 17, 19, 20 and 27. Use the existing fine plots. Hoe up to three consecutive clear cells along the grid, then explicitly sow prepared soil with one order. A single planting still prepares its own square. Recheck each arrival, stop on interruption and never reserve stock in preview. Farm beds and personal grain draw from the same supply and exclude each other's ground. Preserve personal wheat timing and barley's double growing time. Wild finds also replenish mixed seed for the four other crops. Harvest focus and hand orders return these crops to the hall like fish. Roots feed supper, flax makes bedding for a cold resident and herbs ease a hungry resident's dawn warning. Relief buys one review without granting a home or a meal. Keep the mill and automatic planting on grain.
+
+### 4.1 Visible bread production
+
+Decisions 12, 16, 17, 19 and 20. Use the existing gate inventories and worker loads directly. Show each local input and output on a timber shelf that rotates with its workplace. Reuse the grain sheaf, model a tied flour sack, scored loaf and biscuit, and carry the same shapes at the worker's grip. Show the first four available loaves at the hall to make the recipe threshold visible. Smoke and fire belong to active baking. Keep reduced motion and pause useful. No new stock counters in the save, simulation orders or floating labels.

@@ -266,3 +266,18 @@ Runa SHALL be able to choose six crops and order a short row with real seed and 
 #### Scenario: Resume an order
 - **WHEN** saving during sowing or a return trip
 - **THEN** same-build restore preserves the order and cargo without duplication and invalid crop state or another build is rejected
+
+### Requirement: Read a bread shift without menus
+The world SHALL show current physical inventory on the bread route from gate through hands to the hall.
+
+#### Scenario: Loading and unloading
+- **WHEN** a farm, mill or bakery holds a batch and a worker collects or delivers one unit
+- **THEN** the matching 3D good leaves or joins the gate exactly when custody changes and the carrier shows the actual cargo, including flour, loaves and biscuits
+
+#### Scenario: Work and idling
+- **WHEN** baking starts, pauses, stops or is suspended
+- **THEN** the oven reflects processing, reduced motion hides smoke, and waiting goods remain visible without running a job
+
+#### Scenario: Follow delivery
+- **WHEN** the village runs for five minutes without inspectors in desktop and phone layouts
+- **THEN** the sheaf, sack and bread can be followed to their destinations, the hall shows up to four available loaves and serving supper updates that display without changing simulation results
