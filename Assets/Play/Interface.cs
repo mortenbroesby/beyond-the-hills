@@ -6,8 +6,8 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
-            Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
+        static readonly Color Pine=new Color32(31,55,59,255), Cream=new Color32(239,237,221,255),
+            Moss=new Color32(52,79,79,255), Gold=new Color32(225,199,142,255);
         Texture2D morning,morningWide,harvest,nordic;
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         Texture2D[] folk;
@@ -15,10 +15,9 @@ namespace Hills
         bool narrow => W<730;
         bool orders;
         readonly List<Rect> zones=new List<Rect>();
-        GUIStyle font;
         void LoadArt()
         {
-            LoadCarving();
+            LoadControls();
             folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
             morning=Resources.Load<Texture2D>("Morning");
             morningWide=Resources.Load<Texture2D>("MorningWide");
@@ -27,15 +26,10 @@ namespace Hills
             nordic=Resources.Load<Texture2D>("Nordic");
         }
 
-        static void Sprite(Rect r,Texture2D sheet,Rect region)
-        {
-            GUI.DrawTextureWithTexCoords(r,sheet,new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
-                region.width/sheet.width,region.height/sheet.height));
-        }
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
-            if(index==Worker.HeroFace) { GUI.DrawTexture(new Rect(x,y,size,size),world.HeroPortrait); return; }
+            if(index==Worker.HeroFace) { Picture(new Rect(x,y,size,size),world.HeroPortrait); return; }
             Rect region=ValleyWorld.PortraitRegion(index);
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
         }
@@ -45,10 +39,10 @@ namespace Hills
         bool Tab(float x,float y,float width,string name,bool selected=false)
         {
             var r=new Rect(x,y,width,44);
-            bool highlight=selected || r.Contains(Event.current.mousePosition);
+            bool highlight=selected || r.Contains(pointer);
             if(highlight) Inset(new Rect(x,y+3,width,38),selected?Gold:Moss);
             Label(x,y,width,44,name,narrow?15:17,true,selected ? Pine : Cream);
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+            return ActionAt(r,name);
         }
         Vector2 hudOrigin=Vector2.zero;
         Rect fullScreen;
@@ -69,7 +63,6 @@ namespace Hills
             scale=Min(width/390f,height/560f);
             W=width/scale; H=height/scale;
             fullScreen=new Rect(-hudOrigin/scale,new Vector2(Screen.width,Screen.height)/scale);
-            GUI.matrix=Matrix4x4.TRS(hudOrigin,Quaternion.identity,new Vector3(scale,scale,1));
         }
 
         Vector2 HudPoint(Vector2 pixel) => (new Vector2(pixel.x,Screen.height-pixel.y)-hudOrigin)/scale;
@@ -80,88 +73,34 @@ namespace Hills
             foreach(var r in zones) if(r.Contains(p)) return true;
             return false;
         }
-        void Box(Rect r,Color color,float radius=10) =>
-            GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,0,radius);
         // Keep the landscape visible outside the controls. Register the whole
         // backing so gaps between buttons cannot issue a movement command.
         void HudPanel(float x,float y,float width,float height,float header=0)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             var bounds=new Rect(x,y,width,height);
             zones.Add(bounds);
-            Box(bounds,new Color32(14,25,32,247),6);
-            Box(new Rect(x+1,y+1,width-2,height-2),new Color32(159,141,104,255),5);
-            Box(new Rect(x+2,y+2,width-4,height-4),new Color32(25,41,50,255),4);
-            if(header<=0) return;
-            Box(new Rect(x+3,y+3,width-6,header-3),new Color32(34,58,68,255),3);
-            Box(new Rect(x+3,y+header,width-6,1),new Color32(113,111,90,255),0);
+            PanelBorder(bounds);
+            if(header>0) Rule(x+1,y+header,width-2);
         }
 
-        void Card(float x,float y,float w,float h)
-        {
-            Rect r=new Rect(x,y,w,h);
-            if(Event.current.type==EventType.Repaint) zones.Add(r);
-            Box(new Rect(x,y+3,w,h),new Color(.06f,.025f,.01f,.55f),5);
-            FramePanel(r);
-        }
-        // IMGUI's string overload builds whitespace-padded text on every draw.
-        // Reuse a bounded set by draw order and always supply the current text.
-        readonly GUIContent[] mapLabels=new GUIContent[32];
-        int labelIndex;
+        void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
 
-        void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null)
-        {
-            font.normal.textColor=c??Cream;
-            font.font=lettering;
-            var rect=new Rect(x,y,w,h);
-            GUIContent content=null;
-            if(panel==Panel.Map && labelIndex<mapLabels.Length)
-            {
-                content=mapLabels[labelIndex++] ??= new GUIContent();
-                content.text=s;
-            }
-            // Rasterize the font at display density. Invert only the extra
-            // glyph scale, leaving the same wrapping and logical hit areas.
-            bool dense=scale>1.1f && Event.current.type==EventType.Repaint;
-            var matrix=GUI.matrix;
-            font.fontSize=dense ? RoundToInt(size*scale) : size;
-            if(dense)
-            {
-                float factor=(float)font.fontSize/size;
-                GUI.matrix=matrix*Matrix4x4.Scale(new Vector3(1/factor,1/factor,1));
-                rect=new Rect(x*factor,y*factor,w*factor,h*factor);
-            }
-            if(content==null) GUI.Label(rect,s,font);
-            else GUI.Label(rect,content,font);
-            if(dense) GUI.matrix=matrix;
-        }
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44,bool destructive=false)
         {
             var r=new Rect(x,y,w,h);
-            var e=Event.current;
-            bool hot=enabled && r.Contains(e.mousePosition);
-            bool clicked=enabled && GUI.Button(r,GUIContent.none,GUIStyle.none);
-            if(e.type!=EventType.Repaint) return clicked;
-            if(enabled) PaintedFace(r,destructive ? 3 : hot ? 1 : active ? 2 : 0);
+            bool hot=enabled && r.Contains(pointer);
+            bool clicked=enabled && ActionAt(r,s);
+            if(enabled) Outline(r,destructive ? Warning : hot ? Moss : active ? Selected : Pine,
+                hot ? Gold : destructive ? new Color32(186,120,105,255) : active ? Brass : Line);
             else Inset(r,Walnut);
             Label(x,y,w,h,s,size,true,!enabled ? new Color32(163,173,189,255) : hot ? new Color32(255,230,167,255) : Cream);
             return clicked;
         }
-        void OnGUI()
+        void ComposeScreen()
         {
-            bool skip=Event.current.type==EventType.Layout;
-            FilterProfileInput(ref skip);
-            if(skip) return;
-            // A pinch that started on a button must not click it on finger-up.
-            if(pinching && Event.current.isMouse) { GUIUtility.hotControl=0; return; }
-            if(Event.current.type==EventType.Repaint) zones.Clear();
-            if(font==null) font=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleCenter,wordWrap=true,padding=new RectOffset() };
-            labelIndex=0;
-            LayoutHud();
-            if(GroupedPanel) return;
             if(!playing)
             {
-                GUI.DrawTexture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
+                Picture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
                 if(panel==Panel.Title) Landing();
             }
             else
@@ -175,14 +114,12 @@ namespace Hills
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && panel==Panel.Map)
             {
-                font.font=lettering;
-                font.fontSize=16;
-                var text=new GUIContent(toast);
-                float width=Min(W-24,Min(520,Max(192,font.CalcSize(text).x+38)));
-                float height=Max(44,font.CalcHeight(text,width-32)+18);
+                var measured=Measure(toast,16,Min(W-62,482));
+                float width=Min(W-24,Max(192,measured.x+38));
+                float height=Max(44,measured.y+18);
                 float y=72;
                 float x=(W-width)/2;
-                FramePanel(new Rect(x,y,width,height));
+                HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
             }
 
@@ -200,7 +137,7 @@ namespace Hills
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
-                StonePanel(new Rect(x,y-60,370,116));
+                PanelSurface(new Rect(x,y-60,370,116));
                 Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
                 Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);
                 if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
@@ -232,22 +169,18 @@ namespace Hills
         {
             // Share the badge row, below both lessons and away from the stick.
             var hit=new Rect(x,y,56,56);
-            if(Event.current.type==EventType.Repaint)
-            {
-                zones.Add(hit);
-                var c=hit.center;
-                var fill=!Input.touchSupported && hit.Contains(Event.current.mousePosition) ? Moss : Pine;
-                Box(new Rect(c.x-24,c.y-24,48,48),Ink,24);
-                Box(new Rect(c.x-22,c.y-22,44,44),Brass,22);
-                Box(new Rect(c.x-20,c.y-20,40,40),fill,20);
-                // Draw a mirrored quarter-turn arrow without relying on font glyphs.
-                Box(new Rect(c.x-12,c.y-12,24,24),Cream,12);
-                Box(new Rect(c.x-9,c.y-9,18,18),fill,9);
-                Box(new Rect(direction>0 ? c.x : c.x-13,c.y-13,13,16),fill,0);
-                for(int i=0;i<5;i++)
-                    Box(new Rect(c.x+direction*i-1,c.y-16+i,2,11-2*i),Cream,0);
-            }
-            if(GUI.Button(hit,GUIContent.none,GUIStyle.none))
+            var c=hit.center;
+            var fill=!Input.touchSupported && hit.Contains(pointer) ? Moss : Pine;
+            Box(new Rect(c.x-24,c.y-24,48,48),Ink,24);
+            Box(new Rect(c.x-22,c.y-22,44,44),Brass,22);
+            Box(new Rect(c.x-20,c.y-20,40,40),fill,20);
+            // Draw a mirrored quarter-turn arrow without relying on font glyphs.
+            Box(new Rect(c.x-12,c.y-12,24,24),Cream,12);
+            Box(new Rect(c.x-9,c.y-9,18,18),fill,9);
+            Box(new Rect(direction>0 ? c.x : c.x-13,c.y-13,13,16),fill,0);
+            for(int i=0;i<5;i++)
+                Box(new Rect(c.x+direction*i-1,c.y-16+i,2,11-2*i),Cream,0);
+            if(ActionAt(hit))
             {
                 if(panel==Panel.Room) world.TurnRoom(direction);
                 else TurnView(direction);
@@ -268,7 +201,7 @@ namespace Hills
             Emblem(knob.x-16,knob.y-16,32,4);
         }
 
-        // Use the same carved mark at both font scales, independent of symbol coverage.
+        // Use the same mark at both font scales, independent of symbol coverage.
         void Mark(Vector2 centre,bool plus,bool cross=false)
         {
             if(cross)
@@ -283,19 +216,19 @@ namespace Hills
         bool Dismiss(Rect hit)
         {
             var c=hit.center;
-            bool hover=hit.Contains(Event.current.mousePosition) && !Input.touchSupported;
+            bool hover=hit.Contains(pointer) && !Input.touchSupported;
             Box(new Rect(c.x-17,c.y-17,34,34),Brass,17);
             Box(new Rect(c.x-15,c.y-15,30,30),hover?Moss:Pine,15);
             Mark(c,true,true);
-            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+            return ActionAt(hit);
         }
 
         bool ZoomKey(float x,float y,bool plus)
         {
             var hit=new Rect(x,y,60,44);
-            Inset(new Rect(x+3,y+3,54,38),hit.Contains(Event.current.mousePosition)?Moss:Pine);
+            Inset(new Rect(x+3,y+3,54,38),hit.Contains(pointer)?Moss:Pine);
             Mark(hit.center,plus);
-            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+            return ActionAt(hit);
         }
 
         void Orders()
@@ -408,11 +341,11 @@ namespace Hills
 
             void Heading(string name,string status,int size=22)
             {
-                var old=font.alignment;
-                font.alignment=TextAnchor.MiddleLeft;
+                var old=alignment;
+                alignment=TextAnchor.MiddleLeft;
                 Label(x+87,y+7,176,35,name,size,true,Gold);
                 Label(x+87,y+40,214,44,status,16);
-                font.alignment=old;
+                alignment=old;
 
             }
 

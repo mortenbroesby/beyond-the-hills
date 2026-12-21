@@ -38,7 +38,7 @@ namespace Hills
         // North stays at the top of the chart even when the village camera turns.
         void ChartTerrain(Rect rect)
         {
-            if(Event.current.type!=EventType.Repaint) return;
+
             if(!chart || chartDiscovery!=town.DiscoveryRevision || chartRoads!=town.MapRevision)
             {
                 const int width=ChartWidth;
@@ -63,13 +63,13 @@ namespace Hills
                 chartDiscovery=town.DiscoveryRevision;
                 chartRoads=town.MapRevision;
             }
-            GUI.DrawTexture(rect,chart);
+            Picture(rect,chart);
         }
 
         void AdventureMap()
         {
             float x=narrow ? W/2-158 : 38, y=H-451;
-            StonePanel(new Rect(x-6,y-3,328,420));
+            PanelSurface(new Rect(x-6,y-3,328,420));
             Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
             if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
             var map=new Rect(x,y+47,316,183);
@@ -98,7 +98,7 @@ namespace Hills
                 if(i==1) Emblem(pt.x-16,pt.y-16,32,5);
                 else Icon(pt.x-16,pt.y-16,32,i==0 ? 2 : 7);
                 if(!town.Known(p.X,p.Z)) Label(pt.x+10,pt.y-26,21,24,"?",20,true,Gold);
-                if(GUI.Button(hit,GUIContent.none,GUIStyle.none) && hero==null) journey=i;
+                if(ActionAt(hit) && hero==null) journey=i;
             }
             if(hero!=null)
             {

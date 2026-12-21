@@ -57,7 +57,7 @@ namespace Hills
             string state=cost.Reserved ? "Timber reserved" :
                 cost.MissingPlanks+cost.MissingStone>0 ? "Needs supplies" :
                 !cost.HasRoom ? "Pack full" : !cost.AtStation ? "At the forge" : "Ready";
-            Well(new Rect(x,y+13,50,50),Walnut,(int)tool);
+            Well(new Rect(x,y+13,50,50),Walnut);
             ItemPicture(new PackSlot {Tool=tool,Count=1},x+4,y+17,42);
             if(Button(x+52,y,width-52,tool+"\n"+state,!narrow && recipe.Tool==tool,true,17,76))
                 ChooseRecipe(tool);
@@ -69,7 +69,7 @@ namespace Hills
             string use=tool==Gear.Axe ? "Fell firs faster" : tool==Gear.Pickaxe ? "Mine ore at a quarry" : "Speed up building work";
             Label(x,y,width,34,tool+"   ·   Hall forge",21,true,Gold);
             Label(x,y+32,width,28,use,16);
-            Inlay(x+5,y+65,width-10);
+            Rule(x+5,y+65,width-10);
             Label(x,y+68,width*.37f,29,"Cost",15,true,Gold);
             Label(x+width*.38f,y+68,width*.2f,29,"Pack",15,true,Gold);
             Label(x+width*.58f,y+68,width*.2f,29,"Hall",15,true,Gold);
@@ -83,7 +83,7 @@ namespace Hills
             }
             Cost(98,tool==Gear.Hammer ? "2 planks" : "1 plank",recipe.PackPlanks,recipe.HallPlanks,recipe.MissingPlanks);
             if(tool!=Gear.Hammer) Cost(132,"1 stone",recipe.PackStone,recipe.HallStone,recipe.MissingStone);
-            Inlay(x+5,y+168,width-10);
+            Rule(x+5,y+168,width-10);
             bool changed=!recipe.Equals(town.Quote(tool));
             string reason=changed ? "Supplies changed. Review the cost." :
                 recipe.Reserved ? town.HallReady ? "Planks reserved for timber production" : "Camp planks reserved until the hall is built" :
@@ -120,11 +120,11 @@ namespace Hills
             if(Button(x,y+41,half,$"Unload {w.Ore} ore",false,town.AtHall && w.Ore>0,16)) town.UnloadOre();
             if(Button(x+half+6,y+41,half,"Smelt iron",false,town.AtHall && town.Ore>=2 && town.Available(Good.Log)>0,16)) town.Refine();
             Label(x,y+90,width,30,"2 ore + 1 hall log makes 1 iron",15);
-            Inlay(x+6,y+130,width-12);
+            Rule(x+6,y+130,width-12);
             string active=w.Gear==Gear.None ? "Craft a tool to equip it" : ItemName(w.Slots[w.Equipped])+" equipped";
             if(w.Gear!=Gear.None)
             {
-                Well(new Rect(x+5,y+139,46,46),Moss,w.Equipped);
+                Well(new Rect(x+5,y+139,46,46),Moss);
                 ItemPicture(w.Slots[w.Equipped],x+9,y+143,38);
             }
             Label(x,y+143,width,40,active,18,true,Gold);

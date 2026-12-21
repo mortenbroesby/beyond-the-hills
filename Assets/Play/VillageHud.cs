@@ -23,11 +23,11 @@ namespace Hills
             bool Tile(int index,int icon,string title)
             {
                 var r=new Rect(x+10+slot*index,y+8,slot-2,64);
-                bool hot=!Input.touchSupported && r.Contains(Event.current.mousePosition);
+                bool hot=!Input.touchSupported && r.Contains(pointer);
                 ToolFace(r,hot);
                 Emblem(r.center.x-19,r.y+3,38,icon);
                 Label(r.x,r.y+40,r.width,21,title,15,true,hot ? Gold : Cream);
-                return GUI.Button(r,GUIContent.none,GUIStyle.none);
+                return ActionAt(r,title);
             }
             if(Tile(0,0,"Build")) Open(Panel.Construct);
             if(Tile(1,1,"Road")) RoadMode();
@@ -51,7 +51,7 @@ namespace Hills
                 string value=housing ? $"{town.Beds}/{town.Villagers}" : town.Available(good).ToString();
                 Label(left+34,y+10,slot-34,18,title,14,true,Cream);
                 Label(left+34,y+27,slot-34,24,value,18,true,Gold);
-                if(GUI.Button(hit,GUIContent.none,GUIStyle.none))
+                if(ActionAt(hit,title))
                 {
                     if(good==Good.Bread) OpenBread();
                     else Open(housing ? Panel.Daily : Panel.Goods);
@@ -66,11 +66,8 @@ namespace Hills
         void BuildingPreview(float x,float y,bool ok)
         {
             Card(x,y-86,370,142);
-            if(Event.current.type==EventType.Repaint)
-            {
-                var cell=ok ? target.Value : Vector2Int.zero;
-                GUI.DrawTexture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y));
-            }
+            var cell=ok ? target.Value : Vector2Int.zero;
+            Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y));
             string hint=ok ? "Site selected" : "Choose open land";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";

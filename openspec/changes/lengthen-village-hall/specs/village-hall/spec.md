@@ -20,4 +20,4 @@ Building previews SHALL use the cached Build geometry.
 
 #### Scenario: Village header
 - **WHEN** the player switches between Village and personal play
-- **THEN** the header alternates between the hall model and the player portrait while preserving the day control
+- **THEN** the header alternates between a full-width text and progress display and the player portrait with day details while preserving the day control

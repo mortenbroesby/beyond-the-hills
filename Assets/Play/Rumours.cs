@@ -115,7 +115,7 @@ namespace Hills
             var kind=clue.Kind;
             bool known=town.Known(clue.X,clue.Z), near=town.AtSecret(kind), done=town.ClaimedSecret(kind);
             float x=(W-332)/2,y=(H-370)/2;
-            StonePanel(new Rect(x,y,332,370));
+            PanelSurface(new Rect(x,y,332,370));
             Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {Town.LeadCount}",17,true,Gold);
             if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+Town.LeadCount-1)%Town.LeadCount); return; }
             if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%Town.LeadCount); return; }

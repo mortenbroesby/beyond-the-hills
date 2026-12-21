@@ -9,7 +9,7 @@ namespace Hills
         Panel roadmapOrigin;
         string[] manuscript;
         readonly List<(string status,string title,float top)> chapters=new();
-        readonly List<(Rect rect,GUIStyle style,GUIContent text)> paragraphs=new();
+        readonly List<(Rect rect,(int size,Color color) style,string text)> paragraphs=new();
         float readOffset,documentHeight,columnWidth,dragOffset;
         Vector2 scrollStart;
         bool contents,draggingList,draggingThumb,scrolled;
@@ -36,23 +36,17 @@ namespace Hills
             columnWidth=width;
             paragraphs.Clear();
             chapters.Clear();
-            GUIStyle Type(int size,Color colour)
-            {
-                var style=new GUIStyle(font){font=lettering,fontSize=size,alignment=TextAnchor.UpperLeft};
-                style.normal.textColor=colour;
-                return style;
-            }
+            (int,Color) Type(int size,Color colour) => (size,colour);
             var body=Type(narrow?14:16,Cream);
             var heading=Type(narrow?21:24,Gold);
             var subhead=Type(narrow?16:18,Gold);
             var caption=Type(14,Cream);
             float top=0;
             string status="";
-            void Line(string text,GUIStyle style,float gap)
+            void Line(string text,(int size,Color color) style,float gap)
             {
-                var content=new GUIContent(text);
-                float height=Ceil(style.CalcHeight(content,width));
-                paragraphs.Add((new Rect(0,top,width,height),style,content));
+                float height=Ceil(Measure(text,style.size,width).y);
+                paragraphs.Add((new Rect(0,top,width,height),style,text));
                 top+=height+gap;
             }
             foreach(string raw in manuscript)
@@ -79,7 +73,7 @@ namespace Hills
         {
             float width=Min(W-54,626),height=Min(H-76,900);
             float x=(W-width)/2,y=(H-height)/2;
-            StonePanel(new Rect(x,y,width,height));
+            PanelSurface(new Rect(x,y,width,height));
             var area=new Rect(x+10,y+60,width-20,height-118);
             Typeset(area.width-22);
             // Even on a tall screen, the last chapter can align with the top.
@@ -101,24 +95,25 @@ namespace Hills
                     Inset(r,i==current?Moss:Walnut);
                     Label(r.x,r.y,34,r.height,$"{i+1:00}",14,true,Gold);
                     Label(r.x+34,r.y,r.width-40,r.height,chapters[i].title,columns>1 || narrow?14:16);
-                    if(GUI.Button(r,GUIContent.none,GUIStyle.none)) { JumpToChapter(i); return; }
+                    if(ActionAt(r)) { JumpToChapter(i); return; }
                 }
                 if(Button(x,y+height-46,width,"Back to reading",true)) contents=false;
                 return;
             }
 
-            ScrollInput(area,limit,ref readOffset,Event.current);
             ScrollBar(area,limit,readOffset);
-            GUI.BeginGroup(area);
+            BeginList(area,limit);
+            alignment=TextAnchor.UpperLeft;
             foreach(var line in paragraphs)
             {
                 if(line.rect.yMax<readOffset) continue;
                 if(line.rect.y>readOffset+area.height) break;
                 Rect r=line.rect;
                 r.y-=Round(readOffset);
-                GUI.Label(r,line.text,line.style);
+                Label(r.x,r.y,r.width,r.height,line.text,line.style.size,true,line.style.color);
             }
-            GUI.EndGroup();
+            alignment=TextAnchor.MiddleCenter;
+            EndList();
             float bottom=y+height-46;
             Box(new Rect(x,bottom-7,width,1),Brass,0);
             if(Button(x,bottom,width*.33f,"Contents",size:16)) contents=true;
@@ -131,19 +126,18 @@ namespace Hills
         static float ThumbHeight(Rect area,float limit) => Max(36,area.height*area.height/(limit+area.height));
 
         // A press on a card remains a possible scroll until release.
-        bool ScrollInput(Rect area,float limit,ref float offset,Event e)
+        bool ScrollInput(Rect area,float limit,ref float offset,ListGesture e)
         {
             offset=Clamp(offset,0,limit);
             float grip=ThumbHeight(area,limit);
             float track=area.height-grip;
             var pos=e.mousePosition;
-            if(e.type==EventType.ScrollWheel && area.Contains(pos))
+            if(e.type==GestureType.ScrollWheel && area.Contains(pos))
             {
                 offset=Clamp(offset+e.delta.y*22,0,limit);
                 draggingList=draggingThumb=false;
-                e.Use();
             }
-            if(e.type==EventType.MouseDown && e.button==0 && area.Contains(pos))
+            if(e.type==GestureType.MouseDown && area.Contains(pos))
             {
                 draggingThumb=limit>0 && pos.x>area.xMax-20;
                 draggingList=!draggingThumb;
@@ -153,16 +147,14 @@ namespace Hills
                 if(draggingThumb && Abs(relative-track*offset/limit)>grip/2)
                     offset=Clamp(relative*limit/track,0,limit);
                 dragOffset=offset;
-                e.Use();
             }
-            if((e.type==EventType.MouseDrag || e.type==EventType.MouseUp) && (draggingThumb || draggingList))
+            if((e.type==GestureType.MouseDrag || e.type==GestureType.MouseUp) && (draggingThumb || draggingList))
             {
-                bool released=e.type==EventType.MouseUp;
+                bool released=e.type==GestureType.MouseUp;
                 scrolled|=draggingThumb || (pos-scrollStart).sqrMagnitude>36;
                 if(scrolled)
                     offset=Clamp(dragOffset+(pos.y-scrollStart.y)*(draggingThumb?limit/track:-1),0,limit);
                 if(released) draggingThumb=draggingList=false;
-                e.Use();
                 return released && !scrolled && area.Contains(pos);
             }
             return false;

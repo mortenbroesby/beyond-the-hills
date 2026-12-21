@@ -415,7 +415,7 @@ namespace Hills
                     if(kind==PlotKind.Stone) Icon(left+24,y+1,32,10);
                     else Emblem(left+25,y+1,30,GardenIcons[(int)kind]);
                     Label(left,y+29,80,25,GardenTools[(int)kind],14,true);
-                    if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Choose(kind);
+                    if(ActionAt(r)) Choose(kind);
                 }
                 y+=56;
             }

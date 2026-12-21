@@ -127,7 +127,7 @@ namespace Hills
         void GroveControls(float x,float y)
         {
             bool valid=GroveAllowed();
-            StonePanel(new Rect(x,y-66,370,122));
+            PanelSurface(new Rect(x,y-66,370,122));
             Label(x,y-62,370,28,plantBirch?"Birch · Fast growth · 1 log":"Fir · Slower growth · 2 logs",18,true,Gold);
             Label(x,y-34,370,31,valid?"3 × 3 grove · One seed per tree":"Tap dry ground 3–7 tiles from the lodge",16);
             if(Button(x+6,y+4,209,"Plant here",true,valid)) ConfirmTool();

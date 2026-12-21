@@ -428,9 +428,11 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario dialogs` (Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
+
+For browser input checks, serve the ordinary Web build with `python3 -m http.server 8819 --bind 127.0.0.1 --directory Builds/Web`. With Chrome and `playwright-core` available to Node, run `node Tools/settings-web.cjs` and `node Tools/screens-web.cjs`. They use fresh browser contexts for mouse and emulated touch. Inspect the screenshots under `Builds/SettingsEvidence` and `Builds/ScreenEvidence`, including scrolling, placement and the return to village services. The tests compare visible regions and cannot judge every label or layout.
 
 Serve the web export over HTTP. On a trusted network, run `python3 -m http.server 8874 --bind 0.0.0.0 --directory Builds/Web` and open the Mac's LAN address on port 8874. Check both phone orientations. The WebGL player shares the Mac game's C# and art. There is no native iOS package or cloud sync.
 
@@ -462,7 +464,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The same valley appears in daylight on the [portrait](Assets/Resources/Morning.jpg) and [wide](Assets/Resources/MorningWide.jpg) menus. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The same valley appears in daylight on the [portrait](Assets/Resources/Morning.jpg) and [wide](Assets/Resources/MorningWide.jpg) menus. The [toolbar icons](Assets/Resources/Toolbar.png) are original game art. Controls use [Lato Medium](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lato) with its [SIL Open Font License](Assets/Resources/Lato-OFL.txt). The title and headings use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 

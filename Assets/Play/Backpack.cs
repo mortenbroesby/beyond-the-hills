@@ -29,8 +29,7 @@ namespace Hills
             var w=town.Workers[town.Controlled];
             float width=narrow ? 344 : 650;
             float x=(W-width)/2, y=(H-492)/2;
-            StonePanel(new Rect(x,y,width,492));
-            Lintel(x,y,width);
+            PanelSurface(new Rect(x,y,width,492));
             Portrait(town.Controlled,x+5,y+2,46);
             bool compass=w.Adventurer && town.HasCompass;
             Label(x+50,y,width-100,compass ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
@@ -56,7 +55,7 @@ namespace Hills
             if(!narrow || hallPage) Stores(w,narrow ? x : x+344,y+49,narrow ? 324 : 286);
             if(panel!=Panel.Pack) return;
 
-            Inlay(x,y+375,width-20);
+            Rule(x,y+375,width-20);
             float top=y+381, pitch=(width-14)/3;
             if(Button(x,top,pitch-6,"Craft",size:16)) Open(Panel.Forge);
             if(Button(x+pitch,top,pitch-6,"Skills",size:16))
@@ -163,10 +162,10 @@ namespace Hills
             {
                 var good=(Good)(i+1);
                 var r=new Rect(x+(i%4)*pitch,y+70*(i/4),pitch-3,67);
-                Well(r,good==hallGood ? Moss : Walnut,i);
+                Well(r,good==hallGood ? Moss : Walnut);
                 Icon(r.center.x-20,r.y+2,40,i);
                 Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
+                if(ActionAt(r))
                 {
                     hallGood=good;
                     confirmDeposit=movingSlot=false;
@@ -174,7 +173,7 @@ namespace Hills
                 }
             }
             var oreRect=new Rect(x+3*pitch,y+70,pitch-3,67);
-            Well(oreRect,Ink,7);
+            Well(oreRect,Ink);
             ItemPicture(new PackSlot {IsOre=true,Count=1},oreRect.center.x-19,y+73,38);
             Label(oreRect.x,y+110,oreRect.width,23,town.Ore+" ore",14,true);
             int spare=hallGood==Good.Plank ? town.SparePlanks : town.Available(hallGood);
