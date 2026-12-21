@@ -99,3 +99,18 @@ The Village bread report SHALL expose individual farm, windmill and bakery measu
 #### Scenario: Follow the failing stage
 - **WHEN** a player selects a stage and opens a particular workplace
 - **THEN** the existing site inspector opens there and priorities, movement, staffing and the player's role remain unchanged
+
+### Requirement: Compare two closed workplace days
+Village SHALL compare the same food workplace across the two latest completed days without counting an unfinished day or changing an order.
+
+#### Scenario: Check an intervention
+- **WHEN** a player opens a particular bakery from the chain, explicitly changes its work priority and reviews it after the next dawn with two closed days
+- **THEN** Compare shows dated output, observed duration, working, input wait, labour wait, delivery time and village supper results from each day and keeps these figures on same-build recovery
+
+#### Scenario: Partial or missing records
+- **WHEN** a village or workplace is too new for a comparison
+- **THEN** a missing day is explained or marked unavailable, a short day shows its observed duration and an observed idle day can show zero output
+
+#### Scenario: Compare safely
+- **WHEN** a player opens and closes Compare or changes workplace on phone or desktop
+- **THEN** the site and day controls remain usable and viewing the report cannot assign staff, change priorities or switch role

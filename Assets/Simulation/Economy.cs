@@ -83,7 +83,7 @@ namespace Hills
                 History.Count>=Day || History.Exists(day=>day?.Valid(Capacity)!=true) ||
                 HaulPriority<0 || HaulPriority>=Sites.Count || HaulPriority!=0 && !Sites[HaulPriority].SharedRoute) return false;
             foreach(var s in Sites)
-                if(s.Shift?.Valid()!=true || s.PreviousShift?.Valid()!=true ||
+                if(s.Shift?.Valid()!=true || s.PreviousShift?.Valid()!=true || s.EarlierShift?.Valid()!=true ||
                     s.StockTarget<0 || s.StockTarget>s.MaxTarget || s.MadeToday<0 || s.MadeToday>DaySeconds*20 ||
                     (!s.HasOrders && (s.StockTarget!=0 || s.MadeToday!=0))) return false;
             return true;
@@ -101,10 +101,14 @@ namespace Hills
         {
             foreach(var s in Sites)
             {
+                if(FoodSite(s))
+                {
+                    s.Shift.Made=s.MadeToday;
+                    s.EarlierShift=s.PreviousShift;
+                    s.PreviousShift=s.Shift;
+                    s.Shift=new BreadShift();
+                }
                 s.MadeToday=0;
-                if(!FoodSite(s)) continue;
-                s.PreviousShift=s.Shift;
-                s.Shift=new BreadShift();
             }
             Today.FreshOpening=FreshStock;
             for(int i=1;i<Today.Opening.Length;i++) Today.Opening[i]=Inventory((Good)i);

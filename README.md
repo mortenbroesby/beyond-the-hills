@@ -112,6 +112,8 @@ When supper is close, check the return trip too. In a test with two loaves in st
 
 Open **Bread report → Trace bread chain**. Choose Farm, Windmill or Bakery and use the arrows to compare individual workplaces. A [missing ingredient](captures/Economy/FlourWait.png) points upstream to the mill. [No worker](captures/Economy/LabourWait.png) means the job needs labour. A [delivery](captures/Economy/IncomingFlour.png) already has someone assigned. **View site** opens that workplace without changing its orders.
 
+If two bakeries compete for one worker and one sack of flour, open **View site → Orders → Work first** at the bakery you want supplied. After two days have ended, return to that bakery and tap **Compare**. Check [loaves made and neighbours fed](captures/Economy/SecondOvenDays.png) together. The same amount of bread can come from a different oven. Check [recorded time](captures/Economy/MillDays.png) too. A new workplace may have operated for only part of its first day. A dash means no record. Biscuit batches use oven time but do not count as loaves.
+
 Bars show time at that workplace at normal speed. Today highlights the latest observation. [Yesterday](captures/Economy/YesterdayMill.png) highlights the longest activity. The same trip may occupy two workplaces, so avoid adding those durations as worker hours. Stored and carried quantities always describe the village now. The bread summary combines all bakeries. **Milling** opens the study that doubles flour per grain.
 
 ### Watch the village work

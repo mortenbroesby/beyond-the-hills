@@ -61,3 +61,7 @@ A shared plank can look free in several previews while builders still need it el
 ## 2a · Trace a supper delay
 
 A bakery waiting for a delivery, a named baker or storage can look equally empty. Let the player trace a meal through the actual farm, windmill and bakery. Show time spent on work, incoming loads, waiting and deliberate stops before changing orders.
+
+## 2b.i · Check a decision after dawn
+
+The player can change a bakery's orders but an early morning cannot fairly be compared with all of yesterday. Let Village compare the last two closed days at the same site alongside the village supper. Preserve the existing order controls and simulation rules. Timber, stone and fuel follow separately.

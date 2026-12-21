@@ -147,3 +147,13 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - Release simulation (`dotnet run --project Tests -c Release`) passed including `--shifts`, invalid history, appointment and automatic dispatch, competing ovens and save continuation. Village Lab replayed eight Hard openings (four maps, two seeds, five days). Against 1c, daily fields matched excluding state digests and revised oven categories. Baking time and all comparison metrics were unchanged. All five lab unit tests passed.
 - Packaged Mac scenarios `chain`, `mayor` and `bread-route` passed at 390×844 and 1280×720. The same empty oven waited four seconds for flour then two for labour. A booked load only appeared at its destination. View site selected the second bakery without changing priority or delivery. After three dawns the [mill](../../../captures/Economy/YesterdayMill.png) spent 88 seconds short of grain and 42 milling. Haul first still fed eight versus four.
 - Check the public WebGL route after publication. Physical touch and owner judgement remain open. Next connect the report to staffing or priority changes and compare the following day in 2b.
+
+## Village economy roadmap · 2b.i
+
+- [x] 2b.i.1 Keep two closed shifts with primary output. Test rollover, missing and partial records, invalid saves and replay.
+- [x] 2b.i.2 Compare the same workplace across closed days in Village. Exercise a deliberate order and read-only navigation with mouse and phone layouts.
+- [x] 2b.i.3 Check Village Lab outcomes, OpenSpec and simulation. Record captures, limitations and the remaining chains.
+
+- Release simulation passed. Two copies of the same state had one free worker, one flour and two ovens. At 16 seconds the first oven had made two loaves by default. Work first on the second moved both loaves to that oven. No additional loaves appeared. Two closed shifts also retained partial coverage and zero output after restore.
+- Mac scenarios `chain` and `orders` passed at 390×844 and 1280×720. [Bakery 2](../../../captures/Economy/SecondOvenDays.png) made zero then two with 8/8 fed both days. That UI fixture also replenished flour and labour. Only the matched simulation isolates priority. After save and restore the [mill](../../../captures/Economy/MillDays.png) showed eight then ten flour across 251 and 288 observed seconds.
+- Village Lab compared eight Hard five-day runs against 2a. All daily fields including oven ticks matched excluding state digests. Replay verified all eight cases and five lab unit tests passed. Public WebGL, physical touch, time to diagnose and owner playtest remain open. Next trace timber and stone, with fuel to follow.
