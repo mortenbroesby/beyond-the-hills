@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge, Smoking }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Council, Forge, Mine, Room, Cave, Rumour, Daily, Trades, Post, Knowledge, Smoking }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -73,7 +73,8 @@ namespace Hills
             speed=1;
             paused=false;
             Map();
-            if(town.Depth>0) Open(Panel.Mine);
+            if(town.Cave.Active) ShowExpedition(true);
+            else if(town.Depth>0) Open(Panel.Mine);
             else if(restore!=null) Notice("Valley restored");
             else
             {
@@ -137,6 +138,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
@@ -327,7 +329,7 @@ namespace Hills
         {
             if(proof) { ProofStep(); return; }
             ReadPlayerInput();
-            if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge)
+            if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
         }
 
@@ -340,9 +342,9 @@ namespace Hills
                 return;
             }
             if(panel==Panel.Title && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
-            if(panel is Panel.Mine or Panel.Room or Panel.Knowledge)
+            if(panel is Panel.Mine or Panel.Room or Panel.Knowledge or Panel.Cave)
             {
-                if(panel==Panel.Room) InputRoom();
+                if(panel==Panel.Room || panel==Panel.Cave) InputInterior();
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 return;
             }
@@ -513,6 +515,11 @@ namespace Hills
             world.Refresh(paused ? 0 : dt,reduced);
             EndRefreshSample();
             if(panel==Panel.Room) AdvanceRoom(dt);
+            if(panel==Panel.Cave)
+            {
+                if(!town.Cave.Active) EndExpedition();
+                else world.CaveFrame(town.Cave,paused ? 0 : dt,reduced);
+            }
         }
 
         Vector2 press,last;

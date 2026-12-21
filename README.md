@@ -165,9 +165,21 @@ Guide **Runa** and open **Tools → Rumours**. Use the arrows to read four leads
 | [The pine stone](captures/TrailRune.png) | Choose **Read carving**. [Reveal land beyond or take one stone](captures/RuneChoice.png). This choice is shared by the valley. |
 | [The red coffer](captures/TrailChest.png) | Inspect the treasure, then decide whether to take the parcel into your pack. |
 | [The lost cabin](captures/TrailCabin.png) | Inspect the door, enter and [search the chest](captures/LostCabin.png). Leave through the same door. This ruin provides no housing. |
-| [The ancient ruins](captures/TrailRuins.png) | Guide Runa to the fourth lead and choose **Investigate**. You can leave and return before committing. |
+| [The ancient ruins](captures/TrailRuins.png) | Guide Runa to the fourth lead and choose **Investigate vault** or [**Enter troll cave**](#the-troll-cave). You can do both in either order. |
 
 A new valley rolls the positions, first three clues’ order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. Any resident can finish the first three leads, once each per valley. Return to the hall to share your supplies.
+
+### The troll cave
+
+Guide Runa, open **Tools → Rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](captures/CaveArch.png)**. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
+
+1. Tap the floor by the lit arch in the [entrance chamber](captures/CaveEntrance.png), then **Enter**. Walking never swings the spear.
+2. Watch for the [raised club](captures/TrollGuard.png). **Guard** during the warning or step away. Move into reach and use **Thrust spear** between blows. Each action costs 20 stamina. Rest between strikes to recover.
+3. Pick up [two ore](captures/TrollOre.png) from each defeated troll. You can leave the ore and come back later. Bring it to the hall for metalworking.
+4. At [the fork](captures/CaveFork.png), the gold arch leads to the treasure hall. The blue arch leads to the [hidden spring](captures/CaveSpring.png). Walk to the pool and choose **Drink** to replenish lost health and stamina. The far arch returns you to the fork.
+5. Defeat the second troll and approach the [treasure chest](captures/CaveChest.png). **Open chest** awards 12 coins once. Spend them at the trading post.
+
+**Retreat** returns Runa to the arch. A defeat also sends her outside with her belongings. She recovers on re-entry. Defeated trolls stay down, surviving trolls recover and unclaimed ore waits inside. A saved fight resumes paused. The [dungeon vision](openspec/changes/explore-troll-cave/design.md) describes later ideas for swords, practice and new destinations.
 
 ### Risk the ruins
 
@@ -455,7 +467,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For a focused check, append `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
+For a focused check, append `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (Runa, five rooms, combat, treasure and return), `-valleyScenario mayor` (setup choices, council handoffs and restore), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 
 For dedicated development builds, see [Profiling a busy valley on Mac and Web](openspec/changes/measure-valley-runtime/baseline.md).
 

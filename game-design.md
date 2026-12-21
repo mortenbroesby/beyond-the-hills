@@ -2,7 +2,7 @@
 
 **Grow a village, stock the hall with four loaves and put the bakery to work making biscuits.**
 
-The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to find stone, mill magic or ore. Combat remains deferred.
+The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to find stone, mill magic or ore. Combat is optional inside the [troll cave](README.md#the-troll-cave).
 
 ## A day in the valley
 
@@ -153,6 +153,8 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 **Real-time combat with tactical pause (D)**
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
+
+**21 December 2026 · First playable encounter.** The owner approved a first dungeon with a wooden spear, trolls, materials and a guarded chest. Earlier builds deferred combat to protect peaceful play. Choosing to enter below the ruins confines the danger to Runa’s expedition. The village stays peaceful. The [expedition vision](openspec/changes/explore-troll-cave/design.md) keeps broader equipment and practice proposals separate.
 
 Attention is scarce when two things go wrong at once. If a carrier is threatened while you are inspecting a quarry, self-defence buys time. Pause, order the party to withdraw along the road and look back at the quarry. The quarry should have made no further progress until you resume. A player who prefers to avoid the encounter should be able to recognise the risk in advance under [10](#decision-10).
 
@@ -465,7 +467,7 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 | Ripe grain | Press **Harvest** for one delivery or choose **Harvest** as an ongoing focus | Show where the load goes. One crop yields one load, even if another worker arrives. |
 | A workshop | Inspect the building, then open its orders if desired | Keep production and staffing under the same village rules. |
 
-If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. If combat is introduced later, reserve an explicit attack for a valid hostile target. Keep it away from friendly residents and ordinary chores.
+If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. Reserve an explicit attack for a valid hostile target in the troll cave. Keep it away from friendly residents and ordinary chores.
 
 **Trial to run.** With guidance off, walk through a busy yard, gather seeds, plant two adjacent squares, interrupt one approach, harvest and deliver to the hall without opening the full command panel. Repeat with a mouse. Check the seed count, cargo destination, target visibility under a thumb and absence of accidental orders. Compare against the current [guided route](README.md#find-seeds-and-grow-a-grove).
 
@@ -650,7 +652,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
-| [04 · Combat](#decision-04) | Deferred. The village runs peacefully. |
+| [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a wooden spear, guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
 | [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | The grove expedition improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Landscape](Assets/World/Landscape.cs) |

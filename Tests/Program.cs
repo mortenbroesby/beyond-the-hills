@@ -9,6 +9,7 @@ CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
 SettlementPolicyChecks.Run();
+TrollCaveChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();
 foreach(var land in Enum.GetValues<Valley>())
