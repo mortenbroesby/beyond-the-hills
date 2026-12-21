@@ -818,7 +818,7 @@ namespace Hills
                 "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
-                "growth" => (0,38),
+                "growth" => (0,300),
                 "families" => (0,11),
                 "square" => (0,13),
                 "population" => (0,22),
@@ -905,7 +905,7 @@ namespace Hills
                     Advance(.05f);
                     return;
                 }
-                if(frame==157 && town.Trees.Count==3)
+                if(scenario==null && frame==157 && town.Trees.Count==3)
                 {
                     if(++firFrame>240) throw new Exception("Fir cut timeout");
                     Advance(.05f);
@@ -915,7 +915,7 @@ namespace Hills
                     if(Environment.GetEnvironmentVariable("VALLEY_FIR_FRAMES")=="1") Shot($"FirCut{firFrame:D2}");
                     return;
                 }
-                if(frame==158 && fallFrame<25)
+                if(scenario==null && frame==158 && fallFrame<25)
                 {
                     Advance(.05f);
                     world.Focus(-3,3);
@@ -934,7 +934,7 @@ namespace Hills
                     else if(fallFrame==11) Shot("FirFall");
                     return;
                 }
-                if(frame==159 && firStage<4)
+                if(scenario==null && frame==159 && firStage<4)
                 {
                     if(firStage>0) Advance(15);
                     world.Focus(-3,3);

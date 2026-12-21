@@ -294,7 +294,7 @@ Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](
 
 ### Growing the village
 
-Build the square at the hall. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. **Explore** previews a useful study. You still need a staffed school to learn it.
+Build the square at the hall. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. If food is short, Growth shows the extra loaves needed after counting fish, berries and roots. Choosing fewer beds than current residents still counts everyone living here. The next guest can have enough even while the full goal is short. Use **Bread report → Trace bread chain** to investigate. Close both reports to return to Growth. **Explore** previews a useful study. You still need a staffed school to learn it.
 
 Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. The family trial is optional and separate.
 

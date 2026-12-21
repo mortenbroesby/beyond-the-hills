@@ -106,16 +106,38 @@ namespace Hills
             }
             if(step==2)
             {
-                GuestAction("Explore Hospitality");
-                if(panel!=Panel.Knowledge || inspected!=Study.Hospitality || town.Learned(inspected))
-                    throw new Exception("Study preview");
+                GuestAction("Bread report");
+                GuestAction("Trace bread chain");
+                Back();
+                Back();
+                if(panel!=Panel.Growth || town.BedGoal!=32) throw new Exception("Return from bread chain");
+                var skills=new[]{Study.Milling,Study.Joinery,Study.Handcarts,Study.Hospitality};
+                for(int i=0;i<skills.Length;i++)
+                {
+                    GuestAction(bedGoals[i].ToString());
+                    GuestAction("Explore\n"+StudyName(skills[i]));
+                    if(panel!=Panel.Knowledge || inspected!=skills[i] || town.Learned(inspected))
+                        throw new Exception("Study preview "+skills[i]);
+                    Open(Panel.Growth);
+                }
                 Map();
                 Deselect();
             }
             if(step>=2 && step<=29)
             {
+                if(step==29) StartValley(saved);
                 town.Tick(Town.DaySeconds-town.DayTick/20);
                 if(town.VisitorWaiting) town.WelcomeVisitor(false);
+            }
+            if(step==28)
+            {
+                // Isolate the stalled manual layout's stock level. Restore before continuing.
+                if(town.Villagers!=31 || !Save()) throw new Exception("Save before last welcome");
+                town.SetStock(Good.Bread,13);
+                Open(Panel.Growth);
+                if(WelcomeAdvice(town.Beds,town.PlannedBeds())!="Bed ready · store food before inviting.")
+                    throw new Exception("Missing food before a welcome");
+                Shot("Stalled");
             }
             if(step==30)
             {
@@ -161,7 +183,53 @@ namespace Hills
                 world.Size=zoom=12;
             }
             if(step==37) Shot("Village");
+            if(step>=38 && step<300) MeasureGrowth(step-38);
             return ProofAction.Hold;
+        }
+
+        // Sample consecutive Update intervals after ten warm-up frames.
+        // Keep screenshots and sorting outside the measurement window.
+        readonly double[] growthFrames=new double[120];
+        readonly Vector2[] growthPositions=new Vector2[Town.PopulationLimit];
+        double growthTime;
+        float walked;
+        int closePairs;
+
+        void MeasureGrowth(int frameIndex)
+        {
+            int index=frameIndex%131;
+            if(index==0)
+            {
+                if(frameIndex==0) town.Tick(Town.DaySeconds/4);
+                else StartValley(null,Town.CrowdedValley());
+                world.Focus(0,0);
+                world.Size=zoom=12;
+                walked=0;
+                closePairs=0;
+            }
+            double now=Time.realtimeSinceStartupAsDouble;
+            if(index>10) growthFrames[index-11]=(now-growthTime)*1000;
+            growthTime=now;
+            if(index==130)
+            {
+                Array.Sort(growthFrames);
+                Debug.Log($"VALLEY growth stress={town.StressTest} median={(growthFrames[59]+growthFrames[60])/2:F2} p95={growthFrames[113]:F2} max={growthFrames[119]:F2} walked={walked:F1} closePairs={closePairs}");
+                Shot(town.StressTest ? "StressMorning" : "OrdinaryMorning");
+                return;
+            }
+            Advance(.05f);
+            for(int i=0;i<Town.PopulationLimit;i++)
+            {
+                var worker=town.Workers[i];
+                var position=new Vector2(worker.FootX,worker.FootZ);
+                if(index>=10 && worker.Task!=Work.Sleeping)
+                {
+                    walked+=Vector2.Distance(position,growthPositions[i]);
+                    for(int j=0;j<i;j++)
+                        if(town.Workers[j].Task!=Work.Sleeping && (position-growthPositions[j]).sqrMagnitude<.42f*.42f) closePairs++;
+                }
+                growthPositions[i]=position;
+            }
         }
 
         ProofAction CheckFamilies(int step)

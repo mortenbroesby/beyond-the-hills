@@ -35,3 +35,24 @@ Bytes are UTF-8 field JSON for the simulation, excluding Unity checkpoint metada
 The normal simulation suite covers no goal, explicit delegation, insufficient food, pending orders and visitors. Village Lab `opening.json` against 872cf20 matched all eight Hard cases across five days excluding state hashes. Replay verified all eight and five Lab tests passed. Mac `growth` starts with normal resources and saves on day 29. Both 390×844 and 1280×720 restored the last arrival as builder, paged through all homes and selected that neighbour from Runa’s tool screen. See [the goal](../../../captures/Economy/BedGoal.png) and [the final page](../../../captures/Economy/FullVillage.png).
 
 Six alternating Release `--crowd-profile` runs per build with tiered compilation disabled, 872cf20 then this branch. Median simulation day at 8 residents went from 22.95 to 23.55 ms and at 32 from 161.95 to 163.55 ms. Median 32-person p99 tick went from 102.45 to 101.70 µs. Both allocated 123928 bytes per crowded day. Each build reproduced its own state hash across all six runs. Excluded an overlapping compile and Lab run from timing comparisons. Both layouts passed families, square, population, crowd and resident-cost. Median zoom 12 pose time over 60 samples was 2.69 ms in portrait and 5.26 ms in landscape. These are CPU measurements. Full frame times, physical phone checks and usefulness of the study suggestions remain open for 3c.ii.
+
+## 3c.ii · Food before an invitation
+
+- [x] 1. Check mixed food, current and prospective demand, and the 31-person stall. Connect Growth to the food report.
+- [x] 2. Exercise the four study suggestions and food action on both layouts. Measure rendered frame intervals and movement alongside the stress save.
+- [ ] 3. Record checks, limitations, roadmap and deployment evidence.
+
+Release simulation and `--growth` passed. The 31-person check uses a snapshot of the growing settlement with 13 loaves to reproduce the earlier manual shortage. [Growth shows the three missing loaves](../../../captures/Economy/StalledWelcome.png). Restore the untouched settlement before welcoming the next visitor. Eight five-day Hard Village Lab openings matched f2e545e apart from state hashes. All eight replays and five Lab tests passed.
+
+An additional temporary run of the same growth policy changed Easy to Normal in Meadow seed 7. Start at 09:00, found the hall manually or let the mayor do it, and check every ten seconds until the hall is ready with a spare plank. Run the same manual build policy during that wait after the hall is ready. Build the square and continue the comparison. The mayor reached 12/16/24/32 on days 9/13/21/33, manual on 6/10/18/26. The first short suppers during oven suspension fed 2/32 and 4/32 respectively. Both recovered on the first supper after restarting. This is exploratory evidence for one layout.
+
+Mac `-valleyScenario growth` checks all four study destinations without starting a study and returns through Bread chain → Bread report → Growth. The long scenario exposed an unrelated fir sequence at frame 158. Restrict its three hooks to the full proof, which still drives that tree.
+
+Both layouts passed growth, families and square. At zoom 12 around 09:00 measure 120 successive rendered Update intervals after ten warm-up frames. Advance 0.05 simulation seconds per frame. Median / p95 / max in ms:
+
+| Mac viewport | Day 29 ordinary | Stress save |
+| --- | --- | --- |
+| 390×844 | 16.69 / 23.23 / 33.66 | 16.66 / 17.50 / 18.03 |
+| 1280×720 | 31.42 / 33.84 / 50.02 | 26.34 / 33.67 / 34.23 |
+
+Both layouts showed 37.8 tiles of summed foot movement and 653 pair observations below 0.42 tile in the ordinary run, versus 61.3 and zero in the fixture. Count each awake pair once per sample using foot positions. Shared route coordinates would exaggerate contact. These morning samples include proof overhead and different settlement layouts. They indicate crowding to investigate near the hall, without isolating the cost of any one route. Physical phones, other maps, full playthrough and the economic benefits of each suggested study remain unverified.
