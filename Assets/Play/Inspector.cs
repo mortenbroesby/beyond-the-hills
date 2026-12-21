@@ -119,9 +119,11 @@ namespace Hills
             }
             string Household()
             {
-                var people=town.Workers.FindAll(w=>town.HomeOf(w)==s);
+                var people=new System.Collections.Generic.List<string>();
+                foreach(var adult in town.Workers) if(town.HomeOf(adult)==s) people.Add(adult.Name);
+                foreach(var child in town.Children) if(town.ChildHome(child)==s) people.Add(town.ChildName(child)+" (child)");
                 if(people.Count==0) return $"{s.HomeBeds} spare beds";
-                string Pair(int n) => people[n].Name+(people.Count>n+1 ? " and "+people[n+1].Name : "");
+                string Pair(int n) => people[n]+(people.Count>n+1 ? " and "+people[n+1] : "");
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 

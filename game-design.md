@@ -637,6 +637,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Household growth trial](README.md#family-growth-trial) tests decisions 13, 16–18, 20, 23 and 27. The owner selected automatic household growth with secure beds and food on 21 December 2026. A waiting visitor retains a place. The two-dawn threshold, spare bunk and four fed nights are [trial values](openspec/changes/welcome-at-square/tasks.md#village-economy-roadmap--3b) pending playtest.
+
 [Hall proportions and building portraits](openspec/changes/lengthen-village-hall/tasks.md) extend the single founding hall at `a6dcf00` for decisions 11, 12 and 27.
 
 [Runa-only control](openspec/changes/guide-only-runa/tasks.md) updates decisions 01, 08, 14, 19 and 27 after `388a999`.

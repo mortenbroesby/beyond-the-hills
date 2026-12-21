@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Square, Trades, Post, Knowledge, Smoking }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Square, Families, Trades, Post, Knowledge, Smoking }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -181,6 +181,7 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
+            if(panel==Panel.Families) { Open(Panel.Daily); return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
@@ -502,9 +503,11 @@ namespace Hills
             if(changes.BridgeCompleted) Notice("Bridge ready · The far bank is open");
             if(changes.NewDay)
             {
+                world.AddFigures();
                 if(input.Tracked!=null) follow=town.Workers.IndexOf(input.Tracked);
                 if(input.Trading!=null) neighbour=Max(0,town.Workers.IndexOf(input.Trading));
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
+                else if(town.FamilyDay==town.Day) Notice(town.FamilyNews);
                 else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");
                 else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }

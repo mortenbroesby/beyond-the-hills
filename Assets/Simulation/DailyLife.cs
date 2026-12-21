@@ -342,7 +342,8 @@ namespace Hills
 
         int NextNeighbour()
         {
-            long present=0;
+            long present=VisitorWaiting ? 1L<<WaitingFace : 0;
+            foreach(var c in Children) present|=1L<<c.Face;
             foreach(var w in Workers) present |= 1L<<w.Face;
             for(int offset=0;offset<(Capacity+3);offset++)
             {
@@ -396,16 +397,21 @@ namespace Hills
             if(!SquareOpen || !InRoster(WaitingFace) || Villagers>=Capacity ||
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && (!GuidingHero || !AtDoor(Sites[0])))) return false;
-            int index=Villagers;
-            var guest=new Worker { Name=VisitorName, Face=WaitingFace, X=0, Z=1 };
+            JoinVillage(WaitingFace);
+            WaitingFace=-1;
+            return true;
+        }
+
+        void JoinVillage(int face)
+        {
+            int index=Adults;
+            var guest=new Worker { Name=ResidentName(face), Face=face, X=0, Z=1 };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
             FillHomes();
-            WaitingFace=-1;
             int home=Sites.IndexOf(HomeOf(guest));
             if(DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
-            return true;
         }
 
         public bool ValidSquare()
@@ -413,6 +419,7 @@ namespace Hills
             if(SquareOpen && !HallReady) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
+            if(!ValidFamilies(ref claimed)) return false;
             int guests=0;
             foreach(var w in Workers)
             {
@@ -452,13 +459,14 @@ namespace Hills
 
         internal void FillHomes()
         {
-            foreach(var w in Workers)
+            foreach(var child in Children) if(ChildHome(child)==null) House(child.Face);
+            foreach(var w in Workers) if(!w.Adventurer && HomeOf(w)==null) House(w.Face);
+            void House(int face)
             {
-                if(w.Adventurer || HomeOf(w)!=null) continue;
                 foreach(var s in Sites)
                 {
                     if(s.HomeBeds==0 || s.Occupants>=s.HomeBeds) continue;
-                    s.ResidentFaces |= 1L<<w.Face;
+                    s.ResidentFaces |= 1L<<face;
                     break;
                 }
             }
@@ -467,6 +475,7 @@ namespace Hills
         public bool ValidHomes()
         {
             long eligible=0;
+            foreach(var c in Children) eligible|=1L<<c.Face;
             int housed=0;
             foreach(var w in Workers) if(!w.Adventurer) eligible |= 1L<<w.Face;
             foreach(var s in Sites)
@@ -499,7 +508,7 @@ namespace Hills
             for(int i=0;i<Workers.Count;i++)
             {
                 Worker w=Workers[i];
-                if(Happiness(w)==100 || i==Controlled || i==Player || Villagers<=2)
+                if(Happiness(w)==100 || i==Controlled || i==Player || Adults<=2)
                 {
                     w.Warnings=0;
                     continue;
@@ -649,6 +658,7 @@ namespace Hills
                 Contract=ContractState.Open;
                 ReviewHomes();
                 if(SquareOpen && !VisitorWaiting && WelcomeIssue=="") WaitingFace=NextNeighbour();
+                FamilyDawn();
                 RenewWildSeeds();
                 foreach (Worker w in Workers)
                     if (w.Task == Work.Rest || w.Task == Work.Sleeping) w.GoHome();
@@ -671,10 +681,11 @@ namespace Hills
                 PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.
-                var diners = Workers.GetRange(0,Villagers);
+                int adultMeals=FeedChildren(LastSupper);
+                var diners = Workers.GetRange(0,Adults);
                 diners.Sort((a,b) => b.MissedMeals.CompareTo(a.MissedMeals));
                 for (int i=0; i<diners.Count; i++)
-                    diners[i].MissedMeals = i < LastSupper ? 0 : diners[i].MissedMeals+1;
+                    diners[i].MissedMeals = i < adultMeals ? 0 : diners[i].MissedMeals+1;
             }
         }
 
@@ -687,7 +698,7 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if (w.Task != Work.Idle || (i+Day)%Villagers < 2) continue;
+                if (w.Task != Work.Idle || (i+Day)%Adults < 2) continue;
                 Site home = HomeOf(w);
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;

@@ -247,6 +247,12 @@ namespace Hills
 
         public void AddFigures()
         {
+            for(int j=walkers.Count-1;j>=0;j--)
+                if(!town.Workers.Contains(walkers[j].Resident))
+                {
+                    Destroy(walkers[j].Root.gameObject);
+                    walkers.RemoveAt(j);
+                }
             var wood=figureWood;
             var knit=figureKnit;
             for(int i=0;i<town.Workers.Count;i++)
@@ -315,13 +321,7 @@ namespace Hills
         void Animate(float delta,bool reduced)
         {
             FieldGesture(delta,reduced);
-            if(walkers.Count!=town.Workers.Count)
-                for(int j=walkers.Count-1;j>=0;j--)
-                    if(!town.Workers.Contains(walkers[j].Resident))
-                    {
-                        Destroy(walkers[j].Root.gameObject);
-                        walkers.RemoveAt(j);
-                    }
+            if(walkers.Count!=town.Workers.Count) AddFigures();
             // Project the feet once per walker. Pad both edges for height, stride and tools.
             const float poseMargin=2f;
             var cameraFrame=View.worldToCameraMatrix;

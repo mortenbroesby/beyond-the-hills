@@ -5,6 +5,25 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void FamilyReport(float x,float y,float width)
+        {
+            Picture(new Rect(x+width/2-51,y,102,88),world.BuildPortrait(Kind.Cottage));
+            Label(x,y+88,width,30,$"{town.Adults} adults · {town.Children.Count} children",19,true,Gold);
+            Label(x,y+120,width,28,"Two adults need a spare bunk at home.",15);
+            Label(x,y+149,width,28,"Keep two suppers for two dawns.",15);
+            Label(x,y+178,width,28,"A guest keeps a bed and a share.",15);
+            Label(x,y+207,width,28,$"Children grow up after {Town.GrowingNights} fed nights at home.",15);
+            Rule(x,y+241,width);
+            string issue=town.FamilyIssue();
+            Label(x,y+250,width,32,town.FamilyTrial ? $"Secure dawns · {town.SecureDawns}/2" : "Family trial off",18,true,Gold);
+            Label(x,y+284,width,36,issue=="" ? "Ready for household growth." : issue,15,true);
+            Label(x,y+323,width,35,Personal ? "Village manages family growth." :
+                town.FamilyTrial ? "Stopping only prevents new births." : "All eligible homes grow automatically.",14);
+            if(Button(x,y+371,100,"Back",size:16)) { Back(); return; }
+            if(Button(x+106,y+371,width-106,town.FamilyTrial ? "Stop family trial" : "Start family trial",
+                true,!Personal && town.SquareOpen,16)) town.SetFamilyTrial(!town.FamilyTrial);
+        }
+
         void DayReport(float x,float y,float width)
         {
             if(page==1) { SeasonReport(x,y,width); return; }
@@ -19,23 +38,34 @@ namespace Hills
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
             Label(x,y+32,width,32,meal,16);
             float col=(width-6)/2;
-            bool paged=town.Villagers>10;
+            bool paged=town.Villagers>8;
             int first=paged && page==2 ? 8 : 0;
-            int rowHeight=paged || town.Villagers>8 ? 46 : 58;
+            int rowHeight=46;
             int end=paged ? Min(first+8,town.Villagers) : town.Villagers;
             for(int i=first;i<end;i++)
             {
-                Worker w=town.Workers[i];
                 float left=x+(i%2)*(col+6), top=y+69+((i-first)/2)*rowHeight;
                 Inset(new Rect(left,top,col,rowHeight-3),Walnut);
+                if(i>=town.Adults)
+                {
+                    var child=town.Children[i-town.Adults];
+                    var cottage=town.ChildHome(child);
+                    string place=cottage==null ? "Floor" : "#"+(town.Sites.IndexOf(cottage)+1);
+                    Label(left,top+2,col,20,$"{town.ChildName(child)} · {place}",15,true,Gold);
+                    Label(left,top+21,col,21,child.Missed>0 ? "Child · Hungry" :
+                        $"Child · {child.Nights}/{Town.GrowingNights} nights",14);
+                    continue;
+                }
+                Worker w=town.Workers[i];
                 Portrait(i,left+2,top+(rowHeight-44)/2,42);
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
                 string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.Profession(w) ?? town.Mood(w);
-                Label(left+41,top+(rowHeight==46 ? 20 : 24),col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
+                Label(left+41,top+20,col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
             }
-            if(paged && Button(x,y+255,width,first==0 ? $"Next · 9–{town.Villagers}" : "Previous · 1–8",size:16))
+            if(Button(x,y+255,paged ? col : width,"Families",size:16)) Open(Panel.Families);
+            if(paged && Button(x+col+6,y+255,col,first!=0 ? "Previous · 1–8" : town.Villagers==9 ? "Next · 9" : $"Next · 9–{town.Villagers}",size:16))
                 page=first==0 ? 2 : 0;
             string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :

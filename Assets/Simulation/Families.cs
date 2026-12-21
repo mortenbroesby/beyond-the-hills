@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hills
+{
+    // A child's stable face reserves a roster place without entering the job scheduler.
+    [Serializable]
+    public sealed class Child
+    {
+        public int Face, Born, Nights, Missed;
+        public bool Fed;
+    }
+
+    public partial class Town
+    {
+        public const int GrowingNights=4;
+        public List<Child> Children=new List<Child>();
+        public bool FamilyTrial;
+        public int SecureDawns;
+        public string FamilyNews="";
+        public int FamilyDay;
+
+        public Site ChildHome(Child child) => Sites.Find(s=>(s.ResidentFaces & (1L<<child.Face))!=0);
+        public string ChildName(Child child) => ResidentName(child.Face);
+
+        public void SetFamilyTrial(bool enabled)
+        {
+            if(enabled && !SquareOpen) return;
+            FamilyTrial=enabled;
+            if(!enabled) SecureDawns=0;
+        }
+
+        Site FamilyHome()
+        {
+            foreach(var s in Sites)
+            {
+                if(s.HomeBeds<3 || s.Suspended || s.Occupants>=s.HomeBeds) continue;
+                int adults=0;
+                foreach(var w in Workers) if((s.ResidentFaces & (1L<<w.Face))!=0) adults++;
+                if(adults>=2) return s;
+            }
+            return null;
+        }
+
+        public int FamilyDiners => Villagers+1+(VisitorWaiting ? 1 : 0);
+        public string FamilyIssue()
+        {
+            if(!SquareOpen) return "Build a square at the hall.";
+            if(FamilyDiners>Capacity) return "No spare place in the village.";
+            if(Beds<FamilyDiners) return VisitorWaiting ? "Keep a bed for "+VisitorName+" too." : "Prepare a spare bed.";
+            if(FamilyHome()==null) return "Add bunks to a home with two adults.";
+            if(LastSupper<LastDiners) return "Feed everyone at supper.";
+            if(FullSuppers(FamilyDiners,false)<2) return $"Store two suppers for {FamilyDiners}.";
+            return "";
+        }
+
+        // A missed meal gets first claim within the children's share next time.
+        int FeedChildren(int meals)
+        {
+            if(Children.Count==0) return meals;
+            Children.Sort((a,b)=>a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face));
+            foreach(var c in Children)
+            {
+                c.Fed=meals>0;
+                if(c.Fed) { meals--; c.Missed=0; }
+                else c.Missed++;
+            }
+            return meals;
+        }
+
+        void FamilyDawn()
+        {
+            for(int i=Children.Count-1;i>=0;i--)
+            {
+                var c=Children[i];
+                if(c.Fed && ChildHome(c)!=null) c.Nights++;
+                c.Fed=false;
+                if(c.Nights<GrowingNights) continue;
+                Children.RemoveAt(i);
+                JoinVillage(c.Face);
+                FamilyNews=ChildName(c)+" grew up and can work";
+                FamilyDay=Day;
+            }
+            if(!FamilyTrial || FamilyIssue()!="") { SecureDawns=0; return; }
+            if(++SecureDawns<2) return;
+            SecureDawns=0;
+            int face=NextNeighbour();
+            if(face<0) return;
+            var child=new Child{Face=face,Born=Day};
+            FamilyHome().ResidentFaces|=1L<<face;
+            Children.Add(child);
+            FamilyNews=ChildName(child)+" joined a household";
+            FamilyDay=Day;
+        }
+
+        bool ValidFamilies(ref long claimed)
+        {
+            if(Children==null || Adults<1 || Villagers+(VisitorWaiting ? 1 : 0)>Capacity ||
+                (!SquareOpen && (FamilyTrial || Children.Count>0)) || SecureDawns<0 || SecureDawns>1 ||
+                (!FamilyTrial && SecureDawns!=0) || FamilyDay<0 || FamilyDay>Day) return false;
+            foreach(var c in Children)
+            {
+                if(c==null || !InRoster(c.Face) || (claimed & (1L<<c.Face))!=0 ||
+                    c.Born<1 || c.Born>Day || c.Nights<0 || c.Nights>=GrowingNights || c.Nights>Day-c.Born ||
+                    c.Missed<0 || c.Missed>Day || c.Fed && (DayTick<SupperTick || c.Missed!=0)) return false;
+                claimed|=1L<<c.Face;
+            }
+            return true;
+        }
+    }
+}
