@@ -106,7 +106,7 @@ Shader "Valley/Meadow" {
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }
-    return float4(displayColor(land),1);
+    return float4(displayColor(daylight(land)),1);
  }
  ENDCG
  }

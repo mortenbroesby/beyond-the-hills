@@ -6,6 +6,20 @@ using Hills;
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
+{
+    var t=new Town();
+    foreach(var (tick,hour,phase) in new[]{(0,3,"Morning"),(90*20,12,"Midday"),
+        (Town.SupperTick,20,"Evening"),(Town.NightTick,22,"Night"),(210*20,0,"Night")})
+    {
+        t.DayTick=tick;
+        Check(t.Hour==hour && t.Minute==0 && t.Phase==phase,"Clock and schedule agree");
+    }
+    t.DayTick=Town.DaySeconds*20-1;
+    Check(t.Hour==2 && t.Minute==50,"Last clock mark");
+    t.Tick(.05f);
+    Check(t.Day==2 && t.Hour==3 && t.Minute==0,"Clock rollover");
+    Console.WriteLine("Passed sky clock, supper, night, midnight and rollover.");
+}
 RackChecks.Run();
 if(args.Contains("--racks")) return;
 CropChecks.Run();

@@ -35,14 +35,14 @@ namespace Hills
         {
             readonly float width,height;
             readonly int resident;
-            readonly VisualElement stocks,toolbar,progress,pauseBars;
+            readonly VisualElement stocks,toolbar,pauseBars;
             readonly Control role,pause,speedKey;
-            readonly TextLabel day;
+            readonly TextLabel day,time,phase;
+            readonly Image dial;
             readonly TextLabel[] amounts=new TextLabel[4];
             readonly int[] last={-1,-1,-1,-1};
             readonly Rect dayArea,controlArea,stockArea,toolArea;
-            readonly float track;
-            int lastTick=-1,lastPeople=-1;
+            int lastMark=-1,lastPeople=-1;
             string focusName;
             bool? paused,visible,showCounts;
             int rate;
@@ -118,23 +118,21 @@ namespace Hills
                 Bar(header,dayArea);
                 if(!g.narrow) Bar(header,controlArea);
                 float right=g.narrow ? switchX-2 : 194;
-                float left=resident>=0 ? 56 : 14;
-                string title="Village";
+                dial=Add<Image>(header,new Rect(10,9,56,56));
+                float left=66;
                 if(resident>=0)
                 {
                     var worker=g.town.Workers[resident];
-                    title=worker.Name;
-                    var portrait=new Rect(14,13,44,44);
+                    var portrait=g.narrow ? new Rect(left,8,21,21) : new Rect(150,14,44,44);
                     if(worker.Face==Worker.HeroFace) Add<Image>(header,portrait).image=g.world.HeroPortrait;
                     else Crop(header,portrait,g.folk[worker.Face/4],ValleyWorld.PortraitRegion(worker.Face));
+                    if(!g.narrow) right=150;
                 }
-                Text(header,new Rect(left,12,right-left,24),title,18,true);
-                day=Text(header,new Rect(left,33,right-left,21),"",14);
-                track=right-left-12;
-                Add<VisualElement>(header,new Rect(left+6,55,track,3)).style.backgroundColor=Ink;
-                progress=Add<VisualElement>(header,new Rect(left+6,55,0,3));
-                progress.style.backgroundColor=Gold;
-                Key("Daily",new Rect(12,13,right-13,46),MapCommand.Daily);
+                float dayLeft=g.narrow && resident>=0 ? left+19 : left;
+                day=Text(header,new Rect(dayLeft,9,right-dayLeft,17),"",14);
+                time=Text(header,new Rect(left,24,right-left,24),"",20,true);
+                phase=Text(header,new Rect(left,47,right-left,17),"",14);
+                Key("Daily",new Rect(12,13,(g.narrow ? switchX-2 : 194)-13,46),MapCommand.Daily);
                 role=Key("Role",new Rect(switchX,15,92,44),MapCommand.Role);
                 pause=Key("Pause",new Rect(end-139,15,44,44),MapCommand.Pause);
                 pause.style.color=Gold;
@@ -196,11 +194,14 @@ namespace Hills
                 var t=g.town;
                 g.zones.Add(dayArea);
                 if(!g.narrow) g.zones.Add(controlArea);
-                day.text=g.DayLabel(t.Day,g.narrow ? "" : t.Phase);
-                if(lastTick!=t.DayTick)
+                day.text=g.DayLabel(t.Day,"");
+                phase.text=t.Phase;
+                if(lastMark!=t.ClockMark)
                 {
-                    lastTick=t.DayTick;
-                    progress.style.width=track*t.DayTick/(Town.DaySeconds*20f);
+                    lastMark=t.ClockMark;
+                    time.text=$"{t.Hour:00}:{t.Minute:00}";
+                    dial.image=g.world.SkyClock();
+                    dial.MarkDirtyRepaint();
                 }
                 string focus=resident>=0 ? "Village" : t.Workers[t.Controlled>=0 ? t.Controlled : t.Player].Name;
                 if(focusName!=focus) { focusName=focus; role.text=focus+"  ›"; }

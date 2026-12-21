@@ -52,14 +52,15 @@ Shader "Valley/Solid" {
     float detail=1-smoothstep(.35,2,length(fwidth(uv)));
     float3 c=i.dye.rgb*light*(1+(weather-.175)*detail);
     c*=.81+.19*smoothstep(0,.35,p.y);
+    c=daylight(c);
     if(i.dye.a<.1) {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
-        c=lerp(pane,float3(1,.74,.36),.24+.76*_Lamps);
+        c=lerp(daylight(pane),float3(1,.77,.37),.24+.76*_Lamps);
     }
     else if(i.dye.a<.3) c=i.dye.rgb;
     float mist=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
-    c=lerp(c,float3(.53,.69,.68),mist*(.94-.49*saturate(p.y*.4)));
+    c=lerp(c,daylight(float3(.53,.69,.68)),mist*(.94-.49*saturate(p.y*.4)));
     return float4(displayColor(c),1);
  }
  ENDCG

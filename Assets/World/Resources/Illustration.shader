@@ -49,7 +49,7 @@ Shader "Valley/Illustration" {
     // Carry a little ground mist up the silhouette, anchored at the trunk.
     float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
     c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));
-    return float4(displayColor(c),1);
+    return float4(displayColor(daylight(c)),1);
  }
  ENDCG
  }
