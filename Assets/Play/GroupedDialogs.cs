@@ -139,7 +139,7 @@ namespace Hills
             bool settings=panel==Panel.Settings;
             bool columns=settings && playing && !narrow;
             float width=columns ? 666 : narrow ? 330 : 450;
-            float height=!settings ? 230 : playing && !columns ? 636 : 470;
+            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 636 : 470;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
             dialogSettings.scale=unit;
@@ -157,7 +157,7 @@ namespace Hills
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
                 Panel.Settings=>"Settings", Panel.StartOver=>"New valley",
-                Panel.Remove=>"Remove building", _=>"Quit"
+                Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var title=Caption(body,heading,settings ? 29 : narrow ? 21 : 25,"heading");
             if(settings) Caption(body,VersionLabel,14,"version");
@@ -237,19 +237,48 @@ namespace Hills
             DialogAction(footer,playing?"Resume valley":"Back",Back,true,playing ? 17 : 20);
         }
 
+        string RemovalSummary(Site s)
+        {
+            int planks=s.Planks,goods=s.ReadyCount+s.Baskets;
+            foreach(int count in s.Stores) goods+=count;
+            foreach(var chest in s.Chests)
+            {
+                if(chest.Built) planks++;
+                if(s.Floor[chest.Cell]==Furnishing.Store)
+                    foreach(var item in chest.Slots) goods+=item.Count;
+            }
+            int residents=town.Workers.FindAll(w=>town.HomeOf(w)==s).Count;
+            int workers=town.Workers.FindAll(w=>(w.SiteIndex==site && w.Task is not (Work.Visit or Work.Sleeping or Work.Rest)) ||
+                (w.Face>=0 && (w.Face==s.HutFace || w.Face==s.HarvestFace))).Count;
+            string action=s.Complete ? "Dismantle" : "Cancel";
+            return $"{action} {s.Kind}?\nBeds in use {residents} · Staff released {workers}\n"+
+                $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished ? " · 1 furniture set" : "")+
+                "\nWorkers haul from the gate."+
+                (town.Planning ? "\nSteward waits a day to replace it." : "");
+        }
+
         void ConfirmationContent(VisualElement body)
         {
             bool removal=panel==Panel.Remove;
             var building=removal ? town.Sites[site] : null;
-            bool blocked=removal && building.HasBelongings;
+            bool blocked=removal && (site==0 || building.HasBelongings);
             string message=panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
                 !removal ? "Leave Beyond the Hills?" :
-                blocked ? "Empty all chests before demolition." :
-                building.Complete ? "Demolish this "+building.Kind+"?" :
-                "Remove this unfinished site? Workers will recover the materials.";
-            Caption(body,message,19,"message");
+                site==0 ? "The village hall is protected." :
+                blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
+                RemovalSummary(building);
+            var description=Caption(body,message,removal ? 17 : 19,"message");
+            if(removal) description.style.height=194;
             var footer=Part(body,"footer");
-            DialogAction(footer,"Go back",Back);
+            if(blocked && site>0)
+                DialogAction(footer,"Visit chest",()=>
+                {
+                    if(!GuideForRecovery()) return;
+                    SelectSite(town.Sites.IndexOf(building),false);
+                    if(town.AtDoor(building)) EnterRoom(building);
+                    else Notice(town.MoveTo(building.X,building.Z+1));
+                });
+            else DialogAction(footer,"Go back",Back);
             DialogAction(footer,"Confirm",()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
