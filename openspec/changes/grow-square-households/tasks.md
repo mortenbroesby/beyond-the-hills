@@ -35,3 +35,9 @@ Bytes are UTF-8 field JSON for the simulation, excluding Unity checkpoint metada
 The normal simulation suite covers no goal, explicit delegation, insufficient food, pending orders and visitors. Village Lab `opening.json` against 872cf20 matched all eight Hard cases across five days excluding state hashes. Replay verified all eight and five Lab tests passed. Mac `growth` starts with normal resources and saves on day 29. Both 390×844 and 1280×720 restored the last arrival as builder, paged through all homes and selected that neighbour from Runa’s tool screen. See [the goal](../../../captures/Economy/BedGoal.png) and [the final page](../../../captures/Economy/FullVillage.png).
 
 Six alternating Release `--crowd-profile` runs per build with tiered compilation disabled, 872cf20 then this branch. Median simulation day at 8 residents went from 22.95 to 23.55 ms and at 32 from 161.95 to 163.55 ms. Median 32-person p99 tick went from 102.45 to 101.70 µs. Both allocated 123928 bytes per crowded day. Each build reproduced its own state hash across all six runs. Excluded an overlapping compile and Lab run from timing comparisons. Both layouts passed families, square, population, crowd and resident-cost. Median zoom 12 pose time over 60 samples was 2.69 ms in portrait and 5.26 ms in landscape. These are CPU measurements. Full frame times, physical phone checks and usefulness of the study suggestions remain open for 3c.ii.
+
+## 3c.ii · Food before an invitation
+
+- [ ] 1. Check mixed food, current and prospective demand, and the 31-person stall. Connect Growth to the food report.
+- [ ] 2. Exercise the four study suggestions and food action on both layouts. Measure rendered frame intervals and movement alongside the stress save.
+- [ ] 3. Record checks, limitations, roadmap and deployment evidence.

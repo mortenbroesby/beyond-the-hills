@@ -37,3 +37,18 @@ A village SHALL offer deliberate housing goals while keeping manual placement, d
 #### Scenario: Compare two ways to grow
 - **WHEN** manual and delegated valleys use the same ordinary seed and attempt growth
 - **THEN** record their milestone days, coverage, shortages, recoveries and save sizes and check restored state and performance separately from the stress fixture
+
+### Requirement: Diagnose food before inviting
+Growth SHALL distinguish finished beds from food readiness and link to an investigation.
+
+#### Scenario: Room but no supper
+- **WHEN** 31 residents have 32 beds and only 13 stored loaves without other food
+- **THEN** the 32 goal identifies three missing loaves and opens the bread report without changing orders or accepting anyone
+
+#### Scenario: Enough for one
+- **WHEN** mixed food covers an extra person but falls short of a higher goal
+- **THEN** the player can distinguish those states, inspect a relevant skill at each goal and keep the current plan intact
+
+#### Scenario: Compare a busy village
+- **WHEN** an ordinary valley reaches 32 neighbours
+- **THEN** compare frame intervals and movement in the rendered village with the 32-person fixture at the same camera scale on both layouts
