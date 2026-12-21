@@ -301,7 +301,7 @@ namespace Hills
             y+=50;
             if(ZoomKey(x,y,false)) Magnify(.8f);
             if(ZoomKey(x+268,y,true)) Magnify(1.25f);
-            if(Button(x+63,y,202,"Village council",size:16)) Open(Panel.Council);
+            if(Button(x+63,y,202,"Mayor",size:16)) Open(Panel.Mayor);
         }
 
         void SalvageCard(SalvagePile pile)

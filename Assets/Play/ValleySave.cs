@@ -41,7 +41,7 @@ namespace Hills
                     t.Adventurer>=0 && (t.Player!=t.Adventurer || t.Controlled>=0 && !t.GuidingHero) ||
                     t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && t.Steward<0) ||
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Independent && t.Controlled<0) || t.GardenSeeds<0 || t.GardenSeeds>t.GrainSeeds ||
-                    t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
+                    t.PlanningReview<0 || t.PlanningReview==int.MaxValue || t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
                 if(!Enum.IsDefined(typeof(Difficulty),t.Mode) || t.Sites[0].X!=0 || t.Sites[0].Z!=0 ||
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||

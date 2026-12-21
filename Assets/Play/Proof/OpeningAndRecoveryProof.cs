@@ -146,18 +146,21 @@ namespace Hills
                 case 5:
                     Press("Start as Runa");
                     if(!Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor opening");
-                    Open(Panel.Council);
-                    Shot("MayorCouncil");
+                    orders=true;
+                    RefreshScreen();
+                    Press("Mayor");
+                    if(panel!=Panel.Mayor || orders) throw new Exception("Open the mayor directly from Tools");
+                    Shot("MayorProfile");
                     break;
                 case 6:
                     Press("Take charge");
                     Advance(45);
                     if(!Personal || town.Steward!=-1 || !town.Sites[0].Suspended) throw new Exception("Manual camp");
-                    Shot("ManualCouncil");
+                    Shot("MayorVacancy");
                     break;
                 case 7:
                     Press("Appoint mayor");
-                    if(!town.Planning || !Personal || !Save()) throw new Exception("Council appointment");
+                    if(!town.Planning || !Personal || !Save()) throw new Exception("Mayor appointment");
                     ClearScene();
                     Open(Panel.Setup);
                     break;
@@ -178,7 +181,7 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     BeginValley(true);
                     town.Tick(10);
-                    Open(Panel.Council);
+                    Open(Panel.Mayor);
                     RefreshScreen();
                     Press("Pause planning");
                     Advance(40);
@@ -188,10 +191,10 @@ namespace Hills
                     break;
                 case 11:
                     StartValley(saved);
-                    Open(Panel.Council);
+                    Open(Panel.Mayor);
                     RefreshScreen();
                     Press("Resume planning");
-                    Advance(25);
+                    Advance(27);
                     if(!Personal || town.Steward!=1 || town.PlanningRound!=1 || town.Sites.Count!=2)
                         throw new Exception("Resume at the saved review");
                     toast="";

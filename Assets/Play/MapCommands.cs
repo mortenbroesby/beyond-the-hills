@@ -8,7 +8,7 @@ namespace Hills
     {
         enum MapCommand
         {
-            None, Daily, Role, Guide, Council, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, RotatePlan, People, More,
+            None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Goods, Bread, Build, Road, RotatePlan, People, More,
             Orders, DoneOrders, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
@@ -48,9 +48,9 @@ namespace Hills
                     else { follow=town.Controlled>=0 ? town.Controlled : town.Player; PlayAs(); }
                     break;
                 case MapCommand.Guide: PlayAs(); break;
-                case MapCommand.Council: Open(Panel.Council); break;
+                case MapCommand.Mayor: Open(Panel.Mayor); break;
                 case MapCommand.Appoint:
-                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" is mayor. Review orders in Village council." :
+                    Notice(town.Appoint(follow) ? SelectedWorker.Name+" is now mayor." :
                         "Choose another resident.");
                     break;
                 case MapCommand.NextResident: SelectWorker((follow+1)%town.Workers.Count); break;

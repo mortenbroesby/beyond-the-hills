@@ -96,20 +96,20 @@ static class BreadRouteChecks
             Check(!run.ValidEconomy(),"Reject a fabricated meal count");
         }
 
-        var council=Copy(week);
-        council.Tick(10);
-        int elapsed=council.PlanningTicks;
-        Check(elapsed>0 && council.PausePlanning(),"Pause mid-review");
-        council.Tick(40);
-        council=Copy(council);
-        Check(council.Sites.Count==1 && council.PlanningTicks==elapsed && council.Steward==1 && council.GuidingHero,
+        var mayor=Copy(week);
+        mayor.Tick(10);
+        int elapsed=mayor.PlanningTicks;
+        Check(elapsed>0 && mayor.PausePlanning(),"Pause mid-review");
+        mayor.Tick(40);
+        mayor=Copy(mayor);
+        Check(mayor.Sites.Count==1 && mayor.PlanningTicks==elapsed && mayor.Steward==1 && mayor.GuidingHero,
             "Pause construction decisions only");
-        Check(council.SetPlanning(true),"Reinstate Liv");
-        Until(council,()=>council.PlanningTicks==council.PlanningInterval-1);
-        Check(council.Sites.Count==1,"No early order");
-        council.Tick(.05f);
-        Check(council.Sites.Count==2 && council.PlanningRound==1 && council.PlanningTicks==0,"One order at the retained deadline");
-        Check(council.PausePlanning() && council.SetPlanning(false) && council.Steward<0 && !council.Temporary,
+        Check(mayor.SetPlanning(true),"Reinstate Liv");
+        Until(mayor,()=>mayor.PlanningTicks==mayor.PlanningInterval-1);
+        Check(mayor.Sites.Count==1,"No early order");
+        mayor.Tick(.05f);
+        Check(mayor.Sites.Count==2 && mayor.PlanningRound==1 && mayor.PlanningTicks==0,"One order at the retained deadline");
+        Check(mayor.PausePlanning() && mayor.SetPlanning(false) && mayor.Steward<0 && !mayor.Temporary,
             "Permanent takeover from a pause");
 
         for(int i=1;i<=7;i++)
@@ -120,7 +120,7 @@ static class BreadRouteChecks
             if(i==4) Check(week.Beds==8,"Liv houses everyone by the fourth dawn after arrival");
         }
         Check(week.Yesterday.Baked>0 && week.Beds==8 && week.PlanningRound>=10,"Sustained autonomous production");
-        Console.WriteLine("Passed late flour comparison, council handoff and 56 unattended meals.");
+        Console.WriteLine("Passed late flour comparison, mayor handoff and 56 unattended meals.");
     }
 
     static void Orders()

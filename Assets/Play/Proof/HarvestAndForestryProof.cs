@@ -34,9 +34,8 @@ namespace Hills
                     if(!town.Appoint(1)) throw new Exception("appoint");
                     SelectWorker(0);
                     PlayAs();
-                    town.TogglePace();
-                    Advance(6);
-                    if(!Save() || saved.Town.Steward!=1 || !saved.Town.Brisk || saved.Town.Sites.Count!=2) throw new Exception("steward save");
+                    Advance(38);
+                    if(!Save() || saved.Town.Steward!=1 || saved.Town.PlanningReview!=1 || saved.Town.Sites.Count!=2) throw new Exception("steward save");
                     StartValley(saved);
                     orders=true;
                     break;
@@ -44,10 +43,9 @@ namespace Hills
                 case 142:
                     Advance(600);
                     if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
-                    // Capture a default village after the separate Brisk check.
                     StartSettlementProof();
                     AdvanceFrame(720);
-                    if(town.Beds<4 || !town.Recipe) throw new Exception("Relaxed village growth");
+                    if(town.Beds<4 || !town.Recipe) throw new Exception("Village growth");
                     Village();
                     Centre();
                     toast="";

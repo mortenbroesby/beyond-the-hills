@@ -106,7 +106,7 @@ namespace Hills
                     return;
                 }
                 bool steward=town.Steward==follow;
-                SiteButton(steward ? MapCommand.Council : MapCommand.Appoint,x,y+200,201,steward?"Council":"Appoint mayor",size:17);
+                SiteButton(steward ? MapCommand.Mayor : MapCommand.Appoint,x,y+200,201,steward?"Mayor":"Appoint mayor",size:17);
                 SiteButton(MapCommand.NextResident,x+206,y+200,110,"Next");
                 return;
             }

@@ -31,7 +31,7 @@ namespace Hills
                     if(!Save()) throw new Exception("save equipped");
                     StartValley(saved);
                     if(town.Workers[0].Gear!=Gear.Axe || town.Workers[0].Packed!=2 || !town.Transfer(Good.Stone,false)) throw new Exception("restore equipment");
-                    Open(Panel.Council);
+                    Open(Panel.Mayor);
                     break;
                 case 168: Shot("Leadership"); break;
                 case 169:
@@ -44,14 +44,14 @@ namespace Hills
                     PlayAs();
                     if(town.Planning) throw new Exception("Focus resumed planning");
                     town.SetPlanning(true);
-                    Advance(36);
+                    Advance(38);
                     if(town.Sites.Count!=2 || town.Temporary) throw new Exception("resume planning");
                     TakeCharge(false);
                     follow=town.Player;
                     PlayAs();
                     Advance(90);
                     if(town.Sites.Count!=2 || town.Steward!=-1) throw new Exception("permanent takeover");
-                    Debug.Log("VALLEY pack, gear and both council handoffs passed");
+                    Debug.Log("VALLEY pack, gear and both mayor handoffs passed");
                     break;
                 case 171:
                     StartSettlementProof();
