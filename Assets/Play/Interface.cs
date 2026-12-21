@@ -324,8 +324,7 @@ namespace Hills
                 if(Command(x+164,y+140,11,"Daily life")) Open(Panel.Daily);
                 if(Command(x+246,y+140,2,"Find me"))
                 {
-                    var w=town.Workers[town.Controlled];
-                    world.Focus(w.X+Headroom.x,w.Z+Headroom.y);
+                    framingResident=true;
                     zoom=PersonalZoom;
                     Choose(PlotKind.Walk);
                 }

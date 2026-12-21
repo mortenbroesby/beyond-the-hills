@@ -639,9 +639,17 @@ namespace Hills
                     case 94:
                         StartValley();
                         TakeCharge(false);
+                        world.Focus(2,3);
+                        var beforeSelection=world.Centre;
+                        speed=6;
                         SelectWorker(0);
                         PlayAs();
-                        if(town.Controlled!=0) throw new Exception("control");
+                        if(town.Controlled!=0 || world.Centre!=beforeSelection || speed!=1)
+                            throw new Exception("Resident takeover jumped or retained fast forward");
+                        Advance(0,.016f);
+                        var goal=world.Feet(town.Workers[0])+Headroom;
+                        if(Vector2.Distance(world.Centre,goal)>=Vector2.Distance(beforeSelection,goal) ||
+                            (!reduced && world.Centre==goal)) throw new Exception("Resident camera easing");
                         gardenTool=PlotKind.Walk;
                         Pick(world.View.WorldToScreenPoint(world.Ground(2,3)));
                         Magnify(.1f);
@@ -1025,7 +1033,8 @@ namespace Hills
                             guest=town.Workers.FindIndex(w=>w.Task==Work.Visit && w.Steps>0);
                         }
                         if(guest<0) throw new Exception("No morning visitor");
-                        Advance(1.25f);
+                        Advance(.5f);
+                        for(int sample=0;sample<30;sample++) Advance(.025f);
                         zoom=world.Size=narrow ? 5 : 3.25f;
                         var feet=world.Feet(town.Workers[guest]);
                         var stop=town.Sites[town.Workers[guest].SiteIndex];
@@ -1037,9 +1046,37 @@ namespace Hills
                         if(world.WorkerPoint(guest)!=middle) throw new Exception("Movement without time");
                         Advance(.025f);
                         var end=world.WorkerPoint(guest);
-                        if(Vector3.Distance(start,end)<.01f || Vector3.Distance(middle,(start+end)*.5f)>.01f)
-                            throw new Exception("Uneven step");
-                        // Two planted steps per cycle, even with a road speed bonus.
+                        // A weighted step accelerates through a bend. Both halves must
+                        // progress, with no backwards jump or single-frame teleport.
+                        float firstHalf=Vector2.Distance(start,middle), secondHalf=Vector2.Distance(middle,end);
+                        if(firstHalf<.005f || secondHalf<.005f || Vector2.Dot(middle-start,end-middle)<=0 ||
+                            Mathf.Max(firstHalf,secondHalf)>2*Mathf.Min(firstHalf,secondHalf))
+                            throw new Exception($"Uneven step {start} {middle} {end}");
+                        var velocity=Vector2.zero;
+                        var position=Vector2.zero;
+                        var destination=Vector2.zero;
+                        for(int sample=0;sample<30;sample++)
+                        {
+                            destination.x+=.03f;
+                            position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                        }
+                        float incoming=velocity.x;
+                        destination.x-=.03f;
+                        position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                        if(velocity.x<=0 || velocity.x>=incoming) throw new Exception("Missing braking step");
+                        var facingBack=Quaternion.identity;
+                        for(int sample=0;sample<20;sample++)
+                        {
+                            destination.x-=.03f;
+                            position=ValleyWorld.EaseStride(position,destination,ref velocity,1f/60);
+                            var turned=ValleyWorld.TurnBody(facingBack,Vector3.back,1f/60);
+                            if(Quaternion.Angle(facingBack,turned)>10.1f) throw new Exception("Instant turn");
+                            facingBack=turned;
+                        }
+                        if(velocity.x>=0 || Vector3.Dot(facingBack*Vector3.forward,Vector3.back)<.99f)
+                            throw new Exception("Unfinished reversal");
+                        Debug.Log("VALLEY braking and full reversal passed");
+                        // Two planted steps per cycle, even during fast forward.
                         float stroll=ValleyWorld.WalkCycle(1f/15,.05f,true)*40;
                         float road=ValleyWorld.WalkCycle(.25f,.05f,false)*40;
                         if(stroll<1.4f || stroll>1.7f || road<=stroll || road>2 ||
@@ -1280,7 +1317,8 @@ namespace Hills
                         marta.Cargo=sampleIndex<8 ? Good.None : Good.Log;
                         world.Focus(marta.X+.5f,marta.Z-.5f);
                         zoom=world.Size=.85f;
-                        world.Refresh(.1f);
+                        // Give the first posed walker time to turn from any bearing.
+                        world.Refresh(sampleIndex==0 ? .35f : .1f);
                         if(Vector3.Dot(model.forward,direction)<.999f) throw new Exception("Resident facing "+bearing+" "+model.forward+" expected "+direction);
                         var carried=model.parent.Find("Timber");
                         if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||
@@ -1610,7 +1648,7 @@ namespace Hills
                         RoadPoint(new Vector2Int(0,1));
                         RoadPoint(new Vector2Int(5,0));
                         if(target!=new Vector2Int(5,1) || roadPlan.Issue!=null || roadPlan.Cells.Count!=6 ||
-                           roadPlan.Before<=roadPlan.After || town.Road(2,1)) throw new Exception("Workplace route preview");
+                           roadPlan.TripSeconds!=2.25f || town.Road(2,1)) throw new Exception("Workplace route preview");
                         Advance(.1f);
                         Shot("GateRoad");
                         return;
@@ -1620,7 +1658,7 @@ namespace Hills
                         RoadMode();
                         RoadPoint(new Vector2Int(0,0));
                         RoadPoint(new Vector2Int(5,0));
-                        var estimate=roadPlan.After;
+                        var estimate=roadPlan.TripSeconds;
                         LayRoad();
                         if(roadPlan!=null || town.TravelTime(0,1,5,1)!=estimate || !Save()) throw new Exception("Paved trip");
                         Advance(.2f);
@@ -1849,7 +1887,7 @@ namespace Hills
                         RoadMode();
                         RoadPoint(new Vector2Int(6,1));
                         RoadPoint(new Vector2Int(1,1));
-                        if(roadPlan.Issue!=null || roadPlan.Before<=2.25f) throw new Exception("Climb omitted");
+                        if(roadPlan.Issue!=null || roadPlan.TripSeconds<=2.25f) throw new Exception("Climb omitted");
                         Shot("UphillRoad");
                         Debug.Log("VALLEY terrain, restore, projection and climbing passed");
                         return;
