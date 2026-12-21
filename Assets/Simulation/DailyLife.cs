@@ -330,7 +330,32 @@ namespace Hills
         public int Minute => ClockMark%6*10;
         public string Phase => DayTick < 80*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public bool SquareOpen, AstridWaiting, AstridWelcomed;
+        public bool SquareOpen;
+        public int WaitingFace=-1;
+        public bool VisitorWaiting => WaitingFace>=0;
+
+        // Keep Runa and the two hosts outside the resident pool. Cottage membership
+        // and workplace appointments both use these stable face identifiers.
+        public const int PopulationLimit=16;
+        static readonly string[] Residents={
+            "Marta","Liv","Erik","Signe","Nils","Ida","Oskar","Freja","Astrid",
+            null,null,null,"Tor","Ingrid","Leif","Solveig","Birk","Alva","Rune"
+        };
+        public static bool ResidentFace(int face) =>
+            (uint)face<Residents.Length && Residents[face]!=null;
+        public string VisitorName => ResidentFace(WaitingFace) ? Residents[WaitingFace] : "";
+
+        int NextNeighbour()
+        {
+            int present=0;
+            foreach(var w in Workers) present |= 1<<w.Face;
+            for(int offset=0;offset<Residents.Length;offset++)
+            {
+                int face=(Worker.AstridFace+offset)%Residents.Length;
+                if(ResidentFace(face) && (present & (1<<face))==0) return face;
+            }
+            return -1;
+        }
 
         public bool BuildSquare()
         {
@@ -343,18 +368,18 @@ namespace Hills
             SupperPlan.Cost(Villagers+1,Fish,SmokedFish,Berries,Roots)>Available(Good.Bread) ?
             $"Store food for {Villagers+1}" : "";
 
-        public bool WelcomeAstrid(bool inPerson)
+        public bool WelcomeVisitor(bool inPerson)
         {
-            if(!SquareOpen || !AstridWaiting || AstridWelcomed || WelcomeIssue!="" ||
+            if(!SquareOpen || !ResidentFace(WaitingFace) || Villagers>=PopulationLimit ||
+                Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && (!GuidingHero || !AtDoor(Sites[0])))) return false;
             int index=Villagers;
-            var guest=new Worker { Name="Astrid", Face=Worker.AstridFace, X=0, Z=1 };
+            var guest=new Worker { Name=VisitorName, Face=WaitingFace, X=0, Z=1 };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
             FillHomes();
-            AstridWaiting=false;
-            AstridWelcomed=true;
+            WaitingFace=-1;
             int home=Sites.IndexOf(HomeOf(guest));
             if(DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
             return true;
@@ -363,12 +388,15 @@ namespace Hills
         public bool ValidSquare()
         {
             if(SquareOpen && !HallReady) return false;
-            if(!SquareOpen && (AstridWaiting || AstridWelcomed)) return false;
-            if(AstridWaiting && AstridWelcomed) return false;
+            if(WaitingFace!=-1 && (!SquareOpen || !ResidentFace(WaitingFace))) return false;
+            int claimed=VisitorWaiting ? 1<<WaitingFace : 0;
             int guests=0;
             foreach(var w in Workers)
             {
-                if(w.Face==Worker.AstridFace && (!AstridWelcomed || w.Name!="Astrid")) return false;
+                if(!w.Adventurer && (!ResidentFace(w.Face) || w.Name!=Residents[w.Face] ||
+                    (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
+                if((claimed & (1<<w.Face))!=0) return false;
+                claimed |= 1<<w.Face;
                 if(w.Task==Work.Square && (!SquareOpen || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>FullRest || ++guests>2)) return false;
             }
@@ -507,7 +535,7 @@ namespace Hills
                     if(!scheduler.Available(w)) continue;
                     w.Task=Work.Square;
                     w.Timer=FullRest;
-                    w.Status=AstridWaiting ? "Meeting Astrid" : "Chatting in the square";
+                    w.Status=VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
                     if(--seats==0) break;
                 }
                 return;
@@ -593,7 +621,7 @@ namespace Hills
                 OpenDay();
                 Contract=ContractState.Open;
                 ReviewHomes();
-                if(SquareOpen && !AstridWelcomed && WelcomeIssue=="") AstridWaiting=true;
+                if(SquareOpen && !VisitorWaiting && WelcomeIssue=="") WaitingFace=NextNeighbour();
                 RenewWildSeeds();
                 foreach (Worker w in Workers)
                     if (w.Task == Work.Rest || w.Task == Work.Sleeping) w.GoHome();

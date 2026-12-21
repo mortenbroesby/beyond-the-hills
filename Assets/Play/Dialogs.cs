@@ -124,14 +124,20 @@ namespace Hills
             Worker own=town.Workers[town.Controlled];
             int columns=town.Workers.Count>8 ? 5 : 4;
             float slot=width/columns;
-            for(int i=0;i<town.Workers.Count;i++)
+            bool paged=town.Workers.Count>10;
+            int first=paged && page==1 ? 9 : 0;
+            int end=paged ? Min(first+9,town.Workers.Count) : town.Workers.Count;
+            for(int i=first;i<end;i++)
             {
-                var cell=new Rect(x+i%columns*slot,y+i/columns*78,slot-3,75);
+                int position=i-first;
+                var cell=new Rect(x+position%columns*slot,y+position/columns*78,slot-3,75);
                 Inset(cell,i==neighbour ? Moss : Walnut);
                 Portrait(i,cell.center.x-24,cell.y+1,48);
                 Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);
                 if(ActionAt(cell)) neighbour=i;
             }
+            if(paged && Button(x+4*slot,y+92,slot-3,first==0 ? "Next" : "Prev",size:14))
+                page=first==0 ? 1 : 0;
             Worker other=town.Workers[neighbour];
             Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold);
             Label(x,y+188,width,28,other.Status,15);

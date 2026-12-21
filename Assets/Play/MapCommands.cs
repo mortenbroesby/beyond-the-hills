@@ -123,10 +123,11 @@ namespace Hills
                     if(site==0 && !Personal && town.BuildSquare()) Notice("Square open · Prepare a bed and supper");
                     break;
                 case MapCommand.Welcome:
-                    if(site==0 && town.WelcomeAstrid(Personal))
+                    var visitor=town.VisitorName;
+                    if(site==0 && town.WelcomeVisitor(Personal))
                     {
                         world.AddFigures();
-                        Notice("Astrid has joined the village");
+                        Notice(visitor+" has joined the village");
                     }
                     break;
                 case MapCommand.Invite: town.Invite(site); break;

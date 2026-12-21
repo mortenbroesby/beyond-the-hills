@@ -187,8 +187,8 @@ namespace Hills
             Sites[0].Furnish();
             Supply.Deposit(Good.Plank,3);
             Supply.Deposit(Good.Stone,2);
-            foreach (string name in new[] { "Marta", "Liv", "Erik", "Signe", "Nils", "Ida", "Oskar", "Freja" })
-                Workers.Add(new Worker { Name = name, Face = Workers.Count });
+            for(int i=0;i<Worker.AstridFace;i++)
+                Workers.Add(new Worker { Name=Residents[i], Face=i });
             OpenDay();
             Reveal(0,0,13);
             SpaceWorkers(true);

@@ -48,12 +48,12 @@ namespace Hills
 
         public bool ValidHauling()
         {
-            if(Haulers<0 || Haulers>Worker.HeroFace) return false;
+            if(Haulers<0 || Haulers>Town.PopulationLimit) return false;
             int named=0, trips=0;
             foreach(var w in Workers)
             {
                 int slot=w.HaulSlot, trip=w.HaulTrip;
-                if(slot<0 || slot>CrewSize || trip<0 || trip>Worker.HeroFace) return false;
+                if(slot<0 || slot>CrewSize || trip<0 || trip>Town.PopulationLimit) return false;
                 if((slot>0 || trip>0) && (w.Adventurer || (Controlled>=0 && Workers[Controlled]==w))) return false;
                 if(slot>0)
                 {

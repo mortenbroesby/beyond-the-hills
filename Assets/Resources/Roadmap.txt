@@ -126,7 +126,9 @@ In Village, select the finished hall and spend one spare plank on Village square
 
 Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, Astrid visits the square if there’s a spare bed and enough for supper. She waits for an invitation.
 
-Select the hall and choose Welcome Astrid, or walk there as Runa and welcome her in person. If supplies run short, you can replenish them before you invite her. Astrid takes a vacant bed, joins the workforce and eats at the next supper. Look for her in Meals and homes. She’s the first and only new arrival in this build.
+Select the hall and choose Welcome Astrid, or walk there as Runa and welcome her in person. If supplies run short, you can replenish them before you invite her. Astrid takes a vacant bed, joins the workforce and eats at the next supper. Look for her in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you. Tor, Ingrid, Leif, Solveig, Birk, Alva and Rune can follow Astrid. After a departure, a former neighbour can return.
+
+Eight cottages and eight loaves make room and supper for sixteen villagers. Runa keeps her own lodging. Use Next in Meals and homes or Skills and tools to find later arrivals.
 
 ### Where everyone sleeps
 Select a cottage to see who lives there. When a cottage opens, villagers without a bed move in. Taking down another house leaves their home unchanged. If a neighbour leaves, someone sleeping on the floor can take the spare bed.

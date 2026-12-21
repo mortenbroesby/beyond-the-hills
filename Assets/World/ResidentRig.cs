@@ -32,7 +32,10 @@ namespace Hills
             ("Signe",.99f,.92f,.98f), ("Nils",.95f,1.36f,1.11f), ("Ida",.90f,1,1),
             ("Oskar",1.07f,.92f,.98f), ("Freja",.97f,1.17f,1.28f), ("Astrid",.99f,1.36f,1.11f),
             ("Runa",1.02f,1,1),
-            ("Surveyor",1.03f,.92f,.98f), ("Merchant",1,1.17f,1.28f)
+            ("Surveyor",1.03f,.92f,.98f), ("Merchant",1,1.17f,1.28f),
+            ("Tor",1.07f,1.17f,1.28f), ("Ingrid",.98f,.92f,.98f), ("Leif",.93f,1,1),
+            ("Solveig",1.02f,1.17f,1.28f), ("Birk",.96f,1.36f,1.11f),
+            ("Alva",.94f,1,1), ("Rune",1.05f,.92f,.98f)
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
@@ -111,7 +114,7 @@ namespace Hills
             waist=design.waist;
             shoulders=design.shoulders;
             // Keep the approved kerchief silhouette. Give uncovered faces a fuller crown.
-            headScale=face==0 || face==7 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
+            headScale=face==0 || face==7 || face==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
             blends=ReadSkin(design.asset);
             bind=BindSkin();
             if(face==Worker.HeroFace) TravellingGear(Tint(0x582e20));

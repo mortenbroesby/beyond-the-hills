@@ -32,32 +32,32 @@ if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
     t.Tick(120);
     Check(t.Beds==10 && t.ValidHomes(),"Five cottages with two spare beds");
     t.Tick(84);
-    Check(!t.AstridWaiting,"No arrival without food");
+    Check(!t.VisitorWaiting,"No arrival without food");
     t.SetStock(Good.Bread,4);
     t.DayTick=Town.DaySeconds*20-1;
     t.Tick(.05f);
-    Check(!t.AstridWaiting && !t.WelcomeAstrid(false),"Eight portions cannot attract a ninth diner");
+    Check(!t.VisitorWaiting && !t.WelcomeVisitor(false),"Eight portions cannot attract a ninth diner");
     t.SetStock(Good.Bread,5);
     t.DayTick=Town.DaySeconds*20-1;
     t.Tick(.05f);
-    Check(t.AstridWaiting && t.Villagers==8,"Visitor waits for consent");
+    Check(t.VisitorWaiting && t.Villagers==8,"Visitor waits for consent");
     t.Tick(26);
     Check(t.Workers.Count(w=>w.Task==Work.Square)==2 && t.ValidSquare(),"Meet Astrid before the morning house visits");
     t.SetStock(Good.Bread,4);
-    Check(!t.WelcomeAstrid(false),"Recheck supper");
+    Check(!t.WelcomeVisitor(false),"Recheck supper");
     t.SetStock(Good.Bread,5);
     var spare=t.Sites.Single(s=>s.Kind==Kind.Cottage && s.ResidentFaces==0);
     t.Sites.Remove(spare);
-    Check(!t.WelcomeAstrid(false),"Recheck spare bed");
+    Check(!t.WelcomeVisitor(false),"Recheck spare bed");
     t.Sites.Add(spare);
     runa.X=10;
-    Check(!t.WelcomeAstrid(true),"Meet at the hall");
+    Check(!t.WelcomeVisitor(true),"Meet at the hall");
     var optionsSquare=new JsonSerializerOptions{IncludeFields=true};
     Town RestoreSquare(Town state)=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(state,optionsSquare),optionsSquare);
     var planner=RestoreSquare(t);
-    Check(planner.ValidSquare() && planner.WelcomeAstrid(false),"Planner can welcome from afar");
+    Check(planner.ValidSquare() && planner.WelcomeVisitor(false),"Planner can welcome from afar");
     runa.X=0;
-    Check(t.WelcomeAstrid(true) && !t.WelcomeAstrid(false) && t.Villagers==9,"One welcome at the gate");
+    Check(t.WelcomeVisitor(true) && !t.WelcomeVisitor(false) && t.Villagers==9,"One welcome at the gate");
     Check(t.Workers[t.Controlled]==runa && t.Workers[t.Player]==runa && t.GuidingHero &&
         t.HomeOf(t.Workers[8])==spare && t.ValidHomes(),"Keep Runa and fill the new bed");
     t=RestoreSquare(t);
@@ -65,9 +65,50 @@ if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
     t.Tick(144);
     Check(t.LastSupper==9 && t.Available(Good.Bread)==0 && t.ValidEconomy(),"Nine share supper");
     t.Tick(Town.DaySeconds);
-    Check(!t.AstridWaiting && !t.WelcomeAstrid(false) && t.Villagers==9,"No repeat dawn invitation");
-    t.AstridWaiting=true;
-    Check(!t.ValidSquare(),"Reject duplicate invitation");
+    Check(!t.VisitorWaiting && !t.WelcomeVisitor(false) && t.Villagers==9,"No repeat dawn invitation");
+    t.SetStock(Good.Bread,5);
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(t.VisitorName=="Tor","Another neighbour at dawn");
+    t=RestoreSquare(t);
+    t.SetStock(Good.Bread,4);
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(t.VisitorName=="Tor" && !t.WelcomeVisitor(false),"Same guest waits through a shortage");
+    t.SetStock(Good.Bread,5);
+    Check(t.WelcomeVisitor(false) && t.Villagers==10,"A second resident can join");
+    t.WaitingFace=Worker.AstridFace;
+    Check(!t.ValidSquare() && !t.WelcomeVisitor(false),"Reject duplicate invitation");
+    t.WaitingFace=Worker.HeroFace;
+    Check(!t.ValidSquare(),"Runa cannot be a visitor");
+    t.WaitingFace=-1;
+    t.SetStock(Good.Plank,8);
+    for(int z=-10;z<=10 && t.Sites.Count<9;z+=5)
+        for(int x=-10;x<=5 && t.Sites.Count<9;x+=5)
+            t.Place(Kind.Cottage,x,z);
+    t.Tick(140);
+    Check(t.Beds==16,"Eight completed cottages");
+    for(int target=11;target<=16;target++)
+    {
+        t.SetStock(Good.Bread,20);
+        t.Tick(Town.DaySeconds);
+        var name=t.VisitorName;
+        Check(name!="" && t.WelcomeVisitor(false) && !t.WelcomeVisitor(false),"One visitor per day");
+        t=RestoreSquare(t);
+        Check(t.Villagers==target && t.GuidingHero && t.ValidHomes() && t.ValidSquare() &&
+            t.Workers[target-1].Name==name && t.Workers.Select(w=>w.Face).Distinct().Count()==target+1,"Restore growing roster");
+    }
+    t.Tick(Town.DaySeconds);
+    Check(!t.VisitorWaiting && t.LastSupper==16 && t.ValidEconomy(),"Full square and sixteen dinners");
+    t.SetStock(Good.Bread,8);
+    var leaving=t.Workers[10];
+    leaving.Task=Work.Idle;
+    leaving.Warnings=Town.WarningLimit;
+    leaving.MissedMeals=1;
+    t.DayTick=Town.DaySeconds*20-1;
+    t.Tick(.05f);
+    Check(t.Villagers==15 && t.VisitorName==leaving.Name && t.WelcomeVisitor(false) &&
+        t.ValidSquare() && t.ValidHomes() && t.GuidingHero,"A vacant bed can be filled again");
     Console.WriteLine("Passed square, spare labour, invitation, acceptance, recovery and nine diners.");
 }
 {

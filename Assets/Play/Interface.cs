@@ -29,7 +29,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             index=town.Workers[index].Face;
-            if(index==Worker.AstridFace) { Picture(new Rect(x,y,size,size),world.AstridPortrait); return; }
+            if(index>=Worker.AstridFace && index!=Worker.HeroFace) { Picture(new Rect(x,y,size,size),world.ResidentPortrait(index)); return; }
             if(index==Worker.HeroFace) { Picture(new Rect(x,y,size,size),world.HeroPortrait); return; }
             Rect region=ValleyWorld.PortraitRegion(index);
             Sprite(new Rect(x,y,size,size),folk[index/4],region);
