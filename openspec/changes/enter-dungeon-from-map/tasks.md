@@ -1,0 +1,3 @@
+- [ ] 1. Check direct entry across starts, persistent progress, guarded walking entry and active scout custody.
+- [ ] 2. Add the chart action, availability feedback and return flow.
+- [ ] 3. Check portrait and landscape, restoration and existing encounters. Update player guidance.
