@@ -49,3 +49,7 @@ Replace the proposed standalone nursery with a forester's lodge. Deliver the car
 ## Village overview · 1a
 
 The owner approved a Village overview and clearer reasons to expand. Start with one question. At the next supper, how many people can eat from what is already available? Link directly to the existing bread chain and stores. Keep production history and construction demand for 1b and 1c.
+
+## Village overview · 1b
+
+After checking a meal, compare a week of food and material flows. Let the player distinguish sustainable supply from a store emptied by consumption or filled by trade, and trace the result back to the existing reports.

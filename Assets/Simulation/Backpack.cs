@@ -143,6 +143,7 @@ namespace Hills
             if(shared) deposit.Fresh=0;
             if (!SlotInventory.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,deposit)) return false;
             if(shared) ReleaseSeeds(part);
+            if(roomVisit?.Shared==true) Today.Transfer(part.Good,store ? amount : -amount);
             source[index]=remainder;
             return true;
         }

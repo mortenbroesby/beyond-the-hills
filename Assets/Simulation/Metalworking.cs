@@ -66,6 +66,7 @@ namespace Hills
             s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
             if(--w.Timer>0) return;
             w.Cargo=Good.None;
+            if(kiln) Today.Consume(Good.Log);
             w.Metal=kiln ? MetalLoad.Charcoal : MetalLoad.Iron;
             w.GoHome();
             w.Status=kiln?"Returning two charcoal":"Returning iron";

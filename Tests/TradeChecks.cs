@@ -26,6 +26,7 @@ static class TradeChecks
             t.Beds==2 && t.Available(Good.Plank)==5,"Cottage only, one paid order");
         t.Suspend(1);
         Wait(t,()=>t.Available(Good.Plank)==6,"Cancelled bunks refunded");
+        Check(t.Flow(0,Good.Plank).Used==4,"Refund is not consumption");
         t.Suspend(1);
         Check(t.OrderBunks(4),"Reorder");
         Wait(t,()=>t.Workers.Exists(w=>w.Task==Work.DeliverFurniture),"Bunks on the road");
@@ -34,6 +35,7 @@ static class TradeChecks
         Wait(t,()=>t.Beds==4,"Bunks delivered");
         t=Restore(t);
         var home=t.Sites[4];
+        Check(t.Flow(0,Good.Plank).Used==5,"Installed bunks consume once");
         Check(t.ValidTrades() && t.ValidHomes() && (home.ResidentFaces&before)==before &&
             t.Workers.FindAll(w=>t.HomeOf(w)==home).Count==4 && !t.OrderBunks(4) &&
             t.NeedsFurniture(home),"Four residents and separate dining set");

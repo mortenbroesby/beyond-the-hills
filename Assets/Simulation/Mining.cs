@@ -130,7 +130,11 @@ namespace Hills
         {
             if(amount<=0 || amount>SmeltLimit(metal)) return false;
             Take(Good.Log,amount);
-            Supply.Withdraw(OreFor(metal),metal==Ingot.Brass ? amount : 2*amount);
+            Good ore=OreFor(metal);
+            int units=metal==Ingot.Brass ? amount : 2*amount;
+            Supply.Withdraw(ore,units);
+            Today.Consume(Good.Log,amount);
+            if(ore!=Good.None) Today.Consume(ore,units);
             switch(metal)
             {
                 case Ingot.Brass: CopperIngots-=amount; BrassIngots+=amount; break;

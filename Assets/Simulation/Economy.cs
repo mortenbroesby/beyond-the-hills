@@ -1,29 +1,88 @@
 using System;
+using System.Collections.Generic;
 
 namespace Hills
 {
     public enum Oven { Flour, Labour, Delivery, Baking, Collection, Full, Paused }
 
     [Serializable]
+    public struct Movement
+    {
+        public int Made, Used, Trade, Personal;
+        public bool Valid() => Made>=0 && Used>=0;
+    }
+
+    public readonly struct DailyFlow
+    {
+        public readonly int Opening, Closing, Made, Used, Trade, Personal;
+        public int Net => Closing-Opening;
+        public int Other => Net-Made+Used-Trade-Personal;
+
+        internal DailyFlow(int opening,int closing,Movement goods)
+        {
+            Opening=opening;
+            Closing=closing;
+            Made=goods.Made;
+            Used=goods.Used;
+            Trade=goods.Trade;
+            Personal=goods.Personal;
+        }
+
+        internal DailyFlow Portions(int start,int end,Movement fresh) =>
+            new DailyFlow(2*Opening+start,2*Closing+end,new Movement {
+                Made=2*Made+fresh.Made, Used=2*Used+fresh.Used, Trade=2*Trade, Personal=2*Personal });
+    }
+
+    [Serializable]
     public sealed class EconomyDay
     {
         public int[] Opening=new int[ProductionCatalog.GoodSlots];
+        public Movement[] Goods=new Movement[ProductionCatalog.GoodSlots];
+        public int FreshOpening;
+        public Movement Fresh;
+
+        internal void Produce(Good good,int count=1) => Goods[(int)good].Made+=count;
+        internal void Consume(Good good,int count=1) => Goods[(int)good].Used+=count;
+        internal void Transfer(Good good,int count)
+        {
+            if(good!=Good.None) Goods[(int)good].Personal+=count;
+        }
         public int[] Time=new int[7];
         public int Baked, Supper, Biscuits, Fed, Diners;
 
         public int Ticks(Oven activity) => Time[(int)activity];
         public bool Valid(int capacity) => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
+            FreshOpening>=0 && Fresh.Valid() && Goods?.Length==ProductionCatalog.GoodSlots &&
+            Array.TrueForAll(Goods,m=>m.Valid()) &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
             Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=capacity;
     }
 
     public partial class Town
     {
-        public EconomyDay Today=new EconomyDay(), Yesterday=new EconomyDay();
+        public EconomyDay Today=new EconomyDay();
+        public List<EconomyDay> History=new List<EconomyDay>();
+        public EconomyDay Yesterday => History.Count>0 ? History[0] : null;
+        int FreshStock => Fish+SmokedFish+Berries+Roots;
+
+        // Age zero is still in progress. For completed days the next opening is the close.
+        // A null good groups fresh food with bread in edible portions.
+        public DailyFlow Flow(int age,Good? good=null)
+        {
+            if(age<0 || age>History.Count) throw new ArgumentOutOfRangeException(nameof(age));
+            Good item=good ?? Good.Bread;
+            int slot=(int)item;
+            if(slot<1 || slot>=ProductionCatalog.GoodSlots) throw new ArgumentOutOfRangeException(nameof(good));
+            var day=age==0 ? Today : History[age-1];
+            var next=age==0 ? null : age==1 ? Today : History[age-2];
+            var flow=new DailyFlow(day.Opening[slot],next?.Opening[slot] ?? Inventory(item),day.Goods[slot]);
+            return good.HasValue ? flow : flow.Portions(day.FreshOpening,next?.FreshOpening ?? FreshStock,day.Fresh);
+        }
 
         public bool ValidEconomy()
         {
-            if(Today?.Valid(Capacity)!=true || Yesterday?.Valid(Capacity)!=true ||
+            if(Today?.Valid(Capacity)!=true || History==null || History.Count>7 ||
+                History.Count>=Day || History.Exists(day=>day?.Valid(Capacity)!=true) ||
                 HaulPriority<0 || HaulPriority>=Sites.Count || HaulPriority!=0 && !Sites[HaulPriority].SharedRoute) return false;
             foreach(var s in Sites)
                 if(s.StockTarget<0 || s.StockTarget>s.MaxTarget || s.MadeToday<0 || s.MadeToday>DaySeconds*20 ||
@@ -42,11 +101,12 @@ namespace Hills
         internal void OpenDay()
         {
             foreach(var s in Sites) s.MadeToday=0;
+            Today.FreshOpening=FreshStock;
             for(int i=1;i<Today.Opening.Length;i++) Today.Opening[i]=Inventory((Good)i);
         }
 
         public int Balance(Good g,bool yesterday=false) => yesterday
-            ? Today.Opening[(int)g]-Yesterday.Opening[(int)g]
+            ? Yesterday==null ? 0 : Today.Opening[(int)g]-Yesterday.Opening[(int)g]
             : Inventory(g)-Today.Opening[(int)g];
 
         // Count one state per completed bakery per tick, including night shifts.

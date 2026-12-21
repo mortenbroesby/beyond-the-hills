@@ -68,6 +68,8 @@ namespace Hills
             if(!Walk(w,place.X,place.Z)) return;
             if(Destination==0) Slate--;
             if(Destination==2) IronSeams--;
+            if(w.Cargo!=Good.None) Today.Consume(w.Cargo);
+            if(Destination==0) Today.Produce(Good.Stone);
             w.Cargo=Destination==0 ? Good.Stone : Good.None;
             FindInTransit=true;
             w.Task=Work.Homeward;

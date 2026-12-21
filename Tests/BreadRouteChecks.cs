@@ -192,6 +192,9 @@ static class BreadRouteChecks
             week.Tick(Town.DaySeconds);
             Check(week.Yesterday.Fed==8 && week.Yesterday.Diners==8 && week.MealsServed==8*i &&
                 week.Villagers==8 && week.Steward==1 && week.GuidingHero,"Unattended supper day "+i);
+            Check(week.Flow(1).Other==0 && (i!=1 || week.Flow(1).Used==0),"Food reconciles including packed supper");
+            foreach(Good good in Enum.GetValues<Good>())
+                if(good!=Good.None) Check(week.Flow(1,good).Other==0,$"Unexplained {good} on day {i}");
             if(i==4) Check(week.Beds==8,"Liv houses everyone by the fourth dawn after arrival");
         }
         Check(week.Yesterday.Baked>0 && week.Beds==8 && week.PlanningRound>=10,"Sustained autonomous production");

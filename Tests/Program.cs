@@ -7,6 +7,8 @@ static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToAr
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+FlowChecks.Run();
+if(args.Contains("--flows")) return;
 {
     var crowded=Town.CrowdedValley();
     Check(crowded.Villagers==32 && crowded.Workers.Count==33 && crowded.Beds==32 &&
@@ -228,6 +230,8 @@ SettlementPolicyChecks.Run();
     t.CopperIngots=1;
     Check(!t.Refine(Ingot.Brass,2) && t.Refine(Ingot.Brass) && t.Refine(Ingot.Gold) &&
         t.CopperIngots==0 && t.Available(Good.Log)==0 && t.Available(Good.Zinc)==0 && t.Available(Good.Gold)==0,"Exact costs");
+    Check(t.Flow(0,Good.Zinc).Trade==1 && t.Flow(0,Good.Zinc).Used==1 &&
+        t.Flow(0,Good.Gold).Trade==2 && t.Flow(0,Good.Gold).Used==2,"Metal purchases and refining");
     w.Slots[0]=new PackSlot{Tool=Gear.Axe,Count=1};
     w.Equipped=0;
     Check(!t.FitTool(Fitting.Gold) && t.FitTool(Fitting.Brass) && w.WorkTicks(Gear.Axe,40)==32 &&
@@ -245,8 +249,9 @@ SettlementPolicyChecks.Run();
     Check(t.Equip(Gear.Pickaxe) && t.FitTool(Fitting.Gold) && t.ExchangeTool(2),"Transfer inlay");
     Until(t,()=>quarry.MadeToday>0);
     Check(quarry.MadeToday==2 && quarry.ReadyCount==1 && t.Workers[2].Cargo==Good.Stone,"Second stone awaits pickup");
+    Check(t.Flow(0,Good.Stone).Made==2 && t.Flow(0,Good.Stone).Other==0,"Gold bonus belongs to the quarry batch");
     Until(t,()=>quarry.ReadyCount==0);
-    Check(quarry.MadeToday==2,"Pickup cannot duplicate the bonus");
+    Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
 TrollCaveChecks.Run();
 SalvageChecks.Run();
@@ -769,8 +774,8 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
 }
 {
     var t=EasyStart();
-    Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 &&
-        t.Transfer(Good.Stone,false) && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
+    Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 && t.Flow(0,Good.Stone).Personal==-1 &&
+        t.Transfer(Good.Stone,false) && t.Flow(0,Good.Stone).Personal==0 && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
     t=new Town { Recipe=true,BakeBiscuits=true };
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
@@ -1303,7 +1308,7 @@ foreach(var land in Enum.GetValues<Valley>())
     t.SetStock(Good.Stone,0);
     Check(t.Trade(Good.Log,false) && t.Trade(Good.Log,false) && !t.Trade(Good.Log,false) &&
         t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
-        t.FirSeeds==seeds,"Logging village buys stone without mining");
+        t.Flow(0,Good.Log).Trade==-2 && t.Flow(0,Good.Stone).Trade==1 && t.FirSeeds==seeds,"Logging village buys stone without mining");
     postGuest.X=t.PostX;
     postGuest.Z=Town.PostZ+1;
     t.Sites[0].Complete=true;

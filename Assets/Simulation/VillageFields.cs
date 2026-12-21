@@ -97,6 +97,7 @@ namespace Hills
                 bed=0;
                 farm.BarleyBeds&=~(1<<w.Field);
                 if(farm.Policy==Planting.Once) farm.SpentBeds|=1<<w.Field;
+                Today.Produce(Good.Grain);
                 if(w.Field>=2)
                 {
                     w.Task=Work.CarrySheaf;

@@ -81,6 +81,7 @@ namespace Hills
             changes.BridgeCompleted=true;
             MapRevision++;
             w.Cargo=Good.None;
+            Today.Consume(Good.Plank);
             w.GoHome();
         }
 

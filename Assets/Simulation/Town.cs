@@ -510,6 +510,7 @@ namespace Hills
             FirSeeds+=slots[i].Remove(1).Fresh;
             if(s.Kind==Kind.Warehouse) Supply.Deposit(Good.Log,1);
             else s.Stores[(int)Good.Log]++;
+            Today.Transfer(Good.Log,1);
             return true;
         }
 
@@ -517,6 +518,7 @@ namespace Hills
         {
             if(!AtGate(s) || s.Kind!=Kind.Woodcutter || s.Logs<=0 || !Workers[Controlled].Add(Good.Log)) return false;
             s.Stores[(int)Good.Log]--;
+            Today.Transfer(Good.Log,-1);
             return true;
         }
 
@@ -639,8 +641,8 @@ namespace Hills
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Produce!=Crop.None) StoreProduce(w);
-                if(w.Basket) { Berries++; w.Basket=false; }
-                if(w.Catch) { Fish++; w.Catch=false; }
+                if(w.Basket) { Berries++; Today.Fresh.Made++; w.Basket=false; }
+                if(w.Catch) { Fish++; Today.Fresh.Made++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
                 if (w.Cargo != Good.None) Supply.Deposit(w.Cargo,w.LoadCount);
                 if(w.Salvaging || w.SalvagedSet) UnloadSalvage(w);
@@ -761,6 +763,8 @@ namespace Hills
                 if (w.Task!=Work.Processing || s.Suspended || !ConstructionWork.Staged(s)) return;
                 if (!Walk(w,s.GateX,s.GateZ)) return;
                 if(!ConstructionWork.Advance(s,w)) return;
+                Today.Consume(Good.Plank,s.Planks);
+                Today.Consume(Good.Stone,s.Stones);
                 if(s.Kind==Kind.Cottage) FillHomes();
                 if(s.HasStore) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
@@ -778,12 +782,7 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts);
-            if(s.Kind==Kind.Quarry && w.Fitted==Fitting.Gold)
-            {
-                s.ReadyCount++;
-                s.MadeToday++;
-            }
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted);
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w, s);
         }

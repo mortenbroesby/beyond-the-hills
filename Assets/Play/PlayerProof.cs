@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.IO;
+using UnityEngine.UIElements;
 using System;
 
 namespace Hills
@@ -262,6 +263,70 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckFlows(int step)
+        {
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing button: "+caption));
+                RefreshScreen();
+            }
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof(true);
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Trends");
+                if(panel!=Panel.Trends || town.History.Count!=0) throw new Exception("New village trends");
+                Shot("FirstTrends");
+            }
+            if(step==2)
+            {
+                Press("×");
+                if(panel!=Panel.Overview) throw new Exception("Return from trends");
+                Back();
+                Advance(8*Town.DaySeconds);
+                for(int i=1;i<town.Sites.Count;i++)
+                    if(town.Sites[i].Kind==Kind.Bakery && !town.Sites[i].Suspended) town.Suspend(i);
+                Advance(Town.DaySeconds);
+                if(town.History.Count!=7 || !Save()) throw new Exception("Save week");
+                StartValley(saved);
+                if(town.History.Count!=7 || town.Day!=10) throw new Exception("Restore week");
+                if(town.Flow(1).Net>=0 || town.Flow(1).Closing<=0 || town.Flow(7).Net<=0)
+                    throw new Exception($"Expected stocked decline and earlier surplus: {town.Flow(1).Net}, {town.Flow(7).Net}");
+                ExecuteMap(MapCommand.Overview,0);
+                RefreshScreen();
+                Press("Trends");
+                Shot("FoodWeek");
+            }
+            if(step==3)
+            {
+                Press("›");
+                Press("›");
+                Press("Older");
+                if(page!=(int)Good.Plank || trendAge!=1) throw new Exception("Inspect planks");
+                Shot("PlankWeek");
+            }
+            if(step==4)
+            {
+                for(int i=1;i<7;i++) Press("Older");
+                if(trendAge!=7) throw new Exception("Oldest day");
+                Press("Newer");
+                Press("‹");
+                Press("‹");
+                if(page!=0 || trendAge!=6) throw new Exception("Return to food");
+                Shot("EarlyFood");
+            }
+            if(step==5)
+            {
+                Press("×");
+                if(panel!=Panel.Overview || town.Day!=10 || town.DayTick!=Town.DaySeconds*20/4) throw new Exception("Reading changed time");
+                Shot("WeekEntry");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSupper(int step)
         {
             if(step==1)
@@ -427,6 +492,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "flows" => (0,7),
                 "supper" => (0,5),
                 "orientation" => (0,26),
                 "hall" => (0,10),
@@ -575,6 +641,7 @@ namespace Hills
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
+                    "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),
