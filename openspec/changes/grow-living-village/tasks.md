@@ -28,6 +28,7 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
 - [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
+- [ ] 2.3 Verify local counts and active deliveries in both player orientations and retain same-build recovery.
 
 ## 3. Fields and personal gardening
 - [ ] 3.1 Designate fields, choose crop and replant policy, stagger sowing, maintenance and harvesting across beds.

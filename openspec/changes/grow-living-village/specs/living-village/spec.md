@@ -197,3 +197,22 @@ The village SHALL allow independent optional miller and baker appointments on co
 #### Scenario: Staffing safety
 - **WHEN** a villager leaves or a site is suspended
 - **THEN** the appointment clears, and conflicting, impossible or foreign-build appointments cannot be restored
+
+### Requirement: Bread chain custody
+The village SHALL keep one harvest or batch at each gate and supply reachable local demand before public surplus storage.
+
+#### Scenario: Supper with or without a post
+- **WHEN** a ripe bed supplies an empty mill and bakery
+- **THEN** grain and flour travel directly, a staffed post can dispatch a carrier, producers can deliver independently, and only loaves physically delivered to public stock count for supper
+
+#### Scenario: Capacity and routes
+- **WHEN** a destination is occupied, full or unreachable
+- **THEN** another eligible destination or public storage may receive the load, otherwise it waits at source, and road travel uses normal movement costs
+
+#### Scenario: Interrupted trip
+- **WHEN** a trip is cancelled before pickup or after loading or restored mid-trip
+- **THEN** the source, worker or recipient holds each item once, the harvest seed returns once, private stock stays untouched and invalid bookings fail validation
+
+#### Scenario: Follow the goods
+- **WHEN** inspecting the field or workshops in either orientation
+- **THEN** the player can see local quantities and where a consignment is heading while retaining staffing and production controls
