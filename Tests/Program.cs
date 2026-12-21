@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
@@ -22,7 +23,7 @@ if (args.Contains("--routes")) { RouteChecks.Measure(); return; }
     Check(t.Transfer(Good.Plank,true) && !t.Craft(axe) && worker.Count(Good.Plank)==1 &&
         t.Available(Good.Stone)==2,"Requote a changed source without spending");
     var mixed=t.Quote(Gear.Axe);
-    t.Stock[(int)Good.Stone]++;
+    t.SetStock(Good.Stone,t.Available(Good.Stone)+1);
     Check(!t.Craft(mixed) && worker.Count(Good.Plank)==1,"Changed stock requires fresh approval");
     mixed=t.Quote(Gear.Axe);
     Check(mixed.PackPlanks==1 && mixed.HallStone==1 && t.Craft(mixed) && !t.Craft(mixed) &&
@@ -44,7 +45,7 @@ static void Until(Town t, Func<bool> test)
     {
         if (test()) return;
         t.Tick(.05f);
-        Check(t.Stock.All(g => g >= 0), "Negative stock");
+        Check(t.Loose.All(g => g >= 0), "Negative stock");
     }
     throw new Exception("Stalled: " + string.Join(", ", t.Sites.Select(s => s.Status)));
 }
@@ -169,18 +170,18 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 Console.WriteLine("Passed visible timber custody, direct mill hauling, rack capacity and resident transfers.");
 
 var town = new Town();
-Check(town.Stock[(int)Good.Plank] == 3 && town.Stock[(int)Good.Stone] == 2, "Starting supplies");
+Check(town.Available(Good.Plank) == 3 && town.Available(Good.Stone) == 2, "Starting supplies");
 Check(!town.Place(Kind.Farm, 1, 1) && !town.Place(Kind.Quarry, 7, 0), "Invalid parcels");
 Check(town.Place(Kind.Bakery, 5, 4), "Order bakery");
 Until(town, () => town.Carried(Good.Plank) == 1);
 town.Suspend(1);
 Check(town.Carried(Good.Plank) == 1, "Teleport on suspension");
-Until(town, () => town.Stock[(int)Good.Plank] == 3);
+Until(town, () => town.Available(Good.Plank) == 3);
 town.Suspend(1);
 Until(town, () => town.Sites[1].Complete);
 Check(town.Place(Kind.Farm, 0, -5), "Farm");
 town.Tick(60);
-Check(!town.Sites[2].Complete && town.Stock[(int)Good.Plank] == 2, "Protect timber startup");
+Check(!town.Sites[2].Complete && town.Available(Good.Plank) == 2, "Protect timber startup");
 Check(town.Place(Kind.Woodcutter, -7, 4) && town.Place(Kind.Sawmill, -4, -1), "Timber works");
 Check(town.Place(Kind.Windmill, 5, -4) && town.Place(Kind.Quarry, -9, -5), "Stone and grain");
 town.Prioritize(5);
@@ -195,12 +196,12 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
         t.QueueStudy(Study.Metalworking),"Metalworking follows practice");
     Until(t,()=>t.Learned(Study.Metalworking));
     Check(t.ValidStudy() && t.Demolish(1),"Retain both plans after school demolition");
-    t.Stock[(int)Good.Plank]++; // Both starter planks stay protected for the timber chain.
+    t.SetStock(Good.Plank,t.Available(Good.Plank)+1); // Both starter planks stay protected for the timber chain.
     Check(t.Place(Kind.Kiln,-5,0) && t.Place(Kind.Blacksmith,5,0),"Place both workshops");
     Until(t,()=>t.Sites[1].Complete && t.Sites[2].Complete);
     Check(!t.OrderBatch(1) && !t.OrderBatch(2),"Missing inputs block orders");
     t.Ore=4;
-    t.Stock[(int)Good.Log]=1;
+    t.SetStock(Good.Log,1);
     Check(t.OrderBatch(1) && !t.OrderBatch(1),"Only one firing");
     Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Fire));
     Check(t.Carried(Good.Log)==1 && t.Charcoal==0 && t.ValidIndustry(),"Real log leaves hall");
@@ -230,14 +231,14 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     Check(t.Charcoal==0 && t.Ore==0 && t.Available(Good.Log)==0 && t.ValidIndustry(),"One log and four ore give two iron");
     var hall=EasyStart();
     hall.Ore=4;
-    hall.Stock[(int)Good.Log]=2;
+    hall.SetStock(Good.Log,2);
     Check(hall.Refine() && hall.Refine() && hall.Iron==t.Iron && hall.Available(Good.Log)==0,"Original forge takes two logs");
 }
 {
     var t=new Town();
     SeedResearch(t,Study.Metalworking);
     foreach(int x in new[]{-5,5}) t.Sites.Add(new Site {Kind=Kind.Kiln,Complete=true,X=x});
-    t.Stock[(int)Good.Log]=1;
+    t.SetStock(Good.Log,1);
     foreach(var w in t.Workers) w.Task=Work.Standby;
     Check(t.OrderBatch(1) && t.OrderBatch(2),"Competing requests");
     t.Tick(2);
@@ -264,7 +265,7 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
     Until(t,()=>t.Learned(Study.Smoking));
     t.Fish=2;
     Check(!t.SmokeFish() && t.Fish==2,"No free fuel");
-    t.Stock[(int)Good.Log]=1;
+    t.SetStock(Good.Log,1);
     Check(t.SmokeFish() && !t.SmokeFish() && t.Fish==0 && t.Available(Good.Log)==0 && t.SmokedFish==3,"Smoke exactly one batch");
     t.PackedSupper=true;
     t.DayTick=Town.SupperTick-1;
@@ -342,7 +343,7 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     t.Sites.Add(oven);
     t.Tick(.05f);
     Check(t.Today.Ticks(Oven.Flour)==1,"No flour at the hall");
-    t.Stock[(int)Good.Flour]=1;
+    t.SetStock(Good.Flour,1);
     foreach(var person in t.Workers) person.Task=Work.Standby;
     t.Tick(.05f);
     Check(t.Today.Ticks(Oven.Labour)==1,"Flour available without a worker");
@@ -372,16 +373,16 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     t=new Town { Recipe=true,BakeBiscuits=true };
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
-    t.Stock[(int)Good.Biscuit]=t.BinLimit;
-    t.Stock[(int)Good.Bread]=t.BinLimit;
+    t.SetStock(Good.Bread,20);
+    t.SetStock(Good.Biscuit,t.SpaceFor(Good.Biscuit));
     t.Tick(.05f);
     oven.Suspended=true;
     t.Tick(.05f);
     Check(t.Today.Ticks(Oven.Full)==1 && t.Today.Ticks(Oven.Paused)==1,"Distinct full and suspended oven time");
-    t.Stock[(int)Good.Biscuit]=0;
+    t.SetStock(Good.Biscuit,0);
     oven.Suspended=false;
     Until(t,()=>t.Today.Biscuits==2);
-    Check(t.Balance(Good.Bread)==t.BinLimit-2 && t.Balance(Good.Biscuit)==1 &&
+    Check(t.Balance(Good.Bread)==18 && t.Balance(Good.Biscuit)==1 &&
         t.Today.Time.Sum()==t.DayTick,"Two loaves per biscuit and one state per oven tick");
 }
 {
@@ -514,38 +515,39 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
     var t=EasyStart();
     t.SetPlanning(false);
     var hallRoom=new RoomVisit(t.Sites[0]);
-    Check(t.CanOpenStores(hallRoom) && hallRoom.Count==6 && t.BinLimit==12 && RoomVisit.Valid(hallRoom.House),"Six public hall crates");
-    foreach(int fixedCell in new[]{10,15})
-    {
-        hallRoom.Remove(fixedCell+1);
-        Check(!hallRoom.Toggle(fixedCell) && t.BinLimit==12,"Permanent hall crates");
-    }
-    Check(!t.BuildChest(hallRoom,10) && t.Available(Good.Plank)==3,"Occupied build is free");
-    Check(t.BuildChest(hallRoom,40) && t.BinLimit==14 && t.Available(Good.Plank)==2 &&
-        !t.BuildChest(hallRoom,63) && hallRoom.Open(63),"Build only with spare timber");
-    t.Stock[(int)Good.Grain]=14;
-    Check(hallRoom.Toggle(41) && t.BinLimit==12 && t.Overflow==2 &&
-        hallRoom.Toggle(40) && t.Overflow==0,"Public goods stay available during access change");
+    hallRoom.SelectChest(RoomVisit.StoreCell);
+    Check(t.CanOpenChest(hallRoom) && t.TransferChest(false,0,false,hallRoom),"Open public slots and take a plank");
+    hallRoom.SelectChest(RoomVisit.SecondStore);
+    Check(t.TransferChest(true,0,true,hallRoom) && t.Available(Good.Plank)==3,"Store in a different chest");
+    Check(hallRoom.ChestSlots[0].Count==1 && t.PublicSlots==144 && RoomVisit.Valid(hallRoom.House),"Six public hall crates");
+    hallRoom.SelectChest(10);
+    Check(hallRoom.ChestSlots[0].Count==2 && t.TransferChest(false,0,true,hallRoom) &&
+        !t.TransferChest(false,0,true,hallRoom),"Only spare timber leaves the village");
+    Check(t.TransferChest(true,0,true,hallRoom) && !hallRoom.Toggle(10),"Permanent hall chest");
+    Check(!t.BuildChest(hallRoom,10) && t.BuildChest(hallRoom,40) && t.PublicSlots==168 &&
+        t.Available(Good.Plank)==2 && !t.BuildChest(hallRoom,63),"Build only with spare timber");
+    Check(hallRoom.Toggle(41) && t.PublicSlots==144 && hallRoom.Toggle(40),"Empty chest may change access");
     hallRoom.Remove(40);
-    Check(t.BinLimit==12 && t.Available(Good.Grain)==14,"Removal conserves stock");
-    t.Stock[(int)Good.Grain]=0;
-    t.Stock[(int)Good.Plank]++;
-    Check(t.Transfer(Good.Plank,true,true,hallRoom) && t.Available(Good.Plank)==2 &&
-        !t.Transfer(Good.Plank,true,false,hallRoom),"Village chest protects timber");
+    t.SetStock(Good.Plank,3);
     SeedResearch(t,Study.Sawing);
-    Check(t.Transfer(Good.Plank,false,false,hallRoom) && t.Place(Kind.Warehouse,-5,0),"Return timber and order warehouse");
+    Check(t.Place(Kind.Warehouse,-5,0),"Order warehouse");
     Until(t,()=>t.Sites[1].Complete);
     var depot=new RoomVisit(t.Sites[1]);
-    Check(!t.Transfer(Good.Stone,true,false,depot),"No remote warehouse");
+    depot.SelectChest(11);
+    Check(!t.CanOpenChest(depot),"No remote warehouse");
     Explore(t,-5,1);
     var storeKeeper=t.Workers[t.Controlled];
     int seeds=t.FirSeeds;
-    Check(t.CanOpenStores(depot) && !t.CanOpenStores(hallRoom) && storeKeeper.Add(Good.Log,2,true) &&
-        t.Transfer(Good.Log,false,true,depot) && t.Available(Good.Log)==2 && t.FirSeeds==seeds+2 &&
-        t.Transfer(Good.Log,true,true,depot) && t.Available(Good.Log)==0 &&
-        t.Transfer(Good.Log,false,true,depot) && t.FirSeeds==seeds+2 && storeKeeper.Chest.All(s=>s.Empty),
+    Check(t.CanOpenChest(depot) && !t.CanOpenChest(hallRoom) && storeKeeper.Add(Good.Log,2,true) &&
+        t.TransferChest(true,0,true,depot) && t.Available(Good.Log)==2 && t.FirSeeds==seeds+2 &&
+        t.TransferChest(false,0,true,depot) && t.Available(Good.Log)==0 &&
+        t.TransferChest(true,0,true,depot) && t.FirSeeds==seeds+2 && !t.Demolish(1),
         "Warehouse uses trade stock once, never private slots");
-    Check(t.Demolish(1) && !t.Transfer(Good.Log,true,false,depot) && t.Available(Good.Log)==2,"No access after demolition");
+    t=JsonSerializer.Deserialize<Town>(Save(t),options);
+    depot=new RoomVisit(t.Sites[1]);
+    depot.SelectChest(10);
+    Check(depot.ChestSlots[0].Count==2 && t.Take(Good.Log,1) && depot.ChestSlots[0].Count==1 &&
+        t.Take(Good.Log,1) && depot.ChestSlots[0].Empty && t.Demolish(1) && !t.CanOpenChest(depot),"Village consumes restored stacks in place");
     var badHall=new Site { Kind=Kind.Hall, Complete=true };
     Check(!RoomVisit.Valid(badHall),"Reject a missing shared chest");
     badHall.Floor[RoomVisit.StoreCell]=Furnishing.Store;
@@ -567,6 +569,26 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
         testVillage.Tick(1);
         Check(!testVillage.Sites[1].Floor.Contains(Furnishing.Store),"Custom layout survives reload");
     }
+}
+{
+    var t=EasyStart();
+    var room=new RoomVisit(t.Sites[0]);
+    room.SelectChest(29);
+    var w=t.Workers[t.Controlled];
+    Check(w.AddOre(3) && t.TransferChest(true,0,true,room) && t.Ore==3 && !room.Toggle(28),
+        "Public ore and occupied chest protection");
+    t.SetStock(Good.Log,1);
+    Check(t.Refine() && room.ChestSlots[0].Count==1 && t.Ore==1,"Forge draws ore from the selected chest");
+    Check(t.TransferChest(false,0,false,room) && room.Toggle(28) && t.TransferChest(true,0,true,room)
+        && t.Ore==0 && !room.CanEdit(28),"Private ore stays separate");
+    room.SelectChest(46);
+    int seeds=t.GrainSeeds;
+    Check(w.Add(Good.Grain,50,true) && t.TransferChest(true,0,true,room) && t.GrainSeeds==seeds+50,
+        "Release fresh grain once");
+    room.ChestSlots[0].Fresh=1;
+    Check(!RoomVisit.Valid(room.House),"Public stacks cannot return a seed twice");
+    room.House.Chests[0].Slots=null;
+    Check(!RoomVisit.Valid(room.House),"Reject missing public slots");
 }
 Console.WriteLine("Passed furnished halls, warehouse exchange, private contents and persistent edits.");
 
@@ -590,11 +612,11 @@ Check(visit.Open(72) && visit.Anchor(80)==79,"Remove only the selected piece");
 var roomGuest=rooms.Workers[0];
 visit.SelectChest(79);
 Check(roomGuest.Add(Good.Log,2,true) && !rooms.TransferChest(true,0,true) &&
-    rooms.TransferChest(true,0,true,visit) && visit.PrivateSlots[0].Fresh==2 && roomGuest.Chest[0].Empty,"Private room storage at gate only");
+    rooms.TransferChest(true,0,true,visit) && visit.ChestSlots[0].Fresh==2 && roomGuest.Chest[0].Empty,"Private room storage at gate only");
 roomGuest.Slots[1]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
 roomGuest.Equipped=1;
 Check(!rooms.Unequip() && !rooms.TransferChest(true,1,true,visit) && rooms.Unequip(visit) &&
-    roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && visit.PrivateSlots[1].Iron,
+    roomGuest.Slots[1].Iron && rooms.TransferChest(true,1,true,visit) && visit.ChestSlots[1].Iron,
     "Unequip at a placed chest, then store the upgraded tool explicitly");
 visit.Remove(79);
 Check(!visit.Open(79) && !visit.Toggle(79) && !rooms.Demolish(1),"Protect occupied private storage");
@@ -608,12 +630,12 @@ Check(rooms.DayTick>=20 && rooms.AtDoor(houseSite),"Time passes during a visit")
 var restoredHouse=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(houseSite,options),options);
 var restoredRoom=new RoomVisit(restoredHouse);
 restoredRoom.SelectChest(79);
-Check(restoredRoom.PrivateSlots[1].Iron,"Private tool stays in its own chest");
+Check(restoredRoom.ChestSlots[1].Iron,"Private tool stays in its own chest");
 Check(restoredHouse.Floor[18]==Furnishing.Bed && restoredHouse.Floor[79]==Furnishing.Chest &&
     RoomVisit.Valid(restoredHouse) && new Site().Floor[18]==Furnishing.None,"Layout belongs to this cottage");
-restoredRoom.PrivateSlots[1].Count=2;
+restoredRoom.ChestSlots[1].Count=2;
 Check(!RoomVisit.Valid(restoredHouse),"Reject an invalid private tool stack");
-restoredRoom.PrivateSlots[1].Count=1;
+restoredRoom.ChestSlots[1].Count=1;
 restoredHouse.Chests[0].Cell=restoredHouse.Chests[1].Cell;
 Check(!RoomVisit.Valid(restoredHouse),"Reject duplicate private inventories");
 Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,79) && rooms.SleepUntilMorning(visit,18) &&
@@ -771,21 +793,21 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.AtPost,"Allow manual steering within the post entrance");
     t.Workers[t.Controlled].X=t.PostX;
     Check(t.AtPost && t.Coins==0 && !t.Trade(Good.Stone,true),"Arrive without free money");
-    t.Stock[(int)Good.Log]=2;
+    t.SetStock(Good.Log,2);
     int seeds=t.FirSeeds;
-    t.Stock[(int)Good.Stone]=0;
+    t.SetStock(Good.Stone,0);
     Check(t.Trade(Good.Log,false) && t.Trade(Good.Log,false) && !t.Trade(Good.Log,false) &&
         t.Coins==2 && t.Trade(Good.Stone,true) && t.Coins==0 && t.Available(Good.Stone)==1 &&
         t.FirSeeds==seeds,"Logging village buys stone without mining");
     t.Sites[0].Complete=true;
     t.Sites[0].Furnish();
-    t.Stock[(int)Good.Plank]=3;
+    t.SetStock(Good.Plank,3);
     Check(t.Trade(Good.Plank,false) && !t.Trade(Good.Plank,false) && t.Coins==2,"Protect founding planks");
-    t.Stock[(int)Good.Stone]=t.BinLimit;
-    Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
     var tradeRoom=new RoomVisit(t.Sites[0]);
-    t.Stock[(int)Good.Stone]=10;
-    Check(tradeRoom.Toggle(28) && t.TradeIssue(Good.Stone,true)=="Stores full" &&
+    Check(tradeRoom.Toggle(28),"Reserve a private chest");
+    t.SetStock(Good.Stone,t.Available(Good.Stone)+t.SpaceFor(Good.Stone));
+    Check(!t.Trade(Good.Stone,true) && !t.Trade((Good)99,false) && t.Coins==2,"Refuse overflowing bins");
+    Check(t.TradeIssue(Good.Stone,true)=="Stores full" &&
         tradeRoom.Toggle(28) && t.TradeIssue(Good.Stone,true)=="","Trade uses the updated crate count");
     Check(!t.CanPlace(Kind.Cottage,t.PostX,Town.PostZ),"Keep the public entrance clear");
     foreach(var item in Enum.GetValues<Good>())
@@ -818,7 +840,7 @@ foreach(var land in Enum.GetValues<Valley>())
 }
 {
     var logging=new Town();
-    logging.Stock[(int)Good.Stone]=0;
+    logging.SetStock(Good.Stone,0);
     Check(logging.TakeControl(0) && logging.Place(Kind.Woodcutter,-7,4) &&
         logging.Place(Kind.Sawmill,-4,-1),"Start an independent timber economy");
     Explore(logging,logging.PostX,Town.PostZ+1);
@@ -846,10 +868,10 @@ foreach(var land in Enum.GetValues<Valley>())
     t.Sites[0].Complete=true;
     int posted=t.Day;
     var notice=t.ParcelTitle;
-    var before=t.Stock.ToArray();
+    var before=Snapshot(t);
     Check(!t.AcceptParcel(posted-1) && t.AcceptParcel(posted) && !t.AcceptParcel(posted) &&
         t.Contract==ContractState.Carrying && !t.DeliverParcel() && t.Coins==0 &&
-        t.Stock.SequenceEqual(before) && runa.Count(Good.Log)==Town.PackSize,"One free sealed parcel outside the pack");
+        Snapshot(t).SequenceEqual(before) && runa.Count(Good.Log)==Town.PackSize,"One free sealed parcel outside the pack");
     var overdue=JsonSerializer.Deserialize<Town>(Save(t),options);
     overdue.DayTick=Town.DaySeconds*20-1;
     overdue.Tick(.05f);
@@ -1115,7 +1137,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     Until(t,()=>t.Fish==t.Workers.Count);
     Check(!t.Workers.Any(w=>w.Task==Work.Fishing),"Stop at enough for supper");
     t.Fish=2;
-    t.Stock[(int)Good.Bread]=4;
+    t.SetStock(Good.Bread,4);
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
     Check(t.LastSupper==t.Workers.Count && t.Fish==0 && t.Available(Good.Bread)==4-(t.Workers.Count-1)/2,"Mixed supper saves bread");
@@ -1123,7 +1145,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
 }
 {
     var t=new Town();
-    t.Stock[(int)Good.Bread]=1;
+    t.SetStock(Good.Bread,1);
     foreach(var v in t.Workers) v.Task=Work.Rest;
     var runa=new Worker { Face=Worker.HeroFace,Name="Runa",Task=Work.Standby };
     t.Workers.Add(runa);
@@ -1139,7 +1161,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     Check(t.ValidBridges(),"Restore work");
     Until(t,()=>t.Inside(8,0));
     Check(!t.BuildBridge(5),"Reserve timber chain");
-    t.Stock[(int)Good.Plank]++;
+    t.SetStock(Good.Plank,t.Available(Good.Plank)+1);
     float detour=t.TravelTime(7,5,9,5);
     Check(t.BuildBridge(5),"Order second crossing");
     Until(t,()=>t.Bridges.Count==2);
@@ -1173,9 +1195,9 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.Available(Good.Log)==t.Definition.Logs &&
         t.Available(Good.Stone)==2+t.Definition.Stone,"Opening trade-off");
     var spent=EasyStart(3,land);
-    spent.Stock[(int)Good.Stone]--;
+    spent.SetStock(Good.Stone,spent.Available(Good.Stone)-1);
     var continued=JsonSerializer.Deserialize<Town>(Save(spent),options);
-    Check(continued.Map==land && continued.Stock.SequenceEqual(spent.Stock),"No bonus on restore");
+    Check(continued.Map==land && Snapshot(continued).SequenceEqual(Snapshot(spent)),"No bonus on restore");
     Check(Save(t).Length<300000,"Leave room for a second save");
     Check(t.Finds.All(f=>t.GardenGround(f.X,f.Z)), "Reachable patches");
     SeedResearch(t,Study.Practice);
@@ -1205,7 +1227,7 @@ foreach(var land in Enum.GetValues<Valley>())
     t.TakeCharge();
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
-    Check(resumedMap.Map==land && resumedMap.Stock.SequenceEqual(t.Stock),"Resume chosen map");
+    Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
     if(t.Definition.Shape==Relief.Plain)
         Check(t.CanPlace(Kind.Farm,5,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     else
@@ -1258,7 +1280,7 @@ foreach(var land in Enum.GetValues<Valley>())
     t.Bridges.Add(0);
     Check(!t.SendHero(0,1) && !t.SendHero(0,2),"Missing food");
     t.TakeCharge();
-    t.Stock[(int)Good.Bread]=1;
+    t.SetStock(Good.Bread,1);
     Check(t.SendHero(0,1) && t.Available(Good.Bread)==0,"Pack loaf");
     t.Tick(2);
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
@@ -1273,13 +1295,13 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(t,()=>t.Hero==null);
     Check(t.MillGifts==3 && t.Workers[0].Task==Work.Manual && t.Available(Good.Bread)==0,"Safe takeover");
     t.ReleaseControl();
-    t.Stock[(int)Good.Bread]=1;
+    t.SetStock(Good.Bread,1);
     Check(!t.SendHero(2,1) && t.Available(Good.Bread)==1,"No stacked magic");
     Check(t.Place(Kind.Sawmill,-4,-1),"Test mill");
-    t.Stock[(int)Good.Log]=4;
+    t.SetStock(Good.Log,4);
     Until(t,()=>t.Available(Good.Plank)==13);
     Check(t.MillGifts==0 && t.Available(Good.Log)==0,"3 enchanted loads plus one ordinary load");
-    t.Stock[(int)Good.Biscuit]=1;
+    t.SetStock(Good.Biscuit,1);
     Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),2),"Biscuit opens the tor");
     Until(t,()=>t.FindInTransit);
     Check(t.Ore==0 && t.Available(Good.Biscuit)==0,"Ore in transit");
@@ -1299,7 +1321,7 @@ Check(!placement.CanPlace(Kind.Cottage,-5,0),"Do not build over a passing villag
 int FoundWith(int crew)
 {
     var t=Town.NewValley();
-    Check(t.BinLimit==4 && t.FoundHall() && t.SetCrew(0,crew) && !t.SetCrew(0,4),"Order a bounded camp crew");
+    Check(t.SpaceFor(Good.Bread)==4 && t.FoundHall() && t.SetCrew(0,crew) && !t.SetCrew(0,4),"Order a bounded camp crew");
     Until(t,()=>t.Workers.Count(w=>w.Task==Work.Processing)==crew);
     Check(t.FreeHammers==Math.Max(0,2-crew),"Loan pool respects crew");
     if(crew==3) Check(t.Workers.Count(w=>w.BuildTicks==360)==1,"Third helper works by hand");
@@ -1307,7 +1329,7 @@ int FoundWith(int crew)
     int ticks=0;
     while(!t.HallReady && ++ticks<400) t.Tick(.05f);
     Until(t,()=>t.FreeHammers==2);
-    Check(t.BinLimit==12 && t.Available(Good.Plank)==2 && !t.SetCrew(0,2),"One hall bill and all tools returned");
+    Check(t.PublicSlots==144 && t.Available(Good.Plank)==2 && !t.SetCrew(0,2),"One hall bill and all tools returned");
     return ticks;
 }
 int solo=FoundWith(1), pair=FoundWith(2), trio=FoundWith(3);
@@ -1320,9 +1342,9 @@ Check(team.SetCrew(1,1) && team.Workers.Count(w=>w.SiteIndex==1)==1,"Release hel
 team.Suspend(1);
 Until(team,()=>team.FreeHammers==2);
 team.Suspend(1);
-Until(team,()=>team.BinLimit==24);
-team.Stock[(int)Good.Log]=17;
-Check(team.Overflow==0 && team.Demolish(1) && team.Overflow==5 && team.Take(Good.Log,17),"Outdoor stock remains available");
+Until(team,()=>team.PublicSlots==288);
+team.SetStock(Good.Log,17);
+Check(team.Overflow==0 && team.Demolish(1) && team.Overflow==0 && team.Take(Good.Log,17),"Outdoor stock remains available");
 var recallCrew=new Town();
 recallCrew.Workers[0].Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
 recallCrew.Workers[0].Equipped=0;
@@ -1340,14 +1362,17 @@ Until(recallCrew,()=>recallCrew.Workers[borrower].Task==Work.Manual && recallCre
 Check(borrower==1 && recallCrew.Workers[1].Equipped==4 && recallCrew.Workers[1].Gear==Gear.Axe &&
     recallCrew.Workers[1].IronTool,"A loan never displaces a personal iron axe");
 var bins=new Town();
-bins.Stock[(int)Good.Plank]=5;
-bins.Stock[(int)Good.Stone]=12;
+bins.SetStock(Good.Plank,5);
+bins.SetStock(Good.Stone,bins.Available(Good.Stone)+bins.SpaceFor(Good.Stone));
 Check(bins.Place(Kind.Quarry,5,0),"Order quarry");
 Until(bins,()=>bins.Sites[1].Status=="Store full");
 SeedResearch(bins,Study.Sawing);
 Check(bins.Place(Kind.Warehouse,-5,0),"Expand full bins");
-Until(bins,()=>bins.Available(Good.Stone)>12);
-Check(bins.BinLimit==24,"Warehouse restarts production");
+Until(bins,()=>bins.PublicSlots==288 && bins.Sites[1].Status!="Store full");
+Check(bins.PublicSlots==288 && bins.Sites[1].Status=="Well stocked","Spare room does not demand endless work");
+bins.Prioritize(1);
+int stoneBefore=bins.Available(Good.Stone);
+Until(bins,()=>bins.Available(Good.Stone)>stoneBefore);
 Console.WriteLine("Passed construction crews, tool returns, capacity and overflow.");
 
 var project=new Town();
@@ -1381,12 +1406,12 @@ project.Tick(1.5f);
 Check(plot.Complete && project.Available(Good.Plank)==2,"Finish remaining work without another plank");
 
 var masonry=new Town();
-masonry.Stock[(int)Good.Stone]=1;
+masonry.SetStock(Good.Stone,1);
 Check(masonry.Place(Kind.Bakery,5,4),"Order a bakery with insufficient stone");
 Until(masonry,()=>masonry.Sites[1].Stones==1);
 masonry.Tick(10);
 Check(masonry.Sites[1].Stage==0 && masonry.Sites[1].Planks==1,"Missing stone holds the plot");
-masonry.Stock[(int)Good.Stone]++;
+masonry.SetStock(Good.Stone,masonry.Available(Good.Stone)+1);
 Until(masonry,()=>masonry.Carried(Good.Stone)==1);
 Check(masonry.Sites[1].Stage==0 && masonry.Sites[1].Stones==1,"Stone in transit cannot count");
 Until(masonry,()=>masonry.Sites[1].Stage==1);
@@ -1431,7 +1456,7 @@ Console.WriteLine("Passed analog turns, braking, obstacles, bridge, recovery and
 {
     var t=new Town();
     t.Appoint(1);
-    t.Stock[(int)Good.Bread]=1;
+    t.SetStock(Good.Bread,1);
     foreach(var w in t.Workers) w.Task=Work.Rest;
     t.Bridges.Add(0);
     Check(!t.SendHero(0,1) && t.Available(Good.Bread)==1,"No free hero");
@@ -1457,7 +1482,7 @@ moodTown.Tick(3*Town.DaySeconds);
 Check(moodTown.Workers.Count==8,"Three full dawns to intervene");
 Check(moodTown.Workers[2].Warnings==3 && moodTown.Happiness(moodTown.Workers[2])==0,"Warn after each cold, hungry night");
 var rescued=JsonSerializer.Deserialize<Town>(Save(moodTown),options);
-rescued.Stock[(int)Good.Bread]=4;
+rescued.SetStock(Good.Bread,4);
 foreach(int x in new[]{-10,-5,5,11}) rescued.Sites.Add(new Site {Kind=Kind.Cottage,X=x,Complete=true});
 rescued.Tick(Town.DaySeconds);
 Check(rescued.Workers.Count==8 && rescued.Workers.All(w=>w.Warnings==0 && rescued.Happiness(w)==100),"Supper and housing avert departure");
@@ -1539,7 +1564,7 @@ Check(agenda.NextOrder().Site==1 && !agenda.NextOrder().Ready && agenda.NextOrde
 agenda.Suspend(1);
 Until(agenda,()=>agenda.Sites[1].Complete);
 Check(agenda.NextOrder().Project==Kind.Sawmill,"Resume next project");
-agenda.Stock[(int)Good.Plank]=0;
+agenda.SetStock(Good.Plank,0);
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("plank"),"Explain missing timber");
 agenda.DayTick=Town.NightTick;
 Check(!agenda.NextOrder().Ready && agenda.NextOrder().Detail.Contains("morning"), "No night construction orders");
@@ -1572,10 +1597,10 @@ Check(!week.NextOrder().Ready && week.NextOrder().Detail.Contains("housed"),"Cou
 int house=week.Sites.FindIndex(s=>s.Kind==Kind.Cottage);
 Check(week.Demolish(house) && week.Beds==6 && week.Workers.Count(w=>week.HomeOf(w)==null)==2, "Loss of housing is visible");
 var hungry = new Town();
-hungry.Stock[(int)Good.Bread]=2;
+hungry.SetStock(Good.Bread,2);
 hungry.Tick(Town.SupperTick/20f);
 Check(hungry.Available(Good.Bread)==0 && hungry.MealsServed==4 && hungry.Workers.Count(w=>w.MissedMeals==1)==4, "A partial meal feeds only four");
-hungry.Stock[(int)Good.Bread]=4;
+hungry.SetStock(Good.Bread,4);
 hungry.Tick(Town.DaySeconds);
 Check(hungry.Workers.All(w=>w.MissedMeals==0) && hungry.MealsServed==12, "Recover at the next supper");
 var cottage = new Town();
@@ -1621,7 +1646,7 @@ Check(home.Player==2, "One persistent personal character");
 var bagTown=EasyStart();
 var owner=bagTown.Workers[0];
 Check(owner.Slots.Length==24 && owner.ValidPack() && owner.Packed==0,"Start with a personal 24-slot backpack");
-bagTown.Stock[(int)Good.Log]=21;
+bagTown.SetStock(Good.Log,21);
 Check(bagTown.Transfer(Good.Log,true,true) && owner.Slots[0].Count==10 &&
     bagTown.Transfer(Good.Log,true,true) && bagTown.Transfer(Good.Log,true,true) &&
     owner.Slots[2].Count==1 && owner.Packed==3,"Take stacks and leave the remainder");
@@ -1632,7 +1657,7 @@ Check(!bagTown.MoveSlot(-1,4) && !bagTown.MoveSlot(24,0) && !bagTown.SelectSlot(
     !bagTown.MoveSlot(2,3,true) && !bagTown.MoveSlot(0,1),"Invalid moves refuse without mutation");
 Check(owner.Add(Good.Grain,5,true) && bagTown.MoveSlot(3,10,true) && bagTown.GiveSlot(10,true)
     && bagTown.GrainSeeds==6 && owner.Count(Good.Grain)==3,"Split fresh grain keeps seed custody");
-bagTown.Stock[(int)Good.Plank]=7;
+bagTown.SetStock(Good.Plank,7);
 bagTown.Iron=1;
 Check(bagTown.Equip(Gear.Axe) && bagTown.Upgrade() && bagTown.Equip(Gear.Pickaxe) &&
     bagTown.Equip(Gear.Hammer) && !owner.IronTool,"Keep and switch three tools");
@@ -1671,7 +1696,7 @@ var fullBag=fullTown.Workers[0];
 Check(fullBag.Add(Good.Log,230) && fullBag.Add(Good.Bread,9) && fullBag.Packed==24 &&
     fullBag.Room(Good.Bread)==1 && !fullBag.Add(Good.Bread,2) && fullBag.Count(Good.Bread)==9,
     "Full grid accepts existing stacks without partial overflow");
-fullTown.Stock[(int)Good.Bread]=4;
+fullTown.SetStock(Good.Bread,4);
 var donor=fullTown.Workers[2];
 donor.Slots[0]=new PackSlot {Tool=Gear.Axe,Count=1};
 donor.Equipped=0;
@@ -1747,7 +1772,7 @@ kit.Tick(4);
 int remaining = kit.Available(Good.Plank); // Liv may have started construction.
 Check(kit.Recycle() && !kit.Recycle() && kit.Available(Good.Plank)==remaining+1 && kit.Available(Good.Stone)==2, "Return gear materials exactly once");
 kit = EasyStart();
-kit.Stock[(int)Good.Plank]=4;
+kit.SetStock(Good.Plank,4);
 Check(kit.Equip(Gear.Hammer), "Craft hammer");
 kit.TakeCharge();
 kit.Tick(1);
@@ -1771,14 +1796,14 @@ outing.MoveTo(0,1);
 Until(outing, () => outing.AtHall);
 Check(outing.Transfer(Good.Log,false) && outing.FirSeeds==4 && outing.Available(Good.Log)==1, "Donate fresh log and seed once");
 Check(outing.Transfer(Good.Log,true) && outing.Transfer(Good.Log,false) && outing.FirSeeds==4, "No seed from exchanging a stored log");
-outing.Stock[(int)Good.Bread]=Town.PackSize*10+1;
+outing.SetStock(Good.Bread,Town.PackSize*10+1);
 for (int i=0; i<Town.PackSize; i++) Check(outing.Transfer(Good.Bread,true,true), "Fill pack");
 Check(!outing.Transfer(Good.Bread,true) && outing.Tend(-10,6,PlotKind.Fell,true)!="" && outing.Available(Good.Bread)==1, "Full pack prevents collection");
 
 var pit = EasyStart();
 Check(!pit.HeadToMine(), "Need a pickaxe and quarry");
 Check(pit.Equip(Gear.Pickaxe) && !pit.HeadToMine(), "No entry without a quarry");
-pit.Stock[(int)Good.Log]=3;
+pit.SetStock(Good.Log,3);
 pit.Transfer(Good.Log,true);
 pit.Transfer(Good.Log,true);
 Until(pit, () => pit.Sites.Any(s => s.Complete && s.Kind==Kind.Quarry));
@@ -1821,9 +1846,9 @@ pit.Surface();
 pit.MoveTo(0,1);
 Until(pit, () => pit.AtHall);
 Check(pit.UnloadOre() && !pit.UnloadOre() && pit.Ore==5, "Give the hall ore once");
-pit.Stock[1]=0;
+pit.SetStock(Good.Log,0);
 Check(!pit.Refine() && pit.Ore==5, "No free fuel");
-pit.Stock[1]=2;
+pit.SetStock(Good.Log,2);
 Check(pit.Refine() && pit.Ore==3 && pit.Iron==1 && pit.Available(Good.Log)==1, "Refine ore and fuel");
 Check(pit.Upgrade() && !pit.Upgrade() && pit.Iron==0 && pit.Workers[0].IronTool, "Upgrade once");
 Check(pit.HeadToMine(), "Revisit");
@@ -1858,10 +1883,10 @@ neighbours.Iron=1;
 Check(neighbours.Equip(Gear.Axe) && neighbours.Upgrade(), "Prepare iron axe for a neighbour");
 var neighbour=neighbours.Workers[3];
 var giving=neighbours.Workers[0];
-int[] beforeGift=(int[])neighbours.Stock.Clone();
+int[] beforeGift=Snapshot(neighbours);
 Check(!neighbours.ExchangeTool(0) && !neighbours.ExchangeTool(99), "Reject self and unknown neighbour");
 Check(neighbours.ExchangeTool(3) && neighbour.Gear==Gear.Axe && neighbour.IronTool &&
-    giving.Gear==Gear.None && !giving.IronTool && beforeGift.SequenceEqual(neighbours.Stock), "Give a complete tool without creating materials");
+    giving.Gear==Gear.None && !giving.IronTool && beforeGift.SequenceEqual(Snapshot(neighbours)), "Give a complete tool without creating materials");
 Check(neighbours.ExchangeTool(3) && giving.IronTool && neighbour.Gear==Gear.None, "Take back the same tool");
 neighbour.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
 neighbour.Equipped=0;
@@ -1871,7 +1896,7 @@ neighbour.Practice[(int)Gear.Axe]=Worker.Trained;
 Check(neighbours.ExchangeTool(3) && giving.Gear==Gear.Hammer && !giving.IronTool &&
     neighbour.Gear==Gear.Axe && neighbour.IronTool && neighbour.Count(Good.Grain)==1 &&
     giving.Count(Good.Stone)==1 && giving.Practice[(int)Gear.Axe]==0 &&
-    neighbour.Practice[(int)Gear.Axe]==Worker.Trained && neighbours.Stock.SequenceEqual(beforeGift),
+    neighbour.Practice[(int)Gear.Axe]==Worker.Trained && Snapshot(neighbours).SequenceEqual(beforeGift),
     "Swapping two tools keeps practice and packed goods with their owners");
 neighbour.Task=Work.Back;
 Check(!neighbours.ExchangeTool(3),"Wait for a returning neighbour to finish");
@@ -1893,7 +1918,7 @@ Until(trained,()=>apprentice.Task==Work.Idle);
 trained.Suspend(1);
 Until(trained,()=>trained.Sites[1].Complete);
 Check(apprentice.Practice[(int)Gear.Hammer]==1,"One credit for one finished building");
-trained.Stock[(int)Good.Plank]=7;
+trained.SetStock(Good.Plank,7);
 foreach(int x in new[]{-10,-15})
 {
     Until(trained,()=>apprentice.Task==Work.Idle);
@@ -1909,7 +1934,7 @@ Until(trained,()=>apprentice.Task==Work.Processing);
 Check(apprentice.WorkTicks(Gear.Hammer,80)==72 && apprentice.Timer==62 && apprentice.Practice[(int)Gear.Axe]==0, "Happy builders gain a bonus on top of trade practice across saves");
 Console.WriteLine("Passed neighbour tools and persistent training.");
 var builder = EasyStart();
-builder.Stock[(int)Good.Plank]=4;
+builder.SetStock(Good.Plank,4);
 builder.Iron=1;
 Check(builder.Equip(Gear.Hammer) && builder.Upgrade(), "Equip iron hammer before first job");
 builder.TakeCharge();
@@ -1982,10 +2007,10 @@ seedFirst.Sites[1].SowFirst=true;
 choice.Tick(.05f); seedFirst.Tick(.05f);
 Check(choice.Workers.Any(w=>w.Task==Work.Harvest) && seedFirst.Workers.Any(w=>w.Task==Work.Sow),"Crop priority changes the trip");
 var busyVillage=new Town {KeeperAwake=true};
-busyVillage.Stock[(int)Good.Bread]=1;
+busyVillage.SetStock(Good.Bread,1);
 foreach(var resident in busyVillage.Workers) resident.Task=Work.Back;
 Check(!busyVillage.OfferBread(false) && busyVillage.Available(Good.Bread)==1,"No free carrier, no charge");
-villageFarm.Stock[(int)Good.Bread]=2;
+villageFarm.SetStock(Good.Bread,2);
 Check(villageFarm.OfferBread(false) && !villageFarm.OfferBread(false) && villageFarm.Available(Good.Bread)==1 &&
     !villageFarm.Known(0,-24),"Bread travels before sight");
 var interrupted=JsonSerializer.Deserialize<Town>(Save(villageFarm),options);
@@ -1997,7 +2022,7 @@ var crossingGift=JsonSerializer.Deserialize<Town>(Save(villageFarm),options);
 Until(crossingGift,()=>crossingGift.Known(0,-24));
 Check(crossingGift.OfferingDay==1 && !crossingGift.OfferBread(false),"Only once per day");
 crossingGift.Tick(Town.DaySeconds-crossingGift.DayTick/20f+1);
-crossingGift.Stock[(int)Good.Bread]=1;
+crossingGift.SetStock(Good.Bread,1);
 crossingGift.Sites[1].Beds=new[]{Site.NeedsCare+1,Site.NeedsCare};
 crossingGift.Suspend(1);
 Check(!crossingGift.OfferBread(true),"Suspended crops cannot receive a blessing");
@@ -2159,11 +2184,11 @@ var copy = JsonSerializer.Deserialize<Town>(Save(town), options);
 town.Tick(15);
 for (int i = 0; i < 300; i++) copy.Tick(.05f);
 Check(Save(town) == Save(copy), "Mid-route save diverged");
-Until(town, () => town.Stock[(int)Good.Bread] >= 4);
+Until(town, () => town.Available(Good.Bread) >= 4);
 Check(town.Sites.All(s => s.Complete), "All workshops constructed");
 Check(town.Recipe, "Four loaves unlock biscuits");
 town.BakeBiscuits = true;
-Until(town, () => town.Stock[(int)Good.Biscuit] > 0);
+Until(town, () => town.Available(Good.Biscuit) > 0);
 var fork = new Town();
 Check(fork.BuildRoad(0,1,3,3),"First elbow");
 string oneWay=Save(fork);
@@ -2273,10 +2298,10 @@ for (int i = 0; i < 1000; i++)
 Check(salvaged.Available(Good.Plank) == 3 && salvaged.Available(Good.Stone) == 2, "Salvage arrived");
 
 var village = new Town();
-village.Stock[(int)Good.Bread] = 3;
+village.SetStock(Good.Bread,3);
 village.Tick(.05f);
 Check(!village.Recipe, "Three loaves leave recipe locked");
-village.Stock[(int)Good.Bread]++;
+village.SetStock(Good.Bread,village.Available(Good.Bread)+1);
 village.Tick(.05f);
 Check(village.Recipe && village.Available(Good.Bread)==4, "Unlock only once and keep the bread");
 village.Take(Good.Bread, 2);
@@ -2481,7 +2506,7 @@ foreach (bool roadBuilt in new[] { false, true })
     a.OffsetX = a.OffsetZ = b.OffsetX = b.OffsetZ = 0;
     b.Cargo = Good.Plank;
     b.Task = Work.Back;
-    passing.Stock[(int)Good.Plank]--;
+    passing.SetStock(Good.Plank,passing.Available(Good.Plank)-1);
     passing.TakeControl(0);
     passing.MoveTo(6, 1);
     const int ticks = 9;
@@ -2541,7 +2566,7 @@ foreach(bool paved in new[]{false,true})
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
 var stroll = EasyStart();
-// Allow the larger public stores to fill so there are spare hands to visit.
+// Surplus production should leave spare hands for social visits.
 stroll.Tick(3*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
 Town replayWalk=null;

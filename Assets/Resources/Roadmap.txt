@@ -56,7 +56,7 @@ A project can have up to three builders. The carrier who brings the last load co
 Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. Better tools shorten the work at the site, but a long walk to the hall still takes just as long.
 
 ### When production stops
-The camp has space for four of each listed good. The hall holds twelve of each. When a store fills, production of that good can wait even with an idle worker and raw materials nearby. After Efficient sawing, a warehouse adds twelve spaces per good for one plank.
+The camp holds four of each good. The hall starts with six blue chests and 144 stack slots. Open a chest to store or retrieve items. Workers spend the same supplies. Add another 24 slots for a plank. A well-stocked workshop waits at two stacks unless you prioritise it.
 
 Goods shows what changed since dawn. Choose Yesterday to compare the previous day. The last column counts supplies at the hall, on the road and held at workplaces together. A delivery moves flour without changing the total.
 

@@ -424,7 +424,7 @@ namespace Hills
                 bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
-                    $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village {town.Available(Good.Log)}/{town.BinLimit}";
+                    $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
                 Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? "Two beds" : "Village stores");
                 if(Button(x,y+98,316,gate ? "Enter "+s.Kind.ToString().ToLowerInvariant() : "Walk to door",true))
                 {
@@ -514,7 +514,7 @@ namespace Hills
             }
             if(s.Complete && s.Kind==Kind.Warehouse)
             {
-                Label(x,y+94,316,46,$"Capacity · {town.BinLimit} of each good",17,true,Gold);
+                Label(x,y+94,316,46,$"Village · {town.PublicSlots} public slots",17,true,Gold);
                 if(Button(x,y+150,316,"Inventory",true)) Open(Panel.Goods);
                 if(Button(x,y+200,316,"Demolish")) Open(Panel.Remove);
                 return;

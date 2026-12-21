@@ -113,7 +113,7 @@ namespace Hills
             if(!AtPost) return "Visit the post";
             if(buy)
             {
-                if(Available(good)>=BinLimit) return "Stores full";
+                if(SpaceFor(good)==0) return "Stores full";
                 if(Coins<price) return "Need "+(price-Coins)+" more";
             }
             else
@@ -129,7 +129,7 @@ namespace Hills
         {
             if(TradeIssue(good,buy)!="") return false;
             Coins+=(buy ? -1 : 1)*Price(good,buy);
-            Stock[(int)good]+=buy ? 1 : -1;
+            if(buy) Supply.Deposit(good,1); else Take(good,1);
             return true;
         }
     }

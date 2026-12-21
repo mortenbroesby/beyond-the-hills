@@ -1,6 +1,9 @@
 ## Delivery
-- [ ] 1. Test distinct chest custody, capacity and conservation.
-- [ ] 2. Integrate village work, trade, restore and safeguards.
-- [ ] 3. Open shared slot controls and verify both orientations.
-- [ ] 4. Update player guidance and record checks.
-- [ ] 5. Verify restocking, spare hands and free storage independently.
+- [x] 1. Test distinct chest custody, capacity and conservation.
+- [x] 2. Integrate village work, trade, restore and safeguards.
+- [x] 3. Open shared slot controls and verify both orientations.
+- [x] 4. Update player guidance and record checks.
+- [x] 5. Verify restocking, spare hands and free storage independently.
+
+## Verification
+The original public plank transfer failed before implementation. `dotnet run --project Tests -c Release` passed 53 groups. The larger bins initially eliminated visits on day four. The revised restocking check covers automatic pauses, extra production on priority, available storage, visits and replay. Mac `ValleyBuild.Mac` and `-valleyProof` passed at [390×844](../../../captures/VillageStores.png) and [844×390](../../../captures/PublicChestWide.png), including exchange, same-build restore and foreign-build rejection. Physical phone acceptance remains open.
