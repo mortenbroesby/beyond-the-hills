@@ -394,6 +394,7 @@ namespace Hills
                 "bread-shift" => (800,1802),
                 "fields" => (549,556),
                 "nearby" => (556,562),
+                "interior-work" => (0,10),
                 "interiors" => (0,82),
                 "troll-cave" => (562,575),
                 "crew" => (389,393),
@@ -506,6 +507,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "orientation" => CheckOrientation(frame),
                     "bread-shift" => CheckBreadShift(frame-800),
+                    "interior-work" => CheckInteriorWork(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)
                 };

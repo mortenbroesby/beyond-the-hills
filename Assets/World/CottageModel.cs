@@ -40,6 +40,12 @@ namespace Hills
             // A contrasting plinth marks the exact reserved rectangle from any bearing.
             Block(0,.01f,0,1.49f,.026f,.99f,Masonry(kind)?Iron:Tar);
             Block(0,.027f,0,1.43f,.018f,.93f,Masonry(kind)?Slate:RoomColours(room).trim);
+            return Join("Station plinth");
+        }
+
+        internal Mesh RoomEquipment(RoomVisit room)
+        {
+            Kind kind=room.House.Kind;
             if(Workshop(kind)) WorkshopStation(kind);
             else LifeStation(kind,room.Merchant);
             return Join("Permanent work area");

@@ -216,6 +216,7 @@ namespace Hills
                 selectedFurniture>=0 && !editable ? "Private · Empty before changing or removing" :
                 selectedFurniture>=0 ? (bed ? "Bed" : "Private · Villagers leave these items here") : !still ? "Walking" :
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
+                world.RoomActivity!=null ? world.RoomActivity :
                 house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · {house.Status}" :
                 house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/1 · {house.Status}" :
                 house.HasStore ? "Blue · Public     Red · Private" :

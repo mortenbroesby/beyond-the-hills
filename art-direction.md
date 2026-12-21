@@ -115,6 +115,8 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 | 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
 | 13×11 | [Hall](captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
 
+Inside a working room, leave space on the plinth for the actual worker. Use the same clothes and face as outdoors. Keep the [oven cold](captures/Interiors/IdleBakery.png) between batches. During [baking](captures/Interiors/BakerAtWork.png) the moving pin and fire share the village clock. With reduced motion, keep the worker, fire and name visible in a steady pose.
+
 The [portrait hut](captures/Interiors/HutPortrait.png) and [hall placement view](captures/Interiors/Placement.png) show the scale difference relative to Runa. The player scenario `interiors` checks all floor centres at four bearings for each room.
 
 ## First interaction

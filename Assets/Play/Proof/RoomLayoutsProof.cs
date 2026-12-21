@@ -6,6 +6,106 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckInteriorWork(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginValley(false);
+                town.Trees.Clear();
+                var oven=new Site { Kind=Kind.Bakery,Complete=true,X=-4,Z=-1 };
+                town.Sites.Add(oven);
+                town.SetStock(Good.Flour,1);
+                var runa=town.Workers[town.Controlled];
+                runa.X=oven.GateX;
+                runa.Z=oven.GateZ;
+                EnterRoom(oven);
+                if(visit==null || world.BenchProof.hot || world.BenchProof.staffed)
+                    throw new Exception("Idle oven");
+                toast="";
+                Shot("IdleBakery");
+            }
+            else if(step==2)
+            {
+                var oven=visit.House;
+                for(int n=0;n<600 && town.InsideAtWork(oven)==null;n++) town.Tick(.05f);
+                reduced=false;
+                Advance(.05f);
+                var baker=town.InsideAtWork(oven);
+                var active=world.BenchProof;
+                if(baker==null || !active.hot || !active.staffed || !world.RoomActivity.Contains(baker.Name))
+                    throw new Exception("Baker missing "+oven.Status);
+                paused=true;
+                Advance(.1f);
+                paused=false;
+                if(active!=world.BenchProof) throw new Exception("Paused oven moved");
+                reduced=true;
+                Advance(.1f);
+                reduced=false;
+                if(active!=world.BenchProof) throw new Exception("Reduced oven moved");
+                Advance(.13f);
+                if(active.pin==world.BenchProof.pin || active.flame==world.BenchProof.flame)
+                    throw new Exception("Static oven");
+                Shot("BakerAtWork0");
+            }
+            else if(step<=5)
+            {
+                world.TurnRoom(1);
+                Advance(.1f);
+                Shot("BakerAtWork"+(step-2));
+            }
+            else if(step==6)
+            {
+                for(int n=0;n<400 && town.InsideAtWork(visit.House)!=null;n++) town.Tick(.05f);
+                Advance(.05f);
+                if(world.BenchProof.hot || world.BenchProof.staffed || world.RoomActivity!=null)
+                    throw new Exception("Oven still occupied");
+                Back();
+                SeedStudy(Study.Metalworking);
+                town.SetStock(Good.Log,1);
+                var kiln=new Site { Kind=Kind.Kiln,Complete=true,X=-7,Z=4 };
+                town.Sites.Add(kiln);
+                if(!town.OrderBatch(town.Sites.IndexOf(kiln))) throw new Exception("Order kiln batch");
+                var runa=town.Workers[town.Controlled];
+                runa.X=kiln.GateX;
+                runa.Z=kiln.GateZ;
+                EnterRoom(kiln);
+                if(visit==null || world.BenchProof.hot) throw new Exception("Cold kiln");
+                for(int n=0;n<600 && town.InsideAtWork(kiln)==null;n++) town.Tick(.05f);
+                Advance(.05f);
+                if(!world.BenchProof.hot || !world.BenchProof.staffed) throw new Exception("Kiln "+kiln.Status);
+                Shot("KilnAtWork");
+            }
+            else if(step==7)
+            {
+                town.Suspend(town.Sites.IndexOf(visit.House));
+                Advance(.05f);
+                if(world.BenchProof.hot || world.BenchProof.staffed) throw new Exception("Suspended kiln");
+                Back();
+                var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
+                town.Sites.Add(mill);
+                mill.Stores[(int)Good.Log]=1;
+                town.SetStock(Good.Plank,0);
+                var runa=town.Workers[town.Controlled];
+                runa.X=mill.GateX;
+                runa.Z=mill.GateZ;
+                for(int n=0;n<600 && town.InsideAtWork(mill)==null;n++) town.Tick(.05f);
+                EnterRoom(mill);
+                Advance(.05f);
+                if(visit==null || !world.BenchProof.staffed || world.BenchProof.hot)
+                    throw new Exception("Re-enter active sawmill "+mill.Status);
+                Shot("SawAtWork");
+            }
+            else
+            {
+                Back();
+                Debug.Log("VALLEY live bakery, kiln and sawmill passed");
+                return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         // Independent camera and picking sweep. Gameplay entry and saved storage
         // are exercised through the actual inspectors in CheckNearbyDoors.
         ProofAction CheckInterior(int step)
