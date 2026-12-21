@@ -229,7 +229,7 @@ namespace Hills
             LessonPage=0;
         }
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
-            Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown) &&
+            Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown && s.NextEmpty()>=0) &&
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";

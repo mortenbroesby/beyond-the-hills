@@ -82,6 +82,7 @@ ForagerChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 BreadRouteChecks.Run();
+FieldOrderChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
 SettlementChecks.Verify();
