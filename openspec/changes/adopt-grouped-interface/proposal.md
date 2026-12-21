@@ -16,3 +16,5 @@ The first flat swatches felt too plain. Compare a painted blue family with quiet
 Extend the visual comparison to the in-game village toolbar, services, stocks and workshop inspector. This is a styling study only, preserving commands and touch targets.
 
 Show an optional second row above Build in packaged comparison captures only. No new placement or spending behavior.
+
+Owner direction. Use Unity UI Toolkit throughout the game interface, delivered in batches. The approved painted blue treatment and slim dark panel become the working style. The expanded Build row remains a separate concept.

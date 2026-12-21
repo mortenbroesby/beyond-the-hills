@@ -55,3 +55,9 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Exploring the Build row
 - **WHEN** the comparison shows Build expanded
 - **THEN** the map and original bar stay in view, four shortcuts and the catalog are visible, and the proof issues no construction command
+
+### Requirement: Retained game interface
+Each migrated game screen SHALL use Unity UI Toolkit with shared visual styles and existing game commands.
+#### Scenario: Migrating a flow
+- **WHEN** a screen passes its adoption checks
+- **THEN** its older IMGUI controls are removed, the game action occurs once and closing or switching screens leaves no active hidden controls

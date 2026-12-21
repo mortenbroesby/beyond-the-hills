@@ -10,10 +10,10 @@
 - [ ] 1.8 Compare painted controls against the flat baseline at both sizes.
 - [ ] 1.9 Inspect the village HUD, services and sawmill alongside in-play Settings.
 - [ ] 1.10 Show a proof-only Build row in both orientations.
-## Following batches
+## Following Unity UI Toolkit batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
 - [ ] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.
 - [ ] 4. Building — Build catalog, placement, roads, bridges, site inspectors, crews and production. Keep costs and destructive choices explicit.
 - [ ] 5. People and goods — roster, council, daily life, food and stock reports, backpack, chests and indoor furnishings. Verify transfers and capacity.
 - [ ] 6. Progression — learning atlas, trade, contracts, expeditions, discoveries, mine, forge and specialty panels. Preserve artwork, return paths and recovery.
-- [ ] 7. Audit every panel, tooltip, notice and loading state at narrow and wide sizes. Remove superseded drawing paths and compare idle and travel costs before closing.
+- [ ] 7. Remove remaining IMGUI controls. Audit every panel, tooltip, notice and loading state at narrow and wide sizes. Remove superseded drawing paths and compare idle and travel costs before closing.
