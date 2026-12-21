@@ -6,3 +6,7 @@ First separate frame responsibilities and return transient simulation outcomes. 
 
 ## Impact
 Keep controls, artwork, camera, fixed-step order, save cadence and same-build recovery. No new runtime dependency, release, migration or visual redesign. Preserve the existing headless and packaged checks.
+
+## Second pass
+
+Retain the day strip, stocks, toolbar and common inspector controls. Separate player commands from drawing, share keyboard and pointer behavior and extract settlement decisions into independently tested policies. Compare further Unity integrations after these changes. Decisions 04, 11, 12, 27 and 28 retain pause, construction, jobs, personal control and time. No art, economy, checkpoint format or navigation changes.

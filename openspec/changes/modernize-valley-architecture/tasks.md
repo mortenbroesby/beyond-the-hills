@@ -29,3 +29,10 @@ dotnet Tests/bin/Release/net8.0/Tests.dll
 - Use the [Mac proof command](../../../README.md#build-and-check) with Unity 6000.3.31f1, separate capture folders, `-screen-fullscreen 0` and `-screen-width` / `-screen-height` at 1280×720 and 390×844. The full journey shares state across chapters. Focused runs start fresh and cannot substitute for that journey.
 - Both full Mac layouts passed on the combined code with 280 captures each, including trades and chest recovery. At 1280×720, `-valleyScenario crew`, `studies` and `residents` each exited zero with their own scenario marker. An unknown name exited one. No focused run emitted the full pass marker.
 - Staged coverage and validation use `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict` and `git diff --check origin/main`. See the implementation PR for additional Web verification. Next question is whether a small independent test benefits from a framework without adding a slower mandatory path.
+
+## Second pass · decisions 04, 11, 12, 27 and 28
+
+- [ ] 9. Record baseline and verify stable HUD bindings, toolbar and inspector behavior.
+- [ ] 10. Separate command consumption and simulation timing. Verify shortcuts, stale targets and pause.
+- [ ] 11. Extract and test independent settlement policies. Compare replay bytes.
+- [ ] 12. Verify Mac and Web controls, measure costs, record limitations and assess Unity candidates.
