@@ -76,13 +76,18 @@ async function journey(browser,phone) {
       const ctx=canvas.getContext('2d')
       ctx.drawImage(image,0,0)
       const pixels=ctx.getImageData(0,0,image.width,image.height).data
-      let count=0
-      for(let i=0;i<pixels.length;i+=4) if(pixels[i]>165 && pixels[i+1]>165) count++
-      return count
+      const letters=[]
+      for(let i=0;i<pixels.length;i+=4)
+        letters.push(pixels[i]>165 && pixels[i+1]>165)
+      return letters
     },(await region(w-228,24,66,23)).toString('base64'))
     const hero=await header()
-    const matches=async value=>Math.abs(value-await header())<value*.12
-    assert.ok(hero>0,'resident HUD')
+    const matches=async expected=>{
+      const actual=await header()
+      const ink=expected.filter(Boolean).length
+      return ink>0 && expected.filter((pixel,i)=>pixel!==actual[i]).length<ink*.2
+    }
+    assert.ok(hero.some(Boolean),'resident HUD')
     await click(phone?w/2+110:w-100,h-44)
     await snap('pack')
     const pack=await reading()

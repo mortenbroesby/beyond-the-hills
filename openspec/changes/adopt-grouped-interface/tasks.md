@@ -20,10 +20,10 @@
 
 ## Review and verification
 
-The owner preferred painted blue to the plain blue, grey-green and sandstone trials. Both stationary action styles use the original generated atlas. Switches show state through the thumb position and On or Off text. Destructive actions use muted red and still require confirmation. The unchanged five-item toolbar opens Build directly. The second row was rejected and removed from both the preview and player.
+The owner preferred painted blue to the plain blue, grey-green and sandstone trials. That trial used the original generated atlas. Switches show state through the thumb position and On or Off text. Destructive actions use muted red and still require confirmation. The unchanged five-item toolbar opens Build directly. The second row was rejected and removed from both the preview and player.
 
 - Ran the packaged Mac dialogs scenario at 390 × 844 and 1280 × 720, including the roadmap return, confirmation cancellation and disabled demolition with chest contents. Checked the menu, toolbar, services, workshop and in-game Settings in both orientations. Phone dimensions are simulated.
-- Regenerate controls with `uv run Tools/carve-controls.py`. Use the README Mac command with `-valleyScenario dialogs` to capture the adopted controls. The comparison-only drawings and palette overrides are absent from normal builds.
+- The painted atlas and its generator have been retired. Use the README Mac command with `-valleyScenario dialogs` to capture the adopted controls. The comparison-only drawings and palette overrides are absent from normal builds.
 - Batch 1 moved Settings and confirmations to UI Toolkit. Village bars and inspectors received their new artwork before the remaining screens moved.
 
 - Ordinary ValleyBuild.Web, served locally on port 8819, passed `node Tools/settings-web.cjs` with Chrome and Playwright Core. Verified five row changes, the roadmap round trip, Back, Close, desktop Escape, release outside, resize and reload. Four preferences persisted. Automatic building reset. Inspected 320 × 640 and 844 × 390. Landscape text is small. This Web input run predates the clock and parallel Runa and forestry integrations. No physical iOS test.

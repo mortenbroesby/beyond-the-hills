@@ -31,22 +31,14 @@ New valley, quit and building removal SHALL use the shared design and preserve t
 - **THEN** exactly the corresponding game command runs and hidden controls stop receiving input
 
 ### Requirement: Flat controls
-Both rendering paths SHALL keep primary and secondary actions flat.
+All Toolkit screens SHALL keep primary and secondary actions flat.
 #### Scenario: Holding a control
-- **WHEN** a player holds an primary or secondary button
+- **WHEN** a player holds a primary or secondary button
 - **THEN** the face and label remain stationary with clean edges at compact and wide sizes and releasing outside cancels activation
 
-#### Scenario: Choosing a palette
-- **WHEN** the owner compares the muted alternatives
-- **THEN** the same landing screen and grouped Settings are visible in each palette before any color is adopted
-
-#### Scenario: Panel treatment
-- **WHEN** comparing Settings within one palette
-- **THEN** the player can compare plain and decorated surrounds with identical control layout
-
-#### Scenario: Painted control study
+#### Scenario: Short and long controls
 - **WHEN** comparing a short Close action with a full-width save action
-- **THEN** both show stationary clipped ends, quiet inset shading and crisp labels without random edge wear or a raised foot
+- **THEN** both show plain stationary surfaces, fine outlines and crisp labels
 
 #### Scenario: Commands over the village
 - **WHEN** a player views resources, opens services or inspects a sawmill
