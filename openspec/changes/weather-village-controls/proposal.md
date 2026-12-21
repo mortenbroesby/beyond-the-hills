@@ -11,3 +11,5 @@ The owner selected weathered village timber, rubbed brass, worn spruce paint and
 
 ## Impact
 Decisions 26 and 27. Shared Unity controls, inventory, original reproducible textures, art guide and player evidence.
+
+Owner amendment. The flat amber and slate design in adopt-grouped-interface replaces the prior raised and moving button experiment. Keep recesses for inventory wells.

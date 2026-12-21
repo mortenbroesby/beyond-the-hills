@@ -3,3 +3,5 @@ Use one retained dialog surface for Settings and confirmations. Share frame, hea
 Retain the approved title design. Fit extra save controls beside the preferences on wide screens and below on tall screens. Keep save feedback and disabled restore states legible. Never bind a destructive default to Enter. Keep the existing confirmation guard for stored goods. Keep the fjord and location-specific backgrounds. Check the version on loading, title and Settings.
 
 Each subsequent batch needs paired captures, a normal player journey and a narrow and wide input check before moving on. Use the same materials, spacing and typography. Preserve task-specific artwork, especially the knowledge atlas. Confirm before changing the visual identity, camera, interaction model or economy. Give each batch a scoped spec before implementation.
+
+Use the shared generated atlas with clipped corners and a fine inner line. Scale only the middle horizontally. Preserve native activation, focus, selection, inventory recesses and original hit rectangles. This supersedes the earlier raised amber trial.

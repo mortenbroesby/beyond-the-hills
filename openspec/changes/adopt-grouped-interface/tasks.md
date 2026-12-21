@@ -4,6 +4,7 @@
 - [ ] 1.3 Apply New valley, Quit and removal confirmations. Verify cancellation and protected contents.
 - [ ] 1.4 Verify layout, mouse and touch, packaged proofs, version and build checks. Record captures and limitations.
 
+- [ ] 1.5 Verify matching flat amber and slate controls, stable labels and release outside.
 ## Following batches
 - [ ] 2. First visit — title actions, map selection, difficulty, character setup, tutorials and guide. Preserve the fjord, first safe walk and version.
 - [ ] 3. Everyday play — village and resident HUD, selection, actions, camera controls, alerts and hints. Keep the world clear and check first harvest with hints off.

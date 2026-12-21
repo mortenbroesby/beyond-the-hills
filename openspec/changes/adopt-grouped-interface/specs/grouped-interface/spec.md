@@ -29,3 +29,9 @@ New valley, quit and building removal SHALL use the shared design and preserve t
 #### Scenario: Confirmed choice
 - **WHEN** a permitted confirmation is explicitly activated
 - **THEN** exactly the corresponding game command runs and hidden controls stop receiving input
+
+### Requirement: Flat controls
+Both rendering paths SHALL keep primary and secondary actions flat.
+#### Scenario: Holding a control
+- **WHEN** a player holds an amber or slate button
+- **THEN** the face and label remain stationary with clean edges at compact and wide sizes and releasing outside cancels activation

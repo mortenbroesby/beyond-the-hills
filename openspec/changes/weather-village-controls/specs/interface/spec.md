@@ -8,14 +8,14 @@ The game SHALL use a consistent handcrafted finish for storage, equipment and ev
 - **WHEN** a player selects a slot or lacks a required resource
 - **THEN** selected and unavailable actions remain visually distinct and existing controls retain their targets in both orientations
 
-### Requirement: Raised primary controls
-The game SHALL carry the owner's chipped amber button direction from the landing screen through primary actions.
+### Requirement: Flat action controls
+The game SHALL carry the owner's flat amber and slate direction from the landing screen through primary actions.
 #### Scenario: Touching Play
 - **WHEN** a player holds Play or an enabled primary action
-- **THEN** its highlighted face and outlined cream label depress together while the touch area stays in place
+- **THEN** its face, label and touch area stay in place
 #### Scenario: Cancel
 - **WHEN** the player releases outside the button
-- **THEN** the face returns to rest and the action does not fire
+- **THEN** the action does not fire
 
 ### Requirement: Quiet project cards
 The Build list SHALL keep the existing equal entries, information and scroll controls while reducing repeated decoration.
