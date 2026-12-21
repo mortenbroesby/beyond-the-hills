@@ -1,0 +1,5 @@
+# Timber placement
+
+Use the existing portrait, cost, rotation and confirmation controls. For a selected valid plot add a short readout above them. Match the model via MillBank. Trial one quarter less base cutting time on water (80 to 60 ticks), before worker bonuses, with unchanged input, output, movement and construction. Show base time separately from supply distance.
+
+Use the current gate and the existing timber dispatch priorities. Show public logs when available to workshops, otherwise the eligible rack (including haul priority) or a shortage. Use grid distance between gates, not a promise of travel time or future supply. A woodcutter compares the nearest eligible mature tree by existing centre priority, accounting for claims and river access. Show the gate distance to that tree only on discovered land. Preview cannot reserve goods, assign labour or reveal unexplored resources. Retain invalid-site feedback. Compare matched mills, isolated cutting and delivered output. Defer food and mineral geography and the four-map expansion comparison to subsequent slices.
