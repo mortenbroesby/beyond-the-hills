@@ -47,3 +47,5 @@ Decisions 11, 12 and 27 keep the same construction, work and personal actions. T
 - [ ] 10. Remove the Village icon and reclaim its width. Preserve resident mode and verify the full daily report hit target.
 - [ ] 11. Replace painted controls, carved frames and recessed wells across all Toolkit flows. Retain scene and content art.
 - [ ] 12. Inspect portrait and wide captures, verify activation and state distinctions, and rerun player and browser checks.
+
+- [ ] 13. Compare fonts on paired player views. Verify the slightly softened perimeter, readable headings and unchanged actions.

@@ -15,3 +15,5 @@ Remove the village badge entirely and give its space to the title, day and time 
 ## Remaining screens
 
 The owner requested completion of batches 2–7. Replace the remaining IMGUI presentation, including guide, list input, special panels and HUD, with actual UI Toolkit elements in the existing player document. Preserve the current menu hierarchy and art. The browser bootstrap runs before Unity and remains HTML.
+
+Refine the flat version with warmer type, a little extra rounding and a clearer outer line. Keep controls stationary and preserve the original layout.

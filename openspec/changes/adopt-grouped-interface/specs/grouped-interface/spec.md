@@ -95,3 +95,7 @@ All player screens SHALL use the same simple line-based visual language.
 #### Scenario: Recognizing control states
 - **WHEN** an action is active, focused, disabled or destructive
 - **THEN** the state remains visible without displacement, raised edges or a noisy backdrop
+
+#### Scenario: Typography and panel boundaries
+- **WHEN** a player opens an overlay or reads a compact toolbar at phone or desktop size
+- **THEN** a fine warm perimeter distinguishes the overlay from the world, corners are softly rounded, and titles and actions remain legible without shrinking the targets

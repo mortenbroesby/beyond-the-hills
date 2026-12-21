@@ -29,3 +29,5 @@ Check batches in screen order using packaged captures and existing gameplay chap
 ## Owner amendment · quieter interface
 
 The supplied reference guides contrast, thin dividers, restrained teal and warm neutral strokes. Keep original icons, world models, maps, the ivory title, fjord paintings and gameplay. Use simple body type, flat UI Toolkit surfaces and small corner radii. Apply the same palette to the dialog stylesheet, toggles, action states, slots, lists and overlays. Remove ornamental atlases and retain the independent study illustration. Preserve legible labels, keyboard focus, touch targets, red destructive choices and visible active states. No new navigation or shortcuts.
+
+Compare the initial neutral sans serif with Lato Medium for actions and body text and Bree Serif for headings. Use a single warm outer stroke, slightly rounder than internal lines. Compare the same player views before and after, including long labels, dialog actions and narrow buttons. Bundle the font license.
