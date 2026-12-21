@@ -157,3 +157,9 @@ Planning checks passed on the staged proposal with `python3 Tools/check-openspec
 - Release simulation passed. Two copies of the same state had one free worker, one flour and two ovens. At 16 seconds the first oven had made two loaves by default. Work first on the second moved both loaves to that oven. No additional loaves appeared. Two closed shifts also retained partial coverage and zero output after restore.
 - Mac scenarios `chain` and `orders` passed at 390×844 and 1280×720. [Bakery 2](../../../captures/Economy/SecondOvenDays.png) made zero then two with 8/8 fed both days. That UI fixture also replenished flour and labour. Only the matched simulation isolates priority. After save and restore the [mill](../../../captures/Economy/MillDays.png) showed eight then ten flour across 251 and 288 observed seconds.
 - Village Lab compared eight Hard five-day runs against 2a. All daily fields including oven ticks matched excluding state digests. Replay verified all eight cases and five lab unit tests passed. Public WebGL, physical touch, time to diagnose and owner playtest remain open. Next trace timber and stone, with fuel to follow.
+
+## Village economy roadmap · 2b.ii
+
+- [ ] 2b.ii.1 Share workplace observation and history for timber, stone and fuel. Test deliveries, shortage, occupancy, limits, orders, output, restore and matched intervention.
+- [ ] 2b.ii.2 Link Projects to Supplies on desktop and phone, retain preview and exact workplace navigation. Recheck bread.
+- [ ] 2b.ii.3 Run replay and Village Lab comparisons, record captures and update guidance, roadmap and evidence.

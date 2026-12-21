@@ -114,3 +114,22 @@ Village SHALL compare the same food workplace across the two latest completed da
 #### Scenario: Compare safely
 - **WHEN** a player opens and closes Compare or changes workplace on phone or desktop
 - **THEN** the site and day controls remain usable and viewing the report cannot assign staff, change priorities or switch role
+
+### Requirement: Trace supply delays from Projects
+Village SHALL expose site-specific construction and fuel production, delays and two closed days from Projects while preserving the player's plan and orders.
+
+#### Scenario: An empty sawmill
+- **WHEN** a mill has no log, a porter books a rack pickup and the mill processes a batch
+- **THEN** the report distinguishes missing logs, delivery and production and separates shared logs from racks and mill inputs
+
+#### Scenario: Identify a supplier
+- **WHEN** a woodcutter has a full rack or lacks mature trees, a quarry reaches a limit or a site is suspended
+- **THEN** the selected site reports the corresponding cause and the player can open that exact supplier from management without an automatic order
+
+#### Scenario: Fuel needs an explicit order
+- **WHEN** no batch is ordered, inputs are missing, labour is busy or a batch is burning
+- **THEN** the kiln and smith distinguish those situations and record finished charcoal and iron separately from available stock through dawn and save recovery
+
+#### Scenario: Return to the plan
+- **WHEN** the player traces supplies from an unplaced plan on desktop or phone
+- **THEN** closing the trace restores the Projects page and returning to placement preserves position, rotation, resources and site count

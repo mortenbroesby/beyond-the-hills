@@ -109,3 +109,9 @@ Retain the current and previous day per existing site. The chain view shows the 
 Decisions 16–18, 20, 23 and 27. Retain one more closed bread shift with the site's existing MadeToday count at dawn. Use the existing village history for diners. Keep missing observations distinct from zero production and partial coverage visible. Count grain, flour and loaves only, excluding biscuits. Show recorded time, productive work, missing ingredients, labour waits and deliveries side by side at 1×. Do not infer causation or forecast output.
 
 Keep the selected site and relative day when toggling Compare. View site still opens the existing inspector. Use its explicit Orders or Staff controls rather than creating duplicate commands. No changes to Runa, dispatch, or previous-build compatibility.
+
+## 2b.ii · Trace construction supplies and fuel
+
+Decisions 11, 12, 16–18, 20, 23 and 27. Share the workplace clock, site selector and two closed days with bread. Observe dispatch without changing work, routes, orders or cargo. Keep bakery-only aggregates confined to the existing oven states. Count furnace output at batch completion separately from hall stock, including both charcoal pieces. Label site-local racks and mill logs separately from shared stock. A booked log route occupies its destination. Explain a full rack, absence of mature trees, missing inputs, deliberate limits, a pending worker and an idle furnace separately.
+
+Open Supplies from Projects, including a read-only placement preview. Keep the project page and plan when returning. Only allow opening the actual workplace from management, to avoid discarding a placement. Existing inspector controls issue orders. Test a real hauling intervention with the same starting stock. No new resource, balance rule, migration or resident controls.

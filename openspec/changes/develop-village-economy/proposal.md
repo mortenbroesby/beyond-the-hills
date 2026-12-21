@@ -65,3 +65,7 @@ A bakery waiting for a delivery, a named baker or storage can look equally empty
 ## 2b.i · Check a decision after dawn
 
 The player can change a bakery's orders but an early morning cannot fairly be compared with all of yesterday. Let Village compare the last two closed days at the same site alongside the village supper. Preserve the existing order controls and simulation rules. Timber, stone and fuel follow separately.
+
+## 2b.ii · Trace construction supplies and fuel
+
+A plank shortage could mean empty racks, a booked haul or a busy mill. A kiln needs logs at the hall even when the mill is supplied directly. Connect Projects to the actual woodcutters, sawmills, quarries, charcoal kilns and smiths. Show the difference between no batch requested and a blocked order. Winter heating remains stage 4.
