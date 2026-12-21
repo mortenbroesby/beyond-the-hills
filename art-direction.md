@@ -34,7 +34,7 @@ That is the order of attention. **See the work first, recognise the people next,
 
 ### Resident, menu and interface study
 
-**Player interface · 21 December 2026.** Use muted blue-green surfaces, fine warm outlines and Lato Medium labels. Use Bree Serif for larger headings. Keep the ivory title, scene art and original icons. The village day text and bar take the full space without a badge. The resident portrait stays. Keep controls stationary and reserve muted red for destructive choices. Build opens the complete catalog. Compare the [village](captures/Toolkit/Settlement.png), [inspector](captures/Toolkit/Workshop.png) and [Settings](captures/Toolkit/TitleSettings.png). See the [interface captures and checks](openspec/changes/adopt-grouped-interface/tasks.md). The [earlier studies](art/interface-study/README.md), painted buttons and decorative surrounds are historical.
+**Player interface · 21 December 2026.** Use muted blue-green surfaces, fine warm outlines and Lato Medium labels. Use Bree Serif for larger headings. Keep the ivory title, scene art and original icons. The [sky clock](README.md#reading-the-sky-clock) uses a brass rim, a moving ivory pointer and a miniature fjord. Keep the resident portrait, the high-contrast time and the phase label on [narrow screens](captures/SkyClock/Runa.png). Keep controls stationary and reserve muted red for destructive choices. Build opens the complete catalog. Compare the [village](captures/Toolkit/Settlement.png), [inspector](captures/Toolkit/Workshop.png) and [Settings](captures/Toolkit/TitleSettings.png). See the [interface captures and checks](openspec/changes/adopt-grouped-interface/tasks.md). The [earlier studies](art/interface-study/README.md), painted buttons and decorative surrounds are historical.
 
 Use the [1080p study panel](captures/Knowledge.png) to check the scholar against the painted ridge, the benefit, time left and the action. On [narrow screens](captures/KnowledgePhone.png) keep the details below the map and use a compact portrait. Compare the [main action](captures/Opening/TitlePhone.png), [project list](captures/Build.png), [inventory wells](captures/Pack.png) and [metalwork](captures/Forge.png) at their intended sizes. Generate the study backdrop with `uv run Tools/study-hills.py`. Render lettering at the display scale and keep the hit areas in logical units.
 
@@ -97,6 +97,10 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 2. Use a hidden grid for footprints, door thresholds, roof ridges, timber stacks and construction phases. Keep one ground pivot per placement. The plot, masonry, frame and finished bakery must occupy the same footprint and meet the same gate. Preserve organic roads, river bends and real elevation. The flat-axis test does not require every trail to run diagonally.
 3. Keep the same world units, assets, pose anchors and animation phase throughout zoom. Test a live delivery behind a tree and a roof, at a bank and across a slope. Check boots, hidden parts of the load, emergence, selection, panning, follow and centre. A change in height alone must not reverse the walk.
 4. Use original reusable components. Save source sheets or meshes, scale, facing, pivots, import settings and placement inputs. Automate repeatable extraction and alignment. Regenerate and place one variant without asking the owner to mask or reposition it. Review it in the game. Never use a flattened concept as terrain or a menu with invisible click targets.
+
+## Outdoor light
+
+Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](captures/SkyClock/Sunset.png) and [night](captures/SkyClock/Night.png). Grade the landscape and fog together. Preserve warm windows, readable paths and villager silhouettes. Keep menus neutral and [rooms lit](captures/SkyClock/Room.png) so the clock conveys the outside time indoors.
 
 ## Building interiors
 

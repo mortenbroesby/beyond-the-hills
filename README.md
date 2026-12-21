@@ -26,6 +26,12 @@ Tap the curved arrows or press **Q / E** with the map open and tools closed. Eac
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start as Runa** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
+### Reading the sky clock
+
+The top-left dial follows the same day as the village. The pointer travels clockwise from [dawn](captures/SkyClock/Dawn.png) on the lower left, through [noon](captures/SkyClock/Noon.png) at the top and [sunset](captures/SkyClock/Sunset.png) on the right. The crescent marks [night](captures/SkyClock/Night.png). Tap the clock to open the daily report.
+
+The time advances in ten-minute steps. Supper is at 20:00, night starts at 22:00 and the next village day starts at 03:00. Pause freezes the sky. Sleeping in a cottage takes you to the next dawn.
+
 ### Free play and tutorials
 
 You start [on foot as Runa](captures/HeroOpening.png) at the camp or hall. [Portrait view](captures/HeroOpeningPhone.png). Move with the stick or tap a destination. Tap **Village** at the top to plan construction, then **Runa** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
