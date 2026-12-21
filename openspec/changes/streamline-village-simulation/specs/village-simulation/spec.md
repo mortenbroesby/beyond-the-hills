@@ -52,3 +52,7 @@ The toolkit SHALL run the existing game simulation without Unity and produce com
 #### Scenario: Short first day
 - **WHEN** a Village experiment starts at 09:00
 - **THEN** sample only the remaining eighteen game hours, record the first supper once and use full days from day two
+
+#### Scenario: Bread misses the serving deadline
+- **WHEN** a bakery makes bread after supper
+- **THEN** the report distinguishes production and public stock one tick before serving from the completed day totals

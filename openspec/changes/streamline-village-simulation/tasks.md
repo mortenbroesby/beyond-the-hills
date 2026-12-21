@@ -34,3 +34,4 @@
 - [ ] 11. Test failures, CI smoke, clock boundaries and policy timing. Document a first-winter experiment and its limits.
 - [ ] 12. Verify an isolated recipe comparison, invalid tuning and unchanged source files.
 - [ ] 13. Verify a daylight Village start and distinguish the full-day Runa control case.
+- [ ] 14. Check the pre-supper observation against the daily ledger and verify that observing it leaves the replay unchanged.

@@ -25,3 +25,5 @@ The first seeded year showed the oven spending long periods at stock limits. To 
 ### Opening time
 
 Coordinate with the daylight opening work in #119. Name the experimental opening explicitly. A full day with Runa stationary begins at 03:00. Village at 09:00 applies the same planning choice and releases control with a quarter day elapsed and no earlier work. Advance only the remaining ticks on day one. Keep opening choice in the report so paired comparisons can distinguish the cases.
+
+Observe stock, production and completed ovens one tick before supper. Split only the ten-second batch containing the serving deadline. Compare the resulting state digests with ordinary unsplit stepping on matched cases.
