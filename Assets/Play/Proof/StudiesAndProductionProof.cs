@@ -79,7 +79,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 494:
                     if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
-                    if(!town.Place(Kind.Bakery,5,0)) throw new Exception("Bakery yard");
+                    if(!town.Place(Kind.Bakery,3,0)) throw new Exception("Bakery yard");
                     town.Sites[town.Sites.Count-1].Complete=true;
                     town.SetStock(Good.Flour,2);
                     Advance(43);

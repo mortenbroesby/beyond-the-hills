@@ -484,12 +484,12 @@ namespace Hills
                 // The front apron can be shared with a road. Refresh its
                 // ornaments when either side becomes a route.
                 // Keep the full building kind above the apron, delivery and field flags.
-                int key=stage | ((int)site.Kind<<20);
+                int key=stage | (site.Facing<<16) | ((int)site.Kind<<20);
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
-                if (RouteAt(x-1,z+1)) key|=64;
-                if (RouteAt(x+1,z+1)) key|=128;
+                if (ApronRoad(site,-1)) key|=64;
+                if (ApronRoad(site,1)) key|=128;
                 if (!site.Complete && site.Planks>0) key|=256;
                 if (!site.Complete && site.Stones>0) key|=512;
                 int beds=0;
@@ -506,7 +506,7 @@ namespace Hills
                 else { houses.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
-                houses[i]=Structure(site.Kind,x,z,stage);
+                houses[i]=Structure(site.Kind,x,z,stage,site.Facing);
                 cranks[i]=0;
                 Outfit(houses[i],site);
                 if(site.Kind==Kind.School && site.Complete)

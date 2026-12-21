@@ -15,6 +15,7 @@ namespace Hills
         ValleyWorld world;
         ValleySave saved;
         Kind blueprint;
+        int planFacing;
         int site=-1, follow=-1, page, speed=1;
         float age, nextSave, toastUntil;
         string toast="";
@@ -278,7 +279,19 @@ namespace Hills
         {
             Map(); Deselect();
             blueprint=kind;
+            planFacing=0;
             tool=Tool.Place;
+        }
+
+        void RotatePlan()
+        {
+            planFacing=(planFacing+1)%4;
+            if(target is Vector2Int cell) PreviewPlan(cell);
+        }
+
+        void PreviewPlan(Vector2Int cell)
+        {
+            world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing),planFacing);
         }
 
         void BridgeMode()
@@ -345,7 +358,7 @@ namespace Hills
             }
             if(Input.GetKeyDown(KeyCode.B)) QueueMap(MapCommand.Build);
             else if(Input.GetKeyDown(KeyCode.G)) QueueMap(MapCommand.Goods);
-            else if(Input.GetKeyDown(KeyCode.R)) QueueMap(MapCommand.Road);
+            else if(Input.GetKeyDown(KeyCode.R)) QueueMap(tool==Tool.Place ? MapCommand.RotatePlan : MapCommand.Road);
             else if(Input.GetKeyDown(KeyCode.Home)) Centre();
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) QueueMap(MapCommand.Pause);
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
@@ -620,7 +633,7 @@ namespace Hills
             {
                 var cell=target ?? Anchor(world.GroundAt(point));
                 if(Input.touchSupported && !target.HasValue) world.HidePreview();
-                else world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y));
+                else PreviewPlan(cell);
             }
         }
 
@@ -701,7 +714,8 @@ namespace Hills
             if(tool==Tool.Place)
             {
                 target=cell;
-                if(!town.CanPlace(blueprint,cell.x,cell.y)) Notice("Choose a clear yard away from gardens, buildings and water.");
+                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing))
+                    Notice(town.NearBridge(cell.x,cell.y) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
             float px=Screen.height/(2*world.Size);
@@ -750,7 +764,7 @@ namespace Hills
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
                 return;
             }
-            if(tool==Tool.Place && town.Place(blueprint,p.x,p.y)) SelectSite(town.Sites.Count-1,false);
+            if(tool==Tool.Place && town.Place(blueprint,p.x,p.y,planFacing)) SelectSite(town.Sites.Count-1,false);
         }
     }
 }

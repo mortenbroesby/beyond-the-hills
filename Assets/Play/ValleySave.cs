@@ -68,7 +68,7 @@ namespace Hills
                 foreach(var find in t.Finds)
                     if(find==null || !t.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
-                    if(s==null || !RoomVisit.Valid(s) ||
+                    if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0) || !RoomVisit.Valid(s) ||
                         s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;
