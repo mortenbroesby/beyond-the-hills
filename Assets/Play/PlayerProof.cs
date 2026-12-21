@@ -251,11 +251,62 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckHall(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                autoBuild=false;
+                BeginValley();
+                Village();
+                if(!town.HallReady || Array.IndexOf(Projects,(Kind?)Kind.Hall)>=0 || town.Place(Kind.Hall,5,0))
+                    throw new Exception("Expected one founding hall");
+                if(world.BuildPortrait(Kind.Hall)!=world.BuildChoice(Kind.Hall) ||
+                    world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery))
+                    throw new Exception("Hall or locked portrait");
+                FrameWorkshop(0,-.5f,3.55f);
+            }
+            if(step<=4)
+            {
+                if(step>1) world.Turn(1,true);
+                Shot("LongHall"+step);
+            }
+            if(step==5)
+            {
+                world.Turn(1,true);
+                SelectSite(0,true);
+                toast="";
+                if(Personal || site!=0) throw new Exception("Village hall inspector");
+                Shot("VillageHall");
+            }
+            if(step==6)
+            {
+                follow=town.Player;
+                PlayAs();
+                SelectSite(0,true);
+                if(!Personal || site!=0) throw new Exception("Personal hall inspector");
+                if(town.MoveTo(0,-2)!="") throw new Exception("Rear path");
+                Advance(12);
+                if(town.HasTarget || town.MoveTo(0,1)!="") throw new Exception("Gate path");
+                Advance(12);
+                if(!town.AtDoor(town.Sites[0])) throw new Exception("Hall entrance");
+                SelectSite(0,true);
+                toast="";
+                Shot("PersonalHall");
+            }
+            if(step==7) { Village(); Deselect(); OpenKnowledge(); Shot("HallStudies"); }
+            if(step==8) { Map(); Open(Panel.Construct); Shot("HallBuild"); }
+            if(step==9) { Map(); Open(Panel.Buildings); Shot("HallList"); }
+            return ProofAction.Hold;
+        }
+
         void SelectScenario()
         {
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "hall" => (0,10),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "forager" => (517,522),
@@ -364,7 +415,7 @@ namespace Hills
                     return;
                 }
                 if(frame==349) Back();
-                var action=RunProofFrame(++frame);
+                var action=scenario=="hall" ? CheckHall(++frame) : RunProofFrame(++frame);
                 if(action==ProofAction.Finish || frame==scenarioEnd)
                 {
                     if(playerError) throw new Exception("Unity reported an error during the player proof");

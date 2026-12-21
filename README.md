@@ -44,6 +44,8 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 | [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
 | [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
 
+Each valley has one [village hall](captures/LongHall/Front.png) at camp. Select it in [Village](captures/LongHall/Village.png) or [as Runa](captures/LongHall/Runa.png) to see the same model as in Build.
+
 On Normal and Hard you have [42 seconds at 1×](captures/PortraitCamp.png) to look around before Liv orders the hall. Choose **Build → Build at camp** to start sooner, or turn off **Automatic building** to stay at camp as long as you like. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As Runa, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish. On Relaxed, the first workshop or cottage order comes about 1 minute 24 seconds into the day on Normal and Hard, or after 42 seconds on Easy.
 
 On Hard, try [fishing](#fishing-for-supper) while Liv builds. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
