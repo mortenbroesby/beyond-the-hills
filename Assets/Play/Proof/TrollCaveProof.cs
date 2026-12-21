@@ -206,12 +206,12 @@ namespace Hills
             {
                 if(filter.name!="Giant spider") continue;
                 if(!filter.sharedMesh || (shared && shared!=filter.sharedMesh) ||
-                    !filter.GetComponent<MeshRenderer>().sharedMaterial.mainTexture)
-                    throw new Exception("Missing or duplicated spider mesh or missing texture");
+                    !filter.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color))
+                    throw new Exception("Expected a shared vertex-coloured spider mesh");
                 shared=filter.sharedMesh;
                 count++;
             }
-            if(count!=expected) throw new Exception($"Expected {expected} textured cave spiders, saw {count}");
+            if(count!=expected) throw new Exception($"Expected {expected} stylised cave spiders, saw {count}");
         }
 
         void CheckCall(string clip)

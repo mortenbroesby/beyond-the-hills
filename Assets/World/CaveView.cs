@@ -1,4 +1,3 @@
-using System.IO;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -73,26 +72,6 @@ namespace Hills
         bool entering;
         float caveStride,caveTime,caveWeight;
 
-        // Tools/giant_spider.py writes one shared mesh in Unity coordinates.
-        static Mesh GiantSpider()
-        {
-            using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("GiantSpider").bytes));
-            int count=input.ReadInt32();
-            var indices=new int[input.ReadInt32()];
-            var points=new Vector3[count];
-            var normals=new Vector3[count];
-            var uv=new Vector2[count];
-            Vector3 Point() => new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
-            for(int i=0;i<count;i++)
-            {
-                points[i]=Point();
-                normals[i]=Point();
-                uv[i]=new Vector2(input.ReadSingle(),input.ReadSingle());
-            }
-            for(int i=0;i<indices.Length;i++) indices[i]=input.ReadUInt16();
-            return new Mesh { name="Giant spider",vertices=points,normals=normals,uv=uv,triangles=indices };
-        }
-
         void BuildCave(Worker worker)
         {
             cavern=new GameObject("Beneath the ruins").transform;
@@ -142,17 +121,14 @@ namespace Hills
             for(int z=-20;z<20;z+=8)
                 Draw("Gallery",Keep(new BuildingModel().CaveHall(z)),caveStone,cavern);
             Draw("Landmarks",Keep(new BuildingModel().CaveLandmarks()),caveStone,cavern);
-            var spider=Keep(GiantSpider());
-            var shell=Keep(new Material(Resources.Load<Shader>("SpiderChitin"))
-                { mainTexture=Resources.Load<Texture2D>("SpiderShell") });
+            var spider=Keep(new BuildingModel().CaveSpider());
             for(int i=0;i<sentinels.Length;i++)
             {
                 var guard=sentinels[i]=new Sentinel();
                 var kind=TrollCave.KindAt(i);
                 if(kind==TrollCave.Species.Spider)
                 {
-                    guard.Body=Draw("Giant spider",spider,shell,cavern).transform;
-                    guard.Body.localScale=new Vector3(1.38f,1.05f,1.24f);
+                    guard.Body=Draw("Giant spider",spider,cloth,cavern).transform;
                     continue;
                 }
                 if(kind==TrollCave.Species.Warden)

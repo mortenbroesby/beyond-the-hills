@@ -7,9 +7,11 @@ namespace Hills
     {
         // Rings follow an ellipsoid. Split the facets for rock and share the skin vertices.
         void Nodule(Vector3 centre,Vector3 radius,Color colour,bool rock=false,float lean=0)
+            => Nodule(centre,radius,colour,Quaternion.Euler(0,rock?360*Roll():0,lean),rock);
+
+        void Nodule(Vector3 centre,Vector3 radius,Color colour,Quaternion rotation,bool rock=false)
         {
             int sides=rock?7:12, bands=rock?4:8;
-            var rotation=Quaternion.Euler(0,rock?360*Roll():0,lean);
             int start=vertices.Count;
             for(int j=0;j<=bands;j++)
             {
@@ -60,6 +62,47 @@ namespace Hills
             Nodule(Vector3.back*.21f,Vector3.one*.071f,Dye(0x87ed6d));
             Nodule(Vector3.back*.35f,Vector3.one*.039f,Dye(0x63c971));
             return Join("Venom");
+        }
+
+        internal Mesh CaveSpider()
+        {
+            var plum=Dye(0x714676);
+            var dusk=Dye(0x403253);
+            var ink=Dye(0x241e38);
+            var berry=Dye(0xed5546);
+            var amber=Dye(0xffbf42);
+            void Oval(float x,float y,float z,float w,float h,float d,Color colour,float tilt=0)
+                => Nodule(new Vector3(x,y,z),new Vector3(w,h,d),colour,false,tilt);
+            void Segment(Vector3 a,Vector3 b,float width,Color colour)
+                => Nodule((a+b)*.5f,new Vector3(width,width,(b-a).magnitude*.5f+.045f),
+                    colour,Quaternion.FromToRotation(Vector3.forward,b-a));
+
+            Oval(0,.64f,-.29f,.55f,.49f,.59f,plum);
+            Oval(0,.54f,.31f,.49f,.405f,.425f,dusk);
+            Oval(0,1.09f,-.31f,.14f,.065f,.21f,berry);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    float row=i-1.5f;
+                    float reach=1-.12f*Abs(row);
+                    var root=new Vector3(.29f*side,.44f,row*.26f);
+                    var knee=new Vector3(reach*.91f*side,.68f-.07f*Abs(row),row*.42f);
+                    var foot=new Vector3(reach*1.14f*side,.049f,row*.59f);
+                    Segment(root,knee,.108f,dusk);
+                    Segment(knee,foot,.101f,ink);
+                    Nodule(knee,Vector3.one*.119f,plum);
+                }
+                // Scarlet spots on the back, two wide eyes and stubby milk teeth.
+                Oval(.31f*side,.98f,-.41f,.112f,.073f,.158f,berry,-40*side);
+                Oval(.19f*side,.655f,.65f,.153f,.16f,.091f,ink);
+                Oval(.19f*side,.66f,.689f,.118f,.127f,.079f,amber);
+                Oval(.16f*side,.665f,.75f,.058f,.088f,.037f,ink);
+                Oval(.16f*side-.018f,.69f,.782f,.024f,.026f,.016f,Ivory);
+                Oval(.19f*side,.762f,.705f,.184f,.043f,.068f,ink,23*side);
+                Oval(.13f*side,.407f,.695f,.061f,.099f,.061f,Ivory,-14*side);
+            }
+            return Join("Giant spider");
         }
 
         internal Mesh TrollTorso()
