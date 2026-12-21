@@ -162,6 +162,13 @@ Equip a pickaxe before entering the troll cave. Look left near the entrance for 
 
 At the hall choose Pack, Craft, then Copper ingot. Unload your ore. Two copper ore and one hall log make one ingot. Choose Copper pick to upgrade a basic pickaxe. Keep it or exchange it with a worker at the hall. Mining swings and quarry batches take a quarter less time.
 
+### Brass grips and gold inlays
+Pack logs for the descent. The quarry offers zinc from level two and gold at level three. A gold vein lies deep in the troll cave. The trading post sells all three ores under Ores.
+
+At the hall, make brass with one copper ingot, one zinc ore and a log. A brass grip speeds up axes, hammers and pickaxes. Two gold ore and a log make a gold ingot. A gold inlay adds one ore to a full haul if there is room, or a second stone for a quarry worker to bring home.
+
+Each tool holds one fitting. Exchange it at the hall, upgrade it to iron with the fitting intact, or recycle the tool to recover the metal.
+
 ### Back at the forge
 Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron axe can fell a fir in one strike. An iron pickaxe shortens the next haul. The best use for the first piece depends on where your village is waiting.
 

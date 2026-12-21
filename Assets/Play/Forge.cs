@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum Metal { None, Copper, Iron, CopperPick, IronTool, Recycle }
+        enum Metal { None, Copper, Iron, Brass, Gold, CopperPick, IronTool, Grip, Inlay, Recycle }
         Metal metal;
         int batch;
         bool recipeDetail;
@@ -42,25 +42,27 @@ namespace Hills
                 void Entry(int index,string name,Metal action,Gear tool=Gear.None)
                 {
                     bool selected=metal==action && (action!=Metal.None || recipe.Tool==tool);
-                    if(Button(x+(index%2)*(half+6),y+32+(index/2)*83,half,name,!narrow && selected,true,16,48))
+                    if(Button(x+(index%2)*(half+6),y+27+(index/2)*49+(index/4)*27,half,name,!narrow && selected,true,16,45))
                     {
                         if(action==Metal.None) ChooseRecipe(tool);
                         else ChooseMetal(action);
                     }
                 }
-                Label(x,y,left,30,"Make a tool",17,true,Gold);
+                Label(x,y,left,26,"Tools",17,true,Gold);
                 Entry(0,"Pickaxe",Metal.None,Gear.Pickaxe);
                 Entry(1,"Axe",Metal.None,Gear.Axe);
                 Entry(2,"Hammer",Metal.None,Gear.Hammer);
                 Entry(3,"Recycle tool",Metal.Recycle);
-                Label(x,y+83,left,30,"Build or recycle",17,true,Gold);
-                Label(x,y+166,left,30,"Smelt ingots",17,true,Gold);
+                Label(x,y+125,left,26,"Ingots",17,true,Gold);
                 Entry(4,"Copper ingot",Metal.Copper);
                 Entry(5,"Iron ingot",Metal.Iron);
-                Label(x,y+249,left,30,"Upgrade in hand",17,true,Gold);
-                Entry(6,"Copper pick",Metal.CopperPick);
-                Entry(7,"Iron tool",Metal.IronTool);
-                Label(x,y+332,left,36,town.AtHall ? "At the hall forge" : "Browse anywhere · Craft at hall",15);
+                Entry(6,"Brass ingot",Metal.Brass);
+                Entry(7,"Gold ingot",Metal.Gold);
+                Label(x,y+250,left,26,"Upgrade equipped tool",17,true,Gold);
+                Entry(8,"Copper pick",Metal.CopperPick);
+                Entry(9,"Iron tool",Metal.IronTool);
+                Entry(10,"Brass grip",Metal.Grip);
+                Entry(11,"Gold inlay",Metal.Inlay);
             }
             if(!narrow || recipeDetail)
             {
@@ -121,27 +123,62 @@ namespace Hills
         void MetalDetails(float x,float y,float width)
         {
             Worker w=town.Workers[town.Controlled];
-            bool copper=metal==Metal.Copper || metal==Metal.CopperPick;
-            int bars=copper ? town.CopperIngots : town.Iron;
-            string name=copper ? "Copper" : "Iron";
-            if(metal==Metal.Copper || metal==Metal.Iron)
+            Ingot kind=metal switch {
+                Metal.Copper or Metal.CopperPick=>Ingot.Copper,
+                Metal.Brass or Metal.Grip=>Ingot.Brass,
+                Metal.Gold or Metal.Inlay=>Ingot.Gold,
+                _=>Ingot.Iron
+            };
+            bool copper=kind==Ingot.Copper;
+            int bars=town.Bars(kind);
+            string name=kind.ToString();
+            if(metal is Metal.Grip or Metal.Inlay)
             {
-                int held=copper ? w.Count(Good.Copper) : w.Ore;
-                int ore=copper ? town.Available(Good.Copper) : town.Ore;
-                int limit=town.SmeltLimit(copper);
+                bool grip=metal==Metal.Grip;
+                Fitting fit=grip ? Fitting.Brass : Fitting.Gold;
+                Label(x,y,width,38,grip ? "Brass grip" : "Gold inlay",21,true,Gold);
+                Label(x,y+43,width,63,grip ? "Axes, hammers and pickaxes\nSpend about 20% less time working." :
+                    "Pickaxes only · Extra ore on full hauls\nExtra stone per quarry batch",16);
+                Label(x,y+110,width,42,ToolName(w),18,true);
+                Label(x,y+155,width,44,$"Cost · 1 {name.ToLowerInvariant()} ingot · {bars} stored",16,true,Gold);
+                string hint=w.Fitted!=Fitting.None ? "One fitting per tool. Recycle to reclaim." :
+                    w.Gear==Gear.None || w.Gear==Gear.Lantern || (!grip && w.Gear!=Gear.Pickaxe) ?
+                    (grip ? "Equip a working tool first" : "Equip a pickaxe first") :
+                    bars==0 ? $"Choose {name} ingot to smelt one" : "Stays on the tool when exchanged";
+                Label(x,y+203,width,55,hint,15);
+                if(!town.AtHall) WalkToStores(x,y+268,width);
+                else if(Button(x,y+268,width,grip ? "Fit brass grip" : "Fit gold inlay",true,town.CanFit(fit))) town.FitTool(fit);
+                return;
+            }
+            if(metal is Metal.Copper or Metal.Iron or Metal.Brass or Metal.Gold)
+            {
+                Good raw=Town.OreFor(kind);
+                bool alloy=kind==Ingot.Brass;
+                int held=raw==Good.None ? w.Ore : w.Count(raw);
+                int ore=raw==Good.None ? town.Ore : town.Available(raw);
+                int limit=town.SmeltLimit(kind);
                 Label(x,y,width,35,name+" ingot  ·  "+bars+" stored",20,true,Gold);
-                Label(x,y+35,width,40,copper ? "Mine at the quarry or troll cave,\nor buy ore at the trading post." :
-                    "Mine at the quarry or collect ore\nfrom a fallen troll.",15);
-                Label(x,y+79,width,32,$"Hall   ·   {ore} ore   ·   {town.Available(Good.Log)} logs",17,true);
-                if(Button(x,y+114,width,$"Unload {held} "+name.ToLowerInvariant()+" ore",false,town.AtHall && held>0,16))
-                    town.UnloadOre(copper);
-                Label(x,y+166,width,37,$"{batch*2} ore + {batch} log{(batch==1 ? "" : "s")}  →  {batch} ingot{(batch==1 ? "" : "s")}",18,true,Gold);
+                string source=kind switch {
+                    Ingot.Brass=>"Smelt copper first. Find zinc at quarry\nlevel 2 or Trading post → Ores.",
+                    Ingot.Gold=>"Quarry level 3, deep in the troll cave\nor Trading post → Ores.",
+                    Ingot.Copper=>"Quarry, troll cave entrance\nor Trading post → Ores.",
+                    _=>"Mine at the quarry or collect ore\nfrom a fallen troll."
+                };
+                Label(x,y+35,width,40,source,15);
+                string stock=alloy ? $"{town.CopperIngots} copper · {ore} zinc" : $"{ore} ore";
+                int logs=town.Available(Good.Log);
+                Label(x,y+79,width,32,$"Hall · {stock} · {logs} log{(logs==1 ? "" : "s")}",16,true);
+                string input=raw==Good.None ? "iron" : raw.ToString().ToLowerInvariant();
+                if(Button(x,y+114,width,$"Unload {held} {input} ore",false,town.AtHall && held>0,16))
+                    town.UnloadOre(kind);
+                string costs=alloy ? $"{batch} copper + {batch} zinc" : $"{batch*2} ore";
+                Label(x,y+166,width,37,$"{costs} + {batch} log{(batch==1 ? "" : "s")} → {batch} ingot{(batch==1 ? "" : "s")}",alloy ? 15 : 18,true,Gold);
                 float third=(width-12)/3;
                 if(Button(x,y+211,third,"−",false,batch>1)) batch--;
                 if(Button(x+third+6,y+211,third,"+",false,batch<limit)) batch++;
                 if(Button(x+2*third+12,y+211,third,"Max",false,limit>0)) batch=limit;
                 if(!town.AtHall) WalkToStores(x,y+268,width);
-                else if(Button(x,y+268,width,"Smelt "+batch,true,batch<=limit) && town.Refine(copper,batch)) batch=1;
+                else if(Button(x,y+268,width,"Smelt "+batch,true,batch<=limit) && town.Refine(kind,batch)) batch=1;
                 return;
             }
 
@@ -173,7 +210,7 @@ namespace Hills
         {
             Worker w=town.Workers[town.Controlled];
             int logs=w.Count(Good.Log);
-            Label(x,y,width,35,$"Pack {w.Packed} / {Town.PackSize}   ·   {w.Ore} Fe   ·   {w.Count(Good.Copper)} Cu   ·   {logs} logs",17,true,Gold);
+            Label(x,y,width,35,$"Pack {w.Packed}/{Town.PackSize} · {logs} log{(logs==1 ? "" : "s")} · {town.MiningDuration/(20f*SimulationClock.ClockRate):0.##} s per swing",16,true,Gold);
             for(int i=1;i<=town.Veins.Length;i++)
             {
                 float top=y+40+(i-1)*65;
@@ -184,28 +221,29 @@ namespace Hills
                 if(here) Portrait(town.Controlled,left+10,top+2,55);
                 else Icon(left+16,top+8,43,2);
                 Label(left+62,top+3,width-(left-x)-80,28,i==1?"Upper drift":i==2?"Middle vein":"Deep seam",18,true,here?Gold:Cream);
-                Label(left+62,top+29,width-(left-x)-80,25,$"{town.Veins[i-1]} left   ·   {i} ore per haul",15);
+                Label(left+62,top+29,width-(left-x)-80,25,$"{town.Veins[i-1]} left · {i} ore before bonus",15);
             }
             bool busy=town.MiningTicks>0;
-            int leftInSeam=town.Veins[town.Depth-1];
-            bool chip=town.Depth>1 && town.MiningYield==1;
-            string detail=busy?(town.MiningCopper ? "Mining copper…" : chip ? "Chipping one piece…" : "Mining iron…") :
-                leftInSeam==0?"Seam exhausted" :
-                w.OreRoom==0 && town.CopperYield==0?"Pack full" :
-                chip?(leftInSeam<town.Depth?"Only fragments remain":"Too little space for a full haul") :
-                town.Depth==3?"Lowest level reached":"Each descent uses one packed log";
-            Label(x,y+235,width,36,detail,15,true,Gold);
-            if(busy) Box(new Rect(x+6,y+269,(width-12)*(1f-(float)town.MiningTicks/town.MiningDuration),4),Gold,2);
+            string current=town.MiningOre==Good.None ? "iron" : town.MiningOre.ToString().ToLowerInvariant();
+            string detail=busy ? $"Mining {current}…" : town.Veins[town.Depth-1]==0 ? "Seam exhausted" :
+                w.Fitted==Fitting.Gold ? "Inlay · +1 on full hauls with room" :
+                town.Depth==3 ? "All ores share the same seam" : "Zinc at level 2 · Gold at level 3";
+            Label(x,y+232,width,28,detail,15,true,Gold);
+            if(busy) Box(new Rect(x+6,y+258,(width-12)*(1f-(float)town.MiningTicks/town.MiningDuration),4),Gold,2);
             float half=width/2-3;
-            if(Button(x,y+282,half,chip ? "Chip 1 iron" : $"Iron ×{town.Depth}",true,town.CanMine || town.CanChip,16))
+            void Extract(Good ore,string label,float dx,float dy,int level)
             {
-                if(chip) town.ChipOre();
-                else town.MineOre();
+                int count=town.MineYield(ore);
+                string caption=town.Depth<level ? $"{label} · Lv {level}" : count==0 ? label+(town.Veins[town.Depth-1]>0 ? " · Full" : "") :
+                    count<town.Depth ? $"Chip 1 {label}" : $"{label} ×{count}";
+                if(Button(dx,dy,half,caption,true,!busy && count>0,16)) town.StartMining(ore);
             }
-            if(Button(x+half+6,y+282,half,$"Copper ×{town.CopperYield}",true,!busy && town.CopperYield>0,16)) town.MineCopper();
-            if(Button(x,y+336,half,"Descend · 1 log",false,!busy && logs>0 && town.Depth<3,16)) town.Descend();
-            if(Button(x+half+6,y+336,half,"Surface")) { Back(); return; }
-            Label(x,y+384,width,36,busy?"Leaving stops this swing.":$"{town.MiningDuration/(20f*SimulationClock.ClockRate):0.##} s per swing · Smelt at the hall",15);
+            Extract(Good.None,"Iron",x,y+264,1);
+            Extract(Good.Copper,"Copper",x+half+6,y+264,1);
+            Extract(Good.Zinc,"Zinc",x,y+312,2);
+            Extract(Good.Gold,"Gold",x+half+6,y+312,3);
+            if(Button(x,y+361,half,"Descend · 1 log",false,!busy && logs>0 && town.Depth<3,16)) town.Descend();
+            if(Button(x+half+6,y+361,half,"Surface")) Back();
         }
     }
 }

@@ -34,11 +34,11 @@ namespace Hills
                     Shot("CopperVein");
                     Press("Mine copper");
                     Advance(.6f);
-                    if(town.Cave.CopperTicks<=0 || !Save()) throw new Exception("Save swing");
+                    if(town.Cave.ExtractionTicks<=0 || !Save()) throw new Exception("Save swing");
                     break;
                 case 3:
                     StartValley(saved);
-                    if(!paused || town.Cave.CopperTicks<=0) throw new Exception("Restore swing");
+                    if(!paused || town.Cave.ExtractionTicks<=0) throw new Exception("Restore swing");
                     paused=false;
                     Advance(4);
                     break;
@@ -71,9 +71,86 @@ namespace Hills
                     StartValley(saved);
                     if(!town.Workers[town.Adventurer].CopperTool || town.CopperIngots!=0 ||
                         town.Available(Good.Copper)!=0) throw new Exception("Recover pick");
-                    Open(Panel.Post);
-                    RefreshScreen();
+                    ShowPost();
+                    Press("Ores");
                     Shot("CopperTrade");
+                    break;
+                case 9:
+                    town.SetStock(Good.Log,2);
+                    town.SetStock(Good.Zinc,1);
+                    town.SetStock(Good.Gold,2);
+                    town.CopperIngots=1;
+                    Open(Panel.Forge);
+                    Press("Brass ingot");
+                    Shot("BrassRecipe");
+                    break;
+                case 10:
+                    Press("Smelt 1");
+                    if(narrow) Press("All recipes");
+                    Press("Brass grip");
+                    Press("Fit brass grip");
+                    if(!Save()) throw new Exception("Save grip");
+                    break;
+                case 11:
+                    StartValley(saved);
+                    if(town.Workers[town.Adventurer].Fitted!=Fitting.Brass || town.BrassIngots!=0 ||
+                        town.CopperIngots!=0) throw new Exception("Restore brass");
+                    Open(Panel.Forge);
+                    Press("Recycle tool");
+                    Press("Recycle equipped");
+                    if(town.BrassIngots!=1 || !town.Equip(Gear.Pickaxe)) throw new Exception("Reclaim brass");
+                    if(narrow) Press("All recipes");
+                    Press("Gold ingot");
+                    Shot("GoldRecipe");
+                    break;
+                case 12:
+                    Press("Smelt 1");
+                    if(narrow) Press("All recipes");
+                    Press("Gold inlay");
+                    Shot("GoldInlay");
+                    break;
+                case 13:
+                    Press("Fit gold inlay");
+                    if(!Save()) throw new Exception("Save inlay");
+                    break;
+                case 14:
+                    StartValley(saved);
+                    if(town.Workers[town.Adventurer].Fitted!=Fitting.Gold || town.GoldIngots!=0 ||
+                        town.Available(Good.Log)!=0) throw new Exception("Restore gold");
+                    paused=false;
+                    town.SetPlanning(false);
+                    town.Trees.Clear();
+                    if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry plot");
+                    town.Sites[town.Sites.Count-1].Complete=true;
+                    if(!Save()) throw new Exception("Save quarry");
+                    town.SetStock(Good.Log,2);
+                    if(!town.Transfer(Good.Log,true,true)) throw new Exception("Pack two braces");
+                    if(!town.HeadToMine()) throw new Exception("Gold pick to quarry");
+                    Advance(24);
+                    break;
+                case 15:
+                    if(panel!=Panel.Mine || !Save()) throw new Exception("Enter quarry");
+                    Press("Descend · 1 log");
+                    Press("Zinc ×3");
+                    Advance(4);
+                    break;
+                case 16:
+                    if(town.Workers[town.Adventurer].Count(Good.Zinc)!=3 || !Save()) throw new Exception("Zinc yield");
+                    Press("Descend · 1 log");
+                    Shot("GoldQuarry");
+                    break;
+                case 17:
+                    Press("Gold ×4");
+                    Advance(.5f);
+                    if(!Save()) throw new Exception("Save gold swing");
+                    StartValley(saved);
+                    if(town.MiningOre!=Good.Gold) throw new Exception("Restore gold swing");
+                    paused=false;
+                    Advance(4);
+                    break;
+                case 18:
+                    if(town.Workers[town.Adventurer].Count(Good.Gold)!=4 || town.Veins[2]!=15)
+                        throw new Exception("Gold yield");
                     break;
             }
             return ProofAction.Hold;

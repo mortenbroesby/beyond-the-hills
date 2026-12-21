@@ -93,13 +93,14 @@ namespace Hills
 
             WalkControls();
             var enemy=c.Enemy;
-            bool copper=enemy==null && c.Outcrop>=0;
+            var ore=c.VeinOre;
+            bool vein=enemy==null && c.Outcrop>=0;
             Worker hero=town.Workers[town.Adventurer];
             bool full=enemy==null && !c.AtVault && c.Ore!=null && town.Workers[town.Adventurer].OreRoom<2;
             string hint=paused ? "Paused · Resume when ready" :
-                copper ? c.CopperTicks>0 ? "Mining copper · Move to stop" :
-                hero.Gear!=Gear.Pickaxe ? "Copper · Equip a pickaxe before entering" :
-                hero.Room(Good.Copper)<2 ? "Free space for two copper ore" : "Copper vein · 2 ore for one ingot" :
+                vein ? c.ExtractionTicks>0 ? $"Mining {ore} · Move to stop" :
+                hero.Gear!=Gear.Pickaxe ? $"{ore} · Equip a pickaxe before entering" :
+                hero.Room(ore)<2 ? $"Free space for two {ore} ore" : $"{ore} vein · {town.CaveYield} ore" :
                 full ? "Pack full · You can return for ore" : c.Hint;
             if(!c.CanChallenge || paused) offeringWager=false;
             if(enemy!=null && !paused) hint=$"{enemy.Name} {enemy.Health}/{enemy.Maximum}   ·   "+hint;
@@ -107,11 +108,11 @@ namespace Hills
             HudPanel(x,86,374,32);
             Label(x,86,374,31,hint,15,true,enemy?.Windup>0 ? new Color32(255,172,140,255) : Cream);
             float right=W-14;
-            if(copper)
+            if(vein)
             {
-                if(Button(right-144,y,144,c.CopperTicks>0 ? "Mining…" : "Mine copper",true,
-                    !paused && c.Ready && hero.Gear==Gear.Pickaxe && hero.Room(Good.Copper)>=2,17,58))
-                    town.MineCaveCopper();
+                if(Button(right-144,y,144,c.ExtractionTicks>0 ? "Mining…" : "Mine "+ore.ToString().ToLowerInvariant(),true,
+                    !paused && c.Ready && hero.Gear==Gear.Pickaxe && hero.Room(ore)>=2,17,58))
+                    town.MineCaveOre();
                 return;
             }
             if(c.CanChallenge && !paused)
