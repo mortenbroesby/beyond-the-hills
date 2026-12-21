@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Giant spider appearance
-Both side passages SHALL use the same textured giant spider with a dark shell, red markings and visible fangs.
+Both side passages SHALL use the same textured giant spider with a dark shell, eight legs, red markings and visible fangs.
 #### Scenario: Approaching the spider
 - **WHEN** Runa enters spitting range
 - **THEN** the spider faces the target with the existing hiss and visible danger circle

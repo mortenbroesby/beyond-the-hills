@@ -4,7 +4,7 @@ The owner wants a scarier spider asset. The existing spiders have rounded purple
 
 ## What Changes
 
-Replace both cave spiders with the same textured black widow model. Keep the existing encounter mechanics.
+Replace both cave spiders with the same textured giant spider model. Keep the existing encounter mechanics.
 
 ## Impact
 
