@@ -60,7 +60,7 @@ namespace Hills
                     Shot("HaulingPost");
                     return ProofAction.Hold;
                 case 515:
-                    BeginValley();
+                    BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Nursery);
@@ -97,7 +97,7 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
-                    BeginValley();
+                    BeginVillageProof();
                     town.Trees.Clear();
                     if(!town.Place(Kind.Forager,5,0)) throw new Exception("Forager hut");
                     Advance(50);

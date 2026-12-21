@@ -13,7 +13,7 @@ namespace Hills
                 case 484:
                     difficulty=Difficulty.Easy;
                     autoBuild=false;
-                    BeginValley();
+                    BeginVillageProof();
                     OpenKnowledge();
                     Shot("LockedStudies");
                     return ProofAction.Hold;
@@ -132,7 +132,7 @@ namespace Hills
                         throw new Exception("Smoked supper restore");
                     Back();
                     if(panel!=Panel.Map || site<0) throw new Exception("Return to fisher hut");
-                    BeginValley();
+                    BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))

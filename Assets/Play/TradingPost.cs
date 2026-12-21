@@ -64,7 +64,7 @@ namespace Hills
             }
             else if(!town.GuidingHero)
             {
-                if(Button(action,y+426,207,"Guide Runa",true)) MeetRuna();
+                if(Button(action,y+426,207,"Guide Runa",true)) GuideRuna();
             }
             else if(near)
             {
@@ -138,7 +138,6 @@ namespace Hills
                 paid && town.TrustedCourier && town.Survey==SurveyState.Unheard ? "New lead · Open Search at the post." :
                 paid ? "The village purse now holds "+Purse+"." :
                 !town.HallReady ? "Finish the village hall first." :
-                town.Adventurer<0 ? "Invite Runa at the trading post first." :
                 !town.GuidingHero ? "Only Runa can handle this parcel." :
                 carrying ? town.AtHall ? "Hand it over to receive payment." : "Take the parcel to the hall entrance." :
                 !town.AtPost ? "Visit the post as Runa to accept." : "Free to accept · Uses no pack slots";
@@ -155,7 +154,7 @@ namespace Hills
             }
             else if(!town.GuidingHero)
             {
-                if(Button(action,y+426,207,"Guide Runa",true)) MeetRuna();
+                if(Button(action,y+426,207,"Guide Runa",true)) GuideRuna();
             }
             else if(carrying && town.AtHall)
             {
@@ -193,14 +192,8 @@ namespace Hills
             Notice(issue=="" ? "Walking to the trading post" : issue);
         }
 
-        void MeetRuna()
+        void GuideRuna()
         {
-            if(town.Adventurer<0)
-            {
-                if(!town.InviteHero()) return;
-                world.AddFigures();
-                world.Refresh(0,true);
-            }
             follow=town.Adventurer;
             PlayAs();
             if(!Save()) Notice("Could not save your hero");
@@ -250,14 +243,14 @@ namespace Hills
                 }
             }
             Label(x+6,y+401,324,25,postReceipt!="" ? postReceipt : !here ? "Visit to trade · Village stock" :
-                hero<0 ? "Trade one per tap · Runa joins for free" : "Village stores · Trade one per tap",15,true,Gold);
+                "Village stores · Trade one per tap",15,true,Gold);
             bool playingHero=hero>=0 && town.Controlled==hero;
             if(here)
             {
-                if(Button(x+9,y+426,318,hero<0 ? "Invite Runa & play" : playingHero ? "Return to Runa" :
+                if(Button(x+9,y+426,318,playingHero ? "Return to Runa" :
                     "Guide Runa",true, size:17))
                 {
-                    if(playingHero) Back(); else MeetRuna();
+                    if(playingHero) Back(); else GuideRuna();
                 }
             }
             else
@@ -266,7 +259,7 @@ namespace Hills
                 if(Button(x+9,y+426,hero<0 ? 318 : 170,paused ? "Resume first" :
                     "Visit as "+town.Workers[visitor].Name,true,!paused,16)) VisitPost();
                 if(hero>=0 && Button(x+183,y+426,144,playingHero ? "Back" : "Guide Runa",size:16))
-                { if(playingHero) Back(); else MeetRuna(); }
+                { if(playingHero) Back(); else GuideRuna(); }
             }
         }
     }

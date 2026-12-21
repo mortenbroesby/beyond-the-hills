@@ -32,7 +32,7 @@ namespace Hills
                     chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
                     StartGuidedProof();
                     if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
-                    BeginValley();
+                    BeginVillageProof();
                     if(Personal || town.Map!=chosenValley || !Save()) throw new Exception("Village map");
                     ClearScene();
                     EnterValley();
@@ -65,7 +65,7 @@ namespace Hills
                     Debug.Log("VALLEY terrain, restore, projection and climbing passed");
                     return ProofAction.Hold;
                 case 365:
-                    StartValley();
+                    StartSettlementProof();
                     if(!town.FishFromShore()) throw new Exception("Fishing order");
                     Advance(5);
                     var fisher=town.Workers[town.Controlled];
@@ -89,7 +89,7 @@ namespace Hills
                     Shot("Fisherman");
                     return ProofAction.Hold;
                 case 367:
-                    StartValley(null,Valley.Crown);
+                    StartSettlementProof(Valley.Crown);
                     if(town.MoveTo(-116,83)!="") throw new Exception("Far journey");
                     town.Tick(150);
                     if(!town.Known(-116,83) || !town.BuildRoad(-116,83,-115,83)) throw new Exception("Distant paving");
@@ -107,7 +107,7 @@ namespace Hills
                     Shot("DistantRidge");
                     return ProofAction.Hold;
                 case 368:
-                    StartValley(mode:Difficulty.Normal);
+                    StartSettlementProof(mode:Difficulty.Normal);
                     if(world.transform.Find("Hall/Personal chest")) throw new Exception("Outdoor camp chest");
                     town.FoundHall();
                     Advance(9);
@@ -147,7 +147,7 @@ namespace Hills
                     Shot("BridgeDone");
                     return ProofAction.Hold;
                 case 372:
-                    StartValley(null,Valley.Crown);
+                    StartSettlementProof(Valley.Crown);
                     if(town.MoveTo(-12,-28)!="") throw new Exception("Beach walk");
                     Advance(28);
                     if(!town.Known(-12,-29) || !town.FishFromShore()) throw new Exception("Sea fishing");
@@ -161,7 +161,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;
                     autoBuild=false;
-                    BeginValley();
+                    BeginVillageProof();
                     Advance(40);
                     if(town.HallReady || !town.Sites[0].Suspended || town.Bridges.Count!=0 || !Save())
                         throw new Exception("Manual settlement must wait");
@@ -215,7 +215,7 @@ namespace Hills
                     if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                         throw new Exception("Hard steward opening");
                     difficulty=Difficulty.Easy;
-                    BeginValley();
+                    BeginVillageProof();
                     if(!town.HallReady || town.Bridges.Count!=1 || !town.PackedSupper || !Save())
                         throw new Exception("Easy settlement");
                     toast="";
@@ -261,7 +261,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 381:
                     autoBuild=false;
-                    BeginValley();
+                    BeginVillageProof();
                     StartTutorial(Lesson.Village);
                     if(town.Tutorial!=Lesson.Village || !town.Sites[0].Suspended) throw new Exception("Village tutorial start");
                     Shot("VillageLesson");

@@ -11,7 +11,7 @@ namespace Hills
             switch(frame)
             {
                 case 300:
-                    StartValley();
+                    StartSettlementProof();
                     Village();
                     Deselect();
                     toast="";
@@ -30,7 +30,7 @@ namespace Hills
                     Shot((crossing ? "BridgeTurn" : "VillageTurn")+(frame%4));
                     return ProofAction.Hold;
                 case 309:
-                    StartValley();
+                    StartSettlementProof();
                     world.Turn(2);
                     Shot("ReverseGate");
                     return ProofAction.Hold;
@@ -38,7 +38,7 @@ namespace Hills
                     Debug.Log("VALLEY solid hall depth, Marta eight directions and rotating timber passed");
                     return ProofAction.Hold;
                 case 311: case 312: case 313: case 314:
-                    StartValley();
+                    StartSettlementProof();
                     world.Turn(frame-311);
                     var patch=town.Finds[0];
                     world.Focus(patch.X,patch.Z);
@@ -69,7 +69,7 @@ namespace Hills
                     Debug.Log("VALLEY direct selection, interruption and harvest passed at bearing "+(frame-311));
                     return ProofAction.Hold;
                 case 315:
-                    StartValley();
+                    StartSettlementProof();
                     world.Focus(0,0);
                     zoom=world.Size=2.8f;
                     Shot("PersonalGate0");
@@ -81,7 +81,7 @@ namespace Hills
                     Shot("PersonalGate"+(frame-315));
                     return ProofAction.Hold;
                 case 320:
-                    StartValley();
+                    StartSettlementProof();
                     SuggestPlot();
                     SeedChoice(PlotKind.Sapling);
                     if(!gardenCell.HasValue || town.HasTarget || town.FirSeeds!=3 || town.GrainSeeds!=4)
@@ -193,7 +193,7 @@ namespace Hills
                     Debug.Log("VALLEY paired crops, stages, reduced motion, pack and delivery passed");
                     return ProofAction.Hold;
                 case 332:
-                    StartValley();
+                    StartSettlementProof();
                     var returner=town.Workers[town.Controlled];
                     if(!returner.Add(Good.Grain,1,true)) throw new Exception("Pack a sheaf");
                     town.MoveTo(2,3);

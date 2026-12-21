@@ -22,11 +22,11 @@ namespace Hills
                     Shot("PostPrices");
                     return ProofAction.Hold;
                 case 461:
-                    MeetRuna();
+                    GuideRuna();
                     if(!Personal || town.Adventurer<0 || town.Controlled!=town.Adventurer) throw new Exception("Runa");
                     StartValley(saved);
                     if(town.Coins!=1 || town.Adventurer<0 || town.Controlled!=town.Adventurer ||
-                        !world.HeroPortrait || town.InviteHero() || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
+                        !world.HeroPortrait || town.Workers.Count!=9 || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
                     Advance(28);
                     if(!town.AtHall) throw new Exception("Guest walk");
                     toast="";
@@ -77,7 +77,7 @@ namespace Hills
                     RequestVillage();
                     if(!Save()) throw new Exception("Village parcel save");
                     StartValley(saved);
-                    MeetRuna();
+                    GuideRuna();
                     if(!town.GuidingHero || town.Contract!=ContractState.Carrying) throw new Exception("Lost parcel");
                     WalkParcel();
                     Advance(28);
@@ -125,7 +125,7 @@ namespace Hills
                     RequestVillage();
                     if(!Save()) throw new Exception("Search checkpoint");
                     StartValley(saved);
-                    MeetRuna();
+                    GuideRuna();
                     if(town.Survey!=SurveyState.Searching) throw new Exception("Search restore");
                     return ProofAction.Hold;
                 case 476:

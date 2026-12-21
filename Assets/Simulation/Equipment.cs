@@ -25,6 +25,13 @@ namespace Hills
         }
 
         public static Town NewValley(int seed=0,Valley map=Valley.Meadow,Difficulty mode=Difficulty.Normal)
+            => CreateValley(seed,map,mode,true);
+
+        // A settlement can also be exercised independently of the player's adventure.
+        public static Town NewSettlement(int seed=0,Valley map=Valley.Meadow,Difficulty mode=Difficulty.Normal)
+            => CreateValley(seed,map,mode,false);
+
+        static Town CreateValley(int seed,Valley map,Difficulty mode,bool withHero)
         {
             var valley = new Town { Map=map, Mode=mode, LayoutSeed=seed, PackedSupper=mode!=Difficulty.Hard };
             if(mode==Difficulty.Easy) valley.Bridges.Add(valley.CrossingZ);
@@ -36,6 +43,11 @@ namespace Hills
             }
             valley.Supply.Deposit(Good.Log,valley.Definition.Logs);
             valley.Supply.Deposit(Good.Stone,valley.Definition.Stone);
+            if(withHero)
+            {
+                valley.Player=valley.Workers.Count;
+                valley.Workers.Add(new Worker { Name="Runa", Face=Worker.HeroFace, X=0, Z=1 });
+            }
             valley.OpenDay();
             valley.TakeControl(valley.Player);
             valley.SpaceWorkers(true);
