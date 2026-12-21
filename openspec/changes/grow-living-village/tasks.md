@@ -44,10 +44,10 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 4.1 Show actual inventory and carried loads along the loaf route. Verify by watching five minutes without menus on phone and desktop.
 - [x] 4.1a Replace static props with exact local stock, carriers, baking state and the four-loaf hall display.
 - [x] 4.1b Verify a five-minute menu-free shift in phone and desktop layouts and record device gaps.
-- [ ] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
-- [ ] 4.2a Match carried bread to the grip and show fresh fish at delivery.
-- [ ] 4.2b Connect timber, quarry, construction and metalworking visuals to real stock and working poses.
-- [ ] 4.2c Exercise handoffs and reduced motion in the player and compare captures.
+- [x] 4.2 Extend proven local storage, deliveries and working animations to fishing, forestry, mining, construction and smithing.
+- [x] 4.2a Match carried bread to the grip and show fresh fish at delivery.
+- [x] 4.2b Connect timber, quarry, construction and metalworking visuals to real stock and working poses.
+- [x] 4.2c Exercise handoffs and reduced motion in the player and compare captures.
 
 ## 5. Priorities and stewardship
 - [ ] 5.1 Show output, staffing and blockers. Offer separate production and hauling priorities and optional stock targets.
@@ -153,3 +153,11 @@ Decisions 12, 16, 17, 19 and 20. Spec 5e364b5 preceded implementation bf5c830. T
 - Checks compare visible goods with stock and cargo, including [flour in transit](../../../captures/CarrySack.png), [two finished loaves](../../../captures/FreshLoaves.png) and the [four-loaf hall display](../../../captures/HallLoaves.png). Separate checks cover reduced motion, a mixed recipe bench and supper consuming the final two loaves.
 - Phone-sized coverage uses the Mac player. Physical phone readability and the live release remain unverified. A worker passing the bench can briefly obscure a loaf.
 - Full Mac playthroughs at 390×844 and 844×390 also passed. All 85 OpenSpec items passed strict validation.
+
+## 4.2 evidence
+
+Decisions 12, 16, 17, 19, 20 and 27. Spec 89aa8cd preceded b2e1acb. Integrated the interior work in #106 before final poses dca3737. [Watch the village work](../../../README.md#watch-the-village-work) links the handoffs. Compare [carried bread](../../../captures/CarryLoaf.png) with the full-sized loaves on the bakery bench.
+
+- `dotnet run --project Tests -c Release` passed 70 groups on the integrated simulation. No changes to the economy, controls or saves. The fisher and quarry worker still deliver directly. The hall tray represents available fresh fish and adds no capacity.
+- Built with Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac`. At 390×844 and 1280×720, `-valleyProof <capture-directory> -valleyScenario trade-shift` passed through casting, trout pickup and delivery, chopping, log arrival, plank pickup, quarry work, stone deliveries and a complete kiln and forge order. Checks include reduced motion, actual mesh counts and no charge duplicated in hands. Both `-valleyScenario bread-shift` runs passed the smaller load and normal scale checks over five minutes of game time.
+- The first camera angle hid the catch and the hammer. Moved the tray to the left wall and aligned the worker with the anvil. Trees and neighbouring roofs can still obscure tools at some bearings. Physical phone and live web acceptance remain open. Next in 5.1, can a player spot the reason a staffed mill is idle and change the right priority?
