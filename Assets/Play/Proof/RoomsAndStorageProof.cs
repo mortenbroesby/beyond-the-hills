@@ -14,7 +14,6 @@ namespace Hills
                 case 557:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Sawing);

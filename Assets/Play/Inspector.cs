@@ -42,7 +42,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Mayor":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -54,7 +54,7 @@ namespace Hills
                 }
                 else
                 {
-                    // A steward may also hold a hut appointment.
+                    // A mayor may also hold a hut appointment.
                     string trade=follow==town.Steward && town.Profession(worker) is string role ? role+" · " : "";
                     Label(x,y+147,316,24,trade+ToolName(worker),16,true,Gold);
                     Label(x,y+170,316,25,$"Build {worker.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {worker.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {worker.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",15,true);
@@ -65,7 +65,7 @@ namespace Hills
                     return;
                 }
                 bool steward=town.Steward==follow;
-                SiteButton(steward ? MapCommand.Council : MapCommand.Appoint,x,y+200,201,steward?"Council":"Appoint steward",size:17);
+                SiteButton(steward ? MapCommand.Council : MapCommand.Appoint,x,y+200,201,steward?"Council":"Appoint mayor",size:17);
                 SiteButton(MapCommand.NextResident,x+206,y+200,110,"Next");
                 return;
             }

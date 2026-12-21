@@ -78,8 +78,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 457:
                     difficulty=Difficulty.Easy;
-                    autoBuild=false;
-                    BeginValley();
+                    BeginValley(false);
                     if(!Save()) throw new Exception("Hero checkpoint");
                     var invalidRole=ValleySave.Parse(JsonUtility.ToJson(saved));
                     invalidRole.Town.Controlled=0;

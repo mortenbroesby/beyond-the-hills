@@ -22,7 +22,7 @@ Willow Inlet has flat coastal fields and the usual starting supplies. Follow the
 ### What difficulty changes
 Easy gives you a hall, a finished bridge and the first supper. It’s a good place to watch how people move between the two banks.
 
-Normal starts with a supply camp, three planks and supper for the first night. At the default pace Liv waits 42 seconds before ordering the hall. Choose Build → Build at camp to start sooner, or pause automatic building. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
+Normal starts with a supply camp, three planks and supper for the first night. As mayor, Liv waits 42 seconds before ordering the hall. Choose Build → Build at camp to start sooner, or choose I’ll build to wait. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
 
 Hard starts at camp too, but the first meal is up to you. Fishing is possible before the hall goes up. That makes a day on the river a practical alternative to rushing through the whole chain from grain to bread.
 
@@ -33,9 +33,9 @@ As Runa you can walk into the mist, gather wild seeds, plant a grove, fish or wo
 Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Choose work lets her garden, collect wild seeds, harvest ripe crops or fish repeatedly. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
-Liv starts as steward. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. Open More → Village council to see the yard she has in mind and what she’s waiting for. Tap a site on the map or choose More → Buildings to inspect work. Looking at a proposal reserves no supplies.
+Choose Appoint mayor to put Liv in charge. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. Open Village council from Tools or More to see the yard she has in mind and what she’s waiting for. Tap a site on the map or choose More → Buildings to inspect work. Looking at a proposal reserves no supplies.
 
-Automatic building starts on. Turn it off before starting a village or later in Settings to order every building yourself. Existing jobs continue. Select Liv to check her work without interrupting her.
+Choose I’ll build to decide what to build and when. In Village council, use Appoint mayor or Take charge at any time. Existing jobs continue.
 
 ### Learning at your own pace
 Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
@@ -59,7 +59,7 @@ Two hammers are available to borrow. A builder with a personal hammer leaves bot
 The camp holds four of each good. The hall starts with six blue chests and 144 stack slots. Open a chest to store or retrieve items. Workers spend the same supplies. Add another 24 slots for a plank. A well-stocked workshop waits at two stacks unless you prioritise it.
 
 ## Making room
-Select a building in village view and choose Demolish to review its beds, workers and supplies. Empty red private chests first. A worker takes the building down in three stages. Paid materials and blue chest contents wait at the gate for collection. Runa can take unclaimed items. The hall stays and the steward waits a day before replacing that kind of building.
+Select a building in village view and choose Demolish to review its beds, workers and supplies. Empty red private chests first. A worker takes the building down in three stages. Paid materials and blue chest contents wait at the gate for collection. Runa can take unclaimed items. The hall stays and the mayor waits a day before replacing that kind of building.
 
 Goods shows what changed since dawn. Choose Yesterday to compare the previous day. The last column counts supplies at the hall, on the road and held at workplaces together. A delivery moves flour without changing the total.
 

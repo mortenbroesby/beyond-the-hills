@@ -125,7 +125,7 @@ namespace Hills
             bool settings=panel==Panel.Settings;
             bool columns=settings && playing && !narrow;
             float width=columns ? 666 : narrow ? 330 : 450;
-            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 636 : 470;
+            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 562 : 396;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
             dialogSettings.scale=unit;
@@ -193,12 +193,6 @@ namespace Hills
             Group(options,"CONTROLS");
             SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
             SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference("reverse",ref reverse));
-            Group(options,"VILLAGE");
-            SettingRow(options,"Automatic building",()=>playing ? town.Planning : autoBuild,()=>
-            {
-                if(!playing) autoBuild=!autoBuild;
-                else if(!town.SetPlanning(!town.Planning)) Notice("Choose a steward in Council.");
-            });
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;
@@ -237,7 +231,7 @@ namespace Hills
             return $"{action} {s.Kind}?\nBeds in use {residents} · Staff released {workers}\n"+
                 $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished ? " · 1 furniture set" : "")+
                 "\nWorkers haul from the gate."+
-                (town.Planning ? "\nSteward waits a day to replace it." : "");
+                (town.Planning ? "\nMayor waits a day to replace it." : "");
         }
 
         void ConfirmationContent(VisualElement body)
