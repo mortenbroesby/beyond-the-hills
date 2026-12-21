@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Goods, Bread, Roadmap, Quit, Remove, Pack, Chest, Stores, Council, Forge, Mine, Room, Rumour, Daily, Trades, Post, Knowledge, Smoking }
-        enum Tool { Inspect, Place, Road, Decorate, Bridge }
+        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -160,6 +160,7 @@ namespace Hills
         {
             Map(); Deselect();
             site=index;
+            furnitureTarget=0;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
@@ -347,9 +348,11 @@ namespace Hills
                     Study.Practice=>BuildingName(Kind.Fishery)+" unlocked · Find it in Build",
                     Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
                     Study.Smoking=>"Fish smoking · Ready at the fisher hut",
-                    Study.Nursery=>"Nursery ready · Foresters tend six firs",
+                    Study.Nursery=>"Forestry · Lodge unlocked and six firs",
                     Study.Metalworking=>"Kiln and blacksmith unlocked · Find them in Build",
-                    Study.Handcarts=>"Handcarts ready · Two logs per trip",
+                    Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
+                    Study.Joinery=>"Carpenter unlocked · Find it in Build",
+                    Study.Hospitality=>"Tavern unlocked · Find it in Build",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
             if(construction.HallCompleted)
@@ -554,6 +557,12 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(tool==Tool.Grove)
+            {
+                target=cell;
+                world.GroveGuide(cell.x,cell.y,GroveAllowed());
+                return;
+            }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(tool==Tool.Bridge)
             {
@@ -634,6 +643,11 @@ namespace Hills
         {
             if(!target.HasValue) return;
             var p=target.Value;
+            if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
+            {
+                SelectSite(site,false);
+                return;
+            }
             if(tool==Tool.Bridge && town.BuildBridge(p.y))
             {
                 Map();

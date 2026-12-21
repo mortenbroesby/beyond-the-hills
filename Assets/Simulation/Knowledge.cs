@@ -1,18 +1,19 @@
 namespace Hills
 {
-    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking }
+    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality }
 
     public partial class Town
     {
         public Study Topic;
         public int QueuedStudy=-1;
 
-        const int StudyCount=(int)Study.Metalworking+1;
+        const int StudyCount=(int)Study.Hospitality+1;
         public static Study? Prerequisite(Study topic) => topic switch
         {
             Study.Practice => null,
             Study.Smoking => Study.Milling,
-            Study.Nursery => Study.Sawing,
+            Study.Nursery or Study.Joinery => Study.Sawing,
+            Study.Hospitality => Study.Joinery,
             _ => Study.Practice
         };
 
@@ -51,6 +52,10 @@ namespace Hills
         public static Study? RequiredStudy(Kind kind) => kind switch
         {
             Kind.Fishery => Study.Practice,
+            Kind.Carpenter => Study.Joinery,
+            Kind.HaulingPost => Study.Handcarts,
+            Kind.Tavern => Study.Hospitality,
+            Kind.Forester => Study.Nursery,
             Kind.Warehouse => Study.Sawing,
             Kind.Kiln or Kind.Blacksmith => Study.Metalworking,
             _ => null

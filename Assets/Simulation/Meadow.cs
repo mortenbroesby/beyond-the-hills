@@ -11,7 +11,7 @@ namespace Hills
         public int GX, GZ;
         public PlotKind Kind;
         public float Growth;
-        public bool Ripe, Tended;
+        public bool Ripe, Tended, Birch, LodgeFir;
         public int Age;
     }
 
@@ -31,16 +31,22 @@ namespace Hills
             return null;
         }
 
-        void PlantFir(int x, int z)
+        void PlantFir(int x, int z, Site lodge=null)
         {
             FirSeeds--;
-            Trees.Add(Fir(x,z));
+            var tree=Fir(x,z);
+            tree.Birch=lodge!=null && lodge.Birch;
+            tree.LodgeFir=lodge!=null && !lodge.Birch;
+            Trees.Add(tree);
             forestryRevision++;
         }
 
         void FellFir(Worker worker, int x, int z)
         {
-            Trees.Remove(TreeAt(x,z));
+            var tree=TreeAt(x,z);
+            // The extra trunk section needs its own trip, just like salvaged timber.
+            if(tree.LodgeFir) Recoveries.Add(new Recovery { X=x, Z=z, Good=Good.Log });
+            Trees.Remove(tree);
             forestryRevision++;
             worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;
@@ -57,7 +63,7 @@ namespace Hills
             foreach (Plot tree in Trees)
                 if (!tree.Ripe)
                 {
-                    tree.Growth = ++tree.Age / (45f * 20);
+                    tree.Growth = ++tree.Age / (tree.Birch ? 450f : 900f);
                     tree.Ripe = tree.Growth >= 1;
                 }
             const int duration = 30 * 20;
@@ -160,8 +166,8 @@ namespace Hills
             if (find != null) return "Gather the wild seeds first";
             Plot tree = TreeAt(x,z);
             if (tool == PlotKind.Fell)
-                return tree == null ? "Choose a managed fir" : tree.Ripe ? null : "Fir is still growing";
-            if (tree != null) return "A fir grows here";
+                return tree == null ? "Choose a managed fir" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
+            if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
             if (tool == PlotKind.Plant && GrainSeeds <= 0) return "No grain seeds left";
             if (tool == PlotKind.Sapling && FirSeeds <= 0) return "No fir seeds left";
             if (tool == PlotKind.Sapling) return PlotIn(StepArea(x,z)) ? "Choose a clear patch" : null;

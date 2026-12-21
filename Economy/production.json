@@ -21,7 +21,11 @@
     "Warehouse":  {"name": "Warehouse", "job": "Store extra supplies", "stone": 0, "product": "None"},
     "School":     {"name": "House of Learning", "job": "Study with one villager", "stone": 0, "product": "None"},
     "Kiln":       {"name": "Charcoal kiln", "job": "Burn logs into charcoal", "stone": 1, "product": "None"},
-    "Blacksmith": {"name": "Blacksmith", "job": "Smelt ore with charcoal", "stone": 1, "product": "None"}
+    "Blacksmith": {"name": "Blacksmith", "job": "Smelt ore with charcoal", "stone": 1, "product": "None"},
+    "Carpenter":  {"name": "Carpenter", "job": "Furnish homes and inns", "stone": 0, "product": "None"},
+    "HaulingPost":{"name": "Hauling post", "job": "Direct log deliveries", "stone": 0, "product": "None"},
+    "Tavern":     {"name": "Tavern", "job": "Share a spare loaf", "stone": 1, "product": "None"},
+    "Forester":   {"name": "Forester’s lodge", "job": "Plant fir or birch", "stone": 0, "product": "None"}
   },
   "recipes": {
     "Plank":   {"input": "Log",   "amount": 1, "yield": 2, "ticks": 80},

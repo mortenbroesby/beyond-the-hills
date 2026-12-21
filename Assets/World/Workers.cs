@@ -81,8 +81,8 @@ namespace Hills
             public float Cycle, Weight;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh charge,coal,bars;
-        Mesh CarriedMesh(Worker w) => w.Metal switch {
+        Mesh charge,coal,bars,flatPack;
+        Mesh CarriedMesh(Worker w) => w.Task==Work.DeliverFurniture ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
@@ -164,6 +164,7 @@ namespace Hills
         {
             cart=Keep(new BuildingModel().Handcart());
             wheels=Keep(new BuildingModel().CartWheels());
+            flatPack=Keep(new BuildingModel().TableBundle());
             charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
             coal=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charcoal));
             bars=Keep(new BuildingModel().ForgeBundle(MetalLoad.Iron));
@@ -318,7 +319,7 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Metal!=MetalLoad.None ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Metal!=MetalLoad.None || w.Task==Work.DeliverFurniture ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
                 var facing=Quaternion.LookRotation(actor.Heading);
                 actor.Body.transform.localRotation=facing;
                 actor.Hammer.enabled=w.BorrowedHammer || (building && w.HasHammer);

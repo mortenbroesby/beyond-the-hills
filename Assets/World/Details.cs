@@ -45,7 +45,7 @@ namespace Hills
         }
 
         readonly List<Rack> racks=new List<Rack>();
-        Mesh stackedLog;
+        Mesh stackedLog,diningSet;
 
         static Vector3 RackSlot(int index)
         {
@@ -103,6 +103,13 @@ namespace Hills
                 if(site.Stage<2 && site.Planks>0) Stock(Good.Plank,-1);
                 if(site.Stage==0 && site.Stones>0) Stock(Good.Stone,1);
                 return;
+            }
+            if(site.Furnished)
+            {
+                if(!diningSet) diningSet=Keep(new BuildingModel().DiningSet());
+                // Keep the entrance and road clear, even with both apron lanes paved.
+                Draw("Table and stools",diningSet,solidSurface,house).transform.localPosition=
+                    new Vector3(-.84f,0,site.Kind==Kind.Cottage ? -.56f : -.62f);
             }
             switch(site.Kind)
             {

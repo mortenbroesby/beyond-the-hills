@@ -206,6 +206,7 @@ namespace Hills
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;
             }
+            if(tool==Tool.Grove) { GroveControls(x,y); return; }
             if(tool==Tool.Place)
             {
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y);
@@ -478,6 +479,7 @@ namespace Hills
                     "Haul · "+string.Join(", ",crew.ConvertAll(w=>w.Name)) : $"Village haulers · {crew.Count}";
                 activity+="\n"+names;
             }
+            if(s.Kind==Kind.Cottage && s.Furnished) activity="Furnished · Table and seats";
             if(s.Kind==Kind.School && s.Complete)
             {
                 int scholar=town.Scholar;
@@ -490,7 +492,8 @@ namespace Hills
                 return;
             }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
-                s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School?18:22);
+                s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
+            if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
 
             if(s.Complete && Town.Furnace(s.Kind))
             {
@@ -582,7 +585,7 @@ namespace Hills
             if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
                 s.SowFirst=!s.SowFirst;
             if(forestry && Button(x+116,y+200,200,s.Forester && town.Learned(Study.Nursery) ?
-                $"Nursery · {town.Trees.Count}/6 firs" : "Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
+                $"Forester · {town.Trees.Count} trees" : "Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
                 s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;

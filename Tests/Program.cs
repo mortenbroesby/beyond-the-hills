@@ -4,6 +4,8 @@ using System.Text.Json;
 using Hills;
 
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+TradeChecks.Run();
+ForestChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 DispatchChecks.Verify();
