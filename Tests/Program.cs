@@ -8,7 +8,8 @@ if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 {
     var t=new Town();
-    foreach(var (tick,hour,phase) in new[]{(0,3,"Morning"),(90*20,12,"Midday"),
+    foreach(var (tick,hour,phase) in new[]{(0,3,"Morning"),(60*20,9,"Morning"),
+        (80*20,11,"Midday"),(90*20,12,"Midday"),
         (Town.SupperTick,20,"Evening"),(Town.NightTick,22,"Night"),(210*20,0,"Night")})
     {
         t.DayTick=tick;
@@ -847,8 +848,9 @@ Check(!RoomVisit.Valid(restoredHouse),"Reject an invalid private tool stack");
 restoredRoom.ChestSlots[1].Count=1;
 restoredHouse.Chests[0].Cell=restoredHouse.Chests[1].Cell;
 Check(!RoomVisit.Valid(restoredHouse),"Reject duplicate private inventories");
+rooms.DayTick=90*20;
 Check(rooms.Place(Kind.Woodcutter,5,0) && !rooms.SleepUntilMorning(visit,79) && rooms.SleepUntilMorning(visit,18) &&
-    rooms.Day==2 && rooms.DayTick==0 && rooms.Sites[2].Complete && rooms.AtDoor(houseSite),"Working village at dawn");
+    rooms.Day==2 && rooms.Hour==7 && rooms.Minute==0 && rooms.Sites[2].Complete && rooms.AtDoor(houseSite),"Working village at dawn");
 visit.Remove(18);
 Check(visit.Open(37) && rooms.Beds==2,"Removing furniture preserves housing");
 foreach(var type in Enum.GetValues<Kind>())

@@ -23,7 +23,7 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                BeginValley(false);
+                BeginRunaProof(false);
                 town.PackedSupper=false;
                 town.Day=42;
                 town.DayTick=Town.DaySeconds*20-1;
@@ -100,18 +100,19 @@ namespace Hills
             {
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
-                BeginValley(false);
+                BeginRunaProof(false);
+                int morning=town.DayTick;
                 paused=true;
                 Advance(1);
-                if(town.DayTick!=0) throw new Exception("Paused clock");
+                if(town.DayTick!=morning) throw new Exception("Paused clock");
                 paused=false;
                 speed=3;
                 Advance(1);
-                if(town.DayTick!=60) throw new Exception("Fast clock "+town.DayTick);
+                if(town.DayTick!=morning+60) throw new Exception("Fast clock "+town.DayTick);
                 speed=1;
                 if(!Save()) throw new Exception("Clock save");
                 StartValley(saved);
-                if(town.DayTick!=60) throw new Exception("Clock restore");
+                if(!Personal || !town.GuidingHero || town.DayTick!=morning+60) throw new Exception("Clock restore");
                 toast="";
                 RefreshScreen();
                 SubmitButton(screen.Q<Button>("Daily"));
@@ -152,7 +153,7 @@ namespace Hills
                 int day=town.Day;
                 Advance(1);
                 if(town.Day!=day+1 || town.Hour!=3) throw new Exception("Dawn rollover");
-                BeginValley(false);
+                BeginRunaProof(false);
                 town.DayTick=Town.NightTick;
                 OpenRoom(RoomVisit.PreviewRoom(town,(int)Kind.School));
                 Shot("SkyRoom");

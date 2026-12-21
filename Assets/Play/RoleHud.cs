@@ -18,7 +18,10 @@ namespace Hills
         {
             bool replace=saved!=null;
             var valley=Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty);
+            // Start at 09:00 without simulating work before the player arrives.
+            valley.DayTick=Town.DaySeconds*20/4;
             valley.SetPlanning(mayor);
+            valley.ReleaseControl();
             StartValley(null,valley);
             if(replace) Save();
         }
@@ -57,7 +60,7 @@ namespace Hills
             },16);
             Label(x+6,y+324,width-12,28,"Change who builds under Mayor.",15,true,Cream);
             if(Button(x+12,y+364,90,"Maps",size:16)) Back();
-            if(Button(x+110,y+364,width-122,"Start as Runa",true,appointMayor.HasValue))
+            if(Button(x+110,y+364,width-122,"Start in Village",true,appointMayor.HasValue))
                 BeginValley(appointMayor.Value);
         }
 

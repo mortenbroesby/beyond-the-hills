@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You start as Runa beside eight villagers. Tap the ground to walk or use the stick. Tap Village at the top to plan buildings, then Runa to return. Select a villager to watch their work, check their mood or see their skills. Runa is the only character you steer.
+You start in Village at 09:00, whether you plan construction or appoint Liv. Tap Runa at the top to walk with the stick or tap a destination. Tap Village to return. Select a villager to watch their work, check their mood or see their skills. Runa is the only character you steer.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -135,7 +135,7 @@ Runa has a pack with 24 slots. The first six double as quick slots. Grain in Run
 Tools can change hands at the hall. An upgraded hammer stays iron when you give it away. The builder’s practice stays with the builder. Giving a good tool to a neighbour can change the pace of work long after you switch roles.
 
 ### A project of your own
-Stop within 2½ tiles of any completed village building and tap Enter. Tap a specific building to choose it. Trade from any side of the trading post or choose Enter post to meet the merchant. Workplaces have a fixed work area. Tap it to check the room size. Place chests around it and leave a path to the door. Inside a cottage you can place a bed and confirm sleep until morning. The village will keep working while you sleep.
+Stop within 2½ tiles of any completed village building and tap Enter. Tap a specific building to choose it. Trade from any side of the trading post or choose Enter post to meet the merchant. Workplaces have a fixed work area. Tap it to check the room size. Place chests around it and leave a path to the door. Inside a cottage you can place a bed and confirm sleep until 07:00 or sunrise, whichever comes later. The village will keep working while you sleep.
 
 At the camp or hall entrance, open Pack and choose My chest for 24 personal slots. Private chests inside buildings hold their own contents. Put a plank aside there and a building crew can’t take it. You can leave a tool behind to free up space, then come back for it with its upgrades intact.
 

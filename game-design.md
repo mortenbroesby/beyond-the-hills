@@ -52,13 +52,13 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Free play](README.md#free-play-and-tutorials) begins on foot as Runa. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
+[Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose [River Meadow](README.md#first-valley) and choose **I’ll build** or **Appoint mayor** before **Start as Runa**. On Normal, an appointed mayor orders the hall using one of three planks. Walk as Runa, then tap **Village** for construction or select Marta to inspect her work.
+1. Choose [River Meadow](README.md#first-valley) and choose **I’ll build** or **Appoint mayor** before **Start in Village**. On Normal, an appointed mayor orders the hall using one of three planks. Plan construction, select Marta to inspect her work or tap **Runa** to walk.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -119,6 +119,8 @@ Hard uses the same camp and workers. As a tuning trial, remove the first packed 
 Open in direct control of Runa after map and difficulty. Only Runa is directly playable. Keep Village within reach and let players inspect villagers without interrupting them. The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
 
 **One protagonist amendment · 21 December 2026.** The previous opening kept every worker playable for flexibility. The owner chose a single protagonist so players can concentrate on Runa while villagers keep working. Runa can gather, fell trees, garden and fish. Selection reveals the worker’s status and practice. Appointments and delegated scouting remain available. [Owner direction and checks](openspec/changes/guide-only-runa/tasks.md)
+
+**Daylight opening amendment · 21 December 2026.** The owner wants every new game to open on the village in daylight, including with a mayor. Runa waits at camp until selected. The opening time applies only to fresh games. [Opening rules](openspec/changes/open-village-in-daylight/design.md)
 
 **Starting hero amendment · 21 December 2026.** The overview prioritised construction and the post offered a later introduction to adventuring. The owner chose a consistent protagonist from day one. Runa begins at camp, separate from the workforce. Other villagers remain playable. [Owner direction and implementation](openspec/changes/start-as-runa/proposal.md)
 
@@ -657,7 +659,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers and [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a wooden spear, guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
