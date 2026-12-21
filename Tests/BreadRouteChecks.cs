@@ -40,6 +40,25 @@ static class BreadRouteChecks
 
     public static void Run()
     {
+        var ovens=Chain(true);
+        var oven=ovens.Sites[3];
+        Check(!ovens.Baking(oven),"Idle bakery must be cold");
+        Until(ovens,()=>ovens.Baking(oven));
+        Check(oven.Stores[(int)Good.Flour]==1 && oven.ReadyCount==0 && !ovens.Baking(ovens.Sites[2]),
+            "Flour stays in the working oven until completion");
+        var paused=Copy(ovens);
+        Check(paused.Baking(paused.Sites[3]),"Restored fire");
+        ovens.Suspend(3);
+        Check(!ovens.Baking(oven) && oven.Stores[(int)Good.Flour]==1,"Cold oven retains flour");
+        Until(paused,()=>paused.Sites[3].ReadyCount==2);
+        Check(!paused.Baking(paused.Sites[3]) && paused.Sites[3].Stores[(int)Good.Flour]==0,
+            "Two loaves replace the flour");
+        var baker=ovens.Workers[1];
+        oven.Suspended=false;
+        baker.Task=Work.Processing;
+        baker.SiteIndex=3;
+        baker.Product=Good.Biscuit;
+        Check(ovens.Baking(oven),"Biscuits also use the oven");
         foreach(bool post in new[]{false,true})
         {
             var t=Chain(post);

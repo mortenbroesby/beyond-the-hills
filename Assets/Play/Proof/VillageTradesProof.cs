@@ -7,6 +7,93 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        int shiftShots;
+        ProofAction CheckBreadShift(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                SeedStudy(Study.Handcarts);
+                if(!town.Place(Kind.Farm,0,-5) || !town.Place(Kind.Windmill,5,-4) ||
+                    !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
+                    throw new Exception("Bread shift layout");
+                foreach(var s in town.Sites) s.Complete=true;
+                town.Sites[1].Beds[0]=Site.Ripe;
+                town.PackedSupper=false;
+                town.SetStock(Good.Grain,0);
+                town.SetStock(Good.Flour,0);
+                town.SetStock(Good.Bread,0);
+                if(!town.AssignHauler(1,6)) throw new Exception("Shift staffing");
+                world.Refresh(0);
+                return ProofAction.Hold;
+            }
+            if(step==1002)
+            {
+                if(shiftShots!=511) throw new Exception("Incomplete visible shift "+shiftShots);
+                if(town.Day!=2 || town.DayTick!=200) throw new Exception("Bread shift duration");
+                // Exercise a low-stock supper as well as a shift with a full hall tray.
+                town.SetStock(Good.Bread,2);
+                town.DayTick=Town.SupperTick-1;
+                town.PackedSupper=false;
+                world.Refresh(0,true);
+                world.VerifyBreadShift(true);
+                Advance(.05f);
+                if(town.Today.Supper!=2 || town.Available(Good.Bread)!=0) throw new Exception("Empty hall shelf");
+                world.VerifyBreadShift(reduced);
+                var counter=town.Sites[3];
+                town.Suspend(3);
+                counter.Stores[(int)Good.Bread]=1;
+                counter.Stores[(int)Good.Flour]=1;
+                counter.Ready=Good.Biscuit;
+                counter.ReadyCount=1;
+                world.Refresh(0);
+                world.VerifyBreadShift(false);
+                Debug.Log("VALLEY 5000 ticks of menu-free bread production, loads and supper passed");
+                return ProofAction.Finish;
+            }
+            if(panel!=Panel.Map || site>=0 || follow>=0 || Personal) throw new Exception("Shift interrupted");
+            Advance(.25f);
+            world.VerifyBreadShift(reduced);
+            bool captured=false;
+            void Observe(int bit,bool present,string name,float x,float z,float size)
+            {
+                if(captured || !present || (shiftShots&bit)!=0) return;
+                shiftShots|=bit;
+                captured=true;
+                FrameWorkshop(x,z,size);
+                toast="";
+                Shot(name);
+            }
+            var farm=town.Sites[1];
+            var mill=town.Sites[2];
+            var bakery=town.Sites[3];
+            Observe(1,farm.ReadyCount==1,"WaitingSheaf",farm.X,farm.Z,2.1f);
+            Observe(2,mill.Stores[(int)Good.Grain]>0,"MillInput",mill.X,mill.Z,2.2f);
+            Observe(4,mill.ReadyCount>0,"WaitingFlour",mill.X,mill.Z,2.2f);
+            if((shiftShots&8)==0 && town.Baking(bakery))
+            {
+                world.Refresh(0,true);
+                world.VerifyBreadShift(true);
+                world.VerifyBreadShift(false);
+            }
+            Observe(8,town.Baking(bakery),"BusyOven",bakery.X,bakery.Z,2.65f);
+            Observe(16,bakery.ReadyCount==2,"FreshLoaves",bakery.X,bakery.Z,2.1f);
+            Observe(32,town.Available(Good.Bread)>=4,"HallLoaves",0,0,2.4f);
+            Observe(64,town.Today.Supper>0,"AfterSupper",0,0,2.4f);
+            foreach(var w in town.Workers)
+            {
+                if(w.Cargo is not (Good.Flour or Good.Bread) || w.Steps==0) continue;
+                bool flour=w.Cargo==Good.Flour;
+                var origin=flour ? mill : bakery;
+                if(Mathf.Abs(w.X-origin.X)+Mathf.Abs(w.Z-origin.Z)<(flour ? 7.1f : 2.6f)) continue;
+                Observe(flour ? 128 : 256,true,flour ? "CarrySack" : "CarryLoaf",w.X,w.Z,1.45f);
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckVillageTrades()
         {
             switch(frame)

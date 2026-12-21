@@ -170,6 +170,7 @@ namespace Hills
                 Block(x,height+.003f,.76f,.21f,.01f,.22f,Iron);
                 for(int side=-1;side<=1;side+=2)
                 {
+                    if(!cottage && side>0) continue; // Bakery pickup shelf below this window.
                     Block(w*.67f*side,.56f,Centre-d-.15f,.46f,.106f,.16f,Bark);
                     for(int i=-2;i<=2;i++)
                         Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-d-.16f,.076f,.115f,.086f,Weather(Spruce));
@@ -246,9 +247,26 @@ namespace Hills
                 var r=Quaternion.Euler(0,0,i*20);
                 Board(new Vector3(-.8f,.66f,-.6f)+r*Vector3.up*.29f,new Vector3(.105f,.15f,.102f),Weather(Bark),r);
             }
+            Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
+        }
+
+        internal Mesh OvenFire()
+        {
             for(int i=-2;i<=2;i++)
                 Block(-.8f+.074f*i,.54f,-.61f,.07f,.13f+.09f*Roll(),.042f,new Color(1,.38f,.04f,.25f));
-            Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
+            return Join("Oven fire");
+        }
+
+        internal Mesh BreadShelf()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(side*.31f,.157f,0,.083f,.314f,.33f,Bark);
+                Block(0,.32f,side*.116f,.91f,.062f,.222f,Weather(Heart));
+                Block(side*.31f,.155f,-.17f,.046f,.046f,.03f,Iron);
+            }
+            Block(0,.32f,-.232f,.94f,.074f,.033f,Pine);
+            return Join("Bread shelf");
         }
 
         internal Mesh StackedLog()
@@ -360,17 +378,6 @@ namespace Hills
                 for(int i=0;i<4;i++)
                     Block(.04f*Roll(),.041f+i*.084f,0,.76f,.078f,.34f,Weather(Heart));
                 for(int i=-1;i<=1;i+=2) Block(i*.23f,.17f,0,.023f,.35f,.35f,Bark);
-            }
-            else
-            {
-                for(int i=0;i<10;i++)
-                {
-                    var r=Quaternion.Euler(0,i*36,0);
-                    Board(r*new Vector3(0,.22f,.211f),new Vector3(.134f,.43f,.034f),Weather(Pine),r);
-                    for(int j=-1;j<=1;j+=2)
-                        Board(r*new Vector3(0,.22f+.134f*j,.233f),new Vector3(.153f,.033f,.021f),Iron,r);
-                }
-                Log(Vector3.up*.37f,Vector3.up*.41f,.206f,Ochre,Gold);
             }
             return Join("Yard "+item);
         }

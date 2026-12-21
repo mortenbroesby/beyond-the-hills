@@ -102,6 +102,59 @@ namespace Hills
             return m.Finish(crop+" "+stage);
         }
 
+        internal static Mesh Sack()
+        {
+            var m=new GrainModel();
+            Color linen=new Color32(255,244,204,255), flax=new Color32(188,151,108,255);
+            Color stripe=new Color32(44,100,136,255);
+            var y=Vector3.up;
+            m.Stem(12,(-y*.137f,.001f,flax),(-y*.135f,.14f,flax),(-y*.09f,.179f,linen),
+                (-y*.045f,.18f,linen),(-y*.043f,.181f,stripe),(-y*.01f,.181f,stripe),
+                (-y*.008f,.18f,linen),(y*.09f,.167f,linen),(y*.166f,.054f,flax),
+                (y*.17f,.061f,stripe),(y*.20f,.061f,stripe),(y*.205f,.045f,linen),
+                (y*.262f,.093f,linen),(y*.26f,.001f,flax));
+            return m.Finish("Blue striped flour sack");
+        }
+
+        internal static Mesh Baked(bool biscuit)
+        {
+            var m=new GrainModel();
+            var y=Vector3.up;
+            Color crust=new Color32(205,91,28,255), baseColour=new Color32(112,46,16,255);
+            if(biscuit)
+            {
+                for(int j=-1;j<=1;j++)
+                {
+                    var c=y*(j*.06f);
+                    m.Stem(12,(c-y*.03f,.001f,baseColour),(c-y*.028f,.16f,crust),
+                        (c+y*.022f,.16f,Honey),(c+y*.03f,.149f,Straw),(c+y*.031f,.001f,Honey));
+                }
+                for(int j=0;j<6;j++)
+                {
+                    var c=Radial(j*PI/3)*.1f+y*.092f;
+                    m.Stem(5,(c,.013f,baseColour),(c+y*.003f,.001f,baseColour));
+                }
+                return m.Finish("Oat biscuits");
+            }
+            m.Stem(16,(-y*.102f,.001f,baseColour),(-y*.10f,.13f,baseColour),
+                (-y*.046f,.16f,crust),(y*.026f,.154f,crust),(y*.10f,.103f,Honey),(y*.124f,.001f,Straw));
+            for(int i=0;i<m.points.Count;i++) m.points[i]=Vector3.Scale(m.points[i],new Vector3(1.63f,1,1));
+            for(int j=-1;j<=1;j++)
+            {
+                // Curve a pale split over the crown of the loaf.
+                int start=m.points.Count;
+                m.Stem(6,(-y*.097f,.004f,Silk),(-y*.045f,.017f,Silk),
+                    (Vector3.zero,.021f,Silk),(y*.045f,.017f,Silk),(y*.097f,.004f,Silk));
+                for(int k=start;k<m.points.Count;k++)
+                {
+                    var p=m.points[k];
+                    float x=.104f*j+p.y*.33f;
+                    m.points[k]=new Vector3(x+p.x,.13f-.67f*x*x-3.8f*p.y*p.y+p.z,p.y);
+                }
+            }
+            return m.Finish("Scored rye loaf");
+        }
+
         internal static Mesh Sheaf()
         {
             var m=new GrainModel();
