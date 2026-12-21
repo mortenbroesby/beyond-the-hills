@@ -179,6 +179,71 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckMeals(int step)
+        {
+            void Supper(int bread)
+            {
+                town.SetStock(Good.Bread,bread);
+                town.DayTick=Town.SupperTick-1;
+                Advance(.1f);
+                if(town.LastSupper!=8) throw new Exception("Feed eight");
+            }
+            switch(step)
+            {
+                case 1:
+                    FourCottages();
+                    town.PackedSupper=false;
+                    Supper(4);
+                    Open(Panel.Daily);
+                    Shot("Daily");
+                    break;
+                case 2:
+                    GuestAction("Suppers");
+                    if(town.WorkSaving(town.Workers[0])!=15) throw new Exception("Staple meal");
+                    Shot("Staple");
+                    break;
+                case 3:
+                    Map();
+                    town.Day++;
+                    town.Fish=1;
+                    town.SmokedFish=2;
+                    town.Berries=town.Roots=1;
+                    Supper(2);
+                    if(!Save()) throw new Exception("Save dishes");
+                    StartValley(saved);
+                    if(town.Workers.FindAll(w=>town.WorkSaving(w)==25).Count!=2)
+                        throw new Exception("Preserved supper");
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    Shot("Variety");
+                    break;
+                case 4:
+                    GuestAction("Next");
+                    Shot("Neighbours");
+                    break;
+                case 5:
+                    GuestAction("Previous");
+                    GuestAction("Daily life");
+                    if(panel!=Panel.Daily || page!=0) throw new Exception("Return from meals");
+                    Map();
+                    ExecuteMap(MapCommand.Role,0);
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    if(!town.GuidingHero || !Personal) throw new Exception("Runa supper report");
+                    Shot("Personal");
+                    break;
+                case 6:
+                    Map();
+                    town.Day++;
+                    Supper(4);
+                    town.Day++;
+                    Supper(4);
+                    if(town.Workers.Exists(w=>town.WorkSaving(w)>15)) throw new Exception("Return to bread");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWinter(int step)
         {
             switch(step)
@@ -353,6 +418,11 @@ namespace Hills
                 GuestAction("Next · 9–16");
                 GuestAction("Next · 17–24");
                 GuestAction("Next · 25–32");
+                GuestAction("Suppers");
+                GuestAction("Next");
+                if(panel!=Panel.Suppers || page!=7) throw new Exception("Thirty-second diner");
+                Back();
+                if(panel!=Panel.Daily || page!=4) throw new Exception("Keep the last homes");
             }
             if(step==31) Shot("FinalHomes");
             if(step==32)

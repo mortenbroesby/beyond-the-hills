@@ -402,10 +402,10 @@ namespace Hills
             return true;
         }
 
-        void JoinVillage(int face)
+        void JoinVillage(int face,MealRecord meals=default)
         {
             int index=Adults;
-            var guest=new Worker { Name=ResidentName(face), Face=face, X=0, Z=1 };
+            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=0, Z=1 };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
@@ -478,7 +478,11 @@ namespace Hills
             long eligible=0;
             foreach(var c in Children) eligible|=1L<<c.Face;
             int housed=0;
-            foreach(var w in Workers) if(!w.Adventurer) eligible |= 1L<<w.Face;
+            foreach(var w in Workers)
+            {
+                if(!w.Meals.Valid || (w.Adventurer && w.Meals.Latest!=Plate.None)) return false;
+                if(!w.Adventurer) eligible |= 1L<<w.Face;
+            }
             foreach(var s in Sites)
             {
                 long mask=s.ResidentFaces;
@@ -498,7 +502,9 @@ namespace Hills
         public int Happiness(Worker w) => w.Adventurer ? 100 : (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
         public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
-        int VillageWork(Worker w,int ticks) => !ColdWork && Happiness(w)==100 ? ticks-ticks*15/100 : ticks;
+        public int WorkSaving(Worker w) => ColdWork || Happiness(w)<100 ? 0 :
+            15+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0);
+        int VillageWork(Worker w,int ticks) => ticks-ticks*WorkSaving(w)/100;
 
         // A warning is a whole dawn of notice. Only one person can leave at
         // the next review, and nobody abandons a job or a load in transit.
@@ -681,14 +687,17 @@ namespace Hills
                 LastSupper=meal.Served;
                 Today.Diners=LastDiners;
                 Today.Fed=LastSupper;
-                PackedSupper = false;
                 MealsServed += LastSupper;
                 // Prioritise anyone who went without last night.
-                int adultMeals=FeedChildren(LastSupper);
+                int adultMeals=FeedChildren(meal);
                 var diners = Workers.GetRange(0,Adults);
                 diners.Sort((a,b) => b.MissedMeals.CompareTo(a.MissedMeals));
                 for (int i=0; i<diners.Count; i++)
+                {
+                    diners[i].Meals.Record(meal.Portion(Children.Count+i,Day,PackedSupper));
                     diners[i].MissedMeals = i < adultMeals ? 0 : diners[i].MissedMeals+1;
+                }
+                PackedSupper=false;
             }
         }
 

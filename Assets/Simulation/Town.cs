@@ -117,6 +117,7 @@ namespace Hills
     {
         public string Name, Status = "Available";
         public int Face, MissedMeals, Warnings;
+        public MealRecord Meals;
         public int SiteIndex = -1;
         public float X, Z = 1;
         public float OffsetX, OffsetZ;

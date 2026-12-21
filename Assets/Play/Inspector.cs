@@ -89,7 +89,7 @@ namespace Hills
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" :
                     town.Happiness(worker)<100 ? "Needs a bed and supper" :
-                    town.ColdWork ? "Cold night · Work bonus paused" : "15% less village work time"),16,true);
+                    town.ColdWork ? "Cold night · Work bonus paused" : $"{town.WorkSaving(worker)}% less village work time"),16,true);
                 else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(worker.Adventurer)
                 {

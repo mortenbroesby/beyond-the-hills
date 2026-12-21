@@ -9,6 +9,7 @@ namespace Hills
     {
         public int Face, Born, Nights, Missed;
         public bool Fed;
+        public MealRecord Meals;
     }
 
     public partial class Town
@@ -55,12 +56,14 @@ namespace Hills
         }
 
         // A missed meal gets first claim within the children's share next time.
-        int FeedChildren(int meals)
+        int FeedChildren(SupperPlan meal)
         {
+            int meals=meal.Served;
             if(Children.Count==0) return meals;
             Children.Sort((a,b)=>a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face));
             foreach(var c in Children)
             {
+                c.Meals.Record(meal.Portion(meal.Served-meals,Day,PackedSupper));
                 c.Fed=meals>0;
                 if(c.Fed) { meals--; c.Missed=0; }
                 else c.Missed++;
@@ -77,7 +80,7 @@ namespace Hills
                 c.Fed=false;
                 if(c.Nights<GrowingNights) continue;
                 Children.RemoveAt(i);
-                JoinVillage(c.Face);
+                JoinVillage(c.Face,c.Meals);
                 FamilyNews=ChildName(c)+" grew up and can work";
                 FamilyDay=Day;
             }
@@ -121,7 +124,7 @@ namespace Hills
                 (!FamilyTrial && SecureDawns!=0) || FamilyDay<0 || FamilyDay>Day) return false;
             foreach(var c in Children)
             {
-                if(c==null || !InRoster(c.Face) || (claimed & (1L<<c.Face))!=0 ||
+                if(c==null || !c.Meals.Valid || !InRoster(c.Face) || (claimed & (1L<<c.Face))!=0 ||
                     c.Born<1 || c.Born>Day || c.Nights<0 || c.Nights>=GrowingNights || c.Nights>Day-c.Born ||
                     c.Missed<0 || c.Missed>Day || c.Fed && (DayTick<SupperTick || c.Missed!=0)) return false;
                 claimed|=1L<<c.Face;
