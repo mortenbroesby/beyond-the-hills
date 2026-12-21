@@ -1,8 +1,8 @@
 ## 1. Cast
 - [x] 1.1 Sculpt four body profiles and twelve designs. Check reproducibility and vertex counts.
-- [ ] 1.2 Use the shared rig for all current residents, the hero and hosts. Check work poses, cloak and saves.
+- [x] 1.2 Use the shared rig for all current residents, the hero and hosts. Check work poses, cloak and saves.
 - [x] 1.3 Compare the models together and inspect them in the game. Share via Cloudflare.
-- [ ] 1.4 Verify Astrid after welcome-at-square, keeping her design and hero portraits distinct.
+- [x] 1.4 Verify Astrid after welcome-at-square, keeping her design and hero portraits distinct.
 
 ### Reproducing the models
 
@@ -27,3 +27,5 @@ done
 The first lineup exposed gaps in the hair, lost eye detail and a collar that hid Runa's chin. Added crown coverage, independent iris geometry, a raised smile line and a lower mantle. Ida initially fell below the existing minimum depth. The fuller heads on the uncovered designs retain the same 0.2-unit check. The original cast capture refreshed with zero elapsed time, leaving walkers at their previous locations. It now settles the walkers and checks all eight centres are in frame.
 
 All twelve files matched the independent Node 22 rebuild byte for byte. Unity 6000.3.31f1 captured [the cast](../../../captures/ValleyCast.jpg) and [the eight founders in the valley](../../../captures/Founders.jpg) with the same camera and material. Each posed mesh passed the 12,000-vertex, height, depth, ground and grip checks. A phone-sized browser loaded all twelve captures through a temporary Cloudflare tunnel and advanced from Astrid to Runa.
+
+Unity 6000.3.31f1 via Tools/unity-batch.sh and ValleyBuild.Mac passed the full player proof at 1280 × 720 (VALLEY PASS 168.75) and the separate square scenario at 390 × 844. Checked Astrid's welcome and ninth supper, Runa's cloak, walking, deliveries, equipment, indoor scenes and recovery. The independent .NET 8 run passed all 77 checks. Physical phone performance and owner preference among the new variants remain open.
