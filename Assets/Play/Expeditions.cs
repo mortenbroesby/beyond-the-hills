@@ -106,6 +106,14 @@ namespace Hills
                 Box(new Rect(pos.x-14,pos.y-14,28,28),Gold,14);
                 Portrait(town.Workers.IndexOf(hero),pos.x-13,pos.y-13,26);
             }
+            // The lower left is clear of all three scout targets and the hall.
+            bool available=town.CanEnterMappedCave;
+            string dungeon=available ? "Enter dungeon" : hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
+            if(Button(map.x+5,map.yMax-49,139,dungeon,true,available,16))
+            {
+                BeginExpedition(true);
+                return;
+            }
             var place=Town.Places[journey];
             string title=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
             string stock=journey==1 ? "" : "  ·  "+(journey==0 ? town.Slate : town.IronSeams)+" seams";

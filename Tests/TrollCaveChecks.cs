@@ -25,6 +25,27 @@ static class TrollCaveChecks
         {
             t=Town.NewValley(0,map,mode);
             Check(t.HasWoodenSpear && t.ValidCave() && !t.EnterCave() && !t.CaveAction(),"No remote cave");
+            var chart=Town.NewValley(0,map,mode);
+            chart.ReleaseControl();
+            var runa=chart.Workers[chart.Adventurer];
+            float x=runa.X,z=runa.Z;
+            int revision=chart.DiscoveryRevision;
+            Check(chart.EnterMappedCave() && chart.Cave.Active && chart.GuidingHero,"Direct chart entry");
+            Check(!chart.EnterMappedCave() && chart.DiscoveryRevision==revision && chart.Ruin==RuinOutcome.Open,"Map preserves ruins and discovery");
+            chart=Restore(chart);
+            chart.LeaveCave();
+            runa=chart.Workers[chart.Adventurer];
+            Check(chart.Controlled<0 && runa.X==x && runa.Z==z && chart.CanEnterMappedCave,"Return to village position");
+            if(map==Valley.Meadow && mode==Difficulty.Easy)
+            {
+                Check(chart.SendHero(chart.Adventurer,0) && !chart.EnterMappedCave() &&
+                    runa.Task==Work.Explore && chart.Destination==0 && chart.Controlled<0,"Protect scouting trip");
+                for(int i=0;i<2000 && chart.Hero!=null;i++) chart.Tick(.05f);
+                Check(chart.EnterMappedCave() && chart.CaveMove(0,2),"Visit after scouting");
+                chart.Tick(24);
+                Check(chart.Cave.Defeated && !chart.Cave.Active && chart.Controlled<0 &&
+                    chart.CanEnterMappedCave && chart.ValidCave(),"Defeat returns to village");
+            }
             var gate=t.SecretAt(Secret.Ruins);
             t.Tick(1);
             Check(t.MoveTo(gate.X,gate.Z+1)=="","Reach ruins");
@@ -169,6 +190,9 @@ static class TrollCaveChecks
         Walk(0,15);
         t.LeaveCave();
         Check(t.EnterCave() && t.Cave.Cleared==2 && t.Cave.ChestOpen,"Persistent rewards");
+        t.LeaveCave();
+        t.ReleaseControl();
+        Check(t.EnterMappedCave() && t.Cave.ChestOpen && t.Cave.Cleared==2 && t.Coins==coins+12,"Share walking entrance progress");
         t.Cave.Health=101;
         Check(!t.ValidCave(),"Invalid health");
         Console.WriteLine("Passed continuous troll cave, dodge, guard, counter and persistent loot.");
