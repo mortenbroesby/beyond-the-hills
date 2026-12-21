@@ -258,6 +258,7 @@ namespace Hills
             {
                 case 1:
                     CheckTravellingGear();
+                    CheckCast();
                     return ProofAction.Hold;
                 case 2:
                     if(music && (!tune || !tune.isPlaying || tune.clip.name!="FjordLights" || !tune.loop))

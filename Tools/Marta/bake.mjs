@@ -1,5 +1,11 @@
 // Run with Node 22, three@0.174.0 and meshoptimizer@0.24.0 installed here.
-import {scene} from './sculpt.mjs';
+import {name,names} from './cast.mjs';
+import {execFileSync} from 'node:child_process';
+if(!process.argv[2]){
+    for(const i of names.keys()) execFileSync(process.execPath,[process.argv[1],String(i)],{stdio:'inherit'});
+    process.exit(0);
+}
+const {scene}=await import('./sculpt.mjs');
 import {shade} from './shade.mjs';
 import {MeshoptSimplifier as simplify} from 'meshoptimizer';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -39,9 +45,9 @@ shade(body);
 const {position,color}=body.attributes;
 await simplify.ready;
 const [indices]=simplify.simplifyWithAttributes(new Uint32Array(body.index.array),
-    position.array,3,color.array,3,[.045,.045,.045],null,18000*3,.02);
+    position.array,3,color.array,3,[.045,.045,.045],null,(name==="Runa"?10500:name==="Marta"?18000:14300)*3,.024);
 const [remap,count]=simplify.compactMesh(indices);
-if(count>12000) throw Error('Marta exceeds resident vertex budget');
+if(count>12000) throw Error('Sculpt exceeds resident vertex budget');
 const bytes=Buffer.alloc(8+12*count+2*indices.length);
 bytes.writeUInt32LE(count);
 bytes.writeUInt32LE(indices.length,4);
@@ -53,5 +59,5 @@ for(let i=0;i<remap.length;i++){
     bytes.set([Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255),...weights[i]],offset+6);
 }
 indices.forEach((v,i)=>bytes.writeUInt16LE(v,8+count*12+i*2));
-console.log({count,triangles:indices.length/3,bytes:bytes.length});
-writeFileSync(new URL('../../Assets/Resources/Marta.bytes',import.meta.url),bytes);
+console.log({name,count,triangles:indices.length/3,bytes:bytes.length});
+writeFileSync(new URL('../../Assets/Resources/'+name+'.bytes',import.meta.url),bytes);

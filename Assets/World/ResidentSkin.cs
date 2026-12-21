@@ -21,9 +21,9 @@ namespace Hills
         readonly Matrix4x4[] bind;
         const float SculptScale=.18f;
 
-        Blend[] ReadMarta()
+        Blend[] ReadSkin(string asset)
         {
-            using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Marta").bytes));
+            using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
             var weights=new Blend[input.ReadInt32()];
             int count=input.ReadInt32();
             for(int i=0;i<weights.Length;i++)
@@ -46,7 +46,9 @@ namespace Hills
                 new Vector3(1,axis.magnitude,1));
         }
 
-        static Matrix4x4[] BindMarta()
+        Vector3 Shoulder(float side) => new Vector3(side*.5f*shoulders,4.11f,0)*SculptScale;
+
+        Matrix4x4[] BindSkin()
         {
             var inverse=new Matrix4x4[(int)Bone.Count];
             for(int side=0;side<2;side++)
@@ -56,8 +58,8 @@ namespace Hills
                 var hip=new Vector3(.256f*s-.05f,2.76f,0)*SculptScale;
                 var knee=(side==0 ? new Vector3(-.467f,1.635f,.207f) : new Vector3(.247f,1.635f,.028f))*SculptScale;
                 var sole=(side==0 ? new Vector3(-.702f,0,.125f) : new Vector3(.298f,0,-.054f))*SculptScale;
-                var shoulder=new Vector3(s*.5f,4.11f,0)*SculptScale;
-                var elbow=new Vector3(s*.719f,3.528f,0)*SculptScale;
+                var shoulder=Shoulder(s);
+                var elbow=new Vector3(s*(.719f+.28f*(waist-1)),3.528f,0)*SculptScale;
                 var palm=(side==0 ? new Vector3(-.855f,2.64f,.185f) : new Vector3(.892f,2.72f,.225f))*SculptScale;
                 inverse[leg]=Segment(hip,knee).inverse;
                 inverse[leg+1]=Segment(knee,sole+Vector3.up*.06f).inverse;
@@ -68,12 +70,12 @@ namespace Hills
             return inverse;
         }
 
-        void PoseMarta(Matrix4x4 torso,Quaternion gaze)
+        void PoseSkin(Matrix4x4 torso,Quaternion gaze)
         {
             var neck=Vector3.up*(4.62f*SculptScale);
-            joints[Head]=Matrix4x4.TRS(torso.MultiplyPoint3x4(neck),gaze,Vector3.one)*Matrix4x4.Translate(-neck);
+            joints[Head]=Matrix4x4.TRS(torso.MultiplyPoint3x4(neck),gaze,headScale)*Matrix4x4.Translate(-neck);
             for(int i=(int)Bone.LThigh;i<joints.Length;i++) joints[i]*=bind[i];
-            for(int i=0;i<posed.Length;i++)
+            for(int i=0;i<blends.Length;i++)
             {
                 var point=rest[i];
                 var blend=blends[i];
@@ -81,6 +83,8 @@ namespace Hills
                 if(blend.Weight>0) p=Vector3.LerpUnclamped(p,joints[blend.Other].MultiplyPoint3x4(point),blend.Weight);
                 posed[i]=p*stature;
             }
+            // Runa's travelling gear is rigidly attached to the torso.
+            for(int i=blends.Length;i<posed.Length;i++) posed[i]=torso.MultiplyPoint3x4(rest[i])*stature;
         }
     }
 }

@@ -47,9 +47,17 @@ namespace Hills
                         actor.Task=Work.Out;
                         actor.SetPreviousFoot(actor.X+.04f, actor.Z-.04f);
                     }
-                    world.Refresh(0);
+                    // Let the visual walkers catch up after placing the row.
+                    world.Refresh(.35f);
                     world.Focus(2.42f,2.58f);
                     world.Size=zoom=narrow ? 3.9f : .985f;
+                    for(int i=0;i<8;i++)
+                    {
+                        var root=world.transform.Find(town.Workers[i].Name);
+                        var centre=world.View.WorldToViewportPoint(root.position+Vector3.up*.52f);
+                        if(centre.x<0 || centre.x>1 || centre.y<0 || centre.y>1)
+                            throw new Exception("Resident outside cast view "+root.name);
+                    }
                     Shot("VillageCast");
                     return ProofAction.Hold;
                 case 352:
