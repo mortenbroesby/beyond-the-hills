@@ -10,7 +10,7 @@ static class BreadRouteChecks
         if(!ok) throw new Exception(reason);
     }
 
-    static Town Chain(bool post)
+    internal static Town Chain(bool post)
     {
         var t=new Town { GrainSeeds=0 };
         t.SetStock(Good.Bread,0);
@@ -32,7 +32,7 @@ static class BreadRouteChecks
         Check(done(),"Bread trip timed out");
     }
 
-    static Town Copy(Town t)
+    internal static Town Copy(Town t)
     {
         var options=new JsonSerializerOptions {IncludeFields=true,IgnoreReadOnlyProperties=true};
         return JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
@@ -267,6 +267,14 @@ static class BreadRouteChecks
         var bad=Copy(booked);
         bad.Workers[6].Product=Good.Flour;
         Check(!bad.ValidBreadRoutes(),"Reject a false pickup");
+        bad=Copy(booked);
+        bad.Workers[6].CarriesSeed=true;
+        Check(!bad.ValidBreadRoutes(),"An empty porter cannot already own a seed");
+        var interrupted=Copy(booked);
+        interrupted.Suspend(2);
+        Check(interrupted.Sites[1].ReadyCount==1 && interrupted.Workers[6].Task==Work.Back &&
+            !FoodDelivery.Reserved(interrupted.Workers,2) && interrupted.ValidBreadRoutes(),
+            "Closing the receiver releases the pickup without taking the harvest");
         booked.Suspend(1);
         Check(booked.Reserved(Good.Grain)==1 && booked.Carried(Good.Grain)==0 && booked.Workers[6].HaulTrip==0,"Cancel before pickup");
         Check(booked.Demolish(1) && booked.GrainSeeds==1 && booked.Reserved(Good.Grain)==1,"Recover uncollected harvest once");
@@ -275,6 +283,21 @@ static class BreadRouteChecks
         Until(loaded,()=>loaded.Carried(Good.Grain)>0);
         loaded=Copy(loaded);
         Check(loaded.ValidBreadRoutes() && loaded.ValidHauling(),"Restore loaded post trip");
+        var delivered=Copy(loaded);
+        var porter=delivered.Workers[6];
+        FoodDelivery.HandOff(porter,delivered.Sites,ref delivered.GrainSeeds);
+        bool rejected=false;
+        try { FoodDelivery.HandOff(porter,delivered.Sites,ref delivered.GrainSeeds); }
+        catch(InvalidOperationException) { rejected=true; }
+        Check(rejected && delivered.Sites[2].Stores[(int)Good.Grain]==1 && delivered.GrainSeeds==1 &&
+            porter.Task==Work.Back && porter.Cargo==Good.None,"Reject a repeated handoff before mutation");
+        var reopened=Copy(loaded);
+        reopened.Sites[1].Policy=Planting.Finish;
+        reopened.Suspend(2);
+        reopened.Suspend(2);
+        Until(reopened,()=>reopened.GrainSeeds==1);
+        Check(reopened.Available(Good.Grain)+reopened.Carried(Good.Grain)==1 &&
+            reopened.Workers.All(w=>!w.CarriesSeed),"Reissuing returned grain never creates another seed");
         loaded.Suspend(1);
         loaded.Suspend(2);
         Until(loaded,()=>loaded.Available(Good.Grain)==1);
