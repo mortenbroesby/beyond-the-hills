@@ -1,7 +1,7 @@
 ## First three in delivery order
 
 - [ ] 1. Capture replay. Separate input, simulation outcomes, notifications, session timing and presentation. Verify pause, batching, restore and ordinary play.
-- [ ] 2. Split the packaged proof into named scenarios covering farming, construction, commerce, exploration, recovery and resident controls. Check frame and capture parity and run both layouts.
+- [ ] 2. Split the packaged proof into named scenarios covering farming, construction, commerce, exploration, recovery and resident controls. Check focused selection and rejection, frame and capture parity and run both layouts.
 - [ ] 3. Extract clock and worker policies, test them directly and compare full replay, simulation and packaged proofs.
 
 ## Follow-up choices

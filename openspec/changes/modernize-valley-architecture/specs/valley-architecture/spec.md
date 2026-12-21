@@ -31,3 +31,14 @@ Each later trial SHALL preserve the current player baseline until its decision i
 #### Scenario: Candidate comparison
 - **WHEN** an interface, input, localization, content or rendering trial is proposed for adoption
 - **THEN** compare an equivalent player or author task, record platform and dependency constraints and retain an explicit rollback path
+
+### Requirement: Focused proof runs
+Mac proof mode SHALL allow isolated checks without certifying a partial journey as complete.
+
+#### Scenario: Focused selection
+- **WHEN** a supported scenario is selected in proof mode
+- **THEN** it starts from its own setup and reports a distinct scenario result without the full pass marker
+
+#### Scenario: Unknown scenario
+- **WHEN** an unsupported scenario is requested in proof mode
+- **THEN** the player exits with a failure and no pass marker
