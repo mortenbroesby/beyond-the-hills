@@ -22,19 +22,21 @@ namespace Hills
             }
             StaffForagers();
             // Give existing appointments first refusal before general jobs claim idle hands.
-            void ResumeFishing(int i)
+            var scheduler = DispatchRoster();
+            void ResumeAppointment(int i)
             {
                 var hut=Sites[i];
-                if(hut.Kind==Kind.Fishery && hut.HutFace>=0) StaffHut(hut,i,HutWorker(hut));
+                if(hut.HutFace<0) return;
+                if(hut.Kind==Kind.Fishery) StaffHut(hut,i,HutWorker(hut));
+                if(hut.Kind is Kind.Woodcutter or Kind.Forester) Assign(i,scheduler,true);
             }
-            if(Priority>0) ResumeFishing(Priority);
+            if(Priority>0) ResumeAppointment(Priority);
             for(int i=1;i<Sites.Count;i++)
-                if(i!=Priority) ResumeFishing(i);
+                if(i!=Priority) ResumeAppointment(i);
             CollectBaskets();
             DispatchHall();
             DispatchTimber();
 
-            var scheduler = DispatchRoster();
             if (!HallReady) Assign(0, scheduler);
             if (Priority > 0) Assign(Priority, scheduler);
             for (int i = 1; i < Sites.Count; i++)
@@ -95,10 +97,10 @@ namespace Hills
             }
         }
 
-        void Assign(int index, WorkerScheduler scheduler)
+        void Assign(int index, WorkerScheduler scheduler,bool appointment=false)
         {
             Site s = Sites[index];
-            if(s.Complete && (s.Kind==Kind.Forager || (s.Kind==Kind.Fishery && s.HutFace>=0))) return;
+            if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.HutFace>=0)) return;
             if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
@@ -118,9 +120,17 @@ namespace Hills
             var (free, assigned, occupant) = scheduler.Staff(s, index, this);
             if (occupant != null)
             {
+                if(appointment && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
                 RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :
                     occupant.Cargo == Good.Flour ? Oven.Delivery : Oven.Collection);
                 return;
+            }
+            if(appointment)
+            {
+                var named=HutWorker(s);
+                free=named?.Task==Work.Idle ? named : null;
+                if(s.Kind==Kind.Woodcutter && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
+                if(free==null) { s.Status="Finishing another job"; return; }
             }
             if(s.Complete && s.Kind==Kind.Forester) { StaffGrove(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Carpenter) { s.Status=free==null?"Waiting for a worker":"Ready for an order"; return; }
@@ -175,8 +185,8 @@ namespace Hills
             if(product==Good.Log && s.Logs>=Site.LogCapacity) { s.Status="Rack full"; return; }
             if (product == Good.Log && !ForestJob(s, free))
             {
-                s.Status = Trees.Count > 0 ? "Waiting for mature firs" :
-                    s.Forester && FirSeeds <= 0 ? "Needs fir seeds" : "Needs firs";
+                s.Status = Trees.Count > 0 ? "Waiting for mature trees" :
+                    s.Forester && !ManagedWoodland && FirSeeds <= 0 ? "Needs fir seeds" : "Needs mature trees";
                 return;
             }
             // Only the last delivery stays to build. Loans leave the stockyard with workers.

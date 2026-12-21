@@ -15,8 +15,48 @@ static class ForestChecks
         Check(done(),"Grove stalled: "+t.Sites[1].Status);
     }
 
+    static void Appointments()
+    {
+        var t=new Town();
+        var rack=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4,Forester=false };
+        t.Sites.Add(rack);
+        rack.Stores[(int)Good.Log]=Site.LogCapacity;
+        Check(t.AssignHut(1,0),"Appoint a cutter");
+        t.Sites.Add(new Site { Kind=Kind.Quarry,Complete=true,X=5 });
+        t.Tick(.05f);
+        Check(rack.Status=="Rack full" && t.Workers[0].SiteIndex==2,"Cutter helps elsewhere at capacity");
+        rack.Stores[(int)Good.Log]--;
+        Until(t,()=>t.Workers[0].Task==Work.Chop);
+        Until(t,()=>t.Workers[0].Cargo==Good.Log);
+        Check(t.AssignHut(1,2) && rack.Status=="Waiting for "+t.Workers[0].Name && t.Workers[0].Cargo==Good.Log,"Replacement keeps the load");
+        Until(t,()=>rack.Logs==Site.LogCapacity);
+        Check(t.Carried(Good.Log)==0 && t.HutWorker(rack)==t.Workers[2],"Log arrives once");
+        rack.Stores[(int)Good.Log]--;
+        Until(t,()=>t.Workers[2].Task==Work.Chop);
+        Check(t.AutomaticForestry(1) && !t.HasHut(t.Workers[2]) && t.Workers[2].Task==Work.Chop,"Release without interrupting");
+        Check(t.AssignHut(1,1),"Appoint before suspension");
+        t.Suspend(1);
+        Check(!t.HasHut(t.Workers[2]) && !t.HasHut(t.Workers[1]) && t.ValidForaging(),"Suspend releases the cutter");
+
+        var change=new Town { FirSeeds=1 };
+        change.Trees.Clear();
+        foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Nursery})
+            change.StudyProgress[(int)topic]=change.StudyCost(topic);
+        change.Sites.Add(new Site {Kind=Kind.Woodcutter,X=5,Complete=true});
+        change.Sites.Add(new Site {Kind=Kind.Forester,X=-5,Complete=true});
+        change.Tick(.05f);
+        Check(change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),"Starter shed plants without a marked grove");
+        Check(change.SetGrove(2,-5,-4,true),"Mark a grove during the planting trip");
+        change.Tick(.05f);
+        Check(change.FirSeeds==1 && !change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),
+            "Recheck grove management before spending a seed");
+        Until(change,()=>change.Trees.Count==1);
+        Check(change.Trees[0].Birch && change.GroveCount(change.Sites[2])==1,"Spend the last seed in the new grove");
+    }
+
     public static void Run()
     {
+        Appointments();
         foreach(bool birch in new[]{true,false})
         {
             var t=new Town { FirSeeds=1 };
@@ -35,22 +75,25 @@ static class ForestChecks
             t.Tick(6);
             Check(t.FirSeeds==1 && t.Trees.Count==0,"No planting while suspended");
             t.Suspend(1);
-            Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Replant));
+            Check(t.AssignHut(1,3),"Appoint the forester");
+            Until(t,()=>t.Workers[3].Task==Work.Replant);
             Check(t.FirSeeds==1,"Do not spend before arrival");
             var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
             t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
             lodge=t.Sites[1];
-            Check(t.ValidGroves() && lodge.Birch==birch,"Grove restored");
+            Check(t.ValidGroves() && t.ValidForaging() && t.HutWorker(lodge)==t.Workers[3] && lodge.Birch==birch,"Grove and forester restored");
             Until(t,()=>t.Trees.Count==1);
             var tree=t.Trees[0];
             Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Birch==birch &&
                 (tree.GX!=Town.Fine(-5) || tree.GZ!=Town.Fine(-4)),"Plant only clear ground");
             t.Tick(24);
             Check(tree.Ripe==birch,"Birch matures first");
-            t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,Forester=false,X=-1,Z=-5});
+            t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-1,Z=-5});
+            Check(!t.AssignHut(2,3) && t.AssignHut(2,4),"Exclusive forestry trades");
             Until(t,()=>!t.Trees.Contains(tree));
             Until(t,()=>t.GroveCount(lodge)==1);
             Check(t.Sites[2].Logs==1 && t.Available(Good.Log)==(birch ? 0 : 1),"Harvest yield and reseeding");
+            Check(t.Trees.Count==1 && t.FirSeeds==0,"Only the marked grove is replanted");
             lodge.GroveX=int.MinValue;
             Check(!t.ValidGroves(),"Reject invalid saved grove");
         }

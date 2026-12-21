@@ -91,3 +91,26 @@ A finished fisher hut SHALL remember one eligible neighbour across trips, person
 #### Scenario: Invalid staffing
 - **WHEN** a save duplicates an appointment across huts, names a missing worker or gives a hut cast to another worker
 - **THEN** restore rejects the inconsistent state
+
+### Requirement: Name the cutter and forester
+Village players SHALL be able to keep automatic staffing or appoint an eligible neighbour to a completed woodcutter or forester’s lodge. Each neighbour can hold one workplace appointment.
+
+#### Scenario: Assign without interrupting
+- **WHEN** a player changes the appointment while another worker carries a log
+- **THEN** the current trip finishes once, the new worker takes the next eligible job, and returning to automatic staffing releases the appointment
+
+#### Scenario: Full rack
+- **WHEN** the rack reaches capacity
+- **THEN** cutting stops, the named worker can help elsewhere and the same appointment resumes when space and a mature tree are available
+
+#### Scenario: Managed planting
+- **WHEN** an active lodge has a marked grove
+- **THEN** the forester plants the selected species inside the grove using a seed on arrival and the woodcutter only harvests mature trees
+
+#### Scenario: Starting village
+- **WHEN** no active grove is marked
+- **THEN** the existing optional fir replanting at a shed works without a lodge and respects stock, protected groves and the rack limit
+
+#### Scenario: Restore and release
+- **WHEN** a player restores the same build or suspends or removes a workplace
+- **THEN** valid appointments survive restore, duplicate assignments fail validation and the suspended or removed job releases its worker without losing cargo
