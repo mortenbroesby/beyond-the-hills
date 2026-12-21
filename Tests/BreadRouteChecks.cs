@@ -114,6 +114,18 @@ static class BreadRouteChecks
         Check(full.Workers.Any(w=>w.Task==Work.DeliverFood && w.Cargo==Good.Grain),"Empty local input works with a full hall");
         Until(full,()=>full.Sites[2].Stores[(int)Good.Grain]==1);
         Check(full.Workers[1].Chest[0].Count==1 && full.Carried(Good.Flour)==0,"Leave private flour alone");
+        foreach(bool overrideOrder in new[]{false,true})
+        {
+            var day=new Town();
+            day.SetStock(Good.Bread,0);
+            day.SetStock(Good.Flour,1);
+            day.Sites.Add(new Site {Kind=Kind.Quarry,X=-5,Complete=true});
+            day.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Complete=true});
+            for(int i=1;i<day.Workers.Count;i++) day.Workers[i].Task=Work.Sleeping;
+            if(overrideOrder) day.Prioritize(1);
+            day.Tick(.05f);
+            Check(day.Workers[0].SiteIndex==(overrideOrder?1:2),"Player priority before supper, supper before automatic quarry");
+        }
         Console.WriteLine("Passed local bread delivery and supper with and without a post.");
     }
 }

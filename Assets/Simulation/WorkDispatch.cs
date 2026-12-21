@@ -32,8 +32,14 @@ namespace Hills
 
             if (!HallReady) Assign(0, scheduler);
             if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
+            // Give the oven spare hands before routine jobs when the next meal is short.
+            bool needsBread=!PackedSupper && Available(Good.Bread)<SupperCost;
+            if(needsBread)
+                for(int i=1;i<Sites.Count;i++)
+                    if(i!=Priority && Sites[i].Complete && Sites[i].Kind==Kind.Bakery) Assign(i,scheduler);
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && (!directed || Sites[i].Complete)) Assign(i, scheduler);
+                if (i != Priority && (!directed || Sites[i].Complete) &&
+                    !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
             StartVisit(scheduler);
         }
 
