@@ -26,9 +26,9 @@ namespace Hills
             void ResumeAppointment(int i)
             {
                 var hut=Sites[i];
-                if(hut.HutFace<0) return;
+                if(hut.HutFace<0 && hut.HarvestFace<0) return;
                 if(hut.Kind==Kind.Fishery) StaffHut(hut,i,HutWorker(hut));
-                if(hut.Kind is Kind.Woodcutter or Kind.Forester) Assign(i,scheduler,true);
+                if(hut.Kind is Kind.Woodcutter or Kind.Forester or Kind.Farm) Assign(i,scheduler,true);
             }
             if(Priority>0) ResumeAppointment(Priority);
             for(int i=1;i<Sites.Count;i++)
@@ -100,7 +100,7 @@ namespace Hills
         void Assign(int index, WorkerScheduler scheduler,bool appointment=false)
         {
             Site s = Sites[index];
-            if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.HutFace>=0)) return;
+            if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
             if (s.Suspended) { RecordOven(s,Oven.Paused); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
@@ -120,11 +120,12 @@ namespace Hills
             var (free, assigned, occupant) = scheduler.Staff(s, index, this);
             if (occupant != null)
             {
-                if(appointment && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
+                if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
                 RecordOven(s, occupant.Task == Work.Processing ? Oven.Baking :
                     occupant.Cargo == Good.Flour ? Oven.Delivery : Oven.Collection);
                 return;
             }
+            if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free,appointment); return; }
             if(appointment)
             {
                 var named=HutWorker(s);
@@ -138,7 +139,6 @@ namespace Hills
             if(s.Complete && s.Kind==Kind.Tavern) { s.Status=s.Furnished?"Tables ready":"Order furniture at carpenter"; return; }
             if(s.Complete && Furnace(s.Kind)) { StaffFurnace(s,index,free); return; }
             if(s.Complete && s.Kind==Kind.Fishery) { StaffHut(s,index,free); return; }
-            if(s.Complete && s.Kind==Kind.Farm) { AssignField(s,index,free); return; }
             Good product = Good.None, load = Good.None;
             if (!s.Complete)
             {

@@ -487,6 +487,17 @@ namespace Hills
                 return;
             }
             string activity=s.Suspended?"Suspended":s.Status;
+            if(s.Kind==Kind.Farm && s.Complete && !s.Suspended)
+            {
+                foreach(var worker in town.Workers)
+                {
+                    if(worker.SiteIndex!=site || worker.Task is not (Work.Sow or Work.TendField or Work.Harvest)) continue;
+                    bool cutting=worker.Task==Work.Harvest;
+                    var next=town.HutWorker(s,cutting);
+                    if(next!=null && next!=worker) activity+="\nNext "+(cutting?"harvest":"farm trip")+" · "+next.Name;
+                    break;
+                }
+            }
             bool woodland=s.Complete && s.Kind is Kind.Woodcutter or Kind.Forester;
             if(woodland && town.HutWorker(s) is Worker appointed && !activity.StartsWith(appointed.Name+" · "))
                 activity=appointed.Name+" · "+activity;
@@ -513,6 +524,7 @@ namespace Hills
             }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
+            if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
             if(woodland && staffingForest && !s.Suspended) { ForestStaffing(s,x,y); return; }
             if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
 
@@ -596,8 +608,12 @@ namespace Hills
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
             if(Button(x,y+200,(bakery || farm)?110:316,"Demolish")) Open(Panel.Remove);
-            if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
-                s.SowFirst=!s.SowFirst;
+            if(farm)
+            {
+                if(Button(x+116,y+200,72,"Staff",false,!s.Suspended,16)) staffingFarm=true;
+                if(Button(x+194,y+200,122,s.SowFirst?"Sow first":"Harvest first",s.SowFirst,size:15))
+                    s.SowFirst=!s.SowFirst;
+            }
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;
         }

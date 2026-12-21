@@ -14,8 +14,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
 - [x] 1.3a.1 Verify named and automatic forestry, grove boundaries, full rack relief, resumption, delivery and restore.
 - [x] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
-- [ ] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
-- [ ] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
+- [x] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
+- [x] 1.3b.2 Add two optional farm roles and inspect their status without taking over a worker.
 - [ ] 1.3b.3 Verify the integrated simulation, strict specs and both Mac player orientations.
 
 ## 2. Local logistics
