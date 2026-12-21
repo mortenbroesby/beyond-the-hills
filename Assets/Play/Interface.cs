@@ -79,7 +79,7 @@ namespace Hills
         {
             var bounds=new Rect(x,y,width,height);
             zones.Add(bounds);
-            Outline(bounds,Surface,Brass);
+            PanelBorder(bounds);
             if(header>0) Rule(x+1,y+header,width-2);
         }
 

@@ -96,7 +96,7 @@ namespace Hills
             var label=new TextLabel(text) { pickingMode=PickingMode.Ignore };
             label.AddToClassList("caption");
             if(style!=null) label.AddToClassList(style);
-            label.style.unityFont=lettering;
+            label.style.unityFont=style=="heading" ? titleFont : lettering;
             label.style.fontSize=size;
             parent.Add(label);
             return label;

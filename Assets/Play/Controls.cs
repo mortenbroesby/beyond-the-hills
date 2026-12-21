@@ -7,15 +7,15 @@ namespace Hills
     {
         Texture2D tools;
         Font lettering, titleFont;
-        static readonly Color Ink=new Color32(15,26,29,255), Brass=new Color32(150,134,99,255),
-            Surface=new Color32(22,39,42,252), Line=new Color32(84,108,105,255),
+        static readonly Color Ink=new Color32(15,26,29,255), Brass=new Color32(183,160,114,255),
+            Surface=new Color32(22,39,42,252), Line=new Color32(118,129,111,255),
             Selected=new Color32(46,85,81,255), Warning=new Color32(89,47,45,255);
 
         void LoadControls()
         {
             tools=Resources.Load<Texture2D>("Toolbar");
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
-            lettering=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            lettering=Resources.Load<Font>("Lato-Medium");
         }
 
         void PanelSurface(Rect inside)
@@ -23,7 +23,7 @@ namespace Hills
             float padding=Min(12,Max(4,inside.x-4));
             var outer=new Rect(inside.x-padding,inside.y-10,inside.width+2*padding,inside.height+20);
             zones.Add(outer);
-            Outline(outer,Surface,Brass);
+            PanelBorder(outer);
         }
 
         void Rule(float x,float y,float width) => Box(new Rect(x,y,width,1),Brass,0);

@@ -74,19 +74,16 @@ namespace Hills
             return (T)item;
         }
 
-        sealed class OutlinedSurface : VisualElement
-        {
-            public OutlinedSurface()
-            {
-                style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=1;
-                style.borderTopLeftRadius=style.borderTopRightRadius=3;
-                style.borderBottomLeftRadius=style.borderBottomRightRadius=3;
-            }
-        }
+        sealed class OutlinedSurface : VisualElement { }
 
-        void Outline(Rect r,Color fill,Color edge)
+        void PanelBorder(Rect bounds) => Outline(bounds,Surface,Brass,7,1.5f);
+
+        void Outline(Rect r,Color fill,Color edge,float radius=5,float width=1)
         {
             var style=Visual<OutlinedSurface>(r).style;
+            style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=width;
+            style.borderTopLeftRadius=style.borderTopRightRadius=radius;
+            style.borderBottomLeftRadius=style.borderBottomRightRadius=radius;
             style.backgroundColor=fill;
             style.borderLeftColor=style.borderRightColor=style.borderTopColor=style.borderBottomColor=edge;
         }
@@ -133,8 +130,7 @@ namespace Hills
         void Label(float x,float y,float w,float h,string s,int size=18,bool bold=false,Color? c=null,Font font=null)
         {
             var label=Visual<TextLabel>(new Rect(x,y,w,h));
-            label.style.unityFont=font ?? lettering;
-            label.style.unityFontStyleAndWeight=bold && size>=20 && font==null ? FontStyle.Bold : FontStyle.Normal;
+            label.style.unityFont=font ?? (bold && size>=20 ? titleFont : lettering);
             label.style.unityTextAlign=alignment;
             label.style.fontSize=size;
             label.style.color=c??Cream;
@@ -144,7 +140,7 @@ namespace Hills
         Vector2 Measure(string text,int size,float width)
         {
             measure.style.fontSize=size;
-            measure.style.unityFontStyleAndWeight=size>=20 ? FontStyle.Bold : FontStyle.Normal;
+            measure.style.unityFont=size>=20 ? titleFont : lettering;
             return measure.MeasureTextSize(text,width,VisualElement.MeasureMode.AtMost,0,VisualElement.MeasureMode.Undefined);
         }
 
