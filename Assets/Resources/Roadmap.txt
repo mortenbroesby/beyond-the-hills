@@ -30,7 +30,7 @@ Hard starts at camp too, but the first meal is up to you. Fishing is possible be
 ### Living here
 As Runa you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
 
-Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Choose work lets her garden, collect wild seeds, harvest ripe crops or fish repeatedly. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
+Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Open Choose work (Work beside a door) to find seeds, choose crops, sow or fish once. For a routine, choose Garden, Harvest, Gather or Keep fishing. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
 Choose Appoint mayor to put Liv in charge. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
