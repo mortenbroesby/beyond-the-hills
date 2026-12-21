@@ -16,3 +16,8 @@ Renderer 129db73c. Decisions 08, 24, 26 and 27. One original deforming mesh uses
 ## Review
 
 The face and clothing still look carved beside the illustrated cast. Hands support the cylinder from below without finger articulation. The chopping gesture uses the arms and torso without a modelled axe. The portrait, terrain, menu and UI are unchanged. Review proportions, stride and grip before a second resident. The checkpoint does not cover the whole M2 milestone.
+
+## 2. Playable sculpt comparison
+- [ ] 2.1 Bake and bind the kerchief study to Marta alone, retaining work, grip and gait.
+- [ ] 2.2 Verify a WebGL build and inspect close and village views through a temporary public preview.
+- [ ] 2.3 Owner reviews the playable comparison before any other resident changes.

@@ -18,3 +18,8 @@ Marta SHALL use one articulated solid model throughout the playable village.
 
 - **WHEN** reduced motion is enabled
 - **THEN** the stride is subdued and repeated chopping movement stops without changing work timing
+
+#### Scenario: Sculpt comparison in play
+
+- **WHEN** the player follows Marta and zooms back to the settlement
+- **THEN** her red kerchief, plait, cream knit and separate heeled boots belong to the same moving figure and the other residents retain their existing models

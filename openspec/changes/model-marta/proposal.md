@@ -9,3 +9,7 @@ Prototype a fully dimensional Marta in the working village. Keep the existing ro
 ## Impact
 
 Unity resident renderer and Mac player proof. No replacement menu or interface. No other resident conversion until review.
+
+## 21 December trial
+
+Bring the approved-for-testing standalone Marta sculpt into the playable valley. Compare the revised face, kerchief, braid and laced boots beside the existing residents before any broader adoption.
