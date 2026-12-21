@@ -573,6 +573,7 @@ namespace Hills
                 w.HaulTrip=0;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
+                if(w.Produce!=Crop.None) StoreProduce(w);
                 if(w.Basket) { Berries++; w.Basket=false; }
                 if(w.Catch) { Fish++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);

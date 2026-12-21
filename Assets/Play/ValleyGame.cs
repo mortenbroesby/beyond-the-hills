@@ -62,6 +62,8 @@ namespace Hills
             if (restore!=null) { world.Focus(restore.X,restore.Z); world.Size=restore.Size; }
             choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
+            seed=Crop.Wheat;
+            choosingCrop=false;
             gardenCell=null;
             zoom=world.Size;
             age=restore?.Seconds ?? 0;
@@ -232,6 +234,8 @@ namespace Hills
             fieldResult="";
             choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
+            seed=Crop.Wheat;
+            choosingCrop=false;
             gardenCell=null;
             overview=false;
             zoom=PersonalZoom;
@@ -262,6 +266,8 @@ namespace Hills
             overview=true;
             choosingWork=previewNext=false;
             gardenTool=PlotKind.Walk;
+            seed=Crop.Wheat;
+            choosingCrop=false;
             gardenCell=null;
             world.HideGarden();
             zoom=7.5f;
@@ -366,6 +372,7 @@ namespace Hills
             public readonly Vector2 Drive;
             public readonly Worker Tracked, Trading, Resident;
             public readonly PlotKind Order;
+            public readonly Crop Produce;
             public readonly int TargetsBefore;
             public readonly bool Packing, Delivering, FollowResident;
 
@@ -377,12 +384,17 @@ namespace Hills
                 Trading=game.panel==Panel.Trades ? town.Workers[game.neighbour] : null;
                 Resident=game.Personal ? town.Workers[town.Controlled] : null;
                 Order=Resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
-                TargetsBefore=Order==PlotKind.Gather ? town.Finds.Count : town.Plots.Count;
+                TargetsBefore=Order switch {
+                    PlotKind.Gather=>town.Finds.Count,
+                    PlotKind.Plant or PlotKind.Hoe=>town.GroundActions,
+                    _=>town.Plots.Count
+                };
                 Packing=town.PackHarvest;
+                Produce=Resident?.Produce ?? Crop.None;
                 Delivering=Resident!=null && Resident.PersonalGrain;
                 bool fishing=Resident!=null && (Resident.Task==Work.Fishing || Resident.Catch);
                 bool walking=Drive!=Vector2.zero || (game.WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
-                FollowResident=walking || Delivering || fishing;
+                FollowResident=walking || Delivering || Produce!=Crop.None || fishing;
             }
         }
 
@@ -427,6 +439,8 @@ namespace Hills
             {
                 if(!town.HasTarget && input.Drive==Vector2.zero)
                     FieldOutcome(input.Order,input.TargetsBefore,input.Packing,input.Resident);
+                if(input.Produce!=Crop.None && input.Resident.Produce==Crop.None)
+                    FieldResult("+"+input.Produce.Use()+" · +1 seed");
                 if(input.Delivering && !input.Resident.PersonalGrain)
                     FieldResult(GrainReceipt);
             }
@@ -581,7 +595,7 @@ namespace Hills
             {
                 var at=world.GroundAt(point);
                 var spot=SpotAt(point,at);
-                world.ShowSpot(spot.x,spot.y,gardenTool,Issue(spot)==null);
+                world.ShowSpot(spot.x,spot.y,gardenTool,Issue(spot)==null,seed);
             }
             if(tool==Tool.Road)
             {

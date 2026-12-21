@@ -80,6 +80,61 @@ namespace Hills
                         throw new Exception("Gate turn changed personal state");
                     Shot("PersonalGate"+(frame-315));
                     return ProofAction.Hold;
+                case 699:
+                    StartValley(null,Town.NewValley(0,Valley.Meadow,Difficulty.Easy));
+                    if(!town.GuidingHero) throw new Exception("Runa garden");
+                    Choose(PlotKind.Plant);
+                    choosingCrop=true;
+                    world.Focus(3,3);
+                    zoom=world.Size=narrow ? 3.2f : 2.4f;
+                    return ProofAction.Hold;
+                case 700:
+                    Shot("SeedChoices");
+                    return ProofAction.Hold;
+                case 701:
+                    ChooseCrop(Crop.Turnip);
+                    Choose(PlotKind.Hoe);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(6),Town.FineCentre(6))));
+                    if(gardenCell!=new Vector2Int(6,6) || town.HasTarget) throw new Exception("Hoe preview");
+                    ConfirmSpot(row:true);
+                    Advance(10);
+                    if(town.Plots.Count!=3 || town.MixedSeeds!=3 || gardenTool!=PlotKind.Plant ||
+                        gardenCell!=new Vector2Int(6,6)) throw new Exception("Prepared soil");
+                    world.Focus(3,3);
+                    zoom=world.Size=narrow ? 3.2f : 2.4f;
+                    Shot("PreparedRow");
+                    return ProofAction.Hold;
+                case 702:
+                    ConfirmSpot(row:true);
+                    for(int i=0;i<200 && town.MixedSeeds==3;i++) town.Tick(.05f);
+                    if(!town.HasTarget || town.MixedSeeds!=2 || !Save()) throw new Exception("Save short row");
+                    StartValley(saved);
+                    Advance(22);
+                    if(town.MixedSeeds!=0 || !town.Plots.TrueForAll(p=>p.Crop==Crop.Turnip && p.Ripe))
+                        throw new Exception("Resume short row");
+                    PreviewCrop(town.Plots[0]);
+                    zoom=world.Size=narrow ? 2.4f : 1.8f;
+                    toast="";
+                    Shot("TurnipRow");
+                    return ProofAction.Hold;
+                case 703:
+                    ConfirmSpot();
+                    for(int i=0;i<200 && town.HasTarget;i++) town.Tick(.05f);
+                    if(town.Roots!=0 || town.Workers[town.Controlled].Produce!=Crop.Turnip || !Save())
+                        throw new Exception("Save produce");
+                    StartValley(saved);
+                    Advance(12);
+                    if(town.Roots!=1 || town.MixedSeeds!=1) throw new Exception("Return produce");
+                    if(!town.SetFocus(ResidentFocus.Harvest)) throw new Exception("Harvest focus");
+                    return ProofAction.Hold;
+                case 704:
+                    Advance(55);
+                    if(town.Roots!=3 || town.MixedSeeds!=3 || town.Plots.Count!=0)
+                        throw new Exception("Finish row by focus");
+                    Debug.Log("VALLEY short row, restore, hand and focus deliveries passed");
+                    return ProofAction.Hold;
+                case 705:
+                    return ProofAction.Finish;
                 case 320:
                     StartSettlementProof();
                     SuggestPlot();

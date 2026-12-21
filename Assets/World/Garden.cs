@@ -10,6 +10,14 @@ namespace Hills
         const int Stride=Cells+1;
         const float Width=1f/Town.Subdivisions;
         readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,MeshFilter)>();
+        readonly Mesh[,] crops=new Mesh[(int)Crop.Herbs+1,3];
+        Mesh PlantMesh(Crop crop,int stage)
+        {
+            if(crop.Grain()) return Wheat(stage);
+            ref Mesh mesh=ref crops[(int)crop,stage];
+            if(!mesh) mesh=Keep(GrainModel.GardenPlant(crop,stage));
+            return mesh;
+        }
         readonly Mesh[] wheat=new Mesh[3];
         Mesh Wheat(int stage) => wheat[stage] ? wheat[stage] : (wheat[stage]=Keep(GrainModel.Crop(stage)));
         readonly HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
@@ -138,13 +146,13 @@ namespace Hills
                         crop=Draw("Wheat",Wheat(0),solidSurface,root).GetComponent<MeshFilter>();
                         crop.transform.localRotation=Quaternion.Euler(0,90*((cell.x+cell.y)&3),0);
                     }
-                    else Detail(PlotTile(plot.Kind,cell.x,cell.y),x,z,Width*(fence ? .91f : .93f),root);
+                    else if(plot.Kind!=PlotKind.Hoe) Detail(PlotTile(plot.Kind,cell.x,cell.y),x,z,Width*(fence ? .91f : .93f),root);
                     var soil=Draw("Bed",quad,shade,root);
                     soil.transform.localRotation=Quaternion.Euler(90,0,0);
                     soil.transform.localPosition=new Vector3(-Width*.5f,.01f,-Width*.5f);
                     soil.transform.localScale=new Vector3(Width,Width,1);
                     props.Clear();
-                    props.SetFloat("_Bed",plot.Kind==PlotKind.Plant ? 2 : 1);
+                    props.SetFloat("_Bed",plot.Kind is PlotKind.Plant or PlotKind.Hoe ? 2 : 1);
                     soil.SetPropertyBlock(props);
                     bed=(root,plot.Kind,crop);
                     beds[cell]=bed;
@@ -154,11 +162,11 @@ namespace Hills
                 if (bed.crop)
                 {
                     int stage=plot.Ripe ? 2 : plot.Growth<.35f ? 0 : 1;
-                    var mesh=Wheat(stage);
+                    var mesh=PlantMesh(plot.Crop,stage);
                     if(bed.crop.sharedMesh!=mesh) bed.crop.sharedMesh=mesh;
                     float height=stage==0 ? Lerp(.8f,1.35f,plot.Growth/.35f) :
                         stage==1 ? Lerp(.57f,1,InverseLerp(.35f,1,plot.Growth)) : 1;
-                    bed.crop.transform.localScale=new Vector3(1,height,1);
+                    bed.crop.transform.localScale=new Vector3(1,plot.Crop==Crop.Barley ? height*.78f : height,1);
                 }
             }
             if (beds.Count==occupied.Count) return;
@@ -221,7 +229,7 @@ namespace Hills
             if(sample) sample.gameObject.SetActive(false);
         }
 
-        public void ShowSpot(int gx,int gz,PlotKind kind,bool valid)
+        public void ShowSpot(int gx,int gz,PlotKind kind,bool valid,Crop seed=Crop.Wheat)
         {
             bool forest=kind==PlotKind.Fell || kind==PlotKind.Gather || kind==PlotKind.Sapling;
             bool crop=kind==PlotKind.Harvest && beds.TryGetValue(new Vector2Int(gx,gz),out var bed) && bed.crop;
@@ -229,14 +237,14 @@ namespace Hills
             bool inspect=crop || kind==PlotKind.Plant && valid;
             FieldOpening(inspect ? new Vector4(centre.x,centre.y+.24f,centre.z,1) : Vector4.zero);
             GuideArea(forest ? Town.StepArea(Town.Parent(gx),Town.Parent(gz)) :
-                new GridFootprint(gx,gz,1,1),valid,crop && !valid);
-            bool show=valid && !forest && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
+                new GridFootprint(gx,gz,kind==PlotKind.Hoe && valid ? Max(1,town.RowLength(gx,gz,kind,seed)) : 1,1),valid,crop && !valid);
+            bool show=valid && kind!=PlotKind.Hoe && !forest && kind!=PlotKind.Clear && kind!=PlotKind.Harvest;
             if(!show)
             {
                 if(sample) sample.gameObject.SetActive(false);
                 return;
             }
-            int tile=kind==PlotKind.Plant ? -1 : PlotTile(kind,gx,gz);
+            int tile=kind==PlotKind.Plant ? -(int)seed : PlotTile(kind,gx,gz);
             float x=Town.FineCentre(gx),z=Town.FineCentre(gz);
             if(!sample || tile!=sampleTile)
             {
@@ -245,7 +253,7 @@ namespace Hills
                 if(kind==PlotKind.Plant)
                 {
                     sample=Root("Grain preview",x,z);
-                    Draw("Wheat",Wheat(0),solidSurface,sample).transform.localScale=new Vector3(1,.8f,1);
+                    Draw("Wheat",PlantMesh(seed,0),solidSurface,sample).transform.localScale=new Vector3(1,.8f,1);
                 }
                 else sample=Detail(tile,x,z,Width*(kind==PlotKind.Fence ? .91f : .93f));
             }

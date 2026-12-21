@@ -5,6 +5,8 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+CropChecks.Run();
+if(args.Contains("--crops")) return;
 SalvageChecks.Run();
 DismantleChecks.Run();
 foreach(var land in Enum.GetValues<Valley>())

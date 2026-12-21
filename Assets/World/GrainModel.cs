@@ -68,6 +68,40 @@ namespace Hills
             return m.Finish(young ? "Wheat shoots" : ripe ? "Golden wheat" : "Wheat stems");
         }
 
+        internal static Mesh GardenPlant(Hills.Crop crop,int stage)
+        {
+            var m=new GrainModel();
+            bool roots=crop is Hills.Crop.Turnip or Hills.Crop.Potato;
+            bool flax=crop==Hills.Crop.Flax;
+            Color tip=crop switch {
+                Hills.Crop.Turnip=>new Color32(210,90,144,255),
+                Hills.Crop.Potato=>new Color32(232,165,73,255),
+                Hills.Crop.Flax=>new Color32(98,174,255,255),
+                _=>new Color32(201,128,245,255)
+            };
+            var up=Vector3.up;
+            for(int i=0;i<7;i++)
+            {
+                var outwards=Radial(i*2.4f);
+                var basePoint=outwards*(.12f*Sqrt(i/6f));
+                float h=(roots ? .17f : flax ? .47f : .32f)*(stage==0 ? .45f : 1);
+                var top=basePoint+up*h+outwards*.042f;
+                m.Stem(4,(basePoint,.015f,Leaf*.55f),(top,.01f,Leaf));
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    var mid=Vector3.Lerp(basePoint,top,.48f);
+                    var end=mid+Radial(i*2.4f+sign*1.25f)*.096f+up*.078f;
+                    m.Stem(4,(mid,.009f,Leaf*.65f),((mid+end)/2,roots ? .049f : .027f,Leaf),(end,.002f,Lime));
+                }
+                if(stage!=2) continue;
+                if(roots)
+                    m.Stem(7,(basePoint,.043f,Silk),(basePoint+up*.06f,.068f,tip),(basePoint+up*.099f,.024f,tip));
+                else
+                    m.Stem(6,(top,.016f,tip),(top+up*.036f,.052f,tip),(top+up*(flax ? .049f : .105f),.01f,Silk));
+            }
+            return m.Finish(crop+" "+stage);
+        }
+
         internal static Mesh Sheaf()
         {
             var m=new GrainModel();

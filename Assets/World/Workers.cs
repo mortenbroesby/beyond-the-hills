@@ -83,7 +83,7 @@ namespace Hills
         }
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,freightCrate;
-        Mesh CarriedMesh(Worker w) => w.Basket ? basket :
+        Mesh CarriedMesh(Worker w) => w.Basket || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
@@ -352,7 +352,7 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
-                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Basket || w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
+                actor.Model.Pose(actor.Cycle,weight,casting || w.Catch || w.Basket || w.Produce!=Crop.None || w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate ? Good.Log : fitting || picking ? Good.None : w.Cargo,strike,w==gardener ? HarvestReach : toolReach,lift);
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;

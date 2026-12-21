@@ -250,9 +250,10 @@ namespace Hills
             if(!Finds.Remove(find)) return;
             FoundSeeds = true;
             if (Independent) GardenSeeds += find.GrainSeeds;
+            MixedSeeds+=2;
             GrainSeeds += find.GrainSeeds;
             FirSeeds += find.FirSeeds;
-            w.Status = $"Found {find.GrainSeeds} grain and {find.FirSeeds} fir seeds";
+            w.Status = $"Found {find.GrainSeeds} grain, 2 mixed and {find.FirSeeds} fir";
         }
     }
 }

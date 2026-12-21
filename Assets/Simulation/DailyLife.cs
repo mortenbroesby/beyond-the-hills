@@ -233,7 +233,7 @@ namespace Hills
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
         public string Phase => DayTick < 60*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
-        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish-Berries+1)/2;
+        public int SupperCost => Math.Max(0,Villagers-Fish-SmokedFish-Berries-Roots+1)/2;
         public int Beds
         {
             get
@@ -279,6 +279,8 @@ namespace Hills
                     w.Warnings=0;
                     continue;
                 }
+                if(w.MissedMeals>0 && Remedies>0) { Remedies--; continue; }
+                if(HomeOf(w)==null && Blankets>0) { Blankets--; continue; }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
                 if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
                 uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Day*17+w.Face);
@@ -409,6 +411,9 @@ namespace Hills
                 int fruit=PackedSupper ? 0 : Math.Min(Berries,Villagers-portions);
                 Berries-=fruit;
                 portions+=fruit;
+                int roots=PackedSupper ? 0 : Math.Min(Roots,Villagers-portions);
+                Roots-=roots;
+                portions+=roots;
                 Take(Good.Bread, loaves);
                 Today.Supper+=loaves;
                 LastSupper = PackedSupper ? Villagers : Math.Min(Villagers, portions+loaves*2);

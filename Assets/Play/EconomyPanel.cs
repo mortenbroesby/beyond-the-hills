@@ -26,7 +26,8 @@ namespace Hills
                 if(good==Good.Bread && ActionAt(new Rect(x,row,width,43)))
                 { OpenBread(page); return; }
             }
-            Label(x,y+342,width,32,$"Seeds · {town.GrainSeeds} grain · {town.FirSeeds} fir",15,true,Gold);
+            Label(x,y+341,width,35,$"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir\n"+
+                $"{town.Roots} roots · {town.Blankets} blankets · {town.Remedies} remedies",14,true,Gold);
             float third=(width-8)/3;
             if(Button(x,y+377,third,page==0?"Yesterday":"Today",false,town.Day>1,15)) page=1-page;
             if(Button(x+third+4,y+377,third,"Bread report",true,size:15)) OpenBread(page);
