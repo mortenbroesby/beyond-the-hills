@@ -498,6 +498,9 @@ dotnet run --project Tests -c Release
 "$U" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget WebGL -executeMethod ValleyBuild.Web -logFile /tmp/hills-web.log
 ```
 
+For generated .NET checks, run `dotnet restore Tools/SimulationProperties --locked-mode` and
+`dotnet run --project Tools/SimulationProperties -c Release --no-restore`. Append `-- 1739` to replay the default seed or supply another unsigned seed. Failures print the property and counterexample. These dependencies stay outside Unity and the ordinary Tests project.
+
 On the publisher Mac, Unity can hang during audio device discovery even with `-nographics`. If a process sample shows `AudioDriverPlugInOpen` in `AppleHDAHALPlugIn`, prefix the editor or player command with [`Tools/unity-batch.sh`](Tools/unity-batch.sh). The launcher hides that hardware plug-in only from the command and its children. Game audio stays enabled. It runs the command directly when the plug-in or the macOS sandbox tool is absent.
 
 Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separate saves and a visible graphics session, use the following command and check the log for `VALLEY PASS`.

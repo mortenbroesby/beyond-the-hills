@@ -9,6 +9,7 @@
 .idea/
 *.csproj
 !Tests/*.csproj
+!Tools/SimulationProperties/SimulationProperties.csproj
 *.sln
 *.user
 bin/
