@@ -34,11 +34,27 @@ namespace Hills
         {
             if(site<=0 || site>=Sites.Count || !CanStaffHut(i)) return false;
             Site hut=Sites[site];
-            if(hut.Kind is not (Kind.Forager or Kind.Fishery) || !hut.Complete || hut.Suspended) return false;
+            if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester) || !hut.Complete || hut.Suspended) return false;
             Worker prior=HutWorker(hut);
             if(prior!=null && prior.SiteIndex==site && prior.Task is Work.Forage or Work.Fishing) prior.GoHome();
             hut.HutFace=Workers[i].Face;
             return true;
+        }
+
+        public bool AutomaticForestry(int index)
+        {
+            if(index<=0 || index>=Sites.Count || Sites[index].Kind is not (Kind.Woodcutter or Kind.Forester)) return false;
+            Sites[index].HutFace=-1;
+            return true;
+        }
+
+        public string Profession(Worker worker)
+        {
+            foreach(var s in Sites)
+                if(s.HutFace==worker.Face) return s.Kind switch {
+                    Kind.Fishery=>"Fisherman", Kind.Forager=>"Forager", Kind.Woodcutter=>"Woodcutter",
+                    Kind.Forester=>"Forester", _=>null };
+            return null;
         }
 
         void ReleaseHut(Worker w)
@@ -221,7 +237,7 @@ namespace Hills
                 if(hut.HutFace>=0)
                 {
                     var w=HutWorker(hut);
-                    if(hut.Kind is not (Kind.Forager or Kind.Fishery) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
+                    if(hut.Kind is not (Kind.Forager or Kind.Fishery or Kind.Woodcutter or Kind.Forester) || w==null || w.Adventurer || !hut.Complete || hut.Suspended || !faces.Add(w.Face)) return false;
                 }
                 if(hut.Kind!=Kind.Forager || !hut.Complete)
                 {

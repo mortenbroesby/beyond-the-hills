@@ -61,11 +61,13 @@ namespace Hills
             return true;
         }
 
+        public bool ManagedWoodland => Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.GroveSet);
+
         bool CanReplant(Site s,int x,int z)
         {
             if(FirSeeds<=0 || AcrossRiver(x,z) || !GardenGround(x,z) || PlotIn(StepArea(x,z))) return false;
             if(s.Kind==Kind.Forester) return InGrove(s,x,z);
-            if(!s.Forester || Trees.Count>=GroveTarget) return false;
+            if(!s.Forester || ManagedWoodland || Trees.Count>=GroveTarget) return false;
             foreach(var other in Sites) if(InGrove(other,x,z)) return false;
             return true;
         }

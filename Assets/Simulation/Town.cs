@@ -487,7 +487,7 @@ namespace Hills
                 shed.Status = worker.Name + " · " + worker.Status;
             }
 
-            if (shed.Forester && FirSeeds > 0 && Trees.Count < GroveTarget)
+            if (shed.Forester && FirSeeds > 0 && Trees.Count < GroveTarget && !ManagedWoodland)
                 for (int r = 2; r <= 5; r++)
                     for (int x = shed.X-r; x <= shed.X+r; x++)
                         for (int z = shed.Z-r; z <= shed.Z+r; z++)

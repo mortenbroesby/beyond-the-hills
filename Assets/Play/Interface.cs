@@ -395,7 +395,7 @@ namespace Hills
             {
                 Worker worker=town.Workers[follow];
                 Portrait(follow,x+1,y+5,79);
-                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.HasHut(worker,Kind.Fishery)?" · Fisherman":town.HasHut(worker,Kind.Forager)?" · Forager":town.IsHauler(worker)?" · Hauler":""),
+                Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Steward":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
@@ -477,6 +477,9 @@ namespace Hills
                 return;
             }
             string activity=s.Suspended?"Suspended":s.Status;
+            bool woodland=s.Complete && s.Kind is Kind.Woodcutter or Kind.Forester;
+            if(woodland && town.HutWorker(s) is Worker appointed && !activity.StartsWith(appointed.Name+" · "))
+                activity=appointed.Name+" · "+activity;
             if(!Personal && s.Complete && s.Kind==Kind.Woodcutter)
             {
                 var crew=town.Workers.FindAll(town.IsHauler);
@@ -500,6 +503,7 @@ namespace Hills
             }
             Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
+            if(woodland && staffingForest && !s.Suspended) { ForestStaffing(s,x,y); return; }
             if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
 
             if(s.Complete && Town.Furnace(s.Kind))
@@ -580,12 +584,10 @@ namespace Hills
                 if(Button(x+161,y+200,155,"Cancel build",size:16)) Open(Panel.Remove);
                 return;
             }
-            if(Button(x,y+200,(bakery || forestry || farm)?110:316,"Demolish")) Open(Panel.Remove);
+            if(forestry) { ForestryButtons(s,x,y); return; }
+            if(Button(x,y+200,(bakery || farm)?110:316,"Demolish")) Open(Panel.Remove);
             if(farm && Button(x+116,y+200,200,s.SowFirst?"Sow first":"Harvest first",s.SowFirst))
                 s.SowFirst=!s.SowFirst;
-            if(forestry && Button(x+116,y+200,200,s.Forester && town.Learned(Study.Nursery) ?
-                $"Forester · {town.Trees.Count} trees" : "Forester  ·  "+(s.Forester?"On":"Off"),s.Forester))
-                s.Forester=!s.Forester;
             if(bakery && Button(x+116,y+200,200,town.Recipe?"Biscuits  ·  "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe))
                 town.BakeBiscuits=!town.BakeBiscuits;
         }
