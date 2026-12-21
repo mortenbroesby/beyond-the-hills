@@ -817,11 +817,15 @@ foreach(var type in Enum.GetValues<Kind>())
     var room=new RoomVisit(building);
     rooms.Sites.Add(building);
     var doorVisitor=rooms.Workers[rooms.Controlled];
-    doorVisitor.X=1.5f;
-    doorVisitor.Z=-2;
-    Check(rooms.AtDoor(building),"Side entrance "+type);
-    doorVisitor.X=1.51f;
-    Check(!rooms.AtDoor(building),"Outside radius "+type);
+    for(int facing=0;facing<4;facing++)
+    {
+        building.Facing=facing;
+        doorVisitor.X=1.5f;
+        doorVisitor.Z=-2;
+        Check(rooms.AtDoor(building),"Side entrance "+type);
+        doorVisitor.X=1.51f;
+        Check(!rooms.AtDoor(building),"Outside radius "+type);
+    }
     rooms.Sites.Remove(building);
     Check(room.Place(2,Furnishing.Chest) && !room.Place(3,Furnishing.Chest) &&
         room.Place(0,Furnishing.Bed)==(type==Kind.Cottage),"Room access and furniture by building type");
