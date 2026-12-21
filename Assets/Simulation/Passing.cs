@@ -4,10 +4,16 @@ namespace Hills
 {
     public partial class Town
     {
-        // Keep the 20 Hz route clock authoritative. Foot positions can shift within
-        // a lane but never reserve a node or obstruct the arrival of another load.
+        // Rebuild once per spacing pass, after construction and demolition.
+        // Never reuse geometry from a prior tick, even when site counts match.
+        [NonSerialized] GridFootprint[] spacingWalls;
+
+        // Foot positions may shift within a lane but never reserve a route node.
         void SpaceWorkers(bool opening)
         {
+            int solids=SolidCount;
+            if(spacingWalls==null || spacingWalls.Length<solids) spacingWalls=new GridFootprint[solids*2];
+            for(int n=0;n<solids;n++) spacingWalls[n]=SolidArea(n);
             for (int i = 0; i < Workers.Count; i++)
             {
                 Worker w = Workers[i];
@@ -46,9 +52,15 @@ namespace Hills
 
             // Stable pair order breaks ties between walkers on exactly the same path.
             for (int i = 0; i < Workers.Count; i++)
+            {
+                var a=Workers[i];
+                if(a.Task==Work.Sleeping) continue;
                 for (int j = 0; j < i; j++)
-                    if (Workers[i].Task!=Work.Sleeping && Workers[j].Task!=Work.Sleeping)
-                        Pass(Workers[i], Workers[j]);
+                {
+                    var b=Workers[j];
+                    if(b.Task!=Work.Sleeping) Pass(a,b);
+                }
+            }
 
             // Resolve tight groups against solid walls. Each correction only
             // changes a moving foot, never a waiting neighbour's position.
@@ -70,9 +82,9 @@ namespace Hills
                         w.OffsetZ+=dz*scale;
                         corrected=true;
                     }
-                    for(int n=0;n<SolidCount;n++)
+                    for(int n=0;n<solids;n++)
                     {
-                        var body=SolidArea(n);
+                        ref readonly var body=ref spacingWalls[n];
                         if (!body.CrowdsWall(w.FootX,w.FootZ)) continue;
                         float x = w.FootX-body.CentreX, z = w.FootZ-body.CentreZ;
                         float width = body.ClearX, depth = body.ClearZ;
@@ -168,13 +180,13 @@ namespace Hills
         {
             float x=w.FootX-anchor.FootX, z=w.FootZ-anchor.FootZ;
             // Leave room to pass between the waiting villager and open ground.
-            for(int n=0;n<SolidCount;n++)
+            if(Math.Abs(w.DeltaX)>Math.Abs(w.DeltaZ) && Math.Abs(x)<.8f && Math.Abs(z)<.64f)
             {
-                var body=SolidArea(n);
-                float ax=anchor.FootX-body.CentreX, az=anchor.FootZ-body.CentreZ;
-                if(Math.Abs(w.DeltaX)>Math.Abs(w.DeltaZ) && Math.Abs(ax)<body.ClearX &&
-                    Math.Abs(az)<body.ClearZ+.64f && Math.Abs(x)<.8f && Math.Abs(z)<.64f)
+                for(int n=0;n<SolidCount;n++)
                 {
+                    ref readonly var body=ref spacingWalls[n];
+                    float ax=anchor.FootX-body.CentreX, az=anchor.FootZ-body.CentreZ;
+                    if(Math.Abs(ax)>=body.ClearX || Math.Abs(az)>=body.ClearZ+.64f) continue;
                     w.OffsetZ+=Math.Clamp(Math.Sign(az)*.64f-z,-.24f,.24f);
                     return;
                 }
@@ -189,7 +201,7 @@ namespace Hills
             if(Math.Abs(lateral)>.64f) return;
             float side=lateral<0 ? -.64f : .64f;
             for(int n=0;n<SolidCount;n++)
-                if(SolidArea(n).CrowdsWall(anchor.FootX+nx*side,anchor.FootZ+nz*side))
+                if(spacingWalls[n].CrowdsWall(anchor.FootX+nx*side,anchor.FootZ+nz*side))
                 {
                     side=-side;
                     break;

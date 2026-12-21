@@ -36,7 +36,7 @@ namespace Hills
             for(int i=0;i<farm.Beds.Length;i++)
                 if(farm.Beds[i]==Site.NeedsCare && !farm.IsBarley(i)) { dry=i; break; }
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty;
-            if(SpaceFor(Good.Grain)==0 && Customer(farm,Good.Grain)<0) { farm.Status="Grain store full"; return; }
+            if(!Supply.HasSpace(Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Status="Grain store full"; return; }
             if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Status="Well stocked"; return; }
             if(bed<0) { farm.Status=farm.Sown ? "Grain growing" : farm.NextEmpty()<0 ? "Field resting" :
                 farm.SowDelay>0 ? "Spacing sowings" : "Needs grain seeds"; return; }
