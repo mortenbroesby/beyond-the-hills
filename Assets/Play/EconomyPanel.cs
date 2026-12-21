@@ -52,7 +52,8 @@ namespace Hills
             Icon(x+5,y+51,36,(int)Good.Bread-1);
             Label(x+42,y+47,width-46,42,$"Day {town.Day-page}    {opening} → {opening+change} loaves   ({Signed(change)})",18,true,Gold);
             Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}   ·   For biscuits {day.Biscuits}",15);
-            Label(x,y+113,width,24,$"Other changes {Signed(other)}   ·   Includes deliveries",14);
+            string meal=day.Diners>0 ? $"{day.Fed} of {day.Diners} fed" : "Supper ahead";
+            Label(x,y+113,width,24,$"{meal}   ·   Other changes {Signed(other)}",14);
             Rule(x,y+141,width);
 
             int Seconds(Oven activity) => SimulationClock.NormalSeconds(day.Ticks(activity));

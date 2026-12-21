@@ -9,12 +9,12 @@ namespace Hills
     {
         public int[] Opening=new int[ProductionCatalog.GoodSlots];
         public int[] Time=new int[7];
-        public int Baked, Supper, Biscuits;
+        public int Baked, Supper, Biscuits, Fed, Diners;
 
         public int Ticks(Oven activity) => Time[(int)activity];
         public bool Valid() => Opening?.Length==ProductionCatalog.GoodSlots && Time?.Length==7 &&
             Array.TrueForAll(Opening,n=>n>=0) && Array.TrueForAll(Time,n=>n>=0) &&
-            Baked>=0 && Supper>=0 && Biscuits>=0;
+            Baked>=0 && Supper>=0 && Biscuits>=0 && Fed>=0 && Fed<=Diners && Diners<=8;
     }
 
     public partial class Town

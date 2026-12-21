@@ -378,7 +378,7 @@ namespace Hills
             {
                 "orientation" => (0,26),
                 "hall" => (0,10),
-                "mayor" => (0,10),
+                "mayor" => (0,16),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "crops" => (698,705),

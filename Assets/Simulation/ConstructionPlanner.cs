@@ -39,7 +39,7 @@ namespace Hills
         // ahead never reserves supplies or advances the planning clock.
         public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
         {
-            if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning paused. Appoint a mayor to resume.");
+            if (Temporary) return (Kind.Hall,-1,0,0,false,"You decide what to build. Current jobs continue.");
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"You decide what to build and when.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
             int seconds = SimulationClock.NormalSeconds(PlanningInterval-PlanningTicks);

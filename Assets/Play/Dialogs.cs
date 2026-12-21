@@ -98,8 +98,8 @@ namespace Hills
             int leader=town.Steward;
             string name=leader<0 ? "You" : town.Workers[leader].Name;
             var plan=town.NextOrder();
-            Portrait(leader<0?town.Player:leader,x+width/2-29,y,58);
-            Label(x,y+58,width,31,town.Planning ? name+" · Mayor" : "You’re in charge",20,true,Gold);
+            Portrait(leader>=0?leader:town.Player,x+width/2-29,y,58);
+            Label(x,y+58,width,31,town.Temporary ? name+" · On break" : town.Planning ? name+" · Mayor" : "You’re in charge",20,true,Gold);
             Label(x+4,y+88,width-8,46,plan.Detail,16);
             if(plan.Site>0 || plan.Ready)
             {
@@ -121,20 +121,27 @@ namespace Hills
                     return;
                 }
             }
-            if(Button(x,y+190,width,town.Planning ? "Take charge" : "Appoint mayor",true))
+            if(leader>=0 && Button(x,y+190,width,town.Temporary ? "Resume planning" : "Pause planning",true))
             {
-                if(!town.SetPlanning(!town.Planning)) Notice("No villager is available right now.");
+                if(town.Temporary) town.SetPlanning(true);
+                else town.PausePlanning();
                 return;
             }
-            Label(x+6,y+240,width-12,64,town.Planning ?
-                "You can still order buildings. Taking charge keeps current projects going." :
-                "A mayor orders homes and workshops to help the village grow.",16);
+            if(Button(x,y+(leader>=0 ? 240 : 190),width,town.Temporary ? "Dismiss mayor" : leader>=0 ? "Take charge" : "Appoint mayor",leader<0))
+            {
+                if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
+                return;
+            }
+            if(leader>=0)
+                Label(x,y+285,width,39,town.Temporary ? $"After resuming, {name} has {SimulationClock.NormalSeconds(town.PlanningInterval-town.PlanningTicks)}s of daylight left until the next review." :
+                    $"Take charge ends {name}’s appointment.",14);
+            else Label(x+6,y+240,width-12,64,"A mayor orders homes and workshops to help the village grow.",16);
             if(Button(x,y+326,width,$"Expansion · {(town.Brisk ? "Brisk" : "Relaxed")} ({SimulationClock.NormalSeconds(town.PlanningInterval)}s)",size:16))
             {
                 town.TogglePace();
                 return;
             }
-            if(Button(x,y+374,width,town.Planning ? "Change mayor" : "Choose a villager"))
+            if(Button(x,y+374,width,leader>=0 ? "Change mayor" : "Choose a villager"))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }

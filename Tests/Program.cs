@@ -5,6 +5,7 @@ using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
+if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
@@ -100,6 +101,7 @@ ForagerChecks.Run();
 ProductionChecks.Verify();
 if (args.Contains("--production")) return;
 BreadRouteChecks.Run();
+BreadRouteChecks.Supper();
 FieldOrderChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
@@ -1413,6 +1415,8 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
     Check(t.LastSupper==t.Workers.Count && t.Fish==0 && t.Available(Good.Bread)==4-(t.Workers.Count-1)/2,"Mixed supper saves bread");
+    Check(t.Today.Fed==t.LastSupper && t.Today.Diners==t.LastDiners && t.Today.Supper==3,
+        "Report fish and bread diners separately from loaves spent");
     Console.WriteLine("Passed bank fishing, practice, interruption, recovery and mixed supper.");
 }
 {
@@ -1817,6 +1821,8 @@ packed.TakeCharge();
 packed.Tick(410);
 Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
     "The packed supper cannot feed a second night or unlock biscuits");
+Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
+    "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
 Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Tick(410);

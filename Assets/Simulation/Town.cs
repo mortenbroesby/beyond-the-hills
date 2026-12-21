@@ -298,6 +298,13 @@ namespace Hills
         public int PlanningTicks;
         public bool Planning => Steward >= 0 && !Temporary;
 
+        public bool PausePlanning()
+        {
+            if(!Planning) return false;
+            Temporary=true;
+            return true;
+        }
+
         public bool SetPlanning(bool enabled)
         {
             if (enabled && Steward < 0)
