@@ -51,3 +51,7 @@ Both rendering paths SHALL keep primary and secondary actions flat.
 #### Scenario: Commands over the village
 - **WHEN** a player views resources, opens services or inspects a sawmill
 - **THEN** action labels remain legible on dark surfaces, icon rows retain their targets, and demolition is visually distinct and still requires confirmation
+
+#### Scenario: Exploring the Build row
+- **WHEN** the comparison shows Build expanded
+- **THEN** the map and original bar stay in view, four shortcuts and the catalog are visible, and the proof issues no construction command

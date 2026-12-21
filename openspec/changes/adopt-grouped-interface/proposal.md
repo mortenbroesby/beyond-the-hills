@@ -14,3 +14,5 @@ Palette study requested before adoption. Compare restrained blue, neutral grey-g
 The first flat swatches felt too plain. Compare a painted blue family with quiet warm trim and a shadow inside the face. Keep the stationary silhouette and omit the orange fill.
 
 Extend the visual comparison to the in-game village toolbar, services, stocks and workshop inspector. This is a styling study only, preserving commands and touch targets.
+
+Show an optional second row above Build in packaged comparison captures only. No new placement or spending behavior.
