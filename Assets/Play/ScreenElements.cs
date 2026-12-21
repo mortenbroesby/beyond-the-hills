@@ -16,7 +16,7 @@ namespace Hills
         TextAnchor alignment=TextAnchor.MiddleCenter;
         ScreenAction pending;
         Vector2 pointer;
-        bool ScreenActionFocused => screen?.panel?.focusController.focusedElement is ScreenAction;
+        bool ScreenActionFocused => screen?.panel?.focusController.focusedElement is Control;
 
         static VisualElement Layer(VisualElement parent)
         {
@@ -29,7 +29,10 @@ namespace Hills
         void CreateScreen(VisualElement document)
         {
             screen=Layer(document);
+            hudTemplate=Resources.Load<VisualTreeAsset>("MapHud");
+            hudLayer=Layer(screen);
             artLayer=Layer(screen);
+            siteLayer=Layer(screen);
             hitLayer=Layer(screen);
             measure=new TextLabel { pickingMode=PickingMode.Ignore };
             measure.style.position=Position.Absolute;
@@ -180,7 +183,8 @@ namespace Hills
         void Compose()
         {
             canvas=artLayer;
-            visualIndex=actionIndex=0;
+            visualIndex=actionIndex=siteIndex=0;
+            showVillage=false;
             ComposeScreen();
         }
 
@@ -207,6 +211,8 @@ namespace Hills
                     zones.Clear();
                     Compose();
                 }
+                BindHud();
+                Trim(siteLayer,siteIndex);
                 Trim(artLayer,visualIndex);
                 Trim(hitLayer,actionIndex);
             }
@@ -214,6 +220,7 @@ namespace Hills
             {
                 screen.style.display=DisplayStyle.None;
                 hitLayer.Clear();
+                siteLayer.Clear();
             }
             pending=null;
             SyncDialog();

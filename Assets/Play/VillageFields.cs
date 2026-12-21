@@ -18,21 +18,13 @@ namespace Hills
             void Role(float left,bool harvest)
             {
                 string name=town.HutWorker(farm,harvest)?.Name ?? "Automatic";
-                if(Button(left,y+94,155,(harvest?"Harvest":"Sow & tend")+"\n"+name,staffHarvest==harvest,size:15))
-                {
-                    staffHarvest=harvest;
-                    hutCandidate=null;
-                }
+                SiteButton(harvest ? MapCommand.Harvester : MapCommand.Farmer,left,y+94,155,(harvest?"Harvest":"Sow & tend")+"\n"+name,staffHarvest==harvest,size:15);
             }
             Role(x,false);
             Role(x+161,true);
-            StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer",staffHarvest);
-            if(Button(x,y+200,155,"Automatic",town.HutWorker(farm,staffHarvest)==null))
-            {
-                town.AutomaticField(site,staffHarvest);
-                hutCandidate=null;
-            }
-            if(Button(x+161,y+200,155,"Done")) { staffingFarm=false; hutCandidate=null; }
+            StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer");
+            SiteButton(MapCommand.AutoFarm,x,y+200,155,"Automatic",town.HutWorker(farm,staffHarvest)==null);
+            SiteButton(MapCommand.DoneFarm,x+161,y+200,155,"Done");
         }
 
         bool editingField;
@@ -53,32 +45,27 @@ namespace Hills
 
         void FieldOrders(Site farm,float x,float y)
         {
-            if(Button(x,y+94,155,"Next · "+(farm.SowBarley?"Barley":"Wheat"),size:16))
-                farm.SowBarley=!farm.SowBarley;
-            if(Button(x+161,y+94,155,PolicyName(farm.Policy),size:16))
+            SiteButton(MapCommand.Grain,x,y+94,155,"Next · "+(farm.SowBarley?"Barley":"Wheat"),size:16);
+            SiteButton(MapCommand.Planting,x+161,y+94,155,PolicyName(farm.Policy),size:16);
+            SiteButton(MapCommand.Sow,x,y+147,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
+            SiteButton(MapCommand.Land,x+161,y+147,155,farm.Extended?"Release land":"Mark field",!farm.Extended,size:16);
+            SiteButton(MapCommand.DoneFields,x,y+200,316,"Done");
+        }
+
+        void ChangeField(Site farm)
+        {
+            if(farm.Extended)
             {
-                town.SetPlanting(site,(Planting)(((int)farm.Policy+1)%3));
-                Notice(farm.Policy==Planting.Once ? "One harvest per bed" :
-                    farm.Policy==Planting.Finish ? "Tend and harvest without sowing" : "Replant after harvest");
+                if(!town.ClearField(site)) Notice("Choose Finish crops and let the field empty");
+                else FrameWork(farm.X,farm.Z);
             }
-            if(Button(x,y+147,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16))
-                farm.SowFirst=!farm.SowFirst;
-            if(Button(x+161,y+147,155,farm.Extended?"Release land":"Mark field",!farm.Extended,size:16))
+            else
             {
-                if(farm.Extended)
-                {
-                    if(!town.ClearField(site)) Notice("Choose Finish crops and let the field empty");
-                    else FrameWork(farm.X,farm.Z);
-                }
-                else
-                {
-                    tool=Tool.Field;
-                    target=fieldStart=null;
-                    world.Focus(farm.X,farm.Z);
-                    zoom=narrow ? 14 : 9;
-                }
+                tool=Tool.Field;
+                target=fieldStart=null;
+                world.Focus(farm.X,farm.Z);
+                zoom=narrow ? 14 : 9;
             }
-            if(Button(x,y+200,316,"Done")) editingField=false;
         }
 
         void PreviewField(Vector2Int start,Vector2Int end)

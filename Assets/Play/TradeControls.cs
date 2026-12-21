@@ -15,54 +15,84 @@ namespace Hills
             int side=compact ? 44 : 48;
             int width=compact ? 98 : 220;
             int count=town.CrewSize;
-            if(Button(x,y,side,"−",false,count>0)) town.SetHaulers(count-1);
-            if(Button(x+side,y,width,(compact ? "Crew " : "Haulers · ")+count+" ›",false,count>0,16))
-            {
-                crewSlot=1;
-                hutCandidate=null;
-            }
-            if(Button(x+side+width,y,side,"+",false,count<town.HaulerLimit)) town.SetHaulers(count+1);
+            SiteButton(MapCommand.LessHauling,x,y,side,"−",false,count>0);
+            SiteButton(MapCommand.HaulStaff,x+side,y,width,(compact ? "Crew " : "Haulers · ")+count+" ›",false,count>0,16);
+            SiteButton(MapCommand.MoreHauling,x+side+width,y,side,"+",false,count<town.HaulerLimit);
         }
 
         void HaulStaffing(float x,float y,Worker next)
         {
-            if(Button(x,y+94,48,"‹",false,crewSlot>1)) { crewSlot--; hutCandidate=null; }
-            if(Button(x+268,y+94,48,"›",false,crewSlot<town.CrewSize)) { crewSlot++; hutCandidate=null; }
+            SiteButton(MapCommand.PrevCarrier,x,y+94,48,"‹",false,crewSlot>1);
+            SiteButton(MapCommand.NextCarrier,x+268,y+94,48,"›",false,crewSlot<town.CrewSize);
             bool named=next!=null && next.HaulSlot>0;
             Label(x+54,y+94,208,44,(named ? "Named" : "Auto")+" · "+(next?.Name ?? "Waiting"),17,true,Gold);
-            StaffPicker(x,y,"Choose hauler",haulSlot:crewSlot);
-            if(Button(x,y+200,155,"Automatic",false,named))
-            {
-                town.AutomaticHauler(crewSlot);
-                hutCandidate=null;
-            }
-            if(Button(x+161,y+200,155,"Done")) { crewSlot=0; hutCandidate=null; }
+            StaffPicker(x,y,"Choose hauler");
+            SiteButton(MapCommand.AutoCarrier,x,y+200,155,"Automatic",false,named);
+            SiteButton(MapCommand.DoneCarrier,x+161,y+200,155,"Done");
         }
 
-        void StaffPicker(float x,float y,string prompt,bool harvest=false,int haulSlot=0,int builderSlot=0)
+        int CandidateIndex()
         {
-            // A dawn departure can shift roster indices while the picker is open.
-            int candidate=hutCandidate==null ? -1 : town.Workers.IndexOf(hutCandidate);
-            if(!town.CanStaffHut(candidate)) { candidate=-1; hutCandidate=null; }
-            void Cycle(int direction)
+            int i=hutCandidate==null ? -1 : town.Workers.IndexOf(hutCandidate);
+            return town.CanStaffHut(i) ? i : -1;
+        }
+
+        void StaffPicker(float x,float y,string prompt)
+        {
+            SiteButton(MapCommand.PrevWorker,x,y+150,48,"‹");
+            SiteButton(MapCommand.NextWorker,x+268,y+150,48,"›");
+            SiteButton(MapCommand.Assign,x+54,y+150,208,CandidateIndex()<0?prompt:"Assign "+hutCandidate.Name,true);
+        }
+
+        void CycleWorker(int direction)
+        {
+            int count=town.Workers.Count;
+            int candidate=CandidateIndex();
+            int start=candidate<0 ? (direction>0?-1:0) : candidate;
+            for(int i=1;i<=count;i++)
             {
-                int count=town.Workers.Count;
-                int start=candidate<0 ? (direction>0?-1:0) : candidate;
-                for(int i=1;i<=count;i++)
-                {
-                    int next=(start+i*direction+count)%count;
-                    if(town.CanStaffHut(next)) { hutCandidate=town.Workers[next]; return; }
-                }
-                Notice("No other villager available");
+                int next=(start+i*direction+count)%count;
+                if(town.CanStaffHut(next)) { hutCandidate=town.Workers[next]; return; }
             }
-            if(Button(x,y+150,48,"‹")) Cycle(-1);
-            if(Button(x+268,y+150,48,"›")) Cycle(1);
-            if(Button(x+54,y+150,208,candidate<0?prompt:"Assign "+hutCandidate.Name,true))
+            Notice("No other villager available");
+        }
+
+        void ExecuteStaffing(MapCommand action,int arg)
+        {
+            switch(action)
             {
-                if(candidate<0) Cycle(1);
-                else if(builderSlot>0 ? town.AssignBuilder(builderSlot,candidate) :
-                    haulSlot>0 ? town.AssignHauler(haulSlot,candidate) : town.AssignHut(site,candidate,harvest)) hutCandidate=null;
+                case MapCommand.LessHauling: town.SetHaulers(town.CrewSize-1); return;
+                case MapCommand.MoreHauling: town.SetHaulers(town.CrewSize+1); return;
+                case MapCommand.HaulStaff: crewSlot=1; break;
+                case MapCommand.PrevCarrier: crewSlot--; break;
+                case MapCommand.NextCarrier: crewSlot++; break;
+                case MapCommand.AutoCarrier: town.AutomaticHauler(crewSlot); break;
+                case MapCommand.DoneCarrier: crewSlot=0; break;
+                case MapCommand.PrevWorker: CycleWorker(-1); return;
+                case MapCommand.NextWorker: CycleWorker(1); return;
+                case MapCommand.Assign:
+                    int i=CandidateIndex();
+                    if(i<0) { CycleWorker(1); return; }
+                    bool assigned=builderPosition>0 ? town.AssignBuilder(builderPosition,i) :
+                        crewSlot>0 ? town.AssignHauler(crewSlot,i) : town.AssignHut(site,i,staffingFarm && staffHarvest);
+                    if(!assigned) return;
+                    break;
+                case MapCommand.AutoWorkshop: town.AutomaticWorkshop(site); break;
+                case MapCommand.DoneWorkshop: staffingWorkshop=false; break;
+                case MapCommand.Farmer: staffHarvest=false; break;
+                case MapCommand.Harvester: staffHarvest=true; break;
+                case MapCommand.AutoFarm: town.AutomaticField(site,staffHarvest); break;
+                case MapCommand.DoneFarm: staffingFarm=false; break;
+                case MapCommand.BuilderSlot: builderPosition=arg; break;
+                case MapCommand.BuilderLimit:
+                    town.SetBuilderLimit((town.BuilderLimit+1)%4);
+                    builderPosition=Min(builderPosition,town.BuilderPositions);
+                    break;
+                case MapCommand.AutoBuilder: town.AssignBuilder(builderPosition,-1); break;
+                case MapCommand.DoneBuilder: builderPosition=0; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(action));
             }
+            hutCandidate=null;
         }
 
         void WorkshopStaffing(Site s,float x,float y)
@@ -73,27 +103,22 @@ namespace Hills
             };
             Label(x,y+94,316,46,trade+" · "+(assigned?.Name ?? "Automatic"),17,true,Gold);
             StaffPicker(x,y,"Choose worker");
-            if(Button(x,y+200,155,"Automatic",assigned==null))
-            {
-                town.AutomaticWorkshop(site);
-                hutCandidate=null;
-            }
-            if(Button(x+161,y+200,155,"Done")) { staffingWorkshop=false; hutCandidate=null; }
+            SiteButton(MapCommand.AutoWorkshop,x,y+200,155,"Automatic",assigned==null);
+            SiteButton(MapCommand.DoneWorkshop,x+161,y+200,155,"Done");
         }
 
         void ForestryButtons(Site s,float x,float y)
         {
             bool lodge=s.Kind==Kind.Forester;
-            if(Button(x,y+200,100,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
-            if(Button(x+106,y+200,100,"Staff",false,!s.Suspended,size:16)) staffingWorkshop=true;
+            SiteButton(MapCommand.Remove,x,y+200,100,"Demolish",size:16);
+            SiteButton(MapCommand.WorkshopStaff,x+106,y+200,100,"Staff",false,!s.Suspended,size:16);
             if(lodge)
             {
-                if(Button(x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
+                SiteButton(MapCommand.Suspend,x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16);
             }
             else if(town.ManagedWoodland)
                 Label(x+212,y+200,104,44,"Lodge plants",14,true,Gold);
-            else if(Button(x+212,y+200,104,s.Forester?"Replant on":"Replant off",s.Forester,size:14))
-                s.Forester=!s.Forester;
+            else SiteButton(MapCommand.Replant,x+212,y+200,104,s.Forester?"Replant on":"Replant off",s.Forester,size:14);
         }
 
         void HutPanel(Site hut,float x,float y)
@@ -103,7 +128,7 @@ namespace Hills
             {
                 if(town.Learned(Study.Smoking))
                 {
-                    if(Button(x,y+94,316,$"Fish smoking · {town.SmokedFish} portions",size:16)) OpenSmoking();
+                    SiteButton(MapCommand.Smoking,x,y+94,316,$"Fish smoking · {town.SmokedFish} portions",size:16);
                 }
                 else Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
             }
@@ -113,10 +138,9 @@ namespace Hills
                 Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
             }
             if(!hut.Suspended) StaffPicker(x,y,fishing?"Change fisherman":"Change forager");
-            if(fishing && Button(x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15))
-                town.Prioritize(site);
-            if(Button(x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16)) town.Suspend(site);
-            if(Button(x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16,destructive:true)) Open(Panel.Remove);
+            if(fishing) SiteButton(MapCommand.Priority,x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
+            SiteButton(MapCommand.Suspend,x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16);
+            SiteButton(MapCommand.Remove,x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16);
         }
 
         int furnitureTarget;
@@ -142,14 +166,13 @@ namespace Hills
                 int n=options.Count;
                 if(n>0)
                 {
-                    if(Button(x,y+94,44,"‹",false,n>1)) furnitureTarget=(furnitureTarget+n-1)%n;
-                    if(Button(x+272,y+94,44,"›",false,n>1)) furnitureTarget=(furnitureTarget+1)%n;
+                    SiteButton(MapCommand.PrevFurniture,x,y+94,44,"‹",false,n>1,arg:n);
+                    SiteButton(MapCommand.NextFurniture,x+272,y+94,44,"›",false,n>1,arg:n);
                     var dest=options[furnitureTarget%n];
                     int index=town.Sites.IndexOf(dest);
                     Label(x+46,y+94,224,44,BuildingName(dest.Kind)+" "+(index+1),18,true,Gold);
                     string issue=town.FurnitureIssue(site);
-                    if(Button(x,y+150,316,issue==""?(town.SpareFurniture>0?"Reuse a recovered set":"Table and seats · 1 plank"):issue,true,issue==""))
-                        town.OrderFurniture(site,index);
+                    SiteButton(MapCommand.Furnish,x,y+150,316,issue==""?(town.SpareFurniture>0?"Reuse a recovered set":"Table and seats · 1 plank"):issue,true,issue=="",arg:index);
                 }
                 else
                 {
@@ -160,8 +183,8 @@ namespace Hills
             if(s.Kind==Kind.HaulingPost)
             {
                 HaulerControls(x,y+94,false);
-                if(Button(x,y+150,155,"Mill runs",!s.SupplyHall,!s.Suspended)) s.SupplyHall=false;
-                if(Button(x+161,y+150,155,"Hall first",s.SupplyHall,!s.Suspended)) s.SupplyHall=true;
+                SiteButton(MapCommand.MillRuns,x,y+150,155,"Mill runs",!s.SupplyHall,!s.Suspended);
+                SiteButton(MapCommand.HallFirst,x+161,y+150,155,"Hall first",s.SupplyHall,!s.Suspended);
             }
             if(s.Kind==Kind.Tavern)
             {
@@ -170,27 +193,20 @@ namespace Hills
                 int shop=town.Sites.FindIndex(b=>b.Kind==Kind.Carpenter && b.Complete && !b.Suspended);
                 if(!s.Furnished && shop>0)
                 {
-                    if(Button(x,y+150,316,"Visit carpenter",true)) SelectSite(shop,true);
+                    SiteButton(MapCommand.VisitShop,x,y+150,316,"Visit carpenter",true,arg:shop);
                 }
-                else if(Button(x,y+150,316,issue==""?"Invite two · 1 loaf":issue,true,issue=="")) town.Invite(site);
+                else SiteButton(MapCommand.Invite,x,y+150,316,issue==""?"Invite two · 1 loaf":issue,true,issue=="");
             }
             if(s.Kind==Kind.Forester)
             {
                 Label(x,y+94,316,46,s.GroveSet ? (s.Birch?"Birch":"Fir")+$" · {town.GroveCount(s)} trees · {town.FirSeeds} seeds" :
                     "Choose a tree, then mark a grove",16,true,Gold);
-                bool birch=Button(x+161,y+150,155,"Birch grove",s.GroveSet && s.Birch,!s.Suspended);
-                if(Button(x,y+150,155,"Fir grove",s.GroveSet && !s.Birch,!s.Suspended) || birch)
-                {
-                    plantBirch=birch;
-                    tool=Tool.Grove;
-                    target=null;
-                    world.Focus(s.X,s.Z);
-                    zoom=Max(zoom,narrow?13:8);
-                }
+                SiteButton(MapCommand.Birch,x+161,y+150,155,"Birch grove",s.GroveSet && s.Birch,!s.Suspended);
+                SiteButton(MapCommand.Fir,x,y+150,155,"Fir grove",s.GroveSet && !s.Birch,!s.Suspended);
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
-            if(Button(x,y+200,155,s.Suspended?"Resume":"Suspend")) town.Suspend(site);
-            if(Button(x+161,y+200,155,"Demolish",destructive:true)) Open(Panel.Remove);
+            SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");
+            SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
         }
     }
 }
