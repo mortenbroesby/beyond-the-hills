@@ -166,7 +166,7 @@ namespace Hills
                 Well(r,good==hallGood ? Moss : Walnut,i);
                 Icon(r.center.x-20,r.y+2,40,i);
                 Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
+                if(ActionAt(r))
                 {
                     hallGood=good;
                     confirmDeposit=movingSlot=false;

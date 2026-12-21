@@ -28,3 +28,4 @@
 .shade { background-color: rgba(3, 11, 22, 0.55); }
 .saves > .face, .pair { margin-bottom: 5px; }
 .dialog { background-color: #192630; border-radius: 6px; border-width: 1px; border-color: #9c8b68; }
+.screen-action:focus { border-width: 1px; border-color: #ffde97; border-radius: 5px; }

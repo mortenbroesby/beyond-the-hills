@@ -96,7 +96,7 @@ namespace Hills
             if(Button(x+tab+4,y,tab,"Practical skills",practical && !trades,size:14) && (!practical || trades)) inspected=Study.Smoking;
             if(Button(x+2*tab+8,y,tab,"Trades",trades,size:16) && !trades) inspected=Study.Joinery;
             float top=y+48, area=h-48;
-            GUI.DrawTexture(new Rect(x,top,w,area),meadow,ScaleMode.ScaleAndCrop);
+            Picture(new Rect(x,top,w,area),meadow,ScaleMode.ScaleAndCrop);
             if(practical) PracticalStudies(x,top,w,area);
             else Foundations(x,top,w,area);
             StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
@@ -117,7 +117,7 @@ namespace Hills
                     SimulationClock.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
                 Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
-                if(GUI.Button(new Rect(x,top,width,row),GUIContent.none,GUIStyle.none)) inspected=study;
+                if(ActionAt(new Rect(x,top,width,row))) inspected=study;
             }
             if((int)inspected>=(int)Study.Joinery)
             {
@@ -165,7 +165,7 @@ namespace Hills
                     else Inset(badge,done?Moss:Gold);
                     Label(center+9,top,64,24,queued?"Next":done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active || queued?Ink:Cream);
                 }
-                if(GUI.Button(new Rect(plaque.x,plaque.y-size+6,span,size+26),GUIContent.none,GUIStyle.none))
+                if(ActionAt(new Rect(plaque.x,plaque.y-size+6,span,size+26)))
                     inspected=study;
             }
             Node(Study.Practice,Kind.School,x+w*.5f,y+h*.46f);
@@ -199,7 +199,7 @@ namespace Hills
             float mid=x+width/2;
             if(!narrow)
             {
-                GUI.DrawTexture(new Rect(x+2,y+2,width-4,146),studyHills);
+                Picture(new Rect(x+2,y+2,width-4,146),studyHills);
                 if(scholar>=0) Portrait(scholar,mid-62,y+20,124);
                 else WorkshopPicture((int)Kind.School,new Rect(mid-62,y+19,124,124));
                 Inlay(x+14,y+144,width-28);

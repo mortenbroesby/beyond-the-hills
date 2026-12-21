@@ -30,16 +30,18 @@ namespace Hills
             dialogSettings=ScriptableObject.CreateInstance<PanelSettings>();
             dialogSettings.scaleMode=PanelScaleMode.ConstantPixelSize;
             dialogSettings.themeStyleSheet=ScriptableObject.CreateInstance<ThemeStyleSheet>();
-            var host=new GameObject("Village dialogs");
+            var host=new GameObject("Valley interface");
             host.transform.SetParent(transform);
             host.SetActive(false);
             var document=host.AddComponent<UIDocument>();
             document.panelSettings=dialogSettings;
             host.SetActive(true);
-            dialogRoot=document.rootVisualElement;
-            dialogRoot.StretchToParentSize();
-            dialogRoot.pickingMode=PickingMode.Ignore;
-            dialogRoot.styleSheets.Add(Resources.Load<StyleSheet>("Dialogs"));
+            var documentRoot=document.rootVisualElement;
+            documentRoot.StretchToParentSize();
+            documentRoot.pickingMode=PickingMode.Ignore;
+            documentRoot.styleSheets.Add(Resources.Load<StyleSheet>("Dialogs"));
+            CreateScreen(documentRoot);
+            dialogRoot=Layer(documentRoot);
         }
 
         void SyncDialog()

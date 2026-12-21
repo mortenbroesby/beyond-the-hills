@@ -23,7 +23,7 @@ namespace Hills
                 Label(x+104+col,row,col,43,town.Carried(good).ToString(),15,true);
                 Label(x+104+2*col,row,col,43,town.Reserved(good).ToString(),15,true);
                 Label(x+104+3*col,row,col,43,Signed(town.Balance(good,page==1)),16,true,Gold);
-                if(good==Good.Bread && GUI.Button(new Rect(x,row,width,43),GUIContent.none,GUIStyle.none))
+                if(good==Good.Bread && ActionAt(new Rect(x,row,width,43)))
                 { OpenBread(page); return; }
             }
             Label(x,y+342,width,32,$"Seeds · {town.GrainSeeds} grain · {town.FirSeeds} fir",15,true,Gold);

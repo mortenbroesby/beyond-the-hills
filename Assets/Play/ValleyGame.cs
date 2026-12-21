@@ -298,7 +298,7 @@ namespace Hills
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
                 return;
             }
-            if(panel==Panel.Title && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(panel==Panel.Title && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
             if(panel!=Panel.Map || !playing) return;
             if(Personal && !orders && site<0 && follow<0)
             {
@@ -311,7 +311,7 @@ namespace Hills
             if(Input.GetKeyDown(KeyCode.G)) Open(Panel.Goods);
             if(Input.GetKeyDown(KeyCode.R)) RequestVillage(RoadMode);
             if(Input.GetKeyDown(KeyCode.Home)) Centre();
-            if(Input.GetKeyDown(KeyCode.Space)) paused=!paused;
+            if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
             if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
             if(panel!=Panel.Map) return;
@@ -322,7 +322,7 @@ namespace Hills
         // Keep fades responsive while a panel has paused the simulation.
         void LateUpdate()
         {
-            SyncDialog();
+            RefreshScreen();
             float dt=Min(.1f,Time.unscaledDeltaTime);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);

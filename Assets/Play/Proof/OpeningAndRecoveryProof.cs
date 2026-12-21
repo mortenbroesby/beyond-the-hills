@@ -7,6 +7,27 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void CheckRetainedTitle()
+        {
+            var play=hitLayer.Q<ScreenAction>("Play");
+            if(play==null) throw new Exception("Missing Toolkit Play button");
+            var painting=artLayer[0];
+            int count=artLayer.childCount;
+            RefreshScreen();
+            if(hitLayer.Q<ScreenAction>("Play")!=play || artLayer[0]!=painting || artLayer.childCount!=count)
+                throw new Exception("Unstable title elements");
+            var guide=hitLayer.Q<ScreenAction>("About & roadmap");
+            using var submit=NavigationSubmitEvent.GetPooled();
+            submit.target=guide;
+            proof=false;
+            try { guide.SendEvent(submit); }
+            finally { proof=true; }
+            RefreshScreen();
+            if(panel!=Panel.Roadmap || guide.parent!=null || pending!=null)
+                throw new Exception("Toolkit guide navigation or stale action");
+            Debug.Log("VALLEY retained title reuse, submit and teardown passed");
+        }
+
         ProofAction CheckOpeningAndRecovery()
         {
             switch(frame)
@@ -18,7 +39,7 @@ namespace Hills
                     if(music && (!tune || !tune.isPlaying || tune.clip.name!="FjordLights" || !tune.loop))
                         throw new Exception("Title music");
                     if(!music && tune && tune.isPlaying) throw new Exception("Muted title");
-                    OpenRoadmap();
+                    CheckRetainedTitle();
                     break;
                 case 3: Shot("Roadmap"); break;
                 case 4: JumpToChapter(1); Shot("Today"); break;

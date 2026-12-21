@@ -23,7 +23,6 @@ namespace Hills
         const float StoneScale=312f/1536;
         void StonePanel(Rect inside)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             var outer=new Rect(inside.x-22,inside.y-33,inside.width+44,inside.height+63);
             zones.Add(outer);
             Box(new Rect(inside.x-5,inside.y-10,inside.width+10,inside.height+19),
@@ -50,7 +49,6 @@ namespace Hills
         // A painted headboard. Keep the two leaf sprays away from long titles.
         void Lintel(float x,float y,float width)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             float w=Min(width-100,426),left=x+(width-w)*.5f;
             float end=Clamp((w-178)*.5f,22,82);
             Sprite(new Rect(left+end-1,y,w-2*end+2,48),carved,new Rect(142,402,396,96));
@@ -61,7 +59,6 @@ namespace Hills
         // Recessed fillet with a short polished centre.
         void Inlay(float x,float y,float width)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             float mid=x+width*.5f;
             Box(new Rect(x,y-1,width,3),Ink,0);
             Box(new Rect(x,y,width,1),Brass,0);
@@ -93,7 +90,6 @@ namespace Hills
 
         void FramePanel(Rect r)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             const float cut=178;
             float corner=Min(26,r.height*.34f,r.width*.25f);
             float unit=corner/cut;
@@ -121,10 +117,7 @@ namespace Hills
         {
             float pitch=tools.width/4f;
             var crop=new Rect(tile%4*pitch+2,tile/4*pitch+2,pitch-4,pitch-4);
-            var tint=GUI.color;
-            GUI.color=new Color(.07f,.035f,.015f,.68f);
-            Sprite(new Rect(x-1,y+2,side+2,side+2),tools,crop);
-            GUI.color=tint;
+            Sprite(new Rect(x-1,y+2,side+2,side+2),tools,crop,new Color(.07f,.035f,.015f,.68f));
             Sprite(new Rect(x,y,side,side),tools,crop);
         }
 
@@ -133,7 +126,6 @@ namespace Hills
 
         void Well(Rect r,Color fill,int index)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             Sprite(r,carved,new Rect(688+112*(index%3),2+100*Finish(fill),100,96));
         }
 
@@ -155,7 +147,6 @@ namespace Hills
 
         void Inset(Rect r,Color fill)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             if(fill==Cream) { Box(r,Cream,4); return; }
             if(fill==Gold) { Box(r,new Color32(217,194,146,255),4); return; }
             if(r.height>=90)
@@ -176,7 +167,6 @@ namespace Hills
 
         void ToolFace(Rect r,bool hot,bool selected=false)
         {
-            if(Event.current.type!=EventType.Repaint) return;
             Box(r,selected ? Gold : hot ? Cream : new Color32(75,101,110,255),4);
             float edge=selected ? 2 : 1;
             var inner=new Rect(r.x+edge,r.y+edge,r.width-2*edge,r.height-2*edge);
@@ -186,7 +176,7 @@ namespace Hills
         bool Command(float x,float y,int tile,string title,PlotKind? work=null)
         {
             Rect r=new Rect(x,y,80,68);
-            bool hover=r.Contains(Event.current.mousePosition) && !Input.touchSupported;
+            bool hover=r.Contains(pointer) && !Input.touchSupported;
             ToolFace(new Rect(x+3,y+1,74,66),hover,work==gardenTool);
             float size=hover ? 44 : 39;
             float left=r.center.x-size*.5f,top=y+24-size*.5f;
@@ -195,7 +185,7 @@ namespace Hills
             else if(work==PlotKind.Stone) Icon(left,top,size,10);
             else Emblem(left,top,size,tile);
             Label(x,y+43,r.width,22,title,15,true,work==gardenTool ? Gold : Cream);
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+            return ActionAt(r,title);
         }
     }
 }

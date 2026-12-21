@@ -73,27 +73,27 @@ namespace Hills
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)
                 if(BuildCard(i,area.width).size!=first.size) throw new Exception("Unequal Build cards");
-            void Send(EventType type,Vector2 point,float wheel=0) =>
-                BuildInput(area,new Event {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
+            void Send(GestureType type,Vector2 point,float wheel=0) =>
+                BuildInput(area,new ListGesture {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
             var start=first.center+Vector2.up*220;
-            Send(EventType.MouseDown,start);
-            Send(EventType.MouseDrag,start-Vector2.up*130);
-            Send(EventType.MouseUp,start-Vector2.up*130);
+            Send(GestureType.MouseDown,start);
+            Send(GestureType.MouseDrag,start-Vector2.up*130);
+            Send(GestureType.MouseUp,start-Vector2.up*130);
             if(panel!=Panel.Construct || buildOffset<=0) throw new Exception("Build drag selected a project");
             var thumb=new Vector2(area.xMax-5,area.yMax-10);
-            Send(EventType.MouseDown,thumb);
-            Send(EventType.MouseDrag,new Vector2(thumb.x,0));
-            Send(EventType.MouseUp,new Vector2(thumb.x,0));
+            Send(GestureType.MouseDown,thumb);
+            Send(GestureType.MouseDrag,new Vector2(thumb.x,0));
+            Send(GestureType.MouseUp,new Vector2(thumb.x,0));
             if(buildOffset!=0 || panel!=Panel.Construct) throw new Exception("Build scrollbar");
-            Send(EventType.MouseDown,start);
-            Send(EventType.MouseDrag,start-Vector2.up*40);
-            Send(EventType.MouseUp,start);
+            Send(GestureType.MouseDown,start);
+            Send(GestureType.MouseDrag,start-Vector2.up*40);
+            Send(GestureType.MouseUp,start);
             if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
-            Send(EventType.ScrollWheel,first.center,100);
+            Send(GestureType.ScrollWheel,first.center,100);
             var last=BuildCard(Projects.Length-1,area.width);
             if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
-            Send(EventType.MouseDown,last.center);
-            Send(EventType.MouseUp,last.center);
+            Send(GestureType.MouseDown,last.center);
+            Send(GestureType.MouseUp,last.center);
             if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
                 throw new Exception("Locked warehouse must explain its prerequisite");
             Map();

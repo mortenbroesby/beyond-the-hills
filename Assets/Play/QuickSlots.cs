@@ -71,7 +71,7 @@ namespace Hills
                 Box(new Rect(r.xMax-25,r.yMax-22,23,19),Ink,4);
                 Label(r.xMax-25,r.yMax-23,23,20,SlotNumber(item.Count),15,true,Cream);
             }
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+            return ActionAt(r);
         }
 
         void QuickSelect(int index)
@@ -106,7 +106,7 @@ namespace Hills
             var hit=new Rect(x,y,width,narrow ? 58 : 64);
             Icon(x+width/2-17,y+1,34,icon);
             Label(x,y+34,width,22,title,14,true,Cream);
-            return GUI.Button(hit,GUIContent.none,GUIStyle.none);
+            return ActionAt(hit);
         }
     }
 }

@@ -67,7 +67,7 @@ namespace Hills
         }
 
         bool suppressHud=false;
-        partial void FilterProfileInput(ref bool skip) => skip=suppressHud || Event.current.type!=EventType.Repaint;
+        partial void FilterProfileInput(ref bool skip) => skip=suppressHud;
         double tickStart, refreshStart, tickTime, refreshTime;
         partial void BeginTickSample() => tickStart=Now;
         partial void EndTickSample() => tickTime=Now-tickStart;

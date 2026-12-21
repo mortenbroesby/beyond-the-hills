@@ -10,7 +10,7 @@ namespace Hills
 
         bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
         {
-            if(Event.current.type==EventType.Repaint) zones.Add(new Rect(x,y,width,44));
+            zones.Add(new Rect(x,y,width,44));
             return Button(x,y,width,title,primary,enabled,16);
         }
 
