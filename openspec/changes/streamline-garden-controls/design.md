@@ -1,1 +1,3 @@
 Use the existing field card, preview, stock checks and two-stage orders. Offer grain, fir, ripe grain and wild seeds together. Surface the next nearby bed only after an explicit repeat choice and successful manual work. Steering or leaving clears the transient choice. Keep single planting, independent gardening and both harvest destinations.
+
+The owner selected round trips for fishing and garden work. Give focus choices precedence over placement controls. Preserve optional direct targeting and remove the per-crop destination prompt. Keep fishing skill, night rest, crop ripeness, resource costs and ownership of village jobs intact.
