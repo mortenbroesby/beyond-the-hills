@@ -1,11 +1,14 @@
 namespace Hills
 {
+    public enum Ingot { Iron, Copper, Brass, Gold }
+
     public partial class Town
     {
         // Every quarry leads into the same seams. Rebuilding cannot replenish them.
         public int[] Veins = { 6, 12, 18 };
         public int Depth, MiningTicks, Iron, CopperIngots;
-        public bool MiningCopper;
+        public Good MiningOre;
+        public int GoldIngots, BrassIngots;
         public int Ore { get => Supply.Available(Good.None); set => SetStock(Good.None,value); }
         public bool HeadingUnderground;
         public int MiningDuration => Controlled < 0 ? 60 :
@@ -46,51 +49,43 @@ namespace Hills
         }
 
         // Pack contents and seam stock stay fixed during a swing, including across saves.
-        public int MiningYield => MineYield(MiningCopper);
-        public int CopperYield => MineYield(true);
-        int MineYield(bool copper)
+        public int MiningYield => MineYield(MiningOre);
+        public int MineYield(Good ore)
         {
-            if (Depth == 0 || Controlled < 0 || Workers[Controlled].Gear != Gear.Pickaxe) return 0;
-            int room = copper ? Workers[Controlled].Room(Good.Copper) : Workers[Controlled].OreRoom;
-            int left = Veins[Depth-1];
-            if (room <= 0 || left <= 0) return 0;
-            return room >= Depth && left >= Depth ? Depth : 1;
+            if(Depth==0 || Controlled<0 || Workers[Controlled].Gear!=Gear.Pickaxe ||
+                ore is not (Good.None or Good.Copper or Good.Zinc or Good.Gold) ||
+                (ore==Good.Zinc && Depth<2) || (ore==Good.Gold && Depth<3)) return 0;
+            Worker w=Workers[Controlled];
+            int room=ore==Good.None ? w.OreRoom : w.Room(ore);
+            int left=Veins[Depth-1];
+            if(room<=0 || left<=0) return 0;
+            if(room<Depth || left<Depth) return 1;
+            return Depth+(w.Fitted==Fitting.Gold && room>Depth ? 1 : 0);
         }
 
-        public bool MineCopper()
+        public bool CanMine => MiningTicks==0 && Depth>0 && MiningYield>=Depth;
+        public bool CanChip => MiningTicks==0 && Depth>1 && MiningYield==1;
+
+        public bool MineOre() => CanMine && StartMining(Good.None);
+        public bool ChipOre() => CanChip && StartMining(Good.None);
+
+        public bool StartMining(Good ore)
         {
-            if(MiningTicks!=0 || CopperYield==0) return false;
-            MiningCopper=true;
+            if(MiningTicks!=0 || MineYield(ore)==0) return false;
+            MiningOre=ore;
             MiningTicks=MiningDuration;
-            return true;
-        }
-
-        public bool CanMine => MiningTicks == 0 && Depth > 0 && MiningYield == Depth;
-        public bool CanChip => MiningTicks == 0 && Depth > 1 && MiningYield == 1;
-
-        public bool MineOre()
-        {
-            if (!CanMine) return false;
-            MiningTicks = MiningDuration;
-            return true;
-        }
-
-        public bool ChipOre()
-        {
-            if (!CanChip) return false;
-            MiningTicks = MiningDuration;
             return true;
         }
 
         void StepMine(Worker w)
         {
-            if (!AtEntrance(w)) { Surface(); return; }
-            if (MiningTicks == 0 || --MiningTicks > 0) return;
-            int amount = MiningYield;
-            bool copper=MiningCopper;
-            MiningCopper=false;
-            if (amount==0 || !(copper ? w.Add(Good.Copper,amount) : w.AddOre(amount))) return;
-            Veins[Depth-1] -= amount;
+            if(!AtEntrance(w)) { Surface(); return; }
+            if(MiningTicks==0 || --MiningTicks>0) return;
+            int amount=MiningYield;
+            Good ore=MiningOre;
+            MiningOre=Good.None;
+            if(amount==0 || !(ore==Good.None ? w.AddOre(amount) : w.Add(ore,amount))) return;
+            Veins[Depth-1]-=System.Math.Min(Depth,amount);
             w.Learn(Gear.Pickaxe);
         }
 
@@ -100,29 +95,67 @@ namespace Hills
             if (Depth == 0) return;
             Workers[Controlled].Status = "Under your control";
             Depth = MiningTicks = 0;
-            MiningCopper=false;
+            MiningOre=Good.None;
         }
 
-        public bool UnloadOre(bool copper=false)
+        public static Good OreFor(Ingot metal) => metal switch
+        {
+            Ingot.Copper=>Good.Copper, Ingot.Gold=>Good.Gold, Ingot.Brass=>Good.Zinc, _=>Good.None
+        };
+        public int Bars(Ingot metal) => metal switch
+        {
+            Ingot.Copper=>CopperIngots, Ingot.Gold=>GoldIngots, Ingot.Brass=>BrassIngots, _=>Iron
+        };
+
+        public bool UnloadOre(Ingot metal=Ingot.Iron)
         {
             if(!AtHall) return false;
+            Good ore=OreFor(metal);
             bool unloaded=false;
             var slots=Workers[Controlled].Slots;
             for(int i=0;i<slots.Length;i++)
-                if(copper ? slots[i].Good==Good.Copper : slots[i].IsOre) unloaded|=GiveSlot(i,true);
+                if(ore==Good.None ? slots[i].IsOre : slots[i].Good==ore) unloaded|=GiveSlot(i,true);
             return unloaded;
         }
 
-        public int SmeltLimit(bool copper) => !AtHall ? 0 : System.Math.Min(
-            Available(Good.Log), (copper ? Available(Good.Copper) : Ore)/2);
-
-        public bool Refine(bool copper=false,int amount=1)
+        public int SmeltLimit(Ingot metal)
         {
-            if(amount<=0 || amount>SmeltLimit(copper)) return false;
+            if(!AtHall || (uint)metal>(uint)Ingot.Gold) return 0;
+            int available=Supply.Available(OreFor(metal));
+            int batches=metal==Ingot.Brass ? System.Math.Min(CopperIngots,available) : available/2;
+            return System.Math.Min(Available(Good.Log),batches);
+        }
+
+        public bool Refine(Ingot metal=Ingot.Iron,int amount=1)
+        {
+            if(amount<=0 || amount>SmeltLimit(metal)) return false;
             Take(Good.Log,amount);
-            Supply.Withdraw(copper ? Good.Copper : Good.None,2*amount);
-            if(copper) CopperIngots+=amount;
-            else Iron+=amount;
+            Supply.Withdraw(OreFor(metal),metal==Ingot.Brass ? amount : 2*amount);
+            switch(metal)
+            {
+                case Ingot.Brass: CopperIngots-=amount; BrassIngots+=amount; break;
+                case Ingot.Gold: GoldIngots+=amount; break;
+                case Ingot.Copper: CopperIngots+=amount; break;
+                default: Iron+=amount; break;
+            }
+            return true;
+        }
+
+        public bool CanFit(Fitting fit)
+        {
+            if(!AtHall) return false;
+            Worker w=Workers[Controlled];
+            return w.Fitted==Fitting.None && (fit==Fitting.Gold ? GoldIngots>0 && w.Gear==Gear.Pickaxe :
+                fit==Fitting.Brass && BrassIngots>0 && w.Gear!=Gear.None && w.Gear!=Gear.Lantern);
+        }
+
+        public bool FitTool(Fitting fit)
+        {
+            if(!CanFit(fit)) return false;
+            Worker w=Workers[Controlled];
+            if(fit==Fitting.Gold) GoldIngots--;
+            else BrassIngots--;
+            w.Slots[w.Equipped].Fit=fit;
             return true;
         }
 

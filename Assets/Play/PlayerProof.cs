@@ -460,7 +460,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "daylight" => (0,10),
                 "interiors" => (0,82),
-                "copper" => (0,9),
+                "copper" => (0,19),
                 "map-dungeon" => (0,5),
                 "troll-cave" => (562,575),
                 "vault" => (562,578),

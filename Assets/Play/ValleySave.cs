@@ -38,7 +38,7 @@ namespace Hills
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
                     (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
                     t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 || t.CopperIngots<0 ||
-                    (t.MiningCopper && t.MiningTicks==0) ||
+                    t.GoldIngots<0 || t.BrassIngots<0 || (t.MiningOre!=Good.None && t.MiningTicks==0) ||
                     t.MiningTicks<0 || (t.Depth==0 && t.MiningTicks!=0) ||
                     t.Adventurer>=0 && (t.Player!=t.Adventurer || t.Controlled>=0 && !t.GuidingHero) ||
                     t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && t.Steward<0) ||

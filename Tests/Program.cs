@@ -186,9 +186,9 @@ SettlementPolicyChecks.Run();
     w.X=0;
     w.Z=1;
     t.SetStock(Good.Log,2);
-    Check(!t.Refine(true,2) && !t.Refine(true,-1) && t.Available(Good.Log)==2,"Reject invalid batches");
+    Check(!t.Refine(Ingot.Copper,2) && !t.Refine(Ingot.Copper,-1) && t.Available(Good.Log)==2,"Reject invalid batches");
     t.SetStock(Good.Copper,4);
-    Check(t.Refine(true,2) && t.CopperIngots==2 && t.Available(Good.Log)==0 && t.Available(Good.Copper)==0,"Exact batch");
+    Check(t.Refine(Ingot.Copper,2) && t.CopperIngots==2 && t.Available(Good.Log)==0 && t.Available(Good.Copper)==0,"Exact batch");
     w.Slots[0]=new PackSlot {Tool=Gear.Pickaxe,Count=1};
     w.Equipped=0;
     Check(t.UpgradeCopper() && !t.UpgradeCopper() && t.MiningDuration==45,"Copper grade");
@@ -211,6 +211,42 @@ SettlementPolicyChecks.Run();
     Check(t.Recycle() && t.CopperIngots==2 && t.Iron==1,"Recover iron");
     Check(t.Equip(Gear.Pickaxe) && t.UpgradeCopper() && t.Recycle() && t.CopperIngots==2,"Recycle copper");
     Check(!new PackSlot {Tool=Gear.Axe,Count=1,Copper=true}.Valid(),"Reject invalid grade");
+}
+{
+    var t=Town.NewValley(mode:Difficulty.Easy);
+    var w=t.Workers[t.Controlled];
+    w.X=t.PostX;
+    w.Z=Town.PostZ+1;
+    t.Coins=21;
+    Check(!new PackSlot {Tool=Gear.Axe,Count=1,Fit=Fitting.Gold}.Valid() &&
+        !new PackSlot {Good=Good.Zinc,Count=1,Fit=Fitting.Brass}.Valid(),"Reject invalid fittings");
+    Check(t.Trade(Good.Zinc,true) && t.Trade(Good.Gold,true) && t.Trade(Good.Gold,true) && t.Coins==0,"Paid metals");
+    w.X=0;
+    w.Z=1;
+    t.SetStock(Good.Log,2);
+    Check(!t.Refine(Ingot.Brass) && t.Available(Good.Zinc)==1,"No free alloy");
+    t.CopperIngots=1;
+    Check(!t.Refine(Ingot.Brass,2) && t.Refine(Ingot.Brass) && t.Refine(Ingot.Gold) &&
+        t.CopperIngots==0 && t.Available(Good.Log)==0 && t.Available(Good.Zinc)==0 && t.Available(Good.Gold)==0,"Exact costs");
+    w.Slots[0]=new PackSlot{Tool=Gear.Axe,Count=1};
+    w.Equipped=0;
+    Check(!t.FitTool(Fitting.Gold) && t.FitTool(Fitting.Brass) && w.WorkTicks(Gear.Axe,40)==32 &&
+        w.WorkTicks(Gear.Hammer,40)==40 && t.Recycle() && t.BrassIngots==1,"Grip work and recycle");
+    Check(t.Equip(Gear.Pickaxe) && t.FitTool(Fitting.Gold) && !t.FitTool(Fitting.Brass),"One fitting");
+    t.Iron=1;
+    Check(t.Upgrade() && w.Fitted==Fitting.Gold,"Reforge with inlay");
+    t.SetPlanning(false);
+    t.Trees.Clear();
+    var quarry=new Site{Kind=Kind.Quarry,Complete=true,X=5,Z=0};
+    t.Sites.Add(quarry);
+    Check(t.Recycle() && t.GoldIngots==1 && t.Iron==1,"Recycle inlay and iron");
+    Check(t.Equip(Gear.Pickaxe) && t.FitTool(Fitting.Brass) && t.MiningDuration==48 &&
+        w.QuarryTicks(80)==64 && t.Recycle(),"Brass works for both kinds of mining");
+    Check(t.Equip(Gear.Pickaxe) && t.FitTool(Fitting.Gold) && t.ExchangeTool(2),"Transfer inlay");
+    Until(t,()=>quarry.MadeToday>0);
+    Check(quarry.MadeToday==2 && quarry.ReadyCount==1 && t.Workers[2].Cargo==Good.Stone,"Second stone awaits pickup");
+    Until(t,()=>quarry.ReadyCount==0);
+    Check(quarry.MadeToday==2,"Pickup cannot duplicate the bonus");
 }
 TrollCaveChecks.Run();
 SalvageChecks.Run();
@@ -2303,9 +2339,21 @@ Check(!pit.AtHall && !pit.Refine() && !pit.Transfer(Good.Log,false), "No remote 
 {
     var settings=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
     var mine=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(pit,settings),settings);
-    Check(mine.MineCopper() && !mine.MineOre(),"Choose one quarry metal");
+    Check(!mine.StartMining(Good.Zinc) && !mine.StartMining(Good.Gold),"Deep deposits only");
+    Check(mine.StartMining(Good.Copper) && !mine.MineOre(),"Choose one quarry metal");
     Until(mine,()=>mine.MiningTicks==0);
-    Check(mine.Veins[0]==5 && mine.Workers[0].Count(Good.Copper)==1 && !mine.MiningCopper,"Shared seam");
+    Check(mine.Veins[0]==5 && mine.Workers[0].Count(Good.Copper)==1 && mine.MiningOre==Good.None,"Shared seam");
+    var miner=mine.Workers[0];
+    miner.Slots[miner.Equipped].Fit=Fitting.Gold;
+    Check(mine.Descend() && mine.StartMining(Good.Zinc),"Middle zinc");
+    Until(mine,()=>mine.MiningTicks==0);
+    Check(miner.Count(Good.Zinc)==3 && mine.Veins[1]==10 && mine.Descend() && mine.StartMining(Good.Gold),"Gold at depth three");
+    Until(mine,()=>mine.MiningTicks==0);
+    Check(miner.Count(Good.Gold)==4 && mine.Veins[2]==15,"One bonus per full swing");
+    mine.Veins[2]=1;
+    Check(mine.MineYield(Good.Gold)==1 && mine.StartMining(Good.Gold),"Fragments give no bonus");
+    Until(mine,()=>mine.MiningTicks==0);
+    Check(miner.Count(Good.Gold)==5 && mine.Veins[2]==0,"Do not overdraw the seam");
 }
 Check(pit.Descend() && pit.Depth==2 && pit.Workers[0].Count(Good.Log)==1, "Use a log as a brace");
 Check(pit.MineOre() && !pit.Descend() && !pit.MineOre(), "One active mining action");

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper }
+    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square }
 
@@ -153,10 +153,16 @@ namespace Hills
         public const int Trained = 3;
         public int[] Practice = new int[4];
         internal void Learn(Gear trade) => Practice[(int)trade] = Math.Min(Trained,Practice[(int)trade]+1);
-        public int WorkTicks(Gear trade,int ticks) =>
-            Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
+        public int WorkTicks(Gear trade,int ticks)
+        {
+            if(Gear==trade && Fitted==Fitting.Brass) ticks=GripTicks(ticks);
+            return Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
+        }
+        static int GripTicks(int ticks) => (ticks*4+2)/5;
+        public int QuarryTicks(int ticks) => Fitted==Fitting.Brass && Gear==Gear.Pickaxe
+            ? GripTicks(PickTicks(ticks)) : PickTicks(ticks);
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
-            Practice[(int)trade] + (Gear == trade ? (IronTool ? 10 : CopperTool ? 8 : 5) : 0);
+            Practice[(int)trade] + (Gear == trade ? (Fitted!=Fitting.None ? 3 : 0) + (IronTool ? 10 : CopperTool ? 8 : 5) : 0);
         public bool Basket;
         // One-based crew position. The trip stays with its carrier through reassignment.
         public int HaulSlot, HaulTrip;
@@ -736,7 +742,7 @@ namespace Hills
                     if (s.Ready != Good.None) { Collect(w, s); return; }
                     var recipe = ProductionCatalog.Batch(w.Product);
                     if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                    w.Timer = s.Kind==Kind.Quarry ? w.PickTicks(recipe.Ticks) : recipe.Ticks;
+                    w.Timer = s.Kind==Kind.Quarry ? w.QuarryTicks(recipe.Ticks) : recipe.Ticks;
                 }
                 w.Task = Work.Processing;
                 w.Timer = VillageWork(w,w.Timer);
@@ -773,6 +779,11 @@ namespace Hills
             }
             if (--w.Timer > 0) return;
             ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts);
+            if(s.Kind==Kind.Quarry && w.Fitted==Fitting.Gold)
+            {
+                s.ReadyCount++;
+                s.MadeToday++;
+            }
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w, s);
         }
