@@ -10,6 +10,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
   - [x] 1.2.1 Verify exclusive automatic and manual appointments, meal demand, handoffs, suspension and save integrity.
   - [x] 1.2.2 Verify the inspector, personal takeover and Resume job in the packaged player.
 - [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
+  - [ ] 1.3a.1 Verify named and automatic forestry, grove boundaries, full rack relief, resumption, delivery and restore.
+  - [ ] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
 
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
