@@ -125,7 +125,7 @@ namespace Hills
             bool settings=panel==Panel.Settings;
             bool columns=settings && playing && !narrow;
             float width=columns ? 666 : narrow ? 330 : 450;
-            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 636 : 470;
+            float height=panel==Panel.Remove ? 350 : !settings ? 230 : playing && !columns ? 562 : 396;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
             dialogSettings.scale=unit;
