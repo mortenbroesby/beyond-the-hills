@@ -80,6 +80,10 @@ Two shared hammers travel with builders and come back when they return. A person
 
 Tap **Overview** on the Village toolbar to check the next 20:00 supper. Gold marks one covered diner per segment. The [packed supper](captures/Economy/PackedOverview.png) counts once. After service, compare the last result with [tomorrow’s shortfall](captures/Economy/ShortOverview.png). Two fish or one more loaf can [cover the last two places](captures/Economy/ReadyOverview.png). Fish includes smoked portions. The reserve assumes the same diners and no new deliveries.
 
+Open **Overview → Trends** to see whether you can keep up. In this [village](captures/Economy/WeekEntry.png) everyone can eat tonight, but [yesterday](captures/Economy/FoodWeek.png) nobody made food and the village used eight portions. Check the last few days even when the week looks good. Use the arrows to switch to [planks](captures/Economy/PlankWeek.png) or another good. **Older** and **Newer** show what changed on a particular day.
+
+**Made** and **Used** count production and consumption. **Net** also includes trade, personal transfers and other changes such as salvage. Moving a loaf between a bakery, carrier and store leaves Net unchanged. Each loaf counts as two portions, even when only one person needs it. Packed meals cost no stored food. Today is partial and stays out of the totals until dawn.
+
 Open **Overview → Goods**, tap the plank or stone count or press **G** to check free hammers and stock. The camp holds four of each listed good. When the hall opens, its six [public chests](#go-inside) provide 144 stack slots. A new chest adds 24. A warehouse starts with another 144. Extra deliveries stay available in outdoor crates. Fish, seeds and iron have separate counters.
 
 ### Workshop orders
