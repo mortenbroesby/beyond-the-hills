@@ -1,0 +1,4 @@
+- [ ] 1.1 Derive display time, sky marker and continuous light from the existing simulation clock.
+- [ ] 1.2 Render a readable dial and labels in both roles and match room time.
+- [ ] 1.3 Light the valley through dawn, noon, sunset and night while keeping warm windows and readable play.
+- [ ] 1.4 Validate with simulation, both player orientations, captures, OpenSpec and coverage.
