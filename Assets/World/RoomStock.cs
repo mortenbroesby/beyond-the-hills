@@ -34,7 +34,7 @@ namespace Hills
                 void Stack(Good good,int amount)
                 {
                     if(amount==0) return;
-                    RoomStock+=(RoomStock==null ? "" : " · ")+$"{good} ×{amount}";
+                    RoomStock+=(RoomStock==null ? "In · " : " · ")+$"{good} ×{amount}";
                     for(int i=0;i<amount;i++)
                         top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
                 }
@@ -62,6 +62,7 @@ namespace Hills
         float PlaceUnit(Good good,float x,float y,float z,float width,float depth)
         {
             var mesh=SolidLoad(good);
+            if(!mesh || shownUnits>=roomUnits.Length) return 0;
             var unit=roomUnits[shownUnits];
             if(!unit)
                 unit=roomUnits[shownUnits]=Draw("Room supply",mesh,equipment,station).GetComponent<MeshFilter>();
@@ -71,7 +72,7 @@ namespace Hills
             var bounds=mesh.bounds;
             float scale=Min(width/bounds.size.x,depth/bounds.size.z);
             var size=Vector3.one*scale;
-            if(good==Good.Log) size.y=size.z=depth/bounds.size.z;
+            if(good==Good.Log) size.y=size.z=Min(.17f,depth)/bounds.size.z;
             unit.transform.localScale=size;
             unit.transform.localPosition=new Vector3(x,y,z)-Vector3.Scale(size,
                 new Vector3(bounds.center.x,bounds.min.y,bounds.center.z));

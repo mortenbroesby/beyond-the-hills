@@ -50,9 +50,15 @@ namespace Hills
                         AdvanceRoom(0);
                         stack[i-1]=Good.Log;
                         world.CheckRoomStock(stack[..i]);
+                        if(shed.Logs!=i) throw new Exception("Displayed stock changed the rack");
                     }
                 }
-                else world.TurnRoom(1);
+                else
+                {
+                    world.TurnRoom(1);
+                    AdvanceRoom(0);
+                    if(visit.House.Logs!=Site.LogCapacity) throw new Exception("Rack rotated");
+                }
                 Shot("FullRack"+(step-5));
             }
             else if(step==9)
@@ -97,6 +103,7 @@ namespace Hills
                 var mill=new Site { Kind=Kind.Windmill,Complete=true,Ready=Good.Flour,ReadyCount=2 };
                 OpenRoom(new RoomVisit(mill));
                 world.CheckRoomStock(Good.Flour,Good.Flour);
+                Shot("MilledFlour");
                 Back();
                 OpenRoom(new RoomVisit(new Site { Kind=Kind.Farm,Complete=true,Ready=Good.Grain,ReadyCount=1 }));
                 world.CheckRoomStock(Good.Grain);

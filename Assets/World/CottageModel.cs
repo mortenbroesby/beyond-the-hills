@@ -42,9 +42,9 @@ namespace Hills
             Block(0,.027f,0,1.43f,.018f,.93f,Masonry(kind)?Slate:RoomColours(room).trim);
             if(kind==Kind.Woodcutter)
             {
+                Block(-.52f,.075f,0,.39f,.08f,.89f,Heart);
                 for(int end=-1;end<=1;end+=2)
                 {
-                    Block(-.52f,.075f,end*.295f,.39f,.08f,.082f,Heart);
                     Block(-.52f,.265f,end*.45f,.34f,.46f,.042f,Bark);
                 }
             }

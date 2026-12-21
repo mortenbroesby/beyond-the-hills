@@ -218,7 +218,8 @@ namespace Hills
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
                 world.RoomActivity!=null ? world.RoomActivity+(world.RoomStock==null ? "" : " · "+world.RoomStock) :
                 world.RoomStock!=null ? world.RoomStock :
-                house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · {house.Status}" :
+                house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · "+
+                    (house.Suspended ? "Suspended" : house.Logs==Site.LogCapacity ? "Full" : house.Status) :
                 house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/{town.MillCapacity} · {house.Status}" :
                 house.HasStore ? "Blue · Public     Red · Private" :
                 "Tap the floor to walk or furniture to use it";
