@@ -362,7 +362,7 @@ For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLe
 
 ### Settings and saves
 
-For a bug report, include the version shown on the web loading screen, at the bottom of the [main menu](captures/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
+For a bug report, include the version shown on the web loading screen, at the bottom of the [main menu](captures/Opening/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
 
 Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.
 
@@ -428,7 +428,7 @@ Serve the web export over HTTP. On a trusted network, run `python3 -m http.serve
 
 [Meet the villagers](captures/Folk.png) · [People menu](captures/People.png) · [Portrait village](captures/PortraitOpening.png) · [Build menu on a phone](captures/PortraitBuild.png) · [Planting in portrait](captures/PortraitPlanting.png) · [Placement preview](captures/Preview.png) · [Building and garden scale](captures/Scale.png)
 
-[Title](captures/Title.png) · [Phone title](captures/PortraitTitle.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
+[Title](captures/Opening/Title.png) · [Phone title](captures/Opening/TitlePhone.png) · [First valley](captures/Opening.png) · [Build menu](captures/Build.png) · [Construction](captures/Construction.png) · [Settlement](captures/Settlement.png) · [Close view](captures/Mill.png) · [Constructed road](captures/Road.png)
 
 Set `VALLEY_WHEEL_FRAMES=1` on a separate Mac player proof run to capture 40 frames of the sawmill at 20 simulation frames per second. The player exits after recording. Omit this option for the full check.
 
@@ -438,7 +438,7 @@ The [Mac proof](Assets/Play/PlayerProof.cs) checks the solid bridge, cottage mes
 
 ### Art and sound sources
 
-The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The [fjord at dusk](Assets/Resources/Fjord.png) frames the main menu on phones and desktops. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
+The web loader uses the original [portrait](Assets/Editor/Dusk.jpg) and [wide](Assets/Editor/DuskWide.jpg) night paintings. The aurora slowly shifts above the lantern and three fireflies drift past. Reduced motion keeps the sky still and hides the fireflies. The same valley appears in daylight on the [portrait](Assets/Resources/Morning.jpg) and [wide](Assets/Resources/MorningWide.jpg) menus. [Toolbar paintings](Assets/Resources/Toolbar.png) and the [stone frame](Assets/Resources/Stone.png) are original game art. The title and command labels use TypeTogether’s [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif), distributed with its [SIL Open Font License](Assets/Resources/BreeSerif-OFL.txt). The score, woodland and river loops are included in the game. Regenerate the [original recordings](Tools/score.py) with `uv run Tools/score.py` from the repository root.
 
 ## Scope and history
 

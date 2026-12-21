@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(23,61,49,255), Cream=new Color32(255,246,218,255),
             Moss=new Color32(57,99,74,255), Gold=new Color32(244,197,107,255);
-        Texture2D fjord,harvest,nordic,workshops,riverside;
+        Texture2D morning,morningWide,harvest,nordic,workshops,riverside;
         Texture2D[] folk;
         float scale,W,H;
         bool narrow => W<730;
@@ -19,7 +19,8 @@ namespace Hills
         {
             LoadCarving();
             folk=new[]{Resources.Load<Texture2D>("VillagersA"),Resources.Load<Texture2D>("VillagersB")};
-            fjord=Resources.Load<Texture2D>("Fjord");
+            morning=Resources.Load<Texture2D>("Morning");
+            morningWide=Resources.Load<Texture2D>("MorningWide");
             harvest=Resources.Load<Texture2D>("Harvest");
             packArt=Resources.Load<Texture2D>("PackTools");
             nordic=Resources.Load<Texture2D>("Nordic");
@@ -164,7 +165,7 @@ namespace Hills
 #endif
             if(!playing)
             {
-                GUI.DrawTexture(fullScreen,fjord,ScaleMode.ScaleAndCrop);
+                GUI.DrawTexture(fullScreen,Screen.height>=Screen.width ? morning : morningWide,ScaleMode.ScaleAndCrop);
                 if(panel==Panel.Title) Landing();
             }
             else
