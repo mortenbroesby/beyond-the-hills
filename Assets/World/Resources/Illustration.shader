@@ -2,12 +2,10 @@ Shader "Valley/Illustration" {
  Properties {
     [HideInInspector] _Survey("Discovery",2D)="white"{}
     _MainTex("Atlas",2D)="white"{}
-    [HideInInspector] _DstBlend("Destination blend",Float)=0
-    [HideInInspector] _Fade("Fade",Float)=0
  }
  SubShader {
  Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
- Cull Off Blend One [_DstBlend]
+ Cull Off
  Pass {
  CGPROGRAM
  #pragma target 3.0
@@ -18,7 +16,7 @@ Shader "Valley/Illustration" {
  sampler2D _MainTex, _Survey;
  float4 _Survey_TexelSize;
  float4 _Rect;
- float _Sway, _Tone, _Fade;
+ float _Sway, _Tone;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 root:TEXCOORD1; float3 world:TEXCOORD2; };
  v2f vert(appdata_base v) {
     v2f o;
@@ -51,7 +49,7 @@ Shader "Valley/Illustration" {
     // Carry a little ground mist up the silhouette, anchored at the trunk.
     float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
     c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));
-    return float4(displayColor(c),1)*(1-_Fade);
+    return float4(displayColor(c),1);
  }
  ENDCG
  }

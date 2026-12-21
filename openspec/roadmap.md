@@ -38,7 +38,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **[Paths beyond the bridge](changes/chart-valley-expeditions/tasks.md)** · Send a hero from the hall, follow a discovery home and spend bakery supplies on longer journeys.
 
-**[Settlement fields and hill keeper](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Bring bread to the hills and compare a new building frontier with a faster harvest. Review at both scales.
+**[Settlement fields](changes/tend-village-fields/tasks.md)** · Try harvest and sowing priorities from the farm. Follow grain back to the hall and check seed return.
 
 **Resident garden · M2 playtest.** [Grow two beds](changes/grow-resident-garden/tasks.md) with the lesson closed. Turn while watching the green shoots ripen. Pack one harvest and give it to the hall, then send the other straight home. Review whether the next action feels rewarding and whether the controls stay within thumb reach. The visual identity and control layout remain open.
 
@@ -52,7 +52,7 @@ Check a milestone only after its exit test passes. Link the active OpenSpec task
 - [ ] **M3 · Build one operating sawmill** (11, 12, 20). Coordinate with physical construction work before touching sites. Align the gate, foundations, frame and finished mill. Drive wheel, blade and visible stock from existing state. Pause, suspend, cancel and resume without duplicating goods.
 - [ ] **M4 · Complete the crossing** (02, 05, 21, 26, 27). Fit actual bridge decking, banks, one tree and a roof around the live route. Check foot contact, emergence, picking, mist and personal follow. Retain existing traversal costs. Run the entire acceptance journey and the first harvest with hints off on mouse and phone. Obtain owner approval before converting the catalogue.
 - [ ] **M5 · Prove reuse and performance** (08, 11, 20, 26). Build a second workshop and compare effort with the mill. Replay the same busy village on baseline and candidate at matched resolution, zoom and population. Record frame times, simulation cost, memory and download size on Mac and WebGL including a phone. Agree budgets with the owner before scaling.
-- [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, wildlife and folklore. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
+- [ ] **M6 · Convert the remaining world** (06–08, 12, 20, 22, 24). Track separate changes for residents and tools, buildings and construction, goods and vehicles in use, woodland and crops, and folklore. [Wildlife is deferred](changes/remove-ambient-animals/tasks.md) pending a dedicated design. Inventory remaining painted world objects in each change. Remove replaced code, assets and tests. Retain illustrated UI and lightweight foliage effects.
 - [ ] **M7 · Accept the playable migration** (26–30). Recheck [release conditions](../README.md#build-and-check), controls, same-build recovery, foreign-build rejection, loading and Settings versions, portrait and landscape. Record Mac, Windows and WebGL results separately. Archive only accepted work.
 
 ## Valley terrain and next map experiments
