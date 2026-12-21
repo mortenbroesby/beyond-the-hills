@@ -8,6 +8,7 @@ if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 WinterChecks.Run();
+if(args.Contains("--pacing")) { WinterChecks.Pacing(); return; }
 if(args.Contains("--winter-year")) { WinterChecks.Year(); return; }
 if(args.Contains("--winter")) return;
 MilestoneChecks.Costs();

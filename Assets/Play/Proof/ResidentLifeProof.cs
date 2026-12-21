@@ -103,6 +103,82 @@ namespace Hills
             if(town.Beds!=8) throw new Exception("Expected four homes");
         }
 
+        ProofAction CheckPacing(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    Open(Panel.Setup);
+                    GuestAction("I’ll build");
+                    GuestAction("7 · Short trial");
+                    Shot("ShortYear");
+                    break;
+                case 2:
+                    GuestAction("Start in Village");
+                    CheckVillageOpening(false);
+                    if(!town.ShortFirstYear || town.SeasonLength!=7) throw new Exception("Short opening");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    Shot("SevenDays");
+                    break;
+                case 3:
+                    GuestAction("Readiness");
+                    if(!nextThree || town.WinterOutlook(true).LoavesMissing!=8) throw new Exception("Opening meals");
+                    Shot("ThreeMeals");
+                    break;
+                case 4:
+                    GuestAction("Until spring");
+                    GuestAction("Bread report");
+                    Back();
+                    if(nextThree || page!=ReadinessPage || town.WinterOutlook().Suppers!=28)
+                        throw new Exception("Keep the full horizon");
+                    Shot("FullYear");
+                    break;
+                case 5:
+                    GuestAction("Next 3 suppers");
+                    Map();
+                    Advance(111); // Serve the packed first supper before staging late autumn.
+                    town.Day=21;
+                    town.DayTick=Town.DaySeconds*20-1;
+                    if(!Save()) throw new Exception("Save short autumn");
+                    StartValley(saved);
+                    Advance(.1f);
+                    if(town.CurrentSeason!=Season.Winter || town.SeasonLength!=7 || town.Day!=22)
+                        throw new Exception("Short winter restore");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("ShortWinter");
+                    break;
+                case 6:
+                    Map();
+                    town.Day=28;
+                    town.DayTick=Town.DaySeconds*20-1;
+                    Advance(.1f);
+                    if(town.Year!=2 || town.SeasonLength!=14 || town.SeasonDay!=1 || !Save())
+                        throw new Exception("Full seasons after trial");
+                    StartValley(saved);
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    Shot("SecondYear");
+                    break;
+                case 7:
+                    ClearScene();
+                    Open(Panel.Setup);
+                    if(shortFirstYear) throw new Exception("Reset trial");
+                    GuestAction("Appoint mayor");
+                    Shot("StandardYear");
+                    break;
+                case 8:
+                    GuestAction("Start in Village");
+                    if(town.ShortFirstYear || town.SeasonLength!=14) throw new Exception("Standard opening");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWinter(int step)
         {
             switch(step)

@@ -13,12 +13,14 @@ namespace Hills
 
         Difficulty difficulty=Difficulty.Normal;
         bool? appointMayor;
+        bool shortFirstYear;
 
         void BeginValley(bool mayor)
         {
             bool replace=saved!=null;
             var valley=Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty);
             // Start at 09:00 without simulating work before the player arrives.
+            valley.ShortFirstYear=shortFirstYear;
             valley.DayTick=Town.DaySeconds*20/4;
             valley.SetPlanning(mayor);
             valley.ReleaseControl();
@@ -28,7 +30,7 @@ namespace Hills
 
         void ValleySetup()
         {
-            float width=narrow ? 326 : 452, height=424;
+            float width=narrow ? 326 : 452, height=456;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
@@ -37,7 +39,7 @@ namespace Hills
             for(int i=0;i<3;i++)
             {
                 var choice=(Difficulty)i;
-                if(Button(x+6+i*(segment+5),y+77,segment,choice.ToString(),difficulty==choice,size:17))
+                if(Button(x+6+i*(segment+5),y+88,segment,choice.ToString(),difficulty==choice,size:17))
                     difficulty=choice;
             }
             string supplies=difficulty switch
@@ -46,21 +48,23 @@ namespace Hills
                 Difficulty.Normal => "No buildings or bridges.\nFirst supper packed.",
                 _ => "No buildings or bridges.\nFind food for the first supper."
             };
-            Label(x+4,y+123,width-8,53,supplies,16,true,Cream);
-            Rule(x+12,y+180,width-24);
-            Label(x,y+187,width,32,"Who plans new buildings?",20,true,Gold);
+            Label(x+4,y+133,width-8,47,supplies,16,true,Cream);
+            Rule(x+12,y+182,width-24);
+            Label(x,y+191,width,32,"Who plans new buildings?",20,true,Gold);
             float half=(width-32)/2;
-            if(Button(x+12,y+226,half,"I’ll build",appointMayor==false,size:17)) appointMayor=false;
-            if(Button(x+20+half,y+226,half,"Appoint mayor",appointMayor==true,size:17)) appointMayor=true;
-            Label(x+12,y+274,width-24,50,appointMayor switch
+            if(Button(x+12,y+230,half,"I’ll build",appointMayor==false,size:17)) appointMayor=false;
+            if(Button(x+20+half,y+230,half,"Appoint mayor",appointMayor==true,size:17)) appointMayor=true;
+            Label(x+6,y+275,width-12,31,appointMayor switch
             {
-                true => "Liv will order homes and workshops to help the village grow.",
-                false => "You decide what to build and when.",
-                _ => "Plan construction yourself or let a mayor grow the village."
-            },16);
-            Label(x+6,y+324,width-12,28,"Change who builds under Mayor.",15,true,Cream);
-            if(Button(x+12,y+364,90,"Maps",size:16)) Back();
-            if(Button(x+110,y+364,width-122,"Start in Village",true,appointMayor.HasValue))
+                true => "Liv orders homes and workshops.",
+                false => "You choose what to build and when.",
+                _ => "You can change this under Mayor."
+            },15);
+            Label(x,y+307,width,30,"First year · days per season",17,true,Gold);
+            if(Button(x+12,y+340,half,"14 · Standard",!shortFirstYear,size:16)) shortFirstYear=false;
+            if(Button(x+20+half,y+340,half,"7 · Short trial",shortFirstYear,size:16)) shortFirstYear=true;
+            if(Button(x+12,y+396,90,"Maps",size:16)) Back();
+            if(Button(x+110,y+396,width-122,"Start in Village",true,appointMayor.HasValue))
                 BeginValley(appointMayor.Value);
         }
 

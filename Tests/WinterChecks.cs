@@ -40,6 +40,85 @@ static class WinterChecks
         t.DayTick=Town.SupperTick-1;
         t.Tick(.05f);
     }
+    static void Calendar()
+    {
+        foreach(bool trial in new[]{false,true})
+        {
+            var t=Town.NewValley(7,mode:Difficulty.Easy);
+            t.ShortFirstYear=trial;
+            t.SetStock(Good.Bread,0);
+            t.HeatingTrial=true;
+            int first=trial ? 7 : 14;
+            var near=t.WinterOutlook(true);
+            Check(near.Suppers==3 && near.Fed==1 && near.LoavesMissing==8 && near.Nights==0,
+                "Show three suppers with the packed meal");
+            Check(t.WinterOutlook().Suppers==4*first,"Year outlook");
+            for(int year=1;year<=2;year++)
+            {
+                int length=year==1 ? first : 14;
+                foreach(var season in Enum.GetValues<Season>())
+                {
+                    for(int i=1;i<=length;i++)
+                    {
+                        Check(t.Year==year && t.CurrentSeason==season && t.SeasonLength==length &&
+                            t.SeasonDay==i && t.DaysToChange==length-i+1,"Season boundary");
+                        int nights=season==Season.Winter ? length-i+1 : length;
+                        Check(t.WinterOutlook().Nights==nights,"Nights through spring");
+                        if(season==Season.Winter)
+                            Check(t.CropSeconds(30)==40,"Short winter growth");
+                        if(i==length && season==Season.Autumn)
+                        {
+                            t.DayTick=Town.SupperTick;
+                            Check(t.WinterOutlook().Suppers==length,"Last autumn supper served");
+                            t=Copy(t);
+                            t.DayTick=0;
+                        }
+                        var weather=t.WeatherTomorrow;
+                        int sunrise=t.TomorrowSunriseHour;
+                        t.Day++;
+                        Check(t.WeatherToday==weather && t.SunriseHour==sunrise,"Forecast through thaw");
+                    }
+                }
+            }
+            Check(t.Year==3 && t.CurrentSeason==Season.Spring && t.SeasonLength==14,"Third year");
+        }
+    }
+
+    public static void Pacing()
+    {
+        foreach(var map in new[]{Valley.Meadow,Valley.Pine})
+        foreach(var mode in Enum.GetValues<Difficulty>())
+        foreach(bool trial in new[]{false,true})
+        {
+            var t=Town.NewValley(7,map,mode);
+            t.ShortFirstYear=trial;
+            t.DayTick=Town.DaySeconds*20/4;
+            t.SetPlanning(true);
+            t.ReleaseControl();
+            int missed=0, early=0, winter=0, cold=0, used=0, need=0, hall=0;
+            while(t.Year==1)
+            {
+                if(t.HallReady && !t.HeatingTrial)
+                {
+                    hall=t.Day;
+                    t.HeatingTrial=true;
+                }
+                t.Tick(10);
+                if(t.DayTick!=Town.SupperTick) continue;
+                int gap=t.LastDiners-t.LastSupper;
+                missed+=gap;
+                if(t.Day<=7) early+=gap;
+                if(t.CurrentSeason!=Season.Winter) continue;
+                winter+=gap;
+                if(t.LastHeatUsed<t.LastHeatNeed) cold++;
+                used+=t.LastHeatUsed;
+                need+=t.LastHeatNeed;
+            }
+            Console.WriteLine($"{map} {mode} {(trial?7:14)} hall {hall} missed {missed} first7 {early} winter {winter} heat {used}/{need} cold {cold} thaw {t.Day} people {t.Villagers} beds {t.Beds} bread {t.Available(Good.Bread)}");
+            Check(t.Day==(trial?29:57) && t.CurrentSeason==Season.Spring && !t.ColdWork,"Pacing trial reached thaw");
+        }
+    }
+
     static void Outlook()
     {
         var t=Autumn(Difficulty.Normal);
@@ -81,6 +160,7 @@ static class WinterChecks
 
     public static void Run()
     {
+        Calendar();
         Outlook();
         var mill=Autumn(Difficulty.Normal);
         mill.SetStock(Good.Plank,0);

@@ -9,10 +9,15 @@ namespace Hills
     {
         public const int SeasonDays=14;
         const int YearDays=SeasonDays*4;
-        public int Year => 1+(Day-1)/YearDays;
-        public Season CurrentSeason => (Season)((Day-1)/SeasonDays%4);
-        public int SeasonDay => (Day-1)%SeasonDays+1;
-        public int DaysToChange => SeasonDays+1-SeasonDay;
+        public bool ShortFirstYear;
+        // Calendar position only. Work, history and visits still use elapsed village days.
+        int CalendarIndex(int day) => !ShortFirstYear ? day-1 :
+            day<=YearDays/2 ? (day-1)*2 : day-1+YearDays/2;
+        public int Year => 1+CalendarIndex(Day)/YearDays;
+        public int SeasonLength => ShortFirstYear && Year==1 ? SeasonDays/2 : SeasonDays;
+        public Season CurrentSeason => (Season)(CalendarIndex(Day)/SeasonDays%4);
+        public int SeasonDay => (Day-1)%SeasonLength+1;
+        public int DaysToChange => SeasonLength+1-SeasonDay;
         public Season NextSeason => (Season)(((int)CurrentSeason+1)%4);
 
         public bool HeatingTrial;
@@ -54,9 +59,9 @@ namespace Hills
         }
 
         // Solstices fall near the middle of summer and winter.
-        static int SunOffset(int day)
+        int SunOffset(int day)
         {
-            int distance=Math.Abs((day-1)%YearDays-21);
+            int distance=Math.Abs(CalendarIndex(day)%YearDays-21);
             return (Math.Min(distance,YearDays-distance)*5+14)/28;
         }
         public int SunriseHour => 3+SunOffset(Day);
@@ -64,9 +69,9 @@ namespace Hills
         public int SunsetHour => 22-SunOffset(Day);
         public bool MoonUp => Hour<SunriseHour || Hour>=SunsetHour;
 
-        static Weather WeatherOn(int day)
+        Weather WeatherOn(int day)
         {
-            var season=(Season)((day-1)/SeasonDays%4);
+            var season=(Season)(CalendarIndex(day)/SeasonDays%4);
             int showers=season==Season.Summer ? 2 : season==Season.Spring ? 4 : 5;
             if((day*7+1)%13>=showers) return Weather.Clear;
             return season==Season.Winter ? Weather.Snow : Weather.Rain;
@@ -92,11 +97,12 @@ namespace Hills
         public readonly struct WinterPlan
         {
             public readonly int Suppers, Fed, Nights, Warm, LoavesMissing, LogsMissing, GrainEstimate;
-            internal WinterPlan(Town t)
+            internal WinterPlan(Town t,bool nextThree)
             {
-                Suppers=YearDays-(t.Day-1)%YearDays-(t.DayTick>=SupperTick ? 1 : 0);
+                int remaining=t.DaysToChange+(3-(int)t.CurrentSeason)*t.SeasonLength-(t.DayTick>=SupperTick ? 1 : 0);
+                Suppers=nextThree ? Math.Min(3,remaining) : remaining;
                 Fed=t.RehearseSuppers(t.Villagers,true,Suppers,out LoavesMissing);
-                Nights=Math.Min(Suppers,SeasonDays);
+                Nights=Math.Max(0,Suppers-Math.Max(0,remaining-t.SeasonLength));
                 int demand=t.HeatingTrial ? t.HeatDemand : 0;
                 int logs=t.Available(Good.Log);
                 Warm=demand>0 ? Math.Min(Nights,logs/demand) : 0;
@@ -109,7 +115,7 @@ namespace Hills
             }
         }
 
-        public WinterPlan WinterOutlook() => new WinterPlan(this);
+        public WinterPlan WinterOutlook(bool nextThree=false) => new WinterPlan(this,nextThree);
 
         // Rehearse the same serving order without touching inventories. Exclude
         // private packs, standing crops and cargo that has not arrived.
