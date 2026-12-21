@@ -6,3 +6,6 @@ Keep the waiting identity until accepted. Select missing people from a finite na
 
 ## Risks and rollback
 Exercise the final bed, supper and control after restore, repeated visits, labour and refusals. Revert together under the same-build rule.
+
+## Cast integration after PR 120
+Extend the existing reproducible cast recipe with seven independent combinations of build, hair, colour, expression and stance. Bake IDs 12–18 with the repository tool. Preserve the first twelve assets and both host slots. Exercise the same grip, ground and vertex checks as the original cast.

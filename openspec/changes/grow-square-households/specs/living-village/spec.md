@@ -14,3 +14,7 @@ The square SHALL offer a distinct available neighbour at each eligible dawn up t
 #### Scenario: Vacancy
 - **WHEN** a resident leaves a full village and food recovers
 - **THEN** the vacant place can be filled without duplicating a neighbour
+
+#### Scenario: Recognisable newcomers
+- **WHEN** a new neighbour joins the village
+- **THEN** their square model and portrait share the same named rig and the existing cast stays unchanged
