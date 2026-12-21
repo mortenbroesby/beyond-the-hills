@@ -11,7 +11,7 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 - [x] 1.2 Give the fishing hut a named appointment, automatic staffing and the same handoff guarantees. Preserve personal shore fishing.
   - [x] 1.2.1 Verify exclusive automatic and manual appointments, meal demand, handoffs, suspension and save integrity.
   - [x] 1.2.2 Verify the inspector, personal takeover and Resume job in the packaged player.
-- [ ] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
+- [x] 1.3 Extend workplace appointments to forestry, farm and harvest, hauling, building, milling and baking. Verify unassigned rotation, daily rest, dismissal and staffing shortages.
 - [x] 1.3a.1 Verify named and automatic forestry, grove boundaries, full rack relief, resumption, delivery and restore.
 - [x] 1.3a.2 Check Village staffing and existing timber controls in both player orientations.
 - [x] 1.3b.1 Test distinct staffing, rotation, shortages, reassignment, rest, suspension and saved delivery.
@@ -23,8 +23,8 @@ Work top to bottom. Before each slice refine edge cases, commit the scope, then 
 
 - [x] 1.3d.1 Test camp hiring, optional village limit, priority and blocked work, replacement, cancellation, tool custody and recovery.
 - [x] 1.3d.2 Surface the shared crew and site priorities in Village and verify both layouts and the automatic opening.
-- [ ] 1.3e.1 Test independent mill and bakery appointments, rest, reassignment, batch custody, shortages, release and recovery.
-- [ ] 1.3e.2 Verify the shared Staff controls and bakery options in portrait and landscape with same-build restore.
+- [x] 1.3e.1 Test independent mill and bakery appointments, rest, reassignment, batch custody, shortages, release and recovery.
+- [x] 1.3e.2 Verify the shared Staff controls and bakery options in portrait and landscape with same-build restore.
 ## 2. Local logistics
 - [ ] 2.1 Give the farmhouse, mill and bakery bounded inputs and outputs. Trace one loaf to supper with and without a post.
 - [ ] 2.2 Route direct to demand. Test road timing, full stores, cancellation, blocked bridges, private stock and restore in transit.
@@ -71,7 +71,7 @@ Full Mac proofs passed in portrait and landscape before #84. After integrating R
 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh`, `-executeMethod ValleyBuild.Mac`, full `-valleyProof` passed at 844×390 and 390×844. After adding explicit next-worker text and keeping picker identity through roster changes, both sizes passed `-valleyScenario farm-staff` on 6304182. Compare the [farmer tending](../../../captures/FarmStaff.png) and the [harvester finishing a trip](../../../captures/HarvestStaff.png). Physical phone comfort and live web play remain unverified.
 
-`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The wider 1.3 remains open for hauling, building, milling and baking. Field drawing and crops remain in 3.1.
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Field drawing and crops remain in 3.1.
 
 After integrating #86, repeated the farm-staff scenario in both orientations. The [farm inspector](../../../captures/FarmControls.png) keeps the demolition warning separate from Staff and shows one delivered seed and one grain.
 
@@ -81,7 +81,7 @@ Decisions 17, 19 and 27. After integrating #89, `dotnet run --project Tests -c R
 
 Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario haul-staff` at 390×844 and 844×390 on 0c94673. At the [woodcutter](../../../captures/HaulerChange.png), Erik finishes a cart trip while Signe waits. After two logs reach the hall, the [post](../../../captures/HaulerPost.png) shows Signe fetching the third. Suspending the post leaves the last log on the rack. Physical phone comfort and live web play remain unverified.
 
-`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. Milling and baking remain under 1.3.
+`openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed.
 
 Full Mac player proofs passed at both sizes on 45d6f14. After integrating the building portraits from #91, both sizes passed the hauling scenario again on 57b7a95. Captures above show that final run.
 
@@ -91,4 +91,12 @@ Decisions 17, 19, 20 and 27. The combined tree at 8ff2227 includes #89, #90 and 
 
 Full Mac proofs passed before integration at 390×844 and 844×390. Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario crew` at both sizes on the combined tree. [Portrait](../../../captures/VillageBuilders.png) and [landscape](../../../captures/VillageBuildersWide.png) show Marta at the hall after restore with both loans in use. The [warehouse](../../../captures/BuildOrder.png) shows its own crew limit and Very high priority after the hammers return.
 
-Physical device and live WebGL comfort remain unverified. Next under 1.3 are milling and baking.
+Physical device and live WebGL comfort remain unverified.
+
+## 1.3e evidence
+
+Decisions 17, 19, 20 and 27. At 10aa74f, `dotnet run --project Tests -c Release` passed 64 groups. A miller and a separate baker take one grain through to two loaves. Tests cover a replacement mid-batch, a sleeping baker resuming at dawn, an automatic job after release, duplicate jobs, suspension and a miller leaving without clearing the baker.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `-executeMethod ValleyBuild.Mac` passed `-valleyScenario bread-staff` at 390×844 and 844×390. [Erik mills flour](../../../captures/MillerStaff.png). After same-build restore, [Signe finishes while Nils is next](../../../captures/BakerStaff.png). Four initial loaves become six and the [bakery still offers biscuits](../../../captures/BakeryControls.png).
+
+Physical phone and live web checks remain open. Next is 2.1, tracing a loaf through local stores to supper with and without haulers.

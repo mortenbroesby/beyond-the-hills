@@ -99,6 +99,8 @@ Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrol
 The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As Runa, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need four stone in total. Workers choose jobs, move one load at a time and return products to the hall.
+   Open **Staff** at a completed [windmill](captures/MillerStaff.png) or [bakery](captures/BakerStaff.png). Use the arrows and **Assign** to choose a neighbour, or **Automatic** to leave that job open. The current worker finishes the batch before a replacement starts. A named miller or baker rests at night unless on the night shift. The [bakery controls](captures/BakeryControls.png) still let you choose biscuits.
+
 2. Follow a villager in **People**. Select a building to prioritise or suspend it. Cancel an unfinished site to recover staged goods.
 3. Bring four loaves to the hall to unlock biscuits. Select your bakery and enable biscuits. The bakery uses two loaves per batch when at least four are available. The settlement continues after this milestone.
 

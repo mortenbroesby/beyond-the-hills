@@ -619,6 +619,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
 
+[Millers and bakers](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Each windmill and bakery can keep one named worker or draw from the village automatically. The next order waits for a named worker to finish other duties or rest. A change of staff leaves the current delivery and batch intact. Only delivered flour can feed the oven.
+
 [Village builders](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Camp and hall share one roster. Names express a preference and idle builders can help elsewhere. A village labour limit protects other trades while the crew setting controls how many hands can work at one site. Five priorities govern new orders. Keep materials, hammers and people on their existing journeys when orders change.
 
 [Forestry appointments](openspec/changes/grow-living-village/tasks.md) extend decisions 17, 19, 20 and 27. Automatic staffing remains available. A full rack frees the cutter for other errands. Marking a grove at an active lodge transfers planting from sheds to foresters.
