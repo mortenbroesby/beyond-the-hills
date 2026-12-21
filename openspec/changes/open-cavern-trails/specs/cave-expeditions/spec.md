@@ -19,3 +19,9 @@ Runa SHALL have explicit defensive and offensive actions.
 #### Scenario: Recover a visit
 - **WHEN** a fight is restored or a defeated guard is revisited
 - **THEN** pause protects the restore and earned drops and treasure cannot duplicate
+
+### Requirement: Continuous stride
+The presenter SHALL preserve stride between simulation updates.
+#### Scenario: Render faster than simulation
+- **WHEN** a resident walks through rooms or the cave at a higher frame rate than the simulation
+- **THEN** intermediate frames advance smoothly, without alternating idle and walking poses, and pause holds position

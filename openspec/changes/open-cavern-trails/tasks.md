@@ -1,3 +1,4 @@
 - [ ] 1. Verify connected movement, dodge, counter, defeat, restore and rewards in simulation.
 - [ ] 2. Integrate shared steering, room collision, cave follow, landmarks and warnings.
 - [ ] 3. Exercise player controls and encounters in landscape and portrait, update the guide and record limits.
+- [ ] 4. Check intermediate walk frames, turns and stop behaviour.
