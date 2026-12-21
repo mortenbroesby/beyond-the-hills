@@ -5,3 +5,5 @@
 ## Verification
 
 Use the Mac player to check selection, mute, restore and both attack poses. Compare phone-sized captures and provide an audible demonstration. Leave mix and colour acceptance to the owner.
+
+The owner also requested colour on the club. Bake the material mask from undeformed mesh coordinates so it stays on the weapon throughout the swing.

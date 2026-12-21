@@ -11,3 +11,7 @@ The boss SHALL have distinct voice and impact feedback under the Nature sounds p
 #### Scenario: Return
 - **WHEN** an in-progress fight restores
 - **THEN** the awakening sound does not repeat
+
+#### Scenario: Weapon silhouette
+- **WHEN** the warden lifts or swings his club
+- **THEN** the shaft and head carry warm colours distinct from the hide throughout the motion
