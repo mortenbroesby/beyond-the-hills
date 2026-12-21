@@ -4,6 +4,48 @@ namespace Hills
 {
     public partial class Town
     {
+        public bool RiverSoil((int x,int z) bed)
+        {
+            int distance=Math.Abs(bed.x-RiverX(bed.z))-HalfWidth(bed.z);
+            return distance>0 && distance<=3 && SeaDistance(bed.x,bed.z)>0;
+        }
+
+        public int RiverBeds(int x,int z,int facing) =>
+            (RiverSoil(Site.FrontBed(x,z,facing,0)) ? 1 : 0)+(RiverSoil(Site.FrontBed(x,z,facing,1)) ? 1 : 0);
+
+        int FieldGrowth(int tick,bool barley,bool river,bool winter)
+        {
+            if(barley)
+            {
+                if(tick%2!=0) return 0;
+                tick/=2;
+            }
+            if(winter) return WinterStep(tick) ? 1 : 0;
+            return river && tick%4==0 ? 2 : 1;
+        }
+
+        // At most one dawn separates a planted bed from its next growth boundary.
+        public int FieldTicks(Site farm,int i)
+        {
+            int n=farm.Beds[i];
+            bool barley=farm.IsBarley(i);
+            if(n<=0 || n>=Site.Ripe || (!barley && n==Site.NeedsCare)) return 0;
+            int left=(!barley && n<Site.NeedsCare ? Site.NeedsCare : Site.Ripe)-n;
+            bool river=RiverSoil(farm.BedAt(i)),winter=CurrentSeason==Season.Winter;
+            int tick=DayTick,steps=0;
+            while(left>0)
+            {
+                if(++tick==DaySeconds*20)
+                {
+                    tick=0;
+                    if(DaysToChange==1) winter=NextSeason==Season.Winter;
+                }
+                left-=FieldGrowth(tick,barley,river,winter);
+                steps++;
+            }
+            return steps;
+        }
+
         // Growth stops at the care boundary. Only an on-site worker can advance it.
         void GrowFields()
         {
@@ -15,7 +57,11 @@ namespace Hills
                     {
                         int n=farm.Beds[i];
                         if(n<=0 || n>=Site.Ripe) continue;
-                        if(farm.IsBarley(i) ? DayTick%2==0 && CropStep(DayTick/2) : n!=Site.NeedsCare && CropStep(DayTick)) farm.Beds[i]++;
+                        bool barley=farm.IsBarley(i);
+                        if(!barley && n==Site.NeedsCare) continue;
+                        int limit=!barley && n<Site.NeedsCare ? Site.NeedsCare : Site.Ripe;
+                        int growth=FieldGrowth(DayTick,barley,RiverSoil(farm.BedAt(i)),CurrentSeason==Season.Winter);
+                        farm.Beds[i]=Math.Min(limit,n+growth);
                     }
                 }
         }

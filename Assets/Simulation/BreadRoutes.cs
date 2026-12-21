@@ -14,6 +14,19 @@ namespace Hills
         }
 
         static bool FoodSite(Site s) => s.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery;
+        // Physical proximity for planning. Customer chooses a delivery when a batch is ready.
+        public int FoodDistance(int x,int z,int facing,Kind neighbour)
+        {
+            int gx=GateX(x,facing),gz=GateZ(z,facing),best=int.MaxValue;
+            foreach(var s in Sites)
+            {
+                if(s.Kind!=neighbour || !s.Complete || s.Suspended || !GateReachable(s)) continue;
+                int distance=System.Math.Abs(gx-s.GateX)+System.Math.Abs(gz-s.GateZ);
+                if(distance<best) best=distance;
+            }
+            return best==int.MaxValue ? -1 : best;
+        }
+
         bool GateReachable(Site s)
         {
             if(s.ReachableAtRevision==MapRevision) return true;

@@ -14,7 +14,12 @@ namespace Hills
         public bool Extended => FieldWidth>0;
         public GridFootprint FieldArea() => new GridFootprint(FieldX*Town.Subdivisions,FieldZ*Town.Subdivisions,
             FieldWidth*Town.Subdivisions,FieldDepth*Town.Subdivisions);
-        public (int x,int z) BedAt(int i) => i<2 ? (GateX+(i==0?-1:1)*(GateZ-Z),GateZ-(i==0?-1:1)*(GateX-X)) :
+        public static (int x,int z) FrontBed(int x,int z,int facing,int i)
+        {
+            int gx=Town.GateX(x,facing),gz=Town.GateZ(z,facing),side=i==0 ? -1 : 1;
+            return (gx+side*(gz-z),gz-side*(gx-x));
+        }
+        public (int x,int z) BedAt(int i) => i<2 ? FrontBed(X,Z,Facing,i) :
             (FieldX+(i-2)%FieldWidth,FieldZ+(i-2)/FieldWidth);
 
         public int NextEmpty()

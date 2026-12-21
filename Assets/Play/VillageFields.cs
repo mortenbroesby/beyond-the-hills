@@ -86,6 +86,15 @@ namespace Hills
             {
                 var d=target.Value-fieldStart.Value;
                 title=$"{Mathf.Abs(d.x)+1} × {Mathf.Abs(d.y)+1} · "+(town.Sites[site].SowBarley?"Barley":"Wheat");
+                if(fieldIssue==null)
+                {
+                    int fertile=0;
+                    for(int i=0;i<=Mathf.Abs(d.x);i++)
+                        for(int j=0;j<=Mathf.Abs(d.y);j++)
+                            if(town.RiverSoil((Mathf.Min(fieldStart.Value.x,target.Value.x)+i,
+                                Mathf.Min(fieldStart.Value.y,target.Value.y)+j))) fertile++;
+                    title+=$" · {fertile} fertile";
+                }
             }
             Label(x,y-62,370,28,title,18,true,Gold);
             Label(x,y-34,370,31,ready ? fieldIssue ?? "One grain seed per bed when sown" :
@@ -97,8 +106,18 @@ namespace Hills
 
         void FieldReport(Site farm,float x,float y)
         {
-            string Crop(int n) => n==0 ? "Empty" : n==Site.Ripe ? "Ripe" : n==Site.NeedsCare ? "Needs care" :
-                n<Site.NeedsCare ? $"Shoots · {SimulationClock.NormalSeconds(Site.NeedsCare-n)}s" : $"Tended · {SimulationClock.NormalSeconds(Site.Ripe-n)}s";
+            string Crop(int index)
+            {
+                int n=farm.Beds[index];
+                if(n==0) return "Empty";
+                if(n==Site.Ripe) return "Ripe";
+                if(n==Site.NeedsCare) return "Needs care";
+                string stage=n<Site.NeedsCare ? "Shoots" : "Tended";
+                return $"{stage} · {SimulationClock.NormalSeconds(town.FieldTicks(farm,index))}s";
+            }
+            int river=0;
+            for(int i=0;i<farm.Beds.Length;i++)
+                if(town.RiverSoil(farm.BedAt(i))) river++;
             if(farm.Extended || farm.SowBarley || farm.BarleyBeds!=0 || farm.Policy!=Planting.Repeat)
             {
                 int ripe=0,care=0,planted=0;
@@ -109,11 +128,11 @@ namespace Hills
                     if(farm.Beds[i]==Site.NeedsCare && !farm.IsBarley(i)) care++;
                 }
                 Label(x,y+91,316,24,$"{planted}/{farm.Beds.Length} sown  ·  {care} need care  ·  {ripe} ripe",16,true,Gold);
-                Label(x,y+115,316,27,$"{PolicyName(farm.Policy)}  ·  Gate {farm.ReadyCount}/1  ·  {town.GrainSeeds} seeds",15);
+                Label(x,y+115,316,27,$"{PolicyName(farm.Policy)}  ·  Gate {farm.ReadyCount}/1  ·  {town.GrainSeeds} seeds · {river} fertile",14);
                 return;
             }
-            Label(x,y+91,316,24,$"1  {Crop(farm.Beds[0])}     2  {Crop(farm.Beds[1])}",16,true,Gold);
-            Label(x,y+115,316,27,$"Gate {farm.ReadyCount}/1  ·  Hall {town.Available(Good.Grain)} grain  ·  {town.GrainSeeds} seeds",15);
+            Label(x,y+91,316,24,$"1  {Crop(0)}     2  {Crop(1)}",16,true,Gold);
+            Label(x,y+115,316,27,$"Gate {farm.ReadyCount}/1  ·  Hall {town.Available(Good.Grain)} grain  ·  {town.GrainSeeds} seeds · {river} fertile",14);
         }
     }
 }

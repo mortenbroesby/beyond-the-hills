@@ -81,7 +81,8 @@ namespace Hills
 
         public int WinterRate => Mode==Difficulty.Easy ? 75 : 50;
         // Count eligible growth steps, not worker ticks. Barley already grows on even ticks.
-        bool CropStep(int tick) => CurrentSeason!=Season.Winter ||
+        bool CropStep(int tick) => CurrentSeason!=Season.Winter || WinterStep(tick);
+        bool WinterStep(int tick) =>
             (Mode==Difficulty.Easy ? tick%4!=0 : tick%2!=0);
 
         public float CropSeconds(float remaining)
