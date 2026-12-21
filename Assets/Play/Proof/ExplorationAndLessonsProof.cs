@@ -33,44 +33,53 @@ namespace Hills
                     break;
                 case 2:
                     Press("Choose work");
-                    if(!choosingWork || town.Independent || town.HasTarget) throw new Exception("Opening assigned work");
+                    if(!choosingWork || town.Independent || town.HasTarget ||
+                       hitLayer.Q<ScreenAction>("Find seeds")!=null || hitLayer.Q<ScreenAction>("Seeds")!=null ||
+                       hitLayer.Q<ScreenAction>("Sow")!=null || hitLayer.Q<ScreenAction>("Keep fishing")!=null)
+                        throw new Exception("Expected only four jobs");
                     Shot("RunaWork");
                     break;
                 case 3:
-                    Press("×");
-                    Folded();
                     Press("Choose work");
-                    Press("Find seeds");
-                    if(choosingWork || gardenTool!=PlotKind.Gather || !gardenCell.HasValue || town.HasTarget)
-                        throw new Exception("Wild seed preview");
+                    Folded();
+                    foreach(var focus in new[]{ResidentFocus.Garden,ResidentFocus.Harvest,ResidentFocus.Gather,ResidentFocus.Fish})
+                    {
+                        Press("Choose work");
+                        Press(focus.ToString());
+                        if(choosingWork || !town.Independent || town.Focus!=focus) throw new Exception("Work focus "+focus);
+                        town.Hold();
+                        Folded();
+                    }
                     break;
                 case 4:
-                    Choose(PlotKind.Walk);
-                    Press("Choose work");
-                    Press("Seeds");
-                    if(!choosingCrop || choosingWork || town.HasTarget) throw new Exception("Seed picker");
-                    break;
-                case 5:
-                    Choose(PlotKind.Walk);
-                    Press("Choose work");
-                    Press("Sow");
-                    if(choosingWork || gardenTool!=PlotKind.Plant || town.HasTarget) throw new Exception("Sow preview");
-                    break;
-                case 6:
-                    Choose(PlotKind.Walk);
-                    Press("Choose work");
-                    Press("Keep fishing");
-                    if(!town.Independent || town.Focus!=ResidentFocus.Fish || choosingWork) throw new Exception("Fishing routine");
-                    town.Hold();
-                    break;
-                case 7:
                     Press("Choose work");
                     RequestVillage();
                     ExecuteMap(MapCommand.Role,0);
                     Folded();
-                    Press("Choose work");
-                    Press("Fish");
-                    if(choosingWork || town.Independent || !town.HasTarget && town.Workers[town.Player].Task!=Work.Fishing)
+                    orders=true;
+                    Press("Gather");
+                    if(gardenTool!=PlotKind.Gather || !gardenCell.HasValue || town.HasTarget)
+                        throw new Exception("Wild seed preview");
+                    break;
+                case 5:
+                    Choose(PlotKind.Walk);
+                    orders=true;
+                    Press("Sow");
+                    if(gardenTool!=PlotKind.Plant || town.HasTarget) throw new Exception("Sow preview");
+                    Press("Crops");
+                    if(!choosingCrop) throw new Exception("Seed picker");
+                    break;
+                case 6:
+                    Choose(PlotKind.Walk);
+                    orders=true;
+                    Press("Harvest");
+                    if(gardenTool!=PlotKind.Harvest || town.HasTarget) throw new Exception("Manual harvest");
+                    break;
+                case 7:
+                    Choose(PlotKind.Walk);
+                    orders=true;
+                    Press("Fish  ·  Skill 0/3");
+                    if(town.Independent || town.Workers[town.Player].Task!=Work.Fishing)
                         throw new Exception("One cast");
                     break;
             }

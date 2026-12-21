@@ -10,6 +10,8 @@
 
 ## Owner refinement
 
-- [ ] 2.1 Test the icon toggle, four jobs and manual tools through the player UI.
-- [ ] 2.2 Replace the selector and update the guidance and reference captures.
-- [ ] 2.3 Verify both orientations, simulation, coverage and strict specs.
+- [x] 2.1 Test the icon toggle, four jobs and manual tools through the player UI.
+- [x] 2.2 Replace the selector and update the guidance and reference captures.
+- [x] 2.3 Verify both orientations, simulation, coverage and strict specs.
+
+The revised Mac `work-menu` proof failed on the old two-section menu and passed at 390×844 and 844×390 after the change. It toggles the sickle, picks each job, stops each with Hold, switches roles and tests manual Gather, Sow, Crops, Harvest and Fish. Compare the updated [walking view](../../../captures/RunaWalkingPhone.png) and [four jobs](../../../captures/RunaWorkPhone.png). Release simulation passed 79 groups. Strict validation passed 113 items and cumulative coverage passed. Physical phone and browser checks remain open.
