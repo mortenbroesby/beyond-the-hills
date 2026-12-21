@@ -7,6 +7,62 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckSquare(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Plank,10);
+                    SelectSite(0,true);
+                    ExecuteMap(MapCommand.BuildSquare,0);
+                    if(!town.SquareOpen) throw new Exception("Open square");
+                    Deselect();
+                    for(int z=-5;z<=5 && town.Sites.Count<6;z+=5)
+                        for(int x=-5;x<=5 && town.Sites.Count<6;x+=5)
+                            town.Place(Kind.Cottage,x,z);
+                    Advance(140);
+                    if(town.Beds!=10) throw new Exception("Prepare homes "+town.Beds);
+                    town.SetStock(Good.Bread,10);
+                    Advance(101);
+                    if(!town.AstridWaiting || !Save()) throw new Exception("Invitation at dawn");
+                    StartValley(saved);
+                    Village();
+                    Advance(26);
+                    if(town.Workers.FindAll(w=>w.Task==Work.Square).Count!=2) throw new Exception("No neighbours");
+                    Centre();
+                    world.Focus(0,1);
+                    world.Size=zoom=narrow ? 5 : 3.8f;
+                    toast="";
+                    break;
+                case 3:
+                    if(!world.transform.Find("Hall/Astrid waiting")) throw new Exception("Missing visitor");
+                    Shot("VillageSquare");
+                    break;
+                case 4:
+                    GuideRuna();
+                    SelectSite(0,true);
+                    break;
+                case 6: Shot("Welcome"); break;
+                case 7:
+                    ExecuteMap(MapCommand.Welcome,0);
+                    if(!town.GuidingHero || town.Villagers!=9 || !world.AstridPortrait || !Save())
+                        throw new Exception("Welcome at hall");
+                    StartValley(saved);
+                    if(!town.ValidHomes() || town.AstridWaiting || !town.AstridWelcomed) throw new Exception("Lost household");
+                    Advance(144);
+                    if(town.LastSupper!=9 || !Save()) throw new Exception("Ninth diner");
+                    Open(Panel.Daily);
+                    toast="";
+                    break;
+                case 11: Shot("NineDiners"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSeasons(int step)
         {
             void Report()
