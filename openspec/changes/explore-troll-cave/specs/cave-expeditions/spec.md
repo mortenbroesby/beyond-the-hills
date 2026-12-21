@@ -40,3 +40,14 @@ The game SHALL track each troll and the treasure independently and preserve prog
 #### Scenario: Preserve the valley
 - **WHEN** an expedition is interrupted by a reload
 - **THEN** a same-build checkpoint preserves progress and belongings and a foreign build is rejected.
+
+### Requirement: A choice of routes
+The cave SHALL include five rooms with a healing detour, space to evade enemies and an optional pickup at each fight.
+
+#### Scenario: Find the spring
+- **WHEN** Runa reaches the fork after the first troll
+- **THEN** she can choose the treasure route directly or follow a second marked exit to restore health and stamina at the spring and return to the fork.
+
+#### Scenario: Skip the ore
+- **WHEN** Runa leaves either drop behind and defeats both trolls
+- **THEN** she can open the chest even with a full pack and recover the ore later without duplicating coins or materials.
