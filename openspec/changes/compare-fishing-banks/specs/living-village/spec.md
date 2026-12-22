@@ -17,3 +17,8 @@ A Village player SHALL be able to judge a fishing site by the trip required to d
 - **WHEN** starting either temporary trial
 - **THEN** present a selected site without ordering it and allow an explicit build
 - **AND** compare actual supper deliveries including same-build recovery without replacing ordinary progress or changing Runa's cast
+
+#### Scenario: Compare two sites without ordering
+- **WHEN** a Village player pins a valid fisher hut plan and moves to another site
+- **THEN** show the pinned walk for comparison and allow returning to that location and rotation without spending
+- **AND** clear the comparison on leaving placement and check validity again before displaying an estimate
