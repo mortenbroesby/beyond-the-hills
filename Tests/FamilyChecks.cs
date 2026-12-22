@@ -106,6 +106,20 @@ static class FamilyChecks
     }
     public static void Run()
     {
+        var preview=Town.HouseholdValley();
+        Check(preview.VisitorWaiting && preview.FamilyForecast().Birth && preview.Adults==8 &&
+            preview.DayTick==(Town.DaySeconds-15)*20,"Playable dawn forecast");
+        foreach(string rule in new[]{"stop","food","beds","secure"})
+        {
+            var play=Copy(preview);
+            if(rule=="stop") play.SetFamilyTrial(false);
+            if(rule=="food") play.SetStock(Good.Bread,0);
+            if(rule=="beds") play.Sites[1].Bunks=false;
+            for(int i=0;i<300;i++) play.Tick(.05f);
+            Check(play.VisitorWaiting && play.Adults==8 && play.Children.Count==(rule=="secure"?1:0),
+                "Automatic dawn with "+rule);
+        }
+
         var t=Town.NewValley(mode:Difficulty.Easy);
         t.SetPlanning(false);
         t.Trees.Clear();

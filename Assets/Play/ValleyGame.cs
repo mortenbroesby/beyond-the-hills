@@ -32,6 +32,10 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
+        bool familyLink,temporary;
+        static bool FamilyLink(string url) =>
+            Uri.TryCreate(url,UriKind.Absolute,out var launch) && launch.Query=="?playtest=family";
+
         void Awake()
         {
             Application.targetFrameRate=60;
@@ -46,6 +50,9 @@ namespace Hills
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            familyLink=FamilyLink(Application.absoluteURL);
+#endif
             saved=ValleySave.Load();
         }
 
@@ -56,7 +63,7 @@ namespace Hills
             overview=restore?.Overview ?? false;
             town=restore?.Town ?? fresh;
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
-            if(restore!=null) saved=ValleySave.Load();
+            if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore)) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Init(town);
             world.BeginAtmosphere();
@@ -121,10 +128,11 @@ namespace Hills
 
         void ReturnToTitle()
         {
-            if(!Save()) return;
+            if(!temporary && !Save()) return;
             ClearScene();
-            if(ValleySave.StressSlot)
+            if(temporary || ValleySave.StressSlot)
             {
+                temporary=false;
                 ValleySave.StressSlot=false;
                 saved=ValleySave.Load();
             }
@@ -135,7 +143,7 @@ namespace Hills
         {
             if(!playing) return false;
             var slot=new ValleySave { Town=town, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
-            var checkpoint=slot.Write();
+            var checkpoint=slot.Write(temporary);
             if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
             saved=checkpoint;
             nextSave=age+60;
@@ -426,7 +434,7 @@ namespace Hills
             else if(Input.GetKeyDown(KeyCode.Home)) Centre();
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) QueueMap(MapCommand.Pause);
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
-            if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
+            if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice(temporary ? "Trial checkpoint" : "Valley saved");
         }
 
         // Keep fades responsive while a panel has paused the simulation.

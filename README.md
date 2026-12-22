@@ -399,6 +399,8 @@ Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 b
 
 ### Family growth trial
 
+[Try a household just before dawn](https://beyond-the-hills.vercel.app/?playtest=family). Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then close the panel with × and let the clock run for 15 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
+
 In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
 
 Compare **Now** with **Dawn**. The forecast holds homes and supplies fixed, serves tonight first and protects a place for a guest who could arrive at the square. A waiting adult joins only when you welcome them. In [this eight-person village](captures/Economy/FamilyShortfall.png), ten loaves look like enough for two suppers for ten. Tonight uses four, leaving only six. Supply four more before dawn to keep the count going. A new child adds a diner immediately. Only growing up adds an adult. Deliveries, departures and changes at home can change the forecast.

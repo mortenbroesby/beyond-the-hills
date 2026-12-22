@@ -656,6 +656,59 @@ namespace Hills
             }
         }
 
+        string regularCheckpoint;
+        ProofAction CheckHousehold(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    familyLink=FamilyLink("https://example.org/?playtest=family");
+                    if(!familyLink || FamilyLink("https://example.org/?other=family") || saved==null)
+                        throw new Exception("Family entry");
+                    Shot("Entry");
+                    break;
+                case 2:
+                    GuestAction("Try families");
+                    if(panel!=Panel.Families || !temporary || saved==null || !town.FamilyForecast().Birth)
+                        throw new Exception("Household forecast");
+                    Shot("Dawn");
+                    break;
+                case 3:
+                    GuestAction("Stop family trial");
+                    Map();
+                    Advance(16);
+                    if(town.Children.Count!=0 || !town.VisitorWaiting) throw new Exception("Stopped growth");
+                    Settings();
+                    break;
+                case 4: Shot("Checkpoint"); break;
+                case 5:
+                    SubmitButton(dialogRoot.Q<Button>("Retry"));
+                    if(!town.FamilyForecast().Birth || saved.Town==town) throw new Exception("Retry growth");
+                    Advance(16);
+                    if(town.Children.Count!=1 || !town.VisitorWaiting || town.Adults!=8 || !Save())
+                        throw new Exception("Automatic arrival");
+                    Open(Panel.Families);
+                    Shot("Arrival");
+                    break;
+                case 6: Settings(); break;
+                case 7:
+                    SubmitButton(dialogRoot.Q<Button>("Exit trial"));
+                    if(playing || temporary || JsonUtility.ToJson(saved)!=regularCheckpoint)
+                        throw new Exception("Household changed regular progress");
+                    break;
+                case 8:
+                    GuestAction("Regular game");
+                    GuestAction("Continue");
+                    if(temporary || town.FamilyTrial || JsonUtility.ToJson(ValleySave.Load())!=regularCheckpoint)
+                        throw new Exception("Regular return");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFamilies(int step)
         {
             switch(step)

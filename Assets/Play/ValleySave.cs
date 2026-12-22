@@ -131,11 +131,16 @@ namespace Hills
             catch(Exception) { return null; }
         }
 
-        // Return the independent, validated copy only after publishing the slot.
-        public ValleySave Write()
+        // Temporary playtests never touch either persistent slot.
+        public ValleySave Write(bool temporary=false)
         {
             Build=CurrentBuild;
             When=DateTime.Now.ToString("dd MMM  HH:mm");
+            if(temporary)
+            {
+                Sequence=1;
+                return Parse(JsonUtility.ToJson(this));
+            }
             return CheckpointStore.Publish(this);
         }
     }

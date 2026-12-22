@@ -4,7 +4,7 @@
 - [x] 1.2 Connect the board to the existing workshop controls.
 - [x] 1.3 Check both layouts, save recovery and personal separation.
 - [x] 1.4 Validate simulation, Lab and OpenSpec. Update evidence and roadmap.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#188](https://github.com/mortenbroesby/beyond-the-hills/pull/188) reached 06d4022 and [v213](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50999411886).
 
 ## Matched building orders
 
