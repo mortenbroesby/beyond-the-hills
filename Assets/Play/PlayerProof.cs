@@ -332,6 +332,115 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckDelay(int step)
+        {
+            void Prepare(bool flour)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.PackedSupper=false;
+                town.DayTick=Town.SupperTick-800;
+                town.SetStock(Good.Grain,1);
+                town.SetStock(Good.Flour,flour ? 0 : 1);
+                town.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Suspended=true});
+                town.Sites.Add(new Site {Kind=Kind.Quarry,X=-5,Z=0,Complete=true});
+                town.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=0,Complete=true});
+                if(!flour)
+                {
+                    town.Prioritize(2);
+                    for(int i=1;i<town.Adults;i++) town.Workers[i].Task=Work.Standby;
+                }
+                Advance(1);
+                OpenBread();
+                GuestAction("Trace bread chain");
+            }
+            void Supper()
+            {
+                Map();
+                Advance(39);
+                if(town.LastSupper!=4) throw new Exception("Bread delivery "+town.LastSupper);
+                ExecuteMap(MapCommand.Overview,0);
+            }
+            switch(step)
+            {
+                case 1:
+                    Prepare(true);
+                    Shot("NoFlour");
+                    break;
+                case 2:
+                    GuestAction("Check windmills");
+                    if(chainKind!=Kind.Windmill || !town.Sites[1].Suspended) throw new Exception("Inspect supply");
+                    Shot("Paused");
+                    break;
+                case 3:
+                    GuestAction("Review pause");
+                    if(site!=1 || !town.Sites[1].Suspended) throw new Exception("Explicit resume");
+                    PressOrder(MapCommand.Suspend);
+                    Supper();
+                    Shot("Resumed");
+                    break;
+                case 4:
+                    Prepare(false);
+                    Shot("NoWorker");
+                    break;
+                case 5:
+                    GuestAction("Review work priority");
+                    if(site!=3 || !editingOrders || town.Priority!=2) throw new Exception("Keep current priority");
+                    Shot("Priority");
+                    break;
+                case 6:
+                    PressOrder(MapCommand.Priority);
+                    Supper();
+                    Shot("Fed");
+                    break;
+                case 7:
+                    Prepare(false);
+                    Map();
+                    if(!town.AssignHut(3,1)) throw new Exception("Appoint baker");
+                    Advance(.1f);
+                    OpenBread();
+                    GuestAction("Trace bread chain");
+                    GuestAction("Review staff");
+                    if(site!=3 || !staffingWorkshop || town.HutWorker(town.Sites[3])!=town.Workers[1])
+                        throw new Exception("Keep appointed baker");
+                    Shot("Staff");
+                    break;
+                case 8:
+                    Prepare(true);
+                    GuestAction("Check windmills");
+                    GuestAction("Review pause");
+                    PressOrder(MapCommand.Suspend);
+                    Map();
+                    town.SetStock(Good.Grain,0);
+                    Advance(1);
+                    OpenBread();
+                    GuestAction("Trace bread chain");
+                    GuestAction("Check windmills");
+                    GuestAction("Check farms");
+                    GuestAction("Food options");
+                    Back();
+                    if(chainKind!=Kind.Farm || panel!=Panel.Chain) throw new Exception("Missing farm");
+                    break;
+                case 9:
+                    GuestAction("Windmill");
+                    Map();
+                    Advance(Town.DaySeconds);
+                    OpenBread(1);
+                    GuestAction("Trace bread chain");
+                    GuestAction("Windmill");
+                    if(page!=1 || hitLayer.Q<ScreenAction>("Check farms")!=null)
+                        throw new Exception("Historical grain");
+                    GuestAction("Today");
+                    GuestAction("Compare");
+                    if(!compareShifts || hitLayer.Q<ScreenAction>("Check farms")!=null)
+                        throw new Exception("Historical comparison");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckChain(int step)
         {
             void Press(string caption)
@@ -1369,6 +1478,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "rescue" => (0,7),
+                "delay" => (0,10),
                 "chain" => (0,15),
                 "supplies" => (0,10),
                 "projects" => (0,9),
@@ -1543,6 +1653,7 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
+                    "delay" => CheckDelay(frame),
                     "chain" => CheckChain(frame),
                     "supplies" => CheckSupplies(frame),
                     "projects" => CheckProjects(frame),

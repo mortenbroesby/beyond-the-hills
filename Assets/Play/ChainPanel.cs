@@ -88,7 +88,7 @@ namespace Hills
         // Reuse a short list for the visible bars. Never reorder the saved counters.
         readonly int[] shiftOrder=new int[WorkplaceShift.Slots];
 
-        int ShiftBars(WorkplaceShift shift,float x,float y,float width)
+        int ShiftBars(WorkplaceShift shift,float x,float y,float width,float space)
         {
             if(shift==null) return 0;
             int count=0,total=0;
@@ -109,12 +109,12 @@ namespace Hills
             int columns=count>6 ? 2 : 1;
             float span=(width+4)/columns-4;
             int rows=(count+columns-1)/columns;
-            float height=Mathf.Min(42,144f/rows);
+            float height=Mathf.Min(42,space/rows);
             for(int i=0;i<count;i++)
             {
                 int ticks=time[shiftOrder[i]];
                 var activity=(SiteActivity)shiftOrder[i];
-                float left=x+i%columns*(span+4), top=y+(144-height*rows)/2+i/columns*height;
+                float left=x+i%columns*(span+4), top=y+(space-height*rows)/2+i/columns*height;
                 Box(new Rect(left,top,span,height-2),Walnut,3);
                 Box(new Rect(left,top,Mathf.Max(2,span*ticks/total),height-2),Moss,2);
                 float seconds=ticks/(20*SimulationClock.ClockRate);
@@ -177,6 +177,22 @@ namespace Hills
             else if(Button(x+2*third+8,y+371,third,"View site",true,index>=0,15)) SelectSite(index,true);
         }
 
+        // Only the latest observation can suggest a next step. Named workers get first refusal.
+        (string Caption,Kind? Supplier,MapCommand Inspector) BreadAction(Site site,SiteActivity delay)
+        {
+            if(!overview || panel!=Panel.Chain || page!=0 || !site.Complete) return default;
+            if(site.Suspended) return ("Review pause",null,MapCommand.None);
+            return delay switch {
+                SiteActivity.Flour => ("Check windmills",Kind.Windmill,MapCommand.None),
+                SiteActivity.Grain => ("Check farms",Kind.Farm,MapCommand.None),
+                SiteActivity.Labour when site.Kind==Kind.Farm => ("Review staff",null,MapCommand.FarmStaff),
+                SiteActivity.Labour when town.HutWorker(site)!=null => ("Review staff",null,MapCommand.WorkshopStaff),
+                SiteActivity.Labour => ("Review work priority",null,MapCommand.Orders),
+                SiteActivity.Target => ("Review stock target",null,MapCommand.Orders),
+                _ => default
+            };
+        }
+
         void ShiftDetail(Site site,float x,float y,float width)
         {
             var day=page==0 ? town.Today : town.Yesterday;
@@ -195,7 +211,8 @@ namespace Hills
             Label(x,y+98,width,26,$"Day {town.Day-page}  ·  {meal}  ·  Time at 1×",15,true,Gold);
             Rule(x,y+127,width);
             var shift=page==0 ? site?.Shift : site?.PreviousShift;
-            if(ShiftBars(shift,x,y+134,width)==0)
+            var (action,upstream,inspector)=shift==null ? default : BreadAction(site,shift.Last);
+            if(ShiftBars(shift,x,y+134,width,action==null ? 144 : 130)==0)
             {
                 string why=site==null ? "No site yet" : !site.Complete ? "Under construction" : "No recorded work for this day";
                 Label(x,y+153,width,46,why,18,true,Gold);
@@ -210,8 +227,18 @@ namespace Hills
             {
                 string emphasis=page==0 ? "Last recorded · "+ActivityName(shift.Last) :
                     "Most time · "+ActivityName((SiteActivity)shiftOrder[0]);
-                Label(x,y+281,width,27,emphasis,17,true,Gold);
-                Label(x,y+309,width,26,page==0 ? Advice(shift.Last) : "Check today before changing orders.",15);
+                Label(x,y+(action==null ? 281 : 265),width,27,emphasis,17,true,Gold);
+                if(action==null)
+                    Label(x,y+309,width,26,page==0 ? Advice(shift.Last) : "Check today before changing orders.",15);
+                else if(Button(x+6,y+293,width-12,action,true,size:16))
+                {
+                    if(upstream.HasValue) { chainKind=upstream.Value; chainSite=0; }
+                    else
+                    {
+                        SelectSite(town.Sites.IndexOf(site),true);
+                        if(inspector!=MapCommand.None) ExecuteMap(inspector,0);
+                    }
+                }
             }
             if(site!=null)
             {
