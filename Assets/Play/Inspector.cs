@@ -144,7 +144,7 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
-                Heading(RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
+                Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);
                 if(site==0 && town.VisitorWaiting && gate) WelcomeButton();
@@ -158,13 +158,20 @@ namespace Hills
                     Label(x,y+150,316,44,"Hearth festival · Invite two inside",16,true,Gold);
                 else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
                 bool workplace=s.Kind!=Kind.Hall && s.Kind!=Kind.Cottage;
+                if(site==0 && town.OpeningDay>0 && town.BellDay==0 && town.GuidingHero)
+                {
+                    SiteButton(MapCommand.Bell,x,y+200,189,"Ring opening bell",true,gate,16);
+                    SiteButton(MapCommand.Close,x+195,y+200,121,"Close");
+                    return;
+                }
                 if(workplace) SiteButton(MapCommand.Workplace,x,y+200,155,"Workplace");
                 SiteButton(MapCommand.Close,x+(workplace?161:0),y+200,workplace?155:316,"Close");
                 return;
             }
             if(site==0)
             {
-                Heading(town.HallReady ? "Village hall" : "Supply camp",town.Villagers+" villagers");
+                Heading(town.OpeningDay>0 ? "Great Stave Hall" : town.HallReady ? "Village hall" : "Supply camp",
+                    town.HallStage==0 ? town.Villagers+" villagers" : $"Hall project · {town.HallStage}/3 stages");
                 if(!town.HallReady)
                 {
                     if(s.Suspended)

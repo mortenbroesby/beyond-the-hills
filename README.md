@@ -231,6 +231,18 @@ After choosing a river craft, open **Village → More → Trading post → Offer
 
 The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
 
+### Great Stave Hall
+
+Choose a [river craft](#river-crafts), then open **Village → Overview → Projects → Great Stave Hall**. This trial upgrades the existing hall. Review [all three stages](captures/Economy/StavePlan.png) before paying. Two stored suppers and the materials for active building orders stay protected. Each button spends the listed goods immediately. A regional merchant may have to wait.
+
+| Stage | Planks | Stone | Other |
+| --- | ---: | ---: | --- |
+| Footings | 6 | 18 | Start in any season |
+| Frame | 24 | 8 | Wait for a later season |
+| Opening | 14 | 6 | Another season and [4 biscuits](captures/Economy/StaveBakery.png) |
+
+Turn on biscuits at a bakery when you have bread to spare. After [opening](captures/Economy/StaveOpen.png), warm workers at full happiness save another five percentage points on work time. Bring Runa to the hall door, select the hall and [ring the opening bell](captures/Economy/StaveBell.png) once for an extra five points until dawn. Nature sounds controls the chime. Progress appears in Projects and the hall inspector. Its exterior stays the same.
+
 ### Four village trades
 
 Use the [Trades tab](captures/Economy/RiverChoice.png) for Joinery, Hospitality and River crafts. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.

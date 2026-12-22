@@ -92,7 +92,48 @@ static class RiverCraftChecks
         for(int i=0;i<720 && !t.OrderPickup(Good.Plank);i++) t.Tick(1);
         Check(t.PickupWaiting,"Normal opening order "+map+" "+t.PickupIssue(Good.Plank));
         Until(t,()=>t.PickupDay>0);
+        Civic(Copy(t));
         Console.WriteLine($"{map} Normal traded on day {t.Day} via {Town.Places[t.RiverSource].Name}");
+    }
+
+    static void Civic(Town t)
+    {
+        var shortYear=Copy(t);
+        shortYear.ShortFirstYear=true;
+        Check(shortYear.RaiseHall(),"Short first spring");
+        shortYear.Day=8;
+        Check(shortYear.RaiseHall() && shortYear.ValidHall(),"Short summer");
+        shortYear.FrameDay=7;
+        Check(!shortYear.ValidHall(),"No two stages in one season");
+        var hungry=Copy(t);
+        hungry.SetStock(Good.Bread,0);
+        Check(!hungry.RaiseHall() && hungry.HallStage==0,"Suppers before civic work");
+        var scarce=Copy(t);
+        scarce.SetStock(Good.Stone,17);
+        Check(!scarce.RaiseHall() && scarce.Available(Good.Plank)==t.Available(Good.Plank),"No partial charge");
+
+        int stone=t.Available(Good.Stone);
+        Check(t.RaiseHall() && !t.RaiseHall() && t.Available(Good.Stone)==stone-18,"Footings once");
+        t=Copy(t);
+        t.Tick(t.DaysToChange*Town.DaySeconds);
+        Check(t.ValidHall() && t.RaiseHall() && t.HallStage==2,"Summer frame "+t.HallIssue());
+        t.Tick(t.DaysToChange*Town.DaySeconds);
+        Check(!t.RaiseHall() && t.Available(Good.Biscuit)==0,"Opening needs a bakery");
+        t.BakeBiscuits=true;
+        Until(t,()=>t.Available(Good.Biscuit)>=4);
+        t.BakeBiscuits=false;
+        int before=t.WorkSaving(t.Workers[0]);
+        Check(before>0 && t.RaiseHall() && !t.RaiseHall() && !t.RingBell(),"Open "+t.HallIssue());
+        t=Copy(t);
+        Check(t.ValidHall() && t.WorkSaving(t.Workers[0])==before+5,"Lasting work saving");
+        Check(t.TakeControl(t.Adventurer),"Guide Runa");
+        if(!t.AtDoor(t.Sites[0])) Check(t.MoveTo(0,1)=="","Return to hall");
+        Until(t,()=>t.AtDoor(t.Sites[0]));
+        Check(t.RingBell() && !t.RingBell() && t.WorkSaving(t.Workers[0])==before+10,"Opening day");
+        t=Copy(t);
+        t.Tick(Town.DaySeconds);
+        Check(t.ValidHall() && !t.RingBell() && t.HallBonus==5,"Continue playing");
+        Console.WriteLine($"Passed seasonal hall, bakery, recovery and celebration on {t.Map} day {t.Day}.");
     }
 
     static void Orders(Town t)

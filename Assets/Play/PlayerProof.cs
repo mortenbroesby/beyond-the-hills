@@ -694,6 +694,72 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckStaveHall(int step)
+        {
+            if(step<=5) return CheckRiverCraft(step);
+            switch(step)
+            {
+                case 6:
+                    Map();
+                    town.SetStock(Good.Plank,32);
+                    town.SetStock(Good.Stone,30);
+                    town.SetStock(Good.Bread,12);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    Shot("Projects");
+                    break;
+                case 7:
+                    GuestAction("Great Stave Hall");
+                    Shot("Plan");
+                    break;
+                case 8:
+                    GuestAction("Lay footings");
+                    if(town.HallStage!=1 || !Save()) throw new Exception("Spring");
+                    Shot("Footings");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    town.PackedSupper=false;
+                    town.Day=15;
+                    Open(Panel.StaveHall);
+                    GuestAction("Raise frame");
+                    if(town.HallStage!=2) throw new Exception("Summer");
+                    town.Day=29;
+                    town.SetStock(Good.Plank,18);
+                    town.SetStock(Good.Stone,8);
+                    Shot("Bakery");
+                    break;
+                case 10:
+                    town.SetStock(Good.Biscuit,4);
+                    GuestAction("Open the hall");
+                    if(town.HallStage!=3 || !Save()) throw new Exception("Autumn");
+                    Shot("Open");
+                    break;
+                case 11:
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    SelectSite(0,true);
+                    if(!town.AtDoor(town.Sites[0])) PressOrder(MapCommand.Walk);
+                    for(int i=0;i<120 && !town.AtDoor(town.Sites[0]);i++) Advance(.5f);
+                    SelectSite(0,true);
+                    Shot("Bell");
+                    break;
+                case 12:
+                    nature=!narrow;
+                    PressOrder(MapCommand.Bell);
+                    if(town.HallBonus!=10 || !Save() || (nature ? !openingBell || !openingBell.isPlaying : openingBell))
+                        throw new Exception("Opening celebration");
+                    Shot("Ringing");
+                    break;
+                case 13:
+                    StartValley(saved);
+                    if(town.HallBonus!=10 || town.RingBell() || (openingBell && openingBell.isPlaying))
+                        throw new Exception("Do not replay the bell");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOffers(int step)
         {
             if(step<=5) return CheckRiverCraft(step);
@@ -1238,6 +1304,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "stave" => (0,14),
                 "offers" => (0,11),
                 "rivercraft" => (0,7),
                 "bridgegain" => (0,5),
@@ -1410,6 +1477,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "stave" => CheckStaveHall(frame),
                     "offers" => CheckOffers(frame),
                     "rivercraft" => CheckRiverCraft(frame),
                     "bridgegain" => CheckBridgeGain(frame),

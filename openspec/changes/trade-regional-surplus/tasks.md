@@ -4,7 +4,7 @@
 - [x] 1.2 Implement merchant pickup, trade accounting and validation.
 - [x] 1.3 Check Village controls and resident separation on desktop and phone layouts.
 - [x] 1.4 Compare Village Lab, simulation and update delivery evidence.
-- [ ] 1.5 Verify review and automatic public release.
+- [x] 1.5 Verified [review and public release](https://github.com/mortenbroesby/beyond-the-hills/pull/174) on v199, fd1ac4d.
 
 ## Evidence
 

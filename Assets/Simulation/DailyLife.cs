@@ -503,7 +503,7 @@ namespace Hills
         public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
         public int WorkSaving(Worker w) => ColdWork || Happiness(w)<100 ? 0 :
-            15+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0)+
+            15+HallBonus+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0)+
             (HomeOf(w)?.Furnished==true ? 5 : 0)+(SharingBonus(w) ? 5 : 0);
         int VillageWork(Worker w,int ticks) => ticks-ticks*WorkSaving(w)/100;
 
