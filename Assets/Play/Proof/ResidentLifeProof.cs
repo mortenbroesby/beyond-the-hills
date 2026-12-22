@@ -657,6 +657,16 @@ namespace Hills
                     break;
                 case 7:
                     Map();
+                    Village();
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    if(town.FamilyForecast().Adults!=9 || town.FamilyForecast().NextChild!=town.Children[0])
+                        throw new Exception("Next worker at dawn");
+                    Shot("NextWorker");
+                    break;
+                case 8:
+                    GuideRuna();
+                    Map();
                     int face=town.Children[0].Face;
                     town.SetStock(Good.Bread,20);
                     Advance(Town.DaySeconds);
@@ -668,7 +678,7 @@ namespace Hills
                     GuestAction("Next · 9");
                     Shot("NewAdult");
                     break;
-                case 8:
+                case 9:
                     FourCottages();
                     town.Sites[1].Bunks=true;
                     town.PackedSupper=false;

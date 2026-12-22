@@ -1764,7 +1764,7 @@ namespace Hills
                 "meals" => (0,7),
                 "winter" => (0,10),
                 "growth" => (0,302),
-                "families" => (0,11),
+                "families" => (0,12),
                 "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
