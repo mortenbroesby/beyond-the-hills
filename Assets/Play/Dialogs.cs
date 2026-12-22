@@ -51,13 +51,13 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
+                Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
                 Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
+                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
@@ -84,6 +84,7 @@ namespace Hills
                 case Panel.Tutorials:
                     TutorialMenu(x,y,width);
                     break;
+                case Panel.Food: FoodOptions(x,y,width); break;
                 case Panel.StaveHall: StaveHall(x,y,width); break;
                 case Panel.Projects: ProjectReport(x,y,width); break;
                 case Panel.Trends: ResourceTrends(x,y,width); break;

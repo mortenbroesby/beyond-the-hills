@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -157,7 +157,7 @@ namespace Hills
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
             steering=false; stickInput=Vector2.zero;
-            if(p!=Panel.Bread && p!=Panel.Chain) breadOrigin=null;
+            if(p!=Panel.Bread && p!=Panel.Chain && p!=Panel.Food) breadOrigin=null;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -176,6 +176,7 @@ namespace Hills
         {
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
+            if(panel==Panel.Food) { Open(foodOrigin); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }

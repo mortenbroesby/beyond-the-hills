@@ -4,6 +4,47 @@ namespace Hills
 {
     public partial class Town
     {
+        // A suggestion for a sustainable bread line. Inspection never reserves a site or stock.
+        public (Kind Kind,int Index) BreadStep()
+        {
+            if(!HallReady) return (Kind.Hall,0);
+            bool Running(int index) => index>=0 && Sites[index].Complete && !Sites[index].Suspended;
+            int Find(Kind kind)
+            {
+                int best=-1;
+                for(int i=1;i<Sites.Count;i++)
+                {
+                    var site=Sites[i];
+                    if(site.Kind!=kind) continue;
+                    if(best<0 || (!Running(best) && Running(i))) best=i;
+                    if(Running(i) && (site.ReadyCount>0 ||
+                        kind==Kind.Bakery && (site.Stores[(int)Good.Flour]>0 || Baking(site)) ||
+                        kind==Kind.Windmill && site.Stores[(int)Good.Grain]>0)) return i;
+                }
+                return best;
+            }
+            int oven=Find(Kind.Bakery),mill=Find(Kind.Windmill),farm=Find(Kind.Farm);
+            bool Supplied(Good good,int supplier,int customer) =>
+                Available(good)>0 || Carried(good)>0 ||
+                supplier>=0 && Sites[supplier].Ready==good && Sites[supplier].ReadyCount>0 ||
+                customer>=0 && Sites[customer].Stores[(int)good]>0;
+            if(oven>=0 && (Baking(Sites[oven]) || Sites[oven].ReadyCount>0)) return (Kind.Bakery,oven);
+            bool flour=Supplied(Good.Flour,mill,oven);
+            bool grain=Supplied(Good.Grain,farm,mill);
+            Kind target=flour ? Kind.Bakery : grain ? Kind.Windmill :
+                !Running(farm) ? Kind.Farm : !Running(mill) ? Kind.Windmill :
+                !Running(oven) ? Kind.Bakery : Kind.Farm;
+            int index=target==Kind.Farm ? farm : target==Kind.Windmill ? mill : oven;
+            if(index>=0) return (target,index);
+            int wood=Find(Kind.Woodcutter);
+            if(!Running(wood)) return (Kind.Woodcutter,wood);
+            int saw=Find(Kind.Sawmill);
+            if(!Running(saw)) return (Kind.Sawmill,saw);
+            if(StoneCost(target)>0 && Projects().Left.Stone<StoneCost(target))
+                return (Kind.Quarry,Find(Kind.Quarry));
+            return (target,-1);
+        }
+
         public bool Baking(Site site)
         {
             if(site.Kind!=Kind.Bakery || !site.Complete || site.Suspended) return false;

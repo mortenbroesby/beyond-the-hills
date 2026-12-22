@@ -4,7 +4,7 @@ A player should be able to say “We can feed eight tonight. To welcome two more
 
 **Progress · 7 of 7 stages have playable trials. 0 of 7 have owner acceptance.** [The Great Stave Hall shipped in v200](https://github.com/mortenbroesby/beyond-the-hills/pull/175). The [delivery log](#how-to-track-delivery) links each increment to its tests and public build. Checked tasks represent verified work within a stage. Keep the stage open until its pass condition is demonstrated in play.
 
-**Current focus** is whether players can recognise and fix a shortage without coaching. Start with the first two checks below, then review the pacing of households and winter before changing defaults. The civic trial uses the existing hall. Review the project choice and exterior with the owner before changing the model.
+**Current focus** is whether players can recognise and fix a shortage without coaching. Try the [food response](changes/guide-first-supper/tasks.md) with the first two checks below, then review the pacing of households and winter before changing defaults. The civic trial uses the existing hall. Review the project choice and exterior with the owner before changing the model.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 ## 1. Read the village
 
 - [x] **1a · Next supper.** One tap from Village shows how many diners can eat, what is missing, full suppers stored and a route to the food chain. Distinguish packed food, food en route and public stores. After 20:00 show the actual meal and the next one separately.
+  - [x] **1a.i · Food options.** At a [short supper](../captures/Economy/RescueShort.png), [inspect the next bread step or guide Runa](../captures/Economy/RescueChoices.png). Seed 7 Hard fed 7 of 8 on Crown and all 8 elsewhere with repeated immediate casts. Check whether a player can find the action and understand the delivery deadline without instructions.
 - [x] **1b · Daily flows.** Show seven completed days of production, consumption and net change for food and materials. Keep partial days and missing history explicit. Separate trade, gifts and losses. Reconcile transfers and odd portions against the real ledger.
 - [x] **1c · Construction.** Compare free planks and stone with unfinished demand. Show what is delivered, in transit and still needed before confirming another order. Link shortages to the affected projects.
 
