@@ -4,7 +4,7 @@
 - [x] 1.2 Implement explicit seasonal contributions and opening bell.
 - [x] 1.3 Check Village and Runa on desktop and phone layouts.
 - [x] 1.4 Compare Lab, replay, simulation, coverage and roadmap.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verified [review and release](https://github.com/mortenbroesby/beyond-the-hills/pull/175) on main d8df02a and v200. Public Chrome reached the locked plan from Overview on desktop and simulated phone.
 - [ ] 1.6 Owner reviews civic direction and pacing.
 - [x] 1.7 Check the original chime, mute and restore behaviour.
 

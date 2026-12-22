@@ -2,7 +2,9 @@
 
 A player should be able to say “We can feed eight tonight. To welcome two more before winter, I need a mill across the river and someone to bring the flour home.” Then they should be able to try that plan, watch the deliveries and see whether it worked.
 
-**Progress · 0 of 7 stages accepted.** Existing game features count as foundations. Check a box only when the linked evidence demonstrates its outcome. Stage 1 awaits an owner playtest. [v179 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/154) covers Projects and bread navigation on desktop and simulated phone. The family trial is live for owner pacing review. [v187](https://github.com/mortenbroesby/beyond-the-hills/pull/162) shipped the heating trial and [school milestones](https://github.com/mortenbroesby/beyond-the-hills/pull/161). [v188](https://github.com/mortenbroesby/beyond-the-hills/pull/163) shipped Readiness. [v189](https://github.com/mortenbroesby/beyond-the-hills/pull/164) added the short first year and three-supper outlook. Calendar and heating defaults await owner review. [v190](https://github.com/mortenbroesby/beyond-the-hills/pull/165) added meal variety. [v191](https://github.com/mortenbroesby/beyond-the-hills/pull/166) added the hearth festival. [v193](https://github.com/mortenbroesby/beyond-the-hills/pull/168) delivered timber and food sites together. [v195](https://github.com/mortenbroesby/beyond-the-hills/pull/170) shipped stone, shelter and door access. [v196](https://github.com/mortenbroesby/beyond-the-hills/pull/171) added quarry walks and paired deliveries. [v197](https://github.com/mortenbroesby/beyond-the-hills/pull/172) added bridge forecasts. [v198](https://github.com/mortenbroesby/beyond-the-hills/pull/173) shipped River crafts. [v199](https://github.com/mortenbroesby/beyond-the-hills/pull/174) shipped regional offers. Current focus is **7c** Great Stave Hall trial. Next review the seasonal wait, project choice and visual stages with the owner. Owner playtests and the longer-term value of crossing remain open.
+**Progress · 7 of 7 stages have playable trials. 0 of 7 have owner acceptance.** [The Great Stave Hall shipped in v200](https://github.com/mortenbroesby/beyond-the-hills/pull/175). The [delivery log](#how-to-track-delivery) links each increment to its tests and public build. Checked tasks represent verified work within a stage. Keep the stage open until its pass condition is demonstrated in play.
+
+**Current focus** is whether players can recognise and fix a shortage without coaching. Start with the first two checks below, then review the pacing of households and winter before changing defaults. The civic trial uses the existing hall. Review the project choice and exterior with the owner before changing the model.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -11,10 +13,24 @@ A player should be able to say “We can feed eight tonight. To welcome two more
 | 3 · P0 | [Who will join us?](#3-grow-a-household) | 1–2 | In progress |
 | 4 · P1 | [Are we ready for winter?](#4-prepare-for-winter) | 1–3 | In progress |
 | 5 · P1 | [Why would people stay?](#5-make-life-better) | 3–4 | In progress |
-| 6 · P1 | [Where should we settle next?](#6-choose-land-for-a-reason) | 2, 4–5 | Planned |
-| 7 · P2 | [What can we build together?](#7-build-something-that-lasts) | 1–6 | Planned |
+| 6 · P1 | [Where should we settle next?](#6-choose-land-for-a-reason) | 2, 4–5 | In progress |
+| 7 · P2 | [What can we build together?](#7-build-something-that-lasts) | 1–6 | In progress |
 
 This is the delivery order for the owner-approved expansion work. The [existing economy proposal](changes/develop-village-economy/proposal.md), [living village tasks](changes/grow-living-village/tasks.md) and [engineering checks](engineering.md) retain their requirements and evidence. Their numbers are local to those documents. Start or extend OpenSpec for each increment before coding. Reuse existing mechanics and reconcile any changed design decisions in the [manual](../game-design.md). Keep roads decorative, the Nordic art direction and the distinction between planning as Village and acting as Runa.
+
+## Owner playtest route
+
+Start a fresh [Village game](https://beyond-the-hills.vercel.app/) with hints off. Try the first two checks on phone and desktop. Record the build, map, difficulty and day along with the first thing that was hard to understand. Check the detailed evidence below after making a prediction.
+
+| Stage | What to try | What would change the design |
+| --- | --- | --- |
+| 1 | Before adding a cottage, predict who will eat tonight and how many planks will remain. Compare Overview, Trends and Projects with the next dawn. | A packed meal looks like recurring supply, or a load already on its way gets counted twice. |
+| 2 | When an oven stops, time how long it takes to identify the cause. Change one thing and compare the next completed shift and diners fed. Repeat with a different cause. | The same intervention looks right for a missing delivery and a missing worker. |
+| 3 | At the hall, use Meals and homes → Families to start the trial. Compare an eligible household with a waiting adult at the square. Predict beds, mouths and hands after dawn. | A child or visitor surprises you, or you cannot tell when help will arrive. |
+| 4 | Choose the short first year in setup for a separate run. Enable Winter fires at the completed hall. Compare Readiness before and after protecting logs. | The forecast comes too late to respond, or standard seasons leave nothing to do. |
+| 5 | Compare two fed neighbours in Suppers → Comfort. Change a meal or furnish a home and watch the next job. | The improvement is invisible or losing it makes basic production impossible. |
+| 6 | Rotate a farm or mill and compare its door and output. Compare a distant seam with a close quarry before ordering a crossing. | The overlay promises faster deliveries when only the cutting step improves. |
+| 7 | Bring far-bank notes to the school. Choose a craft, try a regional pickup and budget for the hall in Overview → Projects. Visit as Runa after opening. | A season passes with no useful preparation, or the reward fails to justify the effort. |
 
 ## What we measured
 
@@ -134,5 +150,6 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | 6b.iii.a | [Bridge previews](changes/preview-bridge-savings/tasks.md) | [#172](https://github.com/mortenbroesby/beyond-the-hills/pull/172) · 22f129d | [v197](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50940169286) | No saving, cancellation and Runa on both public layouts. Shortcut and recovery in Mac player. |
 | 7a.i | [River crafts](changes/study-river-crafts/tasks.md) | [#173](https://github.com/mortenbroesby/beyond-the-hills/pull/173) · 2ae801f | [v198](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50944507633) | Public desktop and simulated phone through Trades to the map. Mac choice, study, restore and role change. |
 | 7b.i | [Regional offers](changes/trade-regional-surplus/tasks.md) | [#174](https://github.com/mortenbroesby/beyond-the-hills/pull/174) · fd1ac4d | [v199](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50948233962) | Public Offers on desktop and simulated phone. Mac shortages, withdrawal, restore and delivery. |
+| 7c.i | [Great Stave Hall](changes/raise-stave-hall/tasks.md) | [#175](https://github.com/mortenbroesby/beyond-the-hills/pull/175) · d8df02a | [v200](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50951835571) | Public desktop and simulated phone through Projects to the locked plan. Mac stages, restore and bell. Four Normal simulations continued to day 31. |
 
 Use strict OpenSpec and cumulative coverage checks, deterministic simulation, same-build restore and different-build rejection. For player changes compare mouse and phone portrait, both roles and hints off. Record physical-device gaps. For balance changes run matched seeds, keep a control, check missed meals and departures separately and record effects on later seasons. Ask for owner judgement on substantial visual changes and pivotal tuning after showing a playable example.
