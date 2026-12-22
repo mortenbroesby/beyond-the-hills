@@ -13,6 +13,7 @@ BreadShiftChecks.Delays();
 if(args.Contains("--delays")) return;
 FirstSupperChecks.Run();
 if(args.Contains("--first-supper")) return;
+if(args.Contains("--hall-growth")) { RiverCraftChecks.Expand(); return; }
 RiverCraftChecks.Run();
 if(args.Contains("--river-crafts")) return;
 BridgeWalkChecks.Run();

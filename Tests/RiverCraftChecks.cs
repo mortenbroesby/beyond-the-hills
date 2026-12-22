@@ -112,6 +112,95 @@ static class RiverCraftChecks
         return delivered;
     }
 
+    static void LearnRiver(Town t)
+    {
+        for(int i=0;i<1000 && !t.Learned(Study.Rivercraft);i++)
+        {
+            if(t.Bridges.Count==0 && t.BridgeBuilder==null) t.BuildBridge(t.SuggestBridge());
+            else if(t.RiverSource<0 && t.Destination<0) t.SendHero(t.Adventurer,t.RiverDestination);
+            if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
+            else if(t.Scholar<0 && t.NextRiverStudy is Study next) t.StartStudy(next);
+            t.Tick(1);
+        }
+    }
+
+    public static void Expand()
+    {
+        foreach(var map in Enum.GetValues<Valley>())
+        {
+            var t=Town.NewValley(7,map,Difficulty.Normal);
+            t.DayTick=1200;
+            t.ReleaseControl();
+            for(int i=0;i<5*Town.DaySeconds;i+=10)
+            {
+                foreach(var s in t.Sites)
+                    if(s.Complete && s.Kind is Kind.Sawmill or Kind.Quarry) s.StockTarget=4;
+                t.Tick(10);
+            }
+            t.TakeCharge();
+            Check(t.HallReady && t.Beds==8 && t.BuildSquare(),"Ordinary town before study");
+            LearnRiver(t);
+            while(t.Day==6) t.Tick(1);
+            Check(t.Day==7 && t.Learned(Study.Rivercraft),"Day seven decision");
+            foreach(var craft in new[]{RegionalCraft.Stonecutters,RegionalCraft.Millwrights})
+            foreach(bool adjust in new[]{false,true}) Expand(Copy(t),craft,adjust);
+        }
+    }
+
+    static void Expand(Town t,RegionalCraft craft,bool adjust)
+    {
+        Check(t.AdoptCraft(craft),"Choose before expansion");
+        int paid=0,housing=0,missed=0,changes=0;
+        for(int second=1;second<=2*Town.DaySeconds;second++)
+        {
+            if(second%5==1) GrowthChecks.Build(t,16);
+            t.WelcomeVisitor(false);
+            if(adjust && t.HallTargetSite() is int index)
+            {
+                t.Sites[index].StockTarget=0;
+                changes++;
+            }
+            if(t.HallStage==0 && t.RaiseHall()) paid=SimulationClock.NormalSeconds((second-1)*20);
+            t.Tick(1);
+            if(t.Beds==16 && housing==0) housing=SimulationClock.NormalSeconds(second*20);
+            if(t.DayTick==Town.SupperTick) missed+=t.LastDiners-t.LastSupper;
+        }
+        Console.WriteLine($"{t.Map} {craft} auto {changes} paid {paid}s beds {housing}s missed {missed} people {t.Villagers} stock {t.Available(Good.Plank)}/{t.Available(Good.Stone)}");
+        Check(t.ValidHall() && t.ValidEconomy() && t.ValidHomes() && housing>0 && missed==0,"Housing and meals");
+        Check(adjust ? paid>0 && changes==2 : t.HallStage==0,"Targets govern the hall");
+    }
+
+    static void LowTargets(Town t)
+    {
+        Check(t.AdoptCraft(RegionalCraft.Millwrights),"Active craft");
+        t.SetStock(Good.Plank,4);
+        t.SetStock(Good.Stone,20);
+        t.RegisterSite(new Site {Kind=Kind.Sawmill,X=3,Z=1,Complete=true,StockTarget=4});
+        int mill=t.Sites.Count-1;
+        Check(t.HallTargetSite()==mill,"Find the limited mill");
+        t.RegisterSite(new Site {Kind=Kind.Sawmill,X=8,Z=1,Complete=true});
+        var other=t.Sites[^1];
+        Check(t.HallTargetSite()==null,"An automatic mill can still supply");
+        other.StockTarget=8;
+        Check(t.HallTargetSite()==null,"A higher order can help");
+        other.Suspended=true;
+        var before=JsonSerializer.Serialize(t,Fields);
+        Check(t.HallTargetSite()==mill && JsonSerializer.Serialize(t,Fields)==before,"Read only");
+        var copy=Copy(t);
+        copy.Workers[0].Task=Work.Back;
+        copy.Workers[0].Cargo=Good.Plank;
+        Check(copy.HallTargetSite()==null,"Wait for delivery");
+        t.Sites[mill].Ready=Good.Plank;
+        Check(t.HallTargetSite()==null,"Wait for output");
+        t.Sites[mill].Ready=Good.None;
+        t.SetStock(Good.Plank,6);
+        Check(t.HallTargetSite()==mill,"Woodcutter plank remains protected");
+        t.SetStock(Good.Plank,7);
+        t.SetStock(Good.Stone,8);
+        t.RegisterSite(new Site {Kind=Kind.Quarry,X=0,Z=6,Complete=true,StockTarget=8});
+        Check(Copy(t).HallTargetSite()==t.Sites.Count-1,"Restore quarry limit");
+    }
+
     static void Opening(Valley map)
     {
         var t=Town.NewValley(7,map,Difficulty.Normal);
@@ -126,14 +215,7 @@ static class RiverCraftChecks
         int stock=t.Available(Good.Plank),row=t.SuggestBridge();
         Check(t.Available(Good.Plank)==stock && t.BridgeBuilder==null,"Preview spends nothing");
         if(map==Valley.Meadow) Check(row!=t.CrossingZ && t.BridgeIssue(row)==null,"Suggest an open row");
-        for(int i=0;i<1000 && !t.Learned(Study.Rivercraft);i++)
-        {
-            if(t.Bridges.Count==0 && t.BridgeBuilder==null) t.BuildBridge(t.SuggestBridge());
-            else if(t.RiverSource<0 && t.Destination<0) t.SendHero(t.Adventurer,t.RiverDestination);
-            if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
-            else if(t.Scholar<0 && t.NextRiverStudy is Study next) t.StartStudy(next);
-            t.Tick(1);
-        }
+        LearnRiver(t);
         Check(t.NextRiverStudy==null && t.Day==6 && t.RiverSource>=0,"Choice reached on day six");
         int elapsed=t.DayTick-home.DayTick;
         Console.WriteLine($"{map} river choice after {SimulationClock.NormalSeconds(elapsed)}s at 1x");
@@ -326,6 +408,7 @@ static class RiverCraftChecks
         Check(t.StartStudy(Study.Rivercraft),"Resume");
         Until(t,()=>t.Learned(Study.Rivercraft));
         Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"No automatic choice");
+        LowTargets(Copy(t));
         WorkshopEvidence(t);
         RunShift(t,Kind.Sawmill,0,false);
         RunShift(t,Kind.Sawmill,0,true);

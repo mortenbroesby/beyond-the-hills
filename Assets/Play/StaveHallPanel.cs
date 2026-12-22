@@ -52,7 +52,13 @@ namespace Hills
             bool needsCraft=town.HallReady && town.RiverCraft==RegionalCraft.None;
             if(needsCraft) hint=town.Learned(Study.Rivercraft) ? RiverTip() : "River crafts unlock trade and hall plans\n"+RiverTip();
             var balance=town.HallBalance();
-            if(!town.PickupWaiting && issue!="")
+            int? limited=town.HallTargetSite();
+            if(limited is int index)
+            {
+                var supplier=town.Sites[index];
+                hint+=$"\n{SiteName(supplier)} · Target of {supplier.StockTarget} met";
+            }
+            else if(!town.PickupWaiting && issue!="")
             {
                 if(balance.Stone==-1 && balance.Planks>=Town.ExportBatch && town.PickupIssue(Good.Plank)=="")
                     hint+="\nTrade 2 spare planks for the last stone";
@@ -62,6 +68,15 @@ namespace Hills
             Label(x,y+312,width,47,hint,15,true,Gold);
             string title=stage==0 ? "Lay footings" : stage==1 ? "Raise frame" : "Open the hall";
             if(needsCraft) RiverButton(x+5,y+369,width/2-9);
+            else if(limited is int workshop)
+            {
+                if(Button(x+5,y+369,width/2-9,"View orders",true,size:16))
+                {
+                    SelectSite(workshop,true);
+                    editingOrders=true;
+                    return;
+                }
+            }
             else if(Button(x+5,y+369,width/2-9,title,true,issue=="",17) && town.RaiseHall() && !Save())
                 Notice("Stage built · Could not save");
             if(Button(x+width/2+4,y+369,width/2-9,"Review offers",size:16))
