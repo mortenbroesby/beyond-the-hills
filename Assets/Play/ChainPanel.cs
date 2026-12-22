@@ -199,7 +199,12 @@ namespace Hills
             {
                 string why=site==null ? "No site yet" : !site.Complete ? "Under construction" : "No recorded work for this day";
                 Label(x,y+153,width,46,why,18,true,Gold);
-                if(site==null) Label(x,y+208,width,32,"Open Build to plan a "+chainKind+".",15);
+                if(site==null && overview && panel==Panel.Chain && page==0)
+                {
+                    Label(x,y+205,width,32,"Check what comes first for bread.",15);
+                    if(Button(x+6,y+249,width-12,"Food options",true,size:16)) FoodHelp();
+                }
+                else if(site==null && page==0) Label(x,y+208,width,32,"Open Build to plan a "+chainKind+".",15);
             }
             else
             {

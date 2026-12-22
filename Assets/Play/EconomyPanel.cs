@@ -54,6 +54,61 @@ namespace Hills
             }
         }
 
+        Panel foodOrigin;
+        void FoodHelp()
+        {
+            foodOrigin=panel;
+            Open(Panel.Food);
+        }
+
+        void FoodOptions(float x,float y,float width)
+        {
+            int shortfall=town.Villagers-town.CoveredAtNextSupper();
+            string when=town.DayTick<Town.SupperTick ? "Tonight" : "Tomorrow";
+            Label(x,y,width,32,shortfall==0 ? "Next supper covered" :
+                $"{when} at 20:00  ·  {shortfall} unfed",17,true,Gold);
+            int catches=0;
+            foreach(var w in town.Workers) if(w.Catch) catches++;
+            int ticks=Town.SupperTick-town.DayTick;
+            if(ticks<=0) ticks+=Town.DaySeconds*20;
+            int seconds=SimulationClock.NormalSeconds(ticks);
+            string portion=catches>0 ? $"{catches} fish en route" : "1 fish per diner";
+            Label(x,y+34,width,26,$"{seconds/60}:{seconds%60:00} left at 1×  ·  {portion}",15);
+            Label(x,y+65,width,54,"Near an explored bank, use Tools → Fish.\nBring each catch home before supper.",15);
+            bool free=town.Adventurer>=0 && town.Workers[town.Adventurer].Task==Work.Standby;
+            if(Button(x+6,y+125,width-12,free ? "Guide Runa" : "Runa is busy",true,free,16))
+            { GuideRuna(); return; }
+
+            Rule(x+6,y+184,width-12);
+            var (kind,index)=town.BreadStep();
+            var site=index<0 ? null : town.Sites[index];
+            string name=kind==Kind.Hall ? "camp" : BuildingName(kind);
+            Picture(new Rect(x+8,y+199,88,84),world.BuildPortrait(kind));
+            Label(x+99,y+203,width-103,31,"Build a bread supply",17,true,Gold);
+            Label(x+99,y+235,width-103,46,"Farm → Windmill → Bakery\nAllow time for deliveries",15);
+            string purpose=kind switch {
+                Kind.Hall=>"Raise the hall before planning workshops.",
+                Kind.Woodcutter=>"Cut logs to supply a sawmill.",
+                Kind.Sawmill=>"Saw logs into building planks.",
+                Kind.Quarry=>"Gather stone for the mill and bakery.",
+                Kind.Farm=>"Grow grain for the windmill.",
+                Kind.Windmill=>"Mill grain into flour for the bakery.",
+                _=>"Bake flour into loaves for the hall."
+            };
+            Label(x,y+287,width,29,purpose,15,true);
+            string cost=Town.StoneCost(kind)==0 ? "1 plank" : $"1 plank · {Town.StoneCost(kind)} stone";
+            string detail=site==null ? "Preview only · "+cost :
+                kind==Kind.Hall && site.Suspended ? "Build at camp · 1 plank" :
+                site.Suspended ? "Paused · Check the site" :
+                !site.Complete ? "Under construction" : site.Status;
+            Label(x,y+318,width,34,detail,15,true,Gold);
+            if(Button(x+6,y+366,width-12,(site==null ? "Plan " : "View ")+name,true,size:16))
+            {
+                if(site==null) PlaceMode(kind);
+                else SelectSite(index,true);
+            }
+        }
+
         void VillageOverview(float x,float y,float width)
         {
             int diners=town.Villagers, covered=town.CoveredAtNextSupper();
@@ -76,9 +131,10 @@ namespace Hills
             Label(x,y+137,width,34,count+(meals==1 ? " full supper" : " full suppers")+" in reserve",21,true,Gold);
             Label(x,y+171,width,22,town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
             float half=(width-6)/2;
+            bool help=overview && missing>0;
             void Supply(int column,int row,string text)
             {
-                float left=x+column*(half+6), top=y+204+row*37;
+                float left=x+column*(half+6), top=help ? y+195+row*34 : y+204+row*37;
                 Box(new Rect(left,top,half,33),Walnut,4);
                 Label(left,top,half,33,text,16,true);
             }
@@ -87,7 +143,13 @@ namespace Hills
             Supply(0,1,$"Berries · {town.Berries}");
             Supply(1,1,$"Roots · {town.Roots}");
             int carried=town.Carried(Good.Bread);
-            Label(x,y+280,width,25,carried>0 ? $"Bread in transit · {carried} excluded" : "Each loaf feeds two · Other food feeds one",15);
+            if(help)
+            {
+                Label(x,y+265,width-132,44,carried>0 ? $"Bread en route · {carried}\nExcluded until arrival" :
+                    "Each loaf feeds two",15);
+                if(Button(x+width-128,y+265,128,"Food options",true,size:15)) { FoodHelp(); return; }
+            }
+            else Label(x,y+280,width,25,carried>0 ? $"Bread in transit · {carried} excluded" : "Each loaf feeds two · Other food feeds one",15);
             Rule(x+12,y+314,width-24);
             string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
             Label(x,y+319,width-110,44,result,16,true,Gold);

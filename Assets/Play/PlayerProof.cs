@@ -263,6 +263,75 @@ namespace Hills
         string scenario;
         int scenarioEnd;
 
+        ProofAction CheckRescue(int step)
+        {
+            void Help()
+            {
+                ExecuteMap(MapCommand.Overview,0);
+                GuestAction("Food options");
+            }
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Hard;
+                    chosenValley=Valley.Crown;
+                    BeginVillageProof();
+                    ExecuteMap(MapCommand.Overview,0);
+                    if(town.Tutorial!=Lesson.Off || town.CoveredAtNextSupper()!=0) throw new Exception("Hard start");
+                    Shot("Short");
+                    break;
+                case 2:
+                    GuestAction("Bread report");
+                    GuestAction("Trace bread chain");
+                    GuestAction("Food options");
+                    Back();
+                    if(panel!=Panel.Chain || chainKind!=Kind.Bakery) throw new Exception("Chain return");
+                    GuestAction("Food options");
+                    GuestAction("View camp");
+                    if(site!=0 || !town.Sites[0].Suspended || town.Available(Good.Plank)!=3) throw new Exception("Camp preview");
+                    Shot("Camp");
+                    break;
+                case 3:
+                    Deselect();
+                    Help();
+                    Shot("Choices");
+                    break;
+                case 4:
+                    GuestAction("Guide Runa");
+                    if(!town.GuidingHero || town.Workers[town.Adventurer].Task!=Work.Manual) throw new Exception("Explicit control");
+                    ExecuteMap(MapCommand.More,0);
+                    GuestAction("Fish  ·  Skill 0/3");
+                    for(int i=0;i<80 && !town.Workers[town.Adventurer].Catch;i++) Advance(.25f);
+                    if(!town.Workers[town.Adventurer].Catch || town.CoveredAtNextSupper()!=0) throw new Exception("Exclude catch");
+                    ExecuteMap(MapCommand.Role,0);
+                    Help();
+                    Shot("Returning");
+                    break;
+                case 5:
+                    Map();
+                    for(int i=0;i<80 && town.Fish==0;i++) Advance(.25f);
+                    if(town.CoveredAtNextSupper()!=1 || !Save()) throw new Exception("Fish home");
+                    StartValley(saved);
+                    Advance((Town.SupperTick-town.DayTick)/20f+1);
+                    if(town.LastSupper!=1 || town.Fish!=0) throw new Exception("Supper result "+town.LastSupper);
+                    ExecuteMap(MapCommand.Overview,0);
+                    Shot("Served");
+                    break;
+                case 6:
+                    GuestAction("Food options");
+                    GuestAction("View camp");
+                    PressOrder(MapCommand.FoundHall);
+                    Deselect();
+                    Advance(35);
+                    Help();
+                    GuestAction("Plan Woodcutter");
+                    if(tool!=Tool.Place || blueprint!=Kind.Woodcutter || town.Sites.Count!=1 || town.Available(Good.Plank)!=2)
+                        throw new Exception("Unconfirmed plan");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckChain(int step)
         {
             void Press(string caption)
@@ -1299,6 +1368,7 @@ namespace Hills
             // Only independent entry points with their own initial settlement.
             (frame,scenarioEnd)=scenario switch
             {
+                "rescue" => (0,7),
                 "chain" => (0,15),
                 "supplies" => (0,10),
                 "projects" => (0,9),
@@ -1472,6 +1542,7 @@ namespace Hills
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
+                    "rescue" => CheckRescue(frame),
                     "chain" => CheckChain(frame),
                     "supplies" => CheckSupplies(frame),
                     "projects" => CheckProjects(frame),
