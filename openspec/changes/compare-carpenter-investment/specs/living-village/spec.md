@@ -1,0 +1,19 @@
+## ADDED Requirements
+
+### Requirement: Assess the furniture order
+
+The Village player SHALL see who can benefit before spending on furniture.
+
+#### Scenario: Choose a cottage
+- **WHEN** browsing an eligible cottage
+- **THEN** show how many adults can receive the work reduction under current conditions and its size
+- **AND** exclude children and distinguish paused benefits from an empty household
+
+#### Scenario: Compare destinations
+- **WHEN** moving between homes and a tavern
+- **THEN** update the benefit for the destination and preserve price, availability and recovered sets
+- **AND** browsing never orders or spends
+
+#### Scenario: Measure the return
+- **WHEN** comparing the three investments over several days
+- **THEN** report both stock and activity and account for shortages without promising a fixed payback
