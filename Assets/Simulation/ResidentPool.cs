@@ -31,6 +31,7 @@ namespace Hills
             t.ReleaseControl();
             t.SetPlanning(false);
             t.SquareOpen=true;
+            t.Recipe=true;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             {
@@ -40,6 +41,37 @@ namespace Hills
                 home.Furnish();
             }
             t.FillHomes();
+            return t;
+        }
+
+        public static Town OpeningValley()
+        {
+            var t=TrialHomes();
+            t.Mode=Difficulty.Normal;
+            t.PackedSupper=false;
+            t.Day=29;
+            t.DayTick=1200;
+            t.Reveal(0,0,30);
+            t.RiverSource=t.RiverDestination;
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Rivercraft})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            t.RiverCraft=RegionalCraft.Stonecutters;
+            t.CraftDay=6;
+            t.FootingDay=7;
+            t.FrameDay=15;
+            foreach(var (kind,x) in new[]{(Kind.School,-5),(Kind.Quarry,2)})
+            {
+                if(!t.Place(kind,x,5)) throw new InvalidOperationException("Missing hall supplier "+kind);
+                var site=t.Sites[t.Sites.Count-1];
+                site.Complete=true;
+                site.Furnish();
+                if(kind==Kind.Quarry) site.StockTarget=4;
+            }
+            t.SetStock(Good.Plank,18);
+            t.SetStock(Good.Stone,5);
+            t.SetStock(Good.Bread,16);
+            t.SetStock(Good.Biscuit,OpeningBiscuits);
+            t.OpenDay();
             return t;
         }
 

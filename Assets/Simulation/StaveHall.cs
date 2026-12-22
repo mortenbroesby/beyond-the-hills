@@ -64,7 +64,7 @@ namespace Hills
             return balance.Stone<0 ? Limited(Kind.Quarry,Good.Stone) : null;
         }
 
-        public string HallIssue()
+        string HallPrerequisite()
         {
             if(!HallReady) return "Finish the village hall";
             if(RiverCraft==RegionalCraft.None) return "Choose a river craft in Knowledge";
@@ -73,6 +73,22 @@ namespace Hills
             if(last>0 && SeasonNumber(last)==SeasonNumber(Day))
                 return $"Next stage in {NextSeason} · {DaysToChange} dawn"+(DaysToChange==1 ? "" : "s");
             if(StoredSuppers<2) return "Store two full suppers first";
+            return "";
+        }
+
+        public Good HallExchange()
+        {
+            if(PickupWaiting || HallPrerequisite()!="") return Good.None;
+            var balance=HallBalance();
+            if(balance.Stone==-1 && balance.Planks>=ExportBatch && PickupIssue(Good.Plank)=="") return Good.Plank;
+            if(balance.Planks==-1 && balance.Stone>=ExportBatch && PickupIssue(Good.Stone)=="") return Good.Stone;
+            return Good.None;
+        }
+
+        public string HallIssue()
+        {
+            string issue=HallPrerequisite();
+            if(issue!="") return issue;
             var balance=HallBalance();
             if(balance.Planks<0) return $"Need {-balance.Planks} more planks";
             if(balance.Stone<0) return $"Need {-balance.Stone} more stone";

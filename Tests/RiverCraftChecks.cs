@@ -380,8 +380,39 @@ static class RiverCraftChecks
         Console.WriteLine("PASS regional pickup, reserves, cancellation, dawn and recovery");
     }
 
+    static void OpeningChoice()
+    {
+        var t=Town.OpeningValley();
+        Check(t.ValidBridges() && t.ValidHall() && t.ValidStudy() && t.ValidPickup() &&
+            t.HallTargetSite()!=null && t.HallExchange()==Good.Plank,"Opening alternatives");
+        var local=Copy(t);
+        var order=local.Sites[local.HallTargetSite().Value];
+        order.StockTarget=0;
+        Check(!local.RaiseHall(),"Orders are not stock");
+        var blocked=Copy(t);
+        blocked.SetStock(Good.Plank,17);
+        Check(blocked.HallExchange()==Good.None,"Keep opening timber");
+        blocked.SetStock(Good.Plank,18);
+        blocked.SetStock(Good.Bread,0);
+        Check(blocked.HallExchange()==Good.None,"Protect suppers");
+        blocked.SetStock(Good.Bread,16);
+        blocked.FrameDay=blocked.Day;
+        Check(blocked.HallExchange()==Good.None,"Keep season blocker");
+        Check(t.OrderPickup(Good.Plank) && t.HallExchange()==Good.None && !t.RaiseHall(),"Pending exchange");
+        t=Copy(t);
+        t.Tick(21);
+        local.Tick(90);
+        foreach(var path in new[]{t,local})
+        {
+            Check(path.HallStage==2 && path.RaiseHall() && !path.RaiseHall() && path.HallBonus==5 &&
+                path.Available(Good.Biscuit)==0 && path.StoredSuppers>=2,"Pay separately after delivery");
+        }
+        Check(local.Available(Good.Plank)==t.Available(Good.Plank)+2,"Production preserves two planks");
+    }
+
     public static void Run()
     {
+        OpeningChoice();
         foreach(var map in new[]{Valley.Pine,Valley.Inlet,Valley.Crown}) Discover(map);
         var local=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
         local.TakeCharge();

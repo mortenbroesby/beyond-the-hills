@@ -253,6 +253,13 @@ The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive 
 
 ### Great Stave Hall
 
+[Try the opening](https://beyond-the-hills.vercel.app/?playtest=hall) in a temporary autumn village. The [board](captures/Economy/OpeningChoice.png) shows one missing stone and the reason Quarry #7 stopped. Choose one route.
+
+- **View orders → Auto target** resumes quarry work. Keep both spare planks and wait for stone to reach the hall.
+- **Review offers → Offer 2 planks for 1 stone** leaves the quarry target alone. Close the trading post to start the 24-second wait at 1×.
+
+After delivery, return to **Overview → Projects → Great Stave Hall**. Check the [remaining materials](captures/Economy/OpeningPayment.png) before choosing **Open the hall**. Switch to Runa to ring the bell at the entrance. **Settings → Exit trial** lets you try the other route. Trial checkpoints disappear on exit or refresh.
+
 Choose a [river craft](#river-crafts), then open **Village → Overview → Projects → Great Stave Hall**. This trial upgrades the existing hall. Review [all three stages](captures/Economy/StavePlan.png) before paying. Two stored suppers and the materials for active building orders stay protected. Paying for a stage spends the listed goods immediately. A regional merchant may have to wait.
 
 If the hall needs ten more stone but the [quarry has met its target of eight](captures/Economy/HallLimit.png), faster cutting alone won’t restart work. Choose **View orders** to inspect [that quarry](captures/Economy/HallQuarry.png). Raise the target or select **Auto target** if you want to produce more. Wait for delivery before paying. Other building orders still have first claim.

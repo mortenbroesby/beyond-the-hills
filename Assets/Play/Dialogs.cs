@@ -17,7 +17,13 @@ namespace Hills
             float y=narrow ? H-258 : H*.38f+80;
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
-            if(Entry(12,trial==Trial.Winter ? "Try winter" : trial==Trial.Family ? "Try families" : saved==null?"Play":"Continue",true)) { EnterValley(); return; }
+            string start=trial switch {
+                Trial.Hall=>"Try the hall",
+                Trial.Winter=>"Try winter",
+                Trial.Family=>"Try families",
+                _=>saved==null ? "Play" : "Continue"
+            };
+            if(Entry(12,start,true)) { EnterValley(); return; }
             if(Entry(66,trial!=Trial.None ? "Regular game" : saved==null?"About & roadmap":"New valley"))
             {
                 if(trial!=Trial.None) { trial=Trial.None; return; }
