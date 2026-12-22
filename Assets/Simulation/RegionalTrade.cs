@@ -3,6 +3,7 @@ namespace Hills
     public partial class Town
     {
         const int MerchantJourney=400;
+        public const int ExportBatch=2;
         public Good Pickup;
         public int PickupTicks, PickupDay;
         public bool PickupWaiting => Pickup!=Good.None && PickupDay==0;
@@ -27,7 +28,7 @@ namespace Hills
             if(!HallReady) return "Finish the hall";
             if(StoredSuppers<2) return "Store two full suppers";
             var left=Projects().Left;
-            if(export==Good.Plank ? left.Planks<2 : left.Stone<2)
+            if(export==Good.Plank ? left.Planks<ExportBatch : left.Stone<ExportBatch)
                 return export==Good.Plank ? "Need two spare planks" : "Need two spare stone";
             if(SpaceFor(ImportFor(export))<1) return "Make room in stores";
             return "";
@@ -54,10 +55,10 @@ namespace Hills
         {
             if(!PickupWaiting || (PickupTicks>0 && --PickupTicks>0)) return;
             // Keep the batch in local stores until both sides can settle together.
-            if(PickupIssue(Pickup)!="" || !Take(Pickup,2)) return;
+            if(PickupIssue(Pickup)!="" || !Take(Pickup,ExportBatch)) return;
             Good import=ImportFor(Pickup);
             Supply.Deposit(import,1);
-            Today.Goods[(int)Pickup].Trade-=2;
+            Today.Goods[(int)Pickup].Trade-=ExportBatch;
             Today.Goods[(int)import].Trade++;
             PickupDay=Day;
         }

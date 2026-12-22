@@ -180,12 +180,48 @@ static class RiverCraftChecks
         Console.WriteLine($"Passed seasonal hall, bakery, recovery and celebration on {t.Map} day {t.Day}.");
     }
 
+    static void HallTrade(Town t)
+    {
+        t.DayTick=1200;
+        t.SetStock(Good.Plank,10);
+        t.SetStock(Good.Stone,17);
+        t.SetStock(Good.Bread,12);
+        var control=Copy(t);
+        var before=JsonSerializer.Serialize(t,Fields);
+        var right=t.HallBalance(Good.Plank);
+        var wrong=t.HallBalance(Good.Stone);
+        Check(right.Planks==0 && right.Stone==0 && wrong.Planks==3 && wrong.Stone==-3 &&
+            JsonSerializer.Serialize(t,Fields)==before,"Project both offers after timber protection without spending");
+        Check(t.OrderPickup(Good.Plank) && t.HallBalance().Stone==-1 && !t.RaiseHall(),"A promise buys nothing yet");
+        t.Tick(5);
+        var cancelled=Copy(t);
+        t=Copy(t);
+        Check(cancelled.CancelPickup() && cancelled.HallBalance().Planks==2 && cancelled.HallBalance().Stone==-1,
+            "Cancellation leaves the stage budget untouched");
+        t.SetStock(Good.Plank,9);
+        Check(t.HallBalance(Good.Plank).Planks==-1,"Export can consume planned civic timber");
+        t.SetStock(Good.Plank,10);
+        t.Tick(15);
+        control.Tick(20);
+        Check(t.PickupDay==t.Day && t.HallBalance().Stone==0 && t.HallBalance().Planks==0 &&
+            t.HallStage==0 && t.RaiseHall() && !control.RaiseHall(),"Only the delivered offer enables payment");
+        Check(t.Available(Good.Plank)==2 && t.Available(Good.Stone)==0 && t.HallStage==1,"Footings preserve timber");
+        t.SetStock(Good.Plank,25);
+        t.SetStock(Good.Stone,10);
+        var frame=t.HallBalance(Good.Stone);
+        Check(frame.Planks==0 && frame.Stone==0 && !t.RaiseHall(),"Frame needs a new season");
+        t.RegisterSite(new Site {Kind=Kind.Cottage,X=3,Z=1});
+        Check(t.HallBalance(Good.Stone).Planks==-1,"Count earlier cottage");
+        Console.WriteLine("Passed matched hall trade, reserve, restore and separate civic payment.");
+    }
+
     static void Orders(Town t)
     {
         t.SetStock(Good.Plank,6);
         t.SetStock(Good.Stone,4);
         t.SetStock(Good.Bread,12);
         Check(!t.OrderPickup(Good.Plank) && t.AdoptCraft(RegionalCraft.Millwrights),"Choose a craft first");
+        HallTrade(Copy(t));
         Check(!t.OrderPickup(Good.Log) && t.OrderPickup(Good.Stone) && !t.OrderPickup(Good.Plank),"One batch");
         t.Tick(1);
         Check(t.CancelPickup() && !t.CancelPickup() && t.Available(Good.Stone)==4,"Withdraw without charge");

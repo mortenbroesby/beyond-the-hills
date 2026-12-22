@@ -219,6 +219,7 @@ namespace Hills
         void MerchantCard(float x,float y)
         {
             bool waiting=town.PickupWaiting, paid=town.PickupDay==town.Day;
+            bool planning=town.HallStage<3;
             string region=town.RiverSource<0 ? "Across the river" : Town.Places[town.RiverSource].Name;
             Label(x,y+100,336,32,region,22,true,Gold);
             Label(x,y+133,336,28,"One hall pickup per day  ·  24 s",16);
@@ -235,8 +236,10 @@ namespace Hills
                 string issue=town.PickupIssue(town.Pickup);
                 Label(x,y+312,336,31,paid ? "New offers at dawn" : town.PickupTicks>0 ?
                     $"Merchant arrives in {SimulationClock.NormalSeconds(town.PickupTicks)} s" : "Merchant at the hall",17);
-                Label(x,y+349,336,35,paid ? "See today’s trade in Goods" :
-                    issue!="" ? issue : "Local needs come first",16,true,Gold);
+                string status=paid ? "See today’s trade in Goods" : issue!="" ? issue : "Local needs come first";
+                if(planning && (paid || issue=="")) status=HallForecast(paid ? Good.None : town.Pickup);
+                if(waiting && planning && issue=="") status="If collected\n"+status;
+                Label(x,y+346,336,49,status,15,true,Gold);
                 if(waiting && Button(x+12,y+399,312,"Cancel pickup",size:17) && town.CancelPickup())
                     postReceipt=Save() ? "Cancelled · No goods taken" : "Cancelled · Could not save";
             }
@@ -248,13 +251,16 @@ namespace Hills
                     ItemPicture(new PackSlot {Good=good,Count=2},x+16,row+5,34);
                     if(Button(x+58,row,266,"Offer "+Deal(good),true,issue=="",16) && town.OrderPickup(good))
                         postReceipt=Save() ? "" : "Ordered · Could not save";
-                    Label(x+8,row+45,320,29,issue=="" ? "Available" : issue,15,true,Gold);
+                    Label(x+8,row+45,320,29,issue!="" ? issue : planning ? HallForecast(good) : "Available",15,true,Gold);
                 }
                 Offer(Good.Plank,y+277);
                 Offer(Good.Stone,y+363);
             }
             Label(x,y+450,336,27,postReceipt!="" ? postReceipt : town.RiverCraft==RegionalCraft.None ?
-                "Knowledge → Trades → River crafts" : paid ? "One exchange completed today" : "Cancel any time before pickup",15);
+                "Knowledge → Trades → River crafts" : paid ? "One exchange completed today" :
+                waiting ? "Close to resume · Cancel before pickup" : planning ? "Estimates after pickup" : "Cancel any time before pickup",15);
+            if(Button(x+12,y+478,312,"Great Stave Hall",size:17))
+            { projectPlan=null; projectPage=0; Open(Panel.StaveHall); }
         }
 
         void TradingPost()

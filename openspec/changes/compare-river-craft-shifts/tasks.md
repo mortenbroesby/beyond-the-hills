@@ -4,7 +4,7 @@
 - [x] 1.2 Implement read-only comparison and navigation in Trades.
 - [x] 1.3 Check both layouts, choice and explicit switching.
 - [x] 1.4 Compare delivery trials, Lab and simulation, record evidence and validate.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#183](https://github.com/mortenbroesby/beyond-the-hills/pull/183) shipped in v208.
 
 ## Evidence
 

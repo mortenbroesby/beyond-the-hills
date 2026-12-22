@@ -1028,6 +1028,49 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckHallTrade(int step)
+        {
+            if(step<=5) return CheckRiverCraft(step);
+            switch(step)
+            {
+                case 6:
+                    Map();
+                    town.SetStock(Good.Plank,10);
+                    town.SetStock(Good.Stone,17);
+                    town.SetStock(Good.Bread,12);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    GuestAction("Great Stave Hall");
+                    Shot("NeedStone");
+                    break;
+                case 7:
+                    GuestAction("Review offers");
+                    Shot("Choice");
+                    break;
+                case 8:
+                    GuestAction("Offer 2 planks for 1 stone");
+                    if(!town.PickupWaiting || town.HallIssue()=="" || !Save()) throw new Exception("Unpaid footings");
+                    Shot("Pending");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    Advance(26);
+                    ShowPost();
+                    GuestAction("Offers");
+                    if(town.PickupDay!=town.Day || town.HallIssue()!="" || town.HallStage!=0)
+                        throw new Exception("Merchant settlement");
+                    Shot("Receipt");
+                    break;
+                case 10:
+                    GuestAction("Great Stave Hall");
+                    GuestAction("Lay footings");
+                    if(town.HallStage!=1) throw new Exception("Fund footings");
+                    Shot("Paid");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOffers(int step)
         {
             if(step<=5) return CheckRiverCraft(step);
@@ -1704,6 +1747,7 @@ namespace Hills
                 "flows" => (0,7),
                 "supper" => (0,5),
                 "stave" => (0,14),
+                "halltrade" => (0,11),
                 "offers" => (0,11),
                 "craftwork" => (0,11),
                 "rivercraft" => (0,7),
@@ -1883,6 +1927,7 @@ namespace Hills
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
                     "stave" => CheckStaveHall(frame),
+                    "halltrade" => CheckHallTrade(frame),
                     "offers" => CheckOffers(frame),
                     "craftwork" => CheckCraftWork(frame),
                     "rivercraft" => CheckRiverCraft(frame),

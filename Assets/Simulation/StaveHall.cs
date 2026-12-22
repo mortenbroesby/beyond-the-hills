@@ -25,6 +25,19 @@ namespace Hills
                 (BellDay==0 || OpeningDay>0 && BellDay>=OpeningDay && BellDay<=Day);
         }
 
+        // A stage is never reserved. Apply a hypothetical exchange only when
+        // comparing offers, leaving the ordinary budget untouched until pickup.
+        public BuildingCost HallBalance(Good export=Good.None)
+        {
+            var balance=Projects().Left-HallCost(HallStage);
+            return export switch {
+                Good.Plank=>balance+new BuildingCost(-ExportBatch,1),
+                Good.Stone=>balance+new BuildingCost(1,-ExportBatch),
+                Good.None=>balance,
+                _=>throw new System.ArgumentOutOfRangeException(nameof(export))
+            };
+        }
+
         public string HallIssue()
         {
             if(!HallReady) return "Finish the village hall";
@@ -34,10 +47,9 @@ namespace Hills
             if(last>0 && SeasonNumber(last)==SeasonNumber(Day))
                 return $"Next stage in {NextSeason} · {DaysToChange} dawn"+(DaysToChange==1 ? "" : "s");
             if(StoredSuppers<2) return "Store two full suppers first";
-            var left=Projects().Left;
-            var cost=HallCost(HallStage);
-            if(left.Planks<cost.Planks) return $"Need {cost.Planks-left.Planks} more planks";
-            if(left.Stone<cost.Stone) return $"Need {cost.Stone-left.Stone} more stone";
+            var balance=HallBalance();
+            if(balance.Planks<0) return $"Need {-balance.Planks} more planks";
+            if(balance.Stone<0) return $"Need {-balance.Stone} more stone";
             if(HallStage==2 && Available(Good.Biscuit)<OpeningBiscuits) return "Bake biscuits at the bakery";
             return "";
         }

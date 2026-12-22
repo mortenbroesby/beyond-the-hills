@@ -247,7 +247,9 @@ The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive 
 
 ### Great Stave Hall
 
-Choose a [river craft](#river-crafts), then open **Village → Overview → Projects → Great Stave Hall**. This trial upgrades the existing hall. Review [all three stages](captures/Economy/StavePlan.png) before paying. Two stored suppers and the materials for active building orders stay protected. Each button spends the listed goods immediately. A regional merchant may have to wait.
+Choose a [river craft](#river-crafts), then open **Village → Overview → Projects → Great Stave Hall**. This trial upgrades the existing hall. Review [all three stages](captures/Economy/StavePlan.png) before paying. Two stored suppers and the materials for active building orders stay protected. Paying for a stage spends the listed goods immediately. A regional merchant may have to wait.
+
+Short one stone? Choose **Review offers** to [compare both exchanges](captures/Economy/HallOffers.png). With eight spare planks and seventeen stone, trading two planks covers the footings. Selling stone instead leaves you three short. Close the post to let time pass. The [pending estimate](captures/Economy/HallPending.png) can change if another project takes the timber. After collection, return through **Offers → Great Stave Hall** and choose **Lay footings**. Season, food and opening biscuits still apply.
 
 | Stage | Planks | Stone | Other |
 | --- | ---: | ---: | --- |
