@@ -694,6 +694,65 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckRiverCraft(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.SetStock(Good.Bread,8);
+                    if(!town.Place(Kind.School,-5,0)) throw new Exception("Found school");
+                    Advance(25);
+                    OpenKnowledge();
+                    GuestAction("Trades");
+                    GuestAction("Millwrights");
+                    Shot("Discovery");
+                    break;
+                case 2:
+                    GuestAction("Open adventure map");
+                    if(!atlas || journey!=1) throw new Exception("Find a far bank scout target");
+                    Shot("Atlas");
+                    break;
+                case 3:
+                    GuestAction("Send hero");
+                    if(town.Destination!=1) throw new Exception("Send Runa");
+                    Map();
+                    for(int i=0;i<120 && town.RiverSource<0;i++) Advance(.5f);
+                    if(town.RiverSource!=1) throw new Exception("Bring river notes");
+                    SeedStudy(Study.Handcarts);
+                    OpenKnowledge();
+                    GuestAction("Trades");
+                    GuestAction("Stonecutters");
+                    GuestAction("Assign a villager");
+                    Advance(10);
+                    if(!town.ScholarPresent || !Save()) throw new Exception("Occupied school");
+                    Shot("Scholar");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    Advance(42);
+                    OpenKnowledge();
+                    if(!town.Learned(Study.Rivercraft) || town.RiverCraft!=RegionalCraft.None)
+                        throw new Exception("Learn before choosing");
+                    Shot("Choice");
+                    break;
+                case 5:
+                    GuestAction("Choose Stonecutters");
+                    GuestAction("Millwrights");
+                    if(town.RiverCraft!=RegionalCraft.Stonecutters || !Save()) throw new Exception("Explicit trade");
+                    Shot("Active");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!town.GuidingHero || town.RiverCraft!=RegionalCraft.Stonecutters) throw new Exception("Handoff");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBridgeGain(int step)
         {
             void Preview(int row)
@@ -1127,6 +1186,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "rivercraft" => (0,7),
                 "bridgegain" => (0,5),
                 "access" => (0,3),
                 "stoneplots" => (0,14),
@@ -1297,6 +1357,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "rivercraft" => CheckRiverCraft(frame),
                     "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),
                     "stoneplots" => CheckStonePlots(frame),

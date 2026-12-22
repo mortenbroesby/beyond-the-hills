@@ -363,14 +363,7 @@ namespace Hills
         {
             Map(); Deselect();
             tool=Tool.Bridge;
-            int row=town.CrossingZ;
-            for(int i=0;i<Town.Width;i++)
-            {
-                int z=row+(i%2==0 ? i/2 : -(i+1)/2);
-                if(!town.Narrow(z) || town.Bridges.Exists(b=>Abs(b-z)<2)) continue;
-                row=z;
-                break;
-            }
+            int row=town.SuggestBridge();
             target=new Vector2Int(town.RiverX(row),row);
             world.Focus(target.Value.x,row);
             world.PreviewBridge(row,town.BridgeIssue(row)==null);
@@ -510,6 +503,7 @@ namespace Hills
                     Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
                     Study.Joinery=>"Carpenter unlocked · Find it in Build",
                     Study.Hospitality=>"Tavern unlocked · Find it in Build",
+                    Study.Rivercraft=>"River crafts learned · Choose a trade in Knowledge",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
             if(changes.HallCompleted)
@@ -547,7 +541,9 @@ namespace Hills
             if(changes.JourneyDestination is int route && !Personal)
             {
                 var place=Town.Places[route];
-                if(changes.ScoutReturned) Notice(changes.BroughtFind ? "At the hall · "+place.Reward : "Scout returned to the hall");
+                if(changes.ScoutReturned && changes.BroughtFind && town.RiverSource==route && !town.Learned(Study.Rivercraft))
+                    Notice(place.Reward+" · River notes in Knowledge → Trades");
+                else if(changes.ScoutReturned) Notice(changes.BroughtFind ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else Notice(place.Name+" found · Heading home");
             }
             if(changes.ParcelExpired) Notice("Parcel expired · A new notice is up");

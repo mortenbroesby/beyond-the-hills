@@ -18,6 +18,24 @@ namespace Hills
             new Landmark(16,-9,"Whispering grove","Singing trees",Good.Bread,"+1 plank on 3 mill loads"),
             new Landmark(27,14,"Iron tor","Rust-red peaks",Good.Biscuit,"2 ore")
         };
+        // A visible landmark is only a lead. Notes arrive with the first find from across the river.
+        public int RiverSource=-1;
+        public bool BeyondRiver(int id) => (uint)id<Places.Length && FarBank(Places[id].X,Places[id].Z);
+        public int RiverDestination
+        {
+            get
+            {
+                int first=-1;
+                for(int i=0;i<Places.Length;i++)
+                {
+                    if(!BeyondRiver(i)) continue;
+                    if(BlockedJourney(i)=="") return i;
+                    if(first<0) first=i;
+                }
+                return first;
+            }
+        }
+
         public int Destination=-1, Slate=3, IronSeams=3, MillGifts;
         public bool FindInTransit;
         public static bool Travelling(Worker w) => w.Task==Work.Explore || w.Task==Work.Homeward;
@@ -80,6 +98,7 @@ namespace Hills
         // Ordinary cargo (stone or a recalled provision) uses the common handoff.
         void DeliverFind()
         {
+            if(FindInTransit && RiverSource<0 && BeyondRiver(Destination)) RiverSource=Destination;
             if(FindInTransit && Destination==1) MillGifts=3;
             if(FindInTransit && Destination==2) Ore+=2;
             FindInTransit=false;

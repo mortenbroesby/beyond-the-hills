@@ -1,0 +1,141 @@
+using System;
+using System.Text.Json;
+using Hills;
+
+static class RiverCraftChecks
+{
+    static readonly JsonSerializerOptions Fields=new(){IncludeFields=true,IgnoreReadOnlyProperties=true};
+    static Town Copy(Town t) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,Fields),Fields);
+    static void Check(bool ok,string message)
+    {
+        if(!ok) throw new Exception(message);
+    }
+    static void Until(Town t,Func<bool> done)
+    {
+        for(int i=0;i<3200 && !done();i++) t.Tick(.05f);
+        Check(done(),"Stalled on "+t.Map+" "+t.Hero?.Status);
+    }
+    static Town Discover(Valley map)
+    {
+        var t=Town.NewValley(7,map,Difficulty.Easy);
+        t.SetPlanning(false);
+        t.ReleaseControl();
+        t.SetStock(Good.Bread,12);
+        int target=t.RiverDestination;
+        Check(target>=0 && t.BeyondRiver(target),"Far destination on "+map);
+        int scout=t.Adventurer;
+        Check(t.SendHero(scout,target) && t.RecallHero(),"Recall before scouting");
+        Until(t,()=>t.Destination<0);
+        Check(t.RiverSource<0 && t.SendHero(scout,target),"Recall gives no notes");
+        Until(t,()=>t.FindInTransit);
+        Check(t.RiverSource<0 && t.ValidJourney(),"Notes still in transit");
+        t=Copy(t);
+        Until(t,()=>t.Destination<0);
+        Check(t.RiverSource==target && t.ValidStudy() && !t.StartStudy(Study.Rivercraft),"Returned discovery needs school");
+        return t;
+    }
+
+    static int FirstDelivery(Town source,Kind kind,RegionalCraft craft)
+    {
+        var t=Copy(source);
+        if(craft!=RegionalCraft.None) Check(t.AdoptCraft(craft),"Adopt trade");
+        t.DayTick=1200;
+        var good=kind==Kind.Quarry ? Good.Stone : Good.Plank;
+        t.SetStock(good,0);
+        t.SetStock(Good.Log,1);
+        t.MillGifts=0;
+        Check(t.CanPlace(kind,3,1,1),"Matched yard");
+        t.Sites.Add(new Site {Kind=kind,X=3,Z=1,Facing=1,Complete=true});
+        int ticks=0,work=0;
+        while(ticks<600 && t.Available(good)==0)
+        {
+            t.Tick(.05f);
+            ticks++;
+            if(t.Workers.Exists(w=>w.Task==Work.Processing && w.SiteIndex==2))
+            {
+                work++;
+                if(work==5)
+                {
+                    if(craft==RegionalCraft.None) Check(t.AdoptCraft(kind==Kind.Quarry ?
+                        RegionalCraft.Stonecutters : RegionalCraft.Millwrights),"Switch mid-cut");
+                    t=Copy(t);
+                }
+            }
+        }
+        Check(t.Available(good)>0 && t.ValidStudy() && t.Sites[2].MadeToday==ProductionCatalog.Batch(good).Yield,
+            "Delivery after recovery "+kind);
+        Console.WriteLine($"{kind} with {craft} processed {work}, first delivery {ticks}");
+        return ticks;
+    }
+
+    static void Opening(Valley map)
+    {
+        var t=Town.NewValley(7,map,Difficulty.Normal);
+        t.DayTick=1200;
+        t.ReleaseControl();
+        t.Tick(5*Town.DaySeconds);
+        t.TakeCharge();
+        Check(t.HallReady && t.Beds==8 && t.Bridges.Count==0,"Ordinary opening");
+        int stock=t.Available(Good.Plank),row=t.SuggestBridge();
+        Check(t.Available(Good.Plank)==stock && t.BridgeBuilder==null,"Preview spends nothing");
+        if(map==Valley.Meadow) Check(row!=t.CrossingZ && t.BridgeIssue(row)==null,"Suggest an open row");
+        for(int i=0;i<1000 && !t.Learned(Study.Rivercraft);i++)
+        {
+            if(t.Bridges.Count==0 && t.BridgeBuilder==null) t.BuildBridge(t.SuggestBridge());
+            else if(t.RiverSource<0 && t.Destination<0) t.SendHero(t.Adventurer,t.RiverDestination);
+            if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
+            else if(t.Scholar<0) t.StartStudy(!t.Learned(Study.Practice) ? Study.Practice :
+                !t.Learned(Study.Handcarts) ? Study.Handcarts : Study.Rivercraft);
+            t.Tick(1);
+        }
+        Check(t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"Normal progression "+map);
+        Console.WriteLine($"{map} Normal learned on day {t.Day} via {Town.Places[t.RiverSource].Name}");
+    }
+
+    public static void Run()
+    {
+        foreach(var map in new[]{Valley.Pine,Valley.Inlet,Valley.Crown}) Discover(map);
+        var local=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
+        local.TakeCharge();
+        Check(local.SendHero(local.Adventurer,0),"Local journey");
+        Until(local,()=>local.Destination<0);
+        Check(local.RiverSource<0 && local.Slate==2,"A local find is not a far bank discovery");
+        var t=Discover(Valley.Meadow);
+        t.Trees.Clear();
+        t.Sites.Add(new Site {Kind=Kind.School,X=-5,Z=0,Complete=true});
+        Check(t.StartStudy(Study.Practice) && !t.QueueStudy(Study.Rivercraft) && t.QueueStudy(Study.Handcarts),"Prerequisites");
+        Until(t,()=>t.Topic==Study.Handcarts);
+        var empty=Copy(t);
+        empty.RiverSource=-1;
+        Check(!empty.QueueStudy(Study.Rivercraft),"Cannot queue without discovery");
+        Check(t.QueueStudy(Study.Rivercraft),"Queue from Handcarts");
+        Until(t,()=>t.StudyTicks(Study.Rivercraft)>0);
+        t.PauseStudy();
+        int progress=t.StudyTicks(Study.Rivercraft);
+        t.Tick(2);
+        Check(t.StudyTicks(Study.Rivercraft)==progress && !t.AdoptCraft(RegionalCraft.Stonecutters),"No unattended learning");
+        Check(t.StartStudy(Study.Rivercraft),"Resume");
+        Until(t,()=>t.Learned(Study.Rivercraft));
+        Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"No automatic choice");
+        foreach(var kind in new[]{Kind.Quarry,Kind.Sawmill})
+        {
+            int ordinary=FirstDelivery(t,kind,RegionalCraft.None);
+            int stone=FirstDelivery(t,kind,RegionalCraft.Stonecutters);
+            int planks=FirstDelivery(t,kind,RegionalCraft.Millwrights);
+            Check(kind==Kind.Quarry ? stone==ordinary-40 && planks==ordinary :
+                planks==ordinary-40 && stone==ordinary,"Only the chosen craft changes timing");
+        }
+        foreach(var map in Enum.GetValues<Valley>()) Opening(map);
+        var mill=Copy(t);
+        Check(mill.AdoptCraft(RegionalCraft.Millwrights) && t.AdoptCraft(RegionalCraft.Stonecutters),"Both trades available");
+        Check(!t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"One choice today");
+        t=Copy(t);
+        Check(t.RiverCraft==RegionalCraft.Stonecutters && t.ValidStudy(),"Persist trade");
+        Check(t.SawTicks(-4,0)==mill.SawTicks(-4,0)*2,"Only millwrights shorten sawing");
+        t.Day++;
+        Check(t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"Change next day");
+        t.RiverSource=-1;
+        Check(!t.ValidStudy(),"Reject orphan study");
+        Console.WriteLine("Passed returning scouts, staffed regional study, pause, choice and recovery.");
+    }
+}

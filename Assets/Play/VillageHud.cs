@@ -43,7 +43,8 @@ namespace Hills
                     string logs=distance<0 ? "No logs ready" :
                         (source==Kind.Hall ? "Hall" : "Log rack")+$" · {distance} grid steps";
                     float seconds=town.SawTicks(cell.x,cell.y)/(20f*SimulationClock.ClockRate);
-                    detail=$"Base cut {seconds:0.0}s   ·   {logs}";
+                    string tool=town.RiverCraft==RegionalCraft.Millwrights ? "Millwrights" : "Base cut";
+                    detail=$"{tool} {seconds:0.0}s   ·   {logs}";
                 }
                 else if(blueprint==Kind.Woodcutter)
                 {

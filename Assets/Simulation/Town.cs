@@ -568,7 +568,7 @@ namespace Hills
         public int SawTicks(int x,int z)
         {
             int ticks=ProductionCatalog.Batch(Good.Plank).Ticks;
-            return MillBank(x,z)==0 ? ticks : ticks*3/4;
+            return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z)==0 ? ticks : ticks*3/4);
         }
 
         bool ForestJob(Site shed, Worker worker)
@@ -773,7 +773,7 @@ namespace Hills
                     if (s.Ready != Good.None) { Collect(w, s); return; }
                     var recipe = ProductionCatalog.Batch(w.Product);
                     if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                    w.Timer = s.Kind==Kind.Quarry ? w.QuarryTicks(recipe.Ticks) :
+                    w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
                         w.Product==Good.Plank ? SawTicks(s.X,s.Z) : recipe.Ticks;
                 }
                 w.Task = Work.Processing;
