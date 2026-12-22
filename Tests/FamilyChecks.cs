@@ -5,6 +5,88 @@ using Hills;
 
 static class FamilyChecks
 {
+    public static void CompareGrowth()
+    {
+        foreach(var (map,mode) in new[]{(Valley.Meadow,Difficulty.Easy),(Valley.Pine,Difficulty.Normal)})
+        {
+            var t=Town.NewValley(7,map,mode);
+            t.DayTick=Town.DaySeconds*20/4;
+            t.SetPlanning(false);
+            t.ReleaseControl();
+            if(!t.HallReady) t.FoundHall();
+            while(t.Day<=25 && !t.Sites.Any(s=>s.Kind==Kind.Carpenter && s.Complete))
+            {
+                if(t.HallReady)
+                {
+                    if(!t.SquareOpen) t.BuildSquare();
+                    t.WelcomeVisitor(false);
+                    if(t.Villagers<12) GrowthChecks.Build(t,12);
+                    else if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
+                    else if(!t.Learned(Study.Joinery))
+                    {
+                        var next=Study.Joinery;
+                        while(!t.CanStudy(next)) next=StudyRules.Prerequisite(next).Value;
+                        if(t.Scholar<0) t.StartStudy(next);
+                    }
+                    else if(!t.Sites.Any(s=>s.Kind==Kind.Carpenter)) GrowthChecks.Place(t,Kind.Carpenter);
+                }
+                t.Tick(10);
+            }
+            Check(t.Day<=25 && t.Adults==12 && t.Beds==12 && t.Learned(Study.Joinery),"Reach carpenter");
+            Console.WriteLine($"{map} {mode} day {t.Day} before bunks");
+            foreach(var path in new[]{"visitors","families","mixed","immediate"}) ComparePath(Copy(t),path);
+        }
+    }
+
+    static void ComparePath(Town t,string path)
+    {
+        int start=t.Day,orders=0,welcomes=0,born=0,grown=0,missed=0;
+        int guest=-1,firstBirth=0,firstWorker=0,fullTeam=0;
+        bool restored=false;
+        t.SetFamilyTrial(path!="visitors");
+        while(t.Day<start+12)
+        {
+            if(orders<2 && t.OrderBunks(t.Sites.FindIndex(s=>s.HomeBeds==2 && s.Occupants==2))) orders++;
+            bool invite=path=="visitors" || path=="immediate" || (path=="mixed" && born>0);
+            if(invite && t.WelcomeVisitor(false)) welcomes++;
+            if(t.Adults==16 && fullTeam==0) fullTeam=t.Day;
+            int day=t.Day;
+            bool replay=!restored && t.Children.Count>0 && t.DayTick>=Town.DaySeconds*20-200;
+            var copy=replay ? Copy(t) : null;
+            t.Tick(10);
+            if(replay)
+            {
+                copy.Tick(10);
+                Check(t.Day!=day && JsonSerializer.Serialize(t,Fields)==JsonSerializer.Serialize(copy,Fields),"Family dawn replay");
+                restored=true;
+                t=copy;
+            }
+            if(t.Day==day) continue;
+            missed+=t.Yesterday.Diners-t.Yesterday.Fed;
+            if(path=="families" && guest<0) guest=t.WaitingFace;
+            if(guest>=0) Check(t.WaitingFace==guest && t.Villagers<t.Beds,"Keep guest and bed");
+            foreach(var c in t.Children)
+            {
+                if(c.Born==t.Day) { born++; if(firstBirth==0) firstBirth=t.Day; }
+                Check(t.ChildHome(c)!=null && !t.Workers.Any(w=>w.Face==c.Face),"Child has a bed and no job");
+            }
+            var forecast=t.FamilyForecast();
+            if(t.Children.Count>0)
+                Check(forecast.HasBed && forecast.NextChild.Nights==t.Children.Max(c=>c.Nights),"Forecast the next worker");
+            grown=born-t.Children.Count;
+            if(grown>0 && firstWorker==0) firstWorker=t.Day;
+            Check(t.Adults==12+welcomes+grown && t.Villagers==12+welcomes+born,"Account for every arrival");
+        }
+        Console.WriteLine($"{path} day {t.Day} beds {t.Beds} welcomes {welcomes} births {born} grown {grown} first birth {firstBirth} first adult from family {firstWorker} team of 16 {fullTeam} missed {missed} guest {t.VisitorWaiting}");
+        Check(orders==2 && t.Beds==16 && missed==0 && t.ValidHomes() && t.ValidSquare() && t.ValidEconomy(),"Sustainable households");
+        if(path=="visitors") Check(born==0 && welcomes==4 && fullTeam>0,"Guests fill bunks");
+        else
+        {
+            Check(restored && firstWorker==firstBirth+Town.GrowingNights && grown==born,"Four fed nights");
+            Check(path=="families" ? guest>=0 && born==3 && welcomes==0 : born==1 && welcomes==3 && fullTeam==firstWorker,"Mixed arrivals");
+        }
+    }
+
     static void Check(bool ok,string reason)
     {
         if(!ok) throw new Exception(reason);
@@ -127,6 +209,7 @@ static class FamilyChecks
         Check(!duplicate.ValidSquare(),"Reject duplicate child");
         var lost=Copy(t);
         Check(lost.Demolish(1) && lost.ChildHome(lost.Children[0])==null && lost.ValidHomes(),"Keep unhoused child");
+        Check(lost.FamilyForecast().NextChild==lost.Children[0] && !lost.FamilyForecast().HasBed,"Show a missing bed");
         Supper(lost,10);
         Dawn(lost);
         Check(lost.Children[0].Nights==0 && lost.ValidHomes(),"No growth without a bed");
@@ -143,9 +226,11 @@ static class FamilyChecks
             {
                 t.DayTick=0;
                 t.SetStock(Good.Bread,0);
-                Check(t.FamilyForecast().Adults==9,"No growth without tonight's meal");
+                var hungry=t.FamilyForecast();
+                Check(hungry.Adults==9 && hungry.NextChild==t.Children.Single() && hungry.HasBed &&
+                    !hungry.GrowsTonight,"No growth without tonight's meal");
                 t.Fish=1;
-                Check(t.FamilyForecast().Adults==10,"Last portion goes to the growing child");
+                Check(t.FamilyForecast().Adults==10 && t.FamilyForecast().GrowsTonight,"Last portion goes to the growing child");
                 t.Fish=0;
             }
             Supper(t,10);

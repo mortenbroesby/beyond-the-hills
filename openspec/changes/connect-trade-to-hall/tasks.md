@@ -4,7 +4,7 @@
 - [x] 1.2 Connect offers and the hall with stage-specific material previews.
 - [x] 1.3 Exercise mouse and phone layouts, Runa, waiting and separate payment.
 - [x] 1.4 Run simulation and Lab, update evidence and validate coverage.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#184](https://github.com/mortenbroesby/beyond-the-hills/pull/184) shipped in v209.
 
 ## Evidence
 

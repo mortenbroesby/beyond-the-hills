@@ -60,7 +60,8 @@ namespace Hills
         {
             public readonly Site Home;
             public readonly int Diners,Adults,Margin,Missing,ReserveFor;
-            public readonly bool Guest,Birth;
+            public readonly bool Guest,Birth,HasBed,GrowsTonight;
+            public readonly Child NextChild;
             public readonly string Issue;
 
             internal FamilyOutlook(Town t)
@@ -75,9 +76,12 @@ namespace Hills
                 Missing=t.TwoSupperGap(ReserveFor,meal);
                 long maturing=0;
                 Adults=t.Adults;
+                NextChild=null;
+                HasBed=GrowsTonight=false;
+                int best=-1;
                 foreach(var child in t.Children)
                 {
-                    if(child.Nights<GrowingNights-1 || t.ChildHome(child)==null) continue;
+                    bool housed=t.ChildHome(child)!=null;
                     bool ate=child.Fed;
                     if(before)
                     {
@@ -87,7 +91,15 @@ namespace Hills
                             if(ChildOrder(other,child)<0) ahead++;
                         ate=ahead<meal.Served;
                     }
-                    if(!ate) continue;
+                    int progress=housed ? child.Nights+(ate ? 1 : 0) : -1;
+                    if(NextChild==null || progress>best || (progress==best && child.Face<NextChild.Face))
+                    {
+                        NextChild=child;
+                        HasBed=housed;
+                        GrowsTonight=housed && ate;
+                        best=progress;
+                    }
+                    if(progress<GrowingNights) continue;
                     Adults++;
                     maturing|=1L<<child.Face;
                 }

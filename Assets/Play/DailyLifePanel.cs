@@ -8,7 +8,17 @@ namespace Hills
         void FamilyReport(float x,float y,float width)
         {
             var next=town.FamilyForecast();
-            Picture(new Rect(x+width/2-34,y,68,58),world.BuildPortrait(Kind.Cottage));
+            var child=next.NextChild;
+            Picture(new Rect(child==null ? x+width/2-34 : x+3,y,68,58),world.BuildPortrait(Kind.Cottage));
+            if(child!=null)
+            {
+                string progress=!next.HasBed ? "Needs a bed to grow" :
+                    !next.GrowsTonight ? "No supper · Growth delayed" :
+                    child.Nights+1==Town.GrowingNights ? "Can work at dawn" :
+                    $"{Town.GrowingNights-child.Nights} fed nights until work";
+                Label(x+73,y,width-76,28,$"{town.ChildName(child)} · {child.Nights}/{Town.GrowingNights} nights",17,true,Gold);
+                Label(x+73,y+28,width-76,26,progress,15,true);
+            }
             Label(x,y+58,width,27,$"Now · {town.Villagers} diners · {town.Adults} adults",16);
             Label(x,y+86,width,30,$"Dawn · {next.Diners} diners · {next.Adults} adults",19,true,Gold);
             Label(x,y+116,width,24,"With today’s homes and stores",14);

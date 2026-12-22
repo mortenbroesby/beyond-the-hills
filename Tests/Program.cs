@@ -40,6 +40,7 @@ if(args.Contains("--milestones")) { MilestoneChecks.Run(); return; }
 if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }
 GrowthChecks.Rules();
 if(args.Contains("--growth")) { GrowthChecks.Run(true); GrowthChecks.Run(false); return; }
+if(args.Contains("--family-growth")) { FamilyChecks.CompareGrowth(); return; }
 FamilyChecks.Run();
 if(args.Contains("--families")) return;
 SupplyShiftChecks.Run();

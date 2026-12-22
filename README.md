@@ -401,6 +401,8 @@ Compare **Now** with **Dawn**. The forecast holds homes and supplies fixed, serv
 
 At most one child joins every two dawns. A [child at home](captures/Economy/FamilyCottage.png) takes a bed and a share of supper straight away. Children eat first. A night without food or a bed delays growth. See [progress](captures/Economy/GrowingUp.png) in **Meals and homes**. After four fed nights with a bed, the [new adult](captures/Economy/NewAdult.png) can take a job. Adult guests still wait for your invitation. Stopping the trial prevents further births and keeps existing children growing.
 
+Look at the top of **Families** for the [next child who could start work](captures/Economy/NextWorker.png). Tor has slept three fed nights at home. If he eats tonight, the village will have nine adults at dawn and still only nine diners. Astrid keeps her place at the square until invited. The plan below the forecast budgets for another child and the guest.
+
 ## Fishing for supper
 
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
