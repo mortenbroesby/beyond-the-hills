@@ -807,6 +807,27 @@ namespace Hills
                     break;
                 case 10:
                     Map();
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    Array.Fill(town.Discovered,-1);
+                    ProofPlot(Kind.Quarry,13,1);
+                    RotatePlan();
+                    if(town.SeamAt(13,1)!=StoneSeam.FarBank || Mathf.Abs(town.QuarryWalk(13,1,planFacing)-11.6f)>.01f)
+                        throw new Exception("Far bank walk");
+                    Shot("Crossing");
+                    break;
+                case 11:
+                    ConfirmTool();
+                    for(int i=0;i<1200 && !town.Workers.Exists(w=>w.PairedStone);i++) Advance(.1f);
+                    if(!town.Workers.Exists(w=>w.PairedStone) || !Save()) throw new Exception("Save stone pair");
+                    StartValley(saved);
+                    int stock=town.Available(Good.Stone);
+                    Advance(10);
+                    if(town.Available(Good.Stone)!=stock+2) throw new Exception("Deliver stone pair once");
+                    break;
+                case 12:
+                    Map();
                     ExecuteMap(MapCommand.Role,0);
                     if(!town.GuidingHero || town.Sites.Count!=2) throw new Exception("Return to Runa");
                     break;
@@ -1057,7 +1078,7 @@ namespace Hills
                 "flows" => (0,7),
                 "supper" => (0,5),
                 "access" => (0,3),
-                "stoneplots" => (0,12),
+                "stoneplots" => (0,14),
                 "soil" => (0,11),
                 "timber" => (0,8),
                 "orientation" => (0,26),

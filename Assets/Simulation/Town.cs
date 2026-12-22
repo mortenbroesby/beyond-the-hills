@@ -144,10 +144,10 @@ namespace Hills
 
         public Work Task;
         public Good Cargo, Product;
-        public bool CartLog, SalvagedSet, Salvaging, DeliverBunks;
+        public bool CartLog, PairedStone, SalvagedSet, Salvaging, DeliverBunks;
         public PackSlot Freight;
         public MetalLoad Metal;
-        public int LoadCount => Cargo==Good.None ? 0 : CartLog ? 2 : Freight.Empty ? 1 : Freight.Count;
+        public int LoadCount => Cargo==Good.None ? 0 : CartLog || PairedStone ? 2 : Freight.Empty ? 1 : Freight.Count;
         public int Field, FishingSkill;
         public bool Catch, BorrowedHammer;
         public const int PickupDuration=9;
@@ -672,7 +672,7 @@ namespace Hills
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
                 if (w.Cargo != Good.None) Supply.Deposit(w.Cargo,w.LoadCount);
                 if(w.Salvaging || w.SalvagedSet) UnloadSalvage(w);
-                w.CartLog=false;
+                w.CartLog=w.PairedStone=false;
                 // Only freshly harvested loads include seed. A returned delivery or
                 // salvaged log must never replenish seed a second time.
                 if (w.CarriesSeed)
@@ -811,16 +811,25 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,w.Product==Good.Stone && CutSeam(s));
+            bool richStone=w.Product==Good.Stone && CutSeam(s);
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,richStone);
             if(FoodSite(s)) SendFood(s,w);
-            else Collect(w, s);
+            else Collect(w,s,richStone);
         }
 
-        static void Collect(Worker w, Site s)
+        void Collect(Worker w, Site s,bool richStone=false)
         {
-            if (--s.ReadyCount == 0) s.Ready = Good.None;
+            if(s.Ready==Good.Stone)
+            {
+                int room=DeliveryRoom(Good.Stone);
+                if(room<=0) { w.GoHome(); return; }
+                w.PairedStone=richStone && room>=2;
+            }
+            s.ReadyCount-=w.PairedStone ? 2 : 1;
+            if(s.ReadyCount==0) s.Ready=Good.None;
             w.Cargo = w.Product;
             w.GoHome();
+            if(w.PairedStone) w.Status="Carrying 2 stone";
         }
     }
 }

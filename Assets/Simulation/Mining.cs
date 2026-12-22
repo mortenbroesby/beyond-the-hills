@@ -14,6 +14,17 @@ namespace Hills
         public int CutsLeft(StoneSeam seam) => seam==StoneSeam.Highland ? HighlandCuts :
             seam==StoneSeam.FarBank ? FarBankCuts : 0;
 
+        // Unimpeded walking time in simulation seconds, excluding work and loading.
+        public float QuarryWalk(int x,int z,int facing)
+        {
+            var routes=navigation ??= new RouteSearch();
+            int door=Cell(GateX(x,facing),GateZ(z,facing)),hall=Cell(0,1);
+            var body=Body(x,z,facing);
+            int outward=routes.Find(this,hall,door,null,false,body);
+            if(outward<0) return -1;
+            return (outward+routes.Find(this,door,hall,null,false,body))/20f;
+        }
+
         bool CutSeam(Site quarry)
         {
             var seam=SeamAt(quarry.X,quarry.Z);

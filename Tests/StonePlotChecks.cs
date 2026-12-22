@@ -44,11 +44,36 @@ static class StonePlotChecks
     {
         Check(far.FarBankCuts==7 && far.HighlandCuts==8 && far.Today.Goods[(int)Good.Stone].Made==2 &&
             far.Available(Good.Stone)==0 && far.Veins.SequenceEqual(new[]{6,12,18}),"Track completed batch only");
+        Check(far.Carried(Good.Stone)==2 && far.Sites[1].ReadyCount==0,"Carry both stones together");
         var replay=Copy(far);
         far.Tick(18);
         replay.Tick(18);
         Check(JsonSerializer.Serialize(far,Fields)==JsonSerializer.Serialize(replay,Fields) &&
             far.Available(Good.Stone)>=2,"Replay staged stone and carrier");
+        var held=Copy(far);
+        // Start another crossing and suspend the quarry before the carrier reaches stock.
+        Until(held,()=>held.Workers.Any(w=>w.PairedStone));
+        int carrier=held.Workers.FindIndex(w=>w.PairedStone),before=held.Available(Good.Stone);
+        held.Suspend(1);
+        Until(held,()=>!held.Workers[carrier].PairedStone);
+        Check(held.Available(Good.Stone)==before+2 && !held.Workers[carrier].PairedStone,"Finish custody after suspension");
+        held.Workers[carrier].PairedStone=true;
+        Check(!held.ValidIndustry(),"Reject pair without cargo");
+
+        var tight=ValleyTown();
+        var mine=new Site{Kind=Kind.Quarry,X=13,Complete=true};
+        tight.Sites.Add(mine);
+        Until(tight,()=>tight.Workers.Any(w=>w.Task==Work.Processing));
+        int capacity=tight.SpaceFor(Good.Stone);
+        tight.SetStock(Good.Stone,capacity-1);
+        Until(tight,()=>tight.Carried(Good.Stone)==1);
+        Check(mine.ReadyCount==1 && tight.Carried(Good.Stone)==1,"Split a load at one free slot");
+        tight.Tick(20);
+        Check(tight.Available(Good.Stone)==capacity && tight.Overflow==0 && mine.ReadyCount==1,"Reserve inbound stone");
+        tight.SetStock(Good.Stone,capacity-1);
+        Until(tight,()=>tight.Available(Good.Stone)==capacity);
+        Check(mine.ReadyCount==0 && mine.MadeToday==2,"Collect held stone once after freeing room");
+
         var t=ValleyTown(Valley.Crown);
         Check(t.CanPlace(Kind.Quarry,-5,0) && t.SeamAt(-5,0)==StoneSeam.Highland,"Crown highland");
         var quarry=new Site{Kind=Kind.Quarry,X=-5,Complete=true};

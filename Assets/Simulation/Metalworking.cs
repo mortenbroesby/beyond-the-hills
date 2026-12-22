@@ -95,6 +95,8 @@ namespace Hills
                 if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
             foreach(var w in Workers)
             {
+                if(w.PairedStone && (w.Task!=Work.Back || w.Cargo!=Good.Stone || w.CartLog ||
+                    w.Salvaging || !w.Freight.Empty || w.Metal!=MetalLoad.None)) return false;
                 if(w.Metal!=MetalLoad.None && ((uint)w.Metal>(uint)MetalLoad.Iron ||
                     !Learned(Study.Metalworking) || w.Cargo!=Good.None || w.Catch ||
                     (w.Task!=Work.Back && w.Task!=Work.Fire))) return false;

@@ -62,10 +62,10 @@ namespace Hills
                 return false;
             }
 
-            public int Find(Town town, int start, int end, List<int> path, bool stroll)
+            public int Find(Town town, int start, int end, List<int> path, bool stroll, GridFootprint? proposed=null)
             {
                 path?.Clear();
-                Begin(town);
+                Begin(town,proposed);
                 var land=town.Land;
                 bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : !town.Inside(CellX(i),CellZ(i));
                 if(Blocked(start) || Blocked(end) || (town.Bridges.Count==0 &&
