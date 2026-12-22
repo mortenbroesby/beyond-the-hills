@@ -11,6 +11,7 @@ namespace Hills
         {
             Outline(r,new Color32(42,49,50,255),focus ? Cream : Line);
         }
+        static string SiteName(Site s) => $"{BuildingName(s.Kind)} #{s.Number}";
         static string BuildingName(Kind kind) => ProductionCatalog.Building(kind).Name;
         // Build study labels once. Both studies add one unit to the base yield.
         static readonly string MillingRate = StudyRate(Good.Flour);

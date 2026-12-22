@@ -207,7 +207,7 @@ namespace Hills
                 var child=w==null ? town.Children[i-town.Adults] : null;
                 var home=w==null ? town.ChildHome(child) : town.HomeOf(w);
                 var meals=w==null ? child.Meals : w.Meals;
-                string bed=home==null ? "No bed" : "Home #"+(town.Sites.IndexOf(home)+1);
+                string bed=home==null ? "No bed" : "Home #"+home.Number;
                 string name=w==null ? town.ChildName(child) : w.Name;
                 if(w!=null) Portrait(i,x+3,top+7,44);
                 Label(x+48,top+3,width-148,25,$"{name} · {bed}",15,true,Gold);
@@ -269,7 +269,7 @@ namespace Hills
                 {
                     var child=town.Children[i-town.Adults];
                     var cottage=town.ChildHome(child);
-                    string place=cottage==null ? "Floor" : "#"+(town.Sites.IndexOf(cottage)+1);
+                    string place=cottage==null ? "Floor" : "#"+cottage.Number;
                     Label(left,top+2,col,20,$"{town.ChildName(child)} · {place}",15,true,Gold);
                     Label(left,top+21,col,21,child.Missed>0 ? "Child · Hungry" :
                         $"Child · {child.Nights}/{Town.GrowingNights} nights",14);
@@ -278,7 +278,7 @@ namespace Hills
                 Worker w=town.Workers[i];
                 Portrait(i,left+2,top+(rowHeight-44)/2,42);
                 Site home=town.HomeOf(w);
-                string bed=home==null?"Floor":"#"+(town.Sites.IndexOf(home)+1);
+                string bed=home==null?"Floor":"#"+home.Number;
                 Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
                 string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.Profession(w) ?? town.Mood(w);
                 Label(left+41,top+20,col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);

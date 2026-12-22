@@ -170,7 +170,7 @@ namespace Hills
                     SiteButton(MapCommand.NextFurniture,x+272,y+94,44,"›",false,n>1,arg:n);
                     var dest=options[furnitureTarget%n];
                     int index=town.Sites.IndexOf(dest);
-                    Label(x+46,y+94,224,44,BuildingName(dest.Kind)+" "+(index+1),18,true,Gold);
+                    Label(x+46,y+94,224,44,SiteName(dest),18,true,Gold);
                     string issue=town.FurnitureIssue(site);
                     SiteButton(MapCommand.Furnish,x,y+150,316,issue==""?(town.SpareFurniture>0?"Reuse a recovered set":"Table and seats · 1 plank"):issue,true,issue=="",arg:index);
                 }

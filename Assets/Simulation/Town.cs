@@ -21,6 +21,7 @@ namespace Hills
     [Serializable]
     public partial class Site
     {
+        public int Number;
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public int Facing;
@@ -204,9 +205,25 @@ namespace Hills
         public bool Recipe, BakeBiscuits;
         public double Fraction;
 
+        public int LastSiteNumber;
+
+        public void RegisterSite(Site site)
+        {
+            site.Number=++LastSiteNumber;
+            Sites.Add(site);
+        }
+
+        public bool ValidSiteNumbers()
+        {
+            if(Sites.Count==0 || Sites[0].Number!=1 || LastSiteNumber==int.MaxValue) return false;
+            for(int i=1;i<Sites.Count;i++)
+                if(Sites[i].Number<=Sites[i-1].Number) return false;
+            return Sites[Sites.Count-1].Number<=LastSiteNumber;
+        }
+
         public Town()
         {
-            Sites.Add(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
+            RegisterSite(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
             Sites[0].Furnish();
             Supply.Deposit(Good.Plank,3);
             Supply.Deposit(Good.Stone,2);
@@ -321,7 +338,7 @@ namespace Hills
         public bool Place(Kind kind, int x, int z, int facing=0)
         {
             if (!CanPlace(kind, x, z, facing)) return false;
-            Sites.Add(new Site { Kind = kind, X = x, Z = z, Facing = facing });
+            RegisterSite(new Site { Kind = kind, X = x, Z = z, Facing = facing });
             MapRevision++;
             return true;
         }

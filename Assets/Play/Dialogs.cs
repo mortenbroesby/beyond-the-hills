@@ -295,11 +295,11 @@ namespace Hills
                 Inset(row,hot?Moss:Walnut);
                 if(people) Portrait(i,x+3,row.y+1,row.height-3);
                 else WorkshopPicture(town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
-                string name=people?town.Workers[i].Name:BuildingName(town.Sites[i].Kind)+" "+(i+1);
+                string name=people?town.Workers[i].Name:SiteName(town.Sites[i]);
                 if(people && i==town.Player) name+=" · You";
                 string status=people?town.Workers[i].Status:town.Sites[i].Status;
                 if(people && i==town.Steward) status=town.Temporary?"Mayor · Planning paused":"Mayor";
-                float split=narrow?144:218;
+                float split=narrow?(people?144:188):218;
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);
                 Label(x+split+2,row.y,width-split-5,row.height,status,narrow?14:17);

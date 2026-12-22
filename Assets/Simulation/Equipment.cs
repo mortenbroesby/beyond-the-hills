@@ -40,7 +40,7 @@ namespace Hills
             {
                 valley.Loose[(int)Good.Plank]=valley.Available(Good.Plank);
                 valley.Loose[(int)Good.Stone]=valley.Available(Good.Stone);
-                valley.Sites[0]=new Site {Kind=Kind.Hall,Suspended=true,Status="Supply camp"};
+                valley.Sites[0]=new Site {Kind=Kind.Hall,Number=1,Suspended=true,Status="Supply camp"};
             }
             valley.Supply.Deposit(Good.Log,valley.Definition.Logs);
             valley.Supply.Deposit(Good.Stone,valley.Definition.Stone);

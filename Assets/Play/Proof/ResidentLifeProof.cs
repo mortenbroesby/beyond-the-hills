@@ -801,8 +801,8 @@ namespace Hills
                     Village();
                     Centre();
                     town.Sites[0].Complete=true;
-                    town.Sites.Add(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
-                    town.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
+                    town.RegisterSite(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
+                    town.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
                 }
                 town.Day=step<=7 ? 6+14*(step-4) : step==8 ? 50 : 2;
                 town.DayTick=90*20;
@@ -874,8 +874,8 @@ namespace Hills
                 Village();
                 Centre();
                 town.Sites[0].Complete=true;
-                town.Sites.Add(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
-                town.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
+                town.RegisterSite(new Site {Kind=Kind.Cottage,Complete=true,X=-4,Z=0});
+                town.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=0,Z=-4});
             }
             if(step<=7)
             {

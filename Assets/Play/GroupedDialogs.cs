@@ -229,7 +229,7 @@ namespace Hills
             int workers=town.Workers.FindAll(w=>(w.SiteIndex==site && w.Task is not (Work.Visit or Work.Sleeping or Work.Rest)) ||
                 (w.Face>=0 && (w.Face==s.HutFace || w.Face==s.HarvestFace))).Count;
             string action=s.Complete ? "Dismantle" : "Cancel";
-            return $"{action} {s.Kind}?\nBeds in use {residents} · Staff released {workers}\n"+
+            return $"{action} {SiteName(s)}?\nBeds in use {residents} · Staff released {workers}\n"+
                 $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished && s.Bunks ? " · 2 furniture sets" : s.Furnished || s.Bunks ? " · 1 furniture set" : "")+
                 "\nWorkers haul from the gate."+
                 (town.Planning ? "\nThe mayor may replace it later." : "");
