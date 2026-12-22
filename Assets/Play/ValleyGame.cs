@@ -98,6 +98,7 @@ namespace Hills
             siteLayer?.Clear();
             requested=default;
             town=null;
+            bridgeAdvice=null;
             Deselect();
             toast="";
             fieldResult="";

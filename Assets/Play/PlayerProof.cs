@@ -694,6 +694,56 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckBridgeGain(int step)
+        {
+            void Preview(int row)
+            {
+                target=new Vector2Int(town.RiverX(row),row);
+                world.Focus(target.Value.x,row);
+                if(town.BridgeIssue(row)!=null) throw new Exception(town.BridgeIssue(row));
+                world.PreviewBridge(row,true);
+                CompareBridge(row);
+            }
+            if(step==1 || step==2)
+            {
+                var valley=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
+                valley.DayTick=Town.DaySeconds*20/4;
+                valley.SetPlanning(false);
+                valley.ReleaseControl();
+                valley.Bridges.Clear();
+                valley.Mode=Difficulty.Normal; // A built hall and a player-chosen first crossing.
+                Array.Fill(valley.Discovered,-1);
+                valley.SetStock(Good.Plank,8);
+                if(step==2)
+                {
+                    valley.Bridges.Add(-9);
+                    valley.Sites.Add(new Site {Kind=Kind.Quarry,X=13,Z=8,Facing=1,Complete=true});
+                }
+                StartValley(null,valley);
+                BridgeMode();
+                Preview(6);
+                if(step==1 && (!bridgeAdvice.Contains("Opens") || town.Inside(8,6))) throw new Exception("Premature crossing");
+                if(step==2 && !bridgeAdvice.Contains("Quarry")) throw new Exception("Stale bridge preview");
+                Shot(step==1 ? "First" : "Saving");
+            }
+            if(step==3)
+            {
+                Preview(-12);
+                if(!bridgeAdvice.Contains("No shorter")) throw new Exception("No improvement");
+                Shot("Detour");
+            }
+            if(step==4)
+            {
+                Preview(6);
+                ConfirmTool();
+                if(town.Available(Good.Plank)!=7 || town.Inside(8,6) || !Save()) throw new Exception("Order one bridge");
+                StartValley(saved);
+                Advance(18);
+                if(!town.Inside(8,6) || town.Bridges.Count!=2) throw new Exception("Finish shortcut");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckAccess(int step)
         {
             if(step==1)
@@ -1077,6 +1127,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "bridgegain" => (0,5),
                 "access" => (0,3),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
@@ -1246,6 +1297,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),
                     "stoneplots" => CheckStonePlots(frame),
                     "soil" => CheckSoil(frame),
