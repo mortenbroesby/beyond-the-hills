@@ -9,3 +9,7 @@ From identical Normal starts after real study, compare saving supplies, building
 ## Matched spending amendment
 
 The first three branches ended with 41, 40 and 42 planks. The automatic 40-plank stop and three-plank batches obscure the comparison. Add a fourth branch with the same four cottage destinations, one carpenter and five total planks. Order bunks instead of tables. Hold arrivals constant, compare time to restore 40 planks after deliveries and show the alternative in the order preview for cottages without bunks. Expansion capacity is not population.
+
+## Owner trial
+
+The measured table advantage ranged from zero to 34 seconds at equal spending. Offer a temporary choice via ?playtest=joinery so the owner can judge the value of the two outcomes. Pause the woodcutter and sawmill to isolate one plank. Use the existing temporary save path.

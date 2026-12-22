@@ -22,3 +22,8 @@ The Village player SHALL see who can benefit before spending on furniture.
 - **WHEN** a cottage can receive either a table or bunks
 - **THEN** the Village player can compare current work eligibility with the additional beds and reach the existing bunk controls without placing an order
 - **AND** compare five-day outcomes for both uses of the same materials without assuming visitors have arrived
+
+#### Scenario: Try one spare plank
+- **WHEN** opening the temporary joinery valley
+- **THEN** start at a staffed-by-demand carpenter with one plank and eight neighbours in four homes
+- **AND** allow either explicit purchase and a return to the title without replacing normal progress
