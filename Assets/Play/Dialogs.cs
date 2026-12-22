@@ -17,16 +17,17 @@ namespace Hills
             float y=narrow ? H-258 : H*.38f+80;
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
-            if(Entry(12,saved==null?"Play":"Continue",true)) { EnterValley(); return; }
-            if(Entry(66,saved==null?"About & roadmap":"New valley"))
+            if(Entry(12,familyLink ? "Try families" : saved==null?"Play":"Continue",true)) { EnterValley(); return; }
+            if(Entry(66,familyLink ? "Regular game" : saved==null?"About & roadmap":"New valley"))
             {
+                if(familyLink) { familyLink=false; return; }
                 if(saved==null) OpenRoadmap();
                 else { returnPanel=Panel.Title; Open(Panel.StartOver); }
             }
             if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
             float top=y+174;
-            string caption="Saved in this browser   ·   "+VersionLabel;
+            string caption=(familyLink ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
             if(Entry(174,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
             float top=y+216;

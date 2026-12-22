@@ -25,6 +25,35 @@ namespace Hills
             new[]{"Rune","Kaj","Harald","Olav","Hakon"}
         };
 
+        public static Town HouseholdValley()
+        {
+            var t=NewValley(7,mode:Difficulty.Easy);
+            t.ReleaseControl();
+            t.SetPlanning(false);
+            t.SquareOpen=true;
+            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=7 && Math.Abs(Parent(p.GZ))<=7);
+            foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+            {
+                if(!t.Place(Kind.Cottage,x,z)) throw new InvalidOperationException("Missing family cottage");
+                var home=t.Sites[t.Sites.Count-1];
+                home.Complete=true;
+                home.Furnish();
+            }
+            t.FillHomes();
+            t.Sites[1].Bunks=true;
+            t.SetStock(Good.Bread,20);
+            t.SetFamilyTrial(true);
+            t.OpenDay();
+            // Let the usual supper and dawn rules reserve the visitor's place.
+            t.DayTick=SupperTick-1;
+            t.Tick(.05f);
+            t.DayTick=DaySeconds*20-1;
+            t.Tick(.05f);
+            t.DayTick=SupperTick-1;
+            while(t.DayTick<(DaySeconds-15)*20) t.Tick(.05f);
+            return t;
+        }
+
         public static Town CrowdedValley()
         {
             var t=NewValley(32,mode:Difficulty.Easy);

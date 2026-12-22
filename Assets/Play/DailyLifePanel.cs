@@ -21,7 +21,7 @@ namespace Hills
             }
             Label(x,y+58,width,27,$"Now · {town.Villagers} diners · {town.Adults} adults",16);
             Label(x,y+86,width,30,$"Dawn · {next.Diners} diners · {next.Adults} adults",19,true,Gold);
-            Label(x,y+116,width,24,"With today’s homes and stores",14);
+            Label(x,y+116,width,24,temporary ? "Temporary valley · Resets on exit" : "With today’s homes and stores",14);
             Rule(x,y+146,width);
             string home=next.Home==null ? "Plan for a child" : $"Plan for a child in #{next.Home.Number}";
             string guest=next.Guest ? (town.VisitorWaiting ? town.VisitorName : "a guest") : "";

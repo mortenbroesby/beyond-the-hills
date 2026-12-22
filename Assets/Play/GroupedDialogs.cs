@@ -196,16 +196,16 @@ namespace Hills
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;
-                Group(saves,town.StressTest ? "TEST SAVE" : "CHECKPOINT");
+                Group(saves,temporary ? "TRIAL · RESETS ON EXIT" : town.StressTest ? "TEST SAVE" : "CHECKPOINT");
                 saveStatus=Caption(saves,"",16,"status");
                 var buttons=columns ? saves : Part(saves,"pair");
-                DialogAction(buttons,"Save now",()=> { if(Save()) Notice("Valley saved"); });
+                DialogAction(buttons,temporary ? "Checkpoint" : "Save now",()=> { if(Save()) Notice(temporary ? "Trial checkpoint" : "Valley saved"); });
                 if(columns) buttons.AddToClassList("saves");
-                restoreButton=DialogAction(buttons,"Restore save",()=> { if(saved!=null) StartValley(saved); });
-                DialogAction(saves,"Save and return to title",ReturnToTitle);
+                restoreButton=DialogAction(buttons,temporary ? "Retry" : "Restore save",()=> { if(saved!=null) StartValley(saved); });
+                DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
             }
-            else
+            else if(!familyLink)
             {
                 Group(options,"SEPARATE SAVE");
                 DialogAction(options,"Load 32-resident test",()=>LoadCrowd(false));
