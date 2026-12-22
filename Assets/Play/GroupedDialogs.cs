@@ -205,7 +205,7 @@ namespace Hills
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
             }
-            else if(!familyLink)
+            else if(trial==Trial.None)
             {
                 Group(options,"SEPARATE SAVE");
                 DialogAction(options,"Load 32-resident test",()=>LoadCrowd(false));

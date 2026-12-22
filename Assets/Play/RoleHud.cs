@@ -7,13 +7,13 @@ namespace Hills
     {
         void EnterValley()
         {
-            if(familyLink)
+            if(trial!=Trial.None)
             {
                 temporary=true;
                 saved=null;
-                StartValley(null,Town.HouseholdValley());
+                StartValley(null,trial==Trial.Winter ? Town.WinterValley() : Town.HouseholdValley());
                 Save();
-                Open(Panel.Families);
+                Open(trial==Trial.Winter ? Panel.Overview : Panel.Families);
                 return;
             }
             if(saved==null) Open(Panel.Maps);

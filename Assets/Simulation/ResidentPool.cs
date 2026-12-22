@@ -25,7 +25,7 @@ namespace Hills
             new[]{"Rune","Kaj","Harald","Olav","Hakon"}
         };
 
-        public static Town HouseholdValley()
+        static Town TrialHomes()
         {
             var t=NewValley(7,mode:Difficulty.Easy);
             t.ReleaseControl();
@@ -40,6 +40,33 @@ namespace Hills
                 home.Furnish();
             }
             t.FillHomes();
+            return t;
+        }
+
+        public static Town WinterValley()
+        {
+            var t=TrialHomes();
+            t.Mode=Difficulty.Normal;
+            t.PackedSupper=false;
+            t.Day=42;
+            t.DayTick=1200;
+            t.HeatingTrial=true;
+            t.SetHaulers(0);
+            t.SetStock(Good.Log,0);
+            t.SetStock(Good.Bread,16);
+            if(!t.Place(Kind.Woodcutter,-5,5)) throw new InvalidOperationException("Missing winter woodcutter");
+            var rack=t.Sites[t.Sites.Count-1];
+            rack.Complete=true;
+            rack.Furnish();
+            rack.Forester=false;
+            rack.Stores[(int)Good.Log]=8;
+            t.OpenDay();
+            return t;
+        }
+
+        public static Town HouseholdValley()
+        {
+            var t=TrialHomes();
             t.Sites[1].Bunks=true;
             t.SetStock(Good.Bread,20);
             t.SetFamilyTrial(true);

@@ -121,6 +121,16 @@ namespace Hills
 
         bool nextThree;
 
+        static string Logs(int n) => n==1 ? "1 log" : $"{n} logs";
+        static string Loaves(int n) => n==1 ? "1 loaf" : $"{n} loaves";
+
+        static string SupplyGap(Town.WinterPlan plan)
+        {
+            string gap=plan.LoavesMissing>0 ? Loaves(plan.LoavesMissing) : "";
+            if(plan.LogsMissing>0) gap+=(gap=="" ? "" : " · ")+Logs(plan.LogsMissing);
+            return gap;
+        }
+
         void ReadinessReport(float x,float y,float width)
         {
             bool compare=town.SuppersUntilSpring>3;
@@ -138,8 +148,6 @@ namespace Hills
                 stock=$"Stores only · {town.Villagers} diners · Spring in {days} days";
             Label(x,y+(compare?44:33),width,24,stock,15);
 
-            string Logs(int n) => n==1 ? "1 log" : $"{n} logs";
-            string Loaves(int n) => n==1 ? "1 loaf" : $"{n} loaves";
             void Meter(int row,string label,int have,int need)
             {
                 float top=y+65+row*57;
@@ -157,8 +165,7 @@ namespace Hills
             Meter(2,$"Shelter · {town.Beds} beds for {town.Villagers}",town.Beds,town.Villagers);
             Label(x,y+234,width,28,plan.GrainEstimate>0 ? $"Harvest estimate · {plan.GrainEstimate} grain if tended" :
                 "No standing farm crop",15);
-            string gap=plan.LoavesMissing>0 ? Loaves(plan.LoavesMissing) : "";
-            if(plan.LogsMissing>0) gap+=(gap=="" ? "" : " · ")+Logs(plan.LogsMissing);
+            string gap=SupplyGap(plan);
             Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
                 town.Beds<town.Villagers ? "Build a cottage or add bunks." : "Current needs covered.",16,true,Gold);
             float third=(width-8)/3;

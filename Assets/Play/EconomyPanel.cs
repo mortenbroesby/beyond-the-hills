@@ -129,12 +129,16 @@ namespace Hills
 
             string count=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
             Label(x,y+137,width,34,count+(meals==1 ? " full supper" : " full suppers")+" in reserve",21,true,Gold);
-            Label(x,y+171,width,22,town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
+            int carried=town.Carried(Good.Bread);
+            var near=overview && missing==0 && town.CurrentSeason is Season.Autumn or Season.Winter
+                ? town.WinterOutlook(true) : default;
+            bool warning=near.LogsMissing>0 || near.LoavesMissing>0;
+            Label(x,y+171,width,22,warning && carried>0 ? $"Bread in transit · {carried} excluded" : town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
             float half=(width-6)/2;
             bool help=overview && missing>0;
             void Supply(int column,int row,string text)
             {
-                float left=x+column*(half+6), top=help ? y+195+row*34 : y+204+row*37;
+                float left=x+column*(half+6), top=help || warning ? y+195+row*34 : y+204+row*37;
                 Box(new Rect(left,top,half,33),Walnut,4);
                 Label(left,top,half,33,text,16,true);
             }
@@ -142,8 +146,14 @@ namespace Hills
             Supply(1,0,$"Fish · {town.Fish+town.SmokedFish}");
             Supply(0,1,$"Berries · {town.Berries}");
             Supply(1,1,$"Roots · {town.Roots}");
-            int carried=town.Carried(Good.Bread);
-            if(help)
+            if(warning)
+            {
+                string horizon=near.Suppers==1 ? "Next supper" : $"Next {near.Suppers} suppers";
+                Label(x,y+265,width-120,44,horizon+" · Short\n"+SupplyGap(near),15,true,new Color(1,.73f,.56f));
+                if(Button(x+width-116,y+265,116,"Readiness",true,size:15))
+                { Open(Panel.Daily); page=ReadinessPage; nextThree=true; return; }
+            }
+            else if(help)
             {
                 Label(x,y+265,width-132,44,carried>0 ? $"Bread en route · {carried}\nExcluded until arrival" :
                     "Each loaf feeds two",15);

@@ -32,9 +32,18 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        bool familyLink,temporary;
-        static bool FamilyLink(string url) =>
-            Uri.TryCreate(url,UriKind.Absolute,out var launch) && launch.Query=="?playtest=family";
+        enum Trial { None, Family, Winter }
+        Trial trial;
+        bool temporary;
+        static Trial TrialLink(string url)
+        {
+            if(!Uri.TryCreate(url,UriKind.Absolute,out var launch)) return Trial.None;
+            return launch.Query switch {
+                "?playtest=family"=>Trial.Family,
+                "?playtest=winter"=>Trial.Winter,
+                _=>Trial.None
+            };
+        }
 
         void Awake()
         {
@@ -51,7 +60,7 @@ namespace Hills
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
 #if UNITY_WEBGL && !UNITY_EDITOR
-            familyLink=FamilyLink(Application.absoluteURL);
+            trial=TrialLink(Application.absoluteURL);
 #endif
             saved=ValleySave.Load();
         }
