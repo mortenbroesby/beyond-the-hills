@@ -70,6 +70,17 @@ namespace Hills
         public int StudyTicks(Study topic) => StudyProgress[(int)topic];
         public bool Learned(Study topic) => Studies.Learned(topic);
 
+        public Study? NextRiverStudy
+        {
+            get
+            {
+                if(Learned(Study.Rivercraft)) return null;
+                var next=Study.Rivercraft;
+                while(StudyRules.Prerequisite(next) is Study prior && !Learned(prior)) next=prior;
+                return next;
+            }
+        }
+
         public int RemainingStudy(Study topic)
         {
             int ticks=0;

@@ -120,6 +120,9 @@ static class RiverCraftChecks
         t.Tick(5*Town.DaySeconds);
         t.TakeCharge();
         Check(t.HallReady && t.Beds==8 && t.Bridges.Count==0,"Ordinary opening");
+        var home=Copy(t);
+        Check(t.NextRiverStudy==Study.Practice && SimulationClock.NormalSeconds(t.RemainingStudy(Study.Rivercraft))==120,
+            "Unstarted river study includes both prerequisites");
         int stock=t.Available(Good.Plank),row=t.SuggestBridge();
         Check(t.Available(Good.Plank)==stock && t.BridgeBuilder==null,"Preview spends nothing");
         if(map==Valley.Meadow) Check(row!=t.CrossingZ && t.BridgeIssue(row)==null,"Suggest an open row");
@@ -128,16 +131,48 @@ static class RiverCraftChecks
             if(t.Bridges.Count==0 && t.BridgeBuilder==null) t.BuildBridge(t.SuggestBridge());
             else if(t.RiverSource<0 && t.Destination<0) t.SendHero(t.Adventurer,t.RiverDestination);
             if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
-            else if(t.Scholar<0) t.StartStudy(!t.Learned(Study.Practice) ? Study.Practice :
-                !t.Learned(Study.Handcarts) ? Study.Handcarts : Study.Rivercraft);
+            else if(t.Scholar<0 && t.NextRiverStudy is Study next) t.StartStudy(next);
             t.Tick(1);
         }
+        Check(t.NextRiverStudy==null && t.Day==6 && t.RiverSource>=0,"Choice reached on day six");
+        int elapsed=t.DayTick-home.DayTick;
+        Console.WriteLine($"{map} river choice after {SimulationClock.NormalSeconds(elapsed)}s at 1x");
+        CompareCrossing(home,RegionalCraft.None);
+        CompareCrossing(Copy(t),RegionalCraft.Stonecutters);
+        CompareCrossing(Copy(t),RegionalCraft.Millwrights);
         Check(t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"Normal progression "+map);
         for(int i=0;i<720 && !t.OrderPickup(Good.Plank);i++) t.Tick(1);
         Check(t.PickupWaiting,"Normal opening order "+map+" "+t.PickupIssue(Good.Plank));
         Until(t,()=>t.PickupDay>0);
         Civic(Copy(t));
         Console.WriteLine($"{map} Normal traded on day {t.Day} via {Town.Places[t.RiverSource].Name}");
+    }
+
+    static void CompareCrossing(Town t,RegionalCraft craft)
+    {
+        bool crossed=craft!=RegionalCraft.None;
+        if(crossed) Check(t.AdoptCraft(craft),"Select regional craft");
+        t.Tick(Town.DaySeconds-t.DayTick/20);
+        Check(t.Day==7 && t.DayTick==0 && t.LastDiners==8 && t.LastSupper==8,"Same fed dawn");
+        int planks=t.CraftShift(RegionalCraft.Millwrights,true).Made;
+        int stone=t.CraftShift(RegionalCraft.Stonecutters,true).Made;
+        bool trade=t.PickupIssue(Good.Plank)=="",hall=t.HallIssue()=="";
+        Console.WriteLine($"{t.Map} {craft} day 6 output {planks} planks {stone} stone, stored {t.Available(Good.Plank)}/{t.Available(Good.Stone)}, trade {trade} hall {hall}");
+        Check(crossed==trade && crossed==hall,"Only a selected craft opens both rewards");
+        if(!crossed) return;
+        Check(t.RaiseHall(),"Fund the same footings");
+        int stoneStart=t.Available(Good.Stone),plankStart=t.Available(Good.Plank);
+        int plankTime=0,stoneTime=0;
+        for(int second=1;second<=Town.DaySeconds;second++)
+        {
+            t.Tick(1);
+            if(t.Available(Good.Plank)>=plankStart+6 && plankTime==0) plankTime=second;
+            // Pine brought an extra stone home, so its quarry stops before replacing all 18.
+            if(t.Available(Good.Stone)>=stoneStart+16 && stoneTime==0) stoneTime=second;
+        }
+        Check(plankTime>0 && stoneTime>0,"Reach both restocking targets");
+        Console.WriteLine($"{t.Map} {craft} after footings at 1x, 6 planks in {SimulationClock.NormalSeconds(plankTime*20)}s, 16 stone in {SimulationClock.NormalSeconds(stoneTime*20)}s, net {t.Available(Good.Plank)-plankStart}/{t.Available(Good.Stone)-stoneStart}");
+        Check(t.HallStage==1 && t.LastSupper==8,"Fed after payment");
     }
 
     static void Civic(Town t)
@@ -282,6 +317,9 @@ static class RiverCraftChecks
         Check(t.QueueStudy(Study.Rivercraft),"Queue from Handcarts");
         Until(t,()=>t.StudyTicks(Study.Rivercraft)>0);
         t.PauseStudy();
+        t=Copy(t);
+        Check(t.NextRiverStudy==Study.Rivercraft && t.RemainingStudy(Study.Rivercraft)==
+            t.StudyCost(Study.Rivercraft)-t.StudyTicks(Study.Rivercraft),"Paused chain after restore");
         int progress=t.StudyTicks(Study.Rivercraft);
         t.Tick(2);
         Check(t.StudyTicks(Study.Rivercraft)==progress && !t.AdoptCraft(RegionalCraft.Stonecutters),"No unattended learning");

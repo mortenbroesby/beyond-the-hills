@@ -1183,17 +1183,105 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void BeginRiverSchool()
+        {
+            difficulty=Difficulty.Easy;
+            chosenValley=Valley.Meadow;
+            BeginVillageProof();
+            town.SetStock(Good.Bread,8);
+            if(!town.Place(Kind.School,-5,0)) throw new Exception("Found school");
+            Advance(25);
+        }
+
+        ProofAction CheckAmbition(int step)
+        {
+            void HallBoard()
+            {
+                Open(Panel.Overview);
+                GuestAction("Projects");
+                GuestAction("Great Stave Hall");
+            }
+            switch(step)
+            {
+                case 1:
+                    BeginRiverSchool();
+                    HallBoard();
+                    Shot("Goal");
+                    break;
+                case 2:
+                    GuestAction("Review offers");
+                    Shot("Locked");
+                    break;
+                case 3:
+                    int bread=town.Available(Good.Bread);
+                    GuestAction("Find river notes");
+                    if(!atlas || journey!=1 || town.Destination>=0 || bread!=town.Available(Good.Bread))
+                        throw new Exception("Map before departure");
+                    Shot("Lead");
+                    break;
+                case 4:
+                    GuestAction("Send hero");
+                    Map();
+                    HallBoard();
+                    GuestAction("View journey");
+                    if(!atlas || journey!=town.Destination || journey!=1) throw new Exception("Active scout");
+                    Map();
+                    for(int i=0;i<120 && town.RiverSource<0;i++) Advance(.5f);
+                    HallBoard();
+                    GuestAction("View study");
+                    if(inspected!=Study.Practice || town.Scholar>=0) throw new Exception("First study");
+                    Shot("Practice");
+                    break;
+                case 5:
+                    GuestAction("Assign a villager");
+                    Map();
+                    Advance(32);
+                    HallBoard();
+                    if(town.NextRiverStudy!=Study.Handcarts) throw new Exception("Second study");
+                    Shot("Carts");
+                    break;
+                case 6:
+                    GuestAction("View study");
+                    GuestAction("Assign a villager");
+                    Map();
+                    Advance(52);
+                    HallBoard();
+                    GuestAction("Review offers");
+                    GuestAction("View study");
+                    if(inspected!=Study.Rivercraft || town.Scholar>=0) throw new Exception("Final study");
+                    GuestAction("Assign a villager");
+                    Map();
+                    Advance(10);
+                    if(!Save()) throw new Exception("Save staffed school");
+                    StartValley(saved);
+                    HallBoard();
+                    if(town.Scholar<0 || town.StudyTicks(Study.Rivercraft)==0) throw new Exception("Keep scholar");
+                    Shot("Progress");
+                    break;
+                case 7:
+                    Map();
+                    Advance(50);
+                    HallBoard();
+                    GuestAction("Compare crafts");
+                    if(panel!=Panel.Knowledge || page!=1 || town.RiverCraft!=RegionalCraft.None)
+                        throw new Exception("Compare before adopting");
+                    GuestAction("Millwrights  ›");
+                    GuestAction("Choose Millwrights");
+                    if(town.RiverCraft!=RegionalCraft.Millwrights) throw new Exception("Choose explicitly");
+                    Map();
+                    HallBoard();
+                    Shot("Unlocked");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRiverCraft(int step)
         {
             switch(step)
             {
                 case 1:
-                    difficulty=Difficulty.Easy;
-                    chosenValley=Valley.Meadow;
-                    BeginVillageProof();
-                    town.SetStock(Good.Bread,8);
-                    if(!town.Place(Kind.School,-5,0)) throw new Exception("Found school");
-                    Advance(25);
+                    BeginRiverSchool();
                     OpenKnowledge();
                     GuestAction("Trades");
                     GuestAction("Millwrights");
@@ -1750,6 +1838,7 @@ namespace Hills
                 "halltrade" => (0,11),
                 "offers" => (0,11),
                 "craftwork" => (0,11),
+                "ambition" => (0,8),
                 "rivercraft" => (0,7),
                 "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
@@ -1932,6 +2021,7 @@ namespace Hills
                     "halltrade" => CheckHallTrade(frame),
                     "offers" => CheckOffers(frame),
                     "craftwork" => CheckCraftWork(frame),
+                    "ambition" => CheckAmbition(frame),
                     "rivercraft" => CheckRiverCraft(frame),
                     "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),

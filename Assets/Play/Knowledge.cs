@@ -60,6 +60,33 @@ namespace Hills
                 town.SmokeFish();
         }
 
+        string RiverTip()
+        {
+            if(town.Learned(Study.Rivercraft)) return "Choose a craft for trade and hall plans";
+            int seconds=SimulationClock.NormalSeconds(town.RemainingStudy(Study.Rivercraft));
+            string step=town.RiverSource<0 ? "Far bank notes" :
+                town.NextRiverStudy==Study.Practice ? "Practice" : StudyName(town.NextRiverStudy.Value);
+            return $"{step} · {seconds}s total study left at 1×";
+        }
+
+        void RiverButton(float x,float y,float width)
+        {
+            bool scout=town.RiverSource<0;
+            string title=scout ? town.Destination>=0 ? "View journey" : "Find river notes" :
+                town.NextRiverStudy.HasValue ? "View study" : "Compare crafts";
+            if(!Button(x,y,width,title,true,town.HallReady,16)) return;
+            if(scout) { OpenRiverMap(); return; }
+            OpenKnowledge();
+            inspected=town.NextRiverStudy ?? Study.Rivercraft;
+            if(town.Learned(Study.Rivercraft)) page=1;
+        }
+
+        void OpenRiverMap()
+        {
+            OpenAtlas();
+            if(town.Destination<0) journey=Max(0,town.RiverDestination);
+        }
+
         void OpenKnowledge()
         {
             if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
@@ -349,11 +376,7 @@ namespace Hills
                 if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
             }
             else if(!Button(x+12,y,width-24,action,!active,river && done ? selected || town.CraftDay!=town.Day : done || locked || !ready || available,17)) return;
-            if(needNotes)
-            {
-                OpenAtlas();
-                if(town.Destination<0) journey=Max(0,town.RiverDestination);
-            }
+            if(needNotes) OpenRiverMap();
             else if(river && done)
             {
                 if(selected) Map();

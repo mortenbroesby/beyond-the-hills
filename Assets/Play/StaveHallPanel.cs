@@ -45,10 +45,12 @@ namespace Hills
                 return;
             }
             var left=town.Projects().Left;
-            Label(x,y+255,width,26,$"Spare   ·   {Mathf.Max(0,left.Planks)} planks   ·   {Mathf.Max(0,left.Stone)} stone",16,true);
+            Label(x,y+255,width,26,$"Spare   ·   {Mathf.Max(0,left.Planks)} {(left.Planks==1 ? "plank" : "planks")}   ·   {Mathf.Max(0,left.Stone)} stone",16,true);
             Label(x,y+281,width,26,$"{town.StoredSuppers} suppers stored   ·   {town.Available(Good.Biscuit)} biscuits",15);
             string issue=town.HallIssue();
             string hint=issue=="" ? "Pay now from stores · One stage per season" : issue;
+            bool needsCraft=town.HallReady && town.RiverCraft==RegionalCraft.None;
+            if(needsCraft) hint=town.Learned(Study.Rivercraft) ? RiverTip() : "River crafts unlock trade and hall plans\n"+RiverTip();
             var balance=town.HallBalance();
             if(!town.PickupWaiting && issue!="")
             {
@@ -59,7 +61,8 @@ namespace Hills
             }
             Label(x,y+312,width,47,hint,15,true,Gold);
             string title=stage==0 ? "Lay footings" : stage==1 ? "Raise frame" : "Open the hall";
-            if(Button(x+5,y+369,width/2-9,title,true,issue=="",17) && town.RaiseHall() && !Save())
+            if(needsCraft) RiverButton(x+5,y+369,width/2-9);
+            else if(Button(x+5,y+369,width/2-9,title,true,issue=="",17) && town.RaiseHall() && !Save())
                 Notice("Stage built · Could not save");
             if(Button(x+width/2+4,y+369,width/2-9,"Review offers",size:16))
             { ShowPost(); merchantPage=true; }

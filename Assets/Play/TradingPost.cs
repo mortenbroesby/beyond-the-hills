@@ -226,7 +226,7 @@ namespace Hills
             Inset(new Rect(x+10,y+171,316,89),Pine);
             var left=town.Projects().Left;
             Label(x,y+174,336,26,"After building commitments",16,true,Gold);
-            Label(x,y+200,336,28,$"{Mathf.Max(0,left.Planks)} spare planks   ·   {Mathf.Max(0,left.Stone)} spare stone",16);
+            Label(x,y+200,336,28,$"{Mathf.Max(0,left.Planks)} spare {(left.Planks==1 ? "plank" : "planks")}   ·   {Mathf.Max(0,left.Stone)} spare stone",16);
             Label(x,y+228,336,26,$"{town.StoredSuppers} suppers stored   ·   Need 2",15);
             string Deal(Good good) => good==Good.Plank ? "2 planks for 1 stone" : "2 stone for 1 plank";
             if(waiting || paid)
@@ -256,10 +256,12 @@ namespace Hills
                 Offer(Good.Plank,y+277);
                 Offer(Good.Stone,y+363);
             }
-            Label(x,y+450,336,27,postReceipt!="" ? postReceipt : town.RiverCraft==RegionalCraft.None ?
-                "Knowledge → Trades → River crafts" : paid ? "One exchange completed today" :
+            bool needsCraft=town.RiverCraft==RegionalCraft.None;
+            Label(x,y+450,336,27,postReceipt!="" ? postReceipt : needsCraft ?
+                town.HallReady ? RiverTip() : "Finish the village hall first" : paid ? "One exchange completed today" :
                 waiting ? "Close to resume · Cancel before pickup" : planning ? "Estimates after pickup" : "Cancel any time before pickup",15);
-            if(Button(x+12,y+478,312,"Great Stave Hall",size:17))
+            if(needsCraft) RiverButton(x+8,y+478,154);
+            if(Button(x+(needsCraft ? 168 : 12),y+478,needsCraft ? 160 : 312,"Great Stave Hall",size:16))
             { projectPlan=null; projectPage=0; Open(Panel.StaveHall); }
         }
 
