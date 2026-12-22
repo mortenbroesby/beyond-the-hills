@@ -198,13 +198,19 @@ namespace Hills
             bool on=town.HeatingTrial;
             Label(x,y,width,32,on ? "Winter fires · trial on" : "Winter fires · trial off",20,true,Gold);
             Label(x,y+36,width,34,need==0 ? "No occupied cottages yet" :
-                $"{need} {(need==1 ? "log" : "logs")} per winter supper",18,true);
+                goal>0 ? $"{need} per night · Reserve {Min(logs,goal)} / {goal} logs" :
+                $"{need} {(need==1 ? "log" : "logs")} per winter supper",17,true);
             Label(x,y+73,width,48,"Each occupied home uses half a log. Shelter and furniture each halve its share.",15);
             Rule(x,y+127,width);
-            Label(x,y+134,width,34,goal>0 ? $"Firewood · {Min(logs,goal)} / {goal} logs" :
+            var plan=town.WinterOutlook();
+            Label(x,y+134,width,34,goal>0 ? $"{logs} logs · {plan.Warm} of {plan.Nights} nights warm" :
                 $"{logs} logs in shared stores",18,true,Gold);
             var status=town.FirewoodStatus;
-            if(status==Firewood.Crew && !Personal)
+            if(status==Firewood.PlanCrew && !Personal)
+            {
+                if(Button(x,y+173,width,"Plan 1 shared hauler",true,size:16)) town.RestoreFirewoodCrew();
+            }
+            else if(status==Firewood.Crew && !Personal)
             {
                 if(Button(x,y+173,width,"Assign 1 shared hauler",true,size:16)) town.RestoreFirewoodCrew();
             }
@@ -214,7 +220,11 @@ namespace Hills
                 Firewood.Source=>"No spare logs at a reachable, active woodcutter.",
                 Firewood.Inbound=>"Haulers have claimed the remaining logs. They still need to arrive.",
                 Firewood.Collecting=>$"Shared haulers · {town.Haulers} · Logs ready to collect",
-                _=>goal>0 ? "Firewood reserve covered." : "From autumn, haulers set aside up to three nights before milling."
+                Firewood.PlanCrew=>"Village needs a hauler for later fires.",
+                _ when goal>0 && plan.LogsMissing==0=>"Enough until spring if the logs stay here.",
+                _ when goal>0 && town.Haulers==0=>"No haulers. Check the woodcutter before the reserve runs out.",
+                _=>goal>0 ? "Reserve full. Refills need logs at an active woodcutter." :
+                    "From autumn, haulers set aside up to three nights before milling."
             },15);
             Rule(x,y+227,width);
             Label(x,y+234,width,31,town.LastHeatNeed>0 ?

@@ -5,6 +5,57 @@ using Hills;
 
 static class WinterChecks
 {
+    public static void FullVillage()
+    {
+        foreach(bool mayor in new[]{false,true})
+        {
+            var t=Town.NewValley(7,Valley.Meadow,Difficulty.Normal);
+            t.DayTick=Town.DaySeconds*20/4;
+            t.SetPlanning(mayor);
+            t.ReleaseControl();
+            if(!mayor) Check(t.FoundHall(),"Found hall");
+            while(t.Day<42)
+            {
+                if(t.HallReady)
+                {
+                    if(!t.SquareOpen && t.BuildSquare()) Check(t.SetBedGoal(32),"Target 32");
+                    t.HeatingTrial=true;
+                    if(t.DayTick<Town.SupperTick) t.WelcomeVisitor(false);
+                    if(!mayor) GrowthChecks.Build(t);
+                }
+                if(t.CurrentSeason==Season.Autumn && t.Villagers==32 && t.Haulers>0)
+                    Check(t.SetHaulers(0),"Stop deliveries");
+                t.Tick(10);
+            }
+            int sheltered=t.Sites.Count(s=>s.HomeBeds>0 && s.Occupants>0 && t.Sheltered(s.X,s.Z));
+            Console.WriteLine($"Mayor {mayor} sheltered {sheltered} furnished {t.FurnishedHomes} day {t.Day} {t.Villagers}/{t.Beds} logs {t.Available(Good.Log)}/{t.HeatTarget} {t.FirewoodStatus}");
+            Check(t.Villagers==32 && t.ValidHomes() && t.ValidSquare() && !t.StressTest,"Full autumn settlement");
+            Check(t.Haulers==0 && t.FirewoodStatus==(mayor ? Firewood.PlanCrew : Firewood.Crew),"Autumn staffing option");
+            foreach(bool repair in new[]{false,true})
+            {
+                var village=Copy(t);
+                if(repair) Check(village.RestoreFirewoodCrew(),"Resume delivery");
+                var replay=Copy(village);
+                int nights=0,demand=0,used=0,cold=0,meals=0;
+                while(village.Year==1)
+                {
+                    village.Tick(10);
+                    replay.Tick(10);
+                    if(village.CurrentSeason!=Season.Winter || village.DayTick!=Town.SupperTick) continue;
+                    Check(village.LastDiners==32 && village.LastHeatNeed>0,"Full winter demand");
+                    nights++;
+                    demand+=village.LastHeatNeed;
+                    used+=village.LastHeatUsed;
+                    meals+=village.LastSupper;
+                    if(village.ColdWork) cold++;
+                }
+                Console.WriteLine($"Repair {repair} fires {used}/{demand} cold {cold} meals {meals}/{32*nights} people {village.Villagers}");
+                Check(JsonSerializer.Serialize(village,Fields)==JsonSerializer.Serialize(replay,Fields),"Winter replay");
+                Check(village.CurrentSeason==Season.Spring && nights==Town.SeasonDays && demand>0 && village.Villagers==32 && (repair ? used==demand && cold==0 && meals==32*nights : cold>0),"Sustain through thaw");
+            }
+        }
+    }
+
     public static void Growth()
     {
         foreach(bool trial in new[]{true,false})
@@ -67,6 +118,20 @@ static class WinterChecks
             Check(full.FirewoodStatus==Firewood.Space && !full.RestoreFirewoodCrew(),"Full stores");
             t.Sites[5].Suspended=true;
             Check(t.FirewoodStatus==Firewood.Source && !t.RestoreFirewoodCrew(),"No active rack");
+            var prepared=Copy(t);
+            prepared.SetStock(Good.Log,prepared.HeatTarget);
+            Check(!prepared.RestoreFirewoodCrew(),"Do not promise a suspended rack");
+            prepared.Sites[5].Suspended=false;
+            Check(prepared.RestoreFirewoodCrew() && prepared.Available(Good.Log)==6 &&
+                prepared.Haulers==1 && !prepared.RestoreFirewoodCrew(),"Staff before first fire");
+            prepared.SetHaulers(0);
+            prepared.Day=trial ? 26 : 54;
+            Check(!prepared.RestoreFirewoodCrew(),"Three fires left and covered");
+            prepared.SetStock(Good.Log,4);
+            prepared.DayTick=Town.SupperTick;
+            Check(!prepared.RestoreFirewoodCrew(),"Already served tonight");
+            prepared.HeatingTrial=false;
+            Check(!prepared.RestoreFirewoodCrew(),"Heating off");
             t.Sites[5].Suspended=false;
             Check(t.FirewoodStatus==Firewood.Crew && t.RestoreFirewoodCrew() && !t.RestoreFirewoodCrew() &&
                 t.Haulers==1 && t.Available(Good.Log)==0,"Explicit crew change only");

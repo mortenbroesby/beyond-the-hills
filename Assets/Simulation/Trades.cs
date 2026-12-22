@@ -1,6 +1,6 @@
 namespace Hills
 {
-    public enum Firewood { Covered, Inbound, Space, Source, Crew, Collecting }
+    public enum Firewood { Covered, Inbound, Space, Source, Crew, Collecting, PlanCrew }
 
     public partial class Town
     {
@@ -203,7 +203,13 @@ namespace Hills
         {
             get
             {
-                int gap=HeatTarget-Available(Good.Log);
+                int target=HeatTarget;
+                int gap=target-Available(Good.Log);
+                // A stocked reserve can still run out before spring. Staffing now
+                // leaves dispatch and the three-night storage limit unchanged.
+                if(target>0 && gap<=0 && Haulers==0 && HallReady &&
+                    WinterOutlook().LogsMissing>InboundLogs() && HallLogSource()!=null)
+                    return Firewood.PlanCrew;
                 if(gap<=0) return Firewood.Covered;
                 if(gap<=InboundLogs()) return Firewood.Inbound;
                 if(!HallReady || HallRoom()<=0) return Firewood.Space;
@@ -212,7 +218,7 @@ namespace Hills
             }
         }
 
-        public bool RestoreFirewoodCrew() => FirewoodStatus==Firewood.Crew && SetHaulers(1);
+        public bool RestoreFirewoodCrew() => (FirewoodStatus is Firewood.Crew or Firewood.PlanCrew) && SetHaulers(1);
 
         void DispatchHall()
         {

@@ -2202,7 +2202,7 @@ namespace Hills
                 "hearth" => (0,10),
                 "meals" => (0,9),
                 "frost" => (0,8),
-                "firewood" => (0,6),
+                "firewood" => (0,9),
                 "winter" => (0,10),
                 "growth" => (0,302),
                 "household" => (0,12),
