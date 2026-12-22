@@ -18,3 +18,7 @@ Village SHALL connect first bridge placement to a concrete expedition without sp
 #### Scenario: Existing crossings
 - **WHEN** a player plans another bridge or reviews the atlas as Runa
 - **THEN** preserve the existing second span comparison and keep Village construction out of personal play
+
+#### Scenario: Save for a crossing
+- **WHEN** an otherwise suitable stretch lacks a free plank or available builder
+- **THEN** allow comparison of the trip, show the order blocker and keep confirmation disabled
