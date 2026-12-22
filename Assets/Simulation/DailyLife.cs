@@ -502,9 +502,25 @@ namespace Hills
         public int Happiness(Worker w) => w.Adventurer ? 100 : (HomeOf(w)!=null ? 50 : 0) + (w.MissedMeals==0 ? 50 : 0);
         public string Mood(Worker w) => w.Adventurer ? "Post lodging" : Happiness(w)==100 ? "Happy" :
             w.MissedMeals==0 ? "No bed" : HomeOf(w)==null ? "Cold & hungry" : "Hungry";
-        public int WorkSaving(Worker w) => ColdWork || Happiness(w)<100 ? 0 :
-            15+HallBonus+(w.Meals.Varied ? 5 : 0)+(w.Meals.Latest==Plate.Smoked ? 5 : 0)+
-            (HomeOf(w)?.Furnished==true ? 5 : 0)+(SharingBonus(w) ? 5 : 0);
+        public readonly struct WorkBenefits
+        {
+            public readonly int Basic,Hall,Variety,Smoked,Furniture,Sharing;
+            public int Total => Basic+Hall+Variety+Smoked+Furniture+Sharing;
+
+            public WorkBenefits(Town town,Worker w)
+            {
+                Basic=15;
+                Hall=town.HallBonus;
+                Variety=w.Meals.Varied ? 5 : 0;
+                Smoked=w.Meals.Latest==Plate.Smoked ? 5 : 0;
+                Furniture=town.HomeOf(w)?.Furnished==true ? 5 : 0;
+                Sharing=town.SharingBonus(w) ? 5 : 0;
+            }
+        }
+
+        public WorkBenefits Savings(Worker w) =>
+            ColdWork || Happiness(w)<100 ? default : new WorkBenefits(this,w);
+        public int WorkSaving(Worker w) => Savings(w).Total;
         int VillageWork(Worker w,int ticks) => ticks-ticks*WorkSaving(w)/100;
 
         // A warning is a whole dawn of notice. Only one person can leave at

@@ -550,6 +550,10 @@ The village rotates the portions it used among the people who ate. Children and 
 
 Tap **Comfort** to see how much work time each neighbour saves. A furnished cottage adds five percentage points. Sharing a loaf at the tavern adds five more until supper. With both and a varied smoked meal, a warm, fed and housed worker can save 35% on the work step. Travel takes the same time.
 
+Tap a neighbour’s [percentage](captures/Economy/WorkList.png) in either view. [Marta’s example](captures/Economy/WorkTime.png) shows how a bed, supper, variety and smoked fish cut the work for a new furniture set from 7.2 to 5.4 seconds at 1×. Walking still takes just as long. Opening the Great Stave Hall adds five points, or ten on the day the bell rings.
+
+In Village, follow the suggestion to check essentials or explore an improvement. If you have a carpenter and a plain home, the [workshop](captures/Economy/HomeOrder.png) opens with that home selected. Confirm the order there. Runa can read the same breakdown.
+
 A toast gives each guest one chance to delay a warning or departure at the next dawn. Hunger and earlier warnings remain. After that help is used, another toast can only help once the guest has spent a dawn fed and housed.
 
 At dawn, a missing bed or missed supper adds a [warning](captures/Warnings.png). **Three warnings still leave a full day to help.** Finish a cottage and make sure there is enough bread for supper. A fed, housed villager clears all warnings at the next dawn.

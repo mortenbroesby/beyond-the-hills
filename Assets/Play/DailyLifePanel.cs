@@ -230,9 +230,86 @@ namespace Hills
         }
 
         bool showComfort;
+        Worker benefitWorker;
+
+        void WorkReport(float x,float y,float width,Worker w)
+        {
+            var gain=town.Savings(w);
+            var home=town.HomeOf(w);
+            Portrait(town.Workers.IndexOf(w),x+6,y,48);
+            Label(x+57,y,width-57,26,w.Name+" · "+(home==null ? "No bed" : "Home #"+home.Number),18,true,Gold);
+            string reason=w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" : "Cold night";
+            Label(x+57,y+25,width-57,25,gain.Total==0 ? reason+" · Bonus paused" :
+                $"{gain.Total}% less work time",16,true);
+            void Part(int line,string label,int points)
+            {
+                float top=y+55+line*30;
+                if(line%2==0) Inset(new Rect(x,top,width,30),Walnut);
+                Label(x,top,width-80,30,label,15);
+                Label(x+width-80,top,80,30,points>0 ? $"{points}%" : "—",16,true,points>0 ? Gold : Cream);
+            }
+            Part(0,"Bed and supper",gain.Basic);
+            Part(1,"New food group",gain.Variety);
+            Part(2,"Smoked fish",gain.Smoked);
+            Part(3,"Furnished home",gain.Furniture);
+            Part(4,"Shared loaf until supper",gain.Sharing);
+            Part(5,gain.Hall>5 ? "Great hall and bell" : "Great Stave Hall",gain.Hall);
+            float Seconds(int ticks) => ticks/(20f*SimulationClock.ClockRate);
+            Label(x,y+239,width,29,$"New furniture · {Seconds(Town.NewSetTicks):0.0}s → {Seconds(town.JoineryTicks(w)):0.0}s",18,true,Gold);
+            Label(x,y+267,width,27,"Work at 1× · Walking time unchanged",14);
+            if(Button(x,y+366,width,"Back to "+(showComfort ? "comfort" : "meals"),size:16)) { Back(); return; }
+            if(Personal) return;
+
+            bool Follow(string text) => Button(x,y+310,width,text+"  ›",true,size:16);
+            if(w.MissedMeals>0)
+            {
+                if(Follow("Check supper")) Open(Panel.Overview);
+            }
+            else if(!town.HallReady)
+            {
+                if(Follow("View village hall")) Open(Panel.Construct);
+            }
+            else if(home==null)
+            {
+                if(Follow("Plan a cottage")) PlaceMode(Kind.Cottage);
+            }
+            else if(town.ColdWork)
+            {
+                if(Follow("Check winter fires")) { Open(Panel.Daily); page=HeatPage; }
+            }
+            else if(town.NeedsFurniture(home))
+            {
+                int shop=town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter && s.Complete && !s.Suspended);
+                if(shop<0) shop=town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter);
+                if(shop>=0)
+                {
+                    if(Follow("View "+SiteName(town.Sites[shop])))
+                    {
+                        SelectSite(shop,true);
+                        furnitureTarget=town.Sites.FindAll(town.NeedsFurniture).IndexOf(home);
+                    }
+                }
+                else if(!town.Unlocked(Kind.Carpenter))
+                {
+                    if(Follow("Explore Joinery")) { OpenKnowledge(); inspected=Study.Joinery; }
+                }
+                else if(Follow("Plan a carpenter")) PlaceMode(Kind.Carpenter);
+            }
+            else if(Follow(town.Learned(Study.Smoking) ? "View smoking recipe" : "Explore fish smoking"))
+            {
+                OpenKnowledge();
+                inspected=Study.Smoking;
+                if(town.Learned(Study.Smoking)) OpenSmoking();
+            }
+        }
 
         void SupperReport(float x,float y,float width)
         {
+            if(benefitWorker!=null)
+            {
+                if(town.Workers.Contains(benefitWorker)) { WorkReport(x,y,width,benefitWorker); return; }
+                benefitWorker=null;
+            }
             string Dish(Plate food) => food switch {
                 Plate.None=>"—", Plate.Smoked=>"Smoked fish", Plate.Missed=>"Hungry", _=>food.ToString()
             };
@@ -270,8 +347,14 @@ namespace Hills
                     reason=w.ReliefUsed ? "Help used" : w.Toasted ? "Toast" :
                         w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" :
                         town.ColdWork ? "Cold night" : town.LastHeatNeed>0 ? "Warm" : "Settled";
-                Label(x+width-96,top+3,94,25,w==null ? "Child" : $"{saving}% less",16,true,saving>15 ? Gold : Cream);
-                Label(x+width-96,top+28,94,26,reason,14);
+                if(w!=null)
+                {
+                    var r=new Rect(x+width-94,top+3,92,53);
+                    Outline(r,r.Contains(pointer) ? Moss : Pine,saving>15 ? Brass : Line);
+                    if(ActionAt(r,"Work · "+w.Name)) { benefitWorker=w; return; }
+                }
+                Label(x+width-96,top+3,94,25,w==null ? "Child" : $"{saving}% less ›",15,true,saving>15 ? Gold : Cream);
+                Label(x+width-96,top+27,94,25,reason,14);
             }
             Label(x,y+291,width,28,town.ColdWork ? "Cold night · Work bonus paused" :
                 showComfort ? "Furniture +5% · Shared loaf +5% until supper" :
