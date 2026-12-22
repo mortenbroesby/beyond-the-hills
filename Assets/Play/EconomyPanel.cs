@@ -116,6 +116,19 @@ namespace Hills
             }
         }
 
+        static string FoodChange(string day,int net)
+        {
+            if(net==0) return day+" · Food unchanged";
+            int portions=Mathf.Abs(net);
+            return $"{day} · Food {(net>0 ? "up" : "down")} {portions} {(portions==1 ? "portion" : "portions")}";
+        }
+
+        void OpenTrends(int age)
+        {
+            trendAge=age;
+            Open(Panel.Trends);
+        }
+
         void VillageOverview(float x,float y,float width)
         {
             int diners=town.Villagers, covered=town.CoveredAtNextSupper();
@@ -142,7 +155,7 @@ namespace Hills
                 Box(new Rect(x+16+slot*i,y+(oven==null ? 76 : 33),slot-2,12),i<covered ? Gold : Warning,2);
             string status=town.PackedSupper ? "First supper packed · Stores untouched" :
                 meals==1 ? $"Following supper · Short {Loaves(town.LoavesShortForTwo())}" :
-                missing==0 ? "Enough in shared stores" :
+                missing==0 ? FoodChange("Today so far",town.Flow(0).Net) :
                 $"Short by {missing} · Bring {missing} fish or {(missing+1)/2} {((missing+1)/2==1 ? "loaf" : "loaves")}";
             Label(x,y+(oven==null ? 93 : 47),width,30,status,16,true,accent);
             Rule(x+12,y+129,width-24);
@@ -153,12 +166,13 @@ namespace Hills
             var near=overview && missing==0 && town.CurrentSeason is Season.Autumn or Season.Winter
                 ? town.WinterOutlook(true) : default;
             bool warning=near.LogsMissing>0 || near.LoavesMissing>0;
-            Label(x,y+171,width,22,warning && carried>0 ? $"Bread in transit · {carried} excluded" : town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
+            bool compare=overview && !warning && missing==0 && town.History.Count>0;
+            Label(x,y+171,width,22,(warning || compare) && carried>0 ? $"Supper excludes {Loaves(carried)} in transit" : town.PackedSupper ? "Includes the packed meal" : "At current population · No future harvests",14);
             float half=(width-6)/2;
             bool help=overview && missing>0;
             void Supply(int column,int row,string text)
             {
-                float left=x+column*(half+6), top=help || warning ? y+195+row*34 : y+204+row*37;
+                float left=x+column*(half+6), top=help || warning || compare ? y+195+row*34 : y+204+row*37;
                 Box(new Rect(left,top,half,33),Walnut,4);
                 Label(left,top,half,33,text,16,true);
             }
@@ -179,14 +193,20 @@ namespace Hills
                     "Each loaf feeds two",15);
                 if(Button(x+width-128,y+265,128,"Food options",true,size:15)) { FoodHelp(); return; }
             }
-            else Label(x,y+280,width,25,carried>0 ? $"Bread in transit · {carried} excluded" : "Each loaf feeds two · Other food feeds one",15);
+            else if(compare)
+            {
+                int net=town.Flow(1).Net;
+                if(Button(x,y+265,width,FoodChange("Yesterday",net)+"  ›",net<0,size:16))
+                { OpenTrends(1); return; }
+            }
+            else Label(x,y+280,width,25,carried>0 ? $"Supper excludes {Loaves(carried)} in transit" : "Each loaf feeds two · Other food feeds one",15);
             Rule(x+12,y+314,width-24);
             string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
             Label(x,y+319,width-110,44,result,16,true,Gold);
             if(Button(x+width-104,y+319,104,"Projects",size:15)) { ShowProjects(null); return; }
             float third=(width-8)/3;
             if(Button(x,y+372,third,"Goods",size:15)) Open(Panel.Goods);
-            if(Button(x+third+4,y+372,third,"Trends",true,size:15)) { trendAge=0; Open(Panel.Trends); }
+            if(Button(x+third+4,y+372,third,"Trends",true,size:15)) OpenTrends(0);
             if(Button(x+2*third+8,y+372,third,"Bread report",size:15)) OpenBread();
         }
 

@@ -110,7 +110,9 @@ If [anyone is short](captures/Economy/RescueShort.png), tap [**Food options**](c
 
 For a lasting supply, use the lower button to inspect the camp or a workplace, or preview a missing building. It checks timber, stone and food inputs before suggesting a plan. You still choose where to place it. You can also reach Food options from a missing site in today’s bread chain.
 
-Open **Overview → Trends** to see whether you can keep up. In this [village](captures/Economy/WeekEntry.png) everyone can eat tonight, but [yesterday](captures/Economy/FoodWeek.png) nobody made food and the village used eight portions. Check the last few days even when the week looks good. Use the arrows to switch to [planks](captures/Economy/PlankWeek.png) or another good. **Older** and **Newer** show what changed on a particular day.
+In **Village overview**, check what changed as well as what is left. [Four suppers remain](captures/Economy/WeekEntry.png), yet yesterday used eight portions and made none. Tap **Yesterday** to inspect that day even when the [week gained twelve](captures/Economy/FoodWeek.png). **Trends** opens today instead. In this [recovery](captures/Economy/FoodRecovery.png) the village started empty and gained 24 portions before supper. A carrier can already count towards that gain, but only delivered food counts towards supper.
+
+Food options and winter warnings take priority over the Yesterday shortcut. Use **Trends → Older** for the same figures. Use the arrows to switch to [planks](captures/Economy/PlankWeek.png) or another good. **Older** and **Newer** show what changed on a particular day.
 
 **Made** and **Used** count production and consumption. **Net** also includes trade, personal transfers and other changes such as salvage. Moving a loaf between a bakery, carrier and store leaves Net unchanged. Each loaf counts as two portions, even when only one person needs it. Packed meals cost no stored food. Today is partial and stays out of the totals until dawn.
 

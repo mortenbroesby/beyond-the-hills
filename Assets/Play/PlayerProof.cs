@@ -947,6 +947,8 @@ namespace Hills
                 BeginVillageProof(true);
                 ExecuteMap(MapCommand.Overview,0);
                 RefreshScreen();
+                if(hitLayer.Q<ScreenAction>("Yesterday · Food unchanged  ›")!=null)
+                    throw new Exception("Invented yesterday");
                 Press("Trends");
                 if(panel!=Panel.Trends || town.History.Count!=0) throw new Exception("New village trends");
                 Shot("FirstTrends");
@@ -967,7 +969,17 @@ namespace Hills
                     throw new Exception($"Expected stocked decline and earlier surplus: {town.Flow(1).Net}, {town.Flow(7).Net}");
                 ExecuteMap(MapCommand.Overview,0);
                 RefreshScreen();
+                int week=0;
+                for(int age=1;age<=7;age++) week+=town.Flow(age).Net;
+                if(week<=0 || town.FullSuppers()<2 || town.Flow(1).Made!=0 || town.Flow(1).Used!=8)
+                    throw new Exception("Loss despite a positive week");
+                string before=JsonUtility.ToJson(town);
+                Press("Yesterday · Food down 8 portions  ›");
+                if(panel!=Panel.Trends || trendAge!=1 || page!=0) throw new Exception("Inspect yesterday");
+                Press("×");
+                if(panel!=Panel.Overview || JsonUtility.ToJson(town)!=before) throw new Exception("Changed village");
                 Press("Trends");
+                if(trendAge!=0) throw new Exception("Return to partial day");
                 Shot("FoodWeek");
             }
             if(step==3)
@@ -998,13 +1010,28 @@ namespace Hills
             {
                 Back();
                 BeginVillageProof(true);
-                Advance(3*Town.DaySeconds/4 + Town.SupperTick/20-1);
+                Advance(3*Town.DaySeconds/4);
+                for(int i=0;i<Town.SupperTick && town.Carried(Good.Bread)==0;i++) Advance(.05f);
+                int covered=town.CoveredAtNextSupper(), net=town.Flow(0).Net;
+                if(net<=0 || covered>=town.Villagers || town.Carried(Good.Bread)==0)
+                    throw new Exception("Bread must be counted before delivery but unavailable for supper");
+                for(int i=0;i<400 && town.CoveredAtNextSupper()==covered;i++) Advance(.05f);
+                if(town.CoveredAtNextSupper()<=covered || town.Flow(0).Net!=net)
+                    throw new Exception("Delivery changes coverage only");
+                Advance((Town.SupperTick-town.DayTick-20)/20f);
                 var food=town.Flow(0);
-                if(town.Day!=2 || town.Tutorial!=Lesson.Off || food.Opening!=0 || food.Net<=0 || food.Made!=food.Net)
+                if(town.Day!=2 || town.Tutorial!=Lesson.Off || town.FullSuppers()<2 || food.Opening!=0 || food.Net<=0 || food.Made!=food.Net)
                     throw new Exception($"First harvest from empty stores: {food.Opening} to {food.Closing}, made {food.Made}");
                 ExecuteMap(MapCommand.Overview,0);
                 RefreshScreen();
-                Press("Trends");
+                Shot("FoodRecovery");
+            }
+            if(step==7)
+            {
+                Press("Yesterday · Food unchanged  ›");
+                if(trendAge!=1 || town.Flow(1).Net!=0) throw new Exception("Packed day");
+                Press("Newer");
+                if(trendAge!=0 || town.Flow(0).Net<=0) throw new Exception("Recovery");
                 Shot("FirstProduction");
             }
             return ProofAction.Hold;
@@ -2178,7 +2205,7 @@ namespace Hills
                 "supplies" => (0,10),
                 "housing" => (0,6),
                 "projects" => (0,9),
-                "flows" => (0,7),
+                "flows" => (0,8),
                 "supper" => (0,5),
                 "stave" => (0,14),
                 "opening" => (0,12),
