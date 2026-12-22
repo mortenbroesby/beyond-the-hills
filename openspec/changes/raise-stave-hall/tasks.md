@@ -6,3 +6,4 @@
 - [ ] 1.4 Compare Lab, replay, simulation, coverage and roadmap.
 - [ ] 1.5 Verify reviewed main and public release.
 - [ ] 1.6 Owner reviews civic direction and pacing.
+- [ ] 1.7 Check the original chime, mute and restore behaviour.

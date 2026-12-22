@@ -12,3 +12,7 @@ Village players SHALL see and fund a multi-season civic project with a lasting b
 #### Scenario: Open and revisit
 - **WHEN** the final stage is restored and Runa visits the hall
 - **THEN** retain the permanent benefit, allow one opening celebration at the door and keep playing after its temporary reward expires
+
+#### Scenario: Opening sound
+- **WHEN** Runa rings the opening bell
+- **THEN** play a single chime only with Nature sounds enabled and preserve the benefit when muted
