@@ -1028,6 +1028,56 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckHallOrders(int step)
+        {
+            if(step<=5) return CheckRiverCraft(step);
+            switch(step)
+            {
+                case 6:
+                    Map();
+                    town.SetStock(Good.Plank,14);
+                    town.SetStock(Good.Stone,8);
+                    town.SetStock(Good.Bread,20);
+                    if(!town.Place(Kind.Quarry,3,1,1)) throw new Exception("Quarry order");
+                    Advance(30);
+                    var quarry=town.Sites.Find(s=>s.Kind==Kind.Quarry);
+                    if(!quarry.Complete) throw new Exception("Quarry construction");
+                    quarry.StockTarget=8;
+                    Advance(20);
+                    town.SetStock(Good.Stone,8);
+                    if(!Save()) throw new Exception("Save target");
+                    StartValley(saved);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    GuestAction("Great Stave Hall");
+                    Shot("Limited");
+                    break;
+                case 7:
+                    GuestAction("View orders");
+                    if(!editingOrders || SelectedSite.Kind!=Kind.Quarry || SelectedSite.StockTarget!=8 ||
+                        town.Available(Good.Stone)!=8 || town.HallStage!=0) throw new Exception("Inspect only");
+                    Shot("Orders");
+                    break;
+                case 8:
+                    PressOrder(MapCommand.StockTarget,"Auto target");
+                    if(SelectedSite.StockTarget!=0 || town.HallTargetSite()!=null || town.RaiseHall())
+                        throw new Exception("No advance credit");
+                    Map();
+                    Advance(100);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    GuestAction("Great Stave Hall");
+                    if(town.HallStage!=0 || town.HallIssue()!="") throw new Exception("Restock "+town.HallIssue());
+                    Shot("Restocked");
+                    break;
+                case 9:
+                    GuestAction("Lay footings");
+                    if(town.HallStage!=1 || !Save()) throw new Exception("Pay separately");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckHallTrade(int step)
         {
             if(step<=5) return CheckRiverCraft(step);
@@ -1835,6 +1885,7 @@ namespace Hills
                 "flows" => (0,7),
                 "supper" => (0,5),
                 "stave" => (0,14),
+                "hallorders" => (0,10),
                 "halltrade" => (0,11),
                 "offers" => (0,11),
                 "craftwork" => (0,11),
@@ -2018,6 +2069,7 @@ namespace Hills
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
                     "stave" => CheckStaveHall(frame),
+                    "hallorders" => CheckHallOrders(frame),
                     "halltrade" => CheckHallTrade(frame),
                     "offers" => CheckOffers(frame),
                     "craftwork" => CheckCraftWork(frame),

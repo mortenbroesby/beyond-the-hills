@@ -38,6 +38,32 @@ namespace Hills
             };
         }
 
+        public int? HallTargetSite()
+        {
+            if(!HallReady || RiverCraft==RegionalCraft.None || HallStage==3) return null;
+            var balance=HallBalance();
+            int? Limited(Kind kind,Good good)
+            {
+                int? site=null;
+                for(int i=1;i<Sites.Count;i++)
+                {
+                    var s=Sites[i];
+                    if(s.Kind!=kind || !s.Complete) continue;
+                    if(s.Ready==good) return null;
+                    if(s.Suspended) continue;
+                    if(!TargetMet(s)) return null;
+                    site??=i;
+                }
+                if(site==null) return null;
+                foreach(var w in Workers)
+                    if((w.Task==Work.Back && w.Cargo==good) ||
+                        (w.Task is Work.Out or Work.Processing && w.Product==good)) return null;
+                return site;
+            }
+            if(balance.Planks<0 && Limited(Kind.Sawmill,Good.Plank) is int mill) return mill;
+            return balance.Stone<0 ? Limited(Kind.Quarry,Good.Stone) : null;
+        }
+
         public string HallIssue()
         {
             if(!HallReady) return "Finish the village hall";
