@@ -5,7 +5,7 @@
 - [x] 1.2a Compare a pinned plan with another bank and restore its orientation.
 - [x] 1.3 Add the placement guidance, trial pair and player checks with recovery and role boundaries.
 - [x] 1.4 Run simulation, Village Lab, OpenSpec and both layouts and update roadmap.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#196](https://github.com/mortenbroesby/beyond-the-hills/pull/196) reached v221 on 3e606b2.
 - [ ] 1.6 Owner evaluates the incentive to settle on the coast.
 
 ## Six supper deadlines

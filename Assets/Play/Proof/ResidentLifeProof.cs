@@ -495,6 +495,31 @@ namespace Hills
                     GuestAction("Winter fires");
                     Shot("Covered");
                     break;
+                case 6:
+                    town.SetHaulers(0);
+                    RefreshScreen();
+                    if(town.FirewoodStatus!=Firewood.PlanCrew) throw new Exception("Later fires");
+                    Shot("LaterFires");
+                    break;
+                case 7:
+                    GuideRuna();
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    RefreshScreen();
+                    if(!Personal || hitLayer.Q<ScreenAction>("Plan 1 shared hauler")!=null)
+                        throw new Exception("Personal future fires");
+                    Shot("LaterPersonal");
+                    break;
+                case 8:
+                    Village();
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    GuestAction("Plan 1 shared hauler");
+                    if(town.Haulers!=1 || town.Available(Good.Log)!=6) throw new Exception("Advance staffing");
+                    Shot("LaterStaffed");
+                    break;
             }
             return ProofAction.Hold;
         }
