@@ -89,7 +89,57 @@ static class RiverCraftChecks
             t.Tick(1);
         }
         Check(t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"Normal progression "+map);
-        Console.WriteLine($"{map} Normal learned on day {t.Day} via {Town.Places[t.RiverSource].Name}");
+        for(int i=0;i<720 && !t.OrderPickup(Good.Plank);i++) t.Tick(1);
+        Check(t.PickupWaiting,"Normal opening order "+map+" "+t.PickupIssue(Good.Plank));
+        Until(t,()=>t.PickupDay>0);
+        Console.WriteLine($"{map} Normal traded on day {t.Day} via {Town.Places[t.RiverSource].Name}");
+    }
+
+    static void Orders(Town t)
+    {
+        t.SetStock(Good.Plank,6);
+        t.SetStock(Good.Stone,4);
+        t.SetStock(Good.Bread,12);
+        Check(!t.OrderPickup(Good.Plank) && t.AdoptCraft(RegionalCraft.Millwrights),"Choose a craft first");
+        Check(!t.OrderPickup(Good.Log) && t.OrderPickup(Good.Stone) && !t.OrderPickup(Good.Plank),"One batch");
+        t.Tick(1);
+        Check(t.CancelPickup() && !t.CancelPickup() && t.Available(Good.Stone)==4,"Withdraw without charge");
+        t.SetStock(Good.Plank,3);
+        Check(!t.OrderPickup(Good.Plank),"Keep timber for suppliers");
+        t.SetStock(Good.Plank,4);
+        t.Sites.Add(new Site {Kind=Kind.Cottage,X=3,Z=1});
+        Check(!t.OrderPickup(Good.Plank),"Keep building promises");
+        t.Sites.RemoveAt(t.Sites.Count-1);
+        var full=Copy(t);
+        full.SetStock(Good.Stone,4+full.SpaceFor(Good.Stone));
+        Check(!full.OrderPickup(Good.Plank) && full.PickupIssue(Good.Plank)=="Make room in stores","Storage");
+        Check(t.OrderPickup(Good.Plank),"Call merchant");
+        t.Tick(5);
+        t=Copy(t);
+        Check(t.ValidPickup() && t.PickupTicks==300,"Restore arrival");
+        t.SetStock(Good.Bread,0);
+        t.Tick(16);
+        Check(t.PickupTicks==0 && t.PickupWaiting && t.Available(Good.Plank)==4,"Wait for suppers");
+        t.SetStock(Good.Plank,2);
+        t.SetStock(Good.Bread,12);
+        t.Tick(1);
+        Check(t.PickupWaiting && t.Available(Good.Stone)==4,"Wait for stock");
+        t=Copy(t);
+        t.DayTick=Town.DaySeconds*20-1;
+        t.SetStock(Good.Plank,4);
+        t.Tick(.1f);
+        Check(t.PickupDay==t.Day && t.Available(Good.Plank)==2 && t.Available(Good.Stone)==5 &&
+            t.Today.Goods[(int)Good.Plank].Trade==-2 && t.Today.Goods[(int)Good.Stone].Trade==1,"Trade on delivery day");
+        t=Copy(t);
+        Check(t.ValidPickup() && !t.CancelPickup() && !t.OrderPickup(Good.Stone),"Receipt locks both offers");
+        t.DayTick=Town.DaySeconds*20-1;
+        t.Tick(.05f);
+        Check(t.OrderPickup(Good.Stone),"Next day");
+        t.Tick(21);
+        Check(t.Available(Good.Plank)==3 && t.Available(Good.Stone)==3 && t.Contract==ContractState.Open,"Reverse order");
+        t.PickupTicks=1;
+        Check(!t.ValidPickup(),"Reject timer on receipt");
+        Console.WriteLine("PASS regional pickup, reserves, cancellation, dawn and recovery");
     }
 
     public static void Run()
@@ -126,6 +176,7 @@ static class RiverCraftChecks
                 planks==ordinary-40 && stone==ordinary,"Only the chosen craft changes timing");
         }
         foreach(var map in Enum.GetValues<Valley>()) Opening(map);
+        Orders(Copy(t));
         var mill=Copy(t);
         Check(mill.AdoptCraft(RegionalCraft.Millwrights) && t.AdoptCraft(RegionalCraft.Stonecutters),"Both trades available");
         Check(!t.AdoptCraft(RegionalCraft.Millwrights) && t.ValidStudy(),"One choice today");

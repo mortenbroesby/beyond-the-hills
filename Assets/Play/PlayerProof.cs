@@ -694,6 +694,58 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckOffers(int step)
+        {
+            if(step<=5) return CheckRiverCraft(step);
+            switch(step)
+            {
+                case 6:
+                    Map();
+                    town.SetStock(Good.Plank,6);
+                    town.SetStock(Good.Bread,12);
+                    ShowPost();
+                    GuestAction("Offers");
+                    Shot("Offers");
+                    break;
+                case 7:
+                    GuestAction("Offer 2 planks for 1 stone");
+                    GuestAction("Cancel pickup");
+                    if(town.PickupWaiting || town.Available(Good.Plank)!=6) throw new Exception("Withdraw pickup");
+                    GuestAction("Offer 2 planks for 1 stone");
+                    if(!town.PickupWaiting || !Save()) throw new Exception("Promise");
+                    Shot("Promised");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    town.SetStock(Good.Bread,0);
+                    Advance(26);
+                    ShowPost();
+                    GuestAction("Offers");
+                    if(!town.PickupWaiting || town.PickupTicks!=0) throw new Exception("Local needs first");
+                    Shot("Waiting");
+                    break;
+                case 9:
+                    Map();
+                    town.SetStock(Good.Bread,12);
+                    Advance(1);
+                    ShowPost();
+                    GuestAction("Offers");
+                    if(town.PickupDay!=town.Day || !Save()) throw new Exception("Pickup");
+                    Shot("Receipt");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    ShowPost();
+                    RefreshScreen();
+                    if(!town.GuidingHero || town.PickupDay!=town.Day || hitLayer.Q<ScreenAction>("Offers")!=null)
+                        throw new Exception("Personal post");
+                    Shot("Personal");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRiverCraft(int step)
         {
             switch(step)
@@ -1186,6 +1238,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "offers" => (0,11),
                 "rivercraft" => (0,7),
                 "bridgegain" => (0,5),
                 "access" => (0,3),
@@ -1357,6 +1410,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "offers" => CheckOffers(frame),
                     "rivercraft" => CheckRiverCraft(frame),
                     "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),

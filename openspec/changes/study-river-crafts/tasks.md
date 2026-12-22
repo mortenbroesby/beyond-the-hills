@@ -4,7 +4,7 @@
 - [x] 1.2 Implement regional research and explicit choice. Compare timings and delivered goods across matched branches.
 - [x] 1.3 Check the Adventure map, Trades, confirmed benefit, day lock and Runa handoff at desktop and phone sizes.
 - [x] 1.4 Run simulation, Lab comparisons, OpenSpec and record roadmap evidence.
-- [ ] 1.5 Verify review and automatic public release.
+- [x] 1.5 Verified [review and public desktop and phone layouts](https://github.com/mortenbroesby/beyond-the-hills/pull/173) on v198, 2ae801f.
 - [x] 1.6 Confirm a legal crossing suggestion on the expanded Meadow opening and preserve blocked feedback.
 
 ## Stage 7a trial

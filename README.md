@@ -225,6 +225,12 @@ Staff the House of Learning for **Workshop practice → Handcarts → River craf
 
 The craft applies to new batches across the village. It stays active until you switch. [Change it from the next dawn](captures/Economy/RiverActive.png). Neither craft changes walking, costs or yield. If the sawmill waits for logs most of the day, a closer woodcutter may help more.
 
+### Regional offers
+
+After choosing a river craft, open **Village → More → Trading post → Offers**. Short of stone for a new building? [Offer two spare planks for one stone](captures/Economy/RegionalOffers.png). A quarry village can trade two stone for one plank instead. Both routes require two stored suppers, spare goods after building and timber commitments, and room for the import.
+
+The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
+
 ### Four village trades
 
 Use the [Trades tab](captures/Economy/RiverChoice.png) for Joinery, Hospitality and River crafts. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.

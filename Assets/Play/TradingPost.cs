@@ -6,7 +6,7 @@ namespace Hills
     {
         string postReceipt="";
         int noticeDay;
-        bool surveyPage,orePage;
+        bool surveyPage,orePage,merchantPage;
 
         bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
         {
@@ -182,6 +182,7 @@ namespace Hills
 
         void ShowPost(bool ores=false)
         {
+            merchantPage=false;
             orePage=ores;
             Deselect();
             postReceipt="";
@@ -215,6 +216,47 @@ namespace Hills
             if(!Save()) postReceipt="Trade made · Could not save";
         }
 
+        void MerchantCard(float x,float y)
+        {
+            bool waiting=town.PickupWaiting, paid=town.PickupDay==town.Day;
+            string region=town.RiverSource<0 ? "Across the river" : Town.Places[town.RiverSource].Name;
+            Label(x,y+100,336,32,region,22,true,Gold);
+            Label(x,y+133,336,28,"One hall pickup per day  ·  24 s",16);
+            Inset(new Rect(x+10,y+171,316,89),Pine);
+            var left=town.Projects().Left;
+            Label(x,y+174,336,26,"After building commitments",16,true,Gold);
+            Label(x,y+200,336,28,$"{Mathf.Max(0,left.Planks)} spare planks   ·   {Mathf.Max(0,left.Stone)} spare stone",16);
+            Label(x,y+228,336,26,$"{town.StoredSuppers} suppers stored   ·   Need 2",15);
+            string Deal(Good good) => good==Good.Plank ? "2 planks for 1 stone" : "2 stone for 1 plank";
+            if(waiting || paid)
+            {
+                string receipt=town.Pickup==Good.Plank ? "−2 planks   ·   +1 stone" : "−2 stone   ·   +1 plank";
+                Label(x,y+275,336,34,paid ? receipt : "Promised  ·  "+Deal(town.Pickup),17,true,Gold);
+                string issue=town.PickupIssue(town.Pickup);
+                Label(x,y+312,336,31,paid ? "New offers at dawn" : town.PickupTicks>0 ?
+                    $"Merchant arrives in {SimulationClock.NormalSeconds(town.PickupTicks)} s" : "Merchant at the hall",17);
+                Label(x,y+349,336,35,paid ? "See today’s trade in Goods" :
+                    issue!="" ? issue : "Local needs come first",16,true,Gold);
+                if(waiting && Button(x+12,y+399,312,"Cancel pickup",size:17) && town.CancelPickup())
+                    postReceipt=Save() ? "Cancelled · No goods taken" : "Cancelled · Could not save";
+            }
+            else
+            {
+                void Offer(Good good,float row)
+                {
+                    string issue=town.PickupIssue(good);
+                    ItemPicture(new PackSlot {Good=good,Count=2},x+16,row+5,34);
+                    if(Button(x+58,row,266,"Offer "+Deal(good),true,issue=="",16) && town.OrderPickup(good))
+                        postReceipt=Save() ? "" : "Ordered · Could not save";
+                    Label(x+8,row+45,320,29,issue=="" ? "Available" : issue,15,true,Gold);
+                }
+                Offer(Good.Plank,y+277);
+                Offer(Good.Stone,y+363);
+            }
+            Label(x,y+450,336,27,postReceipt!="" ? postReceipt : town.RiverCraft==RegionalCraft.None ?
+                "Knowledge → Trades → River crafts" : paid ? "One exchange completed today" : "Cancel any time before pickup",15);
+        }
+
         void TradingPost()
         {
             float height=noticeDay==0 && !surveyPage ? Mathf.Min(H,526) : 482;
@@ -226,12 +268,26 @@ namespace Hills
             bool here=town.AtPost;
             int hero=town.Adventurer;
             bool unlocked=town.TrustedCourier;
-            bool stores=noticeDay==0 && !surveyPage;
-            if(Tab(x+8,y+48,73,"Stores",stores && !orePage)) { ShowPost(); return; }
-            if(Tab(x+84,y+48,61,"Ores",stores && orePage)) { ShowPost(true); return; }
-            if(Tab(x+148,y+48,99,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
-            if(unlocked && Tab(x+250,y+48,78,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
-            { ReadTrail(); return; }
+            bool offers=overview && merchantPage;
+            bool stores=noticeDay==0 && !surveyPage && !offers;
+            if(overview)
+            {
+                if(Tab(x+6,y+48,60,"Stores",stores && !orePage)) { ShowPost(); return; }
+                if(Tab(x+67,y+48,48,"Ores",stores && orePage)) { ShowPost(true); return; }
+                if(Tab(x+116,y+48,84,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+                if(Tab(x+201,y+48,61,"Offers",offers)) { ShowPost(); merchantPage=true; return; }
+                if(unlocked && Tab(x+263,y+48,68,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
+                { ReadTrail(); return; }
+            }
+            else
+            {
+                if(Tab(x+8,y+48,73,"Stores",stores && !orePage)) { ShowPost(); return; }
+                if(Tab(x+84,y+48,61,"Ores",stores && orePage)) { ShowPost(true); return; }
+                if(Tab(x+148,y+48,99,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+                if(unlocked && Tab(x+250,y+48,78,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
+                { ReadTrail(); return; }
+            }
+            if(offers) { MerchantCard(x,y); return; }
             if(surveyPage) { SurveyCard(x,y); return; }
             if(noticeDay!=0) { ContractCard(x,y); return; }
             int first=orePage ? (int)Good.Copper : 1;
