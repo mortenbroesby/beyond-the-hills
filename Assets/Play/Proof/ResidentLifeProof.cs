@@ -283,6 +283,12 @@ namespace Hills
                 case 2:
                     GuestAction("Suppers");
                     if(town.WorkSaving(town.Workers[0])!=15) throw new Exception("Staple meal");
+                    GuestAction("Work · "+town.Workers[0].Name);
+                    GuestAction("Explore Joinery  ›");
+                    if(panel!=Panel.Knowledge || inspected!=Study.Joinery || town.Learned(Study.Joinery))
+                        throw new Exception("View only Joinery");
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
                     Shot("Staple");
                     break;
                 case 3:
@@ -302,6 +308,12 @@ namespace Hills
                     break;
                 case 4:
                     GuestAction("Next");
+                    GuestAction("Comfort");
+                    GuestAction("Work · "+town.Workers[4].Name);
+                    if(benefitWorker!=town.Workers[4]) throw new Exception("Wrong diner");
+                    GuestAction("Back to comfort");
+                    if(page!=1 || !showComfort || benefitWorker!=null) throw new Exception("Comfort return");
+                    GuestAction("Meals");
                     Shot("Neighbours");
                     break;
                 case 5:
@@ -316,12 +328,59 @@ namespace Hills
                     Shot("Personal");
                     break;
                 case 6:
+                    GuestAction("Work · "+town.Workers[0].Name);
+                    if(benefitWorker==null || hitLayer.Q<ScreenAction>("Explore Joinery  ›")!=null)
+                        throw new Exception("Personal work details");
+                    GuestAction("Back to meals");
+                    Map();
+                    Village();
+                    var diner=town.Workers.Find(w=>town.WorkSaving(w)==25);
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    if(town.Workers.IndexOf(diner)>=4) GuestAction("Next");
+                    GuestAction("Work · "+diner.Name);
+                    Shot("WorkTime");
+                    break;
+                case 7:
+                    var home=town.HomeOf(benefitWorker);
+                    home.Furnished=true;
+                    RefreshScreen();
+                    GuestAction("Explore fish smoking  ›");
+                    if(panel!=Panel.Knowledge || inspected!=Study.Smoking) throw new Exception("Smoking route");
+                    home.Furnished=false;
                     Map();
                     town.Day++;
                     Supper(4);
                     town.Day++;
                     Supper(4);
                     if(town.Workers.Exists(w=>town.WorkSaving(w)>15)) throw new Exception("Return to bread");
+                    break;
+                case 8:
+                    SeedStudy(Study.Sawing);
+                    SeedStudy(Study.Joinery);
+                    town.RegisterSite(new Site {Kind=Kind.Carpenter,X=3,Z=0,Complete=true});
+                    var shop=town.Sites[town.Sites.Count-1];
+                    var neighbour=town.Workers[0];
+                    int boards=town.Available(Good.Plank);
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    GuestAction("Work · "+neighbour.Name);
+                    GuestAction("View "+SiteName(shop)+"  ›");
+                    if(panel!=Panel.Map || town.Sites[site]!=shop ||
+                        town.Sites.FindAll(town.NeedsFurniture)[furnitureTarget]!=town.HomeOf(neighbour) ||
+                        town.Available(Good.Plank)!=boards) throw new Exception("View home without ordering");
+                    Shot("Carpenter");
+                    break;
+                case 9:
+                    difficulty=Difficulty.Normal;
+                    BeginVillageProof();
+                    int stock=town.Available(Good.Plank);
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    GuestAction("Work · "+town.Workers[0].Name);
+                    GuestAction("View village hall  ›");
+                    if(panel!=Panel.Construct || town.HallReady || !town.Sites[0].Suspended ||
+                        town.Available(Good.Plank)!=stock) throw new Exception("Camp preview");
                     break;
             }
             return ProofAction.Hold;

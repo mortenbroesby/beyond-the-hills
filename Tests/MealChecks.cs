@@ -58,6 +58,23 @@ static class MealChecks
         Console.WriteLine($"First plank ticks · bread {plain}, varied {fresh}, varied and smoked {smoked}");
         Check(plain>fresh && fresh>smoked && varied.LastSupper==basic.LastSupper &&
             preserved.Workers.Take(8).All(w=>preserved.WorkSaving(w)==25),"Equal food, different work");
+        var rich=Copy(preserved);
+        foreach(var house in rich.Sites.Where(s=>s.Kind==Kind.Cottage)) house.Furnished=true;
+        var worker=rich.Workers[0];
+        var gain=rich.Savings(worker);
+        int comfortable=FirstPlanks(rich);
+        Check(gain.Basic==15 && gain.Variety==5 && gain.Smoked==5 && gain.Furniture==5 &&
+            gain.Total==30 && rich.JoineryTicks(worker)==84 && comfortable<smoked,"Comfort shortens work");
+        var ordinary=Copy(rich);
+        foreach(var house in ordinary.Sites) if(house.Kind==Kind.Cottage) house.Furnished=false;
+        Eat(ordinary,4,4);
+        Eat(ordinary,5,4);
+        int recovered=FirstPlanks(ordinary);
+        Console.WriteLine($"First plank ticks · furnished smoked {comfortable}, back to plain bread {recovered}");
+        Check(ordinary.JoineryTicks(ordinary.Workers[0])==102 && recovered==FirstPlanks(Copy(ordinary)) &&
+            ordinary.Workers.Take(8).All(w=>w.Warnings==0 && ordinary.WorkSaving(w)==15),"Staple recovery");
+        worker.MissedMeals=1;
+        Check(rich.Savings(worker).Total==0 && rich.JoineryTicks(worker)==120,"Paused work benefits");
         var reload=Copy(varied);
         foreach(var v in new[]{varied,reload})
         {

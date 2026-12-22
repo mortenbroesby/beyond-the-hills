@@ -170,6 +170,7 @@ namespace Hills
         void Open(Panel p)
         {
             requested=default;
+            benefitWorker=null;
             choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
@@ -218,6 +219,7 @@ namespace Hills
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
             if(panel==Panel.Suppers)
             {
+                if(benefitWorker!=null) { benefitWorker=null; return; }
                 int group=page/2;
                 Open(Panel.Daily);
                 page=group==0 ? 0 : group+1;

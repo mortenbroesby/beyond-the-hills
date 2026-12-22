@@ -18,6 +18,9 @@ namespace Hills
         static bool CanFit(Site s,bool bunks) => s.Complete && !s.Suspended && (bunks ?
             s.Kind==Kind.Cottage && !s.Bunks : (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !s.Furnished);
 
+        public const int NewSetTicks=120;
+        public int JoineryTicks(Worker w) => VillageWork(w,NewSetTicks);
+
         public bool NeedsFurniture(Site s) => CanFit(s,false) && !Workers.Exists(w=>ForHouse(w,s));
 
         public string BunkIssue(int target) => BunkIssue(target,out _);
@@ -68,7 +71,7 @@ namespace Hills
             w.PickupZ=Sites[target].Z;
             w.SiteIndex=index;
             w.Revision=-1;
-            w.Timer=w.SalvagedSet ? 0 : VillageWork(w,120);
+            w.Timer=w.SalvagedSet ? 0 : JoineryTicks(w);
             w.Task=w.SalvagedSet ? Work.DeliverFurniture : Work.Joinery;
             Sites[index].Status=w.Status=w.SalvagedSet?"Delivering recovered set":"Bringing a plank";
             return true;

@@ -2133,7 +2133,7 @@ namespace Hills
                 "hall" => (0,10),
                 "pacing" => (0,9),
                 "hearth" => (0,10),
-                "meals" => (0,7),
+                "meals" => (0,9),
                 "frost" => (0,8),
                 "firewood" => (0,6),
                 "winter" => (0,10),
