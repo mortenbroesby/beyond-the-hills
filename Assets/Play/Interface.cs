@@ -122,6 +122,7 @@ namespace Hills
         }
 
         bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
+        bool bridgeForHomes;
         int bridgeRow,bridgeRevision,bridgeLead=-1;
         int BridgeDestination => town.Bridges.Count>0 ? -1 : bridgeLead>=0 ? bridgeLead : town.RiverDestination;
         string bridgeAdvice,bridgeDetail;
@@ -158,10 +159,15 @@ namespace Hills
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
-                int lead=BridgeDestination;
+                int lead=bridgeForHomes ? -1 : BridgeDestination;
                 bool compare=issue==null || (lead>=0 && target.HasValue && town.BridgeSiteIssue(target.Value.y)==null);
                 float extra=compare ? 25 : 0;
-                if(compare) CompareBridge(target.Value.y);
+                if(compare && bridgeForHomes)
+                {
+                    bridgeAdvice="Look for level ground across the river";
+                    bridgeDetail="The mayor checks for sites after delivery.";
+                }
+                else if(compare) CompareBridge(target.Value.y);
                 if(lead>=0) extra+=50;
                 PanelSurface(new Rect(x,y-60-extra,370,116+extra));
                 Label(x,y-57-extra,370,27,"Bridge · 1 plank",18,true,Gold);
@@ -178,7 +184,7 @@ namespace Hills
                 if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
                 if(Button(x+221,y+4,143,bridgeLead>=0 ? "Back to atlas" : "Cancel"))
                 {
-                    if(bridgeLead<0) Map();
+                    if(bridgeLead<0) Back();
                     else ReturnToAdventure();
                 }
                 return;

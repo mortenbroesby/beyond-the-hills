@@ -53,6 +53,39 @@ namespace Hills
             return site;
         }
 
+        public static Town SpaceValley()
+        {
+            // Starting-bank layout from the seed 7 Crown growth comparison.
+            var t=NewValley(7,Valley.Crown,Difficulty.Easy);
+            t.ReleaseControl();
+            t.Bridges.Clear();
+            t.Mode=Difficulty.Normal;
+            t.PackedSupper=false;
+            t.Day=20;
+            t.Reveal(0,0,15);
+            foreach(var w in t.Workers) w.OffsetX=w.OffsetZ=0;
+            t.DayTick=1200;
+            t.SquareOpen=true;
+            t.Recipe=true;
+            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
+            t.TrialWorkshop(Kind.Woodcutter,-5,5);
+            t.TrialWorkshop(Kind.Sawmill,-5,-5);
+            t.TrialWorkshop(Kind.Farm,-5,0);
+            t.TrialWorkshop(Kind.Quarry,0,-4);
+            t.TrialWorkshop(Kind.Windmill,2,3);
+            t.TrialWorkshop(Kind.Bakery,-2,5);
+            foreach(var (x,z) in new[]{(1,6),(-4,9),(-4,-9),(-8,-9),(-8,9),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
+                t.TrialWorkshop(Kind.Cottage,x,z);
+            t.FillHomes();
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            t.SpaceWorkers(true);
+            t.SetStock(Good.Plank,12);
+            t.SetStock(Good.Bread,32);
+            t.SetBedGoal(32);
+            t.OpenDay();
+            return t;
+        }
+
         public static Town FishingValley(Valley map=Valley.Crown)
         {
             var t=NewValley(7,map,Difficulty.Easy);

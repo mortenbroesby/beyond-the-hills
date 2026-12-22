@@ -32,7 +32,7 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast }
+        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space }
         Trial trial;
         bool temporary;
         static Trial TrialLink(string url)
@@ -43,6 +43,7 @@ namespace Hills
                 "?playtest=winter"=>Trial.Winter,
                 "?playtest=hall"=>Trial.Hall,
                 "?playtest=crossing"=>Trial.Crossing,
+                "?playtest=space"=>Trial.Space,
                 "?playtest=river"=>Trial.River,
                 "?playtest=coast"=>Trial.Coast,
                 "?playtest=joinery"=>Trial.Joinery,
@@ -176,6 +177,7 @@ namespace Hills
             benefitWorker=null;
             choosingWork=false;
             draggingList=draggingThumb=false;
+            if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
             if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();
@@ -221,6 +223,7 @@ namespace Hills
             if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
+            if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
             if(panel==Panel.Suppers)
             {
@@ -391,10 +394,11 @@ namespace Hills
             world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing),planFacing);
         }
 
-        void BridgeMode(int lead=-1)
+        void BridgeMode(int lead=-1,bool homes=false)
         {
             Map(); Deselect();
             tool=Tool.Bridge;
+            bridgeForHomes=homes;
             bridgeLead=lead;
             bridgeAdvice=null;
             int row=town.SuggestBridge();

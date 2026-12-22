@@ -50,6 +50,9 @@ namespace Hills
 
         static readonly int[] bedGoals={12,16,24,32};
 
+        // Reports pause play. Search once on entry or a change of goal.
+        HousingSpace growthSpace;
+
         string WelcomeAdvice(int beds,int planned)
         {
             if(town.Villagers==town.Capacity) return "Village full · keep a supper in reserve.";
@@ -65,6 +68,8 @@ namespace Hills
             if(!town.Planning) return "Place a cottage for the next guest.";
             if(beds<town.Villagers) return "Mayor houses current neighbours first.";
             if(beds>=town.BedGoal) return "Raise the goal for another home.";
+            if(growthSpace==HousingSpace.Building) return "Wait for the new crossing.";
+            if(growthSpace!=HousingSpace.None) return "No clear cottage site nearby.";
             return town.CanExpand ? "Mayor plans homes after workshops." :
                 $"Store a supper for {Min(beds+2,town.BedGoal)} first.";
         }
@@ -79,7 +84,10 @@ namespace Hills
             {
                 int target=bedGoals[i];
                 if(Button(x+i*slot,y+76,slot-6,target.ToString(),goal==target,!Personal,18))
-                    town.SetBedGoal(target);
+                {
+                    if(town.SetBedGoal(target)) growthSpace=town.GrowthSpace();
+                    return;
+                }
             }
             Rule(x,y+136,width);
             if(goal==0)
@@ -98,23 +106,37 @@ namespace Hills
                 var skill=town.GrowthStudy();
                 int seconds=SimulationClock.NormalSeconds(town.RemainingStudy(skill));
                 Rule(x,y+204,width);
-                Label(x,y+209,width,26,seconds==0 ? StudyName(skill)+" learned" :
-                    $"1 scholar · {seconds} s left at school (1×)",15,true,Gold);
-                Label(x,y+235,width,26,skill switch {
-                    Study.Milling=>"Windmill · "+MillingRate,
-                    Study.Joinery=>"Carpenter · bunks add 2 beds",
-                    Study.Handcarts=>"Hauling post · Hall first for logs",
-                    _=>"Tavern · 2 guests share a spare loaf"},15);
+                if(growthSpace==HousingSpace.Bridge && !Personal)
+                {
+                    if(Button(x,y+210,width,"Preview bridge · 1 plank",true,size:16,h:48))
+                    { BridgeMode(homes:true); return; }
+                }
+                else
+                {
+                    Label(x,y+209,width,26,seconds==0 ? StudyName(skill)+" learned" :
+                        $"1 scholar · {seconds} s left at school (1×)",15,true,Gold);
+                    Label(x,y+235,width,26,skill switch {
+                        Study.Milling=>"Windmill · "+MillingRate,
+                        Study.Joinery=>"Carpenter · bunks add 2 beds",
+                        Study.Handcarts=>"Hauling post · Hall first for logs",
+                        _=>"Tavern · 2 guests share a spare loaf"},15);
+                }
                 float half=(width-6)/2;
                 if(Button(x,y+266,half,"Bread report",gap>0,size:15,h:52))
                 { OpenBread(); breadOrigin=Panel.Growth; return; }
                 if(Button(x+half+6,y+266,half,"Explore\n"+StudyName(skill),size:15,h:52))
                 { OpenKnowledge(); inspected=skill; return; }
             }
-            Label(x,y+323,width,35,town.Planning ? "Mayor plans homes. You welcome guests." :
-                "You place cottages and welcome guests.",15);
+            Label(x,y+323,width,35,growthSpace switch {
+                HousingSpace.Bridge=>"The far bank may have room for homes.",
+                HousingSpace.Explore=>"Scout level ground or add bunks.",
+                HousingSpace.Building=>"The mayor can check again after delivery.",
+                _=>town.Planning ? "Mayor plans homes. You welcome guests." :
+                    "You place cottages and welcome guests."
+            },15);
             if(Button(x,y+371,(width-6)/2,"Back",size:16)) { Back(); return; }
-            if(Button(x+(width+6)/2,y+371,(width-6)/2,"Clear goal",false,goal>0 && !Personal,16)) town.SetBedGoal(0);
+            if(Button(x+(width+6)/2,y+371,(width-6)/2,"Clear goal",false,goal>0 && !Personal,16))
+            { town.SetBedGoal(0); growthSpace=HousingSpace.None; }
         }
 
         const int HeatPage=5, ReadinessPage=6; // Pages 2–4 hold additional diners.

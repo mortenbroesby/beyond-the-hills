@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    public enum HousingSpace { None, Bridge, Building, Explore }
+
     public partial class Town
     {
         public int LayoutSeed, PlanningRound;
@@ -42,8 +44,21 @@ namespace Hills
             }
         }
 
-        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder()
+        public HousingSpace GrowthSpace()
         {
+            if(!Planning || Beds!=Villagers || !CanExpand || PlannedBeds()>0) return HousingSpace.None;
+            var order=NextOrder(out bool noYard);
+            if(!noYard || order.Project!=Kind.Cottage) return HousingSpace.None;
+            if(BridgeBuilder!=null) return HousingSpace.Building;
+            return Bridges.Count==0 && BridgeSiteIssue(SuggestBridge())==null ?
+                HousingSpace.Bridge : HousingSpace.Explore;
+        }
+
+        public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder() => NextOrder(out _);
+
+        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder(out bool noYard)
+        {
+            noYard=false;
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning is paused. Current jobs continue.");
             if (Steward < 0) return (Kind.Hall,-1,0,0,false,"You decide what to build and when.");
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
@@ -70,7 +85,8 @@ namespace Hills
             bool winterHomes=choice.Project==Kind.Cottage && HeatingTrial && Beds>=8;
             var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward,
                 winterHomes ? Sheltered : null);
-            if (!yard.HasValue)
+            noYard=!yard.HasValue;
+            if (noYard)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
         }

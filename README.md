@@ -420,6 +420,10 @@ Build the square at the hall. In Village, open **Meals and homes → Families �
 | 24 | Handcarts · 72 s | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
 | 32 | Hospitality · 168 s | Furnish a tavern and invite two free neighbours to share one spare loaf. Guests get a work bonus until supper. Runa can lead a toast. |
 
+[Try expansion on Stone Crown](https://beyond-the-hills.vercel.app/?playtest=space). Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about a minute at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
+
+A [crossing](captures/Economy/CottageBridge.png) lets the mayor look for homes across the river. Each cottage still needs discovered, level ground and clear access. If the far bank is already open or there is no suitable crossing, explore for more ground or use a carpenter to fit bunks.
+
 Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. The family trial is optional and separate.
 
 Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.
