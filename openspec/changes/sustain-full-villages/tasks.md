@@ -2,13 +2,15 @@
 - [x] 1.1 Exercise both planning paths from an ordinary start and characterize the first winter.
 - [x] 1.2 Compare player orders on matched saves and verify every winter supper and replay.
 - [x] 1.3 Run the simulation suite, validate OpenSpec and record evidence, limitations and the next owner decision in the economy roadmap.
-- [ ] 1.4 Verify review, remote main and automatic release.
+- [x] 1.4 Verify review, remote main and automatic release. [#197](https://github.com/mortenbroesby/beyond-the-hills/pull/197) reached v222.
 
 ## 2. Prepare deliveries
 - [x] 2.1 Check the staffing boundary and update Winter fires with remaining coverage and explicit preparation.
 - [x] 2.2 Verify personal and Village controls on desktop and phone layouts, replay, and Village Lab comparisons.
 
-## Evidence
+## Evidence at v222
+
+For the later shelter preference see [the matched follow-up](../shelter-expansion-homes/tasks.md).
 
 Run `dotnet run --project Tests -c Release -- --full-winter`. Normal River Meadow, seed 7, full-length first year. Invite at the square with a 32-bed goal. Manual orders add a second bakery at 24. Interrupt shared hauling in autumn after reaching 32. On day 42 compare each save with one shared hauler restored in Winter fires. Count all 14 winter suppers and compare serialized replay at spring.
 

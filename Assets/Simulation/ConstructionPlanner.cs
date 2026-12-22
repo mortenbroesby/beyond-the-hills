@@ -67,7 +67,9 @@ namespace Hills
             if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
 
             int spacing = Definition.Spacing+1;
-            var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward);
+            bool winterHomes=choice.Project==Kind.Cottage && HeatingTrial && Beds>=8;
+            var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward,
+                winterHomes ? Sheltered : null);
             if (!yard.HasValue)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
@@ -217,7 +219,7 @@ namespace Hills
         }
 
         public (int X, int Z)? FindYard(Kind kind, int spacing, IReadOnlyList<Site> sites,
-            Func<Kind,int,int,bool> clear)
+            Func<Kind,int,int,bool> clear, Func<int,int,bool> sheltered=null)
         {
             // Prefer shorter supply trips for the bread chain. A bakery gives up
             // its last gap only when it saves at least four steps from the hall.
@@ -245,6 +247,10 @@ namespace Hills
                             shortfall=Math.Max(shortfall,preferred-distance);
                         }
                         int cost=ring+gapCost*shortfall;
+                        if(cost>bestCost) continue;
+                        // A cottage four tiles from the hall costs 4 + 2×3.
+                        // Let it beat an exposed site at six, keeping a tile of garden.
+                        if(sheltered!=null && (shortfall>2 || !sheltered(x,z))) cost+=5;
                         if(cost>bestCost) continue;
                         uint rank=Preference((x+34+(z+34)*69)*8+(int)kind);
                         if(cost==bestCost && rank>=tie) continue;

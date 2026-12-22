@@ -1,0 +1,5 @@
+# Compare like-for-like growth
+
+Start Normal at 09:00, open the square, enable winter fires and set a 32-bed goal. Welcome available adults when eligible. Record population, day, shelter, heating demand, meals and gate access before the first winter for seeds 7 and 17 on every valley. Run the same script before and after the planner change. Report incomplete villages separately.
+
+Only consider shelter when winter fires are enabled and the initial eight beds are built. Reuse known ridge and completed neighbour checks. Limit the preference to nearby sites with at least one tile between building centres beyond the minimum parcel spacing. Keep existing legal sites available as fallback, including tightly constrained ones. Preserve the deterministic rank, construction clock, workshop preferences and all hard placement checks. Do not change calendar, resource rules or player placements. Reject the trial if it creates blocked access or reduces house capacity in the comparison. Recheck the full winter comparison with and without deliveries and retain historical baseline evidence.

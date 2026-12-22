@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--shelter-growth")) { WinterChecks.ShelterGrowth(); return; }
 if(args.Contains("--full-winter")) { WinterChecks.FullVillage(); return; }
 if(args.Contains("--banks")) { FishingBankChecks.Run(); return; }
 if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }

@@ -59,6 +59,15 @@ static class SettlementChecks
             Check(planner.FindYard(project,6,sites,(_,x,z)=>z==0 && x>=4 && x<=6)==(expected,0),
                 $"Short bread routes preserve ordinary spacing for other workshops ({project})");
         }
+        bool Options(Kind kind,int x,int z) => z==0 && (x==4 || x==6);
+        Check(planner.FindYard(Kind.Cottage,6,sites,Options)==(6,0),"Default garden");
+        Check(planner.FindYard(Kind.Cottage,6,sites,Options,(x,z)=>x==4)==(4,0),"Sheltered garden");
+        Check(planner.FindYard(Kind.Cottage,6,sites,(_,x,z)=>z==0 && (x==3 || x==6),(x,z)=>x==3)==(6,0),
+            "No bonus for touching walls");
+        Check(planner.FindYard(Kind.Cottage,6,sites,(_,x,z)=>z==0 && (x==6 || x==12),(x,z)=>x==12)==(6,0),
+            "Do not chase distant shelter");
+        Check(planner.FindYard(Kind.Cottage,6,sites,(_,x,z)=>x==6 && z==0,(x,z)=>x==4)==(6,0),
+            "An exposed legal site still wins over blocked shelter");
         sites[1].Suspended = true;
         var paused = planner.Choose(sites, 0, 8, 1);
         Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
