@@ -39,6 +39,90 @@ static class WinterChecks
         return (t,full,missed);
     }
 
+    public static void SpaceTrial()
+    {
+        var t=Town.SpaceValley();
+        var hidden=Copy(t);
+        Array.Clear(hidden.Discovered);
+        Check(hidden.GrowthSpace()==HousingSpace.Explore,"No crossing on unexplored water");
+        Check(t.ValidHomes() && t.ValidSquare() && t.ValidEconomy() && t.GrowthSpace()==HousingSpace.Bridge,"Stalled trial");
+        Check(t.BuildBridge(t.SuggestBridge()),"Confirm crossing");
+        t=Copy(t);
+        int elapsed=0;
+        while(elapsed<240 && t.Beds==20) { t.Tick(1); elapsed++; }
+        Console.WriteLine($"Space trial reached {t.Beds} beds after {elapsed} simulation seconds");
+        Check(t.Bridges.Count==1 && t.Beds>20 && t.Villagers==20,"Real expansion without automatic invitations");
+    }
+
+    public static void CottageSpace()
+    {
+        foreach(int seed in new[]{7,17})
+        {
+            var (t,_,_)=Expand(seed,Valley.Crown,true,false);
+            Console.WriteLine($"{seed} day {t.Day} {t.Villagers}/{t.Beds} {t.NextOrder().Detail}");
+            for(int f=0;f<4;f++)
+            {
+                int clear=0;
+                for(int z=-33;z<=33;z++)
+                    for(int x=-33;x<=33;x++)
+                        if(t.CanPlace(Kind.Cottage,x,z,f)) clear++;
+                Check(clear==0,"No quick rotation on day 42");
+            }
+            Check(t.GrowthSpace()==HousingSpace.Bridge,"Preview even when waiting for a worker");
+            if(t.BridgeIssue(t.CrossingZ)!=null) Check(!t.BuildBridge(t.CrossingZ),"Respect unavailable crew");
+            for(int i=0;i<120 && t.BridgeIssue(t.CrossingZ)!=null;i++) t.Tick(1);
+            var state=JsonSerializer.Serialize(t,Fields);
+            Check(t.GrowthSpace()==HousingSpace.Bridge && t.SuggestBridge()==t.CrossingZ &&
+                JsonSerializer.Serialize(t,Fields)==state,"Preview only");
+            var changed=Copy(t);
+            changed.SetBedGoal(0);
+            Check(changed.GrowthSpace()==HousingSpace.None,"Clear goal");
+            changed.SetBedGoal(32);
+            changed.SetStock(Good.Bread,0);
+            Check(changed.GrowthSpace()==HousingSpace.None,"Food takes priority");
+            changed=Copy(t);
+            changed.SetPlanning(false);
+            Check(changed.GrowthSpace()==HousingSpace.None,"Manual placement");
+            foreach(string route in new[]{"wait","bridge","scout"})
+            {
+                var a=Copy(t);
+                if(route!="wait")
+                {
+                    int stock=a.Available(Good.Plank);
+                    Check(a.BuildBridge(a.SuggestBridge()) && a.Available(Good.Plank)==stock-1 &&
+                        a.GrowthSpace()!=HousingSpace.Bridge,"Order one crossing");
+                    for(int i=0;i<100 && a.Bridges.Count==0;i++) a.Tick(1);
+                    Check(a.Bridges.Count==1 && a.GrowthSpace()!=HousingSpace.Bridge,"Finish crossing");
+                }
+                if(route=="scout")
+                {
+                    Check(a.TakeControl(a.Adventurer),"Guide Runa");
+                    foreach(var (x,z) in new[]{(13,11),(13,-5)})
+                    {
+                        Check(a.MoveTo(x,z)=="","Walk to far bank");
+                        for(int i=0;i<100 && a.HasTarget;i++) a.Tick(1);
+                        var w=a.Workers[a.Adventurer];
+                        Check(w.X==x && w.Z==z,"Reach far bank");
+                    }
+                    a.ReleaseControl();
+                }
+                Check(a.Day==42 && a.DayTick<Town.SupperTick,"Start before supper");
+                int missed=0;
+                while(a.Day<70)
+                {
+                    if(a.DayTick<Town.SupperTick) a.WelcomeVisitor(false);
+                    a.Tick(1);
+                    if(a.DayTick==Town.SupperTick) missed+=a.LastDiners-a.LastSupper;
+                }
+                var hall=a.Sites[0];
+                Check(a.Sites.Skip(1).All(s=>a.TravelTime(hall.GateX,hall.GateZ,s.GateX,s.GateZ)>=0),"Keep doors open");
+                Check(missed==0 && a.ValidSquare() && a.ValidHomes(),"Sustainable expansion");
+                Check(route=="wait" ? a.Beds==20 : a.Beds==32 && a.Villagers>20,"Crossing unlocks more homes");
+                Console.WriteLine($"Route {route} {a.Villagers}/{a.Beds} missed {missed} {a.NextOrder().Detail}");
+            }
+        }
+    }
+
     public static void ShelterGrowth()
     {
         foreach(var map in Enum.GetValues<Valley>())
@@ -333,6 +417,7 @@ static class WinterChecks
 
     public static void Run()
     {
+        SpaceTrial();
         Calendar();
         Deliveries();
         var prepared=Town.WinterValley();

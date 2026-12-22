@@ -51,7 +51,9 @@ namespace Hills
                 int z=CrossingZ+(i%2==0 ? i/2 : -(i+1)/2);
                 if(!Narrow(z) || Bridges.Exists(b=>Math.Abs(b-z)<2)) continue;
                 fallback??=z;
-                if(BridgeIssue(z)==null) return z;
+                // Timber and a free builder apply to every row. Preview the
+                // first legal site even while the crew is occupied.
+                if(BridgeSiteIssue(z)==null) return z;
             }
             return fallback??CrossingZ;
         }
