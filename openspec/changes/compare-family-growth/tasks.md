@@ -4,7 +4,7 @@
 - [x] 1.1a Show the next child in Families and verify missed meals, bed loss, maturity, restore and both player layouts.
 - [x] 1.2 Report meals, arrivals, maturation and blocked beds. Update the roadmap and player guidance.
 - [x] 1.3 Check simulation, Lab and OpenSpec.
-- [ ] 1.4 Verify reviewed main and public build.
+- [x] 1.4 Verify reviewed main and public build. [#185](https://github.com/mortenbroesby/beyond-the-hills/pull/185) shipped in v210.
 
 ## Matched starts
 

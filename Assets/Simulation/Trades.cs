@@ -1,5 +1,7 @@
 namespace Hills
 {
+    public enum Firewood { Covered, Inbound, Space, Source, Crew, Collecting }
+
     public partial class Town
     {
         public int PostIndex => Sites.FindIndex(s=>s.Kind==Kind.HaulingPost);
@@ -184,6 +186,31 @@ namespace Hills
 
         bool NeedsHeatDelivery => HeatingTrial && HallReady && HeatTarget>Available(Good.Log)+InboundLogs() && HallRoom()>0;
 
+        Site HallLogSource()
+        {
+            for(int order=0;order<Sites.Count;order++)
+            {
+                var s=Sites[DeliveryIndex(order)];
+                if(s.Kind==Kind.Woodcutter && s.Complete && !s.Suspended && FreeLogs(s)>0 && GateReachable(s)) return s;
+            }
+            return null;
+        }
+
+        public Firewood FirewoodStatus
+        {
+            get
+            {
+                int gap=HeatTarget-Available(Good.Log);
+                if(gap<=0) return Firewood.Covered;
+                if(gap<=InboundLogs()) return Firewood.Inbound;
+                if(!HallReady || HallRoom()<=0) return Firewood.Space;
+                if(HallLogSource()==null) return Firewood.Source;
+                return Haulers==0 ? Firewood.Crew : Firewood.Collecting;
+            }
+        }
+
+        public bool RestoreFirewoodCrew() => FirewoodStatus==Firewood.Crew && SetHaulers(1);
+
         void DispatchHall()
         {
             if(Haulers==0) return;
@@ -196,14 +223,7 @@ namespace Hills
                 int slot=FreeHaulSlot(w);
                 if(slot==0) continue;
                 if(HallRoom()<=0 || (!post && !NeedsHeatDelivery)) break;
-                Site source=null;
-                for(int order=0;order<Sites.Count;order++)
-                {
-                    var s=Sites[DeliveryIndex(order)];
-                    if(s.Kind!=Kind.Woodcutter || !s.Complete || s.Suspended || FreeLogs(s)<=0 || !GateReachable(s)) continue;
-                    source=s;
-                    break;
-                }
+                var source=HallLogSource();
                 if(source==null) break;
                 w.HaulTrip=slot;
                 w.Task=Work.FetchHall;

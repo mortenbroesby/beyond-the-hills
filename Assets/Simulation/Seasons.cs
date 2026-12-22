@@ -112,12 +112,14 @@ namespace Hills
             return today+(remaining-today*rate)/tomorrow;
         }
 
+        public int SuppersUntilSpring => DaysToChange+(3-(int)CurrentSeason)*SeasonLength-(DayTick>=SupperTick ? 1 : 0);
+
         public readonly struct WinterPlan
         {
             public readonly int Suppers, Fed, Nights, Warm, LoavesMissing, LogsMissing, GrainEstimate;
             internal WinterPlan(Town t,bool nextThree)
             {
-                int remaining=t.DaysToChange+(3-(int)t.CurrentSeason)*t.SeasonLength-(t.DayTick>=SupperTick ? 1 : 0);
+                int remaining=t.SuppersUntilSpring;
                 Suppers=nextThree ? Math.Min(3,remaining) : remaining;
                 Fed=t.RehearseSuppers(t.Villagers,true,Suppers,out LoavesMissing);
                 Nights=Math.Max(0,Suppers-Math.Max(0,remaining-t.SeasonLength));

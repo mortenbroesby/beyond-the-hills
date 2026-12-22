@@ -123,17 +123,20 @@ namespace Hills
 
         void ReadinessReport(float x,float y,float width)
         {
-            bool early=town.CurrentSeason is Season.Spring or Season.Summer;
-            if(early)
+            bool compare=town.SuppersUntilSpring>3;
+            int days=town.SuppersUntilSpring+(town.DayTick>=Town.SupperTick ? 1 : 0);
+            if(compare)
             {
                 float half=(width-6)/2;
                 if(Button(x,y,half,"Next 3 suppers",nextThree,size:16)) nextThree=true;
                 if(Button(x+half+6,y,half,"Until spring",!nextThree,size:16)) nextThree=false;
             }
-            var plan=town.WinterOutlook(early && nextThree);
-            int days=plan.Suppers+(town.DayTick>=Town.SupperTick ? 1 : 0);
-            if(!early) Label(x,y,width,32,days==1 ? "Spring tomorrow" : $"Spring in {days} days",20,true,Gold);
-            Label(x,y+(early?44:33),width,24,$"Stores for {town.Villagers} · No future deliveries",15);
+            else Label(x,y,width,32,days==1 ? "Spring tomorrow" : $"Spring in {days} days",20,true,Gold);
+            var plan=town.WinterOutlook(compare && nextThree);
+            string stock=$"Stores for {town.Villagers} · No future deliveries";
+            if(compare && town.CurrentSeason is Season.Autumn or Season.Winter)
+                stock=$"Stores only · {town.Villagers} diners · Spring in {days} days";
+            Label(x,y+(compare?44:33),width,24,stock,15);
 
             string Logs(int n) => n==1 ? "1 log" : $"{n} logs";
             string Loaves(int n) => n==1 ? "1 loaf" : $"{n} loaves";
@@ -147,7 +150,7 @@ namespace Hills
             }
             Meter(0,plan.Suppers==0 ? "Last supper served" : $"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
                 plan.Fed,plan.Suppers);
-            string fires=!town.HeatingTrial ? "Heat · Trial off" : early && nextThree ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
+            string fires=!town.HeatingTrial ? "Heat · Trial off" : plan.Nights==0 && town.CurrentSeason!=Season.Winter ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
                 town.HeatDemand==0 ? "Heat · No occupied cottages" :
                 $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
             Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
@@ -193,9 +196,19 @@ namespace Hills
             Rule(x,y+127,width);
             Label(x,y+134,width,34,goal>0 ? $"Firewood · {Min(logs,goal)} / {goal} logs" :
                 $"{logs} logs in shared stores",18,true,Gold);
-            Label(x,y+171,width,49,goal>logs ? town.Haulers==0 ? "Assign a hauler to bring logs from a woodcutter." :
-                "Keep a woodcutter running and leave space for logs in storage." :
-                "From autumn, haulers set aside up to three nights before milling.",15);
+            var status=town.FirewoodStatus;
+            if(status==Firewood.Crew && !Personal)
+            {
+                if(Button(x,y+173,width,"Assign 1 shared hauler",true,size:16)) town.RestoreFirewoodCrew();
+            }
+            else Label(x,y+171,width,49,status switch {
+                Firewood.Crew=>"Village needs a hauler to collect logs.",
+                Firewood.Space=>"Make room for logs in shared stores.",
+                Firewood.Source=>"No spare logs at a reachable, active woodcutter.",
+                Firewood.Inbound=>"Haulers have claimed the remaining logs. They still need to arrive.",
+                Firewood.Collecting=>$"Shared haulers · {town.Haulers} · Logs ready to collect",
+                _=>goal>0 ? "Firewood reserve covered." : "From autumn, haulers set aside up to three nights before milling."
+            },15);
             Rule(x,y+227,width);
             Label(x,y+234,width,31,town.LastHeatNeed>0 ?
                 $"Last supper · {town.LastHeatUsed} / {town.LastHeatNeed} logs burned" : "Fires are lit at winter supper",16,true,Gold);
@@ -359,7 +372,7 @@ namespace Hills
                 "Crops survive the cold. Keep tending fields and collect ripe food.",15);
             float third=(width-8)/3;
             if(Button(x,y+366,third,"Daily life",size:15)) page=0;
-            if(Button(x+third+4,y+366,third,"Readiness",true,size:15)) { nextThree=true; page=ReadinessPage; }
+            if(Button(x+third+4,y+366,third,"Readiness",true,size:15)) { nextThree=town.CurrentSeason is Season.Spring or Season.Summer; page=ReadinessPage; }
             if(Button(x+2*third+8,y+366,third,"Winter fires",size:14)) page=HeatPage;
         }
 
