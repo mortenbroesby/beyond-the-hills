@@ -291,11 +291,19 @@ The hut holds the harvest. A hauler collects [waiting baskets](captures/HutPicku
 
 ### Build a crossing
 
+[Try crossing](https://beyond-the-hills.vercel.app/?playtest=crossing) starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
+
+1. Choose **Plan bridge → Build bridge**. Wait for the worker, then **Send hero** to Singing trees. The bridge costs one spare plank and the trip costs one loaf.
+2. Wait for Runa to return. [View study](captures/Economy/AtlasNotes.png) in the map header opens River crafts. Choose **Assign a villager**. The scholar has to reach school and spend 48 seconds studying at 1×.
+3. Choose **Compare crafts**. Check [where the shifts went](captures/Economy/CrossingShifts.png) before choosing. Cutting faster helps a busy quarry more than a mill that spends most of its time waiting for timber. The trade takes effect only after you confirm your choice.
+
+The map shortcut is available to Village until you choose a craft. Use Knowledge → Trades to revisit it. **Settings → Exit trial** discards temporary progress.
+
 Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Leave [one clear tile](captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
 
 The first crossing opens the far bank for scouting and work. Once the hall is ready, open **More → Adventure map**. Pick a [rumour across the river](captures/Economy/ScoutLead.png) and choose **Plan bridge**. Compare the hall round trip at 1× by tapping explored banks. A suitable stretch shows the [walk even while saving a plank](captures/Economy/ScoutSaving.png). The time covers walking both ways from the hall with the proposed deck. Building time, a different starting point or a changed route can affect the actual journey.
 
-**Back to atlas** returns to the same lead. [Build bridge](captures/Economy/ScoutGrove.png) spends one plank. When it opens, choose the lead again and send a scout separately. The provision pays for the expedition. Bring the first find home to unlock the discovery needed for [river crafts](#river-crafts).
+**Back to atlas** returns to the same lead. [Build bridge](captures/Economy/ScoutGrove.png) spends one plank. When ordered from the adventure map, [the selected lead stays open](captures/Economy/AtlasBuilding.png) while the worker builds. Send a scout separately once the bridge opens. The provision pays for the expedition. Bring the first find home to unlock the discovery needed for [river crafts](#river-crafts).
 
 For a second span, tap different stretches to compare the [largest saving](captures/Economy/BridgeSaving.png) on a round trip between the hall and a far bank building or foundation. The estimate covers walking at 1×. It excludes delays, work and the time to build the bridge. If no existing trip improves, you can still build for future expansion.
 

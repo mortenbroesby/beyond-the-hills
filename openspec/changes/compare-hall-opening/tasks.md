@@ -4,7 +4,7 @@
 - [x] 1.2 Present both choices and prepare the isolated valley.
 - [x] 1.3 Check both layouts, restore, Runa and existing trials.
 - [x] 1.4 Validate OpenSpec, simulation and Lab and update the roadmap.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#191](https://github.com/mortenbroesby/beyond-the-hills/pull/191) shipped in v216.
 - [ ] 1.6 Owner evaluates the choice, opening benefit and project direction.
 
 ## Verification

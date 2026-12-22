@@ -179,11 +179,7 @@ namespace Hills
                 if(Button(x+221,y+4,143,bridgeLead>=0 ? "Back to atlas" : "Cancel"))
                 {
                     if(bridgeLead<0) Map();
-                    else
-                    {
-                        OpenAtlas();
-                        if(town.Destination<0) journey=bridgeLead;
-                    }
+                    else ReturnToAdventure();
                 }
                 return;
             }
