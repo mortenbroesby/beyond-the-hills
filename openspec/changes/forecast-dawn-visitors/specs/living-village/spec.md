@@ -19,3 +19,8 @@ The village SHALL distinguish immediate welcome eligibility from the next adult 
 #### Scenario: Recover the remaining places
 - **WHEN** a player acts on the shortage after crossing the river on Stone Crown
 - **THEN** compare actual growth and meals on the same checkpoints and document the limiting step and remaining risks
+
+#### Scenario: An oven stops below the two-meal requirement
+- **WHEN** a growing village has an empty bed and insufficient food for the next arrival and all operating bakery targets are below the required bread stock
+- **THEN** Growth offers a direct route to inspect orders without changing them
+- **AND** keep further changes explicit and suppress the suggestion for a sufficient or unlimited oven, a waiting visitor, or personal play
