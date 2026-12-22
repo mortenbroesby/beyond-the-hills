@@ -32,7 +32,7 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space }
+        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space, Guest }
         Trial trial;
         bool temporary;
         static Trial TrialLink(string url)
@@ -43,6 +43,7 @@ namespace Hills
                 "?playtest=winter"=>Trial.Winter,
                 "?playtest=hall"=>Trial.Hall,
                 "?playtest=crossing"=>Trial.Crossing,
+                "?playtest=guest"=>Trial.Guest,
                 "?playtest=space"=>Trial.Space,
                 "?playtest=river"=>Trial.River,
                 "?playtest=coast"=>Trial.Coast,

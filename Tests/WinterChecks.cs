@@ -55,16 +55,31 @@ static class WinterChecks
         t.SetStock(Good.Bread,20);
         var oven=t.Sites.Single(s=>s.Kind==Kind.Bakery);
         int i=t.Sites.IndexOf(oven);
-        Check(t.VisitorLoafGap==1 && t.VisitorBakery()==(i,20,21) && oven.StockTarget==0,"Auto target");
+        Check(t.VisitorLoafGap==1 && t.VisitorBakery() is { } one && one.Site==i && one.Target==20 && one.Needed==21 && one.Flour==1 && one.Low && oven.StockTarget==0,"Auto target");
+        foreach(int target in new[]{0,32})
+        {
+            var a=Town.GuestValley();
+            Check(a.ValidHomes() && a.ValidSquare() && a.ValidEconomy() && a.Beds==30 && a.Villagers==28,"Guest trial");
+            var bakery=a.Sites.Single(s=>s.Kind==Kind.Bakery);
+            Check(a.VisitorBakery() is { } order && order.Low && order.Needed==29 && order.Flour==5,"Five batches for nine loaves");
+            bakery.StockTarget=target;
+            Check(a.VisitorBakery()?.Low==(target==0) && a.VisitorLoafGap==9,"Order alone feeds nobody");
+            var replay=Copy(a);
+            for(int second=0;second<Town.DaySeconds && a.Day==20;second++) { a.Tick(1); replay.Tick(1); }
+            Check(a.Day==21 && a.LastSupper==28 && a.VisitorWaiting==(target==32) && a.Villagers==28,"Compare before inviting");
+            Console.WriteLine($"Target {target} baked {a.Yesterday.Baked}, fed {a.LastSupper}, bread {a.Available(Good.Bread)}, waiting {a.VisitorWaiting}");
+
+            Check(JsonSerializer.Serialize(a,Fields)==JsonSerializer.Serialize(replay,Fields),"Trial dawn replay");
+        }
         t.Priority=i;
-        Check(t.VisitorBakery()==null,"Unlimited oven");
+        Check(t.VisitorBakery() is { Low:false, Target:null },"Unlimited oven");
         oven.StockTarget=16;
         Check(t.VisitorBakery()?.Target==16,"Explicit limit overrides priority");
         oven.Suspended=true;
         Check(t.VisitorBakery()==null,"Suspended oven");
         oven.Suspended=false;
         t.Sites.Add(new Site {Kind=Kind.Bakery,Complete=true,StockTarget=32});
-        Check(t.VisitorBakery()==null,"Another oven covers the target");
+        Check(t.VisitorBakery() is { } secondOven && !secondOven.Low && secondOven.Site==t.Sites.Count-1,"Another oven covers the target");
     }
 
     static void WelcomeAfterBridge(Town checkpoint)
@@ -75,7 +90,7 @@ static class WinterChecks
             var oven=t.Sites.Single(s=>s.Kind==Kind.Bakery);
             Check(t.VisitorBakery()?.Site==t.Sites.IndexOf(oven),"Find limiting oven");
             if(target>0) oven.StockTarget=target;
-            Check(t.VisitorBakery().HasValue==(target==0),"Review only low targets");
+            Check(t.VisitorBakery()?.Low==(target==0),"Review only low targets");
             var replay=Copy(t);
             int missed=0,full=0;
             while(t.Day<85)

@@ -393,24 +393,39 @@ namespace Hills
         public int VisitorLoafGap => VisitorWaiting ? MissingLoaves(Villagers+1) :
             SupperGap(Villagers+1,DayTick<SupperTick ? NextSupper() : default,1);
 
-        public (int Site,int Target,int Needed)? VisitorBakery()
+        public readonly struct GuestOrder
+        {
+            public readonly int Site,Needed,Flour,Loaves;
+            public readonly int? Target;
+            public bool Low => Target.HasValue && Target.Value<Needed;
+
+            internal GuestOrder(int site,int? target,int stock,int gap)
+            {
+                Site=site;
+                Target=target;
+                Needed=stock+gap;
+                var batch=ProductionCatalog.Batch(Good.Bread);
+                int batches=(gap+batch.Yield-1)/batch.Yield;
+                Flour=batches*batch.Amount;
+                Loaves=batches*batch.Yield;
+            }
+        }
+
+        public GuestOrder? VisitorBakery()
         {
             if(!SquareOpen || VisitorWaiting || Beds<=Villagers || Villagers>=Capacity) return null;
             int gap=VisitorLoafGap;
             if(gap==0) return null;
-            int required=Available(Good.Bread)+gap;
-            int best=0;
-            int? index=null;
+            int best=0,index=-1;
             for(int i=1;i<Sites.Count;i++)
             {
                 var s=Sites[i];
                 if(s.Kind!=Kind.Bakery || !s.Complete || s.Suspended) continue;
-                if(s.StockTarget==0 && Priority==i) return null;
+                if(s.StockTarget==0 && Priority==i) return new GuestOrder(i,null,Available(Good.Bread),gap);
                 int target=s.StockTarget>0 ? s.StockTarget : 2*ProductionCatalog.Item(Good.Bread).Stack;
-                if(target>=required) return null;
                 if(target>best) { best=target; index=i; }
             }
-            return index.HasValue ? (index.Value,best,required) : null;
+            return index<0 ? null : new GuestOrder(index,best,Available(Good.Bread),gap);
         }
 
         public string WelcomeIssue => Beds<=Villagers ? "Add beds" :

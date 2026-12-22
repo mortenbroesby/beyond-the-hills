@@ -413,6 +413,10 @@ Build the square at the hall. In Village, open **Meals and homes → Families �
 
 An empty bed can stay empty even when everyone has supper. The [square](captures/Economy/DawnGap.png) checks again at dawn. With 20 people and only bread, tonight takes 10 loaves. A guest needs another 11 left in storage for 21 diners. A bakery on Auto aims for 20. If every active bakery aims too low, open [View bakery orders](captures/Economy/RaiseTarget.png) in Growth. Press **+** to raise Auto from 20 to 32. Check flour and deliveries in **Bread report**. Once someone is waiting, you can welcome them with one bed and one stored supper for the larger village.
 
+[Try a guest on Stone Crown](https://beyond-the-hills.vercel.app/?playtest=guest). This temporary village has [28 neighbours and 20 loaves](captures/Economy/GuestStock.png). Tonight takes 14. A visitor needs 15 left at dawn. The nine-loaf gap takes five flour to bake from scratch, yielding ten loaves. The forecast counts only food in public stores. Work in progress and deliveries can change it.
+
+Compare two runs. First leave Auto alone. Then restart the trial and use **View bakery orders → +** to set 32. Let time run until dawn, about a minute at 3×. Reopen **Meals and homes → Families → Growth**. While bread is short and the target is high enough, [Trace Bakery](captures/Economy/TraceGuest.png) shows the chosen oven’s last recorded activity. When a visitor arrives, **Review guest at square** opens the [invitation](captures/Economy/Arrival.png). Only **Welcome** adds the neighbour. Your usual checkpoint is separate.
+
 [Growth](captures/Economy/BedGoal.png) shows how much time one scholar still needs at school at 1× speed, including unfinished prerequisites. Allow extra time for building the school and walking there. The suggestions are optional. Choose what fits your bottleneck.
 
 | Bed goal | First study path from scratch | What to try |

@@ -50,7 +50,7 @@ namespace Hills
             SiteActivity.Flour=>"No flour", SiteActivity.Grain=>"No grain", SiteActivity.Seeds=>"No seeds",
             SiteActivity.Bread=>"No bread", SiteActivity.Labour=>"No worker", SiteActivity.Delivery=>"Delivery",
             SiteActivity.Collection=>"Travel", SiteActivity.Full=>"Storage full", SiteActivity.Target=>"Target met",
-            SiteActivity.Stocked=>"Well stocked", SiteActivity.Route=>"No route", SiteActivity.Pickup=>"Await pickup",
+            SiteActivity.Stocked=>"Auto limit", SiteActivity.Route=>"No route", SiteActivity.Pickup=>"Await pickup",
             SiteActivity.Logs=>"No logs", SiteActivity.Rack=>"Rack full", SiteActivity.Trees=>"No free tree",
             SiteActivity.Order=>"No order", SiteActivity.Charcoal=>"No charcoal", SiteActivity.Ore=>"Low ore",
             SiteActivity.Fieldwork=>"Field work", _=>state.ToString()

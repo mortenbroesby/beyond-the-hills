@@ -18,6 +18,7 @@ namespace Hills
             bool Entry(float dy,string text,bool primary=false) =>
                 Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
             string start=trial switch {
+                Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",
                 Trial.River=>"Try river",
                 Trial.Coast=>"Try coast",

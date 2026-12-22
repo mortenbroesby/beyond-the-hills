@@ -2,7 +2,7 @@
 - [x] 1.1 Characterize the missed dawn and compare ordinary interventions with waiting.
 - [x] 1.2 Reuse food accounting in all three views and preserve current guest consent.
 - [x] 1.3 Check both player layouts, simulation replay, Lab and UI guidance and update the roadmap.
-- [ ] 1.4 Verify review, remote main and automatic release.
+- [x] 1.4 Verify review, remote main and automatic release.
 - [x] 1.5 Verify low and sufficient bakery orders, direct inspection without mutation and the next invitation.
 
 ## Stage 3c.vi evidence
@@ -19,3 +19,5 @@ Both raised targets had a visitor on day 71. A target is a stopping rule. It can
 Release simulation passed 104 groups. The --space-trial and household checks cover packed meals, mixed food, stored food after service, waiting guests and active oven limits. Village Lab matched all daily records on 4ae2165 for 448 Normal and 40 Hard days. All eight Normal cases replayed and five Lab tests passed.
 
 Packaged Mac gueststores, square, growth and space passed at 390×844 and 1280×720. After independent review, gueststores repeated both layouts via the hall, Meals and homes, Families and Growth. It opened the orders unchanged, raised the target, restored the save and explicitly welcomed the waiting guest. See [square](../../../captures/Economy/DawnGap.png) and [Growth](../../../captures/Economy/RaiseTarget.png). Physical phone and owner assessment remain open.
+
+[Reviewed and merged #200](https://github.com/mortenbroesby/beyond-the-hills/pull/200) as 04baf3d. Automatic v225 verified on both domains. Desktop and phone-sized Chrome showed 22 beds and readiness for a dawn guest after crossing.

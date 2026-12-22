@@ -12,6 +12,7 @@ namespace Hills
                 temporary=true;
                 saved=null;
                 var (valley,report)=trial switch {
+                    Trial.Guest=>(Town.GuestValley(),Panel.Growth),
                     Trial.Space=>(Town.SpaceValley(),Panel.Growth),
                     Trial.River or Trial.Coast=>(Town.FishingValley(),Panel.Map),
                     Trial.Joinery=>(Town.JoineryValley(),Panel.Map),
