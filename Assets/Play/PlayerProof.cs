@@ -375,6 +375,102 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckBreadRisk(int step)
+        {
+            void StartCase(bool first)
+            {
+                trial=TrialLink("https://example.org/?playtest=bread-"+(first?"a":"b"));
+                GuestAction(first ? "Try bakery A" : "Try bakery B");
+                if(!temporary || saved==null || panel!=Panel.Overview || town.FullSuppers()!=1 || Personal)
+                    throw new Exception("Bread trial start");
+                Shot(first ? "Flour" : "Labour");
+            }
+            void CheckMeals()
+            {
+                Map();
+                Advance(108);
+                if(town.LastSupper!=8) throw new Exception("First supper");
+                Advance(Town.DaySeconds);
+                if(town.LastSupper!=8 || !Save()) throw new Exception("Second supper");
+                StartValley(saved);
+                Open(Panel.Overview);
+            }
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    StartCase(true);
+                    break;
+                case 2:
+                    GuestAction("Bakery #6 · No flour  ›");
+                    if(panel!=Panel.Chain || page!=0 || chainSite!=0 || town.Available(Good.Bread)!=4)
+                        throw new Exception("Trace current oven");
+                    GuestAction("Check windmills");
+                    GuestAction("Review pause");
+                    if(site!=6 || !town.Sites[6].Suspended) throw new Exception("Preserve pause");
+                    PressOrder(MapCommand.Suspend);
+                    break;
+                case 3:
+                    CheckMeals();
+                    Shot("Milled");
+                    break;
+                case 4:
+                    ReturnToTitle();
+                    StartCase(false);
+                    break;
+                case 5:
+                    GuestAction("Bakery #6 · No worker  ›");
+                    GuestAction("Review work priority");
+                    if(site!=5 || town.Priority!=7 || !editingOrders) throw new Exception("Preserve priority");
+                    PressOrder(MapCommand.Priority);
+                    break;
+                case 6:
+                    CheckMeals();
+                    Shot("Baked");
+                    break;
+                case 7:
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
+                    StartCase(true);
+                    town.SetStock(Good.Bread,8);
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Bakery #6 · No flour  ›")!=null) throw new Exception("Two suppers");
+                    town.SetStock(Good.Bread,0);
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Food options")==null) throw new Exception("Preserve rescue");
+                    Shot("Urgent");
+                    break;
+                case 8:
+                    town.SetStock(Good.Bread,4);
+                    town.Day=42;
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Readiness")==null) throw new Exception("Preserve winter");
+                    Shot("Autumn");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    town.Suspend(5);
+                    town.Trees.Clear();
+                    bool placed=false;
+                    for(int z=-12;z<=12 && !placed;z++)
+                        for(int x=-12;x<=12 && !placed;x++)
+                            placed=town.Place(Kind.Bakery,x,z);
+                    if(!placed) throw new Exception("Second bakery site");
+                    var second=town.Sites[town.Sites.Count-1];
+                    second.Complete=true;
+                    Advance(.5f);
+                    if(!Save()) throw new Exception("Save two ovens");
+                    StartValley(saved);
+                    Open(Panel.Overview);
+                    GuestAction($"Bakery #{second.Number} · No flour  ›");
+                    if(chainSite!=1 || chainKind!=Kind.Bakery) throw new Exception("Wrong bakery");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckDelay(int step)
         {
             void Prepare(bool flour)
@@ -2010,6 +2106,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
                 "supplies" => (0,10),
@@ -2200,6 +2297,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "breadrisk" => CheckBreadRisk(frame),
                     "delay" => CheckDelay(frame),
                     "chain" => CheckChain(frame),
                     "supplies" => CheckSupplies(frame),

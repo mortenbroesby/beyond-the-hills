@@ -124,6 +124,10 @@ Try giving the windmill **Work first** and the bakery [**Haul first**](captures/
 
 ### Where did the bread go?
 
+Try [bakery A](https://beyond-the-hills.vercel.app/?playtest=bread-a) and [bakery B](https://beyond-the-hills.vercel.app/?playtest=bread-b). Each temporary valley has eight diners and four loaves. Can you feed everyone twice? Returning to the title restores your regular valley.
+
+When shared stores cover exactly one supper, **Overview** estimates how many more loaves would cover the following meal for the same diners. It counts food already in store. With one supper or less, tap the named bakery delay to inspect today's supply chain. Opening it leaves orders unchanged.
+
 Watch the benches by the doors. A [sheaf](captures/WaitingSheaf.png) waiting at the farm needs a pickup. A [blue-striped sack](captures/WaitingFlour.png) at the mill means the flour is ready. Follow the [carrier](captures/CarrySack.png) to the bakery. A [lit oven](captures/BusyOven.png) means a baker is working. [Finished loaves](captures/FreshLoaves.png) still need a [ride home](captures/CarryLoaf.png) before anyone can eat them. The [hall benches](captures/HallLoaves.png) show up to four available loaves. Check the bread counter for the full amount.
 
 Try placing your farm, windmill and bakery close together. The mayor favours two open cells around a new windmill and one around a bakery to keep trips to the hall short. The [farm gate](captures/FarmPickup.png) holds one harvest. A reachable [windmill](captures/MillDelivery.png) can take the grain straight from the farm. The [bakery](captures/OvenDelivery.png) takes flour the same way. Each workshop holds one batch at a time. A customer with **Haul first** gets first choice, then the shortest eligible walk wins.

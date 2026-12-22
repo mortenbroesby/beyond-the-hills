@@ -116,15 +116,28 @@ namespace Hills
             bool served=town.DayTick>=Town.SupperTick;
             string when=served ? "Tomorrow" : "Tonight";
             Color accent=missing>0 ? new Color(1,.7f,.51f) : Gold;
-            Label(x,y,width,28,when+" at 20:00",17,true,Gold);
-            Label(x,y+26,width,42,$"{covered} of {diners} covered",27,true,Cream);
+            var oven=overview && meals<=1 ? town.StalledBakery() : null;
+            string coverage=$"{covered} of {diners} covered";
+            if(oven==null)
+            {
+                Label(x,y,width,28,when+" at 20:00",17,true,Gold);
+                Label(x,y+26,width,42,coverage,27,true,Cream);
+            }
+            else
+            {
+                Label(x,y,width,28,when+" at 20:00 · "+coverage,17,true,Gold);
+                string trace=SiteName(oven)+" · "+ActivityName(oven.Shift.Last)+"  ›";
+                if(Button(x+6,y+80,width-12,trace,true,size:16))
+                { OpenBreadChain(0,oven); return; }
+            }
             float slot=(width-32)/diners;
             for(int i=0;i<diners;i++)
-                Box(new Rect(x+16+slot*i,y+76,slot-2,12),i<covered ? Gold : Warning,2);
+                Box(new Rect(x+16+slot*i,y+(oven==null ? 76 : 33),slot-2,12),i<covered ? Gold : Warning,2);
             string status=town.PackedSupper ? "First supper packed · Stores untouched" :
+                meals==1 ? $"Following supper · Short {Loaves(town.LoavesShortForTwo())}" :
                 missing==0 ? "Enough in shared stores" :
                 $"Short by {missing} · Bring {missing} fish or {(missing+1)/2} {((missing+1)/2==1 ? "loaf" : "loaves")}";
-            Label(x,y+93,width,30,status,16,true,accent);
+            Label(x,y+(oven==null ? 93 : 47),width,30,status,16,true,accent);
             Rule(x+12,y+129,width-24);
 
             string count=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
@@ -259,6 +272,21 @@ namespace Hills
             page=day;
         }
 
+        void OpenBreadChain(int day,Site oven=null)
+        {
+            Open(Panel.Chain);
+            page=day;
+            compareShifts=false;
+            chainKind=Kind.Bakery;
+            chainSite=0;
+            if(oven==null) return;
+            foreach(var site in town.Sites)
+            {
+                if(site==oven) break;
+                if(site.Kind==Kind.Bakery) chainSite++;
+            }
+        }
+
         void BreadReport(float x,float y,float width)
         {
             float half=(width-6)/2;
@@ -285,12 +313,7 @@ namespace Hills
                 day.Ticks(SiteActivity.Baking)>0 ? "No delays recorded" : "No bakery work recorded",15,true);
             if(Button(x,y+209,width, "Trace bread chain",true,size:16))
             {
-                int dayPage=page;
-                Open(Panel.Chain);
-                page=dayPage;
-                compareShifts=false;
-                chainKind=Kind.Bakery;
-                chainSite=0;
+                OpenBreadChain(page);
                 return;
             }
             Label(x,y+252,width,22,"Find a workplace · current hall stock",14,true,Gold);

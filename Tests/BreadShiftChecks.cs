@@ -10,8 +10,38 @@ static class BreadShiftChecks
         if(!ok) throw new Exception(reason);
     }
 
+    static void LowReserves(bool flour)
+    {
+        var t=Town.BreadValley(flour);
+        var oven=t.StalledBakery();
+        Check(t.ValidBridges() && t.ValidHomes() && t.ValidEconomy() && t.ValidHauling() &&
+            t.FullSuppers()==1 && t.CoveredAtNextSupper()==8 && oven!=null &&
+            oven.Shift.Last==(flour ? SiteActivity.Flour : SiteActivity.Labour),"Last supper warning");
+        var mixed=BreadRouteChecks.Copy(t);
+        Check(mixed.LoavesShortForTwo()==4,"One supper left");
+        mixed.Fish=1;
+        Check(mixed.LoavesShortForTwo()==4 && mixed.Fish==1,"Odd portion stays in first meal");
+        mixed.Berries=1;
+        Check(mixed.LoavesShortForTwo()==3 && mixed.Available(Good.Bread)==4,"Fruit and fish save one loaf");
+        int bakery=t.Sites.IndexOf(oven),mill=t.Sites.FindIndex(s=>s.Kind==Kind.Windmill);
+        foreach(string choice in new[]{"wait","mill","bakery"})
+        {
+            var play=BreadRouteChecks.Copy(t);
+            Check(play.StalledBakery()?.Number==oven.Number,"Same bakery after restore");
+            if(choice=="mill") play.Suspend(mill);
+            if(choice=="bakery") play.Prioritize(bakery);
+            play.Tick((Town.SupperTick-play.DayTick)/20f);
+            Check(play.LastSupper==8,"First meal secured");
+            play.Tick(Town.DaySeconds);
+            Console.WriteLine($"{oven.Shift.Last} / {choice} second supper {play.LastSupper} of {play.LastDiners}");
+            Check(play.LastSupper==(choice==(flour?"mill":"bakery") ? 8 : 0),"Different remedy for "+oven.Shift.Last);
+        }
+    }
+
     public static void Delays()
     {
+        LowReserves(true);
+        LowReserves(false);
         foreach(bool shortage in new[]{true,false})
         {
             var t=new Town {DayTick=Town.SupperTick-800};
@@ -57,6 +87,7 @@ static class BreadShiftChecks
         t.Sites.Add(a);
         t.Sites.Add(b);
         void Step() => t.Tick(.05f);
+        Check(t.StalledBakery()==null,"An empty shift has no observation");
         Step();
         Check(a.Shift.Last==SiteActivity.Flour && b.Shift.Last==SiteActivity.Flour,"No flour in either oven");
         t.SetStock(Good.Flour,1);
@@ -74,7 +105,7 @@ static class BreadShiftChecks
         Check(ordered.Sites[1].MadeToday==0 && ordered.Sites[2].MadeToday==2,
             "Work first directs the only flour to the second oven");
         Step();
-        Check(a.Shift.Last==SiteActivity.Delivery && b.Shift.Last==SiteActivity.Flour,"One load cannot supply both ovens");
+        Check(t.StalledBakery()==b && a.Shift.Last==SiteActivity.Delivery && b.Shift.Last==SiteActivity.Flour,"One load cannot supply both ovens");
         Check(ordinary.Sites[1].MadeToday==2 && ordinary.Sites[2].MadeToday==0,
             "Without intervention the same flour and worker supply the first oven");
         t.Suspend(2);
