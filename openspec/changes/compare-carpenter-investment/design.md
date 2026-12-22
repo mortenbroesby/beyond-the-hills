@@ -13,3 +13,7 @@ The first three branches ended with 41, 40 and 42 planks. The automatic 40-plank
 ## Owner trial
 
 The measured table advantage ranged from zero to 34 seconds at equal spending. Offer a temporary choice via ?playtest=joinery so the owner can judge the value of the two outcomes. Pause the woodcutter and sawmill to isolate one plank. Use the existing temporary save path.
+
+## Inspector review
+
+The phone capture showed an uninitialised shop status and review found an inert bunk link under Runa. Run the first ordinary simulation step before opening the trial. Keep the link in Village only. Use the existing bunk order flag for work and delivery text.

@@ -27,3 +27,8 @@ The Village player SHALL see who can benefit before spending on furniture.
 - **WHEN** opening the temporary joinery valley
 - **THEN** start at a staffed-by-demand carpenter with one plank and eight neighbours in four homes
 - **AND** allow either explicit purchase and a return to the title without replacing normal progress
+
+#### Scenario: Confirm what is happening
+- **WHEN** a carpenter is making or delivering bunks
+- **THEN** the work status identifies bunks
+- **AND** the temporary start shows an available shop and Runa's workplace does not advertise an unavailable cottage shortcut
