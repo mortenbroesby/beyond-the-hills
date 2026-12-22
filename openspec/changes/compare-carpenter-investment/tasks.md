@@ -7,7 +7,7 @@
 - [x] 1.3a Verify the temporary one-plank trial and regular save isolation.
 - [x] 1.3b Verify role-specific controls and correct bunk order status.
 - [x] 1.4 Validate OpenSpec, simulation and Village Lab and update the roadmap.
-- [ ] 1.5 Verify reviewed main and automatic public release.
+- [x] 1.5 Verify reviewed main and automatic public release.
 - [ ] 1.6 Owner evaluates whether the tradeoff warrants expansion.
 
 ## Five days after Joinery
@@ -34,3 +34,5 @@ All 32 branches ended with 22 loaves and no missed diners. The first two policie
 Mac joinery, meals, bunks and hearth passed at 390×844 and 1280×720. [Order](../../../captures/Economy/OnePlank.png), [inspect a second cottage](../../../captures/Economy/ReviewBunks.png) and [check the table](../../../captures/Economy/TableBenefit.png). Both purchases survived restore. Checks include a recovered set, correct status, paused benefits, children, the tavern, Runa's workplace and regular progress after trial exit.
 
 103 simulation groups and five Village Lab tests passed. Eight 56-day Normal histories including replay and eight Hard openings matched v219. Physical phone and owner assessment remain open.
+
+[Reviewed #195](https://github.com/mortenbroesby/beyond-the-hills/pull/195) landed at 6c44a7a. [Automatic v220](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/51031616715) matched the public manifest. Desktop and phone-sized Chrome showed four beds after delivery or 20% for the furnished pair and 15% for the others.

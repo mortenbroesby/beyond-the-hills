@@ -434,6 +434,10 @@ Look at the top of **Families** for the [next child who could start work](captur
 
 ## Fishing for supper
 
+[Try the river](https://beyond-the-hills.vercel.app/?playtest=river) or [try the coast](https://beyond-the-hills.vercel.app/?playtest=coast) on Stone Crown. Eight people have three loaves. Can one new hut bring home two fish before supper? Each link opens a temporary valley with both sites ready to compare. The clock runs while you decide.
+
+In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move the plan and use **View river** or **View sea** to swap sites, including door rotation. The [river](captures/Economy/RiverWalk.png) and [sea](captures/Economy/SeaWalk.png) estimates cover walking from the hall to the selected bank and back at 1×. Allow extra time for building, finding a worker and casting. Only **Build here** orders a hut. Leaving placement clears the pin.
+
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
 - **Resident** · Choose **Tools → Fish** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.

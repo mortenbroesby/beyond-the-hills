@@ -12,6 +12,7 @@ namespace Hills
                 temporary=true;
                 saved=null;
                 var (valley,report)=trial switch {
+                    Trial.River or Trial.Coast=>(Town.FishingValley(),Panel.Map),
                     Trial.Joinery=>(Town.JoineryValley(),Panel.Map),
                     Trial.BreadA or Trial.BreadB=>(Town.BreadValley(trial==Trial.BreadA),Panel.Overview),
                     Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
@@ -24,6 +25,16 @@ namespace Hills
                 projectPlan=null;
                 projectPage=0;
                 if(trial==Trial.Crossing) OpenRiverMap();
+                else if(trial is Trial.River or Trial.Coast)
+                {
+                    var river=new Vector2Int(1,-3);
+                    var coast=new Vector2Int(12,-13);
+                    world.Turn(1,true);
+                    world.Size=zoom=narrow ? 7 : 5;
+                    PlaceMode(Kind.Fishery);
+                    pinnedBank=(trial==Trial.River ? coast : river,0);
+                    ShowBank(trial==Trial.River ? river : coast,0);
+                }
                 else if(trial==Trial.Joinery) SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter),true);
                 else Open(report);
                 return;
