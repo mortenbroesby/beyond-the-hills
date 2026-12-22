@@ -4,7 +4,7 @@
 - [x] 1.2 Add two forecast horizons and a Village-only hauling action using current dispatch rules.
 - [x] 1.3 Verify desktop and phone layouts, Runa and recovery.
 - [x] 1.4 Compare Lab, simulation and replay, publish evidence and update roadmap.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release. [#186](https://github.com/mortenbroesby/beyond-the-hills/pull/186) shipped in v211.
 
 ## Evidence
 

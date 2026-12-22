@@ -226,6 +226,8 @@ Select a locked Build card to see its required study. Learn the branches in eith
 
 ### River crafts
 
+From **Village → Overview → Projects → Great Stave Hall** or the trading post’s **Offers**, choose [Find river notes](captures/Economy/RiverGoal.png). Review the suggested destination, plan a bridge if needed and send a scout separately. When the notes reach home, **View study** opens the next unfinished subject. The [time on the hall board](captures/Economy/RiverRemaining.png) includes all remaining lessons at 1×. Travelling and building take extra time. When the lessons finish, **Compare crafts** lets you inspect the workshops before committing.
+
 In Village, open **More → Knowledge → Trades**. Select [Stonecutters or Millwrights](captures/Economy/RiverDiscovery.png) and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
 
 Staff the House of Learning for **Workshop practice → Handcarts → River crafts**. Allow 120 seconds of study from scratch at 1×, plus walking. Once the notes arrive you can queue River crafts during Handcarts. The [same research opens both options](captures/Economy/RiverChoice.png). Choose one explicitly.
