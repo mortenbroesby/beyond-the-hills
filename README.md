@@ -411,6 +411,8 @@ Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](
 
 Build the square at the hall. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. If food is short, Growth shows the extra loaves needed after counting fish, berries and roots. Choosing fewer beds than current residents still counts everyone living here. The next guest can have enough even while the full goal is short. Use **Bread report → Trace bread chain** to investigate. Close both reports to return to Growth. **Explore** previews a useful study. You still need a staffed school to learn it.
 
+An empty bed can stay empty even when everyone has supper. The [square](captures/Economy/DawnGap.png) checks again at dawn. With 20 people and only bread, tonight takes 10 loaves. A guest needs another 11 left in storage for 21 diners. A bakery on Auto aims for 20. If every active bakery aims too low, open [View bakery orders](captures/Economy/RaiseTarget.png) in Growth. Press **+** to raise Auto from 20 to 32. Check flour and deliveries in **Bread report**. Once someone is waiting, you can welcome them with one bed and one stored supper for the larger village.
+
 [Growth](captures/Economy/BedGoal.png) shows how much time one scholar still needs at school at 1× speed, including unfinished prerequisites. Allow extra time for building the school and walking there. The suggestions are optional. Choose what fits your bottleneck.
 
 | Bed goal | First study path from scratch | What to try |

@@ -129,6 +129,26 @@ static class FamilyChecks
             t.RegisterSite(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();
         t.Sites[1].Bunks=true;
+        var guest=Copy(t);
+        guest.SetStock(Good.Bread,5);
+        Check(guest.WelcomeIssue=="" && guest.VisitorLoafGap==4 && !guest.FamilyForecast().Guest,
+            "Tonight consumes four of the five loaves");
+        guest.PackedSupper=true;
+        Check(guest.VisitorLoafGap==0 && guest.FamilyForecast().Guest,"Packed supper");
+        guest.PackedSupper=false;
+        guest.Fish=1;
+        guest.Roots=1;
+        Check(guest.VisitorLoafGap==3,"Mixed food is served only once");
+        Supper(guest,5);
+        Check(guest.VisitorLoafGap==3,"After supper");
+        Dawn(guest);
+        Check(!guest.VisitorWaiting,"Two loaves left");
+        guest.SetStock(Good.Bread,9);
+        Check(guest.VisitorLoafGap==0,"Two meals at different headcounts");
+        Supper(guest,9);
+        Dawn(guest);
+        Check(guest.VisitorWaiting && guest.VisitorLoafGap==0 && guest.WelcomeVisitor(false),
+            "Five loaves can welcome a waiting guest immediately");
         t.SetStock(Good.Bread,10);
         var control=Copy(t);
         t.SetFamilyTrial(true);

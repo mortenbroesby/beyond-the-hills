@@ -388,6 +388,31 @@ namespace Hills
 
         int StoredLoavesNeeded(int diners) => SupperPlan.Cost(diners,Fish,SmokedFish,Berries,Roots);
 
+        // A guest at the square can join now. A new visitor checks the
+        // remaining public stores at dawn, after today's residents eat.
+        public int VisitorLoafGap => VisitorWaiting ? MissingLoaves(Villagers+1) :
+            SupperGap(Villagers+1,DayTick<SupperTick ? NextSupper() : default,1);
+
+        public (int Site,int Target,int Needed)? VisitorBakery()
+        {
+            if(!SquareOpen || VisitorWaiting || Beds<=Villagers || Villagers>=Capacity) return null;
+            int gap=VisitorLoafGap;
+            if(gap==0) return null;
+            int required=Available(Good.Bread)+gap;
+            int best=0;
+            int? index=null;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var s=Sites[i];
+                if(s.Kind!=Kind.Bakery || !s.Complete || s.Suspended) continue;
+                if(s.StockTarget==0 && Priority==i) return null;
+                int target=s.StockTarget>0 ? s.StockTarget : 2*ProductionCatalog.Item(Good.Bread).Stack;
+                if(target>=required) return null;
+                if(target>best) { best=target; index=i; }
+            }
+            return index.HasValue ? (index.Value,best,required) : null;
+        }
+
         public string WelcomeIssue => Beds<=Villagers ? "Add beds" :
             MissingLoaves(Villagers+1)>0 ?
             $"Store food for {Villagers+1}" : "";

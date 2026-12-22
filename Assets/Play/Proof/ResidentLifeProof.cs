@@ -678,6 +678,59 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckGuestStores(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var valley=Town.SpaceValley();
+                    if(!valley.BuildBridge(valley.SuggestBridge())) throw new Exception("Bridge");
+                    for(int i=0;i<240 && valley.Beds==20;i++) valley.Tick(1);
+                    valley.SetStock(Good.Bread,20);
+                    StartValley(null,valley);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.ReviewGuest);
+                    if(town.VisitorLoafGap!=1 || town.WelcomeIssue!="") throw new Exception("Dawn gap");
+                    Shot("DawnGap");
+                    break;
+                case 2:
+                    GuestAction("Bread report");
+                    if(panel!=Panel.Bread) throw new Exception("Food supply");
+                    Back();
+                    if(panel!=Panel.Square) throw new Exception("Return to square");
+                    GuestAction("Back");
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Families");
+                    GuestAction("Growth");
+                    Shot("RaiseTarget");
+                    break;
+                case 3:
+                    GuestAction("View bakery orders");
+                    if(!editingOrders || town.Sites[site].Kind!=Kind.Bakery || town.Sites[site].StockTarget!=0)
+                        throw new Exception("Inspect automatic target");
+                    Shot("Orders");
+                    break;
+                case 4:
+                    PressOrder(MapCommand.StockTarget,"+");
+                    if(town.Sites[site].StockTarget!=32 || town.VisitorBakery()!=null || !Save())
+                        throw new Exception("Explicit bakery order");
+                    StartValley(saved);
+                    break;
+                case 5:
+                    for(int i=0;i<Town.DaySeconds && town.Day==20;i++) town.Tick(1);
+                    if(!town.VisitorWaiting || town.Villagers!=20) throw new Exception("Invitation pending");
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.ReviewGuest);
+                    Shot("Waiting");
+                    break;
+                case 6:
+                    GuestAction("Welcome "+town.VisitorName);
+                    if(town.Villagers!=21) throw new Exception("Explicit welcome");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSpaceTrial(int step)
         {
             switch(step)
@@ -811,7 +864,8 @@ namespace Hills
                 if(town.Villagers!=31 || !Save()) throw new Exception("Save before last welcome");
                 town.SetStock(Good.Bread,13);
                 Open(Panel.Growth);
-                if(WelcomeAdvice(town.Beds,town.PlannedBeds())!="Bed ready · store food before inviting.")
+                if(WelcomeAdvice(town.Beds,town.PlannedBeds())!=(town.VisitorWaiting ?
+                    "Bed ready · store food before inviting." : $"Guest at dawn · {Loaves(town.VisitorLoafGap)} short"))
                     throw new Exception("Missing food before a welcome");
                 Shot("Stalled");
             }
