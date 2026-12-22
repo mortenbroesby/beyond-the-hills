@@ -4,7 +4,7 @@ A player should be able to say “We can feed eight tonight. To welcome two more
 
 **Progress · 7 of 7 stages have playable trials. 0 of 7 have owner acceptance.** [The Great Stave Hall shipped in v200](https://github.com/mortenbroesby/beyond-the-hills/pull/175). The [delivery log](#how-to-track-delivery) links each increment to its tests and public build. Checked tasks represent verified work within a stage. Keep the stage open until its pass condition is demonstrated in play.
 
-**Current focus** is whether players can recognise and fix a shortage without coaching. Try the [food response](changes/guide-first-supper/tasks.md) with the first two checks below, then review the pacing of households and winter before changing defaults. The civic trial uses the existing hall. Review the project choice and exterior with the owner before changing the model.
+**Current focus** is whether players can recognise and fix a shortage without coaching. Try [Food options](changes/guide-first-supper/tasks.md) and [bread delays](changes/act-on-bread-delays/tasks.md) with the first two checks below, then review the pacing of households and winter before changing defaults. The civic trial uses the existing hall. Review the project choice and exterior with the owner before changing the model.
 
 | Order | Question the player can answer | Depends on | Status |
 | --- | --- | --- | --- |
@@ -58,6 +58,8 @@ This sample covers automated openings only. Repeat it with manual play, growth a
 
 - [x] **2a** Trace grain → flour → bread → supper. Distinguish worker time spent producing, waiting for inputs, waiting for labour, delivering and blocked by full storage. Separate intentional pauses and stock targets.
 - [x] **2b** Select the actual worker, load or workplace. Let the player change priority or staffing explicitly and compare the next day. Extend the same explanation to timber, stone and fuel.
+
+- [x] **2b.iii** [Follow the delay](changes/act-on-bread-delays/tasks.md). In two controlled trials, resuming the mill or prioritising the selected bakery fed [four diners](../captures/Economy/DelayFed.png) against zero when left alone. Check player identification time separately.
 
 **Pass** when two identical empty bakeries with different causes lead to different successful actions. Reproduce the [late delivery](../captures/SupperLate.png) and [on-time delivery](../captures/SupperRouted.png) with equal inputs. Measure diners fed, delays and time to identify the cause.
 
@@ -127,6 +129,7 @@ For each increment, link its OpenSpec tasks, merged PR, verified main commit, pu
 | Increment | OpenSpec | Main | Live | Acceptance and next action |
 | --- | --- | --- | --- | --- |
 | 1a | [Next supper](changes/develop-village-economy/tasks.md#village-economy-roadmap--1a) | [#136](https://github.com/mortenbroesby/beyond-the-hills/pull/136) · 3c33f94 | v170 | Easy packed 8/8 on desktop, Hard covered 0/8 on phone. Both reached Bread report and Goods. |
+| 1a.i | [Food options](changes/guide-first-supper/tasks.md) | [#177](https://github.com/mortenbroesby/beyond-the-hills/pull/177) · ac7004f | [v202](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50957651522) | Public desktop and simulated phone through one catch, home and 1 of 8 covered. |
 | 1b | [Daily flows](changes/develop-village-economy/tasks.md#village-economy-roadmap--1b) | [#144](https://github.com/mortenbroesby/beyond-the-hills/pull/144) · 180738f | [v170](https://github.com/mortenbroesby/beyond-the-hills/actions/runs/50844501168) | Live Chrome at 1280×720 and 390×844 simulated touch reached Trends, planks and back. [Four suppers left](../captures/Economy/WeekEntry.png) despite [losing eight portions yesterday](../captures/Economy/FoodWeek.png) in the Mac scenario. |
 | 1c | [Construction](changes/develop-village-economy/tasks.md#village-economy-roadmap--1c) | [#146](https://github.com/mortenbroesby/beyond-the-hills/pull/146) · 6f314eb | v179 | [Cottage plan](../captures/Economy/CottagePlan.png) accounts for timber and mill deliveries. [Empty stores recovering](../captures/Economy/FirstProduction.png) reached 24 portions before supper. Chrome passed both layouts on the v171 artifact. Live woodcutter preview counted one plank and returned to the unconfirmed plan.
 | 2a | [Bread chain](changes/develop-village-economy/tasks.md#village-economy-roadmap--2a) | [#152](https://github.com/mortenbroesby/beyond-the-hills/pull/152) · caf0aff | v179 | Compare [no flour](../captures/Economy/FlourWait.png), [no worker](../captures/Economy/LabourWait.png) and [incoming flour](../captures/Economy/IncomingFlour.png). Live Farm → Compare → Details → Bread report passed. |

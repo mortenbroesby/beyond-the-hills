@@ -10,6 +10,45 @@ static class BreadShiftChecks
         if(!ok) throw new Exception(reason);
     }
 
+    public static void Delays()
+    {
+        foreach(bool shortage in new[]{true,false})
+        {
+            var t=new Town {DayTick=Town.SupperTick-800};
+            t.SetStock(Good.Grain,1);
+            t.SetStock(Good.Flour,shortage ? 0 : 1);
+            t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Suspended=true});
+            t.Sites.Add(new Site {Kind=Kind.Quarry,X=-5,Z=0,Complete=true});
+            t.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=0,Complete=true});
+            if(!shortage)
+            {
+                t.Prioritize(2);
+                for(int i=1;i<t.Workers.Count;i++) t.Workers[i].Task=Work.Standby;
+            }
+            t.Tick(1);
+            var delay=shortage ? SiteActivity.Flour : SiteActivity.Labour;
+            Check(t.Sites[3].Shift.Last==delay && t.Available(Good.Bread)==0,"Expected "+delay);
+            var control=BreadRouteChecks.Copy(t);
+            var action=BreadRouteChecks.Copy(t);
+            if(shortage) action.Suspend(1);
+            else action.Prioritize(3);
+            int Deliver(Town branch)
+            {
+                int first=-1;
+                while(branch.DayTick<Town.SupperTick)
+                {
+                    if(first<0 && branch.Available(Good.Bread)>0) first=branch.DayTick;
+                    branch.Tick(.05f);
+                }
+                return first;
+            }
+            int late=Deliver(control),early=Deliver(action);
+            int before=control.Sites[3].Shift.Ticks(delay),after=action.Sites[3].Shift.Ticks(delay);
+            Console.WriteLine($"{delay} ticks {before} → {after}, first loaf {late} → {early}, fed {control.LastSupper} → {action.LastSupper}");
+            Check(late<0 && early>0 && before>after && control.LastSupper==0 && action.LastSupper==4,"Resolve "+delay);
+        }
+    }
+
     public static void Run()
     {
         var t=new Town();
