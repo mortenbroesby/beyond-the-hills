@@ -143,7 +143,11 @@ Bars show time at that workplace at normal speed. Today highlights the latest ob
 
 ### Find a rich stone seam
 
-Choose **Build → Quarry**. Compare the hall distance with the extra stone available. Starting-bank ground at elevation three or higher shares the [highland seam](captures/Economy/HighlandSeam.png). Across the river, every quarry shares the separate far bank seam. Each seam gives one extra stone for its first eight completed cuts across all quarries. The inspector shows the remaining cuts. A gold fitting still adds its own stone.
+Choose **Build → Quarry**. Compare the [round trip](captures/Economy/QuarryWalk.png) with the stone per cut. Turn the door towards the bridge or hall to shorten the walk. The estimate covers both walks at 1× around the planned walls and over open bridges. Allow extra time for cutting, turns and passing neighbours. Starting-bank ground at elevation three or higher shares the [highland seam](captures/Economy/HighlandSeam.png). Across the river, every quarry shares the separate far bank seam. Each seam gives one extra stone for its first eight completed cuts across all quarries. The inspector shows the remaining cuts. A gold fitting still adds its own stone.
+
+A cutter brings the two stones home together if there is space. With one free slot, the other waits at the quarry. A gold bonus still needs a separate pickup. Check **Orders** for stone made and public stock for arrivals. Other workers can use stone as soon as it arrives.
+
+On Pine Steps a single cutter delivered 12 stones from the nearby ridge against 10 on the plain in the first 72 seconds at 1×. The far bank delivered four in the same time. [Compare the sites](openspec/changes/compare-quarry-deliveries/tasks.md) before committing to a long walk.
 
 After the bonus runs out, ordinary cutting continues. Rebuilding keeps the same remaining reserve. Runa’s underground ore is separate.
 

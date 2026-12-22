@@ -59,7 +59,12 @@ namespace Hills
                         return d<0 ? "No open "+name.ToLowerInvariant() : $"{name} {d}";
                     }
                     if(blueprint==Kind.Quarry)
-                        detail=QuarryYield(cell.x,cell.y)+"  ·  "+Near(Kind.Hall,"Hall")+" steps";
+                    {
+                        float walk=town.QuarryWalk(cell.x,cell.y,planFacing)/SimulationClock.ClockRate;
+                        int cuts=town.CutsLeft(town.SeamAt(cell.x,cell.y));
+                        string cut=cuts>0 ? $"2 stone · {cuts} cuts left" : "1 stone per cut";
+                        detail=$"{cut}   ·   Round trip ~{walk:0.#}s";
+                    }
                     else if(blueprint==Kind.Cottage)
                         detail=(town.HeatingTrial ? "Winter" : "If heating") + " · "+HeatShare(cell.x,cell.y,false)+" per occupied night";
                     else if(blueprint==Kind.Windmill)
@@ -82,6 +87,7 @@ namespace Hills
             }
             if(blueprint==Kind.Quarry && ok)
                 hint=town.SeamAt(cell.x,cell.y) switch {
+                    var seam when seam!=StoneSeam.Plain && town.CutsLeft(seam)==0=>"Seam spent",
                     StoneSeam.FarBank=>"Far bank seam", StoneSeam.Highland=>"Highland seam", _=>"Ordinary rock" };
             if(blueprint==Kind.Cottage && ok)
                 hint=town.Sheltered(cell.x,cell.y) ? "Sheltered" : "Exposed";

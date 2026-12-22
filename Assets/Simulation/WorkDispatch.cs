@@ -223,6 +223,12 @@ namespace Hills
             else
             {
                 product = ProductionCatalog.Building(s.Kind).Product;
+                if(s.Kind==Kind.Quarry && DeliveryRoom(Good.Stone)<=0)
+                {
+                    s.Observation=SiteActivity.Full;
+                    s.Status="Store full";
+                    return;
+                }
                 bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0;
                 if (s.Ready != Good.None) product = s.Ready;
                 else

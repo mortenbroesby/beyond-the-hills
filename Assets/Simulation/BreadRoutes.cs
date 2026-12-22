@@ -57,13 +57,13 @@ namespace Hills
             return best;
         }
 
-        bool HallRoom(Good good,Worker ownClaim=null)
+        int DeliveryRoom(Good good,Worker ownClaim=null)
         {
             int room=SpaceFor(good);
             foreach(var w in Workers)
                 if(w.Task==Work.Back && w.Cargo==good) room-=w.LoadCount;
                 else if(w!=ownClaim && w.Task==Work.FetchFood && w.SiteIndex==0 && w.Product==good) room--;
-            return room>0;
+            return room;
         }
 
         static bool Fetching(Worker w,Site s) => w.Task==Work.FetchFood && w.PickupX==s.X && w.PickupZ==s.Z;
@@ -74,7 +74,7 @@ namespace Hills
             int target=Customer(source,good);
             if(target<0)
             {
-                if(!HallRoom(good) || !GateReachable(source))
+                if(DeliveryRoom(good)<=0 || !GateReachable(source))
                 {
                     producer?.GoHome();
                     source.Observation=SiteActivity.Full;
@@ -115,7 +115,7 @@ namespace Hills
                 if(source==null || !FoodDelivery.CanLoad(w,source) || !GateReachable(source)) { w.GoHome(); return; }
                 if(!Walk(w,source.GateX,source.GateZ)) return;
                 // Public chests may have filled while the porter walked to the gate.
-                if(w.SiteIndex==0 && !HallRoom(w.Product,w)) { w.GoHome(); return; }
+                if(w.SiteIndex==0 && DeliveryRoom(w.Product,w)<=0) { w.GoHome(); return; }
                 FoodDelivery.Load(w,source,Sites);
                 return;
             }

@@ -92,9 +92,15 @@ namespace Hills
             if((uint)HighlandCuts>RichCuts || (uint)FarBankCuts>RichCuts) return false;
             if(Charcoal<0 || (Charcoal>0 && !Learned(Study.Metalworking))) return false;
             foreach(var s in Sites)
+            {
                 if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
+                if(s.RichPairReady && (!s.Complete || s.Kind!=Kind.Quarry || s.Ready!=Good.Stone ||
+                    s.ReadyCount<2 || s.ReadyCount>3)) return false;
+            }
             foreach(var w in Workers)
             {
+                if(w.PairedStone && (w.Task!=Work.Back || w.Cargo!=Good.Stone || w.CartLog ||
+                    w.Salvaging || !w.Freight.Empty || w.Metal!=MetalLoad.None)) return false;
                 if(w.Metal!=MetalLoad.None && ((uint)w.Metal>(uint)MetalLoad.Iron ||
                     !Learned(Study.Metalworking) || w.Cargo!=Good.None || w.Catch ||
                     (w.Task!=Work.Back && w.Task!=Work.Fire))) return false;
