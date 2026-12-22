@@ -327,6 +327,57 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFrost(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    trial=TrialLink("https://example.org/?playtest=winter");
+                    GuestAction("Try winter");
+                    if(!temporary || saved==null || panel!=Panel.Overview || town.Haulers!=0)
+                        throw new Exception("Winter preview");
+                    Shot("Warning");
+                    break;
+                case 2:
+                    GuestAction("Readiness");
+                    if(!nextThree || page!=ReadinessPage || town.Haulers!=0) throw new Exception("Horizon");
+                    Shot("Horizon");
+                    break;
+                case 3:
+                    GuestAction("Winter fires");
+                    GuestAction("Assign 1 shared hauler");
+                    if(town.Haulers!=1 || town.Available(Good.Log)!=0) throw new Exception("Dispatch");
+                    Map();
+                    Advance(90);
+                    Open(Panel.Overview);
+                    RefreshScreen();
+                    if(town.WinterOutlook(true).LogsMissing!=0 || hitLayer.Q<ScreenAction>("Readiness")!=null)
+                        throw new Exception("Reserve still short");
+                    Shot("Recovered");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    town.SetStock(Good.Bread,4);
+                    Open(Panel.Overview);
+                    GuestAction("Readiness");
+                    if(town.WinterOutlook(true).LoavesMissing!=8 || town.Haulers!=0) throw new Exception("Both gaps");
+                    Shot("Both");
+                    break;
+                case 5:
+                    town.SetStock(Good.Bread,0);
+                    Open(Panel.Overview);
+                    GuestAction("Food options");
+                    if(panel!=Panel.Food) throw new Exception("Immediate rescue");
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Trial isolation");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFirewood(int step)
         {
             switch(step)
@@ -665,8 +716,8 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    familyLink=FamilyLink("https://example.org/?playtest=family");
-                    if(!familyLink || FamilyLink("https://example.org/?other=family") || saved==null)
+                    trial=TrialLink("https://example.org/?playtest=family");
+                    if(trial!=Trial.Family || TrialLink("https://example.org/?other=family")!=Trial.None || saved==null)
                         throw new Exception("Family entry");
                     Shot("Entry");
                     break;

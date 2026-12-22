@@ -235,6 +235,20 @@ static class WinterChecks
     {
         Calendar();
         Deliveries();
+        var prepared=Town.WinterValley();
+        Check(prepared.ValidBridges(),"Winter yard clears the crossing");
+        var gap=prepared.WinterOutlook(true);
+        Check(gap.Fed==3 && gap.LogsMissing==2*prepared.HeatDemand && gap.LogsMissing>0 &&
+            prepared.FirewoodStatus==Firewood.Crew,"Autumn warning");
+        var warm=Copy(prepared);
+        Check(warm.RestoreFirewoodCrew(),"Restore shared hauler");
+        warm.Tick(90);
+        Check(warm.WinterOutlook(true).LogsMissing==0,"Warning clears after delivery");
+        foreach(var play in new[]{prepared,warm})
+        {
+            while(play.Day==42 || play.DayTick<Town.SupperTick) play.Tick(.05f);
+            Check(play.Day==43 && play.ColdWork==(play==prepared) && play.LastSupper==8,"First winter supper");
+        }
         Outlook();
         var mill=Autumn(Difficulty.Normal);
         mill.SetStock(Good.Plank,0);

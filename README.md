@@ -42,6 +42,10 @@ New valleys start with **14 · Standard** selected. A season lasts 14 village da
 
  Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
+In autumn and winter, **Village overview** shows [what is short](captures/Economy/WinterWarning.png) over the next three suppers or until spring, whichever comes first. If the very next meal is short, Food options takes priority. Otherwise tap **Readiness** to see how far your food and firewood will go. In-transit goods count when delivered.
+
+[Try winter](https://beyond-the-hills.vercel.app/?playtest=winter) opens a temporary Normal meadow on the last autumn morning with heating on. The village has four suppers in store but lacks four logs for [the first two fires](captures/Economy/FirstFires.png). Open **Readiness → Winter fires → Assign 1 shared hauler**. Tap × three times to resume, then check Overview again after delivery. Use **Settings → Exit trial** to compare without a hauler. Your regular valley stays separate.
+
 Open **Seasons → Readiness**. In spring and summer, **Next 3 suppers** gives you a near-term target. Eight villagers with just the packed first supper need eight more loaves for the next two meals. Tap **Until spring** to see the full forecast. Autumn and winter open on the full forecast. Switch to **Next 3 suppers** while more than three remain. On the [last autumn morning](captures/Economy/AutumnMeals.png) the next three meals include two winter fires. After supper they include three. The heat bar counts winter nights with the heating trial on. The forecast assumes the current population and furnishings stay the same. A loaf can feed two people at one supper. The gap shows the extra loaves and logs you would need if nothing else arrived. The farm estimate assumes each planted bed is tended and harvested once. It adds nothing to stored food.
 
 In Village, open the bread report, review winter fires or plan a cottage. As Runa, bring bread or logs in your pack. Use **Walk to the hall**, then reopen Readiness at the entrance. Tap **Give 1 loaf** or **Give 1 log** to donate one item and see the bars change. Walking alone keeps your pack intact.
@@ -399,7 +403,7 @@ Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 b
 
 ### Family growth trial
 
-[Try a household just before dawn](https://beyond-the-hills.vercel.app/?playtest=family). Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for 15 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
+[Try a household just before dawn](https://beyond-the-hills.vercel.app/?playtest=family). Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 18 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
 
 In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
 
