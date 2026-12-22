@@ -1028,6 +1028,67 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckOpeningChoice(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    trial=TrialLink("https://example.org/?playtest=hall");
+                    GuestAction("Try the hall");
+                    if(!temporary || saved==null || panel!=Panel.StaveHall || town.HallExchange()!=Good.Plank ||
+                        town.HallTargetSite()==null) throw new Exception("Opening choice");
+                    Shot("Choice");
+                    break;
+                case 2:
+                    GuestAction("View orders");
+                    if(!editingOrders || SelectedSite.StockTarget!=4) throw new Exception("Inspect quarry");
+                    PressOrder(MapCommand.StockTarget,"Auto target");
+                    if(town.RaiseHall()) throw new Exception("Wait for stone");
+                    Map();
+                    Advance(90);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    GuestAction("Great Stave Hall");
+                    GuestAction("Open the hall");
+                    if(town.HallStage!=3 || town.Available(Good.Plank)!=4) throw new Exception("Local opening");
+                    Shot("Local");
+                    break;
+                case 3:
+                    ReturnToTitle();
+                    GuestAction("Try the hall");
+                    GuestAction("Review offers");
+                    if(town.PickupWaiting || town.HallStage!=2) throw new Exception("Review only");
+                    Shot("Offers");
+                    break;
+                case 4:
+                    GuestAction("Offer 2 planks for 1 stone");
+                    if(!town.PickupWaiting || town.RaiseHall() || !Save()) throw new Exception("Pending pickup");
+                    StartValley(saved);
+                    Advance(26);
+                    Open(Panel.Overview);
+                    GuestAction("Projects");
+                    GuestAction("Great Stave Hall");
+                    if(town.HallStage!=2 || town.HallIssue()!="") throw new Exception("Payment remains separate");
+                    Shot("Payment");
+                    break;
+                case 5:
+                    GuestAction("Open the hall");
+                    if(town.HallBonus!=5 || town.Available(Good.Plank)!=2 || !Save()) throw new Exception("Trade opening");
+                    Shot("Celebration");
+                    break;
+                case 6: case 7: case 8:
+                    return CheckStaveHall(step+5);
+                case 9:
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckHallOrders(int step)
         {
             if(step<=5) return CheckRiverCraft(step);
@@ -1885,6 +1946,7 @@ namespace Hills
                 "flows" => (0,7),
                 "supper" => (0,5),
                 "stave" => (0,14),
+                "opening" => (0,12),
                 "hallorders" => (0,10),
                 "halltrade" => (0,11),
                 "offers" => (0,11),
@@ -2073,6 +2135,7 @@ namespace Hills
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
                     "stave" => CheckStaveHall(frame),
+                    "opening" => CheckOpeningChoice(frame),
                     "hallorders" => CheckHallOrders(frame),
                     "halltrade" => CheckHallTrade(frame),
                     "offers" => CheckOffers(frame),

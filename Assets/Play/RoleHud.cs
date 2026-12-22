@@ -11,9 +11,16 @@ namespace Hills
             {
                 temporary=true;
                 saved=null;
-                StartValley(null,trial==Trial.Winter ? Town.WinterValley() : Town.HouseholdValley());
+                var (valley,report)=trial switch {
+                    Trial.Hall=>(Town.OpeningValley(),Panel.StaveHall),
+                    Trial.Winter=>(Town.WinterValley(),Panel.Overview),
+                    _=>(Town.HouseholdValley(),Panel.Families)
+                };
+                StartValley(null,valley);
                 Save();
-                Open(trial==Trial.Winter ? Panel.Overview : Panel.Families);
+                projectPlan=null;
+                projectPage=0;
+                Open(report);
                 return;
             }
             if(saved==null) Open(Panel.Maps);

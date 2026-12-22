@@ -51,19 +51,17 @@ namespace Hills
             string hint=issue=="" ? "Pay now from stores · One stage per season" : issue;
             bool needsCraft=town.HallReady && town.RiverCraft==RegionalCraft.None;
             if(needsCraft) hint=town.Learned(Study.Rivercraft) ? RiverTip() : "River crafts unlock trade and hall plans\n"+RiverTip();
-            var balance=town.HallBalance();
             int? limited=town.HallTargetSite();
+            var export=town.HallExchange();
+            if(export!=Good.None)
+            {
+                string offer=export==Good.Plank ? "2 planks" : "2 stone";
+                hint+=(limited.HasValue ? " · Trade " : "\nTrade ")+offer;
+            }
             if(limited is int index)
             {
                 var supplier=town.Sites[index];
                 hint+=$"\n{SiteName(supplier)} · Target of {supplier.StockTarget} met";
-            }
-            else if(!town.PickupWaiting && issue!="")
-            {
-                if(balance.Stone==-1 && balance.Planks>=Town.ExportBatch && town.PickupIssue(Good.Plank)=="")
-                    hint+="\nTrade 2 spare planks for the last stone";
-                if(balance.Planks==-1 && balance.Stone>=Town.ExportBatch && town.PickupIssue(Good.Stone)=="")
-                    hint+="\nTrade 2 spare stone for the last plank";
             }
             Label(x,y+312,width,47,hint,15,true,Gold);
             string title=stage==0 ? "Lay footings" : stage==1 ? "Raise frame" : "Open the hall";
