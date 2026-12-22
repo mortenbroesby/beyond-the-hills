@@ -208,14 +208,26 @@ Select the finished school, open **Village knowledge** and assign a free village
 | Joinery | 48 seconds | After sawing, build a carpenter |
 | Hospitality | 48 seconds | After Joinery, build a tavern |
 | [Metalworking](captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
+| [River crafts](#river-crafts) | 48 seconds | After Handcarts and a far bank discovery, choose Stonecutters or Millwrights |
 
 While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
+### River crafts
+
+In Village, open **More → Knowledge → Trades**. Select [Stonecutters or Millwrights](captures/Economy/RiverDiscovery.png) and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
+
+Staff the House of Learning for **Workshop practice → Handcarts → River crafts**. Allow 120 seconds of study from scratch at 1×, plus walking. Once the notes arrive you can queue River crafts during Handcarts. The [same research opens both options](captures/Economy/RiverChoice.png). Choose one explicitly.
+
+- **Stonecutters** halve quarry cutting time. Runa still mines at her own pace.
+- **Millwrights** halve sawing time, including at a waterwheel.
+
+The craft applies to new batches across the village. It stays active until you switch. [Change it from the next dawn](captures/Economy/RiverActive.png). Neither craft changes walking, costs or yield. If the sawmill waits for logs most of the day, a closer woodcutter may help more.
+
 ### Four village trades
 
-Use the [Trades tab](captures/VillageTrades.png) for Joinery and Hospitality. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
+Use the [Trades tab](captures/Economy/RiverChoice.png) for Joinery, Hospitality and River crafts. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
 
 - **[Carpenter](captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. Order a table and seats for one spare plank. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. The dining set stays outside.
 - **[Bunk beds](captures/BunkInterior.jpg)** — With a carpenter open, select a [cottage in village view](captures/BunkOrder.jpg) and choose **Upgrade to 4 beds**. One spare plank or one recovered furniture set pays for the order. The extra beds open on delivery. The [household](captures/BunkHousehold.jpg) keeps its existing occupants and chests. This upgrade is independent of the dining set. The 32-resident test starts with a carpenter.

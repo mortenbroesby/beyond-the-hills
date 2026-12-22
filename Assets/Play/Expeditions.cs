@@ -118,7 +118,8 @@ namespace Hills
             string title=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
             string stock=journey==1 ? "" : "  ·  "+(journey==0 ? town.Slate : town.IronSeams)+" seams";
             Label(x,y+234,316,30,title+stock,19,true,Gold);
-            Label(x,y+262,316,26,"Bring home  ·  "+place.Reward,16);
+            bool notes=town.RiverSource<0 && town.BeyondRiver(journey);
+            Label(x,y+262,316,26,notes ? place.Reward+" + river notes" : "Bring home  ·  "+place.Reward,16);
             if(hero!=null)
             {
                 Label(x,y+294,316,45,hero.Name+"  ·  "+hero.Status,16,true);

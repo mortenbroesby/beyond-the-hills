@@ -27,6 +27,8 @@ namespace Hills
         }
 
         Study inspected;
+        RegionalCraft proposedCraft;
+        static string CraftName(RegionalCraft craft) => craft==RegionalCraft.Stonecutters ? "Stonecutters" : "Millwrights";
 
         Panel smokingOrigin;
 
@@ -62,6 +64,7 @@ namespace Hills
             if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
             if(!studyHills) studyHills=Resources.Load<Texture2D>("StudyHills");
             inspected=town.Topic;
+            proposedCraft=town.RiverCraft==RegionalCraft.None ? RegionalCraft.Stonecutters : town.RiverCraft;
             Open(Panel.Knowledge);
         }
 
@@ -74,6 +77,7 @@ namespace Hills
             Study.Nursery=>"Forestry",
             Study.Joinery=>"Joinery",
             Study.Hospitality=>"Hospitality",
+            Study.Rivercraft=>"River crafts",
             Study.Handcarts=>"Handcarts",
             _=>"Metalworking"
         };
@@ -104,24 +108,38 @@ namespace Hills
         void PracticalStudies(float x,float y,float width,float height)
         {
             float row=height/4;
-            void Entry(int index,Study study,Kind building)
+            void Entry(int index,Study study,Kind building,RegionalCraft craft=RegionalCraft.None)
             {
                 float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
                 bool locked=!town.CanStudy(study);
                 WorkshopPicture(building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
                 var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
-                Inset(card,inspected==study ? Moss : Walnut);
+                bool river=craft!=RegionalCraft.None;
+                Inset(card,inspected==study && (!river || craft==proposedCraft) ? Moss : Walnut);
                 string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
                     town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(StudyRules.Prerequisite(study).Value):
                     SimulationClock.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
-                Label(card.x,card.center.y-29,card.width,30,StudyName(study),18,true,Gold);
+                string name=StudyName(study);
+                if(river)
+                {
+                    name=CraftName(craft);
+                    if(town.RiverCraft==craft) name+=" · Active";
+                    status=craft==RegionalCraft.Stonecutters ? "Half the quarry cutting time" : "Half the sawing time";
+                }
+                Label(card.x,card.center.y-29,card.width,30,name,18,true,Gold);
                 Label(card.x,card.center.y+1,card.width,29,status,14,true);
-                if(ActionAt(new Rect(x,top,width,row))) inspected=study;
+                if(ActionAt(new Rect(x,top,width,row),name))
+                {
+                    inspected=study;
+                    if(river) proposedCraft=craft;
+                }
             }
             if((int)inspected>=(int)Study.Joinery)
             {
                 Entry(0,Study.Joinery,Kind.Carpenter);
                 Entry(1,Study.Hospitality,Kind.Tavern);
+                Entry(2,Study.Rivercraft,Kind.Quarry,RegionalCraft.Stonecutters);
+                Entry(3,Study.Rivercraft,Kind.Sawmill,RegionalCraft.Millwrights);
                 return;
             }
             Entry(0,Study.Smoking,Kind.Fishery);
@@ -180,7 +198,11 @@ namespace Hills
             bool locked=!town.CanStudy(inspected);
             Study required=StudyRules.Prerequisite(inspected) ?? Study.Practice;
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
+            bool river=inspected==Study.Rivercraft;
+            bool needNotes=river && town.RiverSource<0;
+            bool selected=river && proposedCraft==town.RiverCraft;
             string benefit=inspected switch {
+                Study.Rivercraft=>done ? "One craft at a time · Change after dawn" : "One study opens both · Choose one",
                 Study.Practice=>"Opens fishing huts and four studies.",
                 Study.Milling=>"Mill "+MillingRate+".",
                 Study.Sawing=>SawingRate+" · Warehouse and Joinery",
@@ -208,7 +230,10 @@ namespace Hills
             int school=town.SchoolIndex;
             Site house=school<0 ? null : town.Sites[school];
             bool ready=house!=null && house.Complete && !house.Suspended;
-            string status=done?"Learned":locked?"Learn "+StudyName(required)+" first":
+            string status=needNotes?(town.Learned(Study.Handcarts) ? "Bring back a find from across the river" :
+                "Needs Handcarts and far bank notes"):
+                river && done ? (town.RiverCraft==RegionalCraft.None ? "Choose a craft for the village" : CraftName(town.RiverCraft)+" active") :
+                done?"Learned":locked?"Learn "+StudyName(required)+" first":
                 !town.HallReady?"Build the hall to begin":house==null?"Needs a "+BuildingName(Kind.School):
                 house.Suspended?"School suspended":!house.Complete?"School under construction":
                 scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
@@ -225,7 +250,7 @@ namespace Hills
                 Box(new Rect(x+18,bar,filled,8),new Color32(227,139,37,255),4);
                 Box(new Rect(x+18,bar,filled,3),Gold,2);
             }
-            Label(x,bar+10,width,22,done?"Study complete":
+            Label(x,bar+10,width,22,done && river ? "New batches only · Walks unchanged" : done?"Study complete":
                 (paused?"Time paused · ":"")+SimulationClock.NormalSeconds(cost-work)+" s of study left",15);
             y+=height-(narrow?51:65);
             bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
@@ -239,7 +264,9 @@ namespace Hills
                 _=>(Kind?)null
             };
             string action;
-            if(done && inspected==Study.Metalworking) action="View both workshops";
+            if(needNotes) action="Open adventure map";
+            else if(river && done) action=selected?"Active · Back to village":town.CraftDay==town.Day?"Change at dawn":"Choose "+CraftName(proposedCraft);
+            else if(done && inspected==Study.Metalworking) action="View both workshops";
             else if(done && inspected==Study.Smoking) action="View recipe";
             else if(done && inspected==Study.Handcarts && town.PostIndex>=0) action="View hauling post";
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
@@ -265,8 +292,18 @@ namespace Hills
                 if(locked) action="View prerequisite";
                 if(!Button(x+12,y,actionWidth,action,true,size:15)) return;
             }
-            else if(!Button(x+12,y,width-24,action,!active,done || locked || !ready || available,17)) return;
-            if(done && inspected==Study.Metalworking)
+            else if(!Button(x+12,y,width-24,action,!active,river && done ? selected || town.CraftDay!=town.Day : done || locked || !ready || available,17)) return;
+            if(needNotes)
+            {
+                OpenAtlas();
+                if(town.Destination<0) journey=Max(0,town.RiverDestination);
+            }
+            else if(river && done)
+            {
+                if(selected) Map();
+                else town.AdoptCraft(proposedCraft);
+            }
+            else if(done && inspected==Study.Metalworking)
             {
                 Open(Panel.Construct);
                 buildOffset=Min(BuildLimit,System.Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));

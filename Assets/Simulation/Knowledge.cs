@@ -1,16 +1,32 @@
 namespace Hills
 {
-    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality }
+    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality, Rivercraft }
+    public enum RegionalCraft { None, Stonecutters, Millwrights }
 
     public partial class Town
     {
+        public RegionalCraft RiverCraft;
+        public int CraftDay;
+
+        public bool AdoptCraft(RegionalCraft craft)
+        {
+            if(craft is not (RegionalCraft.Stonecutters or RegionalCraft.Millwrights) || RiverCraft==craft ||
+                !Learned(Study.Rivercraft) || CraftDay>=Day) return false;
+            RiverCraft=craft;
+            CraftDay=Day;
+            return true;
+        }
+
+        int CraftTicks(RegionalCraft craft,int ticks) => RiverCraft==craft ? (ticks+1)/2 : ticks;
+
         public Study Topic;
         public int QueuedStudy=-1;
 
         StudyRules Studies => new StudyRules(StudyProgress);
-        public bool CanStudy(Study topic) => Studies.CanStudy(topic);
+        bool HasDiscovery(Study topic) => topic!=Study.Rivercraft || RiverSource>=0;
+        public bool CanStudy(Study topic) => HasDiscovery(topic) && Studies.CanStudy(topic);
 
-        public bool CanQueue(Study next) => Scholar>=0 && Studies.Follows(Topic,next);
+        public bool CanQueue(Study next) => Scholar>=0 && HasDiscovery(next) && Studies.Follows(Topic,next);
 
         public bool QueueStudy(Study next)
         {
@@ -87,11 +103,15 @@ namespace Hills
 
         public bool ValidStudy()
         {
+            if(RiverSource!=-1 && (!BeyondRiver(RiverSource) || Bridges.Count==0 ||
+                !Known(Places[RiverSource].X,Places[RiverSource].Z))) return false;
             if(StudyProgress?.Length!=StudyRules.Count || !CanStudy(Topic)) return false;
             for(int i=0;i<StudyProgress.Length;i++)
                 if(StudyProgress[i]<0 || StudyProgress[i]>StudyCost((Study)i) ||
                     (StudyProgress[i]>0 && (!HallReady || !CanStudy((Study)i)))) return false;
-            if(QueuedStudy != -1 && (!HallReady || Learned(Topic) || !Studies.Follows(Topic,(Study)QueuedStudy))) return false;
+            if(QueuedStudy != -1 && (!HallReady || Learned(Topic) || !HasDiscovery((Study)QueuedStudy) || !Studies.Follows(Topic,(Study)QueuedStudy))) return false;
+            if((uint)RiverCraft>(uint)RegionalCraft.Millwrights || CraftDay<0 || CraftDay>Day ||
+                (RiverCraft==RegionalCraft.None ? CraftDay!=0 : CraftDay==0 || !Learned(Study.Rivercraft))) return false;
             if(SmokedFish<0 || (SmokedFish>0 && !Learned(Study.Smoking))) return false;
             foreach(var carrier in Workers)
                 if(carrier.CartLog && (!Learned(Study.Handcarts) || carrier.Cargo!=Good.Log ||

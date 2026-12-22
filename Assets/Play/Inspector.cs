@@ -333,9 +333,14 @@ namespace Hills
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Quarry)
-                Detail((int)s.Kind-1,QuarryYield(s.X,s.Z));
-            else if(s.Complete && s.Kind==Kind.Sawmill && town.MillGifts>0)
-                Detail(1,"Blessed loads left · "+town.MillGifts);
+                Detail((int)s.Kind-1,(town.RiverCraft==RegionalCraft.Stonecutters ? "Half cut time\n" : "")+QuarryYield(s.X,s.Z));
+            else if(s.Complete && s.Kind==Kind.Sawmill && (town.MillGifts>0 || town.RiverCraft==RegionalCraft.Millwrights))
+            {
+                string detail=town.MillGifts>0 ? "Blessed loads left · "+town.MillGifts : "";
+                if(town.RiverCraft==RegionalCraft.Millwrights)
+                    detail=town.MillGifts>0 ? "Half sawing time\n"+detail : "Half sawing time";
+                Detail(1,detail);
+            }
             else if(s.Complete)
             {
                 if(foodWorkshop)
