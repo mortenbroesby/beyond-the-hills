@@ -1,3 +1,7 @@
 Record the first completed scout return from a landmark beyond the river. Use the existing adventure map, prices and custody. Show the appropriate destination without revealing hidden place names. Handcarts plus notes open River crafts in Trades. Use the existing scholar, school, queue and 800 ticks of occupied study. Neither the mayor nor a role switch chooses a craft.
 
 Trial two mutually exclusive applications of that one study, stonecutters or millwrights. Explain both before committing. Cut the chosen trade's processing time in half, rounded up after terrain or tool adjustments and before household modifiers. Leave walking, input cost, deposits, stock, fittings and Runa's personal mine alone. Apply at job start. After adoption keep the choice until dawn, then permit a new explicit choice. Preserve day, source, study progress, in-flight timer and selection on same-build recovery. Reject impossible states. Keep identity, controls, roads and the existing studies. This trial can be tuned following owner play.
+
+## Meadow opening finding
+
+After five Normal days under Liv on Meadow seed 7 the default bridge row is too close to a yard. The same village succeeds when checking nearby rows. Before changing the planner, extend this trial to suggest the closest legal explored span first, retaining the existing narrow-water fallback and warnings when no valid row exists. Never order automatically. Use the same search from the ordinary opening check.

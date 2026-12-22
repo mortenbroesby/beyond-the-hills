@@ -5,3 +5,4 @@
 - [ ] 1.3 Check the Adventure map, Trades, confirmed benefit, day lock and Runa handoff at desktop and phone sizes.
 - [ ] 1.4 Run simulation, Lab comparisons, OpenSpec and record roadmap evidence.
 - [ ] 1.5 Verify review and automatic public release.
+- [ ] 1.6 Confirm a legal crossing suggestion on the expanded Meadow opening and preserve blocked feedback.

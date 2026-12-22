@@ -18,3 +18,7 @@ A village SHALL be able to turn a discovery from across the river into a choice 
 #### Scenario: Continue playing
 - **WHEN** the player restores the same build or changes role
 - **THEN** the discovery, progress and current craft persist, invalid combinations fail validation and personal work remains independent
+
+#### Scenario: Reach the discovery after expansion
+- **WHEN** a building blocks the usual crossing but an explored legal row remains
+- **THEN** selecting Bridge suggests a valid row without ordering it or spending a plank
