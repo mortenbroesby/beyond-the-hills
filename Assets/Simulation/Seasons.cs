@@ -150,9 +150,9 @@ namespace Hills
             return missing;
         }
 
-        int TwoSupperGap(int diners,SupperPlan tonight)
+        int SupperGap(int diners,SupperPlan tonight,int nights=2)
         {
-            RehearseSuppers(diners,false,2,out int gap,tonight);
+            RehearseSuppers(diners,false,nights,out int gap,tonight);
             return gap+(DayTick<SupperTick ? SupperPlan.Cost(Villagers-tonight.Served,0,0,0,0) : 0);
         }
 

@@ -34,16 +34,23 @@ namespace Hills
             Row(4,town.DayTick<Town.SupperTick ? "Tonight at 20:00" : "Tomorrow at 20:00",
                 $"{now.Covered}/{now.People}",$"{next.Covered}/{next.People}",next.Covered<next.People);
             Row(5,"Full suppers",Count(now.Suppers),Count(next.Suppers),next.Suppers==0);
-            Row(6,"Loaves needed",now.Loaves.ToString(),next.Loaves.ToString(),next.Loaves>town.Available(Good.Bread));
+            Row(6,"Loaves per meal",now.Loaves.ToString(),next.Loaves.ToString(),next.Loaves>town.Available(Good.Bread));
             string issue=town.WelcomeIssue;
             Label(x,y+303,width,30,town.PackedSupper ? $"Packed tonight · {town.Available(Good.Bread)} loaves stored" :
                 $"Loaves in stores · {town.Available(Good.Bread)}",15);
-            int missing=next.Loaves-town.Available(Good.Bread);
+            int missing=town.VisitorLoafGap;
             string advice=next.BedMargin<0 ? (planned>=-next.BedMargin ? "Wait for the new beds." : "Add beds before inviting.") :
+                !waiting ? (missing>0 ? $"Guest at dawn · {Loaves(missing)} short" : "Ready for a guest at dawn.") :
                 missing>0 ? (missing==1 ? "Store one more loaf." : $"Store {missing} more loaves.") :
-                waiting ? "A bed and food are ready." : "Expect a visitor at dawn.";
-            Label(x,y+333,width,30,advice,16,true,issue=="" ? Gold : shortage);
+                "A bed and food are ready.";
+            Label(x,y+333,width,30,advice,16,true,issue=="" && missing==0 ? Gold : shortage);
             if(Button(x,y+371,100,"Back",size:16)) { Back(); return; }
+            if(!waiting && missing>0 && next.BedMargin>=0)
+            {
+                if(Button(x+106,y+371,width-106,"Bread report",true,size:16))
+                { OpenBread(); breadOrigin=Panel.Square; }
+                return;
+            }
             if(Button(x+106,y+371,width-106,waiting ? "Welcome "+visitor : "No visitor yet",true,
                 waiting && issue=="" && (!Personal || town.AtDoor(town.Sites[0])),16) &&
                 site==0 && town.WelcomeVisitor(Personal))

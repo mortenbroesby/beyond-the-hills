@@ -637,7 +637,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-[Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
+[Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. The [dawn forecast](openspec/changes/forecast-dawn-visitors/tasks.md) accounts for supper before suggesting a bakery order review. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
 
 [Household growth trial](README.md#family-growth-trial) tests decisions 13, 16–18, 20, 23 and 27. The owner selected automatic household growth with secure beds and food on 21 December 2026. The [dawn forecast](captures/Economy/FamilyDawn.png) protects a visitor’s place and separates diners from adults. The two-dawn threshold, spare bunk and four fed nights are [trial values](openspec/changes/welcome-at-square/tasks.md#village-economy-roadmap--3b) pending playtest.
 

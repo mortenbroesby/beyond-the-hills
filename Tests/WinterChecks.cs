@@ -52,9 +52,53 @@ static class WinterChecks
         while(elapsed<240 && t.Beds==20) { t.Tick(1); elapsed++; }
         Console.WriteLine($"Space trial reached {t.Beds} beds after {elapsed} simulation seconds");
         Check(t.Bridges.Count==1 && t.Beds>20 && t.Villagers==20,"Real expansion without automatic invitations");
+        t.SetStock(Good.Bread,20);
+        var oven=t.Sites.Single(s=>s.Kind==Kind.Bakery);
+        int i=t.Sites.IndexOf(oven);
+        Check(t.VisitorLoafGap==1 && t.VisitorBakery()==(i,20,21) && oven.StockTarget==0,"Auto target");
+        t.Priority=i;
+        Check(t.VisitorBakery()==null,"Unlimited oven");
+        oven.StockTarget=16;
+        Check(t.VisitorBakery()?.Target==16,"Explicit limit overrides priority");
+        oven.Suspended=true;
+        Check(t.VisitorBakery()==null,"Suspended oven");
+        oven.Suspended=false;
+        t.Sites.Add(new Site {Kind=Kind.Bakery,Complete=true,StockTarget=32});
+        Check(t.VisitorBakery()==null,"Another oven covers the target");
     }
 
-    public static void CottageSpace()
+    static void WelcomeAfterBridge(Town checkpoint)
+    {
+        foreach(int target in new[]{0,32})
+        {
+            var t=Copy(checkpoint);
+            var oven=t.Sites.Single(s=>s.Kind==Kind.Bakery);
+            Check(t.VisitorBakery()?.Site==t.Sites.IndexOf(oven),"Find limiting oven");
+            if(target>0) oven.StockTarget=target;
+            Check(t.VisitorBakery().HasValue==(target==0),"Review only low targets");
+            var replay=Copy(t);
+            int missed=0,full=0;
+            while(t.Day<85)
+            {
+                if(t.Day==70)
+                {
+                    if(replay.DayTick<Town.SupperTick) replay.WelcomeVisitor(false);
+                    replay.Tick(1);
+                }
+                if(t.DayTick<Town.SupperTick) t.WelcomeVisitor(false);
+                if(full==0 && t.Villagers==32) full=t.Day;
+                t.Tick(1);
+                if(t.Day==71 && t.DayTick==0)
+                    Check(JsonSerializer.Serialize(t,Fields)==JsonSerializer.Serialize(replay,Fields) &&
+                        t.VisitorWaiting==(target>0),"Dawn replay and invitation");
+                if(t.DayTick==Town.SupperTick) missed+=t.LastDiners-t.LastSupper;
+            }
+            Check(missed==0 && (target==0 ? t.Villagers==checkpoint.Villagers : full>0 && full<=75),"Growth with secure meals");
+            Console.WriteLine($"Seed {t.LayoutSeed} target {target} residents {t.Villagers} full {full} missed {missed}");
+        }
+    }
+
+    public static void CottageSpace(bool welcome=false)
     {
         foreach(int seed in new[]{7,17})
         {
@@ -85,6 +129,7 @@ static class WinterChecks
             Check(changed.GrowthSpace()==HousingSpace.None,"Manual placement");
             foreach(string route in new[]{"wait","bridge","scout"})
             {
+                if(welcome && route!="bridge") continue;
                 var a=Copy(t);
                 if(route!="wait")
                 {
@@ -118,6 +163,7 @@ static class WinterChecks
                 Check(a.Sites.Skip(1).All(s=>a.TravelTime(hall.GateX,hall.GateZ,s.GateX,s.GateZ)>=0),"Keep doors open");
                 Check(missed==0 && a.ValidSquare() && a.ValidHomes(),"Sustainable expansion");
                 Check(route=="wait" ? a.Beds==20 : a.Beds==32 && a.Villagers>20,"Crossing unlocks more homes");
+                if(welcome) WelcomeAfterBridge(a);
                 Console.WriteLine($"Route {route} {a.Villagers}/{a.Beds} missed {missed} {a.NextOrder().Detail}");
             }
         }

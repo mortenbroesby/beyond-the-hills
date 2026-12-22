@@ -132,8 +132,10 @@ namespace Hills
             WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
             {
+                int gap=town.VisitorLoafGap;
                 string title=town.VisitorWaiting ? "Meet "+town.VisitorName+" ›" :
-                    town.WelcomeIssue=="" ? "Square · Visitor at dawn ›" : "Square · "+town.WelcomeIssue+" ›";
+                    town.Beds<=town.Villagers ? "Square · Add beds ›" :
+                    gap>0 ? $"Dawn · {Loaves(gap)} short ›" : "Square · Ready for dawn ›";
                 SiteButton(MapCommand.ReviewGuest,x,y+(Personal ? 150 : 95),316,title,true,size:16);
             }
             if(Personal && s.Enterable && !workplacePage)

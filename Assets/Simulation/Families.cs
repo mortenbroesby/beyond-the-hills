@@ -70,10 +70,10 @@ namespace Hills
                 var meal=before ? t.NextSupper() : default;
                 bool fed=before ? meal.Served==t.Villagers : t.LastSupper==t.LastDiners;
                 Guest=t.VisitorWaiting || (t.SquareOpen && t.Beds>t.Villagers && t.NextNeighbour()>=0 &&
-                    t.RehearseSuppers(t.Villagers+1,false,1,out _,meal)==1);
+                    t.SupperGap(t.Villagers+1,meal,1)==0);
                 ReserveFor=t.Villagers+1+(Guest ? 1 : 0);
                 Margin=t.Beds-ReserveFor;
-                Missing=t.TwoSupperGap(ReserveFor,meal);
+                Missing=t.SupperGap(ReserveFor,meal);
                 long maturing=0;
                 Adults=t.Adults;
                 NextChild=null;

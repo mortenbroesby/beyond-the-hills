@@ -59,10 +59,11 @@ namespace Hills
             int next=town.Villagers+1;
             if(beds>=next)
             {
-                int gap=town.MissingLoaves(next);
+                int gap=town.VisitorLoafGap;
+                if(!town.VisitorWaiting) return gap>0 ? $"Guest at dawn · {Loaves(gap)} short" : "Ready for a guest at dawn.";
                 if(gap>0 && next==town.GoalDiners) return "Bed ready · store food before inviting.";
                 if(gap>0) return gap==1 ? "Next guest needs 1 more loaf." : $"Next guest needs {gap} more loaves.";
-                return town.VisitorWaiting ? $"Meet {town.VisitorName} at the hall." : "Bed and food ready for one more.";
+                return $"Meet {town.VisitorName} at the hall.";
             }
             if(beds+planned>=next) return "Wait for a bed to be finished.";
             if(!town.Planning) return "Place a cottage for the next guest.";
@@ -90,6 +91,7 @@ namespace Hills
                 }
             }
             Rule(x,y+136,width);
+            var oven=goal>0 && !Personal ? town.VisitorBakery() : null;
             if(goal==0)
             {
                 Picture(new Rect(x+width/2-51,y+150,102,88),world.BuildPortrait(Kind.Cottage));
@@ -111,6 +113,15 @@ namespace Hills
                     if(Button(x,y+210,width,"Preview bridge · 1 plank",true,size:16,h:48))
                     { BridgeMode(homes:true); return; }
                 }
+                else if(oven is { } order)
+                {
+                    if(Button(x,y+210,width,"View bakery orders",true,size:16,h:48))
+                    {
+                        SelectSite(order.Site,true);
+                        editingOrders=true;
+                        return;
+                    }
+                }
                 else
                 {
                     Label(x,y+209,width,26,seconds==0 ? StudyName(skill)+" learned" :
@@ -131,6 +142,7 @@ namespace Hills
                 HousingSpace.Bridge=>"The far bank may have room for homes.",
                 HousingSpace.Explore=>"Scout level ground or add bunks.",
                 HousingSpace.Building=>"The mayor can check again after delivery.",
+                _ when oven is { } limit=>$"Target {limit.Target} · Need {Loaves(limit.Needed)}",
                 _=>town.Planning ? "Mayor plans homes. You welcome guests." :
                     "You place cottages and welcome guests."
             },15);

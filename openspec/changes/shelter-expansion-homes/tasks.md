@@ -2,7 +2,7 @@
 - [x] 1.1 Characterize two Normal seeds on each map before changing placement.
 - [x] 1.2 Test selection, consent, fallback, access and replay and implement a bounded preference if supported.
 - [x] 1.3 Repeat matched growth and full winter, check Lab, simulation and players, document evidence and limitations.
-- [ ] 1.4 Verify review, remote main and automatic release.
+- [x] 1.4 Verify review, remote main and automatic release.
 
 ## Matched growth
 
@@ -28,3 +28,5 @@ Use `--full-winter` for the [paired winter](../sustain-full-villages/tasks.md) w
 The full Release simulation passed 104 groups. The optional expansion run also restores a real cottage order and checks a repeated review. Village Lab matched 04a4427 across 448 Normal and 40 Hard village days without winter fires, including serialized state hashes. Normal replay and five Lab tests passed.
 
 Packaged Mac scenarios winterhomes, firewood and stoneplots passed at 390×844 and 1280×720. The new scenario saved and reloaded on day 12 and reached [32 residents](../../../captures/Economy/WinterHomes.png) with [four logs per night](../../../captures/Economy/ShelteredReserve.png) on Normal Meadow seed 17. These runs use scripted invitations and a desktop phone layout. Owner assessment of the layout and timing remains open.
+
+[Reviewed and merged #198](https://github.com/mortenbroesby/beyond-the-hills/pull/198). 5df1612 reached v223 after one owner-approved retry. The first export failed at startup.

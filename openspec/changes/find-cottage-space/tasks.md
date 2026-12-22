@@ -2,7 +2,7 @@
 - [x] 1.1 Characterize waits, legal sites and an ordinary intervention on both Stone Crown seeds.
 - [x] 1.2 Connect blocked planning to Growth and test advice, action, consent and recovery.
 - [x] 1.3 Verify desktop and phone layouts, replay, access and Village Lab. Record limitations and update the roadmap.
-- [ ] 1.4 Verify review, remote main and automatic release.
+- [x] 1.4 Verify review, remote main and automatic release.
 - [x] 1.5 Verify bridge preview, cancellation, confirmation and access from an ordinary stalled save.
 - [x] 1.6 Verify temporary entry, ordinary construction and checkpoint isolation on both layouts.
 
@@ -22,3 +22,5 @@ All six branches served every supper through day 69 and kept every gate accessib
 [Try expansion](https://beyond-the-hills.vercel.app/?playtest=space) uses a prepared layout with 20 residents, supplies, a working mayor and known terrain. It does not simulate 42 days on load. The [Growth report](../../../captures/Economy/CottageSpace.png) previews [one crossing](../../../captures/Economy/CottageBridge.png). Confirming it in `--space-trial` supplied [22 beds](../../../captures/Economy/AcrossHomes.png) after 48 simulation seconds, about 58 seconds at normal speed. No automatic invitation.
 
 The full simulation passed 104 groups. Four-map Village Lab replay matched 448 Normal village days and the five Lab tests passed. All Normal and 40 Hard daily records matched 5df1612. Packaged Mac space, cottages, growth and firsttrip passed at 390×844 and 1280×720. The cottages journey used ordinary growth with a day 12 reload and another after building. Physical phone and owner assessment remain open.
+
+[Reviewed and merged #199](https://github.com/mortenbroesby/beyond-the-hills/pull/199). 4ae2165 reached v224 automatically. Desktop and phone-sized Chrome confirmed 22 beds after crossing.

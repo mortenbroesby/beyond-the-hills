@@ -31,7 +31,7 @@ namespace Hills
                 Total=Ready+Queued+2;
                 Margin=System.Math.Min(Total,town.Capacity)-town.Villagers;
                 Diners=town.Villagers+System.Math.Max(0,Margin);
-                Missing=town.TwoSupperGap(Diners,town.DayTick<SupperTick ? town.NextSupper() : default);
+                Missing=town.SupperGap(Diners,town.DayTick<SupperTick ? town.NextSupper() : default);
             }
         }
 
