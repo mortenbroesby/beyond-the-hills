@@ -703,6 +703,53 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckHousing(int step)
+        {
+            if(step==1)
+            {
+                FourCottages();
+                town.PackedSupper=false;
+                town.SetStock(Good.Bread,10);
+                town.SetStock(Good.Plank,8);
+                PlaceMode(Kind.Cottage);
+                if(town.CottagePlan().Missing!=4) throw new Exception("Budget four more loaves");
+                Shot("HousingBudget");
+            }
+            if(step==2)
+            {
+                ProofPlot(Kind.Cottage,5,4);
+                RotatePlan();
+                Shot("HousingSite");
+            }
+            if(step==3)
+            {
+                GuestAction("Projects");
+                GuestAction("Back to plan");
+                if(town.Sites.Count!=5 || planFacing!=1 || target!=new Vector2Int(5,4) ||
+                    town.Available(Good.Plank)!=8) throw new Exception("Preview changed orders");
+                town.SetStock(Good.Bread,14);
+                if(town.CottagePlan().Missing!=0) throw new Exception("Two suppers covered");
+                Shot("HousingReady");
+            }
+            if(step==4)
+            {
+                GuestAction("Build here");
+                if(town.Beds!=8 || town.PlannedBeds()!=2 || !Save()) throw new Exception("Pending cottage");
+                StartValley(saved);
+                PlaceMode(Kind.Cottage);
+                if(town.CottagePlan().Total!=12) throw new Exception("Count earlier order");
+                Shot("HousingQueue");
+            }
+            if(step==5)
+            {
+                Map();
+                Advance(100);
+                if(town.Beds!=10 || town.PlannedBeds()!=0 || town.Villagers!=8)
+                    throw new Exception("Two new beds without an automatic invitation");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckProjects(int step)
         {
             void Press(string caption)
@@ -1525,6 +1572,7 @@ namespace Hills
                 "delay" => (0,10),
                 "chain" => (0,15),
                 "supplies" => (0,10),
+                "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
@@ -1701,6 +1749,7 @@ namespace Hills
                     "delay" => CheckDelay(frame),
                     "chain" => CheckChain(frame),
                     "supplies" => CheckSupplies(frame),
+                    "housing" => CheckHousing(frame),
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),

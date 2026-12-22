@@ -32,8 +32,36 @@ namespace Hills
         {
             var cell=ok ? target.Value : Vector2Int.zero;
             bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage;
-            int extra=advice ? 29 : 0;
+            bool beside=x>=280;
+            int extra=(advice ? 29 : 0)+(blueprint==Kind.Cottage && !beside ? 52 : 0);
             Card(x,y-86-extra,370,142+extra);
+            if(blueprint==Kind.Cottage)
+            {
+                var plan=town.CottagePlan();
+                string balance=plan.Margin switch {
+                    <0=>$"{-plan.Margin} short", 0=>"No spare places", _=>$"Room for {plan.Margin}" };
+                string queue=plan.Queued>0 ? $" + {plan.Queued} planned" : "";
+                string gap=plan.Missing switch {
+                    0=>"Covered", 1=>"1 loaf short", _=>$"{plan.Missing} loaves short" };
+                string beds=$"Beds {plan.Ready}{queue} + 2 = {plan.Total}";
+                string meals=$"2 suppers for {plan.Diners}";
+                if(beside)
+                {
+                    float panelX=x-272;
+                    Card(panelX,y-86,264,142);
+                    Label(panelX+4,y-81,256,26,beds,16,true,Gold);
+                    Label(panelX+4,y-55,256,23,plan.Margin<0 ? "Beds · "+balance : balance,16,true);
+                    Rule(panelX+12,y-27,240);
+                    Label(panelX+4,y-22,256,30,"After tonight · "+meals,15);
+                    Label(panelX+4,y+9,256,33,gap,18,true,Gold);
+                }
+                else
+                {
+                    float top=y-82-extra;
+                    Label(x+5,top,360,24,$"{beds}   ·   {balance}",16,true,Gold);
+                    Label(x+5,top+24,360,24,$"After tonight · {meals} · {gap}",15,true);
+                }
+            }
             if(advice)
             {
                 string detail;

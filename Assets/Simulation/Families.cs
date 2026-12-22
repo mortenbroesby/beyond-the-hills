@@ -72,8 +72,7 @@ namespace Hills
                     t.RehearseSuppers(t.Villagers+1,false,1,out _,meal)==1);
                 ReserveFor=t.Villagers+1+(Guest ? 1 : 0);
                 Margin=t.Beds-ReserveFor;
-                t.RehearseSuppers(ReserveFor,false,2,out int gap,meal);
-                Missing=gap+(before ? SupperPlan.Cost(t.Villagers-meal.Served,0,0,0,0) : 0);
+                Missing=t.TwoSupperGap(ReserveFor,meal);
                 long maturing=0;
                 Adults=t.Adults;
                 foreach(var child in t.Children)
