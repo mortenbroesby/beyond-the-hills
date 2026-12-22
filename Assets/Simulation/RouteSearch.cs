@@ -62,18 +62,19 @@ namespace Hills
                 return false;
             }
 
-            public int Find(Town town, int start, int end, List<int> path, bool stroll, GridFootprint? proposed=null)
+            public int Find(Town town, int start, int end, List<int> path, bool stroll, GridFootprint? proposed=null,int? bridgeRow=null)
             {
                 path?.Clear();
                 Begin(town,proposed);
                 var land=town.Land;
-                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : !town.Inside(CellX(i),CellZ(i));
-                if(Blocked(start) || Blocked(end) || (town.Bridges.Count==0 &&
+                int deck=bridgeRow is int rowZ ? Cell(land.RiverX(rowZ),rowZ) : -1;
+                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : i!=deck && !town.Inside(CellX(i),CellZ(i));
+                if(Blocked(start) || Blocked(end) || (deck<0 && town.Bridges.Count==0 &&
                     (CellX(start)-land.RiverX(CellZ(start)))*(CellX(end)-land.RiverX(CellZ(end)))<0)) return -1;
                 stamp[start]=search;
                 distances[start] = 0;
                 // Keep the original lower bounds for deterministic route ties. On opposite banks
-                // use the cheapest lower bound over all finished decks.
+                // include the preview deck only in the hypothetical walk.
                 int ex=CellX(end), ez=CellZ(end);
                 int endBank=ex-land.RiverX(ez);
                 int Estimate(int cell)
@@ -83,6 +84,11 @@ namespace Hills
                     if((x-land.RiverX(z))*endBank<0)
                     {
                         length=int.MaxValue;
+                        if(bridgeRow is int planned)
+                        {
+                            int bx=land.RiverX(planned);
+                            length=Math.Abs(x-bx)+Math.Abs(z-planned)+Math.Abs(ex-bx)+Math.Abs(ez-planned);
+                        }
                         foreach(int row in town.Bridges)
                         {
                             int bx=land.RiverX(row);

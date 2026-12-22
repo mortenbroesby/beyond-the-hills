@@ -122,6 +122,29 @@ namespace Hills
         }
 
         bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
+        int bridgeRow,bridgeRevision;
+        string bridgeAdvice,bridgeDetail;
+
+        void CompareBridge(int row)
+        {
+            if(bridgeAdvice!=null && row==bridgeRow && town.MapRevision==bridgeRevision) return;
+            bridgeRow=row;
+            bridgeRevision=town.MapRevision;
+            bridgeDetail="Tap a riverbank to move the crossing";
+            if(town.Bridges.Count==0)
+            {
+                bridgeAdvice="Opens the far bank for work and scouting";
+                bridgeDetail=$"Far bank quarries · {town.FarBankCuts} rich cuts left";
+                return;
+            }
+            var gain=town.BridgeGain(row);
+            bridgeAdvice="No shorter hall trip to a far bank site";
+            if(gain.Site==null) return;
+            bridgeAdvice="Biggest saving · "+BuildingName(gain.Site.Kind);
+            float speed=SimulationClock.ClockRate;
+            bridgeDetail=$"Hall round trip at 1×   {gain.Before/speed:0.#}s → {gain.After/speed:0.#}s";
+        }
+
         void Hud()
         {
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
@@ -132,9 +155,15 @@ namespace Hills
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
-                PanelSurface(new Rect(x,y-60,370,116));
-                Label(x,y-57,370,27,"Bridge · 1 plank",18,true,Gold);
-                Label(x,y-31,370,26,issue ?? "Tap a riverbank to move the crossing",16);
+                float extra=issue==null ? 25 : 0;
+                PanelSurface(new Rect(x,y-60-extra,370,116+extra));
+                Label(x,y-57-extra,370,27,"Bridge · 1 plank",18,true,Gold);
+                if(issue==null)
+                {
+                    CompareBridge(target.Value.y);
+                    Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
+                }
+                Label(x,y-31,370,26,issue ?? bridgeDetail,16);
                 if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
                 if(Button(x+221,y+4,143,"Cancel")) Map();
                 return;

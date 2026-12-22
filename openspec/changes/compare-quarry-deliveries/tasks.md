@@ -3,7 +3,7 @@
 - [x] 1.1 Run matched local, river, remote, highland and coast trials. Record the baseline and decide on tuning.
 - [x] 1.2 Show actual route estimates. Verify yield, arrivals, capacity, depletion, rotation and replay.
 - [x] 1.3 Run simulation, Village Lab, OpenSpec and both player layouts. Record trade-offs in the roadmap.
-- [ ] 1.4 Verify review and live release.
+- [x] 1.4 Verify review and live release.
 
 ## Matched sites
 
@@ -31,3 +31,5 @@ A gold bonus stays at the quarry for pickup. Tested interruption, one free slot,
 Village Lab replay verified eight Normal mayor runs, 56 days each on seeds 7 and 17 across the four maps. Everyone ate and all eight beds were available at the end. Hard opening.json missed only supper one on all eight runs. Five Lab unit tests passed. Strict OpenSpec validation and cumulative coverage checked against 1516729.
 
 Review regression on ece4d0a. Filling storage during a rich cut, restoring and freeing two slots previously split the pickup. The site now retains the pair until a worker collects it or a personal withdrawal breaks it up. Replayed the held pair and kept gold separate.
+
+[Review and v196 verification](https://github.com/mortenbroesby/beyond-the-hills/pull/171) include mouse and emulated touch placement, cancellation and Runa handoff at 31e9308.

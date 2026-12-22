@@ -56,6 +56,34 @@ namespace Hills
             return null;
         }
 
+        // Compare both walks. A climb costs more in one direction than the other.
+        public (Site Site,float Before,float After) BridgeGain(int row)
+        {
+            if(Bridges.Count==0 || BridgeIssue(row)!=null) return default;
+            var routes=navigation ??= new RouteSearch();
+            int hall=Cell(0,1);
+            (Site Site,float Before,float After) best=default;
+            int saving=0;
+            foreach(var site in Sites)
+            {
+                if(!FarBank(site.X,site.Z)) continue;
+                int door=Cell(site.GateX,site.GateZ);
+                int Trip(int? deck)
+                {
+                    int outward=routes.Find(this,hall,door,null,false,bridgeRow:deck);
+                    if(outward<0) return -1;
+                    return outward+routes.Find(this,door,hall,null,false,bridgeRow:deck);
+                }
+                int before=Trip(null),after=Trip(row);
+                if(after>=0 && before-after>saving)
+                {
+                    saving=before-after;
+                    best=(site,before/20f,after/20f);
+                }
+            }
+            return best;
+        }
+
         bool ReadyBuilder(Worker w) => !w.Adventurer && Eligible(w) && w.X==0 && w.Z==1;
 
         public bool BuildBridge(int z)

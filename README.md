@@ -232,6 +232,10 @@ The hut holds the harvest. A hauler collects [waiting baskets](captures/HutPicku
 
 Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Leave [one clear tile](captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
 
+The [first crossing](captures/Economy/FirstCrossing.png) opens the far bank for scouting and work. For a second span, tap different stretches to compare the [largest saving](captures/Economy/BridgeSaving.png) on a round trip between the hall and a far bank building or foundation. The estimate covers walking at 1×. It excludes delays, work and the time to build the bridge. If no existing trip improves, you can still build for future expansion.
+
+In a [River Meadow trial](openspec/changes/preview-bridge-savings/tasks.md) the same quarry delivered six stones instead of two in 72 seconds with the shortcut open.
+
 **Build bridge** spends one spare plank and sends a free worker from the hall. The woodcutter and sawmill keep their startup reserve. Watch the [posts and deck](captures/BridgeWork.png) appear as the worker fits the span. Inspecting the builder leaves the job and its plank in place. Only the [finished deck](captures/BridgeDone.png) carries people and roads. Build a second crossing to shorten a long detour.
 
 In **Stone Crown**, walk northwest toward the coast from the hall. The beach near (−12, −28) is reachable without a bridge. Fish from dry sand or explore the river mouth. The sea limits roads and settlement growth. [Phone crossing](captures/PortraitBridgePlan.png) · [Phone beach](captures/PortraitCoast.png)
