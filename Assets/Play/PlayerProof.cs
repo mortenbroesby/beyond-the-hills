@@ -1139,6 +1139,73 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFirstTrip(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var valley=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
+                    valley.SetPlanning(false);
+                    valley.ReleaseControl();
+                    valley.Bridges.Clear();
+                    valley.Mode=Difficulty.Normal;
+                    valley.SetStock(Good.Plank,0);
+                    valley.SetStock(Good.Bread,12);
+                    StartValley(null,valley);
+                    OpenAtlas();
+                    journey=2;
+                    Shot("Blocked");
+                    break;
+                case 2:
+                    GuestAction("Plan bridge");
+                    if(tool!=Tool.Bridge || BridgeDestination!=2 || town.Known(27,14) ||
+                        !bridgeAdvice.Contains("round trip") || hitLayer.Q<ScreenAction>("Build bridge")!=null)
+                        throw new Exception("Retain rumour");
+                    Shot("Peaks");
+                    break;
+                case 3:
+                    GuestAction("Back to atlas");
+                    if(!atlas || journey!=2 || town.Destination>=0 || town.Available(Good.Plank)!=0)
+                        throw new Exception("Return without spending");
+                    town.SetStock(Good.Plank,8);
+                    journey=1;
+                    GuestAction("Plan bridge");
+                    if(BridgeDestination!=1 || !bridgeAdvice.Contains("round trip")) throw new Exception("Preview grove");
+                    Shot("Grove");
+                    break;
+                case 4:
+                    GuestAction("Build bridge");
+                    if(town.BridgeBuilder==null || town.Destination>=0 || town.Available(Good.Plank)!=7 ||
+                        town.Available(Good.Bread)!=12 || !Save()) throw new Exception("Only build");
+                    StartValley(saved);
+                    Advance(24);
+                    OpenAtlas();
+                    journey=1;
+                    if(town.Bridges.Count!=1 || town.Destination>=0) throw new Exception("Crossing ready");
+                    Shot("Ready");
+                    break;
+                case 5:
+                    GuestAction("Send hero");
+                    if(town.Destination!=1 || town.RiverSource>=0) throw new Exception("Scout sent separately");
+                    Map();
+                    for(int i=0;i<120 && town.RiverSource<0;i++) Advance(.5f);
+                    if(town.RiverSource!=1) throw new Exception("Bring back notes");
+                    break;
+                case 6:
+                    var personal=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
+                    personal.Bridges.Clear();
+                    personal.Mode=Difficulty.Normal;
+                    StartValley(null,personal);
+                    GuideRuna();
+                    OpenAtlas();
+                    journey=1;
+                    RefreshScreen();
+                    if(!Personal || hitLayer.Q<ScreenAction>("Plan bridge")!=null) throw new Exception("Resident construction");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBridgeGain(int step)
         {
             void Preview(int row)
@@ -1167,7 +1234,7 @@ namespace Hills
                 StartValley(null,valley);
                 BridgeMode();
                 Preview(6);
-                if(step==1 && (!bridgeAdvice.Contains("Opens") || town.Inside(8,6))) throw new Exception("Premature crossing");
+                if(step==1 && (!bridgeAdvice.Contains("round trip") || town.Inside(8,6))) throw new Exception("Premature crossing");
                 if(step==2 && !bridgeAdvice.Contains("Quarry")) throw new Exception("Stale bridge preview");
                 Shot(step==1 ? "First" : "Saving");
             }
@@ -1579,6 +1646,7 @@ namespace Hills
                 "stave" => (0,14),
                 "offers" => (0,11),
                 "rivercraft" => (0,7),
+                "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
                 "access" => (0,3),
                 "stoneplots" => (0,14),
@@ -1756,6 +1824,7 @@ namespace Hills
                     "stave" => CheckStaveHall(frame),
                     "offers" => CheckOffers(frame),
                     "rivercraft" => CheckRiverCraft(frame),
+                    "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),
                     "stoneplots" => CheckStonePlots(frame),

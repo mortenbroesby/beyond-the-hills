@@ -122,7 +122,8 @@ namespace Hills
         }
 
         bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
-        int bridgeRow,bridgeRevision;
+        int bridgeRow,bridgeRevision,bridgeLead=-1;
+        int BridgeDestination => town.Bridges.Count>0 ? -1 : bridgeLead>=0 ? bridgeLead : town.RiverDestination;
         string bridgeAdvice,bridgeDetail;
 
         void CompareBridge(int row)
@@ -133,14 +134,16 @@ namespace Hills
             bridgeDetail="Tap a riverbank to move the crossing";
             if(town.Bridges.Count==0)
             {
-                bridgeAdvice="Opens the far bank for work and scouting";
+                int ticks=town.DiscoveryWalk(row,BridgeDestination);
+                bridgeAdvice=ticks<0 ? "No route to this landmark" :
+                    $"Hall round trip · ~{ticks/(20f*SimulationClock.ClockRate):0.#}s at 1×";
                 bridgeDetail=$"Far bank quarries · {town.FarBankCuts} rich cuts left";
                 return;
             }
             var gain=town.BridgeGain(row);
             bridgeAdvice="No shorter hall trip to a far bank site";
             if(gain.Site==null) return;
-            bridgeAdvice="Biggest saving · "+BuildingName(gain.Site.Kind);
+            bridgeAdvice="Biggest saving · "+SiteName(gain.Site);
             float speed=SimulationClock.ClockRate;
             bridgeDetail=$"Hall round trip at 1×   {gain.Before/speed:0.#}s → {gain.After/speed:0.#}s";
         }
@@ -155,17 +158,33 @@ namespace Hills
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";
-                float extra=issue==null ? 25 : 0;
+                int lead=BridgeDestination;
+                bool compare=issue==null || (lead>=0 && target.HasValue && town.BridgeSiteIssue(target.Value.y)==null);
+                float extra=compare ? 25 : 0;
+                if(compare) CompareBridge(target.Value.y);
+                if(lead>=0) extra+=50;
                 PanelSurface(new Rect(x,y-60-extra,370,116+extra));
                 Label(x,y-57-extra,370,27,"Bridge · 1 plank",18,true,Gold);
-                if(issue==null)
+                if(compare) Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
+                if(lead>=0)
                 {
-                    CompareBridge(target.Value.y);
-                    Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
+                    var place=Town.Places[lead];
+                    string name=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
+                    string cost=place.Price==Good.None ? "Free trip" : "Trip · 1 "+place.Price.ToString().ToLowerInvariant();
+                    Label(x+4,y-31-extra,362,25,name+"   ·   "+cost,16,true);
+                    Label(x+4,y-6-extra,362,25,"Return notes to study faster stone or timber cuts",15,true,Gold);
                 }
                 Label(x,y-31,370,26,issue ?? bridgeDetail,16);
                 if(Button(x+6,y+4,209,"Build bridge",true,issue==null)) ConfirmTool();
-                if(Button(x+221,y+4,143,"Cancel")) Map();
+                if(Button(x+221,y+4,143,bridgeLead>=0 ? "Back to atlas" : "Cancel"))
+                {
+                    if(bridgeLead<0) Map();
+                    else
+                    {
+                        OpenAtlas();
+                        if(town.Destination<0) journey=bridgeLead;
+                    }
+                }
                 return;
             }
             if(tool==Tool.Field) { FieldControls(x,y); return; }
