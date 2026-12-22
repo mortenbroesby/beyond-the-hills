@@ -450,6 +450,7 @@ namespace Hills
             {
                 if(Cave.Active) StepCave(caveX,caveZ);
                 DailyLife();
+                AdvancePickup();
                 GrowPlots();
                 GrowFields();
                 GrowBerries();
