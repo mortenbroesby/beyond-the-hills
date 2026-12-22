@@ -332,6 +332,49 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckNumbers(int step)
+        {
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-5)) throw new Exception("Test plots");
+                town.Cancel(1);
+                if(!town.Place(Kind.Bakery,-5,0)) throw new Exception("Rebuild");
+                town.Sites[1].Complete=town.Sites[2].Complete=true;
+                Advance(1);
+                if(!Save()) throw new Exception("Save workplaces");
+                var bad=ValleySave.Load();
+                bad.Town.Sites[2].Number=3;
+                if(ValleySave.Parse(JsonUtility.ToJson(bad))!=null) throw new Exception("Duplicate number accepted");
+                bad.Town.Sites[2].Number=4;
+                bad.Build="other";
+                if(ValleySave.Parse(JsonUtility.ToJson(bad))!=null) throw new Exception("Other build accepted");
+                StartValley(saved);
+                OpenBread();
+                GuestAction("Trace bread chain");
+                GuestAction("›");
+                Shot("Chain");
+            }
+            if(step==2)
+            {
+                GuestAction("View site");
+                if(site!=2 || town.Sites[site].Number!=4) throw new Exception("Wrong oven");
+                Shot("Inspector");
+            }
+            if(step==3) { PressOrder(MapCommand.Orders); Shot("Orders"); }
+            if(step==4) { Map(); Open(Panel.Buildings); Shot("List"); }
+            if(step==5)
+            {
+                GuestAction("Bakery #4");
+                if(site!=2 || town.Sites[site].X!=-5) throw new Exception("Wrong list destination");
+                Shot("Reopened");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckDelay(int step)
         {
             void Prepare(bool flour)
@@ -344,9 +387,9 @@ namespace Hills
                 town.DayTick=Town.SupperTick-800;
                 town.SetStock(Good.Grain,1);
                 town.SetStock(Good.Flour,flour ? 0 : 1);
-                town.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Suspended=true});
-                town.Sites.Add(new Site {Kind=Kind.Quarry,X=-5,Z=0,Complete=true});
-                town.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=0,Complete=true});
+                town.RegisterSite(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Suspended=true});
+                town.RegisterSite(new Site {Kind=Kind.Quarry,X=-5,Z=0,Complete=true});
+                town.RegisterSite(new Site {Kind=Kind.Bakery,X=5,Z=0,Complete=true});
                 if(!flour)
                 {
                     town.Prioritize(2);
@@ -592,10 +635,10 @@ namespace Hills
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
-                town.Sites.Add(new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false});
-                town.Sites.Add(new Site{Kind=Kind.Sawmill,X=-4,Z=-1,Complete=true});
-                town.Sites.Add(new Site{Kind=Kind.Quarry,X=5,Complete=true,StockTarget=2});
-                town.Sites.Add(new Site{Kind=Kind.Kiln,Z=-5,Complete=true});
+                town.RegisterSite(new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false});
+                town.RegisterSite(new Site{Kind=Kind.Sawmill,X=-4,Z=-1,Complete=true});
+                town.RegisterSite(new Site{Kind=Kind.Quarry,X=5,Complete=true,StockTarget=2});
+                town.RegisterSite(new Site{Kind=Kind.Kiln,Z=-5,Complete=true});
                 town.SetStock(Good.Stone,2);
                 town.SetStock(Good.Log,0);
                 town.SetStock(Good.Plank,0);
@@ -1072,7 +1115,7 @@ namespace Hills
                 if(step==2)
                 {
                     valley.Bridges.Add(-9);
-                    valley.Sites.Add(new Site {Kind=Kind.Quarry,X=13,Z=8,Facing=1,Complete=true});
+                    valley.RegisterSite(new Site {Kind=Kind.Quarry,X=13,Z=8,Facing=1,Complete=true});
                 }
                 StartValley(null,valley);
                 BridgeMode();
@@ -1108,7 +1151,7 @@ namespace Hills
                 BeginVillageProof();
                 town.Trees.Clear();
                 town.SetStock(Good.Plank,8);
-                void Built(Kind kind,int x,int z) => town.Sites.Add(new Site {Kind=kind,X=x,Z=z,Complete=true});
+                void Built(Kind kind,int x,int z) => town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
                 Built(Kind.Sawmill,-5,5);
                 Built(Kind.Cottage,1,6);
                 Built(Kind.Cottage,-2,4);
@@ -1478,6 +1521,7 @@ namespace Hills
             (frame,scenarioEnd)=scenario switch
             {
                 "rescue" => (0,7),
+                "numbers" => (0,6),
                 "delay" => (0,10),
                 "chain" => (0,15),
                 "supplies" => (0,10),
@@ -1653,6 +1697,7 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
+                    "numbers" => CheckNumbers(frame),
                     "delay" => CheckDelay(frame),
                     "chain" => CheckChain(frame),
                     "supplies" => CheckSupplies(frame),

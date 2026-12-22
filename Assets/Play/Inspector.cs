@@ -67,7 +67,7 @@ namespace Hills
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,y+7,176,35,name,size,true,Gold);
+                Label(x+87,y+7,176,35,name,name.Length>15?Min(size,16):size,true,Gold);
                 Label(x+87,y+40,214,44,status,16);
                 alignment=old;
 
@@ -197,14 +197,14 @@ namespace Hills
 
             if(editingOrders && s.HasOrders)
             {
-                Heading(BuildingName(s.Kind),OrderActivity(s),19);
+                Heading(SiteName(s),OrderActivity(s),19);
                 WorkshopOrders(s,x,y);
                 return;
             }
             if(s.Complete && s.Kind is Kind.Forager or Kind.Fishery)
             {
                 var assigned=town.HutWorker(s);
-                Heading(BuildingName(s.Kind),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
+                Heading(SiteName(s),assigned==null ? s.Status : assigned.Name+" · "+s.Status,17);
                 HutPanel(s,x,y);
                 return;
             }
@@ -260,7 +260,7 @@ namespace Hills
             if(s.Kind==Kind.School && s.Complete)
             {
                 int scholar=town.Scholar;
-                Heading(BuildingName(s.Kind),s.Suspended?"Suspended":scholar<0?"No scholar assigned":
+                Heading(SiteName(s),s.Suspended?"Suspended":scholar<0?"No scholar assigned":
                     town.Workers[scholar].Name+(town.ScholarPresent?" · Studying":" · On the way"),18);
                 Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
                 SiteButton(MapCommand.Knowledge,x,y+150,316,"Village knowledge",true);
@@ -284,7 +284,7 @@ namespace Hills
                 FieldOrders(s,x,y);
                 return;
             }
-            Heading(s.Kind==Kind.School?BuildingName(s.Kind):BuildingName(s.Kind)+" "+(site+1),
+            Heading(SiteName(s),
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
             if((woodland || foodWorkshop) && staffingWorkshop && !s.Suspended) { WorkshopStaffing(s,x,y); return; }

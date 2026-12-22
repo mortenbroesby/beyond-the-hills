@@ -158,7 +158,8 @@ namespace Hills
                 if(town.Sites[i].Kind==chainKind && seen++==chainSite) { index=i; break; }
             var site=index<0 ? null : town.Sites[index];
             var output=ProductionCatalog.Building(chainKind).Product;
-            Label(x+46,y+48,width-92,24,site==null ? "No "+chainKind : $"{chainKind} {chainSite+1} of {count}",16,true,Gold);
+            Label(x+46,y+48,width-92,24,site==null ? "No "+BuildingName(chainKind) :
+                count==1 ? SiteName(site) : $"{SiteName(site)}   ·   {chainSite+1}/{count}",16,true,Gold);
             string stock=chainKind switch {
                 Kind.Kiln=>$"Hall · {town.Available(Good.Log)} logs · {town.Charcoal} charcoal",
                 Kind.Blacksmith=>$"{town.Ore} ore · {town.Charcoal} charcoal · {town.Iron} iron",

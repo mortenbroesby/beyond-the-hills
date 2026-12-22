@@ -173,7 +173,7 @@ namespace Hills
             var s=town.Sites[report.Index];
             if(Button(x,y+258,48,"‹",false,page>0,24)) page--;
             if(Button(x+width-48,y+258,48,"›",false,page+1<report.Count,24)) page++;
-            Label(x+48,y+253,width-96,30,BuildingName(s.Kind),17,true,Gold);
+            Label(x+48,y+253,width-96,30,SiteName(s),17,true,Gold);
             string state=s.Suspended ? "Paused" : "Active";
             Label(x+48,y+280,width-96,24,$"{page+1} of {report.Count} · {state}",14);
             void SiteRow(float top,string material,string here,string moving,string need,Color ink)

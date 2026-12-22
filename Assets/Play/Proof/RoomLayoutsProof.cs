@@ -68,7 +68,7 @@ namespace Hills
             {
                 var site=new Site { Kind=kind,Complete=true,X=-4,Z=town.Sites.Count*3,
                     Ready=ready,ReadyCount=ready==Good.None ? 0 : 1 };
-                town.Sites.Add(site);
+                town.RegisterSite(site);
                 var hero=town.Workers[town.Controlled];
                 hero.X=site.GateX;
                 hero.Z=site.GateZ;
@@ -189,7 +189,7 @@ namespace Hills
                 world.CheckRoomStock();
                 Back();
                 var shed=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4 };
-                town.Sites.Add(shed);
+                town.RegisterSite(shed);
                 var runa=town.Workers[town.Controlled];
                 runa.X=shed.GateX;
                 runa.Z=shed.GateZ;
@@ -230,7 +230,7 @@ namespace Hills
                 world.CheckRoomStock();
                 Back();
                 var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
-                town.Sites.Add(mill);
+                town.RegisterSite(mill);
                 var runa=town.Workers[town.Controlled];
                 runa.X=mill.GateX;
                 runa.Z=mill.GateZ;
@@ -287,7 +287,7 @@ namespace Hills
                 BeginRunaProof(false);
                 town.Trees.Clear();
                 var oven=new Site { Kind=Kind.Bakery,Complete=true,X=-4,Z=-1 };
-                town.Sites.Add(oven);
+                town.RegisterSite(oven);
                 town.SetStock(Good.Flour,1);
                 var runa=town.Workers[town.Controlled];
                 runa.X=oven.GateX;
@@ -337,7 +337,7 @@ namespace Hills
                 SeedStudy(Study.Metalworking);
                 town.SetStock(Good.Log,1);
                 var kiln=new Site { Kind=Kind.Kiln,Complete=true,X=-7,Z=4 };
-                town.Sites.Add(kiln);
+                town.RegisterSite(kiln);
                 if(!town.OrderBatch(town.Sites.IndexOf(kiln))) throw new Exception("Order kiln batch");
                 var runa=town.Workers[town.Controlled];
                 runa.X=kiln.GateX;
@@ -356,7 +356,7 @@ namespace Hills
                 if(world.BenchProof.hot || world.BenchProof.staffed) throw new Exception("Suspended kiln");
                 Back();
                 var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
-                town.Sites.Add(mill);
+                town.RegisterSite(mill);
                 mill.Stores[(int)Good.Log]=1;
                 town.SetStock(Good.Plank,0);
                 var runa=town.Workers[town.Controlled];
