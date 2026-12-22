@@ -44,6 +44,36 @@ namespace Hills
             return t;
         }
 
+        Site TrialWorkshop(Kind kind,int x,int z)
+        {
+            if(!Place(kind,x,z)) throw new InvalidOperationException("Missing trial workshop "+kind);
+            var site=Sites[Sites.Count-1];
+            site.Complete=true;
+            site.Furnish();
+            return site;
+        }
+
+        public static Town CrossingValley()
+        {
+            var t=TrialHomes();
+            t.Mode=Difficulty.Normal;
+            t.Bridges.Clear();
+            t.PackedSupper=false;
+            t.Day=6;
+            t.DayTick=600;
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-12 && Parent(p.GX)<-7 && Math.Abs(Parent(p.GZ))<=7);
+            t.TrialWorkshop(Kind.School,-5,5);
+            t.TrialWorkshop(Kind.Quarry,2,5);
+            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.Woodcutter,-10,0).Stores[(int)Good.Log]=10;
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            t.SetStock(Good.Plank,8);
+            t.SetStock(Good.Bread,16);
+            t.OpenDay();
+            return t;
+        }
+
         public static Town OpeningValley()
         {
             var t=TrialHomes();
@@ -59,14 +89,8 @@ namespace Hills
             t.CraftDay=6;
             t.FootingDay=7;
             t.FrameDay=15;
-            foreach(var (kind,x) in new[]{(Kind.School,-5),(Kind.Quarry,2)})
-            {
-                if(!t.Place(kind,x,5)) throw new InvalidOperationException("Missing hall supplier "+kind);
-                var site=t.Sites[t.Sites.Count-1];
-                site.Complete=true;
-                site.Furnish();
-                if(kind==Kind.Quarry) site.StockTarget=4;
-            }
+            t.TrialWorkshop(Kind.School,-5,5);
+            t.TrialWorkshop(Kind.Quarry,2,5).StockTarget=4;
             t.SetStock(Good.Plank,18);
             t.SetStock(Good.Stone,5);
             t.SetStock(Good.Bread,16);
@@ -86,10 +110,7 @@ namespace Hills
             t.SetHaulers(0);
             t.SetStock(Good.Log,0);
             t.SetStock(Good.Bread,16);
-            if(!t.Place(Kind.Woodcutter,-5,5)) throw new InvalidOperationException("Missing winter woodcutter");
-            var rack=t.Sites[t.Sites.Count-1];
-            rack.Complete=true;
-            rack.Furnish();
+            var rack=t.TrialWorkshop(Kind.Woodcutter,-5,5);
             rack.Forester=false;
             rack.Stores[(int)Good.Log]=8;
             t.OpenDay();

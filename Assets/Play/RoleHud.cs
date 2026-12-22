@@ -12,6 +12,7 @@ namespace Hills
                 temporary=true;
                 saved=null;
                 var (valley,report)=trial switch {
+                    Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
                     Trial.Hall=>(Town.OpeningValley(),Panel.StaveHall),
                     Trial.Winter=>(Town.WinterValley(),Panel.Overview),
                     _=>(Town.HouseholdValley(),Panel.Families)
@@ -20,7 +21,8 @@ namespace Hills
                 Save();
                 projectPlan=null;
                 projectPage=0;
-                Open(report);
+                if(trial==Trial.Crossing) OpenRiverMap();
+                else Open(report);
                 return;
             }
             if(saved==null) Open(Panel.Maps);

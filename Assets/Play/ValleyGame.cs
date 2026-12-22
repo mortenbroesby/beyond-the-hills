@@ -32,7 +32,7 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        enum Trial { None, Family, Winter, Hall }
+        enum Trial { None, Family, Winter, Hall, Crossing }
         Trial trial;
         bool temporary;
         static Trial TrialLink(string url)
@@ -42,6 +42,7 @@ namespace Hills
                 "?playtest=family"=>Trial.Family,
                 "?playtest=winter"=>Trial.Winter,
                 "?playtest=hall"=>Trial.Hall,
+                "?playtest=crossing"=>Trial.Crossing,
                 _=>Trial.None
             };
         }
@@ -880,7 +881,8 @@ namespace Hills
             }
             if(tool==Tool.Bridge && town.BuildBridge(p.y))
             {
-                Map();
+                if(bridgeLead>=0) ReturnToAdventure();
+                else Map();
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
                 return;
             }

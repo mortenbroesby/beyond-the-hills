@@ -410,8 +410,37 @@ static class RiverCraftChecks
         Check(local.Available(Good.Plank)==t.Available(Good.Plank)+2,"Production preserves two planks");
     }
 
+    static void CrossingChoice()
+    {
+        var t=Town.CrossingValley();
+        int lead=t.RiverDestination;
+        Check(lead==1 && t.Bridges.Count==0 && t.ValidStudy() && t.ValidBridges() &&
+            !t.StartStudy(Study.Rivercraft) && !t.SendHero(t.Adventurer,lead),"Crossing required");
+        int bread=t.Available(Good.Bread);
+        Check(t.BuildBridge(t.SuggestBridge()),"Order crossing");
+        t=Copy(t);
+        Until(t,()=>t.Bridges.Count>0);
+        Check(t.Destination<0 && t.Available(Good.Bread)==bread && t.SendHero(t.Adventurer,lead),
+            "Only explicit scouting costs bread");
+        Until(t,()=>t.FindInTransit);
+        Check(!t.StartStudy(Study.Rivercraft),"Discovery still in transit");
+        Until(t,()=>t.RiverSource==lead);
+        Check(t.Available(Good.Bread)==bread-1 && t.Scholar<0 && t.StartStudy(Study.Rivercraft),"Notes to school");
+        t=Copy(t);
+        Until(t,()=>t.Learned(Study.Rivercraft));
+        Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"Scholar cannot choose");
+        foreach(var craft in new[]{RegionalCraft.Stonecutters,RegionalCraft.Millwrights})
+        {
+            var branch=Copy(t);
+            var shift=branch.CraftShift(craft,false);
+            Check(shift.Cutting>0 && branch.AdoptCraft(craft) && branch.ValidStudy(),"Observed craft "+craft);
+            Console.WriteLine($"Crossing {craft}: {shift.Made} made, {shift.Cutting}/{shift.Observed} cutting ticks");
+        }
+    }
+
     public static void Run()
     {
+        CrossingChoice();
         OpeningChoice();
         foreach(var map in new[]{Valley.Pine,Valley.Inlet,Valley.Crown}) Discover(map);
         var local=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);

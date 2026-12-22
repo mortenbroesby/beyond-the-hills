@@ -1441,6 +1441,78 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckCrossing(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    trial=TrialLink("https://example.org/?playtest=crossing");
+                    GuestAction("Try crossing");
+                    if(!temporary || saved==null || !atlas || journey!=1 || Personal) throw new Exception("Map start");
+                    Shot("Map");
+                    break;
+                case 2:
+                    GuestAction("Plan bridge");
+                    GuestAction("Build bridge");
+                    if(!atlas || journey!=1 || town.BridgeBuilder==null || town.Destination>=0 ||
+                        town.Available(Good.Bread)!=16 || town.Available(Good.Plank)!=7)
+                        throw new Exception("Retain destination without departure");
+                    Shot("Building");
+                    break;
+                case 3:
+                    Advance(18);
+                    if(!atlas || journey!=1 || town.Bridges.Count!=1 || town.Destination>=0)
+                        throw new Exception("Ready to scout");
+                    GuestAction("Send hero");
+                    if(town.Available(Good.Bread)!=15 || town.Destination!=1 || town.RiverSource>=0 ||
+                        hitLayer.Q<ScreenAction>("View study")!=null) throw new Exception("No notes at departure");
+                    break;
+                case 4:
+                    for(int i=0;i<140 && town.RiverSource<0;i++) Advance(.5f);
+                    if(town.RiverSource!=1 || town.Scholar>=0 || !atlas) throw new Exception("Notes delivered");
+                    Shot("Notes");
+                    break;
+                case 5:
+                    GuestAction("View study");
+                    if(inspected!=Study.Rivercraft || town.Scholar>=0) throw new Exception("Study preview");
+                    GuestAction("Assign a villager");
+                    Advance(8);
+                    if(town.Scholar<0 || !Save()) throw new Exception("Staffed school");
+                    StartValley(saved);
+                    OpenAtlas();
+                    Advance(55);
+                    if(!town.Learned(Study.Rivercraft) || town.RiverCraft!=RegionalCraft.None)
+                        throw new Exception("Study without adoption");
+                    Shot("Ready");
+                    break;
+                case 6:
+                    GuideRuna();
+                    OpenAtlas();
+                    RefreshScreen();
+                    if(!Personal || hitLayer.Q<ScreenAction>("Compare crafts")!=null) throw new Exception("Village only");
+                    Village();
+                    OpenAtlas();
+                    GuestAction("Compare crafts");
+                    if(page!=1 || town.RiverCraft!=RegionalCraft.None) throw new Exception("Review shifts");
+                    Shot("Compare");
+                    break;
+                case 7:
+                    GuestAction("Stonecutters  ›");
+                    GuestAction("Choose Stonecutters");
+                    OpenAtlas();
+                    RefreshScreen();
+                    if(town.RiverCraft!=RegionalCraft.Stonecutters || hitLayer.Q<ScreenAction>("Compare crafts")!=null)
+                        throw new Exception("Adopt explicitly");
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFirstTrip(int step)
         {
             switch(step)
@@ -1953,6 +2025,7 @@ namespace Hills
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),
+                "crossing" => (0,10),
                 "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
                 "access" => (0,3),
@@ -2142,6 +2215,7 @@ namespace Hills
                     "craftwork" => CheckCraftWork(frame),
                     "ambition" => CheckAmbition(frame),
                     "rivercraft" => CheckRiverCraft(frame),
+                    "crossing" => CheckCrossing(frame),
                     "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),

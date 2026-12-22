@@ -12,6 +12,12 @@ namespace Hills
         readonly Color32[] chartPixels=new Color32[ChartWidth*ChartWidth];
         int chartDiscovery, chartRoads;
 
+        void ReturnToAdventure()
+        {
+            OpenAtlas();
+            if(town.Destination<0) journey=bridgeLead;
+        }
+
         void OpenAtlas()
         {
             SelectSite(0,false);
@@ -70,7 +76,13 @@ namespace Hills
         {
             float x=narrow ? W/2-158 : 38, y=H-451;
             PanelSurface(new Rect(x-6,y-3,328,420));
-            Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
+            if(!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None)
+            {
+                Label(x,y,110,42,"River notes",17,true,Gold);
+                RiverButton(x+110,y,150);
+                if(panel!=Panel.Map) return;
+            }
+            else Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
             if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
             var map=new Rect(x,y+47,316,183);
             ChartTerrain(map);
@@ -142,7 +154,7 @@ namespace Hills
             if(!Personal && town.HallReady && town.AcrossRiver(place.X,place.Z))
             {
                 bool building=town.BridgeBuilder!=null;
-                Label(x,y+315,316,26,building ? "Bridge underway · Return when ready" :
+                Label(x,y+315,316,26,building ? "Bridge underway · Wait for the builder" :
                     "Compare crossings before spending",15,true,Gold);
                 if(Button(x,y+353,316,"Plan bridge",true,!building,16)) BridgeMode(journey);
                 return;
