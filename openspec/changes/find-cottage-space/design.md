@@ -11,3 +11,7 @@ Near-bank exploration and rotation did not solve either shortage. One crossing r
 ## Short owner playtest
 
 Add a temporary Stone Crown layout using the existing isolated trial entry and checkpoint rules. Use a completed cluster on the starting bank, known crossing, food and timber, mayor and a bed goal. Start in Growth. Let the player preview, cancel, order a real crossing and wait for the mayor to add homes. Keep the 42-day ordinary runs as the source for balance claims.
+
+## Growth preview copy
+
+The first player capture switched to a study trip and quarry forecast after choosing the Growth action. Keep this entry focused on the mayor's search for level home sites. Retain the current cost, issue and separate confirmation. Return to Growth on cancel. Keep ordinary bridge and atlas entries unchanged.

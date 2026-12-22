@@ -25,3 +25,8 @@ Growth SHALL distinguish a failed search for a cottage from ordinary waiting for
 - **WHEN** a player starts the temporary space trial from its link
 - **THEN** open the blocked Growth report and require the normal bridge order and delivery before expansion
 - **AND** leaving the trial returns to an unmodified ordinary checkpoint
+
+#### Scenario: Cancel a Growth preview
+- **WHEN** a player previews a crossing from Growth
+- **THEN** explain the housing opportunity and return to the current Growth report on cancel without issuing a bridge order
+- **AND** ordinary bridge and atlas previews retain their own advice
