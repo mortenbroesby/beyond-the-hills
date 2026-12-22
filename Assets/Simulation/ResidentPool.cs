@@ -53,6 +53,25 @@ namespace Hills
             return site;
         }
 
+        public static Town GuestValley()
+        {
+            var t=SpaceValley();
+            foreach(var home in t.Sites)
+            {
+                if(home.Kind!=Kind.Cottage) continue;
+                home.Bunks=true;
+                if(t.Beds>=28) break;
+            }
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            t.SpaceWorkers(true);
+            t.SetStock(Good.Bread,20);
+            t.SetStock(Good.Flour,12);
+            t.OpenDay();
+            t.BuildBridge(t.SuggestBridge());
+            for(int i=0;i<100 && t.Beds==28;i++) t.Tick(1);
+            return t;
+        }
+
         public static Town SpaceValley()
         {
             // Starting-bank layout from the seed 7 Crown growth comparison.

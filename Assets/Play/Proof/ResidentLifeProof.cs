@@ -705,14 +705,14 @@ namespace Hills
                     Shot("RaiseTarget");
                     break;
                 case 3:
-                    GuestAction("View bakery orders");
+                    GuestAction("View bakery orders\nTarget 20 · Need 21 loaves");
                     if(!editingOrders || town.Sites[site].Kind!=Kind.Bakery || town.Sites[site].StockTarget!=0)
                         throw new Exception("Inspect automatic target");
                     Shot("Orders");
                     break;
                 case 4:
                     PressOrder(MapCommand.StockTarget,"+");
-                    if(town.Sites[site].StockTarget!=32 || town.VisitorBakery()!=null || !Save())
+                    if(town.Sites[site].StockTarget!=32 || town.VisitorBakery()?.Low!=false || !Save())
                         throw new Exception("Explicit bakery order");
                     StartValley(saved);
                     break;
@@ -726,6 +726,61 @@ namespace Hills
                 case 6:
                     GuestAction("Welcome "+town.VisitorName);
                     if(town.Villagers!=21) throw new Exception("Explicit welcome");
+                    break;
+                case 7:
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    trial=TrialLink("https://example.org/?playtest=guest");
+                    GuestAction("Try a guest");
+                    if(!temporary || panel!=Panel.Growth || town.VisitorLoafGap!=9 || Personal)
+                        throw new Exception("Start guest trial");
+                    Shot("GuestStock");
+                    break;
+                case 8:
+                    GuestAction("View bakery orders\nTarget 20 · Need 29 loaves");
+                    PressOrder(MapCommand.StockTarget,"+");
+                    if(town.Sites[site].StockTarget!=32 || !Save()) throw new Exception("Raise trial target");
+                    StartValley(saved);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Families");
+                    GuestAction("Growth");
+                    Shot("TraceGuest");
+                    break;
+                case 9:
+                    var bakery=town.Sites.Find(s=>s.Kind==Kind.Bakery);
+                    GuestAction("Trace "+SiteName(bakery)+"\nLast · "+ActivityName(bakery.Shift.Last));
+                    if(panel!=Panel.Chain || chainSite!=0 || chainKind!=Kind.Bakery) throw new Exception("Selected shift");
+                    Back();
+                    Back();
+                    if(panel!=Panel.Growth) throw new Exception("Return from trace");
+                    Map();
+                    for(int i=0;i<Town.DaySeconds && town.Day==20;i++) Advance(1);
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Families");
+                    GuestAction("Growth");
+                    Shot("ReviewGuest");
+                    break;
+                case 10:
+                    GuestAction("Review guest at square");
+                    if(panel!=Panel.Square || town.Villagers!=28) throw new Exception("Review with a goal");
+                    GuestAction("Back");
+                    PressOrder(MapCommand.Daily);
+                    GuestAction("Families");
+                    GuestAction("Growth");
+                    GuestAction("Clear goal");
+                    GuestAction("Review guest at square");
+                    if(panel!=Panel.Square || !town.VisitorWaiting || town.Villagers!=28) throw new Exception("Review only");
+                    Shot("Arrival");
+                    break;
+                case 11:
+                    GuestAction("Welcome "+town.VisitorName);
+                    if(town.Villagers!=29 || !Save()) throw new Exception("Guest consent");
+                    break;
+                case 12:
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Guest isolation");
                     break;
             }
             return ProofAction.Hold;

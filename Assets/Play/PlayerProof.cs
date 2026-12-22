@@ -2204,7 +2204,7 @@ namespace Hills
                 "frost" => (0,8),
                 "firewood" => (0,9),
                 "winter" => (0,10),
-                "gueststores" => (0,6),
+                "gueststores" => (0,12),
                 "space" => (0,6),
                 "cottages" => (0,49),
                 "winterhomes" => (0,45),

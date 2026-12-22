@@ -92,11 +92,20 @@ namespace Hills
             }
             Rule(x,y+136,width);
             var oven=goal>0 && !Personal ? town.VisitorBakery() : null;
+            bool review=!Personal && town.VisitorWaiting;
+            bool ReviewGuest(float top)
+            {
+                if(!Button(x,top,width,"Review guest at square",true,size:16,h:48)) return false;
+                SelectSite(0,true);
+                ExecuteMap(MapCommand.ReviewGuest,0);
+                return true;
+            }
             if(goal==0)
             {
                 Picture(new Rect(x+width/2-51,y+150,102,88),world.BuildPortrait(Kind.Cottage));
                 Label(x,y+242,width,32,"No housing goal",18,true,Gold);
-                Label(x,y+280,width,30,"You still decide who joins.",16);
+                if(review) { if(ReviewGuest(y+274)) return; }
+                else Label(x,y+280,width,30,"You still decide who joins.",16);
             }
             else
             {
@@ -115,12 +124,20 @@ namespace Hills
                 }
                 else if(oven is { } order)
                 {
-                    if(Button(x,y+210,width,"View bakery orders",true,size:16,h:48))
+                    var bakery=town.Sites[order.Site];
+                    string last=bakery.Shift.Observed>0 ? "Last · "+ActivityName(bakery.Shift.Last) : "No work recorded yet";
+                    string action=order.Low ? $"View bakery orders\nTarget {order.Target} · Need {Loaves(order.Needed)}" :
+                        $"Trace {SiteName(bakery)}\n{last}";
+                    if(Button(x,y+210,width,action,true,size:15,h:50))
                     {
-                        SelectSite(order.Site,true);
-                        editingOrders=true;
+                        if(order.Low) { SelectSite(order.Site,true); editingOrders=true; }
+                        else { OpenBreadChain(0,bakery); breadOrigin=Panel.Growth; }
                         return;
                     }
+                }
+                else if(review)
+                {
+                    if(ReviewGuest(y+210)) return;
                 }
                 else
                 {
@@ -142,7 +159,7 @@ namespace Hills
                 HousingSpace.Bridge=>"The far bank may have room for homes.",
                 HousingSpace.Explore=>"Scout level ground or add bunks.",
                 HousingSpace.Building=>"The mayor can check again after delivery.",
-                _ when oven is { } limit=>$"Target {limit.Target} · Need {Loaves(limit.Needed)}",
+                _ when oven is { } cost=>$"{cost.Flour} flour → {Loaves(cost.Loaves)} · {town.Available(Good.Flour)} flour stored",
                 _=>town.Planning ? "Mayor plans homes. You welcome guests." :
                     "You place cottages and welcome guests."
             },15);
