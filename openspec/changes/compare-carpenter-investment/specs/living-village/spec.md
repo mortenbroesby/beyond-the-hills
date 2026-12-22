@@ -17,3 +17,8 @@ The Village player SHALL see who can benefit before spending on furniture.
 #### Scenario: Measure the return
 - **WHEN** comparing the three investments over several days
 - **THEN** report both stock and activity and account for shortages without promising a fixed payback
+
+#### Scenario: Same cost, different benefit
+- **WHEN** a cottage can receive either a table or bunks
+- **THEN** the Village player can compare current work eligibility with the additional beds and reach the existing bunk controls without placing an order
+- **AND** compare five-day outcomes for both uses of the same materials without assuming visitors have arrived

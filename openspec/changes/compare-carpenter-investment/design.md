@@ -5,3 +5,7 @@ Count adults currently eligible for the existing home bonus separately from tota
 ## Verification
 
 From identical Normal starts after real study, compare saving supplies, building only and furnishing the original homes. Track costs, end stock, meals and delivery or production across several days. Separate measured outcomes from investment advice. Verify same-build recovery, both layouts and ordinary simulation replay.
+
+## Matched spending amendment
+
+The first three branches ended with 41, 40 and 42 planks. The automatic 40-plank stop and three-plank batches obscure the comparison. Add a fourth branch with the same four cottage destinations, one carpenter and five total planks. Order bunks instead of tables. Hold arrivals constant, compare time to restore 40 planks after deliveries and show the alternative in the order preview for cottages without bunks. Expansion capacity is not population.
