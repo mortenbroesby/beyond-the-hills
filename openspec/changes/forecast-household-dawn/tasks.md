@@ -12,3 +12,4 @@
 - Mac families and square passed at 390×844 and 1280×720. [Four loaves short](../../../captures/Economy/FamilyShortfall.png) uses prepared stocks and one secure dawn. [Expected birth](../../../captures/Economy/FamilyDawn.png) precedes a verified birth and same-build recovery with Astrid waiting. Runa cannot stop growth.
 - Village Lab eight Normal starts over 56 days with replay and eight Hard openings matched v204 exactly. Five Lab tests passed. These compare baseline gameplay. Family cases are separate prepared trials.
 - Current households and delivered food only. Departures, new deliveries and player actions can alter dawn. Physical phone and owner pacing remain open.
+- Review regression. With two bunked homes and a child becoming the second adult in the first, the forecast initially selected the second home. The fixed forecast and actual dawn now choose the first home, with nine adults and ten diners.

@@ -85,6 +85,23 @@ static class FamilyChecks
         Check(t.ValidHomes() && t.ValidSquare() && t.ChildHome(c)==t.Sites[1] && t.VisitorName=="Astrid" &&
             c.Face!=t.WaitingFace && t.Adults==control.Adults && control.Children.Count==0 &&
             t.Villagers==9 && t.Workers.Count==9 && !t.Appoint(t.Adults),"One child and eight adults plus Runa");
+        // The first home only qualifies once its child comes of age.
+        var comingOfAge=Copy(t);
+        comingOfAge.Day+=Town.GrowingNights-1;
+        comingOfAge.Children.Single().Nights=Town.GrowingNights-1;
+        var first=comingOfAge.Sites[1];
+        var second=comingOfAge.Sites[2];
+        second.Bunks=true;
+        long moved=1L<<comingOfAge.Workers.First(w=>comingOfAge.HomeOf(w)==first).Face;
+        first.ResidentFaces&=~moved;
+        second.ResidentFaces|=moved;
+        comingOfAge.SecureDawns=1;
+        Supper(comingOfAge,20);
+        var both=comingOfAge.FamilyForecast();
+        Check(both.Home==first && both.Adults==9 && both.Diners==10 && both.Birth,"Choose home after maturity");
+        Dawn(comingOfAge);
+        Check(comingOfAge.Adults==both.Adults && comingOfAge.ChildHome(comingOfAge.Children.Single())==both.Home,
+            "The same home receives the next child");
         var lastPortion=Copy(t);
         lastPortion.Fish=1;
         Supper(lastPortion,0);

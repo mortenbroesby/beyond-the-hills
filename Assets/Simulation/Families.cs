@@ -31,13 +31,16 @@ namespace Hills
             if(!enabled) SecureDawns=0;
         }
 
-        Site FamilyHome()
+        Site FamilyHome(long maturing=0)
         {
             foreach(var s in Sites)
             {
                 if(s.HomeBeds<3 || s.Suspended || s.Occupants>=s.HomeBeds) continue;
                 int adults=0;
                 foreach(var w in Workers) if((s.ResidentFaces & (1L<<w.Face))!=0) adults++;
+                if(maturing!=0)
+                    foreach(var child in Children)
+                        if((s.ResidentFaces & maturing & (1L<<child.Face))!=0) adults++;
                 if(adults>=2) return s;
             }
             return null;
@@ -71,10 +74,7 @@ namespace Hills
                 Margin=t.Beds-ReserveFor;
                 t.RehearseSuppers(ReserveFor,false,2,out int gap,meal);
                 Missing=gap+(before ? SupperPlan.Cost(t.Villagers-meal.Served,0,0,0,0) : 0);
-                Home=t.FamilyHome();
-                Issue=t.FamilyIssue(ReserveFor,Home,fed,Missing);
-                Birth=t.FamilyTrial && t.SecureDawns==1 && Issue=="";
-                Diners=t.Villagers+(Birth ? 1 : 0);
+                long maturing=0;
                 Adults=t.Adults;
                 foreach(var child in t.Children)
                 {
@@ -88,8 +88,14 @@ namespace Hills
                             if(ChildOrder(other,child)<0) ahead++;
                         ate=ahead<meal.Served;
                     }
-                    if(ate) Adults++;
+                    if(!ate) continue;
+                    Adults++;
+                    maturing|=1L<<child.Face;
                 }
+                Home=t.FamilyHome(maturing);
+                Issue=t.FamilyIssue(ReserveFor,Home,fed,Missing);
+                Birth=t.FamilyTrial && t.SecureDawns==1 && Issue=="";
+                Diners=t.Villagers+(Birth ? 1 : 0);
             }
         }
 
