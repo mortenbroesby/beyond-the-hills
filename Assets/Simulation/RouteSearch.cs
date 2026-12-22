@@ -12,22 +12,62 @@ namespace Hills
             readonly int[] distances = new int[Cells], previous = new int[Cells], stamp = new int[Cells];
             int search;
 
-            public int Find(Town town, int start, int end, List<int> path, bool stroll)
+            void Begin(Town town,GridFootprint? proposed=null)
             {
-                path?.Clear();
                 if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
-                var land=town.Land;
-                // Stamped cells are either walls (-1) or already reachable this query.
-                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : !town.Inside(CellX(i),CellZ(i));
                 void Block(GridFootprint body)
                 {
                     for (int z = Parent(body.GZ); z <= Parent(body.MaxGZ); z++)
                         for (int x = Parent(body.GX); x <= Parent(body.MaxGX); x++)
                             { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
                 }
+                if(proposed.HasValue) Block(proposed.Value);
                 for(int n=0;n<town.SolidCount;n++) Block(town.SolidArea(n));
                 Block(Body(town.PostX,PostZ));
                 for(int i=0;i<LeadCount;i++) Block(town.Lead(i).Body);
+            }
+
+            // Walking forbids cutting corners, so cardinal steps suffice for connectivity.
+            // Search from both doors so an enclosure on either side ends the check early.
+            // The two queues share the path scratch array. Each cell enters at most once.
+            public bool Connected(Town town,int start,int end,GridFootprint proposed)
+            {
+                Begin(town,proposed);
+                if(stamp[start]==search || stamp[end]==search ||
+                    !town.Inside(CellX(start),CellZ(start)) || !town.Inside(CellX(end),CellZ(end))) return false;
+                if(start==end) return true;
+                stamp[start]=stamp[end]=search;
+                distances[start]=1;
+                distances[end]=2;
+                previous[0]=start;
+                previous[Cells-1]=end;
+                int left=0,right=Cells-1,leftTail=1,rightTail=Cells-2;
+                bool Expand(int cell)
+                {
+                    int x=CellX(cell),z=CellZ(cell),side=distances[cell];
+                    bool Visit(int nx,int nz)
+                    {
+                        if(!town.Inside(nx,nz)) return false;
+                        int next=Cell(nx,nz);
+                        if(stamp[next]==search) return distances[next]==3-side;
+                        stamp[next]=search;
+                        distances[next]=side;
+                        previous[side==1 ? leftTail++ : rightTail--]=next;
+                        return false;
+                    }
+                    return Visit(x-1,z) || Visit(x+1,z) || Visit(x,z-1) || Visit(x,z+1);
+                }
+                while(left<leftTail && right>rightTail)
+                    if(Expand(previous[left++]) || Expand(previous[right--])) return true;
+                return false;
+            }
+
+            public int Find(Town town, int start, int end, List<int> path, bool stroll)
+            {
+                path?.Clear();
+                Begin(town);
+                var land=town.Land;
+                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : !town.Inside(CellX(i),CellZ(i));
                 if(Blocked(start) || Blocked(end) || (town.Bridges.Count==0 &&
                     (CellX(start)-land.RiverX(CellZ(start)))*(CellX(end)-land.RiverX(CellZ(end)))<0)) return -1;
                 stamp[start]=search;

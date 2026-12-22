@@ -694,6 +694,46 @@ namespace Hills
             if(town.CanPlace(kind,x,z)!=valid) throw new Exception(kind+" plot "+target);
         }
 
+        ProofAction CheckAccess(int step)
+        {
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Crown;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.SetStock(Good.Plank,8);
+                void Built(Kind kind,int x,int z) => town.Sites.Add(new Site {Kind=kind,X=x,Z=z,Complete=true});
+                Built(Kind.Sawmill,-5,5);
+                Built(Kind.Cottage,1,6);
+                Built(Kind.Cottage,-2,4);
+                for(int i=0;i<4;i++) town.Sites[2+i/2].ResidentFaces |= 1L << town.Workers[i].Face;
+                Advance(.1f);
+                ProofPlot(Kind.Cottage,-2,7,false);
+                if(town.CanPlace(Kind.Cottage,-2,7,0,out bool sealedDoor) || !sealedDoor)
+                    throw new Exception("Missing access warning");
+                ConfirmTool();
+                if(town.Sites.Count!=4) throw new Exception("Sealed a door");
+                Shot("Blocked");
+            }
+            if(step==2)
+            {
+                RotatePlan();
+                RotatePlan();
+                if(!town.CanPlace(Kind.Cottage,-2,7,planFacing)) throw new Exception("Open passage");
+                Shot("Passage");
+            }
+            if(step==3)
+            {
+                ConfirmTool();
+                if(town.Sites.Count!=5 || town.Sites[4].Facing!=2) throw new Exception("Place rotated cottage");
+                if(!Save()) throw new Exception("Save rotated cottage");
+                StartValley(saved);
+                if(town.TravelTime(0,1,-2,5)<0) throw new Exception("Restored passage");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckStonePlots(int step)
         {
             switch(step)
@@ -1016,6 +1056,7 @@ namespace Hills
                 "projects" => (0,9),
                 "flows" => (0,7),
                 "supper" => (0,5),
+                "access" => (0,3),
                 "stoneplots" => (0,12),
                 "soil" => (0,11),
                 "timber" => (0,8),
@@ -1184,6 +1225,7 @@ namespace Hills
                     "projects" => CheckProjects(frame),
                     "flows" => CheckFlows(frame),
                     "supper" => CheckSupper(frame),
+                    "access" => CheckAccess(frame),
                     "stoneplots" => CheckStonePlots(frame),
                     "soil" => CheckSoil(frame),
                     "timber" => CheckTimber(frame),
