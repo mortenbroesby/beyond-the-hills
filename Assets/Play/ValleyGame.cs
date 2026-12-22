@@ -362,10 +362,12 @@ namespace Hills
             world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing),planFacing);
         }
 
-        void BridgeMode()
+        void BridgeMode(int lead=-1)
         {
             Map(); Deselect();
             tool=Tool.Bridge;
+            bridgeLead=lead;
+            bridgeAdvice=null;
             int row=town.SuggestBridge();
             target=new Vector2Int(town.RiverX(row),row);
             world.Focus(target.Value.x,row);

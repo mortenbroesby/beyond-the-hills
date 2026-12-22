@@ -30,8 +30,52 @@ static class BridgeWalkChecks
         return t.Available(Good.Stone);
     }
 
+    static void Discovery(Valley map)
+    {
+        var t=Town.NewValley(7,map,Difficulty.Easy);
+        t.SetPlanning(false);
+        t.ReleaseControl();
+        t.Bridges.Clear();
+        t.Mode=Difficulty.Normal;
+        Array.Fill(t.Discovered,-1);
+        t.SetStock(Good.Plank,8);
+        t.SetStock(Good.Bread,12);
+        int target=t.RiverDestination;
+        int near=0,far=0,best=int.MaxValue,worst=0;
+        for(int z=-12;z<=12;z++)
+        {
+            if(t.BridgeIssue(z)!=null) continue;
+            int ticks=t.DiscoveryWalk(z,target);
+            Check(ticks>0,"Legal discovery walk "+map);
+            if(ticks<best) { best=ticks; near=z; }
+            if(ticks>worst) { worst=ticks; far=z; }
+        }
+        Check(best<worst && t.Bridges.Count==0 && !t.SendHero(t.Adventurer,target) &&
+            t.Available(Good.Plank)==8 && t.Available(Good.Bread)==12,"Compare without ordering "+map);
+        var waiting=BreadRouteChecks.Copy(t);
+        waiting.SetStock(Good.Plank,0);
+        Check(waiting.DiscoveryWalk(near,target)==best && !waiting.BuildBridge(near) &&
+            waiting.DiscoveryWalk(Town.MaxCoord,target)<0,"Compare while saving for a plank");
+        foreach(int row in new[]{near,far})
+        {
+            var run=BreadRouteChecks.Copy(t);
+            Check(run.BuildBridge(row) && run.Available(Good.Plank)==7 && run.Destination<0,"Only order deck");
+            for(int i=0;i<1800 && run.Bridges.Count==0;i++) run.Tick(.05f);
+            var scout=run.Workers[run.Adventurer];
+            scout.X=0;
+            scout.Z=1;
+            Check(run.SendHero(run.Adventurer,target) && run.RiverSource<0,"Explicit trip after building");
+            int elapsed=0;
+            while(run.Destination>=0 && elapsed<2400) { run.Tick(.05f); elapsed++; }
+            int expected=row==near ? best : worst;
+            Console.WriteLine($"{map} row {row} lead {target} walk {expected} actual {elapsed}");
+            Check(run.RiverSource==target && elapsed==expected,"Walk differs from proposed deck "+map);
+        }
+    }
+
     public static void Run()
     {
+        foreach(var map in Enum.GetValues<Valley>()) Discovery(map);
         var t=Start();
         const int row=6;
         Check(t.BridgeIssue(row)==null && t.BridgeGain(row).Site==null &&

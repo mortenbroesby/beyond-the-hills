@@ -139,6 +139,14 @@ namespace Hills
             string price=journey==0 ? "Free scouting trip" : $"1 {place.Price.ToString().ToLowerInvariant()}  ·  {town.Available(place.Price)} in hall";
             if(journey==1) price+="  ·  Supper "+town.SupperCost;
             Label(x,y+289,316,26,price,16);
+            if(!Personal && town.HallReady && town.AcrossRiver(place.X,place.Z))
+            {
+                bool building=town.BridgeBuilder!=null;
+                Label(x,y+315,316,26,building ? "Bridge underway · Return when ready" :
+                    "Compare crossings before spending",15,true,Gold);
+                if(Button(x,y+353,316,"Plan bridge",true,!building,16)) BridgeMode(journey);
+                return;
+            }
             Label(x,y+315,316,26,blocked!="" ? blocked : ready ?
                 index==town.Adventurer ? "Hero · No village worker needed" : "One less worker until your scout returns" :
                 "Choose a free scout",15,true,Gold);

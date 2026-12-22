@@ -4,7 +4,7 @@
 - [x] 1.2 Implement forecast in placement with existing controls.
 - [x] 1.3 Check projects and cottage previews on desktop and phone layouts.
 - [x] 1.4 Compare Lab, run simulation, record evidence and validate.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release.
 
 ## Evidence
 

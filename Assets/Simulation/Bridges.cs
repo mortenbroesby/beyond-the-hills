@@ -56,7 +56,7 @@ namespace Hills
             return fallback??CrossingZ;
         }
 
-        public string BridgeIssue(int z)
+        public string BridgeSiteIssue(int z)
         {
             if(!HallReady) return "Build the village hall first";
             if(!Narrow(z)) return "Choose a narrow, straight stretch";
@@ -64,30 +64,47 @@ namespace Hills
             if(NearYard(z)) return "Leave one tile beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";
+            return null;
+        }
+
+        public string BridgeIssue(int z)
+        {
+            string issue=BridgeSiteIssue(z);
+            if(issue!=null) return issue;
             if(!CanSpendPlank(Kind.Hall)) return "Need 1 spare plank";
             if(!Workers.Exists(ReadyBuilder)) return "Waiting for a worker at the hall";
             return null;
         }
 
-        // Compare both walks. A climb costs more in one direction than the other.
+        // A climb costs more in one direction than the other. Keep both walks
+        // hypothetical until the player orders and finishes the deck.
+        int HallTrip(int door,int? deck)
+        {
+            var routes=navigation ??= new RouteSearch();
+            int hall=Cell(0,1);
+            int outward=routes.Find(this,hall,door,null,false,bridgeRow:deck);
+            if(outward<0) return -1;
+            int back=routes.Find(this,door,hall,null,false,bridgeRow:deck);
+            return back<0 ? -1 : outward+back;
+        }
+
+        public int DiscoveryWalk(int row,int id)
+        {
+            if(Bridges.Count!=0 || !BeyondRiver(id) || BridgeSiteIssue(row)!=null) return -1;
+            var lead=Places[id];
+            return HallTrip(Cell(lead.X,lead.Z),row);
+        }
+
         public (Site Site,float Before,float After) BridgeGain(int row)
         {
             if(Bridges.Count==0 || BridgeIssue(row)!=null) return default;
-            var routes=navigation ??= new RouteSearch();
-            int hall=Cell(0,1);
             (Site Site,float Before,float After) best=default;
             int saving=0;
             foreach(var site in Sites)
             {
                 if(!FarBank(site.X,site.Z)) continue;
                 int door=Cell(site.GateX,site.GateZ);
-                int Trip(int? deck)
-                {
-                    int outward=routes.Find(this,hall,door,null,false,bridgeRow:deck);
-                    if(outward<0) return -1;
-                    return outward+routes.Find(this,door,hall,null,false,bridgeRow:deck);
-                }
-                int before=Trip(null),after=Trip(row);
+                int before=HallTrip(door,null),after=HallTrip(door,row);
                 if(after>=0 && before-after>saving)
                 {
                     saving=before-after;
