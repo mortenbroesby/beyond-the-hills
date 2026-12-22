@@ -83,18 +83,73 @@ namespace Hills
             _=>"Metalworking"
         };
 
+        void CraftComparison()
+        {
+            bool yesterday=page==2;
+            float width=Min(W-42,510),x=(W-width)/2,y=(H-480)/2;
+            PanelSurface(new Rect(x,y,width,480));
+            Label(x,y+3,width,38,"River crafts",23,true,Gold);
+            float half=(width-30)/2;
+            if(Button(x+12,y+46,half,"Today so far",!yesterday,size:16)) page=1;
+            if(Button(x+18+half,y+46,half,"Yesterday",yesterday,town.History.Count>0,16)) page=2;
+
+            void Trade(float top,RegionalCraft craft)
+            {
+                bool stone=craft==RegionalCraft.Stonecutters;
+                var kind=stone ? Kind.Quarry : Kind.Sawmill;
+                var record=town.CraftShift(craft,yesterday);
+                Inset(new Rect(x+10,top,width-20,137),Walnut);
+                WorkshopPicture(kind,new Rect(x+15,top+3,68,64));
+                string name=CraftName(craft);
+                if(Button(x+86,top+8,width-108,name+"  ›",size:17))
+                {
+                    proposedCraft=craft;
+                    inspected=Study.Rivercraft;
+                    page=0;
+                }
+                if(record.Observed==0)
+                {
+                    Label(x+14,top+69,width-28,28,"No recorded "+BuildingName(kind).ToLowerInvariant()+" time",16,true);
+                    Label(x+14,top+99,width-28,26,stone ? "Halves new quarry cuts" : "Halves new sawmill cuts",15);
+                    return;
+                }
+                string Percent(int ticks) => ticks>0 && 100L*ticks<record.Observed ?
+                    "<1%" : (100L*ticks/record.Observed)+"%";
+                string output=stone ? "stone" : "planks";
+                string count=record.Sites==1 ? "1 site" : record.Sites+" sites";
+                Label(x+12,top+60,width-24,24,$"{count} · {record.Made} {output} made · {Percent(record.Cutting)} cutting",16,true,Gold);
+                float span=width-52;
+                Box(new Rect(x+26,top+89,span,7),Pine,3);
+                float cut=span*record.Cutting/record.Observed;
+                if(cut>0) Box(new Rect(x+26,top+89,cut,7),Gold,3);
+                string other=record.OtherTicks==0 ? "Only cutting recorded" :
+                    $"{ActivityName(record.Other)} · {Percent(record.OtherTicks)} of site time";
+                Label(x+13,top+102,width-26,28,other,15);
+            }
+            Trade(y+100,RegionalCraft.Stonecutters);
+            Trade(y+244,RegionalCraft.Millwrights);
+            Label(x+8,y+386,width-16,40,"Current sites · Output before delivery\nOnly new cuts take half the time.",14);
+            if(Button(x+12,y+430,width-24,"Back to trades",size:16)) page=0;
+        }
+
         void KnowledgeMap()
         {
+            if(page!=0) { CraftComparison(); return; }
             float width=narrow ? Min(W-52,450) : Min(W-60,824);
             float height=narrow ? Min(H-72,694) : 480;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
-            Label(x+44,y,width-88,46,"Village knowledge",24,true,Cream);
+            bool trades=(int)inspected>=(int)Study.Joinery;
+            if(trades)
+            {
+                Label(x,y,width-209,46,narrow ? "Knowledge" : "Village knowledge",narrow ? 19 : 24,true,Cream);
+                if(Button(x+width-209,y+1,160,"Compare crafts",size:16)) { page=1; return; }
+            }
+            else Label(x+44,y,width-88,46,"Village knowledge",24,true,Cream);
             if(Button(x+width-44,y,44,"×",size:24)) { Map(); return; }
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
             bool practical=(int)inspected>=(int)Study.Smoking;
-            bool trades=(int)inspected>=(int)Study.Joinery;
             float tab=(w-8)/3;
             if(Button(x,y,tab,"Foundations",!practical,size:15) && practical) inspected=Study.Practice;
             if(Button(x+tab+4,y,tab,"Practical skills",practical && !trades,size:14) && (!practical || trades)) inspected=Study.Smoking;

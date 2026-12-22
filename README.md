@@ -233,6 +233,10 @@ Staff the House of Learning for **Workshop practice → Handcarts → River craf
 - **Stonecutters** halve quarry cutting time. Runa still mines at her own pace.
 - **Millwrights** halve sawing time, including at a waterwheel.
 
+In **Knowledge → Trades → Compare crafts**, check [today so far](captures/Economy/CraftWait.png) or [yesterday](captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
+
+For example, the sawmill spent its whole shift waiting for logs. Restoring supply [got it sawing again](captures/Economy/CraftSupplied.png). Faster cutting only helps once the mill has timber. Tap either craft to inspect its requirements and action. The comparison never changes your choice.
+
 The craft applies to new batches across the village. It stays active until you switch. [Change it from the next dawn](captures/Economy/RiverActive.png). Neither craft changes walking, costs or yield. If the sawmill waits for logs most of the day, a closer woodcutter may help more.
 
 ### Regional offers

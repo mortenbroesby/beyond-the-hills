@@ -50,6 +50,43 @@ namespace Hills
 
     public partial class Town
     {
+        public readonly struct CraftRecord
+        {
+            public readonly int Sites,Observed,Cutting,Made,OtherTicks;
+            public readonly SiteActivity Other;
+
+            internal CraftRecord(Town town,RegionalCraft craft,bool yesterday)
+            {
+                if(craft is not (RegionalCraft.Millwrights or RegionalCraft.Stonecutters))
+                    throw new ArgumentOutOfRangeException(nameof(craft));
+                this=default;
+                bool mill=craft==RegionalCraft.Millwrights;
+                var kind=mill ? Kind.Sawmill : Kind.Quarry;
+                var cutting=mill ? SiteActivity.Sawing : SiteActivity.Quarrying;
+                Span<int> totals=stackalloc int[WorkplaceShift.Slots];
+                totals.Clear();
+                foreach(var site in town.Sites)
+                {
+                    if(site.Kind!=kind || !site.Complete) continue;
+                    var shift=yesterday ? site.PreviousShift : site.Shift;
+                    if(shift.Observed==0) continue;
+                    Sites++;
+                    Made+=yesterday ? shift.Made : site.MadeToday;
+                    for(int i=0;i<totals.Length;i++) totals[i]+=shift.Time[i];
+                }
+                Cutting=totals[(int)cutting];
+                for(int i=0;i<totals.Length;i++)
+                {
+                    Observed+=totals[i];
+                    if(i==(int)cutting || totals[i]<=OtherTicks) continue;
+                    OtherTicks=totals[i];
+                    Other=(SiteActivity)i;
+                }
+            }
+        }
+
+        public CraftRecord CraftShift(RegionalCraft craft,bool yesterday) => new CraftRecord(this,craft,yesterday);
+
         static bool Tracked(Site site) => site.HasOrders || site.Complete && Furnace(site.Kind);
 
         static SiteActivity AtWork(Site site,Worker w)
