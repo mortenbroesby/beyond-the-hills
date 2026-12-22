@@ -65,6 +65,13 @@ static class StonePlotChecks
         tight.Sites.Add(mine);
         Until(tight,()=>tight.Workers.Any(w=>w.Task==Work.Processing));
         int capacity=tight.SpaceFor(Good.Stone);
+        var full=Copy(tight);
+        full.SetStock(Good.Stone,capacity);
+        Until(full,()=>full.Sites[1].ReadyCount==2);
+        full=Copy(full);
+        full.SetStock(Good.Stone,capacity-2);
+        Until(full,()=>full.Carried(Good.Stone)>0);
+        Check(full.Carried(Good.Stone)==2 && full.Sites[1].ReadyCount==0,"Restore held rich cut as one pickup");
         tight.SetStock(Good.Stone,capacity-1);
         Until(tight,()=>tight.Carried(Good.Stone)==1);
         Check(mine.ReadyCount==1 && tight.Carried(Good.Stone)==1,"Split a load at one free slot");

@@ -103,6 +103,7 @@ namespace Hills
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
         public Good Ready;
         public int ReadyCount;
+        public bool RichPairReady;
         public int StockTarget, MadeToday;
         public bool HasOrders => Complete && Kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or Kind.Windmill or Kind.Bakery;
         public bool SharedRoute => HasOrders && Kind!=Kind.Quarry;
@@ -811,19 +812,20 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
-            bool richStone=w.Product==Good.Stone && CutSeam(s);
-            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,richStone);
+            s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
             if(FoodSite(s)) SendFood(s,w);
-            else Collect(w,s,richStone);
+            else Collect(w,s);
         }
 
-        void Collect(Worker w, Site s,bool richStone=false)
+        void Collect(Worker w, Site s)
         {
             if(s.Ready==Good.Stone)
             {
                 int room=DeliveryRoom(Good.Stone);
                 if(room<=0) { w.GoHome(); return; }
-                w.PairedStone=richStone && room>=2;
+                w.PairedStone=s.RichPairReady && room>=2;
+                s.RichPairReady=false;
             }
             s.ReadyCount-=w.PairedStone ? 2 : 1;
             if(s.ReadyCount==0) s.Ready=Good.None;

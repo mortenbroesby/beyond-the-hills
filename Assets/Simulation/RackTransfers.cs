@@ -62,6 +62,7 @@ namespace Hills
                 return true;
             }
             if(!hero.Add(good,fresh:good==Good.Grain)) return false;
+            if(s.ReadyCount==2) s.RichPairReady=false;
             if(--s.ReadyCount==0) s.Ready=Good.None;
             Today.Transfer(good,-1);
             return true;

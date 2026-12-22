@@ -29,3 +29,5 @@ Rich cuts previously needed a second trip. Pairing stones doubles the first minu
 A gold bonus stays at the quarry for pickup. Tested interruption, one free slot, validation, no premature credit, route agreement after construction and same-build recovery in transit. Mac stoneplots and access passed at 390×844 and 1280×720. The far bank test stages discovery. The 94 simulation groups passed. Physical phone and owner acceptance remain open.
 
 Village Lab replay verified eight Normal mayor runs, 56 days each on seeds 7 and 17 across the four maps. Everyone ate and all eight beds were available at the end. Hard opening.json missed only supper one on all eight runs. Five Lab unit tests passed. Strict OpenSpec validation and cumulative coverage checked against 1516729.
+
+Review regression on ece4d0a. Filling storage during a rich cut, restoring and freeing two slots previously split the pickup. The site now retains the pair until a worker collects it or a personal withdrawal breaks it up. Replayed the held pair and kept gold separate.
