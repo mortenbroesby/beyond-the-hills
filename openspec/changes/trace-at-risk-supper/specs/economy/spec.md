@@ -21,3 +21,9 @@ Village Overview SHALL connect a low reserve to a specific observed bakery delay
 - **WHEN** the player tries the two prepared bread valleys
 - **THEN** the same starting bread reserve leads to separate remedies for missing flour and labour
 - **AND** actual deliveries feed the village and normal progress remains isolated
+
+#### Scenario: Quantify the second supper
+
+- **WHEN** exactly one full supper is covered from ordinary stores
+- **THEN** show the loaves needed to cover the following supper with the current diners, accounting for mixed food and odd portions
+- **AND** keep the first packed meal distinct
