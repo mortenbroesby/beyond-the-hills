@@ -15,3 +15,8 @@ Growth SHALL distinguish a failed search for a cottage from ordinary waiting for
 #### Scenario: A different constraint
 - **WHEN** the player takes over, a site is planned, the goal is cleared or supper limits expansion
 - **THEN** the panel gives the current advice without a stale blocked-site action
+
+#### Scenario: Compare a first bridge
+- **WHEN** a stalled Village has a legal first bridge site and no crossing under construction
+- **THEN** the player can open a crossing preview without spending a plank and must confirm construction separately
+- **AND** there is no duplicate offer during construction or after a crossing and no offer in personal play
