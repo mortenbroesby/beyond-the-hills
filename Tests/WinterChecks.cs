@@ -5,30 +5,65 @@ using Hills;
 
 static class WinterChecks
 {
+    static (Town town,int full,int missed) Expand(int seed,Valley map,bool mayor,bool interrupt)
+    {
+        var t=Town.NewValley(seed,map,Difficulty.Normal);
+        t.DayTick=Town.DaySeconds*20/4;
+        t.SetPlanning(mayor);
+        t.ReleaseControl();
+        if(!mayor) Check(t.FoundHall(),"Found hall");
+        int full=0,missed=0;
+        bool reviewed=false;
+        while(t.Day<42)
+        {
+            if(t.HallReady)
+            {
+                if(!t.SquareOpen && t.BuildSquare()) Check(t.SetBedGoal(32),"Target 32");
+                t.HeatingTrial=true;
+                if(t.DayTick<Town.SupperTick) t.WelcomeVisitor(false);
+                if(!mayor) GrowthChecks.Build(t);
+            }
+            if(!reviewed && mayor && t.Beds>=8 && t.NextOrder() is {Ready:true,Project:Kind.Cottage} order)
+            {
+                var restored=Copy(t);
+                Check(restored.NextOrder()==order && t.NextOrder()==order,"Reproducible expansion site");
+                reviewed=true;
+            }
+            if(full==0 && t.Villagers==32) full=t.Day;
+            if(interrupt && t.CurrentSeason==Season.Autumn && t.Villagers==32 && t.Haulers>0)
+                Check(t.SetHaulers(0),"Stop deliveries");
+            t.Tick(10);
+            if(t.DayTick==Town.SupperTick) missed+=t.LastDiners-t.LastSupper;
+        }
+        Check(!mayor || reviewed,"Reviewed a real expansion order");
+        return (t,full,missed);
+    }
+
+    public static void ShelterGrowth()
+    {
+        foreach(var map in Enum.GetValues<Valley>())
+        foreach(int seed in new[]{7,17})
+        {
+            var (t,full,missed)=Expand(seed,map,true,false);
+            var hall=t.Sites[0];
+            int blocked=t.Sites.Skip(1).Count(s=>t.TravelTime(hall.GateX,hall.GateZ,s.GateX,s.GateZ)<0);
+            int sheltered=t.Sites.Count(s=>s.HomeBeds>0 && s.Occupants>0 && t.Sheltered(s.X,s.Z));
+            Console.WriteLine($"{map} {seed} people {t.Villagers}/{t.Beds} full {full} sheltered {sheltered} logs {t.HeatDemand} missed {missed} blocked {blocked}");
+            if(full==0) Console.WriteLine($"Day {t.Day} {t.NextOrder().Detail} planks {t.Available(Good.Plank)} bread {t.Available(Good.Bread)}");
+            int baseline=map==Valley.Crown ? (seed==7 ? 18 : 20) : 32;
+            Check(t.Beds>=baseline && t.Villagers>=baseline && missed==0,"Preserve beds and fed population");
+            Check(blocked==0 && t.ValidHomes() && t.ValidSquare() && !t.StressTest,"Ordinary growth and access");
+        }
+    }
+
     public static void FullVillage()
     {
         foreach(bool mayor in new[]{false,true})
         {
-            var t=Town.NewValley(7,Valley.Meadow,Difficulty.Normal);
-            t.DayTick=Town.DaySeconds*20/4;
-            t.SetPlanning(mayor);
-            t.ReleaseControl();
-            if(!mayor) Check(t.FoundHall(),"Found hall");
-            while(t.Day<42)
-            {
-                if(t.HallReady)
-                {
-                    if(!t.SquareOpen && t.BuildSquare()) Check(t.SetBedGoal(32),"Target 32");
-                    t.HeatingTrial=true;
-                    if(t.DayTick<Town.SupperTick) t.WelcomeVisitor(false);
-                    if(!mayor) GrowthChecks.Build(t);
-                }
-                if(t.CurrentSeason==Season.Autumn && t.Villagers==32 && t.Haulers>0)
-                    Check(t.SetHaulers(0),"Stop deliveries");
-                t.Tick(10);
-            }
+            var (t,_,_)=Expand(7,Valley.Meadow,mayor,true);
             int sheltered=t.Sites.Count(s=>s.HomeBeds>0 && s.Occupants>0 && t.Sheltered(s.X,s.Z));
             Console.WriteLine($"Mayor {mayor} sheltered {sheltered} furnished {t.FurnishedHomes} day {t.Day} {t.Villagers}/{t.Beds} logs {t.Available(Good.Log)}/{t.HeatTarget} {t.FirewoodStatus}");
+            Check(sheltered>=8,"Shelter at least half the homes in the Meadow example");
             Check(t.Villagers==32 && t.ValidHomes() && t.ValidSquare() && !t.StressTest,"Full autumn settlement");
             Check(t.Haulers==0 && t.FirewoodStatus==(mayor ? Firewood.PlanCrew : Firewood.Crew),"Autumn staffing option");
             foreach(bool repair in new[]{false,true})

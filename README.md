@@ -58,6 +58,8 @@ With heating on, each occupied cottage starts at half a log per winter supper. [
 
 For shelter, place a home three or four tiles from a completed hall or cottage along either axis, at most one tile off that line. A discovered ridge at least two levels higher exactly three tiles north, south, east or west also works. The preview assumes an occupied home without furniture. Building or removing a neighbour can change the winter forecast.
 
+With **Winter fires** on and [eight or more beds built](captures/Economy/WinterHomes.png), the mayor favours nearby sheltered cottage plots with a gap between buildings. Exposed plots remain available when space is tight. You can still place cottages yourself. Compare the projected fuel cost in the preview and check **Winter fires** after residents move in.
+
 A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
 
 | Spring | Summer | Autumn | Winter |

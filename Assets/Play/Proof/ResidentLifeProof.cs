@@ -633,6 +633,50 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckWinterHomes(int step)
+        {
+            if(step==1)
+            {
+                var valley=Town.NewValley(17,Valley.Meadow,Difficulty.Normal);
+                valley.DayTick=Town.DaySeconds*20/4;
+                valley.SetPlanning(true);
+                valley.ReleaseControl();
+                StartValley(null,valley);
+            }
+            if(step==12)
+            {
+                if(!Save()) throw new Exception("Save during winter expansion");
+                StartValley(saved);
+            }
+            if(step<=41)
+            {
+                while(town.Day==step)
+                {
+                    if(town.HallReady)
+                    {
+                        if(!town.SquareOpen && town.BuildSquare()) town.SetBedGoal(32);
+                        town.HeatingTrial=true;
+                        if(town.DayTick<Town.SupperTick) town.WelcomeVisitor(false);
+                    }
+                    town.Tick(10);
+                }
+            }
+            if(step==42)
+            {
+                if(town.Day!=42 || town.Villagers!=32 || town.HeatDemand!=4 || town.FurnishedHomes!=0)
+                    throw new Exception($"Winter homes day {town.Day}, {town.Villagers} people, {town.HeatDemand} logs");
+                Shot("WinterHomes");
+            }
+            if(step==43)
+            {
+                Open(Panel.Daily);
+                GuestAction("Seasons");
+                GuestAction("Winter fires");
+                Shot("ShelteredReserve");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckGrowth(int step)
         {
             if(step==1)
