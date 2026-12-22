@@ -10,3 +10,11 @@ The simulation checks SHALL compare ordinary growth through invitations, familie
 #### Scenario: Reserve a visitor place
 - **WHEN** an eligible village waits through several dawns without accepting its guest
 - **THEN** verify household growth respects the reserved bed, compare missed meals against an invitations-only control and verify deterministic recovery across dawn
+
+#### Scenario: Know when help will arrive
+- **WHEN** a player opens Families with children at home
+- **THEN** show the next child's name, progress or missing meal and whether that child can work at dawn, in both Village and Runa views
+
+#### Scenario: No bed
+- **WHEN** no child has a place to sleep
+- **THEN** show a bed warning instead of promising a new adult

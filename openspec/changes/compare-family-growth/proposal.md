@@ -4,4 +4,8 @@ Decisions 13, 18 and 19. A prepared household proves the arrival rules but canno
 
 ## What Changes
 
-Add a reproducible ordinary-start comparison to the simulation checks. Record arrival and labour timing, meals, guest protection and recovery. No new defaults, economy changes or UI.
+Add a reproducible ordinary-start comparison to the simulation checks. Record arrival and labour timing, meals, guest protection and recovery. No new defaults or economy changes.
+
+## Amendment after ordinary trials
+
+Both mixed starts had a new diner on day 8 and a new adult on day 12. Show who is growing up on the Families page so the dawn count has a name. Preserve the existing growth controls and Runa's read-only view under decision 27.
