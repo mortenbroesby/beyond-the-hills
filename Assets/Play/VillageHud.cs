@@ -145,7 +145,12 @@ namespace Hills
             else Label(x,y+156,width,26,"Paused sites excluded",14);
             string Remaining(int n) => n<0 ? $"{-n} short" : n.ToString();
             Row(7,"Left after orders",Remaining(report.Left.Planks),Remaining(report.Left.Stone),Gold);
-            Label(x,y+210,width,35,report.Timber.Planks>0 ? "Reserve protects the woodcutter and sawmill." :
+            if(!projectPlan.HasValue && overview)
+            {
+                if(Button(x+2,y+205,width-4,"Great Stave Hall",true,size:16))
+                { projectPage=page; Open(Panel.StaveHall); return; }
+            }
+            else Label(x,y+210,width,35,report.Timber.Planks>0 ? "Reserve protects the woodcutter and sawmill." :
                 "Delivered and travelling loads already paid for.",14);
             Rule(x,y+247,width);
             float action=width*.56f;

@@ -1,0 +1,47 @@
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        void StaveHall(float x,float y,float width)
+        {
+            int stage=town.HallStage;
+            Picture(new Rect(x+5,y,100,96),world.BuildPortrait(Kind.Hall));
+            Label(x+105,y+5,width-110,26,$"{town.CurrentSeason}   ·   Stage {stage}/3",17,true,Gold);
+            Label(x+105,y+31,width-110,54,"Warm, happy workers save\n5% more time after opening",15);
+            void Step(int index,string name,int day)
+            {
+                float row=y+95+index*49;
+                var cost=Town.HallCost(index);
+                bool next=stage==index;
+                if(next) Inset(new Rect(x+3,row,width-6,47),Pine);
+                Label(x+3,row,width*.34f,46,name,16,true,next ? Gold : Cream);
+                string need=$"{cost.Planks} planks · {cost.Stone} stone";
+                if(index==2) need+=$"\n{Town.OpeningBiscuits} biscuits";
+                Label(x+width*.35f,row,width*.64f,46,day>0 ? $"Built on day {day}" : need,15,true,day>0 ? Gold : Cream);
+            }
+            Step(0,"Footings",town.FootingDay);
+            Step(1,"Frame",town.FrameDay);
+            Step(2,"Opening",town.OpeningDay);
+            Rule(x,y+249,width);
+            if(stage==3)
+            {
+                Label(x,y+260,width,32,"Great Stave Hall complete",20,true,Gold);
+                Label(x,y+293,width,64,town.BellDay==0 ? "Bring Runa to the hall to ring the bell.\nSave another 5% until dawn." :
+                    town.BellDay==town.Day ? "The opening bell rings across the valley.\n10% saved until dawn, then 5%." :
+                    $"Runa rang the bell on day {town.BellDay}.\nThe hall still saves 5% on work.",16);
+                if(Button(x+5,y+369,width-10,"View hall",true)) SelectSite(0,true);
+                return;
+            }
+            var left=town.Projects().Left;
+            Label(x,y+255,width,26,$"Spare   ·   {Mathf.Max(0,left.Planks)} planks   ·   {Mathf.Max(0,left.Stone)} stone",16,true);
+            Label(x,y+281,width,26,$"{town.StoredSuppers} suppers stored   ·   {town.Available(Good.Biscuit)} biscuits",15);
+            string issue=town.HallIssue();
+            Label(x,y+312,width,47,issue=="" ? "Pay now from stores · One stage per season" : issue,15,true,Gold);
+            string title=stage==0 ? "Lay footings" : stage==1 ? "Raise frame" : "Open the hall";
+            if(Button(x+5,y+369,width-10,title,true,issue=="",17) && town.RaiseHall() && !Save())
+                Notice("Stage built · Could not save");
+        }
+    }
+}

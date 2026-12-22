@@ -47,8 +47,33 @@ namespace Hills
             blend=0;
         }
 
+        AudioSource openingBell;
+
+        void PlayOpeningBell()
+        {
+            if(!nature) return;
+            if(!openingBell)
+            {
+                const int rate=24000;
+                var samples=new float[rate*2];
+                for(int i=0;i<samples.Length;i++)
+                {
+                    float t=(float)i/rate;
+                    float phase=2*Mathf.PI*392*t;
+                    float tone=Mathf.Sin(phase)+.35f*Mathf.Sin(phase*1.501f)+
+                        .2f*Mathf.Sin(phase*2.71f)*Mathf.Exp(-5*t);
+                    samples[i]=.29f*tone*Mathf.Exp(-2.8f*t)*Mathf.Min(1,Mathf.Min(t*200,(2-t)*10));
+                }
+                openingBell=MusicVoice();
+                openingBell.clip=AudioClip.Create("Opening bell",samples.Length,1,rate,false);
+                openingBell.clip.SetData(samples,0);
+            }
+            openingBell.Play();
+        }
+
         void UpdateMusic(float dt,bool village,bool enabled)
         {
+            if(!nature && openingBell && openingBell.isPlaying) openingBell.Stop();
             if(!enabled && gain==0) return;
             if(!tune)
             {

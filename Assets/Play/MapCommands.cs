@@ -14,7 +14,7 @@ namespace Hills
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
-            PrevFurniture, NextFurniture, Furnish, Bunks, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir
+            PrevFurniture, NextFurniture, Furnish, Bunks, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir, Bell
         }
 
         Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
@@ -106,6 +106,13 @@ namespace Hills
                 case MapCommand.Batch:
                     if(s.BatchOrdered) town.CancelBatch(site);
                     else town.OrderBatch(site);
+                    break;
+                case MapCommand.Bell:
+                    if(site==0 && town.RingBell())
+                    {
+                        PlayOpeningBell();
+                        Notice(Save() ? "Opening bell · Extra 5% saved until dawn" : "Bell rung · Could not save");
+                    }
                     break;
                 case MapCommand.FoundHall: town.FoundHall(); break;
                 case MapCommand.Atlas: OpenAtlas(); break;
