@@ -142,10 +142,11 @@ namespace Hills
         int FullSuppers(int diners,bool includePacked=true) =>
             RehearseSuppers(diners,includePacked,SeasonDays,out _);
 
-        int RehearseSuppers(int diners,bool includePacked,int limit,out int missing)
+        int RehearseSuppers(int diners,bool includePacked,int limit,out int missing,SupperPlan served=default)
         {
             missing=0;
-            int fish=Fish,smoked=SmokedFish,fruit=Berries,roots=Roots,bread=Available(Good.Bread);
+            int fish=Fish-served.Fish,smoked=SmokedFish-served.Smoked,fruit=Berries-served.Fruit,
+                roots=Roots-served.Roots,bread=Available(Good.Bread)-served.Loaves;
             int meals=includePacked && PackedSupper ? 1 : 0;
             if(diners<=0 || limit<=0) return 0;
             while(meals<limit)

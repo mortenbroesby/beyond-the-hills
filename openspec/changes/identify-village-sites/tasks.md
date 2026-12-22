@@ -4,7 +4,7 @@
 - [x] 1.2 Implement numbering and update reports, labels and proof fixtures.
 - [x] 1.3 Check multiple suppliers, orders and restore in the desktop and phone layouts.
 - [x] 1.4 Run simulation and Lab, update evidence and validate coverage.
-- [ ] 1.5 Verify reviewed main and public release.
+- [x] 1.5 Verify reviewed main and public release.
 
 ## Evidence
 

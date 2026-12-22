@@ -30,7 +30,7 @@ static class FamilyChecks
         t.PackedSupper=false;
         Check(t.BuildSquare(),"Family square");
         foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
-            t.Sites.Add(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
+            t.RegisterSite(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();
         t.Sites[1].Bunks=true;
         t.SetStock(Good.Bread,10);
@@ -38,9 +38,29 @@ static class FamilyChecks
         t.SetFamilyTrial(true);
         Dawn(t);
         Check(t.VisitorWaiting && t.SecureDawns==1 && t.Children.Count==0,"Visitor gets first claim");
+        var forecast=Copy(t);
+        string before=JsonSerializer.Serialize(forecast,Fields);
+        var shortfall=forecast.FamilyForecast();
+        Check(shortfall.Missing==4 && !shortfall.Birth && shortfall.Diners==8 &&
+            JsonSerializer.Serialize(forecast,Fields)==before,"Tonight needs four loaves before the reserve");
+        forecast.PackedSupper=true;
+        Check(forecast.FamilyForecast().Birth,"Packed supper leaves both meals");
+        forecast.PackedSupper=false;
+        forecast.Fish=1;
+        forecast.SetStock(Good.Bread,14);
+        var ready=forecast.FamilyForecast();
+        Check(ready.Birth && ready.Home.Number==2 && ready.Diners==9 && ready.Adults==8 &&
+            ready.Guest && ready.Margin==0,"A child adds a diner and the guest keeps a bed");
+        Supper(forecast,14);
+        Check(forecast.FamilyForecast().Birth && forecast.Available(Good.Bread)==10,"Do not charge twice");
+        Dawn(forecast);
+        Check(forecast.Villagers==ready.Diners && forecast.Adults==ready.Adults &&
+            forecast.ChildHome(forecast.Children.Single())==ready.Home,"Forecast matches actual dawn");
         var lastBed=Copy(t);
         Check(lastBed.WelcomeVisitor(false) && lastBed.Beds-lastBed.Villagers==1,"Exactly one bed left");
         lastBed.SetStock(Good.Bread,20);
+        var claim=lastBed.FamilyForecast();
+        Check(claim.Guest && claim.Margin==-1 && !claim.Birth && claim.Adults==9,"Anticipate next invitation");
         Dawn(lastBed);
         Check(lastBed.VisitorWaiting && lastBed.Children.Count==0 && lastBed.SecureDawns==0 &&
             lastBed.WelcomeVisitor(false) && lastBed.Villagers==10,"A new guest keeps the last place");
@@ -65,6 +85,23 @@ static class FamilyChecks
         Check(t.ValidHomes() && t.ValidSquare() && t.ChildHome(c)==t.Sites[1] && t.VisitorName=="Astrid" &&
             c.Face!=t.WaitingFace && t.Adults==control.Adults && control.Children.Count==0 &&
             t.Villagers==9 && t.Workers.Count==9 && !t.Appoint(t.Adults),"One child and eight adults plus Runa");
+        // The first home only qualifies once its child comes of age.
+        var comingOfAge=Copy(t);
+        comingOfAge.Day+=Town.GrowingNights-1;
+        comingOfAge.Children.Single().Nights=Town.GrowingNights-1;
+        var first=comingOfAge.Sites[1];
+        var second=comingOfAge.Sites[2];
+        second.Bunks=true;
+        long moved=1L<<comingOfAge.Workers.First(w=>comingOfAge.HomeOf(w)==first).Face;
+        first.ResidentFaces&=~moved;
+        second.ResidentFaces|=moved;
+        comingOfAge.SecureDawns=1;
+        Supper(comingOfAge,20);
+        var both=comingOfAge.FamilyForecast();
+        Check(both.Home==first && both.Adults==9 && both.Diners==10 && both.Birth,"Choose home after maturity");
+        Dawn(comingOfAge);
+        Check(comingOfAge.Adults==both.Adults && comingOfAge.ChildHome(comingOfAge.Children.Single())==both.Home,
+            "The same home receives the next child");
         var lastPortion=Copy(t);
         lastPortion.Fish=1;
         Supper(lastPortion,0);
@@ -93,7 +130,7 @@ static class FamilyChecks
         Supper(lost,10);
         Dawn(lost);
         Check(lost.Children[0].Nights==0 && lost.ValidHomes(),"No growth without a bed");
-        lost.Sites.Add(new Site{Kind=Kind.Cottage,X=-5,Z=-5,Complete=true});
+        lost.RegisterSite(new Site{Kind=Kind.Cottage,X=-5,Z=-5,Complete=true});
         lost.FillHomes();
         Check(lost.ChildHome(lost.Children[0])!=null && lost.ValidHomes(),"Rehouse a child");
         t.SetFamilyTrial(false);
@@ -102,10 +139,21 @@ static class FamilyChecks
         Check(c.Nights==0 && c.Missed==1 && t.LastDiners==10,"Missed meal delays growth");
         for(int i=1;i<=Town.GrowingNights;i++)
         {
+            if(i==Town.GrowingNights)
+            {
+                t.DayTick=0;
+                t.SetStock(Good.Bread,0);
+                Check(t.FamilyForecast().Adults==9,"No growth without tonight's meal");
+                t.Fish=1;
+                Check(t.FamilyForecast().Adults==10,"Last portion goes to the growing child");
+                t.Fish=0;
+            }
             Supper(t,10);
             t=Copy(t);
             Check(t.ValidSquare() && t.ValidHomes() && t.LastSupper==10 && t.Available(Good.Bread)==5,"Feed a saved household");
+            var next=t.FamilyForecast();
             Dawn(t);
+            Check(t.Adults==next.Adults && t.Villagers==next.Diners,"Forecast maturity after restore");
             if(i<Town.GrowingNights) Check(t.Children.Single().Nights==i && t.Adults==9,"Wait for adulthood");
         }
         Check(t.Villagers==10 && t.Adults==10 && t.Children.Count==0 && t.GuidingHero && t.ValidSquare() &&
