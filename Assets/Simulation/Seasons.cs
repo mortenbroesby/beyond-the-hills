@@ -144,6 +144,12 @@ namespace Hills
         int FullSuppers(int diners,bool includePacked=true) =>
             RehearseSuppers(diners,includePacked,SeasonDays,out _);
 
+        public int LoavesShortForTwo()
+        {
+            RehearseSuppers(Villagers,true,2,out int missing);
+            return missing;
+        }
+
         int TwoSupperGap(int diners,SupperPlan tonight)
         {
             RehearseSuppers(diners,false,2,out int gap,tonight);

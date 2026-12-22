@@ -1,9 +1,15 @@
 ## 1. Follow the oven
 
-- [ ] 1.1 Test numbered delay selection and measure matched interventions through supper.
-- [ ] 1.2 Add the isolated valleys and link Village Overview to the existing chain.
-- [ ] 1.2a Quantify the second supper with mixed foods and rounding.
-- [ ] 1.3 Exercise controls, recovery and both player layouts.
-- [ ] 1.4 Validate OpenSpec, simulation and Village Lab and update the roadmap.
+- [x] 1.1 Test numbered delay selection and measure matched interventions through supper.
+- [x] 1.2 Add the isolated valleys and link Village Overview to the existing chain.
+- [x] 1.2a Quantify the second supper with mixed foods and rounding.
+- [x] 1.3 Exercise controls, recovery and both player layouts.
+- [x] 1.4 Validate OpenSpec, simulation and Village Lab and update the roadmap.
 - [ ] 1.5 Verify reviewed main and public release.
 - [ ] 1.6 Owner evaluates whether the correct intervention is apparent without hints.
+
+## Verification
+
+The six matched runs in BreadShiftChecks fed all eight on day five. Only restoring milling in [A](../../../captures/Economy/OvenFlour.png) and prioritising the bakery in [B](../../../captures/Economy/OvenLabour.png) fed eight again on day six. Waiting or swapping actions fed zero. One fish left the gap at four loaves. Adding a berry brought it to three.
+
+103 simulation groups and five Village Lab tests passed. Eight 56-day Normal runs with replay and eight Hard openings matched v217. Mac breadrisk passed at 390×844 and 1280×720 including two ovens after restore, both interventions, urgent and winter controls and temporary checkpoints. Rescue and frost passed at both sizes. Strict OpenSpec and coverage checks apply to the staged change. Prepared trials do not establish ordinary pacing or physical phone usability.

@@ -50,6 +50,23 @@ namespace Hills
 
     public partial class Town
     {
+        // The last observation describes one oven, not every bakery in the village.
+        public Site StalledBakery()
+        {
+            Site paused=null;
+            foreach(var s in Sites)
+            {
+                if(s.Kind!=Kind.Bakery || !s.Complete || s.Shift.Observed==0) continue;
+                if(s.Suspended)
+                {
+                    if(s.Shift.Last==SiteActivity.Paused) paused??=s;
+                    continue;
+                }
+                if(s.Shift.Last is SiteActivity.Flour or SiteActivity.Labour or SiteActivity.Target) return s;
+            }
+            return paused;
+        }
+
         public readonly struct CraftRecord
         {
             public readonly int Sites,Observed,Cutting,Made,OtherTicks;

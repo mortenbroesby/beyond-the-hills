@@ -12,6 +12,7 @@ namespace Hills
                 temporary=true;
                 saved=null;
                 var (valley,report)=trial switch {
+                    Trial.BreadA or Trial.BreadB=>(Town.BreadValley(trial==Trial.BreadA),Panel.Overview),
                     Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
                     Trial.Hall=>(Town.OpeningValley(),Panel.StaveHall),
                     Trial.Winter=>(Town.WinterValley(),Panel.Overview),

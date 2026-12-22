@@ -25,14 +25,14 @@ namespace Hills
             new[]{"Rune","Kaj","Harald","Olav","Hakon"}
         };
 
-        static Town TrialHomes()
+        static Town TrialHomes(int west=7)
         {
             var t=NewValley(7,mode:Difficulty.Easy);
             t.ReleaseControl();
             t.SetPlanning(false);
             t.SquareOpen=true;
             t.Recipe=true;
-            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=7 && Math.Abs(Parent(p.GZ))<=7);
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             {
                 if(!t.Place(Kind.Cottage,x,z)) throw new InvalidOperationException("Missing family cottage");
@@ -53,15 +53,36 @@ namespace Hills
             return site;
         }
 
+        public static Town BreadValley(bool needsFlour)
+        {
+            var t=TrialHomes(12);
+            t.Mode=Difficulty.Normal;
+            t.PackedSupper=false;
+            t.Day=5;
+            t.DayTick=1200;
+            t.TrialWorkshop(Kind.Bakery,-5,5);
+            t.TrialWorkshop(Kind.Windmill,2,5).Suspended=true;
+            var quarry=t.TrialWorkshop(Kind.Quarry,-10,5);
+            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.Woodcutter,-10,0);
+            t.Prioritize(t.Sites.IndexOf(quarry));
+            t.SetHaulers(needsFlour ? 1 : t.HaulerLimit);
+            t.SetStock(Good.Grain,4);
+            t.SetStock(Good.Flour,needsFlour ? 0 : 4);
+            t.SetStock(Good.Bread,4);
+            t.OpenDay();
+            t.Tick(2);
+            return t;
+        }
+
         public static Town CrossingValley()
         {
-            var t=TrialHomes();
+            var t=TrialHomes(12);
             t.Mode=Difficulty.Normal;
             t.Bridges.Clear();
             t.PackedSupper=false;
             t.Day=6;
             t.DayTick=600;
-            t.Trees.RemoveAll(p=>Parent(p.GX)>=-12 && Parent(p.GX)<-7 && Math.Abs(Parent(p.GZ))<=7);
             t.TrialWorkshop(Kind.School,-5,5);
             t.TrialWorkshop(Kind.Quarry,2,5);
             t.TrialWorkshop(Kind.Sawmill,-10,-5);
