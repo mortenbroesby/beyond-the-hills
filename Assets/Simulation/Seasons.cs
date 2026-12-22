@@ -142,6 +142,12 @@ namespace Hills
         int FullSuppers(int diners,bool includePacked=true) =>
             RehearseSuppers(diners,includePacked,SeasonDays,out _);
 
+        int TwoSupperGap(int diners,SupperPlan tonight)
+        {
+            RehearseSuppers(diners,false,2,out int gap,tonight);
+            return gap+(DayTick<SupperTick ? SupperPlan.Cost(Villagers-tonight.Served,0,0,0,0) : 0);
+        }
+
         int RehearseSuppers(int diners,bool includePacked,int limit,out int missing,SupperPlan served=default)
         {
             missing=0;

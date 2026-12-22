@@ -9,8 +9,47 @@ static class ConstructionBudgetChecks
         if(!ok) throw new Exception(reason);
     }
 
+    static void Cottage()
+    {
+        var t=Town.NewValley(7,mode:Difficulty.Easy);
+        t.TakeCharge();
+        t.Trees.Clear();
+        t.SetStock(Good.Plank,10);
+        t.SetStock(Good.Bread,10);
+        t.PackedSupper=false;
+        var first=t.CottagePlan();
+        Check(first.Margin==-6 && first.Diners==8 && first.Missing==2,"House existing residents first");
+        foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+            Check(t.Place(Kind.Cottage,x,z),"Place planned homes");
+        t.Suspend(4);
+        Check(t.CottagePlan().Queued==6 && t.CottagePlan().Margin==0,"Exclude paused cottage");
+        t.Suspend(4);
+        var plan=t.CottagePlan();
+        Check(plan.Total==10 && plan.Margin==2 && plan.Diners==10 && plan.Missing==4,"Budget tonight plus two nights");
+        t.PackedSupper=true;
+        Check(t.CottagePlan().Missing==0,"Packed meal covers tonight only");
+        t.PackedSupper=false;
+        t.DayTick=Town.SupperTick-1;
+        t.Tick(.05f);
+        Check(t.CottagePlan().Missing==4,"Tonight already served");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.CottagePlan().Total==10 && t.CottagePlan().Missing==4,"Restore forecast");
+        t.DayTick=0;
+        for(int i=0;i<2400 && t.Beds<8;i++) t.Tick(.05f);
+        Check(t.Beds==8 && t.CottagePlan().Queued==0 && t.CottagePlan().Total==10,"Delivered beds counted once");
+        t.Workers[0].Task=Work.DeliverFurniture;
+        t.Workers[0].DeliverBunks=true;
+        var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        string before=JsonSerializer.Serialize(t,options);
+        Check(t.CottagePlan().Queued==2 && t.CottagePlan().Total==12 &&
+            JsonSerializer.Serialize(t,options)==before,"Include bunk delivery without changing orders");
+        var full=Town.CrowdedValley().CottagePlan();
+        Check(full.Total==34 && full.Diners==32 && full.Margin==0,"No promised arrivals past capacity");
+    }
+
     public static void Run()
     {
+        Cottage();
         var t=Town.NewValley();
         Check(t.Projects().Count==0 && t.FoundHall() && t.Projects().Index==0,"Camp becomes an order only on founding");
         t=new Town();

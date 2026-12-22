@@ -179,6 +179,10 @@ Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrol
 
 If you see [Keep a path to the hall](captures/Economy/BlockedDoor.png), a wall would cut off a doorway. Try [rotating the plan](captures/Economy/OpenPassage.png) before moving it. Liv checks the same routes. A walkable gap is enough, even without a road.
 
+Select **Cottage** to see how many people the new beds could house. Add active cottage orders and bunk deliveries to finished beds, then two for this plan. A paused order contributes nothing until resumed. [Eight beds plus two](captures/Economy/HousingSite.png) would make room for two newcomers in a village of eight. Another [queued cottage](captures/Economy/HousingQueue.png) changes that calculation. The village can welcome up to 32 neighbours.
+
+The reserve assumes every available place fills, and always includes everyone already here. It sets aside tonight’s meal if due, then checks two more suppers from current public stock. In the example, eight need four loaves tonight and ten need five each evening after that. Ten loaves leave a gap of four. [Fourteen cover all three meals](captures/Economy/HousingReady.png). The preview never invites a guest or spends food.
+
 Open **Projects** from the preview or **Overview**. In [this cottage plan](captures/Economy/CottagePlan.png), a plank is already on its way to the windmill. The two planks in storage protect the first woodcutter and sawmill. Building the cottage needs one more plank. The missing stone belongs to the windmill. Use the arrows to check each site and **View site** to go there. Close with **×** to keep your current plan and rotation.
 
 Choose **Projects → Supplies**. If the sawmill has [no logs but a rack holds one](captures/Economy/MillWithoutLog.png), check Crew. At zero, open **Logs → View site** at the woodcutter and tap **+** beside Crew. Look for a [booked delivery](captures/Economy/MillHaul.png) under Planks before assigning more workers. [Compare](captures/Economy/SawDays.png) shows what the mill produced over the last two completed days. From a placement preview, **Projects** takes you back to the cost instead of opening a workplace.

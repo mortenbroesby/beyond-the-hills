@@ -20,6 +20,23 @@ namespace Hills
 
     public partial class Town
     {
+        public readonly struct CottageOutlook
+        {
+            public readonly int Ready,Queued,Total,Margin,Diners,Missing;
+
+            internal CottageOutlook(Town town)
+            {
+                Ready=town.Beds;
+                Queued=town.PlannedBeds();
+                Total=Ready+Queued+2;
+                Margin=System.Math.Min(Total,town.Capacity)-town.Villagers;
+                Diners=town.Villagers+System.Math.Max(0,Margin);
+                Missing=town.TwoSupperGap(Diners,town.DayTick<SupperTick ? town.NextSupper() : default);
+            }
+        }
+
+        public CottageOutlook CottagePlan() => new CottageOutlook(this);
+
         public ConstructionBudget Projects(Kind? proposal=null,int selected=0)
         {
             var report=new ConstructionBudget {
