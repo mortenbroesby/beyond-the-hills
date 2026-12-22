@@ -174,6 +174,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }

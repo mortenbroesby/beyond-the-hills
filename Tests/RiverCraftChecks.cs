@@ -68,6 +68,50 @@ static class RiverCraftChecks
         return ticks;
     }
 
+    static void WorkshopEvidence(Town source)
+    {
+        var t=Copy(source);
+        Check(t.CraftShift(RegionalCraft.Millwrights,false).Observed==0,"Absent mill has no shift");
+        var first=new Site{Kind=Kind.Sawmill,Complete=true,MadeToday=2,X=3,Z=1};
+        var later=new Site{Kind=Kind.Sawmill,Complete=true,X=0,Z=-5};
+        t.RegisterSite(first);
+        t.RegisterSite(later);
+        first.Shift.Time[(int)SiteActivity.Sawing]=60;
+        first.Shift.Time[(int)SiteActivity.Delivery]=40;
+        later.Shift.Time[(int)SiteActivity.Logs]=50;
+        first.PreviousShift.Time[(int)SiteActivity.Logs]=70;
+        first.PreviousShift.Made=0;
+        var today=t.CraftShift(RegionalCraft.Millwrights,false);
+        Check(today.Observed==150 && today.Cutting==60 && today.Made==2 &&
+            today.Other==SiteActivity.Logs && today.OtherTicks==50,"Aggregate recorded time before comparing delays");
+        t=Copy(t);
+        var closed=t.CraftShift(RegionalCraft.Millwrights,true);
+        Check(closed.Observed==70 && closed.Made==0 && closed.Cutting==0,"Yesterday is separate after restore");
+        Check(t.Demolish(3) && t.CraftShift(RegionalCraft.Millwrights,false).Other==SiteActivity.Delivery,
+            "Remaining sites only");
+    }
+
+    static int RunShift(Town source,Kind kind,int logs,bool adopt)
+    {
+        var t=Copy(source);
+        var craft=kind==Kind.Quarry ? RegionalCraft.Stonecutters : RegionalCraft.Millwrights;
+        if(adopt) Check(t.AdoptCraft(craft),"Adopt before the shift");
+        t.DayTick=1200;
+        var good=kind==Kind.Quarry ? Good.Stone : Good.Plank;
+        t.SetStock(good,0);
+        t.SetStock(Good.Log,logs);
+        t.MillGifts=0;
+        t.RegisterSite(new Site {Kind=kind,X=3,Z=1,Facing=1,Complete=true});
+        t.Tick(50);
+        var shift=t.CraftShift(craft,false);
+        int delivered=t.Available(good);
+        Console.WriteLine($"{kind} logs {logs} craft {adopt} cut {shift.Cutting} other {shift.Other} {shift.OtherTicks} made {shift.Made} delivered {delivered}");
+        Check(shift.Observed==1000 && shift.Made==t.Sites[2].MadeToday && shift.Made>=delivered,"Actual workshop record");
+        if(kind==Kind.Sawmill && logs==0)
+            Check(shift.Cutting==0 && shift.Other==SiteActivity.Logs && delivered==0,"Craft cannot replace a log");
+        return delivered;
+    }
+
     static void Opening(Valley map)
     {
         var t=Town.NewValley(7,map,Difficulty.Normal);
@@ -208,8 +252,13 @@ static class RiverCraftChecks
         Check(t.StartStudy(Study.Rivercraft),"Resume");
         Until(t,()=>t.Learned(Study.Rivercraft));
         Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"No automatic choice");
+        WorkshopEvidence(t);
+        RunShift(t,Kind.Sawmill,0,false);
+        RunShift(t,Kind.Sawmill,0,true);
         foreach(var kind in new[]{Kind.Quarry,Kind.Sawmill})
         {
+            int baseline=RunShift(t,kind,12,false);
+            Check(RunShift(t,kind,12,true)>baseline,"Productive shift gains deliveries");
             int ordinary=FirstDelivery(t,kind,RegionalCraft.None);
             int stone=FirstDelivery(t,kind,RegionalCraft.Stonecutters);
             int planks=FirstDelivery(t,kind,RegionalCraft.Millwrights);

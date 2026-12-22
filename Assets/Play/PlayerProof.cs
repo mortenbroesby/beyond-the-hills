@@ -1080,6 +1080,66 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckCraftWork(int step)
+        {
+            if(step<=4) return CheckRiverCraft(step);
+            switch(step)
+            {
+                case 5:
+                    GuestAction("Compare crafts");
+                    if(page!=1 || town.RiverCraft!=RegionalCraft.None) throw new Exception("Inspect before choosing");
+                    Shot("NoWork");
+                    break;
+                case 6:
+                    GuestAction("Back to trades");
+                    Map();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Stone,0);
+                    town.SetStock(Good.Plank,10);
+                    town.SetStock(Good.Log,0);
+                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-5))
+                        throw new Exception("Place workshops");
+                    Advance(60);
+                    OpenKnowledge();
+                    GuestAction("Trades");
+                    GuestAction("Compare crafts");
+                    if(town.CraftShift(RegionalCraft.Millwrights,false).Other!=SiteActivity.Logs ||
+                        town.CraftShift(RegionalCraft.Stonecutters,false).Made==0) throw new Exception("Workshop differences");
+                    Shot("NoLogs");
+                    break;
+                case 7:
+                    GuestAction("Stonecutters  ›");
+                    if(inspected!=Study.Rivercraft || proposedCraft!=RegionalCraft.Stonecutters ||
+                        town.RiverCraft!=RegionalCraft.None) throw new Exception("Review without adopting");
+                    GuestAction("Choose Stonecutters");
+                    Map();
+                    Advance(Town.DaySeconds-town.DayTick/20f+.1f);
+                    if(!Save()) throw new Exception("Save closed workshop day");
+                    StartValley(saved);
+                    town.SetStock(Good.Log,12);
+                    Advance(48);
+                    OpenKnowledge();
+                    GuestAction("Trades");
+                    GuestAction("Compare crafts");
+                    Shot("Supplied");
+                    break;
+                case 8:
+                    GuestAction("Yesterday");
+                    if(page!=2 || town.CraftShift(RegionalCraft.Millwrights,true).Other!=SiteActivity.Logs)
+                        throw new Exception("Retain closed day");
+                    Shot("Yesterday");
+                    break;
+                case 9:
+                    GuestAction("Millwrights  ›");
+                    if(page!=0 || proposedCraft!=RegionalCraft.Millwrights || town.RiverCraft!=RegionalCraft.Stonecutters)
+                        throw new Exception("Review an alternative");
+                    GuestAction("Choose Millwrights");
+                    if(town.RiverCraft!=RegionalCraft.Millwrights) throw new Exception("Explicit switch");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRiverCraft(int step)
         {
             switch(step)
@@ -1645,6 +1705,7 @@ namespace Hills
                 "supper" => (0,5),
                 "stave" => (0,14),
                 "offers" => (0,11),
+                "craftwork" => (0,11),
                 "rivercraft" => (0,7),
                 "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
@@ -1823,6 +1884,7 @@ namespace Hills
                     "supper" => CheckSupper(frame),
                     "stave" => CheckStaveHall(frame),
                     "offers" => CheckOffers(frame),
+                    "craftwork" => CheckCraftWork(frame),
                     "rivercraft" => CheckRiverCraft(frame),
                     "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),
