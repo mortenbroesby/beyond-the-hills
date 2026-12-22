@@ -7,3 +7,7 @@ Use the same cottage decision and legality checks as construction. Keep searches
 ## Amendment after the matched walks
 
 Near-bank exploration and rotation did not solve either shortage. One crossing reached 32 beds on both seeds. Extra walks on the far bank produced the same outcomes. Use the existing bridge preview with separate confirmation in Village, without switching roles. Do not promise beds on untested maps. Show an alternative when a crossing exists or cannot be sited. Query the current order on report entry and goal changes while simulation time is paused. Use a typed failure signal independent of the display copy. Check ordinary growth, no spend during preview, busy workers, blocked sites, restoration and subsequent construction.
+
+## Short owner playtest
+
+Add a temporary Stone Crown layout using the existing isolated trial entry and checkpoint rules. Use a completed cluster on the starting bank, known crossing, food and timber, mayor and a bed goal. Start in Growth. Let the player preview, cancel, order a real crossing and wait for the mayor to add homes. Keep the 42-day ordinary runs as the source for balance claims.

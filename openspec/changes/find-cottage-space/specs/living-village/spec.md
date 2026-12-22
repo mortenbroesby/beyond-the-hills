@@ -20,3 +20,8 @@ Growth SHALL distinguish a failed search for a cottage from ordinary waiting for
 - **WHEN** a stalled Village has a legal first bridge site and no crossing under construction
 - **THEN** the player can open a crossing preview without spending a plank and must confirm construction separately
 - **AND** there is no duplicate offer during construction or after a crossing and no offer in personal play
+
+#### Scenario: Try the crossing without changing an ordinary checkpoint
+- **WHEN** a player starts the temporary space trial from its link
+- **THEN** open the blocked Growth report and require the normal bridge order and delivery before expansion
+- **AND** leaving the trial returns to an unmodified ordinary checkpoint
