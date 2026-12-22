@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--banks")) { FishingBankChecks.Run(); return; }
 if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
@@ -32,6 +33,7 @@ if(args.Contains("--timber")) return;
 HearthChecks.Run();
 if(args.Contains("--hearth")) return;
 MealChecks.Run();
+FishingBankChecks.Run();
 if(args.Contains("--meals")) return;
 WinterChecks.Run();
 if(args.Contains("--winter-growth")) { WinterChecks.Growth(); return; }

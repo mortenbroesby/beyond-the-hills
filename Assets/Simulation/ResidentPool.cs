@@ -53,6 +53,25 @@ namespace Hills
             return site;
         }
 
+        public static Town FishingValley(Valley map=Valley.Crown)
+        {
+            var t=NewValley(7,map,Difficulty.Easy);
+            t.ReleaseControl();
+            t.SetPlanning(false);
+            t.Mode=Difficulty.Normal;
+            t.PackedSupper=false;
+            t.DayTick=1200;
+            t.SetStock(Good.Plank,3);
+            t.SetStock(Good.Bread,3);
+            t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
+            t.Reveal(0,0,30);
+            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=6 && Math.Abs(Parent(p.GZ))<=6 ||
+                Math.Abs(Parent(p.GX)-12)<=3 && Math.Abs(Parent(p.GZ)+13)<=3 ||
+                Math.Abs(Parent(p.GX))<=3 && Math.Abs(Parent(p.GZ)+18)<=3);
+            t.OpenDay();
+            return t;
+        }
+
         public static Town JoineryValley()
         {
             var t=TrialHomes(12);

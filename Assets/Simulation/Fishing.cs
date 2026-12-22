@@ -46,6 +46,20 @@ namespace Hills
             return best<=range*range;
         }
 
+        const int HutRange=6;
+
+        // A fisher walks straight to the bank and takes the catch to the hall.
+        public (int X,int Z,bool Sea,int WalkTicks) FishingTrip(int x,int z,int facing)
+        {
+            if(!Shore(x,z,HutRange,out int sx,out int sz)) return (0,0,false,-1);
+            var routes=navigation ??= new RouteSearch();
+            var walls=Body(x,z,facing);
+            int hall=Cell(0,1),bank=Cell(sx,sz);
+            int there=routes.Find(this,hall,bank,null,false,walls);
+            int back=there<0 ? -1 : routes.Find(this,bank,hall,null,false,walls);
+            return (sx,sz,SeaDistance(sx,sz)==1,back<0 ? -1 : there+back);
+        }
+
         public bool FishFromShore()
         {
             if(Controlled<0 || Depth>0) return false;
@@ -81,7 +95,7 @@ namespace Hills
             foreach(var w in Workers) if(w.Catch || w.Basket || w.Task==Work.Fishing) supply++;
             if(supply>=Villagers) { hut.Status="Supper covered"; return; }
             if(fisher.Task!=Work.Idle) { hut.Status="Finishing another job"; return; }
-            if(!Shore(hut.X,hut.Z,6,out int x,out int z)) { hut.Status="Explore the shore"; return; }
+            if(!Shore(hut.X,hut.Z,HutRange,out int x,out int z)) { hut.Status="Explore the shore"; return; }
             StartCast(fisher,index,x,z);
             hut.Status=fisher.Status;
         }

@@ -1766,6 +1766,71 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckBanks(int step)
+        {
+            void Start(bool sea)
+            {
+                trial=TrialLink("https://example.org/?playtest="+(sea?"coast":"river"));
+                GuestAction(sea ? "Try coast" : "Try river");
+                if(!temporary || saved==null || Personal || !target.HasValue || pinnedBank==null ||
+                    town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Fishing start");
+            }
+            void Build(bool sea)
+            {
+                GuestAction("Build here");
+                if(pinnedBank!=null || town.Sites.Count!=2) throw new Exception("Single fishing order");
+                for(int i=0;i<80 && !town.Workers.Exists(w=>w.Task==Work.Fishing);i++) Advance(1);
+                var w=town.Workers.Find(person=>person.Task==Work.Fishing);
+                if(w==null || (town.SeaDistance(w.PickupX,w.PickupZ)==1)!=sea || !Save())
+                    throw new Exception("Check actual bank");
+                StartValley(saved);
+                Advance((Town.SupperTick-town.DayTick)/20f);
+                if(town.LastSupper!=(sea?7:8) || town.Today.Fresh.Made!=(sea?1:5))
+                    throw new Exception($"Supper {town.LastSupper} caught {town.Today.Fresh.Made}");
+                Open(Panel.Overview);
+            }
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    Start(false);
+                    Shot("River");
+                    break;
+                case 2:
+                    GuestAction("Unpin");
+                    RotatePlan();
+                    GuestAction("Pin site to compare");
+                    ShowBank(new Vector2Int(12,-13),0);
+                    RefreshScreen();
+                    if(otherWalk.Bank!="River") throw new Exception("Pinned river");
+                    GuestAction("View river · "+otherWalk.Time+"  ›");
+                    if(planFacing!=1 || target!=new Vector2Int(1,-3)) throw new Exception("Restore pinned plan");
+                    GuestAction("Cancel");
+                    if(pinnedBank!=null || town.Sites.Count!=1) throw new Exception("Clear unused plan");
+                    ReturnToTitle();
+                    Start(false);
+                    Build(false);
+                    Shot("RiverSupper");
+                    break;
+                case 3:
+                    ReturnToTitle();
+                    Start(true);
+                    Shot("Coast");
+                    break;
+                case 4:
+                    Build(true);
+                    Shot("SeaSupper");
+                    break;
+                case 5:
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckStonePlots(int step)
         {
             switch(step)
@@ -2127,6 +2192,7 @@ namespace Hills
                 "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
                 "access" => (0,3),
+                "banks" => (0,5),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
                 "timber" => (0,8),
@@ -2319,6 +2385,7 @@ namespace Hills
                     "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),
                     "access" => CheckAccess(frame),
+                    "banks" => CheckBanks(frame),
                     "stoneplots" => CheckStonePlots(frame),
                     "soil" => CheckSoil(frame),
                     "timber" => CheckTimber(frame),

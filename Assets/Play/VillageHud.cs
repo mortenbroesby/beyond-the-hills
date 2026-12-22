@@ -28,13 +28,66 @@ namespace Hills
 
         string HeatShare(int x,int z,bool furnished) => $"1/{8/town.HeatEighths(x,z,furnished)} log";
 
+        (Vector2Int cell,int facing)? pinnedBank;
+
+        // The two path searches include future walls. Reuse them while the plan
+        // and discovered routes stay unchanged, even as the camera moves.
+        struct BankWalk
+        {
+            (Vector2Int cell,int facing,int map,int discovery,int? bridge) key;
+            public string Bank,Time;
+            public void Update(Town town,Vector2Int cell,int facing)
+            {
+                var next=(cell,facing,town.MapRevision,town.DiscoveryRevision,town.BridgeBuilder?.PickupZ);
+                if(Bank!=null && key==next) return;
+                key=next;
+                var trip=town.FishingTrip(cell.x,cell.y,facing);
+                Bank=trip.Sea ? "Sea" : "River";
+                Time=trip.WalkTicks<0 ? null : $"~{trip.WalkTicks/(20f*SimulationClock.ClockRate):0.#}s";
+            }
+        }
+        BankWalk currentWalk,otherWalk;
+
+        void ShowBank(Vector2Int cell,int facing)
+        {
+            target=cell;
+            planFacing=facing;
+            PreviewPlan(cell);
+            var axis=world.View.transform.forward;
+            float offset=Min(2f,zoom*(narrow ? .32f : .39f));
+            world.Focus(cell.x-axis.x*offset,cell.y+axis.z*offset);
+        }
+
+        bool CompareBanks(float x,float y,bool ok)
+        {
+            if(pinnedBank is { } pin)
+            {
+                bool valid=town.CanPlace(Kind.Fishery,pin.cell.x,pin.cell.y,pin.facing);
+                if(valid) otherWalk.Update(town,pin.cell,pin.facing);
+                string name=valid && otherWalk.Time!=null ? $"View {otherWalk.Bank.ToLowerInvariant()} · {otherWalk.Time}" : "Check pinned site";
+                bool same=target==pin.cell && planFacing==pin.facing;
+                if(Button(x+6,y,224,same ? "Site pinned" : name+"  ›",true,!same,16))
+                {
+                    if(ok) pinnedBank=(target.Value,planFacing);
+                    ShowBank(pin.cell,pin.facing);
+                    return true;
+                }
+                if(Button(x+236,y,128,"Unpin",size:16)) pinnedBank=null;
+            }
+            else if(Button(x+6,y,358,"Pin site to compare",true,ok,16)) pinnedBank=(target.Value,planFacing);
+            return false;
+        }
+
         void BuildingPreview(float x,float y,bool ok,bool blockedAccess)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
-            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage;
+            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage or Kind.Fishery;
             bool beside=x>=280;
             int extra=(advice ? 29 : 0)+(blueprint==Kind.Cottage && !beside ? 52 : 0);
+            bool compare=blueprint==Kind.Fishery && (ok || pinnedBank.HasValue);
+            if(compare) extra+=50;
             Card(x,y-86-extra,370,142+extra);
+            if(compare && CompareBanks(x,y-82-extra,ok)) return;
             if(blueprint==Kind.Cottage)
             {
                 var plan=town.CottagePlan();
@@ -65,7 +118,13 @@ namespace Hills
             if(advice)
             {
                 string detail;
-                if(blueprint==Kind.Sawmill)
+                if(blueprint==Kind.Fishery)
+                {
+                    currentWalk.Update(town,cell,planFacing);
+                    detail=currentWalk.Time==null ? "No walk to the bank" :
+                        $"Hall round trip {currentWalk.Time} at 1× · Cast extra";
+                }
+                else if(blueprint==Kind.Sawmill)
                 {
                     var (source,distance)=town.LogDistance(cell.x,cell.y,planFacing);
                     string logs=distance<0 ? "No logs ready" :
@@ -121,7 +180,7 @@ namespace Hills
             if(blueprint==Kind.Cottage && ok)
                 hint=town.Sheltered(cell.x,cell.y) ? "Sheltered" : "Exposed";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
-            if(blueprint==Kind.Fishery && !ok) hint="Near an explored bank";
+            if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
                 hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&

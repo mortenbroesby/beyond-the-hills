@@ -299,7 +299,7 @@ namespace Hills
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z)) return false;
-            if(kind==Kind.Fishery && !Shore(x,z,6,out _,out _)) return false;
+            if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
             var yard = Yard(x, z);
             var body = Body(x, z, facing);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
