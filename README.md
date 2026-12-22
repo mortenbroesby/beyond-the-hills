@@ -381,7 +381,9 @@ Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 b
 
 ### Family growth trial
 
-In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/SecureDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
+In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
+
+Compare **Now** with **Dawn**. The forecast holds homes and supplies fixed, serves tonight first and protects a place for a guest who could arrive at the square. A waiting adult joins only when you welcome them. In [this eight-person village](captures/Economy/FamilyShortfall.png), ten loaves look like enough for two suppers for ten. Tonight uses four, leaving only six. Supply four more before dawn to keep the count going. A new child adds a diner immediately. Only growing up adds an adult. Deliveries, departures and changes at home can change the forecast.
 
 At most one child joins every two dawns. A [child at home](captures/Economy/FamilyCottage.png) takes a bed and a share of supper straight away. Children eat first. A night without food or a bed delays growth. See [progress](captures/Economy/GrowingUp.png) in **Meals and homes**. After four fed nights with a bed, the [new adult](captures/Economy/NewAdult.png) can take a job. Adult guests still wait for your invitation. Stopping the trial prevents further births and keeps existing children growing.
 

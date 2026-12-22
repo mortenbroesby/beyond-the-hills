@@ -615,6 +615,7 @@ namespace Hills
                     if(town.SecureDawns!=1 || !town.VisitorWaiting || town.Children.Count!=0) throw new Exception("First secure dawn");
                     Open(Panel.Daily);
                     GuestAction("Families");
+                    if(!town.FamilyForecast().Birth) throw new Exception("Expected child");
                     Shot("SecureDawn");
                     break;
                 case 3:
@@ -666,6 +667,19 @@ namespace Hills
                     Open(Panel.Daily);
                     GuestAction("Next · 9");
                     Shot("NewAdult");
+                    break;
+                case 8:
+                    FourCottages();
+                    town.Sites[1].Bunks=true;
+                    town.PackedSupper=false;
+                    town.SetStock(Good.Bread,10);
+                    town.SetFamilyTrial(true);
+                    town.SecureDawns=1;
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    if(town.FamilyForecast().Missing!=4 || town.FamilyForecast().Birth)
+                        throw new Exception("Reserve tonight first");
+                    Shot("FamilyShortfall");
                     break;
             }
             return ProofAction.Hold;

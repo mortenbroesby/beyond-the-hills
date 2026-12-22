@@ -7,18 +7,31 @@ namespace Hills
     {
         void FamilyReport(float x,float y,float width)
         {
-            Picture(new Rect(x+width/2-51,y,102,88),world.BuildPortrait(Kind.Cottage));
-            Label(x,y+88,width,30,$"{town.Adults} adults · {town.Children.Count} children",19,true,Gold);
-            Label(x,y+120,width,28,"Two adults need a spare bunk at home.",15);
-            Label(x,y+149,width,28,"Keep two suppers for two dawns.",15);
-            Label(x,y+178,width,28,"A guest keeps a bed and a share.",15);
-            Label(x,y+207,width,28,$"Children grow up after {Town.GrowingNights} fed nights at home.",15);
-            Rule(x,y+241,width);
-            string issue=town.FamilyIssue();
-            Label(x,y+250,width,32,town.FamilyTrial ? $"Secure dawns · {town.SecureDawns}/2" : "Family trial off",18,true,Gold);
-            Label(x,y+284,width,36,issue=="" ? "Ready for household growth." : issue,15,true);
-            Label(x,y+323,width,35,Personal ? "Village manages family growth." :
-                town.FamilyTrial ? "Stopping only prevents new births." : "All eligible homes grow automatically.",14);
+            var next=town.FamilyForecast();
+            Picture(new Rect(x+width/2-34,y,68,58),world.BuildPortrait(Kind.Cottage));
+            Label(x,y+58,width,27,$"Now · {town.Villagers} diners · {town.Adults} adults",16);
+            Label(x,y+86,width,30,$"Dawn · {next.Diners} diners · {next.Adults} adults",19,true,Gold);
+            Label(x,y+116,width,24,"With today’s homes and stores",14);
+            Rule(x,y+146,width);
+            string home=next.Home==null ? "Plan for a child" : $"Plan for a child in #{next.Home.Number}";
+            string guest=next.Guest ? (town.VisitorWaiting ? town.VisitorName : "a guest") : "";
+            Label(x,y+154,width,26,guest=="" ? home : home+" + "+guest,16,true,Gold);
+            string beds=next.Margin switch { -1=>"1 bed short", 1=>"1 bed left",
+                <0=>$"{-next.Margin} beds short", _=>$"{next.Margin} beds left" };
+            Label(x,y+180,width,26,$"{beds} · Two suppers for {next.ReserveFor}",15);
+            string food=next.Missing==0 ? "Food covered" :
+                next.Missing==1 ? "Need 1 more loaf" : $"Need {next.Missing} more loaves";
+            Label(x,y+206,width,26,food+(town.DayTick<Town.SupperTick ? " · including tonight" : " · after supper"),15);
+            Rule(x,y+239,width);
+            string state=!town.FamilyTrial ? "Family trial off" : next.Birth ? "Child expected at dawn" :
+                town.SecureDawns==1 && next.Issue!="" ? "Secure dawns would reset" :
+                $"Secure dawns · {town.SecureDawns}/2";
+            Label(x,y+245,width,32,state,18,true,Gold);
+            Label(x,y+279,width,36,next.Issue!="" ? next.Issue : next.Birth ? "A child eats but cannot work yet." :
+                "One child after two secure dawns.",15,true);
+            Label(x,y+319,width,42,Personal ? "Village manages family growth." :
+                $"Children grow up after {Town.GrowingNights} fed nights at home.\n"+
+                (town.FamilyTrial ? "Stopping only prevents new births." : "Growth is automatic once enabled."),14);
             if(Button(x,y+371,64,"Back",size:15)) { Back(); return; }
             if(Button(x+70,y+371,82,"Growth",false,!Personal && town.SquareOpen,15)) { Open(Panel.Growth); return; }
             if(Button(x+158,y+371,width-158,town.FamilyTrial ? "Stop family trial" : "Start family trial",

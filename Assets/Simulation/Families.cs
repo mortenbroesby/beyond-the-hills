@@ -43,24 +43,67 @@ namespace Hills
             return null;
         }
 
-        public int FamilyDiners => Villagers+1+(VisitorWaiting ? 1 : 0);
-        public string FamilyIssue()
+        string FamilyIssue(int diners,Site home,bool fed,int missing)
         {
             if(!SquareOpen) return "Build a square at the hall.";
-            if(FamilyDiners>Capacity) return "No spare place in the village.";
-            if(Beds<FamilyDiners) return VisitorWaiting ? "Keep a bed for "+VisitorName+" too." : "Prepare a spare bed.";
-            if(FamilyHome()==null) return "Add bunks to a home with two adults.";
-            if(LastSupper<LastDiners) return "Feed everyone at supper.";
-            if(FullSuppers(FamilyDiners,false)<2) return $"Store two suppers for {FamilyDiners}.";
-            return "";
+            if(diners>Capacity) return "No spare place in the village.";
+            if(Beds<diners) return diners>Villagers+1 ? "Keep a bed for the guest too." : "Prepare a spare bed.";
+            if(home==null) return "Add bunks to a home with two adults.";
+            if(!fed) return "Feed everyone at supper.";
+            return missing>0 ? $"Store two suppers for {diners}." : "";
         }
+
+        public readonly struct FamilyOutlook
+        {
+            public readonly Site Home;
+            public readonly int Diners,Adults,Margin,Missing,ReserveFor;
+            public readonly bool Guest,Birth;
+            public readonly string Issue;
+
+            internal FamilyOutlook(Town t)
+            {
+                bool before=t.DayTick<SupperTick;
+                var meal=before ? t.NextSupper() : default;
+                bool fed=before ? meal.Served==t.Villagers : t.LastSupper==t.LastDiners;
+                Guest=t.VisitorWaiting || (t.SquareOpen && t.Beds>t.Villagers && t.NextNeighbour()>=0 &&
+                    t.RehearseSuppers(t.Villagers+1,false,1,out _,meal)==1);
+                ReserveFor=t.Villagers+1+(Guest ? 1 : 0);
+                Margin=t.Beds-ReserveFor;
+                t.RehearseSuppers(ReserveFor,false,2,out int gap,meal);
+                Missing=gap+(before ? SupperPlan.Cost(t.Villagers-meal.Served,0,0,0,0) : 0);
+                Home=t.FamilyHome();
+                Issue=t.FamilyIssue(ReserveFor,Home,fed,Missing);
+                Birth=t.FamilyTrial && t.SecureDawns==1 && Issue=="";
+                Diners=t.Villagers+(Birth ? 1 : 0);
+                Adults=t.Adults;
+                foreach(var child in t.Children)
+                {
+                    if(child.Nights<GrowingNights-1 || t.ChildHome(child)==null) continue;
+                    bool ate=child.Fed;
+                    if(before)
+                    {
+                        // FeedChildren gives the hungriest children the first portions.
+                        int ahead=0;
+                        foreach(var other in t.Children)
+                            if(ChildOrder(other,child)<0) ahead++;
+                        ate=ahead<meal.Served;
+                    }
+                    if(ate) Adults++;
+                }
+            }
+        }
+
+        public FamilyOutlook FamilyForecast() => new FamilyOutlook(this);
+
+        static int ChildOrder(Child a,Child b) =>
+            a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face);
 
         // A missed meal gets first claim within the children's share next time.
         int FeedChildren(SupperPlan meal)
         {
             int meals=meal.Served;
             if(Children.Count==0) return meals;
-            Children.Sort((a,b)=>a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face));
+            Children.Sort(ChildOrder);
             foreach(var c in Children)
             {
                 c.Meals.Record(meal.Portion(meal.Served-meals,Day,PackedSupper));
@@ -84,13 +127,17 @@ namespace Hills
                 FamilyNews=ChildName(c)+" grew up and can work";
                 FamilyDay=Day;
             }
-            if(!FamilyTrial || FamilyIssue()!="") { SecureDawns=0; return; }
+            if(!FamilyTrial) return;
+            int diners=Villagers+1+(VisitorWaiting ? 1 : 0);
+            var home=FamilyHome();
+            RehearseSuppers(diners,false,2,out int missing);
+            if(FamilyIssue(diners,home,LastSupper==LastDiners,missing)!="") { SecureDawns=0; return; }
             if(++SecureDawns<2) return;
             SecureDawns=0;
             int face=NextNeighbour();
             if(face<0) return;
             var child=new Child{Face=face,Born=Day};
-            FamilyHome().ResidentFaces|=1L<<face;
+            home.ResidentFaces|=1L<<face;
             Children.Add(child);
             FamilyNews=ChildName(child)+" joined a household";
             FamilyDay=Day;
