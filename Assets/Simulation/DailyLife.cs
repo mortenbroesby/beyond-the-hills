@@ -513,13 +513,27 @@ namespace Hills
                 Hall=town.HallBonus;
                 Variety=w.Meals.Varied ? 5 : 0;
                 Smoked=w.Meals.Latest==Plate.Smoked ? 5 : 0;
-                Furniture=town.HomeOf(w)?.Furnished==true ? 5 : 0;
+                Furniture=town.HomeOf(w)?.Furnished==true ? FurniturePoints : 0;
                 Sharing=town.SharingBonus(w) ? 5 : 0;
             }
         }
 
-        public WorkBenefits Savings(Worker w) =>
-            ColdWork || Happiness(w)<100 ? default : new WorkBenefits(this,w);
+        public const int FurniturePoints=5;
+        bool BenefitsActive(Worker w) => !ColdWork && Happiness(w)==100;
+
+        public (int ready,int adults) TableBenefit(Site cottage)
+        {
+            int ready=0,adults=0;
+            foreach(var w in Workers)
+            {
+                if(HomeOf(w)!=cottage) continue;
+                adults++;
+                if(BenefitsActive(w)) ready++;
+            }
+            return (ready,adults);
+        }
+
+        public WorkBenefits Savings(Worker w) => BenefitsActive(w) ? new WorkBenefits(this,w) : default;
         public int WorkSaving(Worker w) => Savings(w).Total;
         int VillageWork(Worker w,int ticks) => ticks-ticks*WorkSaving(w)/100;
 

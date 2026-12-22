@@ -181,6 +181,7 @@ static class FamilyChecks
         Check(t.ValidHomes() && t.ValidSquare() && t.ChildHome(c)==t.Sites[1] && t.VisitorName=="Astrid" &&
             c.Face!=t.WaitingFace && t.Adults==control.Adults && control.Children.Count==0 &&
             t.Villagers==9 && t.Workers.Count==9 && !t.Appoint(t.Adults),"One child and eight adults plus Runa");
+        Check(t.TableBenefit(t.Sites[1]).adults==2,"A child is not a third worker");
         // The first home only qualifies once its child comes of age.
         var comingOfAge=Copy(t);
         comingOfAge.Day+=Town.GrowingNights-1;

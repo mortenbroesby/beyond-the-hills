@@ -21,6 +21,94 @@ namespace Hills
             throw new Exception("Missing order "+command);
         }
 
+        ProofAction CheckJoinery(int step)
+        {
+            void StartShop()
+            {
+                trial=TrialLink("https://example.org/?playtest=joinery");
+                GuestAction("Try joinery");
+                if(!temporary || saved==null || Personal || SelectedSite?.Kind!=Kind.Carpenter ||
+                    town.SparePlanks!=1) throw new Exception("Carpenter start");
+            }
+            switch(step)
+            {
+                case 1:
+                    BeginVillageProof();
+                    ReturnToTitle();
+                    regularCheckpoint=JsonUtility.ToJson(saved);
+                    StartShop();
+                    Shot("Choose");
+                    break;
+                case 2:
+                    PressOrder(MapCommand.NextFurniture);
+                    PressOrder(MapCommand.ViewBunks);
+                    if(site!=2 || town.SparePlanks!=1 || town.FurnishedHomes!=0)
+                        throw new Exception("Inspect the second cottage");
+                    Shot("Review");
+                    break;
+                case 3:
+                    PressOrder(MapCommand.Bunks);
+                    if(town.SparePlanks!=0 || !Save()) throw new Exception("One bunk order");
+                    StartValley(saved);
+                    Advance(60);
+                    if(town.Beds!=10 || town.FurnishedHomes!=0 || !town.Sites[2].Bunks)
+                        throw new Exception("Bunks after restore");
+                    SelectSite(2,true);
+                    Shot("Beds");
+                    break;
+                case 4:
+                    ReturnToTitle();
+                    StartShop();
+                    PressOrder(MapCommand.Furnish,"Table · 1 plank");
+                    if(town.SparePlanks!=0 || !Save()) throw new Exception("One table");
+                    StartValley(saved);
+                    Advance(60);
+                    if(!town.Sites[1].Furnished || town.Beds!=8 || town.FurnishedHomes!=1)
+                        throw new Exception("Table after restore");
+                    var w=town.Workers.Find(person=>town.HomeOf(person)==town.Sites[1]);
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    if(town.Workers.IndexOf(w)>=4) GuestAction("Next");
+                    GuestAction("Work · "+w.Name);
+                    Shot("Table");
+                    break;
+                case 5:
+                    ReturnToTitle();
+                    StartShop();
+                    town.SpareFurniture=1;
+                    PressOrder(MapCommand.ReuseSet);
+                    if(town.SpareFurniture!=0 || town.SparePlanks!=1) throw new Exception("Reuse set");
+                    break;
+                case 6:
+                    ReturnToTitle();
+                    StartShop();
+                    town.RegisterSite(new Site {Kind=Kind.Tavern,Complete=true,X=2,Z=5});
+                    PressOrder(MapCommand.PrevFurniture);
+                    Shot("Tavern");
+                    break;
+                case 7:
+                    PressOrder(MapCommand.NextFurniture);
+                    foreach(var person in town.Workers)
+                        if(town.HomeOf(person)==town.Sites[1]) person.MissedMeals=1;
+                    Shot("Paused");
+                    break;
+                case 8:
+                    ReturnToTitle();
+                    StartShop();
+                    int carpenter=site;
+                    ExecuteMap(MapCommand.Role,0);
+                    SelectSite(carpenter,true);
+                    PressOrder(MapCommand.Workplace);
+                    RefreshScreen();
+                    if(!Personal || siteLayer.Q<SiteAction>("ViewBunks")!=null ||
+                        siteLayer.Q<SiteAction>("Furnish")==null) throw new Exception("Runa workplace");
+                    ReturnToTitle();
+                    if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOrders(int step)
         {
             switch(step)

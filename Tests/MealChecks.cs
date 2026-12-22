@@ -33,8 +33,120 @@ static class MealChecks
         throw new Exception("No plank delivery");
     }
 
+    public static void Investment()
+    {
+        foreach(var map in Enum.GetValues<Valley>())
+        foreach(bool limited in new[]{false,true})
+        {
+            var t=Town.NewValley(7,map,Difficulty.Normal);
+            t.DayTick=1200;
+            t.ReleaseControl();
+            for(int i=0;i<5*Town.DaySeconds;i+=10)
+            {
+                if(limited)
+                    foreach(var site in t.Sites.Where(s=>s.Kind==Kind.Sawmill)) site.StockTarget=4;
+                t.Tick(10);
+            }
+            t.TakeCharge();
+            Check(t.HallReady && t.Beds==8,"Ordinary homes");
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+            {
+                for(int i=0;i<1000 && !t.Learned(topic);i++)
+                {
+                    if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
+                    else if(t.Scholar<0) t.StartStudy(topic);
+                    t.Tick(1);
+                }
+                Check(t.Learned(topic),"Study "+topic);
+            }
+            for(int i=0;i<Town.DaySeconds && t.DayTick!=0;i++) t.Tick(1);
+            Check(t.DayTick==0 && t.ValidStudy() && t.Villagers==8,"Shared start");
+            foreach(var site in t.Sites.Where(s=>s.Kind==Kind.Sawmill)) site.StockTarget=0;
+            Console.WriteLine($"{map} day {t.Day}, {t.Available(Good.Plank)} planks");
+            foreach(var policy in Enum.GetValues<InvestmentChoice>()) Compare(Copy(t),policy);
+        }
+    }
+
+    enum InvestmentChoice { Save, Shop, Tables, Bunks }
+
+    static void Compare(Town t,InvestmentChoice policy)
+    {
+        int orders=0,missed=0,made=0,used=0;
+        bool bunks=policy==InvestmentChoice.Bunks;
+        int sets=bunks || policy==InvestmentChoice.Tables ? 4 : 0;
+        int cost=policy==InvestmentChoice.Save ? 0 : 1+sets;
+        int threshold=2*ProductionCatalog.Item(Good.Plank).Stack;
+        int initial=t.Available(Good.Plank);
+        int restored=initial>=threshold && cost==0 ? 0 : -1;
+        if(cost>0) GrowthChecks.Place(t,Kind.Carpenter);
+        int shop=t.Sites.FindIndex(s=>s.Kind==Kind.Carpenter);
+        var homes=t.Sites.FindAll(s=>s.Kind==Kind.Cottage);
+        Check(homes.Count==4 && (cost==0 || shop>0),"Matched destinations");
+        for(int day=1;day<=5;day++)
+        {
+            for(int second=1;second<=Town.DaySeconds;second++)
+            {
+                if(orders<sets)
+                {
+                    int target=t.Sites.IndexOf(homes[orders]);
+                    if(bunks ? t.OrderBunks(target) : t.OrderFurniture(shop,target)) orders++;
+                }
+                t.Tick(1);
+                if(restored<0 && t.Available(Good.Plank)>=threshold && (cost==0 || t.Sites[shop].Complete) &&
+                    (bunks ? t.Beds==16 : t.FurnishedHomes==sets))
+                    restored=(day-1)*Town.DaySeconds+second;
+                if(t.DayTick==Town.SupperTick) missed+=t.LastDiners-t.LastSupper;
+            }
+            var flow=t.Flow(1,Good.Plank);
+            made+=flow.Made;
+            used+=flow.Used;
+            Check(t.ValidHomes() && t.ValidEconomy() && t.ValidStudy(),"Daily state");
+        }
+        int end=t.Available(Good.Plank);
+        Console.WriteLine($"{policy} beds {t.Beds} tables {t.FurnishedHomes} cut {made} used {used} planks {end} bread {t.Available(Good.Bread)} missed {missed} restored at 1x {SimulationClock.NormalSeconds(restored*20)}s");
+        Check(orders==sets && used==cost && initial+made-used==end && restored>=0 &&
+            t.Villagers==8 && missed==0 && t.Beds==(bunks ? 16 : 8) &&
+            t.FurnishedHomes==(bunks ? 0 : sets),"Completed investment and balanced stock");
+    }
+
+    static void OnePlank()
+    {
+        var t=Town.JoineryValley();
+        var home=t.Sites[1];
+        int shop=t.Sites.FindIndex(s=>s.Kind==Kind.Carpenter);
+        Check(t.ValidHomes() && t.ValidStudy() && t.ValidEconomy() && t.SparePlanks==1 &&
+            t.TableBenefit(home)==(2,2),"Two adults can benefit");
+        var paused=Copy(t);
+        paused.Workers.First(w=>paused.HomeOf(w)==paused.Sites[1]).MissedMeals=1;
+        Check(paused.TableBenefit(paused.Sites[1])==(1,2),"Hungry adult waits");
+        paused.Mode=Difficulty.Normal;
+        paused.Day=43;
+        paused.HeatingTrial=true;
+        paused.LastHeatNeed=2;
+        Check(paused.TableBenefit(paused.Sites[1])==(0,2),"Cold stops benefits");
+        Check(t.TableBenefit(new Site{Kind=Kind.Cottage,Complete=true})==(0,0),"No adults");
+        foreach(bool bunks in new[]{false,true})
+        {
+            var play=Copy(t);
+            Check(bunks ? play.OrderBunks(1) : play.OrderFurniture(shop,1),"One explicit purchase");
+            Check(play.SparePlanks==0 && !play.OrderFurniture(shop,2),"Spend once");
+            play=Copy(play);
+            bool making=false,carrying=false;
+            for(int i=0;i<1200;i++)
+            {
+                play.Tick(.05f);
+                making|=play.Sites[shop].Status==(bunks ? "Making bunk beds" : "Making a table and seats");
+                carrying|=play.Sites[shop].Status==(bunks ? "Delivering bunk beds" : "Delivering furniture");
+            }
+            Check(making && carrying,"Matching order status");
+            Check(play.Beds==(bunks ? 10 : 8) && play.FurnishedHomes==(bunks ? 0 : 1) &&
+                play.ValidHomes() && play.ValidEconomy(),"One plank delivery after restore");
+        }
+    }
+
     public static void Run()
     {
+        OnePlank();
         var t=Town.NewValley(7,mode:Difficulty.Easy);
         t.SetPlanning(false);
         t.ReleaseControl();

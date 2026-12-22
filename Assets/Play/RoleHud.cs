@@ -12,6 +12,7 @@ namespace Hills
                 temporary=true;
                 saved=null;
                 var (valley,report)=trial switch {
+                    Trial.Joinery=>(Town.JoineryValley(),Panel.Map),
                     Trial.BreadA or Trial.BreadB=>(Town.BreadValley(trial==Trial.BreadA),Panel.Overview),
                     Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
                     Trial.Hall=>(Town.OpeningValley(),Panel.StaveHall),
@@ -23,6 +24,7 @@ namespace Hills
                 projectPlan=null;
                 projectPage=0;
                 if(trial==Trial.Crossing) OpenRiverMap();
+                else if(trial==Trial.Joinery) SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter),true);
                 else Open(report);
                 return;
             }

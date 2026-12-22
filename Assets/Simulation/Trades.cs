@@ -83,11 +83,11 @@ namespace Hills
             if(w.Task==Work.Joinery)
             {
                 if(!Walk(w,shop.GateX,shop.GateZ)) return;
-                shop.Status=w.Status="Making a table and seats";
+                shop.Status=w.Status=w.DeliverBunks ? "Making bunk beds" : "Making a table and seats";
                 if(--w.Timer>0) return;
                 w.Task=Work.DeliverFurniture;
                 w.Revision=-1;
-                shop.Status=w.Status="Delivering furniture";
+                shop.Status=w.Status=w.DeliverBunks ? "Delivering bunk beds" : "Delivering furniture";
             }
             var house=Sites.Find(s=>ForHouse(w,s));
             if(house!=null && !Walk(w,house.GateX,house.GateZ)) return;
