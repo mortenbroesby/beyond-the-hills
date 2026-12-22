@@ -272,8 +272,11 @@ namespace Hills
 
         public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
 
-        public bool CanPlace(Kind kind, int x, int z, int facing=0)
+        public bool CanPlace(Kind kind, int x, int z, int facing=0) => CanPlace(kind,x,z,facing,out _);
+
+        public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess)
         {
+            blockedAccess=false;
             if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
@@ -306,7 +309,12 @@ namespace Hills
                         body.Overlaps(StepArea(nx,nz-dz)))) return false;
                 }
             }
-            return true;
+            var routes=navigation ??= new RouteSearch();
+            int hall=Cell(Sites[0].GateX,Sites[0].GateZ);
+            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing),GateZ(z,facing)),hall,body);
+            for(int i=1;i<Sites.Count && !blockedAccess;i++)
+                blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),hall,body);
+            return !blockedAccess;
         }
 
         public bool Place(Kind kind, int x, int z, int facing=0)

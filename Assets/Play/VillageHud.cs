@@ -28,7 +28,7 @@ namespace Hills
 
         string HeatShare(int x,int z,bool furnished) => $"1/{8/town.HeatEighths(x,z,furnished)} log";
 
-        void BuildingPreview(float x,float y,bool ok)
+        void BuildingPreview(float x,float y,bool ok,bool blockedAccess)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
             bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage;
@@ -92,7 +92,7 @@ namespace Hills
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y);
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y);
-            Label(x+66,y-80,294,29,bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
+            Label(x+66,y-80,294,29,blockedAccess ? "Keep a path to the hall" : bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
                 BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm ? 15 : 17,true,Gold);
             var budget=town.Projects(blueprint);
             string cost=budget.Proposal.Stone==0 ? "1 plank" : $"1 plank · {budget.Proposal.Stone} stone";

@@ -813,8 +813,8 @@ namespace Hills
             if(tool==Tool.Place)
             {
                 target=cell;
-                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing))
-                    Notice(town.NearBridge(cell.x,cell.y) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
+                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess))
+                    Notice(blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
             float px=Screen.height/(2*world.Size);
