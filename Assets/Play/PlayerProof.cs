@@ -2106,6 +2106,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "joinery" => (0,8),
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
@@ -2297,6 +2298,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "joinery" => CheckJoinery(frame),
                     "breadrisk" => CheckBreadRisk(frame),
                     "delay" => CheckDelay(frame),
                     "chain" => CheckChain(frame),

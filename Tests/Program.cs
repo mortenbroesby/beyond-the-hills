@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }

@@ -14,7 +14,7 @@ namespace Hills
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
-            PrevFurniture, NextFurniture, Furnish, Bunks, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir, Bell
+            PrevFurniture, NextFurniture, Furnish, ReuseSet, ViewBunks, Bunks, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir, Bell
         }
 
         Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
@@ -140,7 +140,16 @@ namespace Hills
                         Notice("Bunks ordered · Two more beds on delivery");
                     else Notice("Check the cottage order again");
                     break;
-                case MapCommand.Furnish: town.OrderFurniture(site,arg); break;
+                case MapCommand.ViewBunks:
+                    if(!Personal && arg>0 && arg<town.Sites.Count && town.Sites[arg].Kind==Kind.Cottage)
+                        SelectSite(arg,true);
+                    break;
+                case MapCommand.Furnish:
+                case MapCommand.ReuseSet:
+                    if((action==MapCommand.ReuseSet)==(town.SpareFurniture>0) && town.OrderFurniture(site,arg))
+                        Notice("Table ordered · Seats arrive on delivery");
+                    else Notice("Check the furniture order again");
+                    break;
                 case MapCommand.PrevFurniture: furnitureTarget=(furnitureTarget+arg-1)%arg; break;
                 case MapCommand.NextFurniture: furnitureTarget=(furnitureTarget+1)%arg; break;
                 case MapCommand.Birch:

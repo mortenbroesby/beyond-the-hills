@@ -53,6 +53,22 @@ namespace Hills
             return site;
         }
 
+        public static Town JoineryValley()
+        {
+            var t=TrialHomes(12);
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            t.TrialWorkshop(Kind.Carpenter,-5,5);
+            t.TrialWorkshop(Kind.Sawmill,-10,-5).Suspended=true;
+            t.TrialWorkshop(Kind.Woodcutter,-10,0).Suspended=true;
+            t.DayTick=1200;
+            t.SetStock(Good.Plank,1);
+            t.SetStock(Good.Bread,20);
+            t.OpenDay();
+            t.Tick(.05f);
+            return t;
+        }
+
         public static Town BreadValley(bool needsFlour)
         {
             var t=TrialHomes(12);
