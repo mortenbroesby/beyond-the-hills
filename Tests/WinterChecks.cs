@@ -5,6 +5,79 @@ using Hills;
 
 static class WinterChecks
 {
+    public static void Growth()
+    {
+        foreach(bool trial in new[]{true,false})
+        {
+            var t=Town.NewValley(7,Valley.Meadow,Difficulty.Normal);
+            t.ShortFirstYear=trial;
+            t.DayTick=Town.DaySeconds*20/4;
+            t.SetPlanning(false);
+            t.ReleaseControl();
+            if(!t.HallReady) t.FoundHall();
+            while(t.CurrentSeason!=Season.Autumn)
+            {
+                if(t.HallReady)
+                {
+                    if(!t.SquareOpen) t.BuildSquare();
+                    t.HeatingTrial=true;
+                    t.WelcomeVisitor(false);
+                    GrowthChecks.Build(t,16);
+                }
+                t.Tick(10);
+            }
+            Check(t.Villagers==16 && t.SetHaulers(0),"Autumn settlement");
+            while(t.DaysToChange>1) t.Tick(10);
+            Console.WriteLine($"Day {t.Day}, {t.Villagers} people, heat {t.Available(Good.Log)}/{t.HeatTarget}, {t.FirewoodStatus}");
+            foreach(bool repair in new[]{false,true})
+            {
+                var village=Copy(t);
+                int demand=0,used=0,cold=0,missed=0;
+                if(repair) Check(village.RestoreFirewoodCrew(),"Resume delivery");
+                while(village.Year==1)
+                {
+                    village.Tick(10);
+                    if(village.CurrentSeason!=Season.Winter || village.DayTick!=Town.SupperTick) continue;
+                    demand+=village.LastHeatNeed;
+                    used+=village.LastHeatUsed;
+                    missed+=village.LastDiners-village.LastSupper;
+                    if(village.ColdWork) cold++;
+                }
+                Console.WriteLine($"Repair {repair} fires {used}/{demand} cold {cold} missed {missed} people {village.Villagers}");
+                Check(demand>0 && missed==0 && village.Villagers==16 && (repair ? used==demand && cold==0 : cold>0),"Intervention changes winter");
+            }
+        }
+    }
+
+    static void Deliveries()
+    {
+        foreach(bool trial in new[]{true,false})
+        {
+            var t=Autumn(Difficulty.Normal);
+            t.ShortFirstYear=trial;
+            t.Day=trial ? 21 : 42;
+            t.HeatingTrial=true;
+            Check(t.WinterOutlook(true).Nights==2 && t.WinterOutlook().Nights==t.SeasonLength,"First two fires");
+            t.DayTick=Town.SupperTick;
+            Check(t.WinterOutlook(true).Nights==3,"Exclude autumn supper");
+            t.DayTick=1200;
+            t.SetHaulers(0);
+            var full=Copy(t);
+            full.SetStock(Good.Bread,full.Available(Good.Bread)+full.SpaceFor(Good.Bread));
+            Check(full.FirewoodStatus==Firewood.Space && !full.RestoreFirewoodCrew(),"Full stores");
+            t.Sites[5].Suspended=true;
+            Check(t.FirewoodStatus==Firewood.Source && !t.RestoreFirewoodCrew(),"No active rack");
+            t.Sites[5].Suspended=false;
+            Check(t.FirewoodStatus==Firewood.Crew && t.RestoreFirewoodCrew() && !t.RestoreFirewoodCrew() &&
+                t.Haulers==1 && t.Available(Good.Log)==0,"Explicit crew change only");
+            t.SetStock(Good.Log,5);
+            t.Tick(1);
+            Check(t.FirewoodStatus==Firewood.Inbound && t.Available(Good.Log)==5,"Claim is not stored");
+            t.Tick(90);
+            Check(t.FirewoodStatus==Firewood.Covered && t.Available(Good.Log)==6,"Delivered reserve");
+        }
+    }
+
     static void Check(bool ok,string reason)
     {
         if(!ok) throw new Exception(reason);
@@ -161,6 +234,7 @@ static class WinterChecks
     public static void Run()
     {
         Calendar();
+        Deliveries();
         Outlook();
         var mill=Autumn(Difficulty.Normal);
         mill.SetStock(Good.Plank,0);

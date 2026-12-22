@@ -327,6 +327,68 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFirewood(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    FourCottages();
+                    town.Day=42;
+                    town.DayTick=1200;
+                    town.HeatingTrial=true;
+                    town.SetHaulers(0);
+                    town.SetStock(Good.Log,0);
+                    town.SetStock(Good.Bread,12);
+                    var shed=new Site {Kind=Kind.Woodcutter,Complete=true,X=5,Z=0};
+                    shed.Stores[(int)Good.Log]=8;
+                    town.RegisterSite(shed);
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    if(nextThree) throw new Exception("Full autumn horizon");
+                    Shot("UntilSpring");
+                    break;
+                case 2:
+                    GuestAction("Next 3 suppers");
+                    GuestAction("Bread report");
+                    Back();
+                    if(!nextThree || town.WinterOutlook(true).Nights!=2) throw new Exception("Compare first fires");
+                    Shot("Three");
+                    break;
+                case 3:
+                    GuestAction("Winter fires");
+                    if(town.Haulers!=0) throw new Exception("Review only");
+                    Shot("Crew");
+                    break;
+                case 4:
+                    GuideRuna();
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    RefreshScreen();
+                    if(!Personal || hitLayer.Q<ScreenAction>("Assign 1 shared hauler")!=null)
+                        throw new Exception("Personal reserve");
+                    Shot("Personal");
+                    break;
+                case 5:
+                    Village();
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    GuestAction("Assign 1 shared hauler");
+                    if(town.Haulers!=1 || town.Available(Good.Log)!=0) throw new Exception("Dispatch only");
+                    Map();
+                    Advance(90);
+                    if(town.Available(Good.Log)!=6) throw new Exception("Reserve delivery");
+                    Open(Panel.Daily);
+                    GuestAction("Seasons");
+                    GuestAction("Winter fires");
+                    Shot("Covered");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWinter(int step)
         {
             switch(step)

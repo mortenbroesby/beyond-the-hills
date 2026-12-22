@@ -32,6 +32,7 @@ if(args.Contains("--hearth")) return;
 MealChecks.Run();
 if(args.Contains("--meals")) return;
 WinterChecks.Run();
+if(args.Contains("--winter-growth")) { WinterChecks.Growth(); return; }
 if(args.Contains("--pacing")) { WinterChecks.Pacing(); return; }
 if(args.Contains("--winter-year")) { WinterChecks.Year(); return; }
 if(args.Contains("--winter")) return;
