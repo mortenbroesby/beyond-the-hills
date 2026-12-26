@@ -28,6 +28,11 @@ namespace Hills
             // Keep the doorway, rotating sails and oven mouth clear.
             board.localScale=hall ? new Vector3(.84f,.84f,.49f) : Vector3.one*(mill ? .82f : .92f);
             board.localPosition=new Vector3((input ? -1 : 1)*(mill ? 1.06f : .94f),0,hall ? -.665f : -.49f);
+            if(site.Kind==Kind.Farm)
+            {
+                board.localScale=Vector3.one*.63f;
+                board.localPosition=new Vector3(1.055f,0,-.685f);
+            }
             if(input && site.Kind==Kind.Bakery)
             {
                 board.localPosition=new Vector3(-1.37f,0,.32f);

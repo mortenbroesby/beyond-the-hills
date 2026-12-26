@@ -350,7 +350,10 @@ namespace Hills
             }
             if(editingField && s.Kind==Kind.Farm && s.Complete)
             {
-                Heading($"Fields · {s.Beds.Length} beds",s.SowBarley ? "Barley · Slower growth\nNo tending needed" : "Wheat · Faster growth\nNeeds tending",19);
+                int barley=s.SowBarley ? 2 : 0;
+                foreach(var plot in s.Field) if(plot.Barley) barley++;
+                Heading($"Fields · {s.Beds.Length} plots",$"Wheat {s.Beds.Length-barley} · Barley {barley}\n"+
+                    (s.Field.Length==Town.FieldLimit ? "All squares in use" : "Pick a crop to paint"),19);
                 FieldOrders(s,x,y);
                 return;
             }

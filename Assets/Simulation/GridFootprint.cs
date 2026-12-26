@@ -41,7 +41,7 @@ namespace Hills
         public static GridFootprint StepArea(int x, int z) =>
             new GridFootprint(x * Subdivisions, z * Subdivisions, Subdivisions, Subdivisions);
         public static (int Width,int Depth) Dimensions(Kind kind) =>
-            kind switch { Kind.Longhouse or Kind.Sawmill => (5,3), Kind.Warehouse => (4,4), Kind.Cottage => (2,3), _ => (Parcel,Parcel) };
+            kind switch { Kind.Farm => (3,2), Kind.Longhouse or Kind.Sawmill => (5,3), Kind.Warehouse => (4,4), Kind.Cottage => (2,3), _ => (Parcel,Parcel) };
 
         // The extra cell of an even span starts to the left or behind the anchor.
         // Rotate those offsets with the entrance so four turns restore the same cells.
@@ -51,14 +51,16 @@ namespace Hills
             if((facing&1)!=0) (width,depth)=(depth,width);
             int left=facing==1 || facing==2 ? (width-1)/2 : width/2;
             int back=facing>=2 ? (depth-1)/2 : depth/2;
+            // A compact farm anchors the single covered row, with the lane one step forward.
+            if(kind==Kind.Farm) { x=GateX(x,facing); z=GateZ(z,facing); }
             return new GridFootprint((x-left)*Subdivisions,(z-back)*Subdivisions,
                 width*Subdivisions,depth*Subdivisions);
         }
 
         public static int GateX(int x,int facing,Kind kind=Kind.Hall) =>
-            x+(facing==1 ? -1 : facing==3 ? 1 : 0)*((Dimensions(kind).Depth-1)/2);
+            x+(facing==1 ? -1 : facing==3 ? 1 : 0)*(kind==Kind.Farm ? 1 : (Dimensions(kind).Depth-1)/2);
         public static int GateZ(int z,int facing,Kind kind=Kind.Hall) =>
-            z+(facing==2 ? -1 : facing==0 ? 1 : 0)*((Dimensions(kind).Depth-1)/2);
+            z+(facing==2 ? -1 : facing==0 ? 1 : 0)*(kind==Kind.Farm ? 1 : (Dimensions(kind).Depth-1)/2);
 
         public static GridFootprint Body(int x,int z,int facing=0,Kind kind=Kind.Hall)
         {

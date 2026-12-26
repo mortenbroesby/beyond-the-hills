@@ -536,7 +536,7 @@ Each fish feeds one villager. Save bread for biscuits and expeditions, or feed e
 
 ### The first sheaf
 
-Before building a farm, rotate it and compare the two beds beside its door. Each land tile within three steps of the river along its row is fertile. Outside winter, those beds grow wheat and barley 25% faster. Wheat still needs tending. The bonus pauses in winter, when both crops follow the usual slower schedule. The same rule applies to each tile you add with **Mark field**.
+Before building a farm, rotate it and compare the two starter plots beside its door. Each land tile within three steps of the river along its row is fertile. Outside winter, those plots grow wheat and barley 25% faster. Wheat still needs tending. The bonus pauses in winter, when both crops follow the usual slower schedule. The same rule applies to each square you paint.
 
 Compare [two standard beds](captures/Economy/InlandBeds.png) with [two fertile beds](captures/Economy/RiverBeds.png) on the same plot. Turning toward the river adds two grid steps to the hall. A longer walk to sow, tend and collect can outweigh faster growth.
 
@@ -546,15 +546,15 @@ In village view, inspect a [working farm](captures/VillageFields.png). The woodc
 
 Choose [**Staff**](captures/FarmStaff.png) to name a farmer and a harvester separately. Select **Sow & tend** or **Harvest**, browse with the arrows and tap **Assign**. Choose **Automatic** to put just that role back in rotation. A named worker finishes their current trip or rest before taking the next job. The inspector shows who is working now, even when a [replacement is selected](captures/HarvestStaff.png).
 
-Open [**Fields**](captures/FieldOrders.png) at a completed farm. Choose [**Mark field**](captures/FieldPlan.png), drag across clear ground or tap opposite corners and confirm. One tap selects a single tile. Each farm can add one rectangle of up to six beds within six tiles of the building. A preview costs nothing. Keep clear of roads, yards, groves, wild finds and personal gardens.
+Place a [3×2 farmhouse](captures/Farmstead/Farm0.png) independently. Select the finished barn, open [**Fields**](captures/Farmstead/FieldOrders.png) and choose **Paint wheat** or **Paint barley**. [Tap squares or drag](captures/Farmstead/FieldPlan.png) within six tiles of the door. Tap a highlighted square again to undo it. Confirm to reserve the land. Each farm has two starter plots and space for six more squares. Keep clear of roads, yards, groves, wild finds and personal gardens.
 
-- **Next** switches future sowings between wheat and barley. Wheat grows faster and needs a tending visit. [Barley](captures/VillageBarley.png) takes twice the growing time but needs no tending. Both spend a grain seed at sowing and feed the windmill. Changing the next crop leaves standing grain alone.
-- **Repeat** replants empty beds. **One round** allows one harvest per bed, including crops already growing. **Finish crops** stops new planting and lets the crew bring in the rest. Choose **Release land** once the extra beds are empty and nobody is working there.
-- A farmer spaces sowings in an expanded field. The [harvester](captures/FieldHarvest.png) walks each sheaf to the farm gate, where the normal delivery route takes over.
+- The last confirmed crop sets the next sowing on the two starter plots. Painted squares keep their own crop. Wheat grows faster and needs a tending visit. [Barley](captures/Farmstead/VillageBarley.png) takes twice the growing time but needs no tending. Both spend a grain seed at sowing and feed the windmill.
+- **Repeat** replants empty plots. **One round** allows one harvest per plot, including standing crops. **Finish crops** stops new planting and lets the crew bring in the rest. Choose **Release land** once all extra plots are empty and nobody is working there.
+- When a crew is busy, another active farmhouse within six tiles of the painted square can help. The [harvester](captures/Farmstead/FieldHarvest.png) brings each sheaf to the gate of the farm that marked it. Grain goes on to the mill or hall.
 
 In **Fields**, try **Harvest first** when the mill needs grain. Tap it to switch to **Sow first** when you want empty beds planted before the next harvest. The current trip finishes either way. Suspending the farm clears both appointments. Grain already on the road still arrives. Grain can grow to its next stage, but nobody tends or cuts it until you resume.
 
-[Phone farm](captures/PortraitFields.png) · [Design and checks](openspec/changes/tend-village-fields/tasks.md)
+[Phone farm](captures/Farmstead/Farm0.png) · [Design and checks](openspec/changes/lay-out-farmsteads/tasks.md)
 
 ### Your first supper
 

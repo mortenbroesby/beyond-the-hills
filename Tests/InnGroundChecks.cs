@@ -24,9 +24,9 @@ static class InnGroundChecks
         var v=CommunityChecks.Arrived();
         Check(v.FoundVillage(false),"Found nearby");
         v.Tick(15);
-        Check(v.HallReady && v.ValidInnGround() && v.Sites.Count==1 && !v.CanPlace(Kind.Farm,x,z+2) &&
-            v.CanPlace(Kind.Farm,x,z+3),"Protect the last yard row but allow the next parcel");
-        Check(v.Place(Kind.Farm,x,z+3) && v.TravelTime(v.HomeX,v.HomeZ,x,z+1)>0 &&
+        Check(v.HallReady && v.ValidInnGround() && v.Sites.Count==1 && !v.CanPlace(Kind.Farm,x,z+1) &&
+            v.CanPlace(Kind.Farm,x,z+2),"Protect the last yard row but allow the next parcel");
+        Check(v.Place(Kind.Farm,x,z+2) && v.TravelTime(v.HomeX,v.HomeZ,x,z+1)>0 &&
             v.ValidInnGround(),"A neighbouring farm leaves a way to the door");
         v.Plots.Add(new Plot { Kind=PlotKind.Flowers,GX=Town.Fine(x),GZ=Town.Fine(z+1) });
         Check(!v.ValidInnGround(),"Reject a checkpoint with a planted doorway");

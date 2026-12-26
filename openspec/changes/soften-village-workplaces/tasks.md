@@ -13,3 +13,7 @@ Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac`, then `-valle
 - [x] 6. Lower only the longhouse from the tall study and compare the same camera and housing checks.
 
 The same build passed `grove`, `trade-shift` and `haul-staff` in both orientations. Following owner review of [the tall version](../../../captures/Workplaces/Before/Tall.png), lowered only the longhouse from 2.92 to 2.49 and the cross gable pitch from 49° to 45°. Rebuilt and repeated `large-homes` and `architecture` in both orientations. All four passed with the [lower roof](../../../captures/Workplaces/Longhouse0.png).
+- [x] 7. Restore the selected school and bakery, lengthen the bakery sides, and check study and bread gameplay alongside the retained windmill.
+
+Mac player passed workplaces, rivercraft and bread-shift in portrait and landscape. The bakery now measures 2.10 by 1.72 with its original oven and the school has its stepped tower again.
+- [x] 8. Restore all non-farm models to 54a21ef and keep earlier studies as historical comparisons.

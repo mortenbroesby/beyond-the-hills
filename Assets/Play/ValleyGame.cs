@@ -176,7 +176,8 @@ namespace Hills
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
-            fieldStart=roadStart=target=null;
+            painted.Clear();
+            roadStart=target=null;
             pinnedBank=null;
             currentWalk=otherWalk=default;
             roadPlan=null;
@@ -747,21 +748,24 @@ namespace Hills
             {
                 if(orders) { orders=false; dragging=false; return; }
                 press=last=point;
+                paintStroke=false;
                 dragging=true;
             }
-            if(dragging && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
+            if(dragging && tool==Tool.Field && (paintStroke || Vector2.Distance(point,press)>=9*scale))
+            {
+                if(!hud) PaintLine(Anchor(world.GroundAt(last)),Anchor(world.GroundAt(point)));
+                paintStroke=true;
+                last=point;
+            }
+            else if(dragging && tool!=Tool.Field && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
             {
                 follow=-1;
-                if(tool==Tool.Field)
-                {
-                    if(!hud) PreviewField(Anchor(world.GroundAt(press)),Anchor(world.GroundAt(point)));
-                }
-                else world.Pan(point-last);
+                world.Pan(point-last);
                 last=point;
             }
             if(up)
             {
-                if(dragging && !hud && Vector2.Distance(press,point)<9*scale) Pick(point);
+                if(dragging && !hud && !paintStroke && Vector2.Distance(press,point)<9*scale) Pick(point);
                 dragging=false;
             }
             if(!hud && Input.mouseScrollDelta.y!=0)
@@ -835,7 +839,7 @@ namespace Hills
                     }
             if(tool==Tool.Field)
             {
-                PreviewField(fieldStart ?? cell,cell);
+                Paint(cell,true);
                 return;
             }
             if(tool==Tool.Grove)
@@ -924,18 +928,20 @@ namespace Hills
 
         void ConfirmTool()
         {
-            if(!target.HasValue) return;
-            var p=target.Value;
-            if(tool==Tool.Field && fieldStart is Vector2Int start)
+            if(tool==Tool.Field)
             {
-                if(town.MarkField(site,start.x,start.y,p.x,p.y))
+                var plan=PaintPlan();
+                if(town.MarkField(site,plan))
                 {
+                    town.Sites[site].SowBarley=paintBarley;
                     SelectSite(site,false);
                     FrameField(town.Sites[site]);
                 }
-                else PreviewField(start,p);
+                else fieldIssue=town.FieldIssue(site,plan);
                 return;
             }
+            if(!target.HasValue) return;
+            var p=target.Value;
             if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
             {
                 SelectSite(site,false);

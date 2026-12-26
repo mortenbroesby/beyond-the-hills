@@ -24,7 +24,7 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<(int building,int beds,int x,int z,int width,int depth)> stages = new();
+        readonly List<(int building,int beds,CropSquare[] field)> stages = new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
         // and moisture meet at irregular edges, with no tile boundaries.
@@ -576,7 +576,7 @@ namespace Hills
                 if(site.Kind==Kind.Farm && site.Complete)
                     for(int bed=0;bed<site.Beds.Length;bed++)
                         beds|=FieldStage(site,bed)<<(bed*3);
-                var appearance=(key,beds,site.FieldX,site.FieldZ,site.FieldWidth,site.FieldDepth);
+                var appearance=(key,beds,site.Field);
                 if (i<houses.Count)
                 {
                     if (stages[i]==appearance && houses[i].position==Ground(x,z)) continue;
