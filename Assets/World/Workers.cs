@@ -370,6 +370,11 @@ namespace Hills
                     if(firTiles.ContainsKey(tile)) pos-=new Vector2(.45f,.45f)*reach;
                     else if(gardenTiles.Contains(tile)) pos+=new Vector2(.51f,-.51f)*reach;
                 }
+                if(w.Task==Work.Visit && w.SiteIndex==-1 && w.Timer>0)
+                {
+                    pos=new Vector2(town.InnX+.39f,town.InnZ+1.39f);
+                    actor.Heading=new Vector3(1.09f,0,.46f).normalized;
+                }
                 if(!w.HasPreviousFoot) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 var stride=pos-actor.Previous;

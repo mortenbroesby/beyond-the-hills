@@ -68,7 +68,7 @@ Give personal stories and visible changes to the world the most weight. Mix in o
 
 You can plan a district in the morning, fish in the afternoon and spend the evening at the inn. Your home, belongings, friendships and interests still matter when the village thrives. Take charge of building, hand off individual responsibilities as those controls become available, or appoint a mayor and leave for an expedition. Return to see what happened and take responsibility back.
 
-[The first pastime](captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. The two travellers at the table are scenery. No one leaves work to attend.
+[The first pastime](captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. A free neighbour can now walk over from the hall, take one of the travellers’ places and remember what you talked about.
 
 Imagine a first midsummer supper around the campfire. Years later you receive an invitation to a celebration in the square on that very spot. There might be music, games and people dancing whether you take part or simply watch. Try a small number of pastimes before committing to a calendar of festivals, tavern games, competitions, relationships, gardening, cooking or animal care.
 
@@ -76,7 +76,7 @@ Three influences explain how the pieces fit together. *The Settlers* gives the p
 
 ## Runa’s own story
 
-[A familiar face at the Lantern Inn](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) plans real social visits first. In this proposal Runa can earn her own coins, barter, take missions and build friendships. She looks after her needs while the player manages the village. She comes here for a fresh start. A small link to her family’s past can wait as long as she likes. The inn stays independent and never becomes her home.
+[A familiar face at the Lantern Inn](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) starts with [visits, kitchen work, a merchant’s errand and Edda’s friendship](README.md#work-and-company-at-the-lantern). Runa earns her own coins and can barter a fish for stew. She looks after her needs while the player manages the village. She comes here for a fresh start. A small link to her family’s past remains a later story. The inn stays independent and never becomes her home.
 
 ## What to build first
 

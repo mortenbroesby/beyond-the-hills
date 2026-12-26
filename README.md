@@ -34,7 +34,7 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the dif
 
 [Arrival](captures/Trail/MeadowArrival.jpg) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
-Choose **Play → River Meadow → Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
+Choose **Play → River Meadow → Easy or Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
 Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
@@ -67,6 +67,25 @@ In **Explore as Runa · Alpha**, open **Inbox** under the clock. After founding,
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
 - Choose **Join the table**. Take one to three stones per turn against Edda. Whoever takes the last one wins. You can leave and resume that evening. Edda remembers wins across visits.
 - **Tell a story** once each evening. Runa can talk about the road, Signe’s guest, the repaired wheel or the completed hall as she reaches those milestones. The inn remains independent even if you build next door.
+
+### Runa’s day
+
+[On foot](captures/LanternDay/MeadowArrival.jpg) · [Needs and supplies](captures/LanternDay/Care.jpg) · [Hot supper](captures/LanternDay/Kitchen.jpg)
+
+Tap the three bars below the clock to open **Runa’s day**. Full health and energy are good. A full hunger bar means it’s time to eat. Try an oatcake, cook by your fire or ask Edda for stew. Two oatcakes come with the pack. Rest anywhere for five valley seconds to regain energy. Treat injuries beside a fire, shelter, hall or the inn. A bed restores energy as time passes.
+
+- **Easy** slows heavy work when energy is low or hunger is high. Neither causes injury or stops work.
+- **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. Prolonged hunger, exhaustion and unsheltered nights can cost health after a warning. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
+- In **Village**, Runa eats from her own supply, seeks shelter and rests or treats herself. Return to her at any time. She won’t spend your money or take missions. After the hall opens, **Allow spare fish** lets her go to the hall for a fresh fish when out of personal food. She leaves at least one per villager. **Stop fish sharing** revokes permission. Without food she reports the shortage.
+
+### Work and company at the Lantern
+
+[Erik’s first visit](captures/LanternDay/Boat.jpg) · [A second evening](captures/LanternDay/Return.jpg) · [Edda’s choice](captures/LanternDay/Advice.jpg) · [The river lamp](captures/LanternDay/Beacon.jpg)
+
+- Open **Runa’s day → Lantern Inn → Food & work** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
+- Join the evening table and choose **Company** after raising the hall. Invite a free neighbour early enough for the walk back, then wait or follow along. Talk again another evening to hear how their plans turned out. A larger village can spare a guest even without Runa. The first pair can send one when she joins them at the inn. Anyone with a job to finish stays at work.
+- Choose **Edda** and ask about the river. Talk on two evenings or give her a grilled fish after learning her favourite food. As a friend, advise her to lower the price of stew to one coin or raise kitchen pay to four. The choice lasts.
+- Choose **Rumours** to hear a merchant’s request. After accepting, use **Runa’s day → The river lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
 
 ### The miller’s return
 

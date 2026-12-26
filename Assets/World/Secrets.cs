@@ -124,7 +124,7 @@ namespace Hills
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
             View.transform.up*(clue.Kind is Secret.Cabin or Secret.Ruins ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
 
-        Transform post,travellersTable;
+        Transform post,travellersTable,postBeacon,nearTrader;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
 
         Transform PlaceKeeper(Transform house,int face,string name,string appearance=null)
@@ -162,7 +162,7 @@ namespace Hills
                 innEvening.SetParent(lanternInn,false);
                 // The two visiting traders face each other across the table.
                 // Leave the central approach free for Runa.
-                var near=PlaceKeeper(innEvening,10,"Travelling surveyor");
+                var near=nearTrader=PlaceKeeper(innEvening,10,"Travelling surveyor");
                 var far=PlaceKeeper(innEvening,11,"Travelling merchant");
                 near.localPosition=new Vector3(.39f,0,-1.39f);
                 far.localPosition=new Vector3(1.48f,0,-.93f);
@@ -176,6 +176,7 @@ namespace Hills
                 candle.localPosition=new Vector3(.935f,.51f,-1.16f);
                 candle.localScale=new Vector3(.22f,.36f,.22f);
             }
+            if(nearTrader) nearTrader.gameObject.SetActive(town.SeatedGuest==null);
             if(innEvening && innEvening.gameObject.activeSelf!=town.InnEvening)
                 innEvening.gameObject.SetActive(town.InnEvening);
         }
@@ -235,6 +236,13 @@ namespace Hills
                 var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
                 Draw("Trading post",Keep(awning),solidSurface,post);
                 if(town.OpenMeadow) PlaceKeeper(post,3,"Signe");
+            }
+            if(post && !postBeacon && town.Beacon is BeaconJob.Lit or BeaconJob.Paid)
+            {
+                if(!lanternMesh) lanternMesh=Keep(new BuildingModel().StudyLantern());
+                postBeacon=Draw("The river lamp",lanternMesh,solidSurface,post).transform;
+                postBeacon.localPosition=new Vector3(.74f,1.34f,-1.16f);
+                postBeacon.localScale=new Vector3(.44f,.6f,.44f);
             }
             if(town.OpenMeadow && post && town.SupperShared && !travellersTable)
             {

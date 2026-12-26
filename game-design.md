@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
+[Explore as Runa](README.md#find-a-home-in-river-meadow) offers a separate Easy or Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
 
 [Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
@@ -660,6 +660,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Personal needs](README.md#runas-day) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
 
 [Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. The [dawn forecast](openspec/changes/forecast-dawn-visitors/tasks.md) accounts for supper before suggesting a bakery order review. [Guest supply](openspec/changes/follow-guest-supply/tasks.md) follows the shift through to an explicit welcome. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
 

@@ -86,6 +86,7 @@ namespace Hills
         {
             if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
             if (Controlled == index) return true;
+            if(OpenMeadow) ResumeControlOfCare(Workers[index]);
             ReleaseControl();
             Controlled = index;
             Worker w = Workers[index];
@@ -108,6 +109,7 @@ namespace Hills
         {
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
+            KitchenTicks=0;
             if (w.Task == Work.Manual || w.Task==Work.Fishing)
             {
                 w.GoHome();
@@ -197,6 +199,7 @@ namespace Hills
         {
             if (Depth > 0) return "Return to the surface first";
             if (Controlled < 0) return "Guide Runa first";
+            if(tool==PlotKind.Fell && !CanExert) return "Rest before cutting timber";
             Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p,crop);
             if (reason != null) return reason;

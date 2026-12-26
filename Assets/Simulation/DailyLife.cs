@@ -306,7 +306,9 @@ namespace Hills
         {
             int wakeDay=WakeToday ? Day : Day+1;
             int wakeTick=(WakeHour-3)*(DaySeconds*20/24);
+            sleeping=true;
             while(Day<wakeDay || DayTick<wakeTick) Tick(.05f);
+            sleeping=false;
         }
 
         public bool AtGate(Site house)
@@ -635,6 +637,7 @@ namespace Hills
         // their workers. Leave at least two people at the hall for new orders.
         void StartVisit(WorkerScheduler scheduler)
         {
+            StartInnVisit(scheduler);
             const int interval = 12*20, margin = 20*20;
             if(NeighboursOpen && DayTick%(DaySeconds*20/24)==0 && StartNeighbourWalk(scheduler)) return;
             if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && Sites.Count<2)) return;
@@ -694,11 +697,12 @@ namespace Hills
             w.Path.Clear();
             w.Cursor = 0;
             w.Revision = MapRevision;
-            w.Status = "Visiting the " + Sites[gate].Kind.ToString().ToLowerInvariant();
+            w.Status = gate==-1 ? "Walking to the Lantern Inn" : "Visiting the " + Sites[gate].Kind.ToString().ToLowerInvariant();
         }
 
         void Visit(Worker w)
         {
+            if(w.SiteIndex==-1) { VisitInn(w); return; }
             if (DayTick >= SupperTick)
             {
                 w.GoHome();

@@ -15,7 +15,12 @@ namespace Hills
 
         public bool SeekingHome => SoloJourney && Sites.Count==0;
 
-        public static Town NewJourney(int seed=0) => new Town(seed);
+        public static Town NewJourney(int seed=0,Difficulty mode=Difficulty.Normal)
+        {
+            if(mode is not (Difficulty.Easy or Difficulty.Normal))
+                throw new System.ArgumentOutOfRangeException(nameof(mode));
+            return new Town(seed) { Mode=mode, Snacks=2 };
+        }
 
         // Start without creating any village, even for the first simulation tick.
         Town(int seed)
@@ -111,10 +116,15 @@ namespace Hills
 
         bool EatServing(ref int servings)
         {
-            if(!(SoloJourney || FoundedVillage) || !GuidingHero || !CanArrangePack || servings<=0) return false;
-            servings--;
-            MealsEaten++;
+            if(!OnFoot || KitchenTicks!=0 || servings<=0) return false;
+            TakeServing(ref servings);
             return true;
+        }
+
+        void TakeServing(ref int servings)
+        {
+            servings--;
+            EatInnMeal();
         }
 
         public bool SleepByFire()
@@ -137,19 +147,19 @@ namespace Hills
 
         public bool ValidOpening()
         {
-            if(!ValidInvitation() || !ValidMill() || !ValidInn()) return false;
+            if(!ValidRunaCare() || !ValidInvitation() || !ValidMill() || !ValidInn()) return false;
             if(!SoloJourney)
             {
                 if(TemporaryFire || Adults<1 || Sites.Count==0 || Sites[0].Kind!=Kind.Hall) return false;
                 var hall=Sites[0];
                 if(!FoundedVillage) return hall.X==0 && hall.Z==0;
-                return Map==Valley.Meadow && Mode==Difficulty.Normal && !PackedSupper && Adults>=2 &&
+                return Map==Valley.Meadow && Mode is Difficulty.Normal or Difficulty.Easy && !PackedSupper && Adults>=2 &&
                     Adventurer==Player && !hall.Suspended && YardInBounds(hall.X,hall.Z) &&
                     Known(hall.X,hall.Z) && !RiverStrip(hall.X,hall.Z) && LevelYard(hall.X,hall.Z) &&
                     CarriedGrain==0 && CampGrain==0 && PersonalFish==0 && GrilledFish>=0 &&
                     Porridge>=0 && Porridge<=StartingGrain+PartyGrain && MealsEaten>=0 && Wakes>=0 && Wakes<Day && ValidFoundingWork() && ValidFavour();
             }
-            if(Map!=Valley.Meadow || Mode!=Difficulty.Normal || Workers.Count!=1 || !GuidingHero ||
+            if(Map!=Valley.Meadow || Mode is not (Difficulty.Easy or Difficulty.Normal) || Workers.Count!=1 || !GuidingHero ||
                 Villagers!=0 || Steward!=-1 || Priority!=0 || HaulPriority!=0 || HallReady || PackedSupper ||
                 Workers[0].Task is not (Work.Manual or Work.Fishing) || Workers[0].SiteIndex!=-1 || Independent ||
                 Tool!=PlotKind.Walk && !(Tool==PlotKind.Fell && HasTarget && PackHarvest) ||
