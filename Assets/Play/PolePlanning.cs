@@ -18,11 +18,12 @@ namespace Hills
             // A post can be much taller than its ground tile. Let a tap on its shaft
             // select it too, while keeping the bases of neighbouring poles distinct.
             float best=Min(12*scale,Screen.height/(4*world.Size));
-            if(town.HasPole(cell.x,cell.y)) best=0;
-            foreach(var post in town.Poles)
+            bool wind=tool==Tool.Wind;
+            if(wind ? town.HasTurbine(cell.x,cell.y) : town.HasPole(cell.x,cell.y)) best=0;
+            foreach(var post in wind ? town.Turbines : town.Poles)
             {
                 var foot=world.PoleScreen(post.X,post.Z,0);
-                var axis=world.PoleScreen(post.X,post.Z,2.45f)-foot;
+                var axis=world.PoleScreen(post.X,post.Z,wind ? 3.75f : 2.45f)-foot;
                 float along=Clamp01(Vector2.Dot(point-foot,axis)/Max(1,axis.sqrMagnitude));
                 float distance=Vector2.Distance(point,foot+axis*along);
                 if(distance>=best) continue;
@@ -64,12 +65,15 @@ namespace Hills
                 bool isolated=!remove && after.Groups>current.Groups;
                 foreach(var link in after.Leads)
                     if(link.Post.X==change.Value.X && link.Post.Z==change.Value.Z) isolated=false;
+                foreach(var t in town.Turbines)
+                    if(after.Nearest(t.X,t.Z) is Pole lead && lead.X==change.Value.X && lead.Z==change.Value.Z)
+                        isolated=false;
                 hint=lost>0 ? $"Disconnected mills: {lost}  ·  Grids: {after.Groups}" :
                     isolated ? "Isolated post · No links in range" : summary;
             }
             Label(x+8,y-97,354,30,remove ? "Recover 1 plank + 1 wire" : "Power pole · 1 plank + 1 wire",19,true,Gold);
             Label(x+7,y-68,356,28,issue ?? hint,16,true);
-            Label(x+7,y-40,356,31,target.HasValue ? stock : "Wiring only · No power generated",15);
+            Label(x+7,y-40,356,31,target.HasValue ? stock : summary,15);
             if(Button(x+9,y+3,221,remove ? "Remove pole" : "Place pole",true,change.HasValue && issue==null))
             {
                 var p=change.Value;

@@ -1,0 +1,157 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Hills;
+
+static class WindChecks
+{
+    static void Check(bool ok,string message)
+    {
+        if(!ok) throw new Exception(message);
+    }
+
+    static Town Cut(bool river,bool craft,bool powered)
+    {
+        var t=new Town { DayTick=1200 };
+        if(craft) t.RiverCraft=RegionalCraft.Millwrights;
+        int z=-3;
+        int x=river ? t.RiverX(z)-t.HalfWidth(z)-Town.Parcel/2-2 : -4;
+        Check((t.MillBank(x,z)!=0)==river,"Bank fixture "+x);
+        var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=x,Z=z,Motor=powered };
+        t.RegisterSite(mill);
+        t.Poles.Add(new Pole(x-2,z));
+        t.Turbines.Add(new Pole(x-3,z));
+        Check(!t.MotorRunning(mill) && t.PowerAt(x,z)==(20,0,0),"Idle system");
+        mill.Stores[(int)Good.Log]=1;
+        for(int i=0;i<500 && !t.Workers.Any(w=>w.Task==Work.Processing);i++) t.Tick(.05f);
+        Check(t.Workers.Any(w=>w.Task==Work.Processing),"Staff the mill");
+        return t;
+    }
+
+    static int Process(bool river,bool craft,bool powered)
+    {
+        var t=Cut(river,craft,powered);
+        var mill=t.Sites[1];
+        Check(t.MotorRunning(mill)==(powered && !craft),"Use only faster drive");
+        int tick=0;
+        while(mill.MadeToday==0 && tick<120) { t.Tick(.05f); tick++; }
+        Check(mill.MadeToday==ProductionCatalog.Batch(Good.Plank).Yield && mill.Logs==0,"One cut");
+        return tick;
+    }
+
+    static void Equipment()
+    {
+        var t=new Town();
+        var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=-4,Z=0 };
+        t.RegisterSite(mill);
+        t.SetStock(Good.Plank,8);
+        t.Gears=2;
+        t.Wire=1;
+        Check(!t.ChangeTurbine(-3,-4,false) && t.Gears==2 && t.Available(Good.Plank)==8,"Missing wire");
+        t.Wire=4;
+        Check(t.ChangePole(-4,-2,false) && t.ChangeTurbine(-3,-4,false) &&
+            t.ChangeMotor(mill,false) && t.ValidPower(),"First circuit");
+        Check(!t.PoleGround(-3,-4) && !t.CanRoad(-3,-4) && !t.GardenGround(-3,-4) &&
+            !t.TurbineGround(-5,-4) && t.TurbineGround(-6,-4),"Blade clearance");
+        Check(t.Available(Good.Plank)==4 && t.Wire==0 && t.Gears==0,"Costs");
+        Check(!t.Demolish(1) && t.ChangeMotor(mill,true) && !t.ChangeMotor(mill,true),"Motor recovery");
+        t.Turbines.Add(t.Poles[0]);
+        Check(!t.ValidPower(),"Reject overlapping tower");
+        t.Turbines.RemoveAt(1);
+        Check(t.ChangeTurbine(-3,-4,true) && !t.ChangeTurbine(-3,-4,true) &&
+            t.ChangePole(-4,-2,true) && t.Available(Good.Plank)==8 && t.Wire==4 && t.Gears==2,"Reclaim once");
+        t.Sites[0].Motor=true;
+        Check(!t.ValidPower(),"Wrong equipment");
+    }
+
+    static void LocalAllocation()
+    {
+        var t=new Town { DayTick=1800 };
+        t.Poles.AddRange(new[]{new Pole(6,0),new Pole(-6,0)});
+        t.Turbines.Add(new Pole(0,0));
+        Site Connect(int x,int z,int worker)
+        {
+            var s=new Site { Kind=Kind.Sawmill,Complete=true,Motor=true,X=x,Z=z };
+            s.Stores[(int)Good.Log]=1;
+            t.RegisterSite(s);
+            var w=t.Workers[worker];
+            w.SiteIndex=t.Sites.IndexOf(s);
+            w.Task=Work.Processing;
+            w.Product=Good.Plank;
+            w.Timer=30;
+            w.SawBoost=2;
+            return s;
+        }
+        // Reverse worker order to ensure a stable result when a single gust is contested.
+        var left=Connect(-6,-3,2);
+        var other=Connect(-6,3,1);
+        var right=Connect(6,3,0);
+        Check(t.PowerAt(-6,0)==(10,20,10) && t.PowerAt(6,0)==(0,10,0),"Generator cannot join networks");
+        Check(t.MotorRunning(left) && !t.MotorRunning(other) && !t.MotorRunning(right),"First site wins");
+        t.Workers[2].Timer=1;
+        t.Tick(.05f);
+        Check(t.Workers[1].Timer==29 && t.Workers[0].Timer==29,"One consumer per breeze tick");
+        t.Tick(.05f);
+        Check(t.Workers[1].Timer==27 && t.Workers[0].Timer==28,"Next saw receives released power");
+        t.Turbines.Clear();
+        Check(t.PowerAt(-6,0)==(0,10,0),"Demand remains on an unpowered network");
+        t.Turbines.Add(new Pole(0,1));
+        Check(t.PowerAt(-6,0).Generation==0 && t.PowerAt(6,0).Generation==0,"Out of service radius");
+    }
+
+    static void Storage()
+    {
+        var t=new Town { Wire=2,Gears=1 };
+        int protectedBoards=ProductionCatalog.Building(Kind.Woodcutter).Planks+
+            ProductionCatalog.Building(Kind.Sawmill).Planks;
+        t.SetStock(Good.Plank,protectedBoards+2);
+        Check(!t.ChangeTurbine(-3,-4,false) && t.Gears==1 && t.Wire==2,"Cannot spend reserved planks");
+        t.SetStock(Good.Plank,protectedBoards+3);
+        Check(t.ChangeTurbine(-3,-4,false),"Use three spare planks");
+        foreach(var chest in t.Sites[0].Chests)
+            Array.Fill(chest.Slots,new PackSlot{Good=Good.Stone,Count=20});
+        t.Sites[0].Chests[0].Slots[0]=new PackSlot{Good=Good.Plank,Count=18};
+        Check(t.SpaceFor(Good.Plank)==2 && !t.ChangeTurbine(-3,-4,true) &&
+            t.Wire==0 && t.Gears==0 && t.HasTurbine(-3,-4),"Require room for entire refund");
+    }
+
+    public static void Run()
+    {
+        foreach(bool river in new[]{false,true})
+        foreach(bool craft in new[]{false,true})
+        {
+            int ordinary=Process(river,craft,false),boosted=Process(river,craft,true);
+            Check(ordinary==(river ? 60 : 80)/(craft ? 2 : 1) &&
+                boosted==Math.Min(40,ordinary),$"Drive {river} {craft}: {ordinary}/{boosted}");
+        }
+        var t=Cut(true,false,true);
+        var mill=t.Sites[1];
+        Check(!t.Demolish(1) && !t.ChangeMotor(mill,true),"Keep active drive");
+        t.Tick(.05f);
+        var json=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,json),json);
+        mill=t.Sites[1];
+        var saw=t.Workers.Single(w=>w.Task==Work.Processing);
+        int timer=saw.Timer;
+        t.DayTick=2200;
+        Check(t.WindPower==0 && !t.MotorRunning(mill) && t.PowerAt(mill.X,mill.Z)==(0,10,0),"Calm");
+        t.Tick(.05f);
+        Check(saw.Timer==timer-1 && mill.Logs==1,"Hand fallback");
+        t.DayTick=1800;
+        t.Tick(.05f);
+        Check(saw.Timer==timer-3 && mill.Logs==1,"Recover half tick");
+        var pole=t.Poles[0];
+        t.Poles.Clear();
+        Check(!t.MotorRunning(mill),"Detached");
+        t.Tick(.05f);
+        Check(saw.Timer==timer-4,"Continue cut");
+        t.Poles.Add(pole);
+        Check(t.MotorRunning(mill),"Resume cut");
+        t.Suspend(1);
+        Check(t.PowerAt(mill.X,mill.Z).Demand==0,"Suspended");
+        Equipment();
+        Storage();
+        LocalAllocation();
+        Console.WriteLine("Passed reversible wind equipment, local power, drive comparisons and interrupted cuts.");
+    }
+}

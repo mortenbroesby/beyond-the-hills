@@ -7,8 +7,8 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends }
-        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles }
+        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power }
+        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles, Wind }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -241,6 +241,7 @@ namespace Hills
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
             if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
+            if(panel==Panel.Power) { Open(Panel.Construct); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
@@ -264,7 +265,7 @@ namespace Hills
             return Personal;
         }
 
-        void Deselect() { workplacePage=false; salvageGate=null; follow=site=-1; atlas=false; }
+        void Deselect() { motorPage=false; workplacePage=false; salvageGate=null; follow=site=-1; atlas=false; }
         void Centre()
         {
             Map();
@@ -846,7 +847,7 @@ namespace Hills
                 return;
             }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
-            if(tool==Tool.Poles) { PickPole(point,cell); return; }
+            if(tool is Tool.Poles or Tool.Wind) { PickPole(point,cell); return; }
             if(tool==Tool.Bridge)
             {
                 if(Abs(cell.x-town.RiverX(cell.y))>town.HalfWidth(cell.y)+2 || !town.Known(cell.x,cell.y))

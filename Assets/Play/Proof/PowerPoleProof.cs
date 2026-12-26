@@ -44,6 +44,7 @@ namespace Hills
                     Shot("BuildPoles");
                     break;
                 case 7:
+                    Press("Power grid");
                     Press("Power poles");
                     if(tool!=Tool.Poles) throw new Exception("Pole tool");
                     var mill=town.Sites[2];

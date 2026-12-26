@@ -69,7 +69,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",
+                Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Skills and tools",Panel.Construct=>"Build",Panel.Power=>"Power grid",
                 Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
@@ -82,7 +82,7 @@ namespace Hills
             if(panel==Panel.Construct && town.HallReady)
             {
                 Label(x+48,y,width-244,52,title,narrow?22:27,true,Gold);
-                if(Button(x+width-189,y+4,134,"Power poles",size:16)) { PoleMode(); return; }
+                if(Button(x+width-189,y+4,134,"Power grid",size:16)) { Open(Panel.Power); return; }
             }
             else Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
@@ -101,6 +101,7 @@ namespace Hills
                 case Panel.Mayor:
                     MayorProfile(x,y,width);
                     break;
+                case Panel.Power: PowerMenu(x,y,width); break;
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
                     break;
