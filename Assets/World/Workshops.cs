@@ -215,7 +215,7 @@ namespace Hills
 
         void Longhouse(float w,float d,int stage)
         {
-            const float eave=1.84f,rise=1.08f,front=.078f;
+            const float eave=1.58f,rise=.91f,front=.078f;
             const float wall=eave-.23f, mid=.23f+wall/2;
             var wood=stage==2 ? Pine : Trim;
             // Run the roof ridge along the long axis. Keep the porch under the same slope.
@@ -270,23 +270,23 @@ namespace Hills
             for(int i=-2;i<=2;i++) Window(new Vector3(i*.87f,.804f,Centre+d+.05f),180,.72f);
             if(stage<4) return;
             // A cross gable over the central entrance breaks up the long ridge.
-            const float peak=eave+.98f;
+            const float peak=eave+.85f;
             for(int i=-6;i<=6;i++)
             {
-                float x=i*.101f, h=peak-eave-.092f-Abs(x)*1.15f;
+                float x=i*.101f, h=peak-eave-.086f-Abs(x);
                 Block(x,eave+h/2,-.05f,.098f,h,.91f,Weather(timber));
             }
-            Window(new Vector3(0,eave+.33f,-.532f),0,.62f);
+            Window(new Vector3(0,eave+.30f,-.532f),0,.56f);
             for(int side=-1;side<=1;side+=2)
             {
-                var pitch=Quaternion.Euler(0,0,-side*49);
+                var pitch=Quaternion.Euler(0,0,-side*45);
                 for(int row=0;row<8;row++)
                 {
-                    float run=(row+.5f)*.139f;
+                    float run=(row+.5f)*.129f;
                     var point=new Vector3(0,peak,-.112f)+pitch*new Vector3(side*run,0,0);
-                    Board(point,new Vector3(.143f,.058f,1.058f),Weather(Slate),pitch);
+                    Board(point,new Vector3(.132f,.058f,1.058f),Weather(Slate),pitch);
                 }
-                Beam(new Vector3(0,peak,-.65f),new Vector3(side*.73f,eave+.14f,-.65f),.081f,Trim);
+                Beam(new Vector3(0,peak,-.65f),new Vector3(side*.73f,eave+.12f,-.65f),.081f,Trim);
                 Beam(new Vector3(side*.41f,eave,-.305f),new Vector3(side*.41f,eave+.39f,-.53f),.069f,Trim);
             }
             Block(0,eave,-.522f,1.32f,.082f,.08f,Trim);
