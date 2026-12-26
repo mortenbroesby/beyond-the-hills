@@ -35,6 +35,7 @@ Shader "Valley/Illustration" {
     return o;
  }
  float4 frag(v2f i):SV_Target {
+    clip(tex2D(_Survey,i.root).r-.5);
     float4 sampleColor=tex2D(_MainTex,_Rect.xy+_Rect.zw*i.uv);
     clip(sampleColor.a-.46);
     if(_Canopy>.5)
@@ -47,9 +48,6 @@ Shader "Valley/Illustration" {
     c+=_Tone*foliage*float3(.27,.088,-.12);
     if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(.22,.62,c.g));
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));
-    // Carry a little ground mist up the silhouette, anchored at the trunk.
-    float veil=1-smoothstep(.5,.69,tex2D(_Survey,i.root).r);
-    c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));
     return float4(displayColor(daylight(c)),1);
  }
  ENDCG
