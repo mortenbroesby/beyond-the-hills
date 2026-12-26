@@ -34,3 +34,7 @@ The owner approved the milestone 2 captures in this session. Keep the centre del
 ## Industry and village review
 
 Keep the independent frontier mill on its original parcel. For a buildable sawmill derive the river setback from the rotated width. Keep the existing water bonus and dry treadle, site crew, actual input and output, construction reserve and ordinary deliveries. Fit the open long machinery floor and a wider interior to the 5×3 plot. Fit the warehouse to the 4×4 plan with clear loading doors and a square stone plinth. Expose actual stock from this warehouse’s shared chests only, including removals and changes in place. Keep private storage out of public stock. Check the six plans together in the same River Meadow village.
+
+The integrated Meadow run exposed a clearance regression after #231. The route advances 0.20 tiles per tick while the foot limiter allows only 0.15. Stopping fixes the offset in place and the displaced feet block the proposed wall. Keep the two worker clearance checks and let the visible running step follow the route. Retain the walking limit for ordinary workers.
+
+For delegated camps, keep the initial two quiet planning intervals. During the four deliveries and first log, review the queue at a minimum of 12 seconds on reviews four through six. The wider yard could otherwise delay the first plank until after the last daylight order.

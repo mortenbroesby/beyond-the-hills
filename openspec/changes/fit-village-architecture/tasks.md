@@ -15,6 +15,7 @@
 - [ ] 4.0 Verify rotated setbacks, player access, job routing and production with the wider sawmill and both resized rooms.
 - [ ] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
 ## 5. Village
+- [ ] 5.0 Verify visible arrival and shelter clearance after running back from the trading post.
 - [ ] 5.1 Review integrated village, phone controls, checkpoints and acceptance with owner.
 
 ### 1.1 evidence
