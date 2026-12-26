@@ -10,3 +10,10 @@ Completed village workplaces SHALL show their purpose through solid modelled fea
 #### Scenario: Work continues
 - **WHEN** the player views the same buildings from above during work
 - **THEN** loading shelves, crop beds, moving sails, oven fire and the study signal remain independent of trim and the entrance stays clear
+
+### Requirement: Height at village scale
+Broad homes and workplaces SHALL have raised ridges without scaling working features.
+
+#### Scenario: Compare related buildings
+- **WHEN** a player turns past the longhouse, cottages, store, saw shed and production buildings
+- **THEN** the longhouse has a raised central gable, cottages keep their relative sizes, and the wide buildings rise above their doors while furniture and machinery stay aligned

@@ -5,3 +5,6 @@ Use a repeatable daytime Village fixture at close and village scales. Prioritise
 ## Validation
 
 Compare before and after in the packaged player with four turns and both orientations. Inspect the active fixtures and repeat relevant gameplay checks. Record physical phone acceptance separately.
+
+## Proportion pass
+Use taller supporting timbers and steeper pitches across construction stages. The longhouse ridge was only 2.03 units above a 4.44 wide front. Break that long plane with a central projecting gable. Preserve the dimensions of people, windows, doors, decks and gear. Keep the scholar light, mill and smoke tied to their new roof anchors. Check against the six-building architecture scene, both house scenes and workplace study. No change to housing, costs, footprint or interior.
