@@ -486,6 +486,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays. Let players watch a resident, request a tended bed or move directly. Show intent and an explicit way to hand back control after steering.
 
+**Personal travel · 26 December 2026.** Runa previously used the workers’ pace. The owner found crossing the meadow too slow and requested running by default on phones and faster desktop travel. Under [08](#decision-08) and 27, run to outdoor destinations and at full stick or keyboard input. Keep light stick input and Shift with movement keys for precision. Preserve work and autonomous travel speeds. [Timing checks](openspec/changes/run-as-runa/tasks.md).
+
 **Resident inventory trial · 20 December 2026.** The owner requested 20–30 slots so residents could carry supplies and change tools. The previous six-item limit kept transfers simple but forced frequent trips home. Try [six quick slots](captures/QuickSlots.png) over the existing contextual controls and a [24-slot pack](README.md#packs-and-tools). Keep personal ownership under [16](#decision-16). Slot density and stack limits await playtesting. Clothing is deferred.
 
 Look away from the figures in the panel. Can you tell whether grain is arriving, the mill is working and flour is leaving? Then select the mill and reconcile that impression with its counts. If the sails turn through a shutdown or a painted heap always looks full, the picture can mislead. The [three district studies](#reading-the-valley) specify what to look for.

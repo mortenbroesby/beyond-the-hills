@@ -162,12 +162,19 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        static int CardinalCost(bool stroll) => stroll ? 15 : 9;
-        static int Cost(ValleyTerrain land,int from,int to,bool stroll)
+        const int WalkTicks=9, RunTicks=5;
+        public const float WalkInput=(float)RunTicks/WalkTicks;
+
+        public bool RunningPace(Worker w) => w.Adventurer && GuidingHero && !Independent && Depth==0 &&
+            w.Task is Work.Manual or Work.Fishing;
+
+        static int CardinalCost(bool stroll) => stroll ? 15 : WalkTicks;
+        static int Cost(ValleyTerrain land,int from,int to,bool stroll,bool running=false)
         {
             int run=Math.Abs(to-from);
             bool diagonal=run==Width+1 || run==Width-1;
             int flat=diagonal ? (stroll ? 21 : 13) : CardinalCost(stroll);
+            if(running) flat=diagonal ? 7 : RunTicks;
             return flat+land.Climb(from,to);
         }
         // Queries on a thread are serial. Keep search memory out of saves.
@@ -190,7 +197,7 @@ namespace Hills
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
             float length=MathF.Sqrt(dx*dx+dz*dz);
             int uphill=Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length));
-            float divisor=(9+uphill)*Math.Max(1,length);
+            float divisor=((RunningPace(w) ? RunTicks : WalkTicks)+uphill)*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
             void Slide(GridFootprint body)
@@ -227,7 +234,7 @@ namespace Hills
                 if(w.X!=cx || w.Z!=cz)
                 {
                     float dx=cx-w.X, dz=cz-w.Z;
-                    float ticks=Math.Max(1,MathF.Ceiling(MathF.Sqrt(dx*dx+dz*dz)*9));
+                    float ticks=Math.Max(1,MathF.Ceiling(MathF.Sqrt(dx*dx+dz*dz)*(RunningPace(w) ? RunTicks : WalkTicks)));
                     w.X+=dx/ticks;
                     w.Z+=dz/ticks;
                     w.Revision=-1;
@@ -240,7 +247,7 @@ namespace Hills
                     if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
                 int from=Cell(cx,cz);
-                w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll);
+                w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll,RunningPace(w));
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;
