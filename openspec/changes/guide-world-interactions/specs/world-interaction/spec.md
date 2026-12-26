@@ -76,3 +76,13 @@ Power planning SHALL reveal connection state without altering simulation rules.
 #### Scenario: Preview near separate grids
 - **WHEN** a player moves a pole or machine preview between networks
 - **THEN** reach, connections and unmet demand reflect the relevant network and leaving planning removes the temporary overlays
+
+#### Scenario: Compare a connected load with an isolated one
+- **WHEN** a player moves a machine preview between two independent lines and open ground
+- **THEN** the map indicates the lead radius, selected connection and current local supply, demand and unmet demand or an off-grid explanation
+- **AND** power values describe live networks only and never attribute another line’s supply to this preview
+
+#### Scenario: Preview a pole without committing a network change
+- **WHEN** a player previews a new pole, cancels and leaves the tool
+- **THEN** the map distinguishes post and device reach, shows proposed spans and removes all temporary guides on exit
+- **AND** stock, generation and active connections stay unchanged until an explicit order

@@ -85,3 +85,5 @@ Compare personal mastery in portrait [Tools](../../../captures/HybridFjord/Toolb
 The tray sits on the bottom edge in portrait and bottom right on wider maps. Browsing keeps the map visible. Selection still precedes placement and one press on Road enters planning. The illustrated school path follows actual prerequisites. Inspecting Hospitality traces Joinery and Sawing without assigning a scholar. Personal mastery keeps tool progress and exchanges separate.
 
 Build with ValleyBuild.Mac and run planning at the four sizes, then toolbar, studies, fields, population, orientation, rivercraft and housing in both phone orientations. The catalogue test drags without selecting, follows a locked Warehouse to Sawing and returns at the same offset. Run strict OpenSpec and cumulative coverage. These are scripted windows. No hardware phone, browser, player recognition or colour-vision acceptance is implied.
+
+- [ ] 6a. Check pole and device reach, two distinct live networks, local shortage, disconnected ground, preview cancellation and removal of guides before returning to the map.
