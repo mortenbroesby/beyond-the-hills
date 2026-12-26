@@ -1,24 +1,19 @@
 ## ADDED Requirements
 
-### Requirement: The player invites the first settlers
+### Requirement: Choose a start
+The opening SHALL offer a solo journey and a working village without requiring a tutorial.
+#### Scenario: Immediate building
+- **WHEN** a player starts with a village
+- **THEN** a completed hall, Runa and two settlers are present, four planks remain and the player can plan construction immediately
 
-The first settlers SHALL come by cart only once a founding structure stands and the player explicitly sends for them. The invitation SHALL remain optional without a deadline.
-
-#### Scenario: A home without a village
-
-- **WHEN** Runa has only a fire or has packed up her shelter
-- **THEN** sending is unavailable and the reason is visible
-- **WHEN** she builds a shelter but leaves the letter unanswered for days
-- **THEN** she can return to the letter and no settlers have arrived
-
-#### Scenario: One party on the road
-
-- **WHEN** the player sends for settlers, repeats the input and reloads during travel
-- **THEN** one party arrives visibly by cart and unloads once without ordering the hall
-
-#### Scenario: Commit the destination
-
-- **WHEN** the player reads the invitation without sending it
-- **THEN** Runa can still pack her shelter and relocate without summoning help
-- **WHEN** the player confirms the invitation after seeing that it commits the site
-- **THEN** the destination stays fixed for the party, and Runa remains free to travel and return
+### Requirement: Choose the hall location
+Runa SHALL be able to found a village directly from Actions with or without a camp.
+#### Scenario: Preview and cancel
+- **WHEN** the player moves or rotates the preview, tries blocked land or backs out of the role selection
+- **THEN** the hall, stock, camp and invitation remain unchanged and invalid sites cannot be committed
+#### Scenario: Confirm a site
+- **WHEN** the player confirms valid ground and chooses who plans
+- **THEN** one cart travels to the chosen hall, the old stop is packed, and the role and site survive recovery
+#### Scenario: Begin construction
+- **WHEN** unloading finishes
+- **THEN** one grant and two settlers arrive, building starts automatically and the player manages the village or continues as Runa with Marta planning

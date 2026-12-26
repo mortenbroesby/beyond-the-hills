@@ -77,3 +77,7 @@ Passed `dotnet run --project Tests -c Release` including [supper](../../../Tests
 ## P3 · Life between jobs
 
 [Grow Meadow friendships](../grow-meadow-friendships/tasks.md) adds individual routines, shared visits, remembered friendships and Runa’s conversations after the hall opens. See [the neighbour book](../../../README.md#meet-your-neighbours). Children, romance and new needs remain outside this trial.
+
+## Direct founding · supersedes the earlier shelter and invitation gates
+- [ ] 9. Verify both starts, placement, rotation, optional camp, arrival, custody, role and restore.
+- [ ] 10. Present the two starts and direct founding in the player with progress and anchored controls. Replay the opening and update the guide.

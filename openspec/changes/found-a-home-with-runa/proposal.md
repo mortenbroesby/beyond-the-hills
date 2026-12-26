@@ -44,3 +44,6 @@ Larger worlds and procedural generation are a separate discussion. No fixed ques
 ## P1.2–3 · From shelter to village
 
 [Raise a Meadow village](../raise-a-meadow-village/tasks.md) follows the invitation trial. The order to raise a hall is optional. Marta and Erik become working residents at the chosen site, and Runa can keep playing in person while Marta plans. See [the controls and captures](../../../README.md#find-a-home-in-river-meadow). Wider household and neighbour stories remain open.
+
+## Owner amendment · Two ways to start
+Offer a completed Village immediately or begin alone as Runa and choose the hall site later. Supersede the mandatory shelter, letter, return and second hall confirmation. Decisions 01, 11, 12 and 27.
