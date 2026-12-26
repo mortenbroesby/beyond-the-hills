@@ -6,6 +6,7 @@
 - [x] 2.0 Verify permanent capacity, placement, construction bills, furniture orders and family growth for both cottage plans.
 - [x] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
 - [x] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
+- [ ] 2.2a Verify both live cottage meshes against each construction stage in the Mac player.
 - [ ] 2.3 STOP until explicit visual approval.
 ## 3. Larger homes
 - [ ] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.

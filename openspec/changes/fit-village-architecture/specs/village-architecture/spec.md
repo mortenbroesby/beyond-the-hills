@@ -62,3 +62,7 @@ Both house plans SHALL provide their stated capacity and fit the same village ec
 #### Scenario: Ordinary domestic life
 - **WHEN** furniture arrives, a family moves in or Runa enters and restores a checkpoint
 - **THEN** furnishings, households and stored items survive, the rooms reflect the different footprints and no carpenter order changes capacity
+
+#### Scenario: Visible cottage construction
+- **WHEN** either cottage advances through footings, frame, enclosure and completion
+- **THEN** the visible structure matches the ordered kind and current stage at every step
