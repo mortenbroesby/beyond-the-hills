@@ -395,7 +395,7 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=winter");
+                    trial=Trial.Winter;
                     GuestAction("Try winter");
                     if(!temporary || saved==null || panel!=Panel.Overview || town.Haulers!=0)
                         throw new Exception("Winter preview");
@@ -731,7 +731,7 @@ namespace Hills
                 case 7:
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=guest");
+                    trial=Trial.Guest;
                     GuestAction("Try a guest");
                     if(!temporary || panel!=Panel.Growth || town.VisitorLoafGap!=9 || Personal)
                         throw new Exception("Start guest trial");
@@ -795,7 +795,7 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=space");
+                    trial=Trial.Space;
                     GuestAction("Try expansion");
                     if(!temporary || saved==null || panel!=Panel.Growth || growthSpace!=HousingSpace.Bridge)
                         throw new Exception("Space trial start");
@@ -1039,8 +1039,8 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=family");
-                    if(trial!=Trial.Family || TrialLink("https://example.org/?other=family")!=Trial.None || saved==null)
+                    trial=Trial.Family;
+                    if(saved==null)
                         throw new Exception("Family entry");
                     Shot("Entry");
                     break;

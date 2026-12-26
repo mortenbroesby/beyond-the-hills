@@ -393,7 +393,7 @@ namespace Hills
         {
             void StartCase(bool first)
             {
-                trial=TrialLink("https://example.org/?playtest=bread-"+(first?"a":"b"));
+                trial=first ? Trial.BreadA : Trial.BreadB;
                 GuestAction(first ? "Try bakery A" : "Try bakery B");
                 if(!temporary || saved==null || panel!=Panel.Overview || town.FullSuppers()!=1 || Personal)
                     throw new Exception("Bread trial start");
@@ -1173,7 +1173,7 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=hall");
+                    trial=Trial.Hall;
                     GuestAction("Try the hall");
                     if(!temporary || saved==null || panel!=Panel.StaveHall || town.HallExchange()!=Good.Plank ||
                         town.HallTargetSite()==null) throw new Exception("Opening choice");
@@ -1586,7 +1586,7 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    trial=TrialLink("https://example.org/?playtest=crossing");
+                    trial=Trial.Crossing;
                     GuestAction("Try crossing");
                     if(!temporary || saved==null || !atlas || journey!=1 || Personal) throw new Exception("Map start");
                     Shot("Map");
@@ -1811,7 +1811,7 @@ namespace Hills
         {
             void Start(bool sea)
             {
-                trial=TrialLink("https://example.org/?playtest="+(sea?"coast":"river"));
+                trial=sea ? Trial.Coast : Trial.River;
                 GuestAction(sea ? "Try coast" : "Try river");
                 if(!temporary || saved==null || Personal || !target.HasValue || pinnedBank==null ||
                     town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Fishing start");
