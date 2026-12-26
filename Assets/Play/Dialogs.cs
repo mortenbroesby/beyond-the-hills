@@ -288,10 +288,11 @@ namespace Hills
                     Caption(left,row.y+60,span,34,"View site",16,Gold);
                     continue;
                 }
-                int stone=project.HasValue ? Town.StoneCost(project.Value) : 0;
+                var bill=project.HasValue ? new BuildingCost(project.Value) : new BuildingCost(1,0);
+                int stone=bill.Stone;
                 float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
                 Icon(costX,costY,30,1);
-                Caption(costX+31,costY,22,30,"1",17,Cream);
+                Caption(costX+31,costY,22,30,bill.Planks.ToString(),17,Cream);
                 if(stone>0)
                 {
                     Icon(costX+60,costY,30,2);

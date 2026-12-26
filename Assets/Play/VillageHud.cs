@@ -188,7 +188,7 @@ namespace Hills
             Label(x+66,y-80,294,29,blockedAccess ? "Keep a path to the hall" : bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
                 BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm ? 15 : 17,true,Gold);
             var budget=town.Projects(blueprint);
-            string cost=budget.Proposal.Stone==0 ? "1 plank" : $"1 plank · {budget.Proposal.Stone} stone";
+            string cost=budget.Proposal.ToString();
             Label(x+64,y-51,196,25,"Cost · "+cost,15,true);
             string Balance(int value) => value<0 ? $"{-value} short" : $"{value} left";
             var left=budget.Left;

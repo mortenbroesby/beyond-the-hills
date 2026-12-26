@@ -198,8 +198,9 @@ namespace Hills
                 // A manual blueprint can be waiting on the very supplier we
                 // need to order. Never duplicate an existing or paused yard.
                 Site s=sites[pending];
-                bool plank=s.Planks==0 && !supply.CanSpendPlank(s.Kind);
-                bool stone=s.Planks>0 && s.Stones<StoneCost(s.Kind) && supply.Available(Good.Stone)==0;
+                bool needsPlanks=s.Planks<new BuildingCost(s.Kind).Planks;
+                bool plank=needsPlanks && !supply.CanSpendPlank(s.Kind);
+                bool stone=!needsPlanks && s.Stones<StoneCost(s.Kind) && supply.Available(Good.Stone)==0;
                 Kind supplier=plank ? PlanBuild(facts,timber,delayed) : stone && (delayed & Fact(Kind.Quarry))==0 ? Kind.Quarry : Kind.Hall;
                 if(supplier!=Kind.Hall && !HasSite(sites,supplier))
                     return Propose(supplier,$"For {s.Kind}");
@@ -226,7 +227,7 @@ namespace Hills
 
         (Kind Project, int Site, bool Ready, string Detail) Propose(Kind kind, string purpose)
         {
-            if (!supply.CanSpendPlank(kind)) return (kind,-1,false,supply.Available(Good.Plank)==0 ?
+            if (!supply.CanSpendPlank(kind,new BuildingCost(kind).Planks)) return (kind,-1,false,supply.Available(Good.Plank)==0 ?
                 $"{kind} needs one hall plank." : $"{kind} waits while planks are saved for timber.");
             int stones = StoneCost(kind);
             if (supply.Available(Good.Stone)<stones)

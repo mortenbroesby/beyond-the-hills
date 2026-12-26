@@ -2,8 +2,12 @@ namespace Hills
 {
     internal static class ConstructionWork
     {
-        public static bool Staged(Site site) => !site.Complete && site.Planks>0 &&
-            site.Stones>=ConstructionPlanner.StoneCost(site.Kind);
+        public static bool Staged(Site site,Good arriving=Good.None)
+        {
+            var cost=new BuildingCost(site.Kind);
+            return !site.Complete && site.Planks+(arriving==Good.Plank ? 1 : 0)>=cost.Planks &&
+                site.Stones+(arriving==Good.Stone ? 1 : 0)>=cost.Stone;
+        }
 
         // Only called after arrival. Finishing a site can release other builders in the same step.
         public static bool Advance(Site s,Worker w)

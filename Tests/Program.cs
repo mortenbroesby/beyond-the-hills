@@ -1052,7 +1052,8 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
         t.Available(Good.Plank)==2 && !t.BuildChest(hallRoom,63),"Build only with spare timber");
     Check(hallRoom.Toggle(71) && t.PublicSlots==144 && hallRoom.Toggle(70),"Empty chest may change access");
     hallRoom.Remove(70);
-    t.SetStock(Good.Plank,3);
+    t.SetStock(Good.Plank,6);
+    t.SetStock(Good.Stone,2);
     SeedResearch(t,Study.Sawing);
     Check(t.Place(Kind.Warehouse,-5,0),"Order warehouse");
     Until(t,()=>t.Sites[1].Complete);
@@ -1946,10 +1947,26 @@ int FoundWith(int crew)
 }
 int solo=FoundWith(1), pair=FoundWith(2), trio=FoundWith(3);
 Check(solo>pair && pair>trio,"Helpers add labour");
+var waiting=new Town { Steward=0 };
+SeedResearch(waiting,Study.Sawing);
+Check(waiting.Place(Kind.Warehouse,-5,0),"Liv sees manual warehouse");
+Until(waiting,()=>waiting.Sites[1].Planks==1);
+Check(waiting.NextOrder().Project==Kind.Woodcutter && waiting.NextOrder().Ready,
+    "Liv protects timber when a partly delivered warehouse runs out of spare planks");
 var team=new Town();
 SeedResearch(team,Study.Sawing);
+var bill=team.Projects(Kind.Warehouse).Proposal;
+Check(bill.Planks==4 && bill.Stone==2,"Warehouse requires four planks and two stone");
+team.SetStock(Good.Plank,6);
+team.SetStock(Good.Stone,1);
 Check(team.Place(Kind.Warehouse,-5,0) && team.SetCrew(1,3),"Order warehouse");
+Until(team,()=>team.Sites[1].Stones==1);
+Check(team.Sites[1].Planks==4 && team.Sites[1].Progress==0 && team.FreeHammers==2 &&
+    team.Projects().SiteToSend.Stone==1 && !ConstructionWork.Staged(team.Sites[1]),"Wait for final stone");
+team.SetStock(Good.Stone,1);
 Until(team,()=>team.Workers.Count(w=>w.Task==Work.Processing)==3);
+Check(team.Workers.Any(w=>w.BorrowedHammer && w.BuildTicks==480) &&
+    team.Available(Good.Plank)==2 && team.Available(Good.Stone)==0,"Warehouse labour and exact payment");
 Check(team.SetCrew(1,1) && team.Workers.Count(w=>w.SiteIndex==1)==1,"Release helpers");
 team.Suspend(1);
 Until(team,()=>team.FreeHammers==2);
@@ -1974,7 +1991,7 @@ Until(recallCrew,()=>recallCrew.Workers[borrower].Task==Work.Manual && recallCre
 Check(borrower==1 && recallCrew.Workers[1].Equipped==4 && recallCrew.Workers[1].Gear==Gear.Axe &&
     recallCrew.Workers[1].IronTool,"A loan never displaces a personal iron axe");
 var bins=new Town();
-bins.SetStock(Good.Plank,5);
+bins.SetStock(Good.Plank,7);
 bins.SetStock(Good.Stone,bins.Available(Good.Stone)+bins.SpaceFor(Good.Stone));
 Check(bins.Place(Kind.Quarry,5,0),"Order quarry");
 Until(bins,()=>bins.Sites[1].Status=="Store full");

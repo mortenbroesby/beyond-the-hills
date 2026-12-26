@@ -9,7 +9,8 @@ namespace Hills
         void OrderWarehouse()
         {
             Advance(4);
-            town.SetStock(Good.Plank,town.Available(Good.Plank)+1);
+            town.SetStock(Good.Plank,6);
+            town.SetStock(Good.Stone,2);
             SeedStudy(Study.Sawing);
             if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                 throw new Exception("Return loans and order warehouse");
@@ -65,7 +66,14 @@ namespace Hills
                 case 393:
                     if(scenario!="crew") OrderWarehouse();
                     Deselect();
-                    Advance(18);
+                    for(int i=0;i<120 && town.Sites[1].Progress==0;i++) Advance(.5f);
+                    if(!town.Workers.Exists(w=>w.SiteIndex==1 && w.BuildTicks>360) || !Save())
+                        throw new Exception("Save warehouse construction");
+                    StartValley(saved);
+                    if(town.Sites[1].Planks!=4 || town.Sites[1].Stones!=2 || town.Sites[1].Progress<=0)
+                        throw new Exception("Restore warehouse deliveries and labour");
+                    paused=false;
+                    Advance(90);
                     if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                     FrameWorkshop(-5,0,2.4f);
                     toast="";

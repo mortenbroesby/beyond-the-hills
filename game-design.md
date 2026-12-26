@@ -700,6 +700,8 @@ The [visible bread route](openspec/changes/grow-living-village/tasks.md) follows
 [Visible timber and direct delivery](openspec/changes/stack-woodcutter-logs/tasks.md) covers decisions 12, 16, 17, 19, 20, 22 and 27. [Follow a log](README.md#follow-a-log) in Village or Resident play.
 
 [Optional tutorial checks](openspec/changes/offer-role-tutorials/tasks.md) extend the difficulty opening at `6657ebe` for decisions 01, 04, 08, 27 and 30.
+[Warehouse construction](openspec/changes/fit-village-architecture/tasks.md) tests decisions 11, 12 and 27 with four plank deliveries, two stone and four units of building work.
+
 [Construction crews and stores](openspec/changes/staff-construction-crews/tasks.md) extend the difficulty starts from `6657ebe`. See [player controls and current tuning](README.md#crews-and-storage). Decisions 11, 12, 17, 19 and 26 still apply. The crew limit influences automatic assignments. Warehouses currently extend shared capacity without individual routes or filters.
 
 Coast and crossings checked against `c4fbb6f` on top of `238862c`. See the [build and route checks](openspec/changes/build-river-crossings/tasks.md).

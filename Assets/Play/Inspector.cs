@@ -376,7 +376,7 @@ namespace Hills
                 int need=Town.StoneCost(s.Kind);
                 float start=x+(need>0?12:54);
                 Icon(start,y+94,36,1);
-                Label(start+38,y+93,52,38,s.Planks+" / 1",17,true);
+                Label(start+38,y+93,52,38,s.Planks+" / "+new BuildingCost(s.Kind).Planks,17,true);
                 if(need>0)
                 {
                     Icon(start+100,y+94,36,2);
