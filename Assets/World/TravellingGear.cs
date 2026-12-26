@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -16,17 +17,18 @@ namespace Hills
 
         // A signed distance along the outstretched bind arm identifies the
         // same sleeve cross-section in every baked pose.
-        static Vector3 ArmCentre(Vector3[] vertices,float[] marks,float at)
+        static Vector3 ArmCentre(Vector3[] vertices,float[] marks,int[] indices,float at)
         {
             Vector3 centre=Vector3.zero;
             int count=0;
-            for(int i=0;i<vertices.Length;i++)
+            foreach(int i in indices)
                 if(Abs(marks[i]-at)<.015f) { centre+=vertices[i]; count++; }
             if(count==0) throw new InvalidDataException("Missing traveller sleeve");
             return centre/count;
         }
 
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        internal float SourceForearm(int side) => traveller.Forearm[side<0 ? 0 : 1].magnitude;
         internal static Vector3 SampleArm(Vector3[] pose,float at) => Traveller.Sample(pose,at);
 #endif
 
@@ -41,7 +43,7 @@ namespace Hills
                 internal readonly Color32[] Colours;
                 internal readonly Vector4[] UV;
                 internal readonly float[] Arms;
-                internal readonly int[] Triangles;
+                internal readonly int[] Triangles, Sleeve;
                 internal readonly Matrix4x4[] Bind=new Matrix4x4[4];
 
                 public Pattern()
@@ -60,13 +62,16 @@ namespace Hills
                     Colours=new Color32[count];
                     UV=new Vector4[count];
                     Arms=new float[count];
+                    var sleeve=new List<int>();
                     for(int i=0;i<count;i++)
                     {
                         float u=input.ReadSingle(),v=input.ReadSingle();
                         Arms[i]=input.ReadSingle();
+                        if(Abs(Arms[i])>.14f) sleeve.Add(i);
                         Colours[i]=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255);
                         UV[i]=new Vector4(u,v,input.ReadByte()-1,-1);
                     }
+                    Sleeve=sleeve.ToArray();
                     Triangles=new int[indices];
                     for(int i=0;i<indices;i++) Triangles[i]=input.ReadUInt16();
                     Frames=new Vector3[steps+1][];
@@ -79,8 +84,8 @@ namespace Hills
                         for(int side=0;side<2;side++)
                         {
                             float sign=side==0 ? -1 : 1;
-                            Elbows[j,side]=ArmCentre(Frames[j],Arms,sign*.35f);
-                            Knuckles[j,side]=ArmCentre(Frames[j],Arms,sign*.68f);
+                            Elbows[j,side]=ArmCentre(Frames[j],Arms,Sleeve,sign*.35f);
+                            Knuckles[j,side]=ArmCentre(Frames[j],Arms,Sleeve,sign*.68f);
                         }
                     }
                 }
@@ -88,8 +93,9 @@ namespace Hills
 
             static readonly Pattern pattern=new Pattern();
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
-            internal static Vector3 Sample(Vector3[] pose,float at) => ArmCentre(pose,pattern.Arms,at);
+            internal static Vector3 Sample(Vector3[] pose,float at) => ArmCentre(pose,pattern.Arms,pattern.Sleeve,at);
 #endif
+            internal readonly Vector3[] Forearm=new Vector3[2];
             readonly Vector3[] posed=new Vector3[pattern.UV.Length];
             readonly Matrix4x4[] flex=new Matrix4x4[2];
             readonly Vector3[] knuckles=new Vector3[2], tips=new Vector3[2];
@@ -166,6 +172,23 @@ namespace Hills
                         p=Vector3.Lerp(p,target,action*InverseLerp(.08f,.18f,Abs(arm)));
                     }
                     posed[i]=p*height;
+                }
+                // Fit after posing so the same proportion applies even when the
+                // work rig takes over. A free hand shifts as a unit. A grip stays
+                // fixed and the elbow moves toward it instead.
+                for(int side=0;side<2;side++)
+                {
+                    float sign=side==0 ? -1 : 1;
+                    Vector3 Centre(float mark) => ArmCentre(posed,pattern.Arms,pattern.Sleeve,sign*mark);
+                    Forearm[side]=Centre(.58f)-Centre(.35f);
+                }
+                foreach(int i in pattern.Sleeve)
+                {
+                    float mark=pattern.Arms[i], distance=Abs(mark);
+                    float grip=mark>0 ? Max(lift,reach) : reach;
+                    float anchor=grip*InverseLerp(.16f,.33f,distance);
+                    float along=InverseLerp(.37f,.56f,distance);
+                    posed[i]+=.1f*(anchor-along)*Forearm[mark<0 ? 0 : 1];
                 }
                 Skin.vertices=posed;
                 Skin.RecalculateNormals();

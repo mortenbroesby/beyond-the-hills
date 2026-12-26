@@ -193,6 +193,17 @@ namespace Hills
             {
                 runa.Pose(0,0,Good.None,0);
                 var idle=runa.Skin.vertices;
+                void CheckForearms(Vector3[] pose)
+                {
+                    foreach(int side in new[]{-1,1})
+                    {
+                        Vector3 Point(float mark) => ResidentRig.SampleArm(pose,side*mark);
+                        float length=Vector3.Distance(Point(.35f),Point(.58f));
+                        if(Mathf.Abs(length/runa.SourceForearm(side)-.9f)>.001f)
+                            throw new Exception("Traveller forearm ratio "+length/runa.SourceForearm(side));
+                    }
+                }
+                CheckForearms(idle);
                 var uv=new System.Collections.Generic.List<Vector4>();
                 runa.Skin.GetUVs(0,uv);
                 int hem=-1;
@@ -205,9 +216,11 @@ namespace Hills
                 {
                     runa.Pose(i/8f,1,Good.None,0);
                     var walk=runa.Skin.vertices;
+                    CheckForearms(walk);
                     travel=Mathf.Max(travel,Vector3.Distance(idle[hem],walk[hem]));
                     runa.Pose(i/8f,1,Good.None,0,run:1);
                     var run=runa.Skin.vertices;
+                    CheckForearms(run);
                     foreach(int side in new[]{-1,1})
                     {
                         float Length(Vector3[] pose) => Vector3.Distance(ResidentRig.SampleArm(pose,side*.16f),
@@ -221,9 +234,11 @@ namespace Hills
                 }
                 if(travel<.01f) throw new Exception("Cloak stride");
                 runa.Pose(.25f,1,Good.Log,0);
+                CheckForearms(runa.Skin.vertices);
                 if(runa.Grip.z<.2f || runa.Skin.vertices[hem].z>0) throw new Exception("Traveller load");
                 runa.Pose(0,0,Good.None,1,0,1);
                 var working=runa.Skin.vertices;
+                CheckForearms(working);
                 if(!Array.Exists(working,p=>Vector3.Distance(p,runa.ToolGrip)<.04f))
                     throw new Exception("Traveller lost tool");
                 runa.Pose(0,0,Good.None,0,1);

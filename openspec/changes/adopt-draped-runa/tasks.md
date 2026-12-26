@@ -18,4 +18,6 @@ Decision 27. The previous run replaced the baked swing with generic arm lengths.
 
 Unity 6000.3.31f1, ValleyBuild.Mac. The population scenario at 844 × 390 passed both arms at eight phases with less than 5% change in upper arm span and at least 20 degrees more elbow bend than walking. Cargo, tools, tending, cloak and return to idle passed. At 390 × 844, runa-pace passed and runa-stride captured 32 consecutive samples at 20 per simulation second. Encoded at 10 fps and checked all frames decode. Physical phone and WebGL remain unverified.
 
-- [ ] 7. Check the owner’s 10% forearm adjustment, hand size and grip alignment. Refresh player evidence.
+- [x] 7. Check the owner’s 10% forearm adjustment, hand size and grip alignment. Refresh player evidence.
+
+Repeated all three Mac scenarios after the 10% adjustment. Both elbow-to-wrist spans measured 90% of the pre-adjustment pose within 0.1 percentage points while idle, across eight walking and running phases, with a log and at the tool strike. All hand vertices beyond the wrist receive the same translation, which preserves their spacing. Work grips keep their original position. Refreshed the still and clip above.
