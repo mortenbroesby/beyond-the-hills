@@ -53,7 +53,7 @@ namespace Hills
             return Join("Supply crates");
         }
 
-        Mesh CottageShell(bool turf,int stage)
+        Mesh CottageShell(bool turf,int stage,string label)
         {
             float w=turf ? .79f : 1.26f, d=.74f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
@@ -127,7 +127,7 @@ namespace Hills
             }
             // The second column of the turf plot lies to the left of the gate.
             if(turf) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.5f;
-            return Join((turf ? "Turf" : "Family")+" cottage "+stage);
+            return Join(label);
         }
 
         void SodRoof(float w,float d,float eave,float rise)
@@ -182,7 +182,8 @@ namespace Hills
 
         internal Mesh SiteModel(Kind kind,int stage)
         {
-            if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage);
+            string label=kind+" stage "+stage;
+            if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
             bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
             bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
             bool open=saw || lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
@@ -200,7 +201,6 @@ namespace Hills
             if(kind==Kind.Tavern) { roof=Dye(0x70382a); eave=1.78f; rise=1.03f; w=1.27f; }
             if(kind==Kind.Forager) { open=true; paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
-            string label=kind+" stage "+stage;
             if(stage==0)
             {
                 for(int i=-1;i<=1;i+=2)

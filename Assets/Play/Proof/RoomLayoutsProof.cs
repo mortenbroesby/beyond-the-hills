@@ -50,6 +50,20 @@ namespace Hills
             }
             if(step==16 || step==19) Shot(step==16 ? "TurfRoom" : "FamilyRoom");
             if(step==20) Back();
+            if(step==21 || step==22)
+            {
+                BeginVillageProof();
+                var kind=step==21 ? Kind.Cottage : Kind.FamilyCottage;
+                town.SetStock(Good.Plank,9);
+                if(!town.Place(kind,-5,0)) throw new Exception("Place "+kind);
+                FrameWorkshop(-5,-.5f,3.25f);
+                for(int stage=1;stage<=4;stage++)
+                {
+                    for(int tick=0;tick<600 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
+                    if(town.Sites[1].Stage!=stage) throw new Exception("Missing "+kind+" stage "+stage);
+                    world.VerifyStage(1);
+                }
+            }
             return ProofAction.Hold;
         }
 
