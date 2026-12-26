@@ -23,7 +23,13 @@ The resident HUD SHALL keep tools and supplies accessible without requiring perm
 #### Scenario: Carry a single tool
 - **WHEN** the pack has one occupied quick slot
 - **THEN** the tool and pack remain reachable and unused slots can collapse without renumbering keyboard shortcuts
-- **AND** the stick, journal, cancel and vertical energy remain usable with health visible only in danger
+- **AND** the stick, journal and cancel remain usable, energy stays horizontal under the clock and health appears only in danger
+
+#### Scenario: Anchor movement across founding
+- **WHEN** Runa rests, steers and releases before or after raising the hall
+- **THEN** the base stays at the lower left safe edge or directly above visible slots while only the knob moves
+- **AND** nearby choices stay clear of the stick
+- **AND** equipment feedback leaves energy and danger health readable
 
 ### Requirement: Map-visible construction
 The build tools SHALL support browsing categories and projects while retaining a view of the site.

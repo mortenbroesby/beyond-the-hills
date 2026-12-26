@@ -1,6 +1,7 @@
 - [x] 1. Check the current main, active owners and existing interaction journeys. Commit strict OpenSpec before implementation.
-- [ ] 2. Present original Hybrid Fjord icons and record explicit owner approval in the session. Hold visual implementation pending approval.
+- [x] 2. Present original Hybrid Fjord icons and record explicit owner approval in the session. Hold visual implementation pending approval.
 - [ ] 3. Prove and implement Runa’s anchored target choices, safe walking, resource and neighbour actions, and compact equipment. Compare a crowded doorway with a single target.
+- [x] 3a. Check the anchored stick at rest, drag and release before and after founding with the horizontal meter under the clock.
 - [ ] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
 - [ ] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
 - [ ] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
@@ -8,3 +9,23 @@
 - [ ] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
 
 Baseline at 1f8e3fe includes #245–250. Compare [the door](../../../captures/HybridFjord/Planning/Door.png), [Tools](../../../captures/HybridFjord/Drawers/Tools.png), [Build](../../../captures/HybridFjord/Planning/Build.png) and [research](../../../captures/HybridFjord/Planning/Path.png). The first question is whether players can distinguish immediate actions from destinations at phone scale.
+
+The owner approved the Hybrid Fjord icon study in this thread after #251. Use the actual nearby resident portrait and simplify fine detail for phone sizes. First increment of task 3 covers artwork, named doorway and conversation choices and occupied quick slots. Baseline #252 moved energy beneath the clock. Keep that independent change isolated from the dock work.
+
+With six full slots, the equipment notice must also clear the clock group. Check the actual message after selecting the axe.
+
+
+### Doorway and movement review
+
+Decision 27, after #252 and #253. Compare the [old gap](../../../captures/Stride/Arrival.png) and the numbered doorway above. Enter and Meet each take one tap from the hall. Choosing a portrait opens a conversation preview. Saying hello still needs its own press. Empty slots collapse while moving the axe to slot 5 preserves that slot's identity.
+
+| Mac player window | Alone | After raising the hall | Six occupied slots |
+| --- | --- | --- | --- |
+| 390x844 | [SoloRest](../../../captures/HybridFjord/Targets/390x844SoloRest.png) · [SoloDrag](../../../captures/HybridFjord/Targets/390x844SoloDrag.png) · [SoloRelease](../../../captures/HybridFjord/Targets/390x844SoloRelease.png) | [FoundedRest](../../../captures/HybridFjord/Targets/390x844FoundedRest.png) · [FoundedDrag](../../../captures/HybridFjord/Targets/390x844FoundedDrag.png) · [FoundedRelease](../../../captures/HybridFjord/Targets/390x844FoundedRelease.png) | [FullBar](../../../captures/HybridFjord/Targets/390x844FullBar.png) |
+| 844x390 | [SoloRest](../../../captures/HybridFjord/Targets/844x390SoloRest.png) · [SoloDrag](../../../captures/HybridFjord/Targets/844x390SoloDrag.png) · [SoloRelease](../../../captures/HybridFjord/Targets/844x390SoloRelease.png) | [FoundedRest](../../../captures/HybridFjord/Targets/844x390FoundedRest.png) · [FoundedDrag](../../../captures/HybridFjord/Targets/844x390FoundedDrag.png) · [FoundedRelease](../../../captures/HybridFjord/Targets/844x390FoundedRelease.png) | [FullBar](../../../captures/HybridFjord/Targets/844x390FullBar.png) |
+| 360x640 | [SoloRest](../../../captures/HybridFjord/Targets/360x640SoloRest.png) · [SoloDrag](../../../captures/HybridFjord/Targets/360x640SoloDrag.png) · [SoloRelease](../../../captures/HybridFjord/Targets/360x640SoloRelease.png) | [FoundedRest](../../../captures/HybridFjord/Targets/360x640FoundedRest.png) · [FoundedDrag](../../../captures/HybridFjord/Targets/360x640FoundedDrag.png) · [FoundedRelease](../../../captures/HybridFjord/Targets/360x640FoundedRelease.png) | [FullBar](../../../captures/HybridFjord/Targets/360x640FullBar.png) |
+| 1440x900 | [SoloRest](../../../captures/HybridFjord/Targets/1440x900SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Targets/1440x900FoundedRest.png) | [FullBar](../../../captures/HybridFjord/Targets/1440x900FullBar.png) |
+
+The phone proofs draw the touch stick and call the steering handler. The base sits at the lower left or directly above the visible full row in portrait. Desktop keeps mouse and keyboard controls and hides the stick. The horizontal energy meter stays with the clock. These are scripted Mac captures. Physical touch, browser rendering, safe-area cutouts and player recognition remain unverified.
+
+Rebuild with ValleyBuild.Mac and run -valleyScenario dock at the four sizes. Check friends, actions, meadow and work-menu in both phone orientations. Run dotnet run --project Tests -c Release, dotnet run --project Tools/SimulationProperties -c Release, python3 -B Tools/VillageLab/test_lab.py, strict OpenSpec and cumulative coverage. Task 3 continues with targeting resources from the map.

@@ -36,15 +36,29 @@ namespace Hills
             if(Button(x+215,y+31,113,"Back")) choosingCrop=false;
         }
 
-        int nearbyIndex;
+        readonly System.Collections.Generic.List<int> neighboursHere=new();
+        int neighbourPage=-1;
         bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,int emblem,int person=-1,bool enabled=true)
         {
             var hit=new Rect(x,y,width,54);
             Box(hit,enabled && hit.Contains(pointer) ? Moss : Pine,14);
-            if(person>=0) Portrait(person,x+5,y+5,44);
-            else Emblem(x+6,y+6,42,emblem);
-            Label(x+50,y+2,width-55,23,targetName,15,true,Cream);
-            Label(x+50,y+24,width-55,27,verb,17,true,enabled ? Gold : Line);
+            bool small=width<115;
+            float icon=small ? 32 : 44;
+            float textWidth=width-icon-6;
+            int titleSize=small ? 13 : 15, verbSize=small ? 14 : 17;
+            if(Measure(verb,verbSize,400).x>textWidth) verbSize=14;
+            if(Measure(targetName,titleSize,400).x>textWidth || Measure(verb,verbSize,400).x>textWidth)
+                textWidth=width-4;
+            else
+            {
+                float ix=x+(small ? 2 : 5),iy=y+(54-icon)/2;
+                if(person>=0) Portrait(person,ix,iy,icon);
+                else if(emblem<0) ActionIcon(ix,iy,icon,MarkArt.Door);
+                else Emblem(ix,iy,icon,emblem);
+            }
+            float tx=hit.xMax-textWidth-2;
+            Label(tx,y+2,textWidth,23,targetName,titleSize,true,Cream);
+            Label(tx,y+24,textWidth,27,verb,verbSize,true,enabled ? Gold : Line);
             return enabled && ActionAt(hit,action);
         }
 
@@ -53,8 +67,8 @@ namespace Hills
             float y=WalkingRow;
             var hit=new Rect(x+178,y,54,54);
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
-            Emblem(hit.x+6,hit.y+6,42,6);
-            if(ActionAt(hit,"Choose work")) choosingWork=!choosingWork;
+            ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
+            if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
             if(choosingWork)
             {
                 Card(x,y-112,232,107);
@@ -70,36 +84,53 @@ namespace Hills
                 return true;
             }
             var nearby=town.NearbyBuilding();
-            int count=nearby==null ? 0 : 1, person=-1;
+            neighboursHere.Clear();
             if(town.GuidingHero && town.NeighboursOpen)
                 for(int i=0;i<town.Workers.Count;i++)
-                    if(town.CanGreet(town.Workers[i]))
-                    {
-                        if(count==nearbyIndex) person=i;
-                        count++;
-                    }
-            if(nearbyIndex>=count) { nearbyIndex=0; return false; }
-            // Settlement fixtures can put a resident without gauges beside the stick.
-            float left=town.OpenMeadow && town.GuidingHero ? x-66 : x;
-            float width=hit.x-left-8-(count>1 ? 51 : 0);
-            if(count>1)
+                    if(town.CanGreet(town.Workers[i])) neighboursHere.Add(i);
+            int count=neighboursHere.Count;
+            if(count<2) neighbourPage=-1;
+            if(neighbourPage>=0)
             {
-                var next=new Rect(hit.x-54,y,46,54);
-                Box(next,Pine,12);
-                Label(next.x,y,46,54,$"{nearbyIndex+1}/{count} ›",15,true,Gold);
-                if(ActionAt(next,"Next nearby")) { nearbyIndex=(nearbyIndex+1)%count; return true; }
+                const int perPage=4;
+                int pages=(count+perPage-1)/perPage;
+                neighbourPage%=pages;
+                float top=y-283;
+                HudPanel(x-4,top,244,280);
+                for(int i=0;i<perPage && neighbourPage*perPage+i<count;i++)
+                {
+                    int person=neighboursHere[neighbourPage*perPage+i];
+                    string name=town.Workers[person].Name;
+                    if(NearbyAction(x+2,top+5+i*56,232,name,"Meet","Meet "+name,2,person))
+                    { OpenNeighbour(person); return true; }
+                }
+                if(Button(x+2,top+230,110,"Back",size:16)) neighbourPage=-1;
+                if(pages>1 && Button(x+116,top+230,116,"Next",size:16)) neighbourPage=(neighbourPage+1)%pages;
+                return true;
             }
-            if(person>=0)
+            float left=town.OpenMeadow && town.GuidingHero ? Mathf.Max(140,x-66) : x;
+            float width=hit.x-left-8;
+            if(nearby!=null)
             {
-                string name=town.Workers[person].Name;
-                if(!NearbyAction(left,y,width,name,"Meet","Meet "+name,2,person)) return false;
-                OpenNeighbour(person);
+                string name=RoomName(nearby);
+                float span=count>0 ? (width-5)/2 : width;
+                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,"Enter","Enter "+name,-1))
+                { EnterRoom(nearby); return true; }
+                left+=span+5;
+                width=span;
+            }
+            if(count==0) return false;
+            int who=neighboursHere[0];
+            string label=town.Workers[who].Name;
+            if(count==1)
+            {
+                if(!NearbyAction(left,y,width,label,"Meet","Meet "+label,2,who)) return false;
+                OpenNeighbour(who);
             }
             else
             {
-                string name=RoomName(nearby);
-                if(!NearbyAction(left,y,width,name,"Enter","Enter "+name,7)) return false;
-                EnterRoom(nearby);
+                if(!NearbyAction(left,y,width,"Nearby","Meet "+count,"Neighbours",2)) return false;
+                neighbourPage=0;
             }
             return true;
         }
@@ -354,7 +385,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Deliver parcel",true)) HandInParcel();
                     return;
                 }
-                if(!choosingWork && TrailButton(x,trailY,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
+                if(!choosingWork && neighbourPage<0 && TrailButton(x,trailY,232,"Hall delivery  ·  "+UntilDawn)) ReadBoard();
             }
             if(town.GuidingHero && town.Survey==SurveyState.Searching)
             {
@@ -365,7 +396,7 @@ namespace Hills
                     if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
                     return;
                 }
-                if(!choosingWork && town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
+                if(!choosingWork && neighbourPage<0 && town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
             }
             if(town.AtPost)
             {
