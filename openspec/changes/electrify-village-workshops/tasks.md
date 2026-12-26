@@ -6,16 +6,16 @@
 - [x] 1.2b Review trial yields and verify the eventual first circuit costs against available copper.
 - [x] 2.1 Pole placement. Preview cost and automatic links. Exercise equal distances, isolated grids, removal, reconnection and save recovery.
 - [x] 2.2 First working circuit. Connect wind to a visible staffed sawmill motor. Compare calm, wind, treadle and river operation with and without Millwrights. Capture the phone inspector.
-- [ ] 3.1 Engineering workshop. Compare identical batches at hall and workshop, including labour, delivery time and blocked output.
-- [ ] 4.1 Storage. Test the six-hour example, rate limits, split grids and time estimates through pause, time acceleration and reload.
-- [ ] 5.1 Log generation. Test explicit delivery, reserve competition, cancellation, partial fuel, demolition and a calm night with no deliveries.
-- [ ] 6.1 Factory. Review product, costs, footprint and advanced components. Prove unattended production still needs delivered inputs, power and output collection.
+- [x] 3.1 Engineering workshop. Compare identical batches at hall and workshop, including labour, delivery time and blocked output.
+- [x] 4.1 Storage. Test the six-hour example, rate limits, split grids and time estimates through pause, time acceleration and reload.
+- [x] 5.1 Log generation. Test explicit delivery, reserve competition, cancellation, partial fuel, demolition and a calm night with no deliveries.
+- [x] 6.1 Factory. Review product, costs, footprint and advanced components. Prove unattended production still needs delivered inputs, power and output collection.
 - [ ] 7.1 Evaluate hydroelectric generation, pumps and lighting with the owner before extending scope.
 
 ## Evidence per playable slice
 
 - [ ] Record approved tuning and rendering decisions before coding the relevant slice. Extend scenarios first. Link each PR and its simulation tests here.
-- [ ] Verify same-build recovery and foreign-build rejection, both player orientations and four bearings. Record physical phone acceptance separately.
+- [x] Verify same-build recovery and foreign-build rejection, both player orientations and four bearings. Record physical phone acceptance separately.
 - [ ] Update player guidance and the implementation index as each feature lands. Archive only after delivery and acceptance.
 
 ## Supply trial evidence
@@ -44,3 +44,19 @@ The Mac `village-copper` proof submitted the ore and production rows at 390×844
 - [x] 2.2c Inspect turbine, moving drive and power readout in the player in both orientations and four bearings.
 
 [Wind installation](../../../captures/Wind/WindPreview.png) · [tower](../../../captures/Wind/Turbine.png) · [drive](../../../captures/Wind/Motor4.png) · [powered](../../../captures/Wind/PoweredCut.png) · [fallback](../../../captures/Wind/Fallback.png). Release simulation and focused `--wind` compare 80 inland / 60 river ticks against 40 powered and 40 / 30 Millwrights. The Mac `wind-power` trial at 390×844 and 844×390 builds from one real smelt, checks local supply, save recovery during cutting, four camera angles and mid-cut turbine removal. Owner art review and physical phone acceptance remain open.
+
+## Utility yard evidence
+- [x] 3.1a Check workshop travel, staffing, matching costs and yields, interruption and powered versus hand processing.
+- [x] 4.1a Check bank charge, split, reconnect, six-hour deficit, rate caps, accelerated time, pause, recovery and local inspector.
+- [x] 5.1a Check explicit reservations, hauler assignment, cancellation, delivery, storage, backup consumption and safe removal.
+- [x] 6.1a Check larger automated footprint, brass cost, operator-free cuts, no-power hold and delivery backpressure.
+- [x] 6.1b Inspect all models at four bearings and test the full player controls in both orientations. Record acceptance gaps separately.
+
+
+The [pole trial #228](https://github.com/mortenbroesby/beyond-the-hills/pull/228) and [wind circuit #233](https://github.com/mortenbroesby/beyond-the-hills/pull/233) feed these [outdoor work areas](../../../README.md#powered-equipment). [Yard checks](../../../Tests/YardChecks.cs) cover physical trips, the 40/20 tick comparison with the 80 tick hall, input costs, cancellation, refunds and blocked board collection. Wire and gears use shared counters with no output slots. [Energy checks](../../../Tests/EnergyChecks.cs) meter a six-hour deficit, unequal batteries, time batching, disconnected storage and a calm 03:00 start without fuel orders.
+
+Ran `dotnet run --project Tests -c Release` (121 groups) and focused `--energy`. The integrated Mac player at 390×844 and 844×390 runs `village-copper` including foreign-build rejection, `power-poles`, `wind-power` and `utility-yards`. The last scenario seeds materials to isolate the machinery loop, restores during engineering, a fuel delivery and a backup-powered cut, then checks two delivered boards and exactly 18 power-hours left in the current log.
+
+[Build menu](../../../captures/Power/Machines.png) · [Engineer](../../../captures/Power/Engineer.png) · [Bank](../../../captures/Power/Bank.png) · [Delivery](../../../captures/Power/Rack.png) · [Backup](../../../captures/Power/Backup.png) · [Factory](../../../captures/Power/FactoryCut.png) · Bearings [1](../../../captures/Power/Yards1.png) [2](../../../captures/Power/Yards2.png) [3](../../../captures/Power/Yards3.png) [4](../../../captures/Power/Yards4.png). Nearby roofs can obscure machinery. Owner visual review, browser and physical phone acceptance remain open.
+
+Leave 7.1 for owner choice. Hydro could share an existing river drive across a grid and needs an explicit rule against using the same wheel twice. Lighting introduces night demand. Pumps need an agreed water use first.

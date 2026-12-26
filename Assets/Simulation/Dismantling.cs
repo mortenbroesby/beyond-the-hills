@@ -42,7 +42,7 @@ namespace Hills
             // Porters heading to this rack are assigned to a different building.
             if(s.Kind==Kind.Woodcutter)
                 foreach(var w in Workers)
-                    if((w.Task==Work.FetchLog || w.Task==Work.FetchHall) && w.PickupX==s.X && w.PickupZ==s.Z)
+                    if((w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.FetchFuel) && w.PickupX==s.X && w.PickupZ==s.Z)
                         w.GoHome();
             if(s.Complete) Dismantling.Add(new DismantleSite{Kind=s.Kind,X=s.X,Z=s.Z,Facing=s.Facing});
         }

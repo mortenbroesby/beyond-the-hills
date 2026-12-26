@@ -153,7 +153,7 @@ namespace Hills
             return true;
         }
 
-        public bool PoleGround(int x,int z) => ClearPoleCell(x,z) && !HasPole(x,z) && !HasTurbine(x,z) && !Claimed(x,z);
+        public bool PoleGround(int x,int z) => ClearPoleCell(x,z) && !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !Claimed(x,z);
 
         public string PoleIssue(int x,int z,bool remove)
         {

@@ -141,3 +141,39 @@ The village SHALL allocate reproducible wind output only to active connected loa
 #### Scenario: Room to turn
 - **WHEN** another turbine stands on the same row less than three tiles from the proposal
 - **THEN** the preview explains the blade clearance and the player cannot spend materials there
+
+### Requirement: Working machinery yards
+A player SHALL be able to reserve distinct outdoor equipment footprints, preview full public costs and connection state, and operate the equipment from the Village map.
+
+#### Scenario: An occupied proposal
+- **WHEN** a single tile of a pad overlaps existing infrastructure, crops, another pad or unsuitable land
+- **THEN** the placement is refused with no charge and later construction also respects every occupied tile
+
+#### Scenario: Affordable early equipment and later metals
+- **WHEN** a player prepares a workshop, bank, generator or factory
+- **THEN** the costs match the trial table and leave protected timber intact. Zinc ore is needed for the bank and a brass ingot for the factory
+- **AND** reclaiming idle equipment returns its components only once and a full store or ongoing work cannot discard them
+
+#### Scenario: Workshop order
+- **WHEN** the player requests wire or gears and a villager is available
+- **THEN** the villager takes the same public cost as the bench, travels to work, takes 40 processing ticks by hand or 20 powered and returns the same output
+- **AND** absence of staff, inaccessible stock and an interrupted trip do not grant free goods or recharge paid inputs
+
+#### Scenario: Charge stays in its own grid
+- **WHEN** a fully charged bank supplies two constant ten-power loads during a calm six hours
+- **THEN** it delivers 120 power-hours. No bank charges or discharges faster than 20 power and excess supply is curtailed
+- **AND** disconnecting and restoring a bank retains its own remainder, including through a same-build restore, and a paused inspector cannot consume stored energy
+
+#### Scenario: Ordered fuel only
+- **WHEN** the player orders generator logs, cancels, or suspends generation
+- **THEN** haulers respect heating stock, deliver only the explicit order and return uncollected reservations on cancellation. In-transit goods stay accountable and delivered logs are visible on the rack
+- **AND** each log supplies at most 20 power-hours only after wind and available battery output, and only while active connected demand exists
+
+#### Scenario: Unattended cutting
+- **WHEN** a player requests a factory cut
+- **THEN** it needs a physically delivered log and 40 powered ticks at 10 power with no operator, retains partial progress when disconnected and produces a normal plank batch
+- **AND** a real carrier delivers finished boards to public storage, with no second batch while output is blocked
+
+#### Scenario: Recover a live yard
+- **WHEN** a same-build save includes a job, reserved stock, cargo, partial energy or unfinished factory work
+- **THEN** restoring continues from exactly that state, malformed equipment and foreign builds are rejected, and repeating an inspector or preview causes no change

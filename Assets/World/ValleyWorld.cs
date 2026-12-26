@@ -151,6 +151,7 @@ namespace Hills
             ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
+            RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);
             EndResidentSample();
@@ -290,7 +291,7 @@ namespace Hills
         public void HidePreview()
         {
             if(roadGuide) roadGuide.enabled=false;
-            if(poleChange.HasValue || towerChange.HasValue) ShowPoles(null,true);
+            if(poleChange.HasValue || towerChange.HasValue || machinePlan.HasValue || blockedMachine) ShowPoles(null,true);
             if(preview) preview.gameObject.SetActive(false);
             HideGarden();
         }

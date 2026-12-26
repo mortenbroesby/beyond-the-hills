@@ -65,10 +65,18 @@ namespace Hills
                 bool isolated=!remove && after.Groups>current.Groups;
                 foreach(var link in after.Leads)
                     if(link.Post.X==change.Value.X && link.Post.Z==change.Value.Z) isolated=false;
-                foreach(var t in town.Turbines)
-                    if(after.Nearest(t.X,t.Z) is Pole lead && lead.X==change.Value.X && lead.Z==change.Value.Z)
-                        isolated=false;
-                hint=lost>0 ? $"Disconnected mills: {lost}  ·  Grids: {after.Groups}" :
+                int detached=0;
+                void CheckLead(int px,int pz)
+                {
+                    if(after.Nearest(px,pz) is Pole lead)
+                    {
+                        if(lead.X==change.Value.X && lead.Z==change.Value.Z) isolated=false;
+                    }
+                    else if(current.Nearest(px,pz)!=null) detached++;
+                }
+                foreach(var t in town.Turbines) CheckLead(t.X,t.Z);
+                foreach(var m in town.Machines) CheckLead(m.X,m.Z);
+                hint=detached>0 ? $"Detached: {detached} devices · {lost} mills" : lost>0 ? $"Disconnected mills: {lost}  ·  Grids: {after.Groups}" :
                     isolated ? "Isolated post · No links in range" : summary;
             }
             Label(x+8,y-97,354,30,remove ? "Recover 1 plank + 1 wire" : "Power pole · 1 plank + 1 wire",19,true,Gold);

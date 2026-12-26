@@ -64,3 +64,19 @@ A rotor spans 2.3 tiles. Require three tiles from another mast in the same row. 
 
 ## Later equipment choices confirmed on 26 December
 The staffed workshop makes wire and wooden gears. Use a zinc bank holding 120 units, then explicitly delivered backup logs. The larger brass-equipped factory produces planks with physical inbound and outbound haulage. Trial costs may use timber, stone, wire and gears. Keep zinc for storage and brass for the factory. Check actual availability through mining and trade before fixing these later budgets.
+
+## Utility yards and the complete supply loop
+Use outdoor work pads with exposed equipment, so the operator and carriers remain visible. Each uses one nearest pole lead, with no spanning between groups. Reserve the entire footprint on clear flat land. Tap an existing pad to inspect it. Install and recover like turbines, returning components when there is space. Keep loaded or occupied pads until the work is finished and racks cleared. Use the same public supply rules as the first circuit.
+
+| Pad | Footprint | Reversible trial cost | Work |
+| --- | --- | --- | --- |
+| Engineering workshop | 2×2 | 3 spare planks, 1 gear, 1 wire | One villager works a batch of wire or gears in 40 ticks by hand, 20 at 10 power, against 80 at the hall. Show travel separately. |
+| Battery | 1×1 | 1 spare plank, 1 zinc ore, 1 wire | Hold 120 power-hours. Limit charge and discharge to 20 power. |
+| Log generator | 2×2 | 2 spare planks, 1 gear, 1 wire | Receive only explicitly ordered logs, two at a time. One log yields 20 power-hours at up to 20 power. |
+| Plank factory | 3×3 | 4 spare planks, 2 gears, 1 brass ingot, 1 wire | Consume a delivered log for the ordinary plank yield in 40 powered ticks at 10 power. Stop until output is carried away. |
+
+With a one-pole starter circuit (4 wire), these pads consume another 4 wire. Two copper ingots make all eight wire. The third goes into brass. Use zinc from the mine or trading post. Additional pole spans need additional traded or mined copper, or equipment recovery. The hand bench and regular staffed sawmill remain viable.
+
+Use integer energy units across the 200 simulation ticks per game hour. Allocate complete 10-power loads locally to staffed sawmills, engineers and finally factories in stable order. Store only excess wind, discharge batteries before burning fuel, never charge from the generator. Commit once per tick. Inspector reads and previews never advance time or spend fuel. For a sustained deficit, estimate remaining hours only at a rate the group can actually supply. Never average across disconnected groups.
+
+Give carriers physical trips from public stores or shed to racks and from factory output to storage. Respect heating, current commitments, named hauler eligibility, blocked outputs and safe interruption. Orders never pull from private packs. Uncollected reservations can be cancelled. Delivered generator logs remain fuel until used or reclaimed on demolition. Keep fractions, batches, staffing and cargo in same-build saves.
