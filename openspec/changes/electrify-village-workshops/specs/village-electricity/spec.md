@@ -51,3 +51,18 @@ Unattended production SHALL require a separate larger factory with physical inpu
 #### Scenario: Tight site
 - **WHEN** a motorised workshop fits but the factory footprint does not
 - **THEN** the placement preview rejects the factory and the workshop cannot bypass staffing by upgrading in place
+
+### Requirement: Reversible local wind trial
+During the trial the village SHALL be able to borrow a single visible wind assembly for a completed inland sawmill without spending goods.
+
+#### Scenario: Losing wind during a cut
+- **WHEN** a staffed trial mill loses wind during a batch
+- **THEN** the treadle continues the remaining work without another log, another operator or a yield change
+
+#### Scenario: Return and reuse
+- **WHEN** the assembly is in use
+- **THEN** a second installation and a waterwheel installation are unavailable, and returning the kit makes it available at another eligible mill
+
+#### Scenario: Recovery
+- **WHEN** the player reloads a same-build checkpoint
+- **THEN** the installation and wind phase are restored and duplicate or ineligible installations are rejected

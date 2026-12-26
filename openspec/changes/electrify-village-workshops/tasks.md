@@ -16,3 +16,8 @@
 - [ ] Record approved tuning and rendering decisions before coding the relevant slice. Extend scenarios first. Link each PR and its simulation tests here.
 - [ ] Verify same-build recovery and foreign-build rejection, both player orientations and four bearings. Record physical phone acceptance separately.
 - [ ] Update player guidance and the implementation index as each feature lands. Archive only after delivery and acceptance.
+
+## Early local experiment before the network
+
+- [ ] T1 Verify one reversible wind kit, real cutting in wind and calm, normal yield and river exclusion.
+- [ ] T2 Add the visible drive and Village controls. Check the Mac player in both orientations, bearing changes and checkpoint rejection. Keep phone acceptance open.
