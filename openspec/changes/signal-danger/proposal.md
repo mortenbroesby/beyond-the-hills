@@ -1,0 +1,16 @@
+## Why
+
+The owner wants quiet travel to show energy alone. Reveal health and play an original instrumental cue where danger matters.
+
+## What Changes
+
+Use the outdoor damage condition and the existing dungeon. Keep personal care available, preserve separate cave stats, and follow Music independently from Nature.
+
+## Capabilities
+
+### New Capabilities
+- `danger-cues`: show risk through contextual health and music.
+
+## Impact
+
+Decisions 04, 18 and 27. Personal HUD, existing score mixer, one original track, player proof and guide. No new hazards, damage rules or deployment.

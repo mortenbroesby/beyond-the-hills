@@ -1,0 +1,3 @@
+The shared outdoor check uses the existing pre-damage warning window on Normal. While guiding Runa, exposure after dark or zero energy reveals health before injury. Health is always readable in care. Low energy alone remains quiet. Dungeon entry uses the existing combat meters and triggers the cue regardless of the outdoor difficulty.
+
+Use a short looping original Nordic instrumental. Crossfade through the existing Music control. Leave nature and combat effects alone. Avoid restarting the cue every frame or consuming a shuffled piece on every shelter crossing. Test risk, safety, shelter, mute, title and return to normal music. Use the same safe-area layout in both phone orientations and on desktop.
