@@ -91,7 +91,6 @@ static class SoilChecks
         int dryDelivery=FirstGrain(1),wetDelivery=FirstGrain(3);
         Check(wetDelivery>dryDelivery && dryDelivery>inland,"Longer walks can outweigh faster growth");
         var t=Meadow();
-        Check(t.RiverBeds(5,4,0)==1 && t.RiverBeds(5,4,1)==0 && t.RiverBeds(5,4,3)==2,"Rotate the actual beds");
         var farm=new Site{Kind=Kind.Farm,X=3,Complete=true};
         t.Sites.Add(farm);
         Check(t.MarkField(1,new CropSquare(3,3),new CropSquare(4,3),new CropSquare(5,3),new CropSquare(3,4),new CropSquare(4,4),new CropSquare(5,4)),"Paint mixed soil");

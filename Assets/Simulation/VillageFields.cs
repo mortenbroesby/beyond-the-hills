@@ -10,9 +10,6 @@ namespace Hills
             return distance>0 && distance<=3 && SeaDistance(bed.x,bed.z)>0;
         }
 
-        public int RiverBeds(int x,int z,int facing) =>
-            (RiverSoil(Site.FrontBed(x,z,facing,0)) ? 1 : 0)+(RiverSoil(Site.FrontBed(x,z,facing,1)) ? 1 : 0);
-
         int FieldGrowth(int tick,bool barley,bool river,bool winter)
         {
             if(barley)

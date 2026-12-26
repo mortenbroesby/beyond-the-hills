@@ -2003,20 +2003,23 @@ namespace Hills
                     break;
                 case 2:
                     ExecuteMap(MapCommand.RotatePlan,0);
-                    if(town.RiverBeds(5,4,planFacing)!=0) throw new Exception("Inland beds");
+                    if(planFacing!=1) throw new Exception("Rotate barn");
                     Shot("Dry");
                     break;
                 case 3:
                     RotatePlan();
                     RotatePlan();
-                    if(town.RiverBeds(5,4,planFacing)!=2) throw new Exception("River beds");
+                    if(planFacing!=3) throw new Exception("Rotate to river");
                     Shot("River");
                     break;
                 case 4:
                     ConfirmTool();
                     Advance(50);
                     var farm=town.Sites[1];
-                    if(!farm.Complete || farm.Facing!=3) throw new Exception("Build river farm");
+                    if(!farm.Complete || farm.Facing!=3 || farm.Extended) throw new Exception("Build river farm");
+                    if(!town.MarkField(1,new CropSquare(3,6),new CropSquare(5,6)) ||
+                        town.RiverSoil(farm.BedAt(0)) || !town.RiverSoil(farm.BedAt(1)))
+                        throw new Exception("Paint inland and fertile ground");
                     SelectSite(1,true);
                     Shot("Built");
                     break;

@@ -8,7 +8,7 @@ namespace Hills
         static int FieldStage(Site farm,int i)
         {
             int ticks=farm.Beds[i];
-            if(ticks==0) return 0;
+            if(ticks==0) return farm.Field[i].Tilled ? 0 : -1;
             if(farm.IsBarley(i)) return ticks<Site.NeedsCare ? 5 : ticks<Site.Ripe ? 6 : 7;
             return ticks<Site.NeedsCare ? 1 : ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;
         }
@@ -98,16 +98,44 @@ namespace Hills
             }
         }
 
-        void FieldRows(Transform house,Site site)
+        sealed class FieldView
         {
-            if(site.Extended) Fence(house,site);
+            public readonly (Transform root,int stage)[] Rows;
+            public Transform Rails;
+            public int Revision;
+            public FieldView(int length) => Rows=new (Transform,int)[length];
+        }
+
+        // A growing crop changes just its own row. Rails change only when new ground opens.
+        void FieldRows(Transform house,Site site,FieldView view)
+        {
+            if(!view.Rails || view.Revision!=site.FieldRevision)
+            {
+                if(view.Rails)
+                {
+                    view.Rails.gameObject.SetActive(false);
+                    Destroy(view.Rails.gameObject);
+                }
+                view.Revision=site.FieldRevision;
+                view.Rails=Root("Perimeter",site.X,site.Z);
+                view.Rails.SetParent(house,true);
+                Fence(view.Rails,site);
+            }
             for(int i=0;i<site.Beds.Length;i++)
             {
+                int stage=FieldStage(site,i);
+                var old=view.Rows[i];
+                if(old.root && old.stage==stage) continue;
+                if(old.root)
+                {
+                    old.root.gameObject.SetActive(false);
+                    Destroy(old.root.gameObject);
+                }
                 var (x,z)=site.BedAt(i);
-                if(RouteAt(x,z)) continue;
                 var row=Root("Field "+(i+1),x,z);
                 row.SetParent(house,true);
-                if(!site.Field[i].Tilled)
+                view.Rows[i]=(row,stage);
+                if(stage<0)
                 {
                     if(!stake) stake=Keep(new BuildingModel().FieldStake());
                     Draw("Planned crop",stake,solidSurface,row);
@@ -117,7 +145,6 @@ namespace Hills
                 props.Clear();
                 props.SetFloat("_Bed",2);
                 soil.SetPropertyBlock(props);
-                int stage=FieldStage(site,i);
                 if(stage==0) continue;
                 bool barley=site.IsBarley(i);
                 int growth=stage is 4 or 7 ? 2 : stage is 1 or 5 ? 0 : 1;

@@ -26,11 +26,6 @@ namespace Hills
             foreach(var p in Field) if(p.X==x && p.Z==z) return true;
             return false;
         }
-        public static (int x,int z) FrontBed(int x,int z,int facing,int i)
-        {
-            int gx=Town.GateX(x,facing),gz=Town.GateZ(z,facing),side=i==0 ? -1 : 1;
-            return (gx+side*(gz-z),gz-side*(gx-x));
-        }
         public (int x,int z) BedAt(int i) => (Field[i].X,Field[i].Z);
 
         public int NextEmpty()

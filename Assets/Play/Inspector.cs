@@ -283,7 +283,7 @@ namespace Hills
             {
                 foreach(var worker in town.Workers)
                 {
-                    if(worker.SiteIndex!=site || worker.Task is not (Work.Sow or Work.TendField or Work.Harvest)) continue;
+                    if(worker.SiteIndex!=site || worker.Task is not (Work.Till or Work.Sow or Work.TendField or Work.Harvest)) continue;
                     bool cutting=worker.Task==Work.Harvest;
                     var next=town.HutWorker(s,cutting);
                     if(next!=null && next!=worker) activity+="\nNext "+(cutting?"harvest":"farm trip")+" · "+next.Name;

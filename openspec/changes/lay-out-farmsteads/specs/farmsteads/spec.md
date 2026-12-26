@@ -9,7 +9,7 @@ The village SHALL build a rotating 3×2 red timber barn with broad doors, a stee
 A player SHALL choose wheat or barley at the farm before painting individual squares.
 #### Scenario: Irregular field
 - **WHEN** the player paints an L and confirms
-- **THEN** only painted squares are reserved and fenced, retain their planting choices on restore, and leave the missing corner free
+- **THEN** only painted squares are reserved and later fenced as they are tilled, retain their planting choices on restore, and leave the missing corner free
 #### Scenario: Conflict
 - **WHEN** another use blocks a proposed square
 - **THEN** confirmation rejects the conflicting plan without spending seeds

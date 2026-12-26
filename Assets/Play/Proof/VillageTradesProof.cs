@@ -512,6 +512,8 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        bool fieldPreviewReady;
+
         ProofAction CheckVillageTrades()
         {
             switch(frame)
@@ -709,6 +711,8 @@ namespace Hills
                     StartValley(saved);
                     SelectSite(1,true);
                     staffingFarm=true;
+                    ExecuteMap(MapCommand.FarmCrew,0);
+                    if(town.Sites[1].FieldCrew!=3) throw new Exception("Change field crew");
                     toast="";
                     Shot("FarmStaff");
                     return ProofAction.Hold;
@@ -968,15 +972,22 @@ namespace Hills
                     SelectSite(1,true);
                     ExecuteMap(MapCommand.Fields,0);
                     ExecuteMap(MapCommand.Barley,0);
-                    PaintLine(new Vector2Int(-2,-6),new Vector2Int(-2,-4));
-                    foreach(var (px,pz) in new[]{(-1,-7),(0,-7),(-1,-6),(0,-6),(1,-6),(1,-6),(1,-6)})
+                    PaintLine(new Vector2Int(-2,-6),new Vector2Int(-2,-2));
+                    foreach(var (px,pz) in new[]{(-1,-2),(0,-2),(1,-2),(1,-2),(1,-2)})
                         Pick(world.View.WorldToScreenPoint(world.Ground(px,pz)));
                     if(fieldIssue!=null || painted.Count!=8 || town.Sites[1].Extended)
-                        throw new Exception("Field preview "+fieldIssue);
+                        throw new Exception($"Field preview {painted.Count} {fieldIssue}");
                     toast="";
-                    Shot("FieldPlan");
+                    fieldPreviewReady=false;
                     return ProofAction.Hold;
                 case 551:
+                    if(!fieldPreviewReady)
+                    {
+                        fieldPreviewReady=true;
+                        Shot("FieldPlan");
+                        frame--;
+                        return ProofAction.Hold;
+                    }
                     ConfirmTool();
                     if(!town.Sites[1].Field[0].Barley || town.Sites[1].Field[0].Tilled || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
                         !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
@@ -991,10 +1002,16 @@ namespace Hills
                     return ProofAction.Hold;
                 case 553:
                     editingField=false;
-                    for(int n=0;n<700 && !town.Sites[1].Field[0].Tilled;n++) town.Tick(.05f);
-                    if(!town.Sites[1].Field[0].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
+                    for(int n=0;n<1500;n++)
+                    {
+                        town.Tick(.05f);
+                        var farmer=town.Workers[2];
+                        if(town.Sites[1].Field[1].Tilled && farmer.Task==Work.Till && farmer.Timer<25) break;
+                    }
+                    if(town.Workers[2].Task!=Work.Till || !town.Sites[1].Field[1].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
                     StartValley(saved);
                     FrameField(town.Sites[1]);
+                    toast="";
                     Shot("Tilling");
                     return ProofAction.Hold;
                 case 554:
