@@ -201,7 +201,7 @@ namespace Hills
             }
             else Label(x,y+280,width,25,carried>0 ? $"Supper excludes {Loaves(carried)} in transit" : "Each loaf feeds two · Other food feeds one",15);
             Rule(x+12,y+314,width-24);
-            string result=town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
+            string result=town.FarmNeedsSeed ? "Farm needs grain seeds" : town.LastDiners>0 ? $"Last supper · {town.LastSupper} of {town.LastDiners} fed" : "First supper ahead";
             Label(x,y+319,width-110,44,result,16,true,Gold);
             if(Button(x+width-104,y+319,104,"Projects",size:15)) { ShowProjects(null); return; }
             float third=(width-8)/3;
@@ -325,7 +325,7 @@ namespace Hills
                     Supply("Grain seeds",town.GrainSeeds);
                     Supply("Mixed seeds",town.MixedSeeds);
                     Supply("Fir seeds",town.FirSeeds);
-                    note=town.PackedSupper ? "First supper packed separately" : "Fresh food counts once delivered for supper";
+                    note=town.FarmNeedsSeed ? "Gather wild seeds or deliver ripe grain" : town.PackedSupper ? "First supper packed separately" : "Fresh food counts once delivered for supper";
                     break;
                 case 2:
                     Supply("Iron ore",town.Ore,loads.Ore);

@@ -580,7 +580,6 @@ namespace Hills
                 if(input.Delivering && !input.Resident.PersonalGrain)
                     FieldResult(GrainReceipt);
             }
-            if(changes.NeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
             if(changes.JourneyDestination is int route && !Personal)
             {
                 var place=Town.Places[route];
