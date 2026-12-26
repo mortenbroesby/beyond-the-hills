@@ -33,3 +33,7 @@ Use a compact construction tray with illustrated families, Road and Power grid. 
 Use camera-projected reach guides in the planning layer. Match the established simulation ranges, connection tie breaks and network numbering. Show current local balance separately from proposals. Keep the existing 3D cable previews and clear temporary art on exit. No simulation edits.
 
 Reuse the existing opening and recovery proof through a bounded standalone scenario for the integrated review, alongside the resident harvest, River Meadow and power scenarios.
+
+The separate owner trial in #259 supersedes the earlier energy layout for its duration. Keep the aligned journal and access care through it. The original horizontal meter remains historical evidence.
+
+For a direct tap on a visible neighbour, use the rendered worker position and the existing profile. Store the selected person by identity and clear selection on movement or mode change. Keep the existing entrance and workshop inspector and the nearby quick actions. A profile still needs explicit consent for travel, conversation and outings.

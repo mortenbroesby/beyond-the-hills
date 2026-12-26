@@ -2334,7 +2334,7 @@ namespace Hills
                 "drawers" => (0,26),
                 "planning" => (0,18),
                 "dock" => (0,28),
-                "friends" => (0,24),
+                "friends" => (0,25),
                 "lantern" => (0,15),
                 "millstory" => (0,26),
                 "runa-pace" => (0,6),

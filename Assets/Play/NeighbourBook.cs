@@ -12,6 +12,42 @@ namespace Hills
             return (w.Timer>0 ? "With " : "Walking with ")+other.Name+" · "+BuildingName(town.Sites[w.SiteIndex].Kind);
         }
 
+        Worker pickedNeighbour;
+
+        bool PickNeighbour(Vector2 point)
+        {
+            if(paused || !town.NeighboursOpen || !town.GuidingHero || !town.CanArrangePack) return false;
+            float radius=Mathf.Max(12*scale,Screen.height*.18f/world.Size);
+            for(int i=0;i<town.Adults;i++)
+            {
+                var person=town.Workers[i];
+                if(person.Adventurer || person.Task==Work.Sleeping ||
+                    !town.Known(Town.Parent(Town.Fine(person.X)),Town.Parent(Town.Fine(person.Z)))) continue;
+                float distance=Vector2.Distance(point,world.WorkerPoint(i));
+                if(distance>=radius) continue;
+                radius=distance;
+                pickedNeighbour=person;
+            }
+            if(pickedNeighbour==null) return false;
+            neighbourPage=-1;
+            choosingWork=false;
+            return true;
+        }
+
+        bool NeighbourChoice()
+        {
+            if(pickedNeighbour==null) return false;
+            int index=town.Workers.IndexOf(pickedNeighbour);
+            if(index<0 || !town.CanArrangePack || pickedNeighbour.Task==Work.Sleeping ||
+                !town.GuidingHero || !town.NeighboursOpen)
+            { pickedNeighbour=null; return false; }
+            float x=W-244,y=WalkingRow;
+            string name=pickedNeighbour.Name;
+            if(NearbyAction(x,y,146,name,"View","View "+name,2,index)) OpenNeighbour(index);
+            else if(Button(x+151,y,83,"Cancel",size:16,h:54)) pickedNeighbour=null;
+            return true;
+        }
+
         void OpenNeighbour(int index)
         {
             bookIndex=index;

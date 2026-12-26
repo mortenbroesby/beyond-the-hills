@@ -161,7 +161,7 @@ namespace Hills
                 }
             }
             WalkControls();
-            if(!ResourceActions()) HarvestShortcuts();
+            if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts();
             if(Personal) QuickBar();
         }
     }

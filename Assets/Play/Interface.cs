@@ -312,7 +312,7 @@ namespace Hills
             get
             {
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
-                return proof && (scenario is "dock" or "targets" or "energy" or "troll-cave") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "dock" or "friends" or "targets" or "energy" or "troll-cave") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
