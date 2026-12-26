@@ -13,3 +13,7 @@ Use signed distance for two smooth transitions. Blend from clear ground to opaqu
 ## Risks / Trade-offs
 
 The owner clarified that black belongs beyond the mist. A hard edge exposes cell contours and a broad blue gradient recreates the original artifact. Check at a distance and up close, in daylight and after dark. Keep interface elements visible.
+
+## Owner refinement
+
+The first soft pass reached black within four walking steps. Extend only the outer falloff to about seven steps, inside the existing ten-step survey margin. Layer finer world-space noise at close zoom and filter subpixel wisps at a distance. Preserve the inner opacity curve so the playable clearing stays the same size.

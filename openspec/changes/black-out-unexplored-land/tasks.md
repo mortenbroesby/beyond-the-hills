@@ -2,8 +2,9 @@
 - [x] 2. Compare actual player pixels in both orientations and verify discovery and camera regression checks.
 - [x] 3. Update visual references and validate scope. Confirm the web preview.
 
-- [ ] 4. Replace the hard cutoff with bounded mist after owner feedback. Check for intermediate tones and pure black beyond.
-- [ ] 5. Refresh daylight, wide and night evidence and verify browser rendering.
+- [x] 4. Replace the hard cutoff with bounded mist after owner feedback. Check for intermediate tones and pure black beyond.
+- [ ] 5. Widen the outer bank and check fine detail against the first soft pass.
+- [ ] 6. Refresh daylight, wide and night evidence and verify browser rendering.
 
 ## Original hard edge evidence
 
