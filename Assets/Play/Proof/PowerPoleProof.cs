@@ -10,6 +10,62 @@ namespace Hills
         Pole nearPost,farPost;
         int initialBoards;
 
+        ProofAction CheckPowerView(int step)
+        {
+            if(step<=1) return CheckUtilityYards(step);
+            void Preview(int number)
+            {
+                var grid=town.PowerGrid();
+                for(int r=1;r<20;r++)
+                for(int x=-r;x<=r;x++)
+                for(int z=-r;z<=r;z++)
+                {
+                    if(Math.Max(Math.Abs(x),Math.Abs(z))!=r || grid.GroupAt(x,z)!=number ||
+                        !town.MachineGround(Machine.Battery,x,z)) continue;
+                    FrameWorkshop(x,z,9);
+                    PickMachine(new Vector2Int(x,z));
+                    RefreshScreen();
+                    if(artLayer.Q<ReachGuide>()==null || world.VisibleMachines!=town.Machines.Count+1)
+                        throw new Exception("Missing power preview");
+                    return;
+                }
+                throw new Exception("No test yard on grid "+number);
+            }
+            switch(step)
+            {
+                case 2:
+                    Map();
+                    for(int i=5;i<=10 && town.Poles.Count==1;i++)
+                        for(int j=-5;j<=5 && town.Poles.Count==1;j++) town.ChangePole(i,j,false);
+                    if(town.PowerGrid().Groups!=2) throw new Exception("Two grids required");
+                    var post=town.Poles[1];
+                    for(int x=post.X-5;x<=post.X+5 && town.Machines.Count==0;x++)
+                        for(int z=post.Z-5;z<=post.Z+5 && town.Machines.Count==0;z++)
+                            if(town.PowerGrid().GroupAt(x,z)==1) town.ChangeMachine(Machine.Factory,x,z,false);
+                    if(town.Machines.Count!=1) throw new Exception("Need a factory");
+                    town.Machines[0].Logs=1;
+                    var flow=town.PowerAt(post.X,post.Z);
+                    if(flow.Generation!=0 || flow.Demand-flow.Used!=10 ||
+                        !GridReading(town.PowerGrid(),post).Contains("Unmet 10") ||
+                        town.PowerAt(-4,0).Generation==0) throw new Exception("Isolate load and supply");
+                    initialBoards=town.SparePlanks;
+                    StartMachine(Machine.Battery);
+                    Preview(0);
+                    Shot("Supply");
+                    break;
+                case 3: Preview(1); Shot("Shortage"); break;
+                case 4: Preview(-1); Shot("OffGrid"); break;
+                case 5:
+                    PressPower("Cancel");
+                    RefreshScreen();
+                    if(artLayer.Q<ReachGuide>()!=null || town.Machines.Count!=1 || town.Poles.Count!=2 ||
+                        town.SparePlanks!=initialBoards || tool!=Tool.Inspect) throw new Exception("End power preview");
+                    Shot("Clear");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPowerPoles(int step)
         {
             if(step<=5) return CheckVillageCopper(step);
