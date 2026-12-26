@@ -46,6 +46,15 @@ Runa starts alone with an axe, one log and three grain. The two choices in [the 
 
 Tap Runa’s portrait to find her on the trail. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
 
+### Meet your neighbours
+
+In **Explore as Runa · Alpha**, finish the hall and open **Tools → Inbox → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
+
+- [Marta](captures/Friends/Marta.jpg) likes woodland paths at 10:00. [Erik](captures/Friends/Erik.jpg) prefers woodworking at 15:00. Other neighbours enjoy fresh bread or kitchen gardens. The hour is a preference. Work comes first.
+- **Walk over** brings Runa to a resting neighbour. Choose **Say hello** nearby. They remember one conversation with Runa per day. **Follow** moves the camera and leaves Runa where she is.
+- **Suggest a walk** previews the companion and destination above the button. Pressing it sends two free adults out together, so both take time away from work. Try a nearby cottage. During daylight, a larger village can send a pair automatically while keeping at least two other adults available.
+- Watch them [walk together](captures/Friends/Walk.jpg) and [meet at the door](captures/Friends/Cottage.jpg). They also chat after supper when waiting at the hall. Shared breaks count once per pair each day. Two shared days make [friends](captures/Friends/Friends.jpg), four make close friends. Given a choice, neighbours seek out familiar company and visit each other’s cottages.
+
 ### An evening at the Lantern Inn
 
 [Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Lantern/ReturnToEdda.jpg)

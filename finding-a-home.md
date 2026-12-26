@@ -64,6 +64,8 @@ Give personal stories and visible changes to the world the most weight. Mix in o
 
 ## A life after founding
 
+[The neighbour book](README.md#meet-your-neighbours) follows adult villagers after the hall opens. The first pair can get to know one another while waiting after supper. The player can suggest a shared outing. As the workforce grows, villagers arrange walks around their interests and seek out familiar company. Runa can talk to them herself. The book remembers shared days even if a cottage goes away.
+
 You can plan a district in the morning, fish in the afternoon and spend the evening at the inn. Your home, belongings, friendships and interests still matter when the village thrives. Take charge of building, hand off individual responsibilities as those controls become available, or appoint a mayor and leave for an expedition. Return to see what happened and take responsibility back.
 
 [The first pastime](captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. The two travellers at the table are scenery. No one leaves work to attend.

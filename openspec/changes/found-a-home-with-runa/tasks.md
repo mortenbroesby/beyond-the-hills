@@ -73,3 +73,7 @@ Passed `dotnet run --project Tests -c Release` including [supper](../../../Tests
 ## P3 · Social evenings
 
 [Gather at the Lantern Inn](../gather-at-the-lantern-inn/tasks.md) covers the inbox, Edda’s independent property, a repeatable pastime, stories and lodging. [Player controls](../../../README.md#an-evening-at-the-lantern-inn). Household participation, a festival calendar and the wider relationship system remain open.
+
+## P3 · Life between jobs
+
+[Grow Meadow friendships](../grow-meadow-friendships/tasks.md) adds individual routines, shared visits, remembered friendships and Runa’s conversations after the hall opens. See [the neighbour book](../../../README.md#meet-your-neighbours). Children, romance and new needs remain outside this trial.

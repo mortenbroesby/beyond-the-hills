@@ -416,6 +416,7 @@ namespace Hills
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
+                EndVisitAt(s.Number);
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
                 RecallFurniture(s);
@@ -442,6 +443,7 @@ namespace Hills
         void RemoveSite(int site)
         {
             Site s = Sites[site];
+            EndVisitAt(s.Number);
             BeginDismantling(s);
             RecallFurniture(s);
             foreach (Worker w in Workers)
@@ -500,6 +502,7 @@ namespace Hills
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
                 if(!SoloJourney) ScheduleWork();
+                if(FoundedVillage) MeetNeighbours();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.
             if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;

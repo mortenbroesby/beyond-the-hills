@@ -53,7 +53,7 @@ namespace Hills
                 case InnPage.Inbox:
                     Heading("Runa’s inbox");
                     int row=0;
-                    for(var from=Letter.Edda;from<=Letter.Marta;from++)
+                    for(var from=Letter.Edda;from<=Letter.Village;from++)
                     {
                         if(!town.HasLetter(from)) continue;
                         string subject=from switch
@@ -61,22 +61,23 @@ namespace Hills
                             Letter.Edda => "Tonight at the Lantern",
                             Letter.Signe => "A place at supper",
                             Letter.Nils => "The first flour",
-                            _ => "The cart is ready"
+                            Letter.Marta => "The cart is ready",
+                            _ => "Meet your neighbours"
                         };
-                        float top=y+45+row++*55;
+                        float top=y+41+row++*46;
                         bool unread=town.Unread(from);
-                        if(Button(x+10,top,350,from+" · "+subject,unread,true,16,49) && town.ReadLetter(from))
+                        if(Button(x+10,top,350,from+" · "+subject,unread,true,16,44) && town.ReadLetter(from))
                         {
                             reading=from;
                             innPage=InnPage.Read;
                             return;
                         }
-                        if(unread) Box(new Rect(x+21,top+21,7,7),Gold,4);
+                        if(unread) Box(new Rect(x+21,top+19,7,7),Gold,4);
                     }
                     if(row<4) Label(x+8,y+220,354,42,"A gold dot marks an unread letter.",15);
                     break;
                 case InnPage.Read:
-                    Heading("From "+reading);
+                    Heading(reading==Letter.Village ? "From the hall" : "From "+reading);
                     if(reading==Letter.Edda)
                     {
                         Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
@@ -91,6 +92,11 @@ namespace Hills
                             if(town.AtInn) innPage=InnPage.Door;
                             else WalkFromLetter(town.InnX,town.InnZ+1);
                         }
+                    }
+                    else if(reading==Letter.Village)
+                    {
+                        Body("Runa, we linger by the hall after supper.\nCome say hello or suggest a walk for two.\nWe left a book of our favourite places\nby the door.");
+                        if(Key(0,"Neighbour book")) OpenNeighbour(0);
                     }
                     else if(reading==Letter.Marta)
                     {
