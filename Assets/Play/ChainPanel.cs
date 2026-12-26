@@ -139,7 +139,7 @@ namespace Hills
             {
                 Stage(0,Kind.Woodcutter,"Logs");
                 Stage(1,Kind.Sawmill,"Planks");
-                Stage(2,Kind.Quarry,"Stone");
+                Stage(2,Kind.Quarry,"Quarry");
                 Stage(3,Kind.Kiln,"Kiln");
                 Stage(4,Kind.Blacksmith,"Smith");
             }
@@ -157,7 +157,7 @@ namespace Hills
             for(int i=1;i<town.Sites.Count;i++)
                 if(town.Sites[i].Kind==chainKind && seen++==chainSite) { index=i; break; }
             var site=index<0 ? null : town.Sites[index];
-            var output=ProductionCatalog.Building(chainKind).Product;
+            var output=site?.Output ?? ProductionCatalog.Building(chainKind).Product;
             Label(x+46,y+48,width-92,24,site==null ? "No "+BuildingName(chainKind) :
                 count==1 ? SiteName(site) : $"{SiteName(site)}   ·   {chainSite+1}/{count}",16,true,Gold);
             string stock=chainKind switch {
@@ -166,7 +166,7 @@ namespace Hills
                 Kind.Woodcutter=>$"Hall · {town.Available(Good.Log)} logs · {town.Carried(Good.Log)} carried",
                 _=>$"{output} now · {town.Available(output)} stored · {town.Carried(output)} carried" };
             Label(x+46,y+71,width-92,24,stock,14);
-            string product=chainKind==Kind.Kiln ? "Charcoal" : chainKind==Kind.Blacksmith ? "Iron" : output.ToString();
+            string product=chainKind==Kind.Kiln ? "Charcoal" : chainKind==Kind.Blacksmith ? "Iron" : chainKind==Kind.Quarry ? "Loads" : output.ToString();
             if(compareShifts) ClosedDays(site,product,x,y+101,width);
             else ShiftDetail(site,x,y,width);
             if(Button(x,y+371,third,page==0?"Yesterday":"Today",false,!compareShifts && town.History.Count>0,15)) page=1-page;
@@ -207,7 +207,7 @@ namespace Hills
                     Kind.Sawmill or Kind.Woodcutter=>page==0 ? $"Racks {racks} · Crew {town.CrewSize}" : "Timber",
                     Kind.Kiln=>"1 hall log → 2 charcoal",
                     Kind.Blacksmith=>"2 ore + 1 charcoal",
-                    _=>"Stone to hall" };
+                    _=>page==0 && site?.CopperOrder==true ? "Copper to hall" : "Quarry loads" };
             }
             Label(x,y+98,width,26,$"Day {town.Day-page}  ·  {meal}  ·  Time at 1×",15,true,Gold);
             Rule(x,y+127,width);
@@ -230,7 +230,11 @@ namespace Hills
                     "Most time · "+ActivityName((SiteActivity)shiftOrder[0]);
                 Label(x,y+(action==null ? 281 : 265),width,27,emphasis,17,true,Gold);
                 if(action==null)
-                    Label(x,y+309,width,26,page==0 ? Advice(shift.Last) : "Check today before changing orders.",15);
+                {
+                    string advice=chainKind==Kind.Quarry && shift.Last==SiteActivity.Ore ?
+                        "Switch to stone or buy copper at the post." : Advice(shift.Last);
+                    Label(x,y+309,width,26,page==0 ? advice : "Check today before changing orders.",15);
+                }
                 else if(Button(x+6,y+293,width-12,action,true,size:16))
                 {
                     if(upstream.HasValue) { chainKind=upstream.Value; chainSite=0; }

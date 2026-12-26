@@ -224,16 +224,17 @@ namespace Hills
         {
             if(Haulers==0) return;
             bool post=HallPriority;
-            if(!post && !NeedsHeatDelivery) return;
+            if(!post && !NeedsHeatDelivery && !NeedsBenchLog) return;
             int index=post ? PostIndex : 0;
             foreach(var w in Workers)
             {
                 if(w.Task!=Work.Idle) continue;
                 int slot=FreeHaulSlot(w);
                 if(slot==0) continue;
-                if(HallRoom()<=0 || (!post && !NeedsHeatDelivery)) break;
+                if(HallRoom()<=0 || (!post && !NeedsHeatDelivery && !NeedsBenchLog)) break;
                 var source=HallLogSource();
                 if(source==null) break;
+                bool heating=NeedsHeatDelivery;
                 w.HaulTrip=slot;
                 w.Task=Work.FetchHall;
                 w.SiteIndex=index;
@@ -241,7 +242,7 @@ namespace Hills
                 w.PickupZ=source.Z;
                 w.Revision=-1;
                 if(post) Sites[index].Status=w.Status="Collecting for hall";
-                else w.Status="Fetching firewood";
+                else w.Status=heating ? "Fetching firewood" : "Fetching a hall log";
             }
         }
 

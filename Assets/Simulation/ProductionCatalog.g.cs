@@ -47,6 +47,7 @@ namespace Hills
         {
             Good.Plank => (Good.Log, 1, 2, 80),
             Good.Stone => (Good.None, 0, 1, 80),
+            Good.Copper => (Good.None, 0, 1, 80),
             Good.Flour => (Good.Grain, 1, 1, 80),
             Good.Bread => (Good.Flour, 1, 2, 80),
             Good.Biscuit => (Good.Bread, 2, 1, 160),

@@ -15,7 +15,7 @@ The same compiled catalog feeds Unity and the simulation. The game does no JSON 
 | --- | --- |
 | goods | Pack stack size and trading post buy and sell prices, from 1 to 99. Selling cannot earn more than buying costs. |
 | buildings | Menu name (20 characters) and job (30). Windmills, bakeries, kilns, blacksmiths taverns and warehouses accept 0–4 stone. Warehouses accept 1–4 planks. The sawmill costs three planks and one stone to match the founding cart. Other projects need one plank. |
-| recipes | Each key is the finished good. Set the input amount (1–4, or zero for quarrying), base yield (1–99) and base time (1–12,000 simulation ticks at 20 per simulation second). |
+| recipes | Each key is the finished good. Set the input amount (1–4, or zero for quarrying), base yield (1–99, fixed at one for finite copper) and base time (1–12,000 simulation ticks at 20 per simulation second). |
 
 For example, lowering Flour ticks from 80 to 60 shortens a base milling job from four to three simulation seconds. Regenerate, check mill production and compare the daily goods report. Revisit balance expectations in tests when intentionally changing the economy. Check menu fit in portrait and landscape after copy edits.
 

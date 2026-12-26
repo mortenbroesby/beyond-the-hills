@@ -741,6 +741,22 @@ If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and 
 
 Each order runs once. Cancel a waiting order or suspend a working shop to send its worker home with the unspent materials.
 
+### Village copper and parts
+
+After Runa founds a village in River Meadow, switch to **Village**. Finish a woodcutter and sawmill, then build a quarry. With only Marta and Erik, prioritise quarry construction and use **Orders → Work first** there if both villagers are busy. Select the **quarry → Mine copper**. A worker finishes any current stone trip, then brings copper home one piece at a time. **Orders** starts with a target of two copper in public stock. It refills after spending. Choose **Cut stone** after the first pair to save the remaining ore for later. All quarries and Runa share the six units on the first mine level.
+
+Select the **village hall → Bench**. Choose one batch at a time. Once the first pair arrives, turn off **Work first** so a villager can take the bench order.
+
+Choose **Inspect parts** on the idle [hall bench](captures/Bench/Parts.png) to see the ore, ingot, wire and gear up close. The arrows cycle through models without spending supplies. Inside the hall, the [shelf above the map table](captures/Bench/Shelf.png) displays a sample of each material currently in public stock.
+
+| Order | Public supplies | Result |
+| --- | --- | --- |
+| Smelt | 2 copper ore and 1 log | 1 copper ingot |
+| Draw | 1 copper ingot | 4 wire |
+| Carve | 1 spare plank | 1 wooden gear |
+
+An order waits for supplies and a worker. Cancel while waiting. A hauler can bring a log from a stocked woodcutter once ore is ready. Heating logs and planks protected for the timber chain stay reserved. Check the bench for progress and finished parts. Wire and gears have no consumer yet. [Wind and wiring](openspec/changes/electrify-village-workshops/tasks.md) come later.
+
 ### Mine and refine
 
 For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.

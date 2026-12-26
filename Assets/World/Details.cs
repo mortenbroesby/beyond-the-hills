@@ -108,7 +108,7 @@ namespace Hills
                 var w=actor.Resident;
                 bool atBank=w.Task==Work.Fishing && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool chop=w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
-                bool mining=w.Task==Work.Processing && w.Product==Good.Stone;
+                bool mining=w.Task==Work.Processing && w.Product is Good.Stone or Good.Copper;
                 bool firing=w.Task==Work.Fire && town.Firing(town.Sites[w.SiteIndex]);
                 bool smith=firing && w.Metal==MetalLoad.Charge;
                 if(firing && (actor.Solid.enabled || actor.Bundle.enabled))
@@ -117,6 +117,7 @@ namespace Hills
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
                 Mesh held=atBank ? rod : w.Catch ? trout : w.Cargo==Good.Stone ? quarryStone :
+                    w.Cargo==Good.Copper ? copperLoad :
                     w.Metal==MetalLoad.Iron ? bars : null;
                 if(held && (!actor.Solid.enabled || actor.Filter.sharedMesh!=held || actor.Solid.transform.localScale!=Vector3.one))
                     throw new System.Exception("Missing load "+held.name);

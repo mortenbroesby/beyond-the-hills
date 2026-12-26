@@ -6,14 +6,17 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         bool workplacePage,editingOrders;
+        int benchPart=-1;
 
         void WorkshopOrders(Site s,float x,float y)
         {
-            Good output=ProductionCatalog.Building(s.Kind).Product;
+            Good output=s.Output;
             bool first=town.Priority==site, haul=town.HaulPriority==site;
             int stock=town.OrderStock(s);
             string where=s.Kind==Kind.Woodcutter ? "on rack" : "in stores";
-            Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
+            if(s.Kind==Kind.Quarry)
+                Label(x,y+94,316,24,$"{output} · {stock} stored · {town.Carried(output)} carried",15,true,Gold);
+            else Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
             SiteButton(MapCommand.Priority,x,y+123,s.SharedRoute ? 155 : 316,first ? "Work first · On" : "Work first",first,size:16);
             if(s.SharedRoute)
                 SiteButton(MapCommand.HaulFirst,x+161,y+123,155,haul ? "Haul first · On" : "Haul first",haul,size:16);
@@ -52,9 +55,57 @@ namespace Hills
             else Deselect();
         }
 
+        void BenchPanel()
+        {
+            float x=W/2-177,y=H-480;
+            HudPanel(x-5,y,364,458,68);
+            if(benchPart>=0)
+            {
+                string name=benchPart switch { 0=>"Copper ore",1=>"Copper ingot",2=>"Copper wire",_=>"Wooden gear" };
+                string source=benchPart switch {
+                    0=>$"Quarry · {town.Veins[0]} left in the first seam",
+                    1=>"2 copper ore + 1 log make 1 ingot",
+                    2=>"1 copper ingot makes 4 wire",
+                    _=>"1 spare plank makes 1 gear"
+                };
+                Label(x+10,y+6,334,30,name,23,true,Gold);
+                Label(x+10,y+35,334,27,$"In store · {world.SampleCount(benchPart)}",16);
+                Picture(new Rect(x+31,y+72,292,292),world.BenchPicture(benchPart,292*scale>512));
+                Label(x+5,y+365,344,32,source,17);
+                SiteButton(MapCommand.InspectPart,x+5,y+406,62,"‹",size:24,arg:(benchPart+3)%4);
+                SiteButton(MapCommand.InspectPart,x+73,y+406,208,"Back to bench",true,arg:-1);
+                SiteButton(MapCommand.InspectPart,x+287,y+406,62,"›",size:24,arg:(benchPart+1)%4);
+                return;
+            }
+            Label(x+10,y+6,334,30,"Hall bench",23,true,Gold);
+            Label(x+10,y+35,334,27,town.BenchStatus,16);
+            if(Dismiss(new Rect(x+300,y+6,48,44))) { editingOrders=false; return; }
+            for(int i=0;i<4;i++)
+            {
+                float left=x+5+i%2*174,top=y+73+i/2*164;
+                string item=i switch { 0=>"Copper ore",1=>"Ingots",2=>"Wire",_=>"Gears" };
+                Inset(new Rect(left,top,168,158),Walnut);
+                Picture(new Rect(left+40,top+3,88,88),world.BenchPicture(i));
+                Label(left,top+88,168,23,$"{item}  × {world.SampleCount(i)}",16,true,Gold);
+                if(i==0)
+                {
+                    Label(left,top+112,168,40,$"First seam\n{town.Veins[0]} left",15);
+                    continue;
+                }
+                string title=i switch { 1=>"1 ingot · 2 ore + 1 log",2=>"4 wire · 1 ingot",_=>"1 gear · 1 plank" };
+                SiteButton(MapCommand.HandOrder,left+4,top+110,160,title,(int)town.Bench==i,
+                    town.Bench==HandBatch.None,15,i);
+            }
+            if(town.Bench!=HandBatch.None && town.BenchTicks==0)
+                SiteButton(MapCommand.CancelHand,x+5,y+406,167,"Cancel order",size:16);
+            else SiteButton(MapCommand.InspectPart,x+5,y+406,167,"Inspect parts",size:16);
+            SiteButton(MapCommand.DoneOrders,x+179,y+406,168,"Done",true);
+        }
+
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
+            if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
@@ -198,8 +249,9 @@ namespace Hills
                     SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
                 else if(town.VisitorWaiting || town.Villagers<town.Capacity) WelcomeButton();
                 else Detail(15,"Village square");
-                SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");
-                SiteButton(MapCommand.Atlas,x+158,y+150,158,"Adventure map",true,size:16);
+                SiteButton(MapCommand.Goods,x,y+150,96,"Inventory",size:15);
+                SiteButton(MapCommand.Bench,x+101,y+150,88,"Bench",town.Bench!=HandBatch.None,town.HallReady,size:16);
+                SiteButton(MapCommand.Atlas,x+194,y+150,122,"Adventure map",true,size:14);
                 SiteButton(MapCommand.Builders,x,y+200,152,"Builders",size:16);
                 SiteButton(MapCommand.Daily,x+158,y+200,158,"Meals and homes",size:15);
                 return;
@@ -350,7 +402,13 @@ namespace Hills
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Quarry)
-                Detail((int)s.Kind-1,(town.RiverCraft==RegionalCraft.Stonecutters ? "Half cut time\n" : "")+QuarryYield(s.X,s.Z));
+            {
+                string detail=s.CopperOrder ? $"Copper · {town.Veins[0]} left" : QuarryYield(s.X,s.Z);
+                if(town.RiverCraft==RegionalCraft.Stonecutters) detail="Half cut time\n"+detail;
+                Label(x,y+94,164,46,detail,15,true,Gold);
+                SiteButton(MapCommand.QuarryMode,x+168,y+95,148,s.CopperOrder ? "Cut stone" : "Mine copper",
+                    false,true,16,s.CopperOrder ? 0 : 1);
+            }
             else if(s.Complete && s.Kind==Kind.Sawmill && (town.MillGifts>0 || town.RiverCraft==RegionalCraft.Millwrights))
             {
                 string detail=town.MillGifts>0 ? "Blessed loads left · "+town.MillGifts : "";

@@ -32,6 +32,7 @@ namespace Hills
             CollectBaskets();
             DispatchHall();
             DispatchTimber();
+            StaffBench(scheduler);
 
             if (!HallReady) Assign(0, scheduler);
             if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
@@ -74,7 +75,7 @@ namespace Hills
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
-            (HallPriority || NeedsHeatDelivery || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
+            (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
 
         int FreeLogs(Site shed)
         {
@@ -227,16 +228,21 @@ namespace Hills
             }
             else
             {
-                product = ProductionCatalog.Building(s.Kind).Product;
-                if(s.Kind==Kind.Quarry && DeliveryRoom(Good.Stone)<=0)
+                product = s.Ready!=Good.None ? s.Ready : s.Output;
+                if(product==Good.Copper && s.Ready==Good.None && !CopperLeft)
+                {
+                    s.Observation=SiteActivity.Ore;
+                    s.Status=Veins[0]==0 ? "First seam empty" : "Last ore claimed";
+                    return;
+                }
+                if(s.Kind==Kind.Quarry && DeliveryRoom(product)<=0)
                 {
                     s.Observation=SiteActivity.Full;
                     s.Status="Store full";
                     return;
                 }
                 bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0;
-                if (s.Ready != Good.None) product = s.Ready;
-                else
+                if (s.Ready == Good.None)
                 {
                     if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
                         product = Good.Biscuit;

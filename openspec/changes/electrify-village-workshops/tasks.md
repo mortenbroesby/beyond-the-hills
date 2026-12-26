@@ -1,8 +1,9 @@
 ## Roadmap
 
 - [x] 0.1 Record the owner's 26 December choices and trace the existing quarry, refining and sawmill paths at 1b7f8a8 in [design](design.md).
-- [ ] 1.1 Village copper. Add quarry product choice and hall smelting. Test shared depletion, storage, switching mid-load, saved orders and simultaneous personal use.
-- [ ] 1.2 Hand production. Approve recipes and prove a new Village can supply the first circuit on each map without Runa, electricity or advanced metals.
+- [x] 1.1 Village copper. Add quarry product choice and hall smelting. Test shared depletion, storage, switching mid-load, saved orders and simultaneous personal use.
+- [x] 1.2a Produce wire and wooden gears by hand on every starting map in Easy Village without Runa, electricity or advanced metals.
+- [ ] 1.2b Review trial yields and verify the eventual first circuit costs against available copper.
 - [ ] 2.1 Pole placement. Preview cost and automatic links. Exercise equal distances, isolated grids, removal, reconnection and save recovery.
 - [ ] 2.2 First working circuit. Connect wind to a visible staffed sawmill motor. Compare calm, wind, treadle and river operation with and without Millwrights. Capture the phone inspector.
 - [ ] 3.1 Engineering workshop. Compare identical batches at hall and workshop, including labour, delivery time and blocked output.
@@ -16,3 +17,12 @@
 - [ ] Record approved tuning and rendering decisions before coding the relevant slice. Extend scenarios first. Link each PR and its simulation tests here.
 - [ ] Verify same-build recovery and foreign-build rejection, both player orientations and four bearings. Record physical phone acceptance separately.
 - [ ] Update player guidance and the implementation index as each feature lands. Archive only after delivery and acceptance.
+
+## Supply trial evidence
+
+- [x] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
+- [x] 1.4 Verify copper cargo and tool visibility on the worker from four bearings.
+- [x] 1.5 Inspect material models, live hall shelf, high-density portraits and compact orders. Exercise both orientations and the River Meadow founding route.
+- [x] 1.6 Verify all four enlarged views and return to the same bench without ordering.
+
+[Supply trial #222](https://github.com/mortenbroesby/beyond-the-hills/pull/222) · `dotnet run --project Tests -c Release` and `-- --village-copper` cover four Easy starts and the two founders after River Meadow arrival. The Mac `village-copper` proof checks four bearings, same-build smelting recovery, foreign build rejection and browsing without spending. Captured at 390×844, 844×390 and 1170×1694. [Bench](../../../captures/Bench/Parts.png) · [ore](../../../captures/Bench/Ore.png) · [ingot](../../../captures/Bench/Ingot.png) · [wire](../../../captures/Bench/Wire.png) · [gear](../../../captures/Bench/Gear.png) · [delivery](../../../captures/Bench/CopperCarry.png) · [shelf](../../../captures/Bench/Shelf.png). The shelf fixture adds an ore and an ingot after verifying the two products alone. Physical phone, browser, owner art review and final yields remain open.

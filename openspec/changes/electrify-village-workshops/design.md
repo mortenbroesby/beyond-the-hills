@@ -34,3 +34,13 @@ No conversion of a small workshop into an unattended factory. Hold inputs and pr
 ## Decisions still open
 
 Review costs, range, throughput, fallback controls and wind intervals before their slices. Test access on every starting map. Consider zinc for batteries, brass for durable drives and gold for precision controls. Keep advanced metals out of the first circuit. Review research requirements, factory product and exact footprint separately. Dedicated hydroelectric generation, pumps and lighting remain candidates. Seek owner review of player captures and substantial economic choices before adoption.
+
+## Village supply trial
+
+Select copper on a finished quarry. Start with a two-ore public stock target to avoid silently emptying the shared six-unit first level. Preserve the stone target separately. Finish existing loads first. Debit a seam unit at extraction and respect an active personal swing. Carry one copper home. Neither rich stone bonuses nor discovery of a new quarry refills copper.
+
+Use the hall bench for one explicit order at a time. Reuse the personal recipe (two copper ore and one log). When ore is available but fuel is missing, let a normal hauler fetch a hall log from a rack. Protect heat and construction reserves. Wait for an available villager, allow cancellation while waiting and commit public inputs once when work starts. A paid batch stays at the hall through staffing interruptions. Use existing metal-style public counts for finished parts. Trial yields are four wire per ingot and one wooden gear per spare plank. Leave permanent balance and uses to the first circuit review.
+
+## Material study
+
+Owner feedback on 26 December calls for higher resolution copper, gear and wire at the hall. Model faceted ore with mineral inclusions, a bevelled copper bar, a wound copper reel and a toothed timber gear with a bored hub. Use the same geometry for close inspection and a sample shelf over the existing chart table. Preserve floor occupancy, camera, shield and trade-post interior. Render transparent, supersampled product portraits in isolation, cache them per world and retain ordinary screen density elsewhere. No new recipe or construction costs.

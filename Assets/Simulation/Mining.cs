@@ -160,12 +160,23 @@ namespace Hills
         public bool Refine(Ingot metal=Ingot.Iron,int amount=1)
         {
             if(amount<=0 || amount>SmeltLimit(metal)) return false;
+            PaySmelt(metal,amount);
+            FinishSmelt(metal,amount);
+            return true;
+        }
+
+        void PaySmelt(Ingot metal,int amount)
+        {
             Take(Good.Log,amount);
             Good ore=OreFor(metal);
             int units=metal==Ingot.Brass ? amount : 2*amount;
             Supply.Withdraw(ore,units);
             Today.Consume(Good.Log,amount);
             if(ore!=Good.None) Today.Consume(ore,units);
+        }
+
+        void FinishSmelt(Ingot metal,int amount)
+        {
             switch(metal)
             {
                 case Ingot.Brass: CopperIngots-=amount; BrassIngots+=amount; break;
@@ -173,7 +184,6 @@ namespace Hills
                 case Ingot.Copper: CopperIngots+=amount; break;
                 default: Iron+=amount; break;
             }
-            return true;
         }
 
         public bool CanFit(Fitting fit)

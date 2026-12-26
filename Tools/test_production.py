@@ -25,6 +25,7 @@ class CatalogTests(unittest.TestCase):
             ("recipes", "Biscuit", "input", "Flour"),
             ("recipes", "Bread", "ticks", 0),
             ("recipes", "Stone", "amount", 1),
+            ("recipes", "Copper", "yield", 2),
             ("recipes", "Flour", "yield", -1),
             ("recipes", "Plank", "unexpected", 1),
         ]:

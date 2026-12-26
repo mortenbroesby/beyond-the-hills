@@ -765,7 +765,7 @@ namespace Hills
             }
             if(step==2) { Press("Logs"); Shot("OccupiedRack"); }
             if(step==3) { Press("Kiln"); Shot("KilnFuel"); }
-            if(step==4) { Press("Stone"); Shot("StoneTarget"); }
+            if(step==4) { Press("Quarry"); Shot("StoneTarget"); }
             if(step==5)
             {
                 Press("Logs");
@@ -806,7 +806,7 @@ namespace Hills
             }
             if(step==8)
             {
-                Press("Stone");
+                Press("Quarry");
                 Press("View site");
                 if(site!=3 || Personal || town.Sites[3].StockTarget!=2) throw new Exception("Inspect exact quarry");
             }
@@ -2236,6 +2236,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "village-copper" => (0,12),
                 "joinery" => (0,8),
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
@@ -2447,6 +2448,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "village-copper" => CheckVillageCopper(frame),
                     "joinery" => CheckJoinery(frame),
                     "breadrisk" => CheckBreadRisk(frame),
                     "delay" => CheckDelay(frame),

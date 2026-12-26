@@ -21,6 +21,119 @@ namespace Hills
             throw new Exception("Missing order "+command);
         }
 
+        ProofAction CheckVillageCopper(int step)
+        {
+            void CheckBearings()
+            {
+                for(int i=0;i<4;i++)
+                {
+                    world.Turn(1,true);
+                    world.VerifyTrades();
+                }
+            }
+
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1) ||
+                        !town.Place(Kind.Quarry,3,1)) throw new Exception("Copper workshop plots");
+                    for(int i=0;i<2000 && !town.Sites[3].Complete;i++) Advance(.05f);
+                    SelectSite(3,true);
+                    PressOrder(MapCommand.QuarryMode);
+                    Shot("CopperOrder");
+                    break;
+                case 2:
+                    bool Cutting() => town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Copper);
+                    for(int i=0;i<2000 && !Cutting();i++) Advance(.05f);
+                    if(!Cutting()) throw new Exception("No copper cut");
+                    CheckBearings();
+                    for(int i=0;i<2000 && town.Carried(Good.Copper)==0;i++) Advance(.05f);
+                    if(town.Carried(Good.Copper)!=1 || town.Available(Good.Copper)!=0) throw new Exception("Copper in transit");
+                    var porter=town.Workers.Find(w=>w.Cargo==Good.Copper);
+                    var start=new Vector2(porter.FootX,porter.FootZ);
+                    Deselect();
+                    for(int i=0;i<100 && Vector2.Distance(start,new Vector2(porter.FootX,porter.FootZ))<1.4f;i++)
+                        Advance(.05f);
+                    if(porter.Cargo!=Good.Copper) throw new Exception("Lost copper on route");
+                    world.Focus(porter.FootX,porter.FootZ);
+                    zoom=world.Size=narrow ? 1.65f : 1.15f;
+                    CheckBearings();
+                    Shot("CopperCarry");
+                    break;
+                case 3:
+                    SelectSite(3,true);
+                    for(int i=0;i<2000 && town.Available(Good.Copper)<2;i++) Advance(.05f);
+                    if(town.Available(Good.Copper)!=2 || town.Veins[0]!=4) throw new Exception("Copper delivery");
+                    PressOrder(MapCommand.QuarryMode);
+                    SelectSite(0,true);
+                    zoom=world.Size=5;
+                    Shot("Hall");
+                    break;
+                case 4:
+                    PressOrder(MapCommand.Bench);
+                    PressOrder(MapCommand.HandOrder,"1 ingot · 2 ore + 1 log");
+                    for(int i=0;i<2000 && town.BenchTicks==0;i++) Advance(.05f);
+                    if(town.BenchTicks==0 || !Save()) throw new Exception("Save smelting");
+                    var foreign=ValleySave.Load();
+                    foreign.Build="other";
+                    if(ValleySave.Parse(JsonUtility.ToJson(foreign))!=null) throw new Exception("Foreign checkpoint");
+                    Shot("Smelting");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    Advance(12);
+                    if(town.CopperIngots!=1 || town.Available(Good.Copper)!=0) throw new Exception($"Recover smelt {town.CopperIngots} ingots {town.Available(Good.Copper)} ore {town.BenchStatus}");
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Bench);
+                    PressOrder(MapCommand.HandOrder,"4 wire · 1 ingot");
+                    for(int i=0;i<2000 && town.Wire<4;i++) Advance(.05f);
+                    PressOrder(MapCommand.HandOrder,"1 gear · 1 plank");
+                    // The founding grant funds construction. Wait for the first renewable plank.
+                    for(int i=0;i<5000 && town.Gears==0;i++) Advance(.05f);
+                    if(town.Wire!=4 || town.Gears!=1 || Personal)
+                        throw new Exception($"Village parts {town.Wire} wire, {town.Gears} gears, {town.BenchStatus}, {town.Sites[2].Status}");
+                    Shot("Parts");
+                    break;
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                    PressOrder(MapCommand.InspectPart,step==6 ? "Inspect parts" : "›");
+                    bool dense=292*scale>512;
+                    if(benchPart!=step-6 || world.BenchPicture(benchPart,dense).width!=(dense ? 1024 : 512))
+                        throw new Exception("Inspect material");
+                    Shot(benchPart switch { 0=>"Ore",1=>"Ingot",2=>"Wire",_=>"Gear" });
+                    break;
+                case 10:
+                    PressOrder(MapCommand.InspectPart,"Back to bench");
+                    if(benchPart!=-1 || town.Bench!=HandBatch.None || town.Wire!=4 || town.Gears!=1 ||
+                        town.CopperIngots!=0 || town.Available(Good.Copper)!=0) throw new Exception("Inspection changed stock");
+                    PressOrder(MapCommand.DoneOrders);
+                    if(editingOrders) throw new Exception("Close bench");
+                    if(!town.TakeControl(town.Adventurer)) throw new Exception("Runa");
+                    OpenRoom(new RoomVisit(town.Sites[0]));
+                    if(world.SampleVisible(0) || world.SampleVisible(1) ||
+                        !world.SampleVisible(2) || !world.SampleVisible(3)) throw new Exception("Shelf contents");
+                    town.CopperIngots=1;
+                    town.SetStock(Good.Copper,1);
+                    world.RoomFrame(visit,-1,false,0,true);
+                    for(int i=0;i<4;i++)
+                        if(!world.SampleVisible(i) || world.BenchPicture(i).width<512)
+                            throw new Exception("Missing material "+i);
+                    Shot("Shelf");
+                    break;
+                case 11:
+                    town.SetStock(Good.Copper,0);
+                    world.RoomFrame(visit,-1,false,0,true);
+                    if(world.SampleVisible(0)) throw new Exception("Empty ore position");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckJoinery(int step)
         {
             void StartShop()

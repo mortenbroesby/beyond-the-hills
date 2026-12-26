@@ -74,6 +74,7 @@ namespace Hills
             return Join("Forged hammer");
         }
 
+
         internal Mesh QuarryStone()
         {
             Board(Vector3.zero,new Vector3(.35f,.2f,.23f),Stone,Quaternion.Euler(0,6,0));
@@ -145,9 +146,9 @@ namespace Hills
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
 
-        Mesh quarryStone,axe,pickaxe,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
+        Mesh quarryStone,copperLoad,axe,pickaxe,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
-            cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
+            cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
             cargo==Good.Bread ? loaf : cargo==Good.Biscuit ? biscuits : null;
 
         Worker gardener;
@@ -242,6 +243,7 @@ namespace Hills
             axe=Keep(new BuildingModel().WorkTool(false));
             pickaxe=Keep(new BuildingModel().WorkTool(true));
             quarryStone=Keep(new BuildingModel().QuarryStone());
+            copperLoad=Keep(new BuildingModel().CopperLoad());
             rod=Keep(new BuildingModel().FishingRod());
             trout=Keep(new BuildingModel().Trout());
             sheaf=Keep(GrainModel.Sheaf());

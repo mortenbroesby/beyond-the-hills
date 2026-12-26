@@ -40,6 +40,43 @@ namespace Hills
             if(buildPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
 
             var model=project.HasValue ? Structure(project.Value,x,z,4,facing) : Span("Bridge portrait",0,3);
+            return buildPictures[key]=RenderStudy(model,new Vector3(
+                project==Kind.Sawmill && style>0 ? -1 : 1,-1,1),PortraitPixels,picture);
+        }
+
+        readonly Mesh[] benchMeshes=new Mesh[4];
+        readonly RenderTexture[] samples=new RenderTexture[4];
+
+        Mesh Sample(int i)
+        {
+            if(!benchMeshes[i]) benchMeshes[i]=i switch
+            {
+                0=>copperLoad,
+                1=>Keep(new BuildingModel().CopperBar()),
+                2=>Keep(new BuildingModel().WireReel()),
+                _=>Keep(new BuildingModel().WoodenGear())
+            };
+            return benchMeshes[i];
+        }
+
+        // Share a single large target across the four close-ups on dense displays.
+        RenderTexture detailPicture;
+        int detailIndex=-1;
+
+        internal RenderTexture BenchPicture(int i,bool detail=false)
+        {
+            var cached=detail ? detailPicture : samples[i];
+            if(cached && cached.IsCreated() && (!detail || detailIndex==i)) return cached;
+            var piece=Draw("Hall sample",Sample(i),solidSurface).transform;
+            var direction=new Vector3(.56f,i==3 ? -1.65f : -.72f,1);
+            var picture=RenderStudy(piece,direction,detail ? 1024 : 512,cached,true);
+            if(!detail) return samples[i]=picture;
+            detailIndex=i;
+            return detailPicture=picture;
+        }
+
+        RenderTexture RenderStudy(Transform model,Vector3 direction,int pixels,RenderTexture picture,bool mip=false)
+        {
             var camera=new GameObject("Build portrait").AddComponent<Camera>();
             camera.enabled=false;
             var previous=RenderTexture.active;
@@ -52,8 +89,7 @@ namespace Hills
                 camera.backgroundColor=Color.clear;
                 camera.nearClipPlane=.1f;
                 camera.farClipPlane=32;
-                camera.transform.rotation=Quaternion.LookRotation(new Vector3(
-                    project==Kind.Sawmill && style>0 ? -1 : 1,-1,1));
+                camera.transform.rotation=Quaternion.LookRotation(direction);
                 // No discovery mask, resident cutaway or night lighting in the menu.
                 if(!catalogueSurface) catalogueSurface=Keep(new Material(solidSurface.shader));
                 var bounds=new Bounds();
@@ -75,10 +111,10 @@ namespace Hills
                 }
                 camera.transform.position=camera.transform.rotation*(bounds.center-Vector3.forward*16);
                 camera.orthographicSize=Mathf.Max(bounds.extents.x,bounds.extents.y)*1.06f;
-                if(!picture) picture=Keep(new RenderTexture(PortraitPixels,PortraitPixels,16));
+                if(!picture) picture=Keep(new RenderTexture(pixels,pixels,16)
+                    { useMipMap=mip, filterMode=mip ? FilterMode.Trilinear : FilterMode.Bilinear });
                 camera.targetTexture=picture;
                 camera.Render();
-                buildPictures[key]=picture;
                 return picture;
             }
             finally
