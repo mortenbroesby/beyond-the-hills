@@ -445,7 +445,7 @@ static class WinterChecks
         t.PackedSupper=true;
         t.SetStock(Good.Log,5);
         t.SetStock(Good.Bread,60);
-        t.Sites.Add(new Site{Kind=Kind.Farm,Complete=true,Beds=new[]{1,Site.Ripe}});
+        t.Sites.Add(new Site{Kind=Kind.Farm,Complete=true,Field=FieldOrderChecks.Prepared(3,3),Beds=new[]{1,Site.Ripe}});
         var before=JsonSerializer.Serialize(t,Fields);
         var plan=t.WinterOutlook();
         Check(plan.Suppers==28 && plan.Fed==16 && t.FullSuppers()==14 &&

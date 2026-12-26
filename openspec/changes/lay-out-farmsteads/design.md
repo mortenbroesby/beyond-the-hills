@@ -9,3 +9,6 @@ Build the farm independently. Select Fields, choose the crop and tap or drag to 
 
 ## Risks / Trade-offs
 One job per receiving gate keeps custody and checkpoint recovery unambiguous. Check overlapping ranges, blocked land, mixed crops, stale plans, rotated gates, existing production and phone controls. Visual review remains per building.
+
+## Work the land amendment
+Supersede the initial limits and starter plots. New barns start empty. A delegated mayor may explicitly designate ground for farms the mayor orders. Distance is twelve tiles per grid axis from the door plus path validation. Reserve painted coordinates individually. Store preparation and spent flags per square so an entire reachable area can be used. Build low perimeter rails progressively as workers prepare grass. Keep soil prepared across harvests until release. A separate tilling job costs time alone. Sowing spends the seed on arrival. Use two simultaneous field jobs by default, adjustable in Staff. Reserve distinct squares and serialize the final harvest trip per delivery gate to preserve single custody. Retain the nearby helper rule. Verify large shapes, save boundaries and interruption. Physical touch acceptance is separate.

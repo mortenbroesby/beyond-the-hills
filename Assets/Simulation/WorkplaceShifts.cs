@@ -121,9 +121,9 @@ namespace Hills
                 return SiteActivity.Delivery;
             if(w.Task is Work.FetchFood or Work.DeliverFood or Work.CarrySheaf || w.Cargo!=Good.None)
                 return SiteActivity.Delivery;
-            if(w.Task is Work.Sow or Work.Harvest or Work.TendField)
+            if(w.Task is Work.Till or Work.Sow or Work.Harvest or Work.TendField)
             {
-                var (x,z)=w.Field<2 ? (site.GateX,site.GateZ) : site.BedAt(w.Field);
+                var (x,z)=site.BedAt(w.Field);
                 if(w.X==x && w.Z==z && w.Steps==0) return SiteActivity.Fieldwork;
             }
             return SiteActivity.Collection;

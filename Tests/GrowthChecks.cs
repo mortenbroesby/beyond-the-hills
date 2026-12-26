@@ -141,7 +141,11 @@ static class GrowthChecks
         for(int r=4;r<=34;r++)
             for(int x=-r;x<=r;x++)
                 for(int z=-r;z<=r;z++)
-                    if(Math.Max(Math.Abs(x),Math.Abs(z))==r && t.Place(kind,x,z)) return;
+                    if(Math.Max(Math.Abs(x),Math.Abs(z))==r && t.Place(kind,x,z))
+                    {
+                        if(kind==Kind.Farm) t.Sites[t.Sites.Count-1].MayorField=true;
+                        return;
+                    }
     }
 
     static void ToggleBakeries(Town t)

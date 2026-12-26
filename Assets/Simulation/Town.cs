@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard }
 
     [Serializable]
     public class Recovery
@@ -125,7 +125,7 @@ namespace Hills
         [NonSerialized] internal int BlockedAtRevision=-1, ReachableAtRevision=-1;
         public bool Forester = true, BatchOrdered;
         public const int NeedsCare=120, Ripe=240;
-        public int[] Beds=new int[2];
+        public int[] Beds=Array.Empty<int>();
         public bool SowFirst;
         public bool Sown => Array.Exists(Beds,n=>n>0);
         public string Status = "Awaiting supplies";
@@ -815,7 +815,7 @@ namespace Hills
                 w.GoHome();
                 return;
             }
-            if(w.Task==Work.Sow || w.Task==Work.TendField || w.Task==Work.Harvest || w.Task==Work.CarrySheaf) { WorkField(w,s); return; }
+            if(FieldJob(w.Task)) { WorkField(w,s); return; }
             if (w.Task == Work.Chop || w.Task == Work.Replant)
             {
                 int x = w.PickupX, z = w.PickupZ;

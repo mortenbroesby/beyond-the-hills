@@ -68,6 +68,11 @@ namespace Hills
             for (int n=0; n<workers.Count; n++)
             {
                 var worker = workers[farm ? (site.NextFarmer+n)%workers.Count : n];
+                if(farm && worker.SiteIndex==index && Town.FieldJob(worker.Task))
+                {
+                    if(++assigned>=site.FieldCrew) return (null,assigned,worker);
+                    continue;
+                }
                 if (worker.SiteIndex == index && worker.Task != Work.Visit &&
                     worker.Task != Work.Sleeping && worker.Task != Work.Rest &&
                     (!staged || ++assigned >= site.CrewLimit))

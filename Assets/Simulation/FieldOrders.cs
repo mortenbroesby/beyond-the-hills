@@ -8,30 +8,25 @@ namespace Hills
     public struct CropSquare
     {
         public int X,Z;
-        public bool Barley;
-        public CropSquare(int x,int z,bool barley=false) { X=x; Z=z; Barley=barley; }
+        public bool Barley,Tilled,Spent;
+        public CropSquare(int x,int z,bool barley=false) { X=x; Z=z; Barley=barley; Tilled=Spent=false; }
     }
 
     public partial class Site
     {
         public CropSquare[] Field=Array.Empty<CropSquare>();
-        public int BarleyBeds,SpentBeds,NextBed,SowDelay;
-        public bool SowBarley;
+        public int FieldCrew=2,NextBed,SowDelay;
+        public bool MayorField;
+        [NonSerialized] public int FieldRevision;
         public Planting Policy;
-        public bool IsBarley(int i) => (BarleyBeds & (1<<i))!=0;
+        public bool IsBarley(int i) => Field[i].Barley;
         public bool Extended => Field.Length>0;
         public bool HasSquare(int x,int z)
         {
             foreach(var p in Field) if(p.X==x && p.Z==z) return true;
             return false;
         }
-        public static (int x,int z) FrontBed(int x,int z,int facing,int i)
-        {
-            int gx=Town.GateX(x,facing),gz=Town.GateZ(z,facing),side=i==0 ? -1 : 1;
-            return (gx+side*(gz-z),gz-side*(gx-x));
-        }
-        public (int x,int z) BedAt(int i) => i<2 ? FrontBed(X,Z,Facing,i) :
-            (Field[i-2].X,Field[i-2].Z);
+        public (int x,int z) BedAt(int i) => (Field[i].X,Field[i].Z);
 
         public int NextEmpty()
         {
@@ -39,7 +34,7 @@ namespace Hills
             for(int n=0;n<Beds.Length;n++)
             {
                 int i=(NextBed+n)%Beds.Length;
-                if(Beds[i]==0 && (SpentBeds & (1<<i))==0) return i;
+                if(Beds[i]==0 && !Field[i].Spent) return i;
             }
             return -1;
         }
@@ -56,18 +51,50 @@ namespace Hills
             return false;
         }
 
-        public const int FieldLimit=6;
+        public const int FieldRange=12;
+        public const int MaxFarmCrew=4;
+        public static bool FieldJob(Work job) => job is Work.Till or Work.Sow or Work.Harvest or Work.TendField or Work.CarrySheaf;
+        public int WorkingField(int index)
+        {
+            int count=0;
+            foreach(var w in Workers) if(w.SiteIndex==index && FieldJob(w.Task)) count++;
+            return count;
+        }
+
+        public bool SetFarmCrew(int index,int count)
+        {
+            if(index<=0 || index>=Sites.Count || Sites[index].Kind!=Kind.Farm || !Sites[index].Complete ||
+                count<1 || count>MaxFarmCrew) return false;
+            Sites[index].FieldCrew=count;
+            return true;
+        }
+
+        // Delegated construction includes a land order. Manual barns wait for the player.
+        public void PlanGrain(int index)
+        {
+            var farm=Sites[index];
+            if(farm.Kind!=Kind.Farm || !farm.Complete || farm.Suspended || farm.Extended) return;
+            // Prefer the side facing the hall to shorten the approach for each visit.
+            int dx=farm.GateX<HomeX ? -1 : 1,dz=farm.GateZ<HomeZ ? -1 : 1;
+            for(int r=1;r<=FieldRange && farm.Field.Length<2;r++)
+            for(int j=-r;j<=r && farm.Field.Length<2;j++)
+            for(int i=-r;i<=r && farm.Field.Length<2;i++)
+                if(Math.Max(Math.Abs(i),Math.Abs(j))==r)
+                    MarkField(index,new CropSquare(farm.GateX+i*dx,farm.GateZ+j*dz));
+        }
+
         static bool WithinFarm(Site farm,int x,int z) =>
-            Math.Max(Math.Abs(farm.GateX-x),Math.Abs(farm.GateZ-z))<=6;
+            Math.Max(Math.Abs(farm.GateX-x),Math.Abs(farm.GateZ-z))<=FieldRange;
 
         string CheckField(Site farm,CropSquare[] squares,bool restore)
         {
-            if(squares==null || squares.Length==0 || squares.Length+(restore ? 0 : farm.Field.Length)>FieldLimit)
-                return "Choose up to six squares per farm";
+            if(squares==null || squares.Length==0 || squares.Length>(2*FieldRange+1)*(2*FieldRange+1))
+                return "Choose ground within reach";
             for(int n=0;n<squares.Length;n++)
             {
+                if(!restore && (squares[n].Tilled || squares[n].Spent)) return "Choose unworked ground";
                 int i=squares[n].X,j=squares[n].Z;
-                if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within six tiles of the farm";
+                if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within 12 tiles of the door";
                 for(int k=0;k<n;k++) if(squares[k].X==i && squares[k].Z==j) return "Already painted";
                 if(!Known(i,j)) return "Explore the ground first";
                 if(Occupied(StepArea(i,j),restore ? farm : null) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
@@ -92,8 +119,10 @@ namespace Hills
             int old=farm.Field.Length;
             Array.Resize(ref farm.Field,old+squares.Length);
             squares.CopyTo(farm.Field,old);
-            Array.Resize(ref farm.Beds,2+farm.Field.Length);
-            farm.NextBed=2+old;
+            Array.Resize(ref farm.Beds,farm.Field.Length);
+            farm.NextBed=old;
+            farm.MayorField=false;
+            farm.FieldRevision++;
             MapRevision++;
             return true;
         }
@@ -102,13 +131,11 @@ namespace Hills
         {
             if(index<=0 || index>=Sites.Count) return false;
             var farm=Sites[index];
-            if(!farm.Extended || Array.FindIndex(farm.Beds,2,n=>n>0)>=0) return false;
-            foreach(var w in Workers)
-                if(w.SiteIndex==index && w.Field>=2 && w.Task is Work.Sow or Work.Harvest or Work.TendField or Work.CarrySheaf) return false;
-            Array.Resize(ref farm.Beds,2);
+            if(!farm.Extended || farm.Sown || WorkingField(index)>0) return false;
+            farm.Beds=Array.Empty<int>();
             farm.Field=Array.Empty<CropSquare>();
             farm.NextBed=farm.SowDelay=0;
-            farm.SpentBeds&=3;
+            farm.FieldRevision++;
             MapRevision++;
             return true;
         }
@@ -118,42 +145,44 @@ namespace Hills
             if(index<=0 || index>=Sites.Count || policy<Planting.Repeat || policy>Planting.Finish) return false;
             var farm=Sites[index];
             if(farm.Kind!=Kind.Farm || !farm.Complete) return false;
-            if(farm.Policy!=policy) farm.SpentBeds=0;
+            if(farm.Policy!=policy) for(int i=0;i<farm.Field.Length;i++) farm.Field[i].Spent=false;
             farm.Policy=policy;
             return true;
         }
 
         public bool ValidFields()
         {
-            foreach(var s in Sites)
-                if(s.Field==null || s.Field.Length>FieldLimit) return false;
+            foreach(var s in Sites) if(s.Field==null || s.Field.Length>(2*FieldRange+1)*(2*FieldRange+1)) return false;
             foreach(var s in Sites)
             {
-                if(s.Beds==null || s.Beds.Length<2 || s.Beds.Length>8 || s.NextBed<0 || s.NextBed>=s.Beds.Length ||
-                    s.SowDelay<0 || s.SowDelay>60 || s.Policy<Planting.Repeat || s.Policy>Planting.Finish ||
-                    (s.Policy!=Planting.Once && s.SpentBeds!=0) || ((s.BarleyBeds|s.SpentBeds)>>s.Beds.Length)!=0) return false;
-                if(s.Beds.Length!=2+s.Field.Length || (s.Extended && (s.Kind!=Kind.Farm || !s.Complete ||
-                    CheckField(s,s.Field,true)!=null))) return false;
+                if(s.Beds==null || s.Beds.Length!=s.Field.Length || s.NextBed<0 || s.NextBed>=Math.Max(1,s.Beds.Length) ||
+                    s.FieldCrew<1 || s.FieldCrew>MaxFarmCrew || s.SowDelay<0 || s.SowDelay>60 ||
+                    s.Policy<Planting.Repeat || s.Policy>Planting.Finish) return false;
+                if(s.Extended && (s.Kind!=Kind.Farm || !s.Complete || CheckField(s,s.Field,true)!=null)) return false;
                 for(int i=0;i<s.Beds.Length;i++)
                 {
                     int n=s.Beds[i];
-                    if(n<0 || n>Site.Ripe || (n==0 && s.IsBarley(i)) || (n>0 && (s.SpentBeds&(1<<i))!=0)) return false;
+                    if(n<0 || n>Site.Ripe || (n>0 && !s.Field[i].Tilled) ||
+                        (s.Field[i].Spent && (s.Policy!=Planting.Once || n!=0 || !s.Field[i].Tilled))) return false;
                 }
             }
-            var active=new System.Collections.Generic.HashSet<int>();
+            var active=new System.Collections.Generic.HashSet<(int,int)>();
+            var loads=new System.Collections.Generic.HashSet<int>();
             foreach(var w in Workers)
             {
-                if(w.Task is not (Work.Sow or Work.Harvest or Work.TendField or Work.CarrySheaf)) continue;
-                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || !active.Add(w.SiteIndex) || w.Adventurer) return false;
+                if(!FieldJob(w.Task)) continue;
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || !active.Add((w.SiteIndex,w.Field)) || w.Adventurer) return false;
                 var farm=Sites[w.SiteIndex];
-                if(farm.Kind!=Kind.Farm || !farm.Complete || farm.Suspended || w.Field<0 || w.Field>=farm.Beds.Length) return false;
+                if(farm.Kind!=Kind.Farm || !farm.Complete || farm.Suspended || w.Field<0 || w.Field>=farm.Beds.Length ||
+                    (w.Task==Work.Till)==farm.Field[w.Field].Tilled || WorkingField(w.SiteIndex)>MaxFarmCrew) return false;
+                if(w.Task is Work.Harvest or Work.CarrySheaf && !loads.Add(w.SiteIndex)) return false;
                 int progress=farm.Beds[w.Field];
                 if(w.Task==Work.CarrySheaf)
                 {
-                    if(w.Field<2 || w.Cargo!=Good.Grain || !w.CarriesSeed || progress!=0 || w.PersonalGrain ||
+                    if(w.Cargo!=Good.Grain || !w.CarriesSeed || progress!=0 || w.PersonalGrain ||
                         w.GardenHarvest || w.CartLog || !w.Freight.Empty || farm.Ready!=Good.None) return false;
                 }
-                else if(w.Cargo!=Good.None || w.Timer<=0 || (w.Task==Work.Sow && progress!=0) ||
+                else if(w.Cargo!=Good.None || w.Timer<=0 || (w.Task is Work.Sow or Work.Till && (progress!=0 || farm.Field[w.Field].Spent)) ||
                     (w.Task==Work.Harvest && progress!=Site.Ripe) ||
                     (w.Task==Work.TendField && (progress!=Site.NeedsCare || farm.IsBarley(w.Field)))) return false;
             }

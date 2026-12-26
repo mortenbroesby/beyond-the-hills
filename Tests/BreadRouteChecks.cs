@@ -14,7 +14,7 @@ static class BreadRouteChecks
     {
         var t=new Town { GrainSeeds=0 };
         t.SetStock(Good.Bread,0);
-        t.Sites.Add(new Site {Kind=Kind.Farm,X=-5,Z=-5,Complete=true,Beds=new[]{Site.Ripe,0}});
+        t.Sites.Add(new Site {Kind=Kind.Farm,X=-5,Z=-5,Complete=true,Field=new[]{new CropSquare(-5,-3){Tilled=true}},Beds=new[]{Site.Ripe}});
         t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true});
         t.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=-5,Complete=true});
         if(post)
@@ -326,7 +326,7 @@ static class BreadRouteChecks
         foreach(bool post in new[]{false,true})
         {
             var t=Chain(post);
-            Until(t,()=>t.Carried(Good.Grain)>0);
+            Until(t,()=>t.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
             t.Suspend(1);
             Check(t.Workers.Any(w=>w.SiteIndex==2 && w.Cargo==Good.Grain && (!post || w.HaulTrip==1)),"Grain goes directly to mill");
             t=Copy(t);
@@ -358,7 +358,7 @@ static class BreadRouteChecks
         Check(booked.Demolish(1) && booked.GrainSeeds==1 && booked.Reserved(Good.Grain)==1,"Recover uncollected harvest once");
 
         var loaded=Chain(true);
-        Until(loaded,()=>loaded.Carried(Good.Grain)>0);
+        Until(loaded,()=>loaded.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
         loaded=Copy(loaded);
         Check(loaded.ValidBreadRoutes() && loaded.ValidHauling(),"Restore loaded post trip");
         var delivered=Copy(loaded);
@@ -383,7 +383,7 @@ static class BreadRouteChecks
 
         var remote=Chain(false);
         remote.Sites[2].X=15;
-        Until(remote,()=>remote.Carried(Good.Grain)>0);
+        Until(remote,()=>remote.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
         remote.Suspend(1);
         Until(remote,()=>remote.Available(Good.Grain)==1);
         Check(remote.Sites[2].Stores[(int)Good.Grain]==0,"Do not route through a missing bridge");
@@ -404,7 +404,7 @@ static class BreadRouteChecks
             var t=Chain(false);
             t.Trees.Clear();
             if(paved) Check(t.BuildRoad(-5,-4,0,-4),"Road between gates");
-            Until(t,()=>t.Carried(Good.Grain)>0);
+            Until(t,()=>t.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
             int start=t.DayTick;
             Until(t,()=>t.Sites[2].Stores[(int)Good.Grain]==1);
             return t.DayTick-start;
@@ -416,7 +416,7 @@ static class BreadRouteChecks
         full.Workers[2].Task=Work.Sleeping;
         full.Workers[1].Chest[0]=new PackSlot {Good=Good.Flour,Count=1};
         full.SetStock(Good.Grain,full.SpaceFor(Good.Grain));
-        Until(full,()=>full.Carried(Good.Grain)>0);
+        Until(full,()=>full.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
         Check(full.Workers.Any(w=>w.Task==Work.DeliverFood && w.Cargo==Good.Grain),"Empty local input works with a full hall");
         Until(full,()=>full.Sites[2].Stores[(int)Good.Grain]==1);
         Check(full.Workers[1].Chest[0].Count==1 && full.Carried(Good.Flour)==0,"Leave private flour alone");

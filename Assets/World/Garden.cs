@@ -6,8 +6,6 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        const int Cells=Town.GardenSide;
-        const int Stride=Cells+1;
         const float Width=1f/Town.Subdivisions;
         readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,MeshFilter)>();
         readonly Mesh[,] crops=new Mesh[(int)Crop.Herbs+1,3];
@@ -27,7 +25,7 @@ namespace Hills
         Material guide,placementGuide;
         Mesh lattice;
         GridFootprint guideBounds;
-        readonly Vector3[] nodes = new Vector3[Stride*Stride];
+        Vector3[] nodes;
 
         static Vector2Int Tile(int gx,int gz) => new Vector2Int(Town.Parent(gx),Town.Parent(gz));
 
@@ -266,51 +264,66 @@ namespace Hills
         }
 
         // Subdivide the ground mesh only so the single outline follows elevation.
-        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1)
+        public void FarmRange(Site farm)
         {
-            if (!gardenGrid)
+            int left=Mathf.Max(-town.MapRadius,farm.GateX-Town.FieldRange);
+            int bottom=Mathf.Max(-town.MapRadius,farm.GateZ-Town.FieldRange);
+            int width=Mathf.Min(town.MapMaxCoord,farm.GateX+Town.FieldRange)-left+1;
+            int height=Mathf.Min(town.MapMaxCoord,farm.GateZ+Town.FieldRange)-bottom+1;
+            const int scale=Town.Subdivisions;
+            GuideArea(new GridFootprint(left*scale,bottom*scale,width*scale,height*scale),true,true,range:true);
+        }
+
+        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1,bool range=false)
+        {
+            int cells=range ? 2*(Town.FieldRange*2+1) : Town.GardenSide;
+            int stride=cells+1;
+            if (!gardenGrid || nodes.Length!=stride*stride)
             {
-                lattice=Keep(new Mesh {name="Garden lattice"});
+                if(!lattice) lattice=Keep(new Mesh {name="Garden lattice"});
+                else lattice.Clear();
+                nodes=new Vector3[stride*stride];
                 var uv=new Vector2[nodes.Length];
-                var indices=new int[Cells*Cells*6];
-                for(int j=0;j<=Cells;j++)
-                    for(int i=0;i<=Cells;i++)
+                var indices=new int[cells*cells*6];
+                for(int j=0;j<=cells;j++)
+                    for(int i=0;i<=cells;i++)
                     {
-                        int n=j*Stride+i;
-                        uv[n]=new Vector2((float)i/Cells,(float)j/Cells);
-                        if(i==Cells || j==Cells) continue;
-                        int k=(Cells*j+i)*6;
-                        indices[k]=n; indices[k+1]=n+1; indices[k+2]=n+Stride;
-                        indices[k+3]=n+1; indices[k+4]=n+Stride+1; indices[k+5]=n+Stride;
+                        int n=j*stride+i;
+                        uv[n]=new Vector2((float)i/cells,(float)j/cells);
+                        if(i==cells || j==cells) continue;
+                        int k=(cells*j+i)*6;
+                        indices[k]=n; indices[k+1]=n+1; indices[k+2]=n+stride;
+                        indices[k+3]=n+1; indices[k+4]=n+stride+1; indices[k+5]=n+stride;
                     }
                 lattice.vertices=nodes;
                 lattice.uv=uv;
                 lattice.triangles=indices;
-                gardenGrid=Draw("Garden lattice",lattice,Guide);
-                gardenGrid.enabled=false;
+                if(!gardenGrid) gardenGrid=Draw("Garden lattice",lattice,Guide);
+                guideBounds=default;
             }
             // Depth-test a valid yard so its rim never crosses the model. Blocked sites
             // and other tools still need their outline over obstructions.
-            if(facing>=0 && valid && !placementGuide)
+            if((range || facing>=0) && valid && !placementGuide)
             {
                 placementGuide=Keep(new Material(Guide));
                 placementGuide.SetInt("_DepthTest",(int)UnityEngine.Rendering.CompareFunction.LessEqual);
             }
-            gardenGrid.sharedMaterial=facing>=0 && valid ? placementGuide : Guide;
-            if (!gardenGrid.enabled || area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width || area.Height!=guideBounds.Height)
+            gardenGrid.sharedMaterial=(range || facing>=0) && valid ? placementGuide : Guide;
+            if (area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width || area.Height!=guideBounds.Height)
             {
                 guideBounds=area;
-                float step=area.Width*Width/Cells;
-                for(int j=0;j<=Cells;j++)
-                    for(int i=0;i<=Cells;i++)
-                        nodes[j*Stride+i]=Ground(area.GX*Width-.5f+i*step,area.GZ*Width-.5f+j*area.Height*Width/Cells);
+                float step=area.Width*Width/cells;
+                for(int j=0;j<=cells;j++)
+                    for(int i=0;i<=cells;i++)
+                        nodes[j*stride+i]=Ground(area.GX*Width-.5f+i*step,area.GZ*Width-.5f+j*area.Height*Width/cells);
                 lattice.vertices=nodes;
                 lattice.RecalculateBounds();
-                gardenGrid.enabled=true;
             }
+            gardenGrid.enabled=true;
             props.Clear();
             props.SetFloat("_Invalid",valid || growing ? 0 : 1);
             props.SetFloat("_Growing",growing ? 1 : 0);
+            if(range) props.SetVector("_Range",new Vector4(area.Width/Town.Subdivisions,area.Height/Town.Subdivisions,0,0));
             int frontCells=((facing&1)==0 ? area.Width : area.Height)/Town.Subdivisions;
             // Even frontages put the door half a cell to the right of centre.
             props.SetVector("_Gate",facing<0 ? Vector4.zero :

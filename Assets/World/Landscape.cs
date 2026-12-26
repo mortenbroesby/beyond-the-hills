@@ -24,7 +24,8 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<(int building,int beds,CropSquare[] field)> stages = new();
+        readonly List<(int building,CropSquare[] field)> stages = new();
+        readonly List<FieldView> fields=new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
         // and moisture meet at irregular edges, with no tile boundaries.
@@ -552,6 +553,7 @@ namespace Hills
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
                 stages.RemoveAt(last);
+                fields.RemoveAt(last);
                 cranks.RemoveAt(last);
             }
             for (int i=0;i<town.Sites.Count;i++)
@@ -572,23 +574,25 @@ namespace Hills
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
                 if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
-                int beds=0;
-                if(site.Kind==Kind.Farm && site.Complete)
-                    for(int bed=0;bed<site.Beds.Length;bed++)
-                        beds|=FieldStage(site,bed)<<(bed*3);
-                var appearance=(key,beds,site.Field);
+                var appearance=(key,site.Field);
                 if (i<houses.Count)
                 {
-                    if (stages[i]==appearance && houses[i].position==Ground(x,z)) continue;
+                    if (stages[i]==appearance && houses[i].position==Ground(x,z))
+                    {
+                        if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
+                        continue;
+                    }
                     houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
-                else { houses.Add(null); stages.Add(default); cranks.Add(0); }
+                else { houses.Add(null); fields.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
                 houses[i]=town.SoloJourney ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;
+                if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                 if(site.Motor && site.Complete && site.Kind==Kind.Sawmill) FitMotor(houses[i]);
                 if(site.Kind==Kind.School && site.Complete)
                 {

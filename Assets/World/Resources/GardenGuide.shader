@@ -10,10 +10,17 @@ Shader "Valley/GardenGuide" {
  #pragma fragment frag
  #include "Valley.cginc"
  float _Invalid, _Growing;
+ float4 _Range;
  float4 frag(v2f_img i):SV_Target {
     float3 cream=float3(1,.97,.78);
     float2 inset=min(i.uv,1-i.uv)/max(fwidth(i.uv),.0001);
     float edge=min(inset.x,inset.y);
+    if(_Range.x>0) {
+        float2 tile=i.uv*_Range.xy;
+        float2 lines=abs(frac(tile+.5)-.5)/max(fwidth(tile),.0001);
+        float grid=1-smoothstep(.15,.85,min(lines.x,lines.y));
+        return float4(displayColor(float3(.78,1,.54)),lerp(.88,.045+.26*grid,smoothstep(1,2.5,edge)));
+    }
     // An ivory rim on a dark keyline survives both grass and pale paths.
     // Broken red edges distinguish a blocked target without relying on hue.
     float2 uv=min(i.uv,1-i.uv);

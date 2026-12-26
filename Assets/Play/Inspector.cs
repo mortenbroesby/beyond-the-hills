@@ -283,7 +283,7 @@ namespace Hills
             {
                 foreach(var worker in town.Workers)
                 {
-                    if(worker.SiteIndex!=site || worker.Task is not (Work.Sow or Work.TendField or Work.Harvest)) continue;
+                    if(worker.SiteIndex!=site || worker.Task is not (Work.Till or Work.Sow or Work.TendField or Work.Harvest)) continue;
                     bool cutting=worker.Task==Work.Harvest;
                     var next=town.HutWorker(s,cutting);
                     if(next!=null && next!=worker) activity+="\nNext "+(cutting?"harvest":"farm trip")+" · "+next.Name;
@@ -350,10 +350,10 @@ namespace Hills
             }
             if(editingField && s.Kind==Kind.Farm && s.Complete)
             {
-                int barley=s.SowBarley ? 2 : 0;
+                int barley=0;
                 foreach(var plot in s.Field) if(plot.Barley) barley++;
                 Heading($"Fields · {s.Beds.Length} plots",$"Wheat {s.Beds.Length-barley} · Barley {barley}\n"+
-                    (s.Field.Length==Town.FieldLimit ? "All squares in use" : "Pick a crop to paint"),19);
+                    "Pick a crop to paint",19);
                 FieldOrders(s,x,y);
                 return;
             }

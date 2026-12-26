@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -112,6 +112,10 @@ namespace Hills
                     break;
                 case MapCommand.DoneFields: editingField=false; break;
                 case MapCommand.Sow: s.SowFirst=!s.SowFirst; break;
+                case MapCommand.FarmCrew:
+                    if(town.SetFarmCrew(site,s.FieldCrew%Town.MaxFarmCrew+1))
+                        Notice($"Crew limit {s.FieldCrew} · Current jobs finish");
+                    break;
                 case MapCommand.FarmStaff: staffingFarm=true; break;
                 case MapCommand.WorkshopStaff: staffingWorkshop=true; break;
                 case MapCommand.Biscuits: if(town.Recipe) town.BakeBiscuits=!town.BakeBiscuits; break;

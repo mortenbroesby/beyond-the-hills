@@ -379,7 +379,7 @@ namespace Hills
                 case Kind.Blacksmith:
                     racks.Add(new Rack { House=house, Site=site });
                     break;
-                case Kind.Farm: FieldRows(house,site); AddShelf(house,site,false); break;
+                case Kind.Farm: AddShelf(house,site,false); break;
                 case Kind.Hall:
                     if(town.SquareOpen) SquareFittings(house);
                     if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
