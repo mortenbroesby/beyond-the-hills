@@ -14,6 +14,33 @@ if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+{
+    var t=new Town();
+    SeedResearch(t,Study.Sawing);
+    for(int facing=0;facing<4;facing++)
+    {
+        var warehouseGround=Town.Yard(-8,0,Kind.Warehouse,facing);
+        var body=Town.Body(-8,0,facing,Kind.Warehouse);
+        var step=Town.StepArea(Town.GateX(-8,facing,Kind.Warehouse),Town.GateZ(0,facing,Kind.Warehouse));
+        Check(warehouseGround.Width==8 && warehouseGround.Height==8 && body.Width*body.Height==48 &&
+            warehouseGround.Overlaps(step) && !body.Overlaps(step) && t.CanPlace(Kind.Warehouse,-8,0,facing),
+            "Each turn leaves four cells open at the warehouse entrance");
+    }
+    Check(t.LevelYard(-21,0) && !t.LevelYard(-21,0,Kind.Warehouse) &&
+        t.LevelYard(-21,0,Kind.Warehouse,2),"Slope on the extra edge turns with the yard");
+    var walker=t.Workers[0];
+    var start=(walker.X,walker.Z);
+    (walker.X,walker.Z)=(-10,-2);
+    Check(!t.CanPlace(Kind.Warehouse,-8,0) && t.CanPlace(Kind.Warehouse,-8,0,2),
+        "Keep a worker on the outer corner safe");
+    (walker.X,walker.Z)=start;
+    Check(t.BuildRoad(-10,-2,-10,-1),"Prepare road along west boundary");
+    Check(!t.CanPlace(Kind.Warehouse,-8,0,0) && t.CanPlace(Kind.Warehouse,-8,0,2),
+        "Rotating the four-cell yard clears the western road");
+    Check(t.Place(Kind.Warehouse,-8,0,2) && !t.CanRoad(-6,2) && t.CanRoad(-6,-1),
+        "Warehouse blocks far corner but keeps the entire frontage open");
+    Check(!t.CanPlace(Kind.Cottage,-8,3),"Keep neighbouring yards out of warehouse");
+}
 JourneyChecks.Run();
 FoundingWorkChecks.Run();
 InvitationChecks.Run();

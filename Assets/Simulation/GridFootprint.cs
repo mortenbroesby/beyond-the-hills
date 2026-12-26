@@ -40,15 +40,29 @@ namespace Hills
 
         public static GridFootprint StepArea(int x, int z) =>
             new GridFootprint(x * Subdivisions, z * Subdivisions, Subdivisions, Subdivisions);
-        public static GridFootprint Yard(int x, int z) =>
-            new GridFootprint((x - Parcel / 2) * Subdivisions, (z - Parcel / 2) * Subdivisions, GardenSide, GardenSide);
-        // Quarter turns about the centre. Positive world yaw turns +grid Z toward -grid X.
-        public static int GateX(int x,int facing) => facing==1 ? x-1 : facing==3 ? x+1 : x;
-        public static int GateZ(int z,int facing) => facing==0 ? z+1 : facing==2 ? z-1 : z;
+        public static (int Width,int Depth) Dimensions(Kind kind) =>
+            kind==Kind.Warehouse ? (4,4) : (Parcel,Parcel);
 
-        public static GridFootprint Body(int x, int z, int facing=0)
+        // The extra cell of an even span starts to the left or behind the anchor.
+        // Rotate those offsets with the entrance so four turns restore the same cells.
+        public static GridFootprint Yard(int x,int z,Kind kind=Kind.Hall,int facing=0)
         {
-            var yard = Yard(x, z);
+            var (width,depth)=Dimensions(kind);
+            if((facing&1)!=0) (width,depth)=(depth,width);
+            int left=facing==1 || facing==2 ? (width-1)/2 : width/2;
+            int back=facing>=2 ? (depth-1)/2 : depth/2;
+            return new GridFootprint((x-left)*Subdivisions,(z-back)*Subdivisions,
+                width*Subdivisions,depth*Subdivisions);
+        }
+
+        public static int GateX(int x,int facing,Kind kind=Kind.Hall) =>
+            x+(facing==1 ? -1 : facing==3 ? 1 : 0)*((Dimensions(kind).Depth-1)/2);
+        public static int GateZ(int z,int facing,Kind kind=Kind.Hall) =>
+            z+(facing==2 ? -1 : facing==0 ? 1 : 0)*((Dimensions(kind).Depth-1)/2);
+
+        public static GridFootprint Body(int x,int z,int facing=0,Kind kind=Kind.Hall)
+        {
+            var yard=Yard(x,z,kind,facing);
             // The entire row on the gate side remains open for walking and roads.
             return (facing & 1)==0
                 ? new GridFootprint(yard.GX, yard.GZ+(facing==2 ? Subdivisions : 0), yard.Width, yard.Height-Subdivisions)
@@ -88,8 +102,8 @@ namespace Hills
         {
             if(TemporaryFire && ground.Overlaps(Yard(FireX,FireZ)) ||
                 BuildingStop && ground.Overlaps(Yard(BuildX,BuildZ))) return false;
-            foreach(var site in Sites) if(ground.Overlaps(Yard(site.X,site.Z))) return false;
-            foreach(var shell in Dismantling) if(ground.Overlaps(Yard(shell.X,shell.Z))) return false;
+            foreach(var site in Sites) if(ground.Overlaps(Yard(site.X,site.Z,site.Kind,site.Facing))) return false;
+            foreach(var shell in Dismantling) if(ground.Overlaps(Yard(shell.X,shell.Z,shell.Kind,shell.Facing))) return false;
             return !PlotIn(ground) && !PatchIn(ground);
         }
 
@@ -107,13 +121,13 @@ namespace Hills
             if(index<Sites.Count)
             {
                 var s=Sites[index];
-                return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z,s.Facing);
+                return yard ? Yard(s.X,s.Z,s.Kind,s.Facing) : Body(s.X,s.Z,s.Facing,s.Kind);
             }
             index-=Sites.Count;
             if(index<Dismantling.Count)
             {
                 var d=Dismantling[index];
-                return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
+                return yard ? Yard(d.X,d.Z,d.Kind,d.Facing) : Body(d.X,d.Z,d.Facing,d.Kind);
             }
             index-=Dismantling.Count;
             if(TemporaryFire)

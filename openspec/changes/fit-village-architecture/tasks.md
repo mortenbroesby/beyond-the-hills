@@ -1,6 +1,6 @@
 ## 1. Foundations
 - [x] 1.1 Verify multi-load dispatch, staging, labour, costs and Liv affordability using the warehouse.
-- [ ] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
+- [x] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
 - [ ] 1.3 Verify supplier reserves, construction stages and Liv opening under approved costs.
 ## 2. Cottages
 - [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
@@ -18,3 +18,7 @@
 The new warehouse price assertion failed before implementation. `dotnet run --project Tests -c Release` passed including Liv redirecting a short warehouse to timber, six deliveries, tool loans and crew handoff. Locked restore and `dotnet run --project Tools/SimulationProperties -c Release --no-restore` passed 680 checks. Production generation check and four catalog tests passed.
 
 Unity 6000.3.31f1 ValleyBuild.Mac and `-valleyScenario crew` passed at 390×844 and 844×390. BuildOrder shows 0/4 and 0/2. The scenario saves and restores a job longer than 360 ticks and finishes with 288 slots. The editor reported an existing TagManager parse warning. Full player integration and physical phone tests remain open. Next verify actual ground and clearance.
+
+### 1.2 evidence
+
+The old yard accepted an overlapping road. Release Tests now cover four turns of a 4×4 warehouse, a slope and a worker in the fourth row, road clearance and neighbour collision. All 680 generated checks passed. Unity Mac `orientation` and `crew` passed at 390×844 and 844×390. Reviewed WarehousePlan captures for the rim, gate, costs and controls. A tap on the rotated far corner resolves to the saved entrance. The warehouse still uses its earlier model pending milestone 4. Next check the timber opening before increasing the supplier bill.
