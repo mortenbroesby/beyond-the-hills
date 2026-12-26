@@ -298,10 +298,15 @@ namespace Hills
         {
             if(room==null || !AtDoor(room.House) || room.House.Kind!=Kind.Cottage ||
                 cell<0 || cell>=room.Cells || room.House.Floor[cell]!=Furnishing.Bed) return false;
+            RestUntilMorning();
+            return true;
+        }
+
+        void RestUntilMorning()
+        {
             int wakeDay=WakeToday ? Day : Day+1;
             int wakeTick=(WakeHour-3)*(DaySeconds*20/24);
             while(Day<wakeDay || DayTick<wakeTick) Tick(.05f);
-            return true;
         }
 
         public bool AtGate(Site house)

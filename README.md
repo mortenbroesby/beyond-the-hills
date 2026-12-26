@@ -32,11 +32,16 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the dif
 
 ### Find a home in River Meadow
 
+[Arrival](captures/Trail/MeadowArrival.jpg) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Trail/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Trail/Together.jpg)
+
 Choose **Play → River Meadow → Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Stop near a spot you like and select **Choose a site**. Tap nearby ground to adjust the preview. **Cancel** leaves the ground untouched. **Pitch camp** puts down supplies at the chosen site. Walk away and use **Walk home** to return, or **Pack up** nearby to try another clearing. Use **Settings** to save and return to the title.
+Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
-This first [founding trial](finding-a-home.md) covers walking and moving camp. The horse, cart, campfire and invitations are planned. Choose **Start in Village** for existing production, tools and mayor controls.
+- **Campfire → Light fire** spends a log on a temporary stop. **Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Cut fir** to walk to a mature fir and replace your log.
+- **Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
+
+Tap Runa’s portrait to find her again. **Settings** saves your progress. The guests’ chores are visual. Choose **Start in Village** for production, workforce management and the mayor.
 
 ### Reading the sky clock
 
@@ -751,7 +756,7 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For the solo start, append `-valleyScenario meadow` to test arrival, cancel, placement, restore, packing up and a return to the ordinary builder start.
+For the solo start, append `-valleyScenario meadow` to follow Runa from a temporary stop through fishing, cooking, a favour, building, invitation and recovery.
 
 For a focused check, append `-valleyScenario population` (eight arrivals, full supper, recovery and both roster pages), `-valleyScenario square` (five cottages, invitation, personal welcome, restore and supper for nine), `-valleyScenario orders` (workshop preferences, targets and restore), `-valleyScenario trade-shift` (fishing, timber, quarry, building and forge handoffs), `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (combat, treasure and return), `-valleyScenario warden-pass` (no-kill approach and saved challenge), `-valleyScenario mayor` (setup choices, both mayor handoffs, restore and supper comparison), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 

@@ -245,7 +245,8 @@ namespace Hills
             {
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
                 bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=2;
-                bool show=!approach && (town.Bank(x,z) || !town.Occupied(area));
+                bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
+                bool show=!approach && !framing && (town.Bank(x,z) || !town.Occupied(area));
                 // The camera looks along (+x,-z). Check the ground behind the
                 // trunk too, so a crown cannot cover a path, yard or garden.
                 if(tree)
@@ -517,7 +518,7 @@ namespace Hills
                 if(i==0 && town.SquareOpen) key|=1<<25;
                 if(i==0 && town.VisitorWaiting) key|=(town.WaitingFace+1)<<26;
                 if(site.Furnished) key|=1<<18;
-                bool crates=i==0 && (!site.Complete || town.Overflow>0);
+                bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
                 if (!site.Complete && site.Planks>0) key|=256;
                 if (!site.Complete) key|=site.Stones<<9;
@@ -535,7 +536,7 @@ namespace Hills
                 else { houses.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
-                houses[i]=Structure(site.Kind,x,z,stage,site.Facing);
+                houses[i]=town.SoloJourney ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
                 cranks[i]=0;
                 Outfit(houses[i],site);
                 if(site.Kind==Kind.School && site.Complete)

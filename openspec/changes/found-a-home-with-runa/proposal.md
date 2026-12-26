@@ -6,7 +6,7 @@
 
 Today the player chooses who builds, but the valley already decides where home is. Even the unfinished supply camp occupies the future hall site. A field full of waiting workers makes the settlement feel established before the player has taken a step.
 
-Give the first journey a satisfying end of its own. Arrive with a horse and cart, look for a place to live, stop overnight if desired and pitch a founding camp that will still be there tomorrow. A player who loves the first clearing can unpack immediately. A player who changes their mind can pack up again.
+Give the first journey a satisfying end of its own. Arrive alone on foot with an axe and supplies, look for a place to live, stop overnight if desired and pitch a founding camp that will still be there tomorrow. A player who loves the first clearing can unpack immediately. A player who changes their mind can pack up again.
 
 ## What Changes
 
@@ -18,7 +18,7 @@ This planning epic defines [ordered stories and acceptance](tasks.md), [design b
 | Solo alpha · add P0.5–6 | Catch or gather supper, cook it at the fire and visit one independent neighbour for a small favour. All activities are optional. |
 | First settlers · P1 | Build, choose to invite and watch people arrive by cart. The hall comes later. |
 
-No game code, assets, release or change to the live opening accompanies this proposal.
+Following the initial plan, the owner requested an integrated solo trial through P1.1. Runa builds by hand. The first horse and cart arrive with the invited party. See [the updated design](design.md#building-by-hand--owner-clarification-26-december-2026).
 
 ## Impact
 

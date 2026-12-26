@@ -4,13 +4,15 @@
 
 **You should be able to build a civilisation and live a life within it.** Long after the first houses go up, you should be able to point to a bend in the river and remember why you chose it.
 
-Today, even when the hall is unfinished, its place is already chosen. People are waiting there before you have given them a reason to come. We want the first meaningful decision to belong to the player. Where would I like to live?
+In the original village opening, even an unfinished hall has its place chosen. In the [River Meadow trial](README.md#find-a-home-in-river-meadow), the first meaningful decision belongs to the player. Where would I like to live?
+
+**Owner clarification · 26 December 2026.** Runa arrives alone. Everything she needs done, she does herself until she chooses to invite help. The horse and cart come with the settlers. Try an axe, one log and three measures of grain. That gives the builder a quick start and the wanderer a reason to learn how to replace firewood.
 
 ## Two journeys through the same meadow
 
 *These are examples of the intended experience. The people, letters, timings and events are illustrative.*
 
-**The builder.** On the first morning you spot a stretch of level ground between the river and a stand of firs. You can already picture the road to the sawmill. You walk Runa over, check where the entrance would face and unpack. You skip the campfire. Once there is a shelter, you send for help. When the cart comes into view, someone jumps down to unload timber. Another person tends the horse. Soon you can follow a plank from the pile to the frame of the hall.
+**The builder.** On the first morning you spot a stretch of level ground between the river and a stand of firs. You can already picture the road to the sawmill. You walk Runa over, check the ground and choose to build. She raises the shelter by hand. You skip the campfire. Once there is a shelter, you send for help. When the cart comes into view, someone jumps down to unload timber. Another person tends the horse. Soon you can follow a plank from the pile to the frame of the hall.
 
 **The wanderer.** You pass that same spot. At dusk you catch a fish and cook it beside a small fire. In the morning you pack up and follow the water. A nearby innkeeper has lost something on the riverbank. You find it a few days later. The next time you visit, it is hanging above the bar. Eventually you choose the ground just uphill from the inn. You pitch a shelter, put away your things and leave the invitation unanswered. For now you like the quiet.
 
@@ -20,13 +22,13 @@ The builder should never have to complete the wanderer's errands. The wanderer s
 
 | Choice | What changes | What remains open |
 | --- | --- | --- |
-| Travel with Runa, a horse and a supply cart | You can look for water, trees, stone, good soil and space to expand. | Pass any suggested spot. Keep moving for days or weeks. |
-| Light a temporary fire | You can eat, sleep and wake beside the cart. | Pack without claiming land. Skip this step entirely. |
-| Establish a founding camp | Unpack, pitch a shelter and leave belongings somewhere you can return to. | Stay alone, walk away for the day or deliberately pack and relocate. |
+| Arrive alone as Runa | You can look for water, trees, stone, good soil and space to expand. | Pass any suggested spot. Keep moving for days or weeks. |
+| Light a temporary fire | Use a log, cook supper and rest until morning. | Pack without claiming land. Cut another fir for timber or skip this stop entirely. |
+| Establish a founding camp | Choose to settle and build a shelter by hand. Supplies stay there. | Stay alone, walk away for the day or deliberately pack and relocate. |
 | Invite people | A letter gives you control over when others set out. People arrive by cart with supplies and work to do. | Leave the letter unanswered indefinitely. An invitation alone never orders a hall. |
 | Raise the village hall | Construction makes the chosen home permanent. You can watch the work happen. | Decide how much of village life to manage personally. |
 
-A place can be inconvenient and still be yours. If the woods are distant, Runa might say, “We'll have quite a walk for timber.” A clear preview should distinguish that advice from an actual obstruction. Walking onto a spot never spends goods, cuts trees or commits to building. A home can move before the hall goes up. The river, neighbouring properties and discoveries stay where they were.
+A place can be inconvenient and still be yours. If the woods are distant, Runa might say, “We'll have quite a walk for timber.” A clear preview should distinguish that advice from an actual obstruction. Walking onto a spot never spends goods, cuts trees or commits to building. The first invitation trial lets you move before sending for people. Sending commits their destination. The river, neighbouring properties and discoveries stay where they were.
 
 ## A landscape with room to imagine a town
 
@@ -44,7 +46,7 @@ Begin with a sparsely inhabited frontier. Prove one independent property first. 
 >
 > **Send for them** · **I'll write back later**
 
-A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
+A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. In this trial, Marta and Erik bring two sacks of grain and tend camp. Their chores are visual. The full village workforce comes later. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
 
 Later the same inbox could carry a neighbour's request, a merchant's travel plans, a report from an expedition or an invitation to a festival. Handwriting, seals and signatures are ideas for recognising the sender. The first test is simply whether you can defer the decision, find the letter again and send for one party exactly once.
 
@@ -79,8 +81,8 @@ The [ordered tasks](openspec/changes/found-a-home-with-runa/tasks.md) own implem
 
 ## Decisions still to make
 
-- **Arrival.** Start the trial with Runa alone. Companions remain possible later. The trial assumes Runa unpacks a travel cart and settlers bring another. Confirm the cart arrangement before the invitation story.
-- **Commitment.** The trial proposes the pitched shelter as the building required for an invitation. Confirm whether a more substantial building is needed and when hall construction makes the site permanent. P1 proposes that travellers wait and follow a relocated camp.
+- **Starting supplies.** Test whether one log feels right for both journeys. The trial returns the frame when packing a shelter and burns the fuel used for a temporary stop.
+- **Commitment.** The current trial fixes the site on sending the letter. Decide whether to support relocation with invited people before hall construction.
 - **The independent place.** Decide whether it is an inn, who lives there and how much space it needs. Names, dialogue and the repaired mill are examples.
 - **The default opening.** Compare both journeys with the existing village start before replacing it or changing difficulty and mayor choices.
 

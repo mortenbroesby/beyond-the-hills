@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Walk through River Meadow, preview nearby land, pitch camp and move it again. The village walkthrough below follows the ordinary start.
+[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. The village walkthrough below follows the ordinary start.
 
 [Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
@@ -689,7 +689,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Solo Meadow trial](README.md#find-a-home-in-river-meadow) starts without a camp. [Founding](Assets/Simulation/Founding.cs) · Ordinary starts offer [three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Solo Meadow trial](README.md#find-a-home-in-river-meadow) starts without a camp. [Founding](Assets/Simulation/Founding.cs) · [Hand work](Assets/Simulation/FoundingWork.cs) · [Invitation](Assets/Simulation/InvitedParty.cs) · Ordinary starts offer [three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a [direct warden route](openspec/changes/open-warden-pass/tasks.md), [monster warnings and recovery windows](openspec/changes/deepen-cave-counterplay/tasks.md), guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |

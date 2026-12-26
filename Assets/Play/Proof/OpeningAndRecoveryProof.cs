@@ -201,32 +201,100 @@ namespace Hills
                     break;
                 case 3:
                     StartValley(saved);
-                    if(!town.SeekingHome || town.MoveTo(-4,1)!="") throw new Exception("Walk after restore");
-                    Advance(8);
-                    toast="";
+                    if(!town.SeekingHome) throw new Exception("Found a house on arrival");
                     RefreshScreen();
-                    Press("Choose a site");
-                    Shot("MeadowPreview");
+                    Press("Settle here");
+                    Press("Cancel");
+                    Press("Campfire");
+                    Press("Light fire");
+                    Advance(4);
+                    if(!town.TemporaryFire || town.Timber!=0) throw new Exception("Temporary fire");
+                    toast="";
+                    Shot("CookingStop");
                     break;
                 case 4:
-                    Press("Cancel");
-                    if(!town.SeekingHome || target.HasValue) throw new Exception("Cancelled camp");
-                    Press("Choose a site");
-                    Press("Pitch camp");
-                    if(town.SeekingHome || town.Sites[0].X!=-4 || !Save()) throw new Exception("Save chosen home");
+                    RefreshScreen();
+                    Press("Fish");
+                    Advance(20);
+                    if(town.PersonalFish!=1) throw new Exception("Fish for supper");
+                    RefreshScreen();
+                    Press("Walk to camp");
+                    Advance(12);
                     break;
                 case 5:
+                    RefreshScreen();
+                    Press("Cook");
+                    Press("Grill fish");
+                    Press("Make porridge");
+                    Press("Eat porridge · 1");
+                    if(town.GrilledFish!=1 || town.MealsEaten!=1 || !Save()) throw new Exception("Cook by the fire");
+                    Shot("FireMenu");
+                    break;
+                case 6:
                     StartValley(saved);
-                    if(town.SeekingHome || town.Sites[0].X!=-4 || !Personal) throw new Exception("Restore chosen home");
+                    RefreshScreen();
+                    Press("Sleep");
+                    Press("Sleep until morning");
+                    Press("Pack up");
+                    if(town.HasStop || town.Day!=2 || town.Timber!=0) throw new Exception("Breakfast departure");
+                    Press("Cut fir");
+                    Advance(14);
+                    if(town.Timber!=1) throw new Exception("Timber in pack");
+                    break;
+                case 7:
+                    RefreshScreen();
+                    Press("Signe");
+                    Advance(30);
+                    RefreshScreen();
+                    Press("Signe");
+                    Press("I’ll help");
+                    Press("Signe");
+                    Press("Share grilled fish");
+                    Press("Back");
+                    if(!town.SupperShared || !Save()) throw new Exception("A favour for Signe");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(!town.SupperShared || town.MoveTo(-4,1)!="") throw new Exception("Return from Signe");
+                    Advance(20);
+                    RefreshScreen();
+                    Press("Settle here");
+                    Press("Build shelter");
+                    Advance(2);
+                    if(!town.BuildingHome || !Save()) throw new Exception("Save hand construction");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    Advance(5);
+                    if(!town.AtFire || town.SeekingHome || town.InvitationSent || town.Sites[0].X!=-4)
+                        throw new Exception("A home without workers");
                     toast="";
                     Shot("MeadowHome");
                     break;
-                case 6:
+                case 10:
                     RefreshScreen();
-                    Press("Pack up");
-                    if(!town.SeekingHome || !Save()) throw new Exception("Leave home");
+                    Press("Letter");
+                    Shot("Invitation");
                     break;
-                case 7:
+                case 11:
+                    Press("Back");
+                    if(town.InvitationSent) throw new Exception("Reading a letter invited people");
+                    Press("Letter");
+                    Press("Send for them");
+                    Advance(6);
+                    if(!town.InvitationSent || !Save()) throw new Exception("Resume arrival");
+                    Shot("ComingHome");
+                    break;
+                case 12:
+                    StartValley(saved);
+                    Advance(12);
+                    if(!town.PartyArrived || town.CampGrain!=4 || !Save()) throw new Exception("Unload exactly once");
+                    toast="";
+                    Shot("Together");
+                    break;
+                case 13:
+                    StartValley(saved);
+                    if(!town.PartyArrived || town.CampGrain!=4) throw new Exception("Remember guests");
                     ClearScene();
                     Open(Panel.Setup);
                     RefreshScreen();

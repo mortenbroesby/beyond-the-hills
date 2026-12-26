@@ -490,6 +490,7 @@ namespace Hills
                     w.DeltaX = w.X - x;
                     w.DeltaZ = w.Z - z;
                 }
+                if(SoloJourney) { HandWork(); StepInvitation(); }
                 EndShift();
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;

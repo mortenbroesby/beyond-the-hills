@@ -73,7 +73,7 @@ namespace Hills
         }
 
         // A shell has no stock or residents but remains solid until clearance.
-        int SolidCount => Sites.Count+Dismantling.Count;
+        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0);
         GridFootprint SolidArea(int index,bool yard=false)
         {
             if(index<Sites.Count)
@@ -81,6 +81,8 @@ namespace Hills
                 var s=Sites[index];
                 return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z,s.Facing);
             }
+            if(TemporaryFire && index==Sites.Count+Dismantling.Count)
+                return yard ? Yard(FireX,FireZ) : Body(FireX,FireZ);
             var d=Dismantling[index-Sites.Count];
             return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
         }
