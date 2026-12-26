@@ -52,15 +52,15 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Explore as Runa](README.md#find-a-home-in-river-meadow) offers a separate Easy or Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
+Every new game starts [as Runa](README.md#find-a-home-in-river-meadow) in River Meadow on Easy or Normal. Cut timber, cook over a fire or build a shelter by hand. Live independently as long as you like. You can also invite Marta and Erik as soon as the shelter is ready.
 
-[Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
+The [free play](README.md#free-play-and-tutorials) example below follows the early village route. Lessons are optional.
 
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Choose [River Meadow](README.md#first-valley) and choose **I’ll build** or **Appoint mayor** before **Start in Village**. On Normal, an appointed mayor orders the hall using one of three planks. Plan construction, select Marta to inspect her work or tap **Runa** to walk.
+1. Build a shelter, open **Letter** and choose **Send for them**. After unloading, choose **Raise hall** and either **I’ll plan** or **Appoint Marta**. Switch to Village to plan construction or continue walking as Runa.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. The windmill and bakery need four stone between them, so the starting two will only take you halfway.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -113,6 +113,8 @@ The first path tells you where people have already decided to go. The first expe
 ### 01 · What can I do in the first minute?
 
 **Hybrid opening (D)**
+
+**One opening amendment · 26 December 2026.** The owner chose [one continuous game](openspec/changes/start-in-river-meadow/design.md) to avoid splitting play across demos. This supersedes direct Village starts, terrain selection and public trials. Keep Easy and Normal. Only explicit confirmation at the shelter starts the village. No deadline applies. Other maps and preset villages remain development fixtures.
 
 **From shelter to village · 26 December 2026.** The owner wants Runa to do the work herself until she chooses to invite others. In the first invitation trial the guests only tended camp. To make their help useful without fixing the pace, try a separate [hall order](openspec/changes/raise-a-meadow-village/design.md) after they arrive. Spend one plank and put these two people to work at the chosen site. Keep [planning](README.md#leave-someone-in-charge) reversible and [personal control](#decision-27) available. The cart load and timing of the handover are trial choices.
 

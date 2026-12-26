@@ -107,7 +107,7 @@ namespace Hills
         {
             void StartShop()
             {
-                trial=TrialLink("https://example.org/?playtest=joinery");
+                trial=Trial.Joinery;
                 GuestAction("Try joinery");
                 if(!temporary || saved==null || Personal || SelectedSite?.Kind!=Kind.Carpenter ||
                     town.SparePlanks!=1) throw new Exception("Carpenter start");

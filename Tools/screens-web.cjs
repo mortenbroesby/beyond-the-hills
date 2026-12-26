@@ -58,13 +58,23 @@ async function journey(browser,phone) {
     await click(w/2+(phone?168:313)-22,38+24)
     await click(cx,top+26)
     await page.waitForTimeout(1800)
-    await snap('maps')
-    await click(phone?w/2:w/2-265,phone?260:h/2)
     await snap('setup')
-    await click(w/2-(phone?105:145),h/2-113)
-    await click(w/2+75,h/2+36) // Appoint mayor
-    await click(w/2+50,h/2+174)
+    await click(w/2-85,h/2-10) // Easy
+    await click(w/2+50,h/2+112) // Start as Runa
     await page.waitForTimeout(3400)
+    await snap('arrival')
+    await click(w/2+141,h-46) // Tools
+    await click(w/2,h-140) // Settle here
+    await click(w/2+72,h-41) // Build shelter
+    await page.waitForTimeout(8000)
+    await snap('shelter')
+    await click(w/2+45,h-46) // Letter
+    await click(w/2+70,h-42) // Send for them
+    await page.waitForTimeout(20000)
+    await click(w/2+45,h-46) // Raise hall
+    await snap('founding')
+    await click(w/2-90,h-97) // I’ll plan
+    await page.waitForTimeout(20000)
     await snap('resident')
     // Check the lettering independently of hover and the animated world.
     const lettering=sourceImage=>page.evaluate(async source=>{

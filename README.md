@@ -28,13 +28,13 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 Tap the brass cog and choose **Rotate left** or **Rotate right** to turn the camera and return to play. Use **Q / E** on a keyboard. The same controls turn an interior without changing the outside view. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start in Village** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
+Every new game begins with Runa in River Meadow. Live independently for as long as you like, or build a shelter right away and invite Marta and Erik. **Continue** restores either path. Starting a new valley replaces the old save.
 
 ### Find a home in River Meadow
 
 [Arrival](captures/HybridFjord/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
-Choose **Play → River Meadow → Easy or Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
+Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
 Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
@@ -44,11 +44,11 @@ Runa starts alone with an axe, one log and three grain. The two choices in [the 
 - At the shelter after unloading, **Raise hall** shows [the offer](captures/Community/HallChoice.jpg). **Back** keeps life at camp. **I’ll plan** or **Appoint Marta** starts [construction](captures/Community/HallWork.jpg) and puts the cart’s three planks, two stone and two loaves into village use. Marta and Erik need one plank for the hall. Use the other two for [a woodcutter and sawmill](captures/Community/NewVillage.jpg) so they can make more.
 - You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Tools → Signe** lets you finish her favour.
 
-On the solo trail, use **Tools → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
+On the solo trail, use **Tools → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress.
 
 ### Meet your neighbours
 
-In **Explore as Runa · Alpha**, finish the hall and open **Tools → Inbox → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
+As Runa, finish the hall and open **Tools → Inbox → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
 
 - [Marta](captures/Friends/Marta.jpg) likes woodland paths at 10:00. [Erik](captures/Friends/Erik.jpg) prefers woodworking at 15:00. Other neighbours enjoy fresh bread or kitchen gardens. The hour is a preference. Work comes first.
 - **Walk over** brings Runa to a resting neighbour. Choose **Say hello** nearby. They remember one conversation with Runa per day. **Follow** moves the camera and leaves Runa where she is.
@@ -61,7 +61,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-In **Explore as Runa · Alpha**, tap the envelope beside the brass cog to open **Inbox**. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
+As Runa, tap the envelope beside the brass cog to open **Inbox**. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -91,7 +91,7 @@ Tap the meters to open **Runa’s day** and see named values. The drop means hea
 
 [The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [Upstream](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)
 
-In **Explore as Runa · Alpha**, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Mill story** on the trail or **Tools → Mill story** as Runa in the village. You can leave the story at any point to build your own home.
+As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Mill story** on the trail or **Tools → Mill story** as Runa in the village. You can leave the story at any point to build your own home.
 
 1. Deliver the letter to Nils. Follow the river and lift the wheel hub from the bank. Walking there leaves it untouched.
 2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
@@ -106,13 +106,13 @@ The sky clock follows you from [the trail](captures/HybridFjord/TrailInn.png) to
 
 Tap the clock as Runa or in Village, then **Seasons**. The [outlook](captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
 
-New valleys start with **14 · Standard** selected. A season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. Choose **7 · Short trial** during setup for seven days per season in year one. Winter then starts on day 22 and spring returns on day 29. Year two and all later years have 14-day seasons. This choice stays with the valley when you reload.
+A season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57.
 
  Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
 In autumn and winter, **Village overview** shows [what is short](captures/Economy/WinterWarning.png) over the next three suppers or until spring, whichever comes first. If the very next meal is short, Food options takes priority. Otherwise tap **Readiness** to see how far your food and firewood will go. In-transit goods count when delivered.
 
-[Try winter](https://beyond-the-hills.vercel.app/?playtest=winter) opens a temporary Normal meadow on the last autumn morning with heating on. The village has four suppers in store but lacks four logs for [the first two fires](captures/Economy/FirstFires.png). Open **Readiness → Winter fires → Assign 1 shared hauler**. Tap × three times to resume, then check Overview again after delivery. Use **Settings → Exit trial** to compare without a hauler. Your regular valley stays separate.
+**Developer scenario.** Try winter opens a temporary Normal meadow on the last autumn morning with heating on. The village has four suppers in store but lacks four logs for [the first two fires](captures/Economy/FirstFires.png). Open **Readiness → Winter fires → Assign 1 shared hauler**. Tap × three times to resume, then check Overview again after delivery. Use **Settings → Exit trial** to compare without a hauler. Your regular valley stays separate.
 
 Open **Seasons → Readiness**. In spring and summer, **Next 3 suppers** gives you a near-term target. Eight villagers with just the packed first supper need eight more loaves for the next two meals. Tap **Until spring** to see the full forecast. Autumn and winter open on the full forecast. Switch to **Next 3 suppers** while more than three remain. On the [last autumn morning](captures/Economy/AutumnMeals.png) the next three meals include two winter fires. After supper they include three. The heat bar counts winter nights with the heating trial on. The forecast assumes the current population and furnishings stay the same. A loaf can feed two people at one supper. The gap shows the extra loaves and logs you would need if nothing else arrived. The farm estimate assumes each planted bed is tended and harvested once. It adds nothing to stored food.
 
@@ -136,7 +136,7 @@ A shortage pauses the happy work bonus and supper bonuses on Normal and Hard unt
 
 ### Free play and tutorials
 
-Every **Start in Village** game opens in [Village](captures/VillageMorning.png) at 09:00 on Spring 1, even with a mayor. [Portrait view](captures/VillageMorningPhone.png). Tap **Runa** at the top to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
+After raising the hall you can switch between Runa and [Village](captures/VillageMorning.png). Tap **Runa** to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -146,17 +146,9 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 
 ### Difficulty
 
-| Start | Village hall | River | First supper |
-| --- | --- | --- | --- |
-| [Easy](captures/EasyStart.png) | Built | One finished bridge | Packed |
-| [Normal](captures/NormalCamp.png) (default) | Supply camp | No bridges | Packed |
-| [Hard](captures/HardFishing.png) | Supply camp | No bridges | Feed the crew yourself |
+Choose **Easy** for gentler fatigue without harm or **Normal** (default) for the full effects of food, work and rest. Both begin with an axe, one log and three grain. You choose where and when to settle.
 
 Each valley has one [village hall](captures/LongHall/Front.png) at camp. Select it in [Village](captures/LongHall/Village.png) or [as Runa](captures/LongHall/Runa.png) to see the same model as in Build.
-
-On Normal and Hard, Liv can organise the hall while you explore [the camp](captures/PortraitCamp.png). Choose **Build → Build at camp** to start sooner, or choose **I’ll build** to stay at camp as long as you like. A worker spends one of your three planks to [raise the hall](captures/RaisingHall.png) at the marked camp. The remaining two planks get the woodcutter and sawmill started. As Runa, you can leave camp straight away. A worker brings the plank and builds while you walk, gather or fish.
-
-On Hard, try [fishing](#fishing-for-supper) while the mayor plans construction. In Village, order the woodcutter and sawmill as soon as the hall opens. Build the [House of Learning](#village-knowledge) next. Assign a scholar immediately, finish Workshop practice and order two fisher huts near the river before supper. A missed meal affects happiness as usual. The map bonuses stay the same at every difficulty.
 
 ### Crews and storage
 
@@ -198,7 +190,7 @@ Try giving the windmill **Work first** and the bakery [**Haul first**](captures/
 
 ### Where did the bread go?
 
-Try [bakery A](https://beyond-the-hills.vercel.app/?playtest=bread-a) and [bakery B](https://beyond-the-hills.vercel.app/?playtest=bread-b). Each temporary valley has eight diners and four loaves. Can you feed everyone twice? Returning to the title restores your regular valley.
+**Developer scenario.** Try bakery A and bakery B. Each temporary valley has eight diners and four loaves. Can you feed everyone twice? Returning to the title restores your regular valley.
 
 When shared stores cover exactly one supper, **Overview** estimates how many more loaves would cover the following meal for the same diners. It counts food already in store. With one supper or less, tap the named bakery delay to inspect today's supply chain. Opening it leaves orders unchanged.
 
@@ -240,6 +232,8 @@ On Pine Steps a single cutter delivered 12 stones from the nearby ridge against 
 After the bonus runs out, ordinary cutting continues. Rebuilding keeps the same remaining reserve. Runa’s underground ore is separate.
 
 ### Map trade-offs
+
+Only River Meadow is playable from the title. The other presets remain available for development.
 
 | Valley | What helps | What to plan around |
 | --- | --- | --- |
@@ -331,7 +325,7 @@ The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive 
 
 ### Great Stave Hall
 
-[Try the opening](https://beyond-the-hills.vercel.app/?playtest=hall) in a temporary autumn village. The [board](captures/Economy/OpeningChoice.png) shows one missing stone and the reason Quarry #7 stopped. Choose one route.
+**Developer scenario.** Try the opening in a temporary autumn village. The [board](captures/Economy/OpeningChoice.png) shows one missing stone and the reason Quarry #7 stopped. Choose one route.
 
 - **View orders → Auto target** resumes quarry work. Keep both spare planks and wait for stone to reach the hall.
 - **Review offers → Offer 2 planks for 1 stone** leaves the quarry target alone. Close the trading post to start the 24-second wait at 1×.
@@ -369,7 +363,7 @@ The hut holds the harvest. A hauler collects [waiting baskets](captures/HutPicku
 
 ### Build a crossing
 
-[Try crossing](https://beyond-the-hills.vercel.app/?playtest=crossing) starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
+**Developer scenario.** Try crossing starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
 
 1. Choose **Plan bridge → Build bridge**. Wait for the worker, then **Send hero** to Singing trees. The bridge costs one spare plank and the trip costs one loaf.
 2. Wait for Runa to return. [View study](captures/Economy/AtlasNotes.png) in the map header opens River crafts. Choose **Assign a villager**. The scholar has to reach school and spend 48 seconds studying at 1×.
@@ -483,7 +477,7 @@ Build the square at the hall. In Village, open **Meals and homes → Families �
 
 An empty bed can stay empty even when everyone has supper. The [square](captures/Economy/DawnGap.png) checks again at dawn. With 20 people and only bread, tonight takes 10 loaves. A guest needs another 11 left in storage for 21 diners. A bakery on Auto aims for 20. If every active bakery aims too low, open [View bakery orders](captures/Economy/RaiseTarget.png) in Growth. Press **+** to raise Auto from 20 to 32. Check flour and deliveries in **Bread report**. Once someone is waiting, you can welcome them with one bed and one stored supper for the larger village.
 
-[Try a guest on Stone Crown](https://beyond-the-hills.vercel.app/?playtest=guest). This temporary village has [28 neighbours and 20 loaves](captures/Economy/GuestStock.png). Tonight takes 14. A visitor needs 15 left at dawn. The nine-loaf gap takes five flour to bake from scratch, yielding ten loaves. The forecast counts only food in public stores. Work in progress and deliveries can change it.
+**Developer scenario.** Try a guest on Stone Crown. This temporary village has [28 neighbours and 20 loaves](captures/Economy/GuestStock.png). Tonight takes 14. A visitor needs 15 left at dawn. The nine-loaf gap takes five flour to bake from scratch, yielding ten loaves. The forecast counts only food in public stores. Work in progress and deliveries can change it.
 
 Compare two runs. First leave Auto alone. Then restart the trial and use **View bakery orders → +** to set 32. Let time run until dawn, about a minute at 3×. Reopen **Meals and homes → Families → Growth**. While bread is short and the target is high enough, [Trace Bakery](captures/Economy/TraceGuest.png) shows the chosen oven’s last recorded activity. When a visitor arrives, **Review guest at square** opens the [invitation](captures/Economy/Arrival.png). Only **Welcome** adds the neighbour. Your usual checkpoint is separate.
 
@@ -496,7 +490,7 @@ Compare two runs. First leave Auto alone. Then restart the trial and use **View 
 | 24 | Handcarts · 72 s | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
 | 32 | Hospitality · 168 s | Furnish a tavern and invite two free neighbours to share one spare loaf. Guests get a work bonus until supper. Runa can lead a toast. |
 
-[Try expansion on Stone Crown](https://beyond-the-hills.vercel.app/?playtest=space). Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about a minute at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
+**Developer scenario.** Try expansion on Stone Crown. Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about a minute at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
 
 A [crossing](captures/Economy/CottageBridge.png) lets the mayor look for homes across the river. Each cottage still needs discovered, level ground and clear access. If the far bank is already open or there is no suitable crossing, explore for more ground or use a carpenter to fit bunks.
 
@@ -506,7 +500,7 @@ Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 b
 
 ### Family growth trial
 
-[Try a household just before dawn](https://beyond-the-hills.vercel.app/?playtest=family). Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 18 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
+**Developer scenario.** Try a household just before dawn. Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 18 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
 
 In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Upgrade a cottage housing two adults with bunks. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
 
@@ -518,7 +512,7 @@ Look at the top of **Families** for the [next child who could start work](captur
 
 ## Fishing for supper
 
-[Try the river](https://beyond-the-hills.vercel.app/?playtest=river) or [try the coast](https://beyond-the-hills.vercel.app/?playtest=coast) on Stone Crown. Eight people have three loaves. Can one new hut bring home two fish before supper? Each link opens a temporary valley with both sites ready to compare. The clock runs while you decide.
+**Developer scenario.** Try the river or try the coast on Stone Crown. Eight people have three loaves. Can one new hut bring home two fish before supper? Each link opens a temporary valley with both sites ready to compare. The clock runs while you decide.
 
 In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move the plan and use **View river** or **View sea** to swap sites, including door rotation. The [river](captures/Economy/RiverWalk.png) and [sea](captures/Economy/SeaWalk.png) estimates cover walking from the hall to the selected bank and back at 1×. Allow extra time for building, finding a worker and casting. Only **Build here** orders a hut. Leaving placement clears the pin.
 
@@ -638,7 +632,7 @@ The village rotates the portions it used among the people who ate. Children and 
 
 Tap **Comfort** to see how much work time each neighbour saves. A furnished cottage adds five percentage points. Sharing a loaf at the tavern adds five more until supper. With both and a varied smoked meal, a warm, fed and housed worker can save 35% on the work step. Travel takes the same time.
 
-[Try one plank](https://beyond-the-hills.vercel.app/?playtest=joinery) in a temporary valley. The woodcutter and sawmill start paused. Choose a table, wait for delivery, then check **Clock → Suppers → Comfort**. Or try two more beds and visit the square. Extra beds leave room for newcomers. They still need food. Reload the trial link to start again. Your ordinary valley stays separate.
+**Developer scenario.** Try one plank in a temporary valley. The woodcutter and sawmill start paused. Choose a table, wait for delivery, then check **Clock → Suppers → Comfort**. Or try two more beds and visit the square. Extra beds leave room for newcomers. They still need food. Reload the trial link to start again. Your ordinary valley stays separate.
 
 Tap a neighbour’s [percentage](captures/Economy/WorkList.png) in either view. [Marta’s example](captures/Economy/WorkTime.png) shows how a bed, supper, variety and smoked fish cut the work for a new furniture set from 7.2 to 5.4 seconds at 1×. Walking still takes just as long. Opening the Great Stave Hall adds five points, or ten on the day the bell rings.
 
@@ -784,9 +778,9 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
-For a [32-resident stress test](captures/CrowdedValley.jpg), open [Settings](captures/CrowdSettings.jpg) on the title screen and choose **Load 32-resident test**. The first visit starts at 09:00 with Liv as mayor, Runa, 16 cottages and working trades. Later visits resume that test. Use **Restart 32-resident test** in its settings for a fresh run. **Save and return to title** puts you back at the ordinary Play or Continue button. Ordinary valleys still have room for 16 neighbours plus Runa.
+The [32-resident stress test](captures/CrowdedValley.jpg) is a developer scenario. Ordinary valleys have room for 16 neighbours plus Runa.
 
-Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both valleys. A save warning means your latest changes may be missing.
+Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both checkpoints. A save warning means your latest changes may be missing.
 
 | Key | Action |
 | --- | --- |

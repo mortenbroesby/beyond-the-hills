@@ -36,6 +36,12 @@ static class CommunityChecks
 
     internal static void Run()
     {
+        var camp=Arrived();
+        camp.Tick(Town.DaySeconds*3);
+        camp=BreadRouteChecks.Copy(camp);
+        Check(camp.SoloJourney && camp.ValidOpening() && camp.ValidInvitation() && camp.CanFoundVillage &&
+            camp.Workers.Count==1 && camp.Available(Good.Plank)==0,"Camp remains personal across days and reload");
+
         var t=Arrived();
         Check(t.MoveTo(t.PostX,Town.PostZ+1)=="","Visit Signe");
         t.Tick(12);

@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You start in Village at 09:00, whether you plan construction or appoint Liv. Tap Runa at the top to walk with the stick or tap a destination. Tap Village to return. Select a villager to watch their work, check their mood or see their skills. Runa is the only character you steer.
+You start alone as Runa in River Meadow. Walk with the stick or tap a destination. You can spend your whole time living independently or start a village early. After you raise the hall, tap Village to plan and Runa to return to personal play.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -10,21 +10,14 @@ For one village it might be the first loaf out of the oven. For another, a path 
 This guide starts with the valley you can play today. The last chapters describe work in development, questions we’re exploring and a longer-term vision. Those sections don’t promise a release date or a fixed order.
 
 ## Choosing a home
-### Four valleys
-River Meadow has room for a compact settlement. Short, level journeys make it easy to follow supplies from one building to the next. Stone is scarce enough that the second workshop that needs it can send you looking for another source.
-
-Pine Steps starts you with three logs. The sawmill has work waiting as soon as it opens. The awkward choice is where to put it. A shelf above the river leaves the level ground free, but every load has farther to travel.
-
-Stone Crown gives you two extra stone. Together with the two at camp, that covers a windmill and a bakery. From the high ground, follow the river north towards the sea. The coast, the slopes and the water all shape where you can build.
-
-Willow Inlet has flat coastal fields and the usual starting supplies. Follow the river north to the shore. If you like the open ground of River Meadow but want to settle by the sea, this is a good place to start.
+### River Meadow
+Runa brings an axe, one log and three grain. Find level ground near water and trees. A temporary fire lets you cook and move on. To stay, open Tools, choose Settle here and build a shelter.
 
 ### What difficulty changes
-Easy gives you a hall, a finished bridge and the first supper. It’s a good place to watch how people move between the two banks.
+Easy softens fatigue and keeps Runa safe. On Normal, food, effort and rest affect her health. You arrive with the same supplies on either setting.
 
-Normal starts with a supply camp, three planks and supper for the first night. As mayor, Liv orders the hall while you explore. Choose Build → Build at camp to start sooner, or choose I’ll build to wait. Raising the hall takes one plank. The other two can start the woodcutter and sawmill that supply the next buildings.
-
-Hard starts at camp too, but the first meal is up to you. Fishing is possible before the hall goes up. That makes a day on the river a practical alternative to rushing through the whole chain from grain to bread.
+### Invite your first neighbours
+Open Letter at your shelter and choose Send for them when you are ready. Once Marta and Erik finish unloading, choose Raise hall at the shelter. Back lets you stay at camp. Choose I’ll plan or Appoint Marta to begin construction.
 
 ## Two ways to spend a day
 ### Living here
@@ -33,7 +26,7 @@ As Runa you can walk into the mist, gather wild seeds, plant a grove, fish or wo
 Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Tap the sickle for Garden, Harvest, Gather or Fish. Tap it again to close. For a single action, open Tools. Choose Sow and then Crops to pick a seed. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
-Choose Appoint mayor to put Liv in charge. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
+Choose Appoint mayor to let a neighbour plan construction. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
 
 Choose I’ll build to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
 

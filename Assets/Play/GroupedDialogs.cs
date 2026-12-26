@@ -219,11 +219,6 @@ namespace Hills
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
             }
-            else if(trial==Trial.None)
-            {
-                Group(options,"SEPARATE SAVE");
-                DialogAction(options,"Load 32-resident test",()=>LoadCrowd(false));
-            }
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
             DialogAction(footer,playing?"Resume valley":"Back",Back,true,playing ? 17 : 20);
@@ -277,7 +272,7 @@ namespace Hills
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
-                else if(panel==Panel.StartOver) Open(Panel.Maps);
+                else if(panel==Panel.StartOver) Open(Panel.Journey);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.HasBelongings)
                 {
                     if(!building.Complete) town.Cancel(site);
