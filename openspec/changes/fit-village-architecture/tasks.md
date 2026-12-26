@@ -12,8 +12,10 @@
 - [x] 3.0 Verify rotated access, six residents per plan, scaled interiors, both bills, furniture and restore.
 - [x] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
 ## 4. Industry
-- [ ] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
+- [x] 4.0 Verify rotated setbacks, player access, job routing and production with the wider sawmill and both resized rooms.
+- [x] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
 ## 5. Village
+- [x] 5.0 Verify visible arrival and shelter clearance after running back from the trading post.
 - [ ] 5.1 Review integrated village, phone controls, checkpoints and acceptance with owner.
 
 ### 1.1 evidence
@@ -41,3 +43,9 @@ PR #227 review caught a mismatch with VerifyStage. The homes scenario now checks
 ### 3.0–3.1 evidence
 
 Release Tests passed including all four rotations, delivery of both bills, six residents per plan, a table delivered to each occupied home and independent chest inventories on all three levels after restore. The loft stairs cycle through two beds per floor. The longhouse uses the closest veranda mat for Runa and keeps the centre for deliveries. Liv keeps planning turf cottages. SimulationProperties passed 680 checks, Village Lab five and catalog tests four. Mac player large-homes, interiors and orientation passed in 390×844 and 844×390. Reviewed [the pair, exterior stairs, veranda and rooms](../../../captures/Architecture/README.md#six-person-homes). These are Mac windows. Physical phones remain untested. Next verify industrial sites.
+
+### 4.0–5.0 evidence and village review
+
+Release Tests passed. Equal routes delivered boards at tick 203 with water and 223 dry. The nearer treadle delivered at 171. Rotations, gate access, first cottages by dawn and supper deadlines passed across the tested starts. Runa’s return from Signe initially left her visible feet in the proposed yard. The new regression failed before correcting the running step and passed afterwards. SimulationProperties passed 680 checks, Village Lab five and catalog tests four.
+
+The Mac player passed architecture, wind-power, power-poles, room-supplies, interior-work, interiors, access, orientation, timber, goods, crew, mayor and large-homes at 390×844 and 844×390. Meadow and runa-pace passed both sizes after the arrival correction. Reviewed [the village after reload and both workplaces](../../../captures/Architecture/README.md#working-village). Public stock changes and removal update the loading platforms. The warehouse displays at most 24 samples. The numerical report stays under Overview → Goods. These are Mac windows with prepared test stock. Physical phones, browser and full campaign remain untested. Next ask the owner to review the village.

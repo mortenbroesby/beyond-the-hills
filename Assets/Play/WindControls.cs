@@ -94,7 +94,7 @@ namespace Hills
             var issue=town.MotorIssue(mill,mill.Motor);
             var grid=town.PowerGrid();
             bool linked=grid.Nearest(mill.X,mill.Z).HasValue;
-            string drive=town.MillBank(mill.X,mill.Z)==0 ? "Treadle" : "Waterwheel";
+            string drive=town.MillBank(mill.X,mill.Z,mill.Facing)==0 ? "Treadle" : "Waterwheel";
             string status=!mill.Motor ? "Fit a motor for twice hand speed" :
                 mill.Suspended ? "Suspended" :
                 town.MotorRunning(mill) ? "Motor running · 2× hand speed" :

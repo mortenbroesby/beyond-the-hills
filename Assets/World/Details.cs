@@ -4,6 +4,17 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
+    internal sealed partial class BuildingModel
+    {
+        internal Mesh DockOre(bool gold)
+        {
+            for(int i=-1;i<=1;i++)
+                Nodule(new Vector3(.105f*i,i==0 ? .141f : .07f,.08f*i),new Vector3(.12f,.079f,.084f),
+                    Weather(gold ? Gold : Dye(0x9ebcd0)),true);
+            return Join(gold ? "Gold ore" : "Zinc ore");
+        }
+    }
+
     public sealed partial class ValleyWorld
     {
         Mesh squareMesh;
@@ -53,11 +64,85 @@ namespace Hills
             public Site Site;
             public readonly List<Transform> Pieces=new List<Transform>();
             public int Count=-1,Inputs;
+            public int[] Displayed;
             public float Arrival;
         }
 
         readonly List<Rack> racks=new List<Rack>();
         Mesh stackedLog,diningSet,sawLog;
+
+        // Index zero is iron ore, as in HallSupply. Packed tools follow the goods.
+        const int LastGood=(int)Good.Gold;
+        readonly int[] dockCounts=new int[LastGood+1+(int)Gear.Lantern];
+        readonly float[] dockHeights=new float[6];
+        Mesh dockIron,dockZinc,dockGold,dockLamp;
+
+        Mesh DockLoad(int index)
+        {
+            if(index>LastGood)
+                return (Gear)(index-LastGood) switch {
+                    Gear.Axe => axe, Gear.Hammer => hammer, Gear.Pickaxe => pickaxe,
+                    _ => dockLamp ??= Keep(new BuildingModel().StudyLantern())
+                };
+            return (Good)index switch {
+                Good.None => dockIron ??= Keep(new BuildingModel().CaveOre()),
+                Good.Zinc => dockZinc ??= Keep(new BuildingModel().DockOre(false)),
+                Good.Gold => dockGold ??= Keep(new BuildingModel().DockOre(true)),
+                _ => SolidLoad((Good)index)
+            };
+        }
+
+        void ShowWarehouse(Rack rack)
+        {
+            System.Array.Clear(dockCounts,0,dockCounts.Length);
+            int total=0;
+            foreach(var chest in rack.Site.Chests)
+            {
+                if(rack.Site.Floor[chest.Cell]!=Furnishing.Store) continue;
+                foreach(var slot in chest.Slots)
+                {
+                    if(slot.Empty) continue;
+                    int type=slot.Tool==Gear.None ? (int)slot.Good : LastGood+(int)slot.Tool;
+                    dockCounts[type]+=slot.Count;
+                    total+=slot.Count;
+                }
+            }
+            bool changed=false;
+            for(int i=0;i<dockCounts.Length;i++)
+                if(rack.Displayed[i]!=dockCounts[i]) { changed=true; break; }
+            if(!changed) return;
+            dockCounts.CopyTo(rack.Displayed,0);
+
+            // Two loading platforms, each with room for three columns four high.
+            // Show one of each type before repeats, even when the stores are full.
+            int count=Min(total,24),columns=count>16 ? 3 : count>8 ? 2 : 1;
+            float width=.84f/columns;
+            System.Array.Fill(dockHeights,.297f);
+            int n=0;
+            while(n<count)
+            for(int i=0;i<dockCounts.Length && n<count;i++)
+            {
+                if(dockCounts[i]<=0) continue;
+                dockCounts[i]--;
+                var mesh=DockLoad(i);
+                if(n==rack.Pieces.Count)
+                    rack.Pieces.Add(Draw("Warehouse stock",mesh,solidSurface,rack.House).transform);
+                var item=rack.Pieces[n];
+                item.GetComponent<MeshFilter>().sharedMesh=mesh;
+                int stack=n%(columns*2);
+                float x=(stack%2==0 ? -1.55f : .75f)+(stack/2-(columns-1)*.5f)*width;
+                var bounds=mesh.bounds;
+                var size=bounds.size;
+                float scale=Min(width/size.x,Min(.31f/size.y,.37f/size.z));
+                item.localScale=Vector3.one*scale;
+                item.localPosition=new Vector3(x,dockHeights[stack],-.577f)-
+                    new Vector3(bounds.center.x,bounds.min.y,bounds.center.z)*scale;
+                dockHeights[stack]+=size.y*scale;
+                item.gameObject.SetActive(true);
+                n++;
+            }
+            for(;n<rack.Pieces.Count;n++) rack.Pieces[n].gameObject.SetActive(false);
+        }
 
         // Only the first log is on the blade. A handcart can leave a second one.
         void ShowTradeRack(Rack rack)
@@ -86,8 +171,8 @@ namespace Hills
                 else if(kind==Kind.Sawmill)
                 {
                     if(n==0 && site.Logs>0) { mesh=sawLog; at=Vector3.zero; }
-                    else if(n<site.Logs) { mesh=log; at=new Vector3(-.83f,.11f+.21f*(n-1),-.51f); }
-                    else { mesh=plank; at=new Vector3(.83f,.055f+.105f*(n-site.Logs),-.52f); }
+                    else if(n<site.Logs) { mesh=log; at=new Vector3(-1.52f,.36f+.2f*(n-1),-.424f); }
+                    else { mesh=plank; at=new Vector3(1.52f,.31f+.10f*(n-site.Logs),-.424f); }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
                 else { mesh=charge; at=new Vector3(-.57f,.895f,-.11f); }
@@ -95,12 +180,29 @@ namespace Hills
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
+                if(kind==Kind.Sawmill)
+                    item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.59f,1,1);
                 item.localPosition=at;
                 item.gameObject.SetActive(true);
             }
         }
 
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        public void VerifyWarehouse(Site site,params Good[] expected)
+        {
+            var rack=racks.Find(r=>r.Site==site && r.House && r.House.gameObject.activeInHierarchy);
+            if(rack==null || site.Kind!=Kind.Warehouse) throw new System.Exception("Missing warehouse rack");
+            var remaining=new List<Mesh>();
+            foreach(var good in expected) remaining.Add(DockLoad((int)good));
+            foreach(var piece in rack.Pieces)
+            {
+                if(!piece.gameObject.activeInHierarchy) continue;
+                if(!remaining.Remove(piece.GetComponent<MeshFilter>().sharedMesh))
+                    throw new System.Exception("Unexpected warehouse goods");
+            }
+            if(remaining.Count!=0) throw new System.Exception("Missing warehouse goods");
+        }
+
         public void VerifyTrades()
         {
             foreach(var actor in walkers)
@@ -163,6 +265,11 @@ namespace Hills
             {
                 var rack=racks[i];
                 if(!rack.House || !rack.House.gameObject.activeInHierarchy) { racks.RemoveAt(i); continue; }
+                if(rack.Site.Kind==Kind.Warehouse)
+                {
+                    ShowWarehouse(rack);
+                    continue;
+                }
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
                     ShowTradeRack(rack);
@@ -212,6 +319,9 @@ namespace Hills
             }
             switch(site.Kind)
             {
+                case Kind.Warehouse:
+                    racks.Add(new Rack { House=house, Site=site, Displayed=new int[dockCounts.Length] });
+                    break;
                 case Kind.Forager:
                 case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill:

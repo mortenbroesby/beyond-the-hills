@@ -12,7 +12,7 @@ static class MillGroundChecks
     {
         var t=Town.NewJourney(17);
         int x=t.MillX,z=t.MillZ,px=t.PartX,pz=t.PartZ;
-        Check(t.MillBank(x,z)==1 && t.Known(x,z) && t.Known(px,pz) && t.Bank(px+1,pz) &&
+        Check(t.FrontierBank==1 && t.Known(x,z) && t.Known(px,pz) && t.Bank(px+1,pz) &&
             t.ValidMillGround() && t.Sites.Count==0,"A real west-bank mill and a visible shore, independent of Runa");
         Check(t.MoveTo(x,z)!="" && t.TravelTime(0,1,x,z)<0 && t.MoveTo(x,z+1)=="","Walk to the mill door only");
         t.Tick(10);

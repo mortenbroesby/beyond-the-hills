@@ -13,16 +13,7 @@ namespace Hills
                     Log(Vector3.left*.44f,Vector3.right*.44f,.046f,Bark,Bark);
                     Log(Vector3.left*.29f,Vector3.right*.29f,.094f,Pine,Heart);
                     break;
-                case Kind.Sawmill:
-                    var steel=Dye(0xb9c9cf);
-                    Log(Vector3.back*.031f,Vector3.forward*.031f,.303f,Slate,steel);
-                    for(int i=0;i<18;i++)
-                    {
-                        var turn=Quaternion.Euler(0,0,i*20);
-                        Board(turn*Vector3.up*.318f,new Vector3(.067f,.077f,.048f),steel,
-                            turn*Quaternion.Euler(0,0,33));
-                    }
-                    break;
+                case Kind.Sawmill: return Blade();
                 case Kind.Windmill:
                     Log(Vector3.zero,Vector3.up*.111f,.394f,Stone,Dye(0xc9bb9a));
                     for(int i=0;i<6;i++)
@@ -169,8 +160,8 @@ namespace Hills
                     drive.localRotation=Quaternion.Euler(stroke*100,0,0);
                     break;
                 case Kind.Sawmill:
-                    drive.localPosition=Vector3.up*.645f;
-                    drive.localRotation=Quaternion.Euler(0,0,t*-220);
+                    drive.localPosition=Vector3.up*(.95f+.12f*stroke);
+                    drive.localRotation=Quaternion.identity;
                     break;
                 case Kind.Windmill:
                     drive.localPosition=Vector3.up*.486f;

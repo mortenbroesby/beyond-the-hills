@@ -42,3 +42,19 @@ The Mac player’s `large-homes` scenario builds and reloads the pair in River M
 | Both homes | Upstairs |
 | --- | --- |
 | ![Both plans](Portrait/Pair0.png) | ![Middle floor](Portrait/Level1.png) |
+
+## Working village
+
+The Mac player’s `architecture` scenario clears a River Meadow test site, unlocks sawing and supplies the hall. Workers build all six plans around the existing hall. The game saves and reloads the 18 beds before the mill receives its log. The warehouse holds a test delivery of logs, stone and planks. The two platforms sample up to 24 items from public chests, with one of each kind first.
+
+![Village after reload](Industry/Landscape/Village0.png)
+
+| Phone window | Village | Sawmill | Warehouse |
+| --- | --- | --- | --- |
+| Portrait | [1](Industry/Portrait/Village0.png) · [2](Industry/Portrait/Village1.png) · [3](Industry/Portrait/Village2.png) · [4](Industry/Portrait/Village3.png) | [1](Industry/Portrait/Mill0.png) · [2](Industry/Portrait/Mill1.png) · [3](Industry/Portrait/Mill2.png) · [4](Industry/Portrait/Mill3.png) | [1](Industry/Portrait/Store0.png) · [2](Industry/Portrait/Store1.png) · [3](Industry/Portrait/Store2.png) · [4](Industry/Portrait/Store3.png) |
+| Landscape | [1](Industry/Landscape/Village0.png) · [2](Industry/Landscape/Village1.png) · [3](Industry/Landscape/Village2.png) · [4](Industry/Landscape/Village3.png) | [1](Industry/Landscape/Mill0.png) · [2](Industry/Landscape/Mill1.png) · [3](Industry/Landscape/Mill2.png) · [4](Industry/Landscape/Mill3.png) | [1](Industry/Landscape/Store0.png) · [2](Industry/Landscape/Store1.png) · [3](Industry/Landscape/Store2.png) · [4](Industry/Landscape/Store3.png) |
+
+| Sawn boards | Mill floor | Warehouse floor |
+| --- | --- | --- |
+| ![Landscape Planks](Industry/Landscape/Planks.png) | ![Landscape MachineRoom](Industry/Landscape/MachineRoom.png) | ![Landscape Stores](Industry/Landscape/Stores.png) |
+| ![Portrait Planks](Industry/Portrait/Planks.png) | ![Portrait MachineRoom](Industry/Portrait/MachineRoom.png) | ![Portrait Stores](Industry/Portrait/Stores.png) |

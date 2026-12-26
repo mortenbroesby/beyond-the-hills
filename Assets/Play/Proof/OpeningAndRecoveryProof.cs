@@ -820,7 +820,10 @@ namespace Hills
                 case 8:
                     StartValley(saved);
                     if(!town.SupperShared || town.MoveTo(-4,1)!="") throw new Exception("Return from Signe");
-                    Advance(20);
+                    for(int i=0;i<400 && town.HasTarget;i++) Advance(.05f);
+                    var runa=town.Workers[town.Player];
+                    if(!town.CanExert || town.Timber<1 || town.CampIssue(-4,0)!="")
+                        throw new Exception($"Shelter approach {runa.X},{runa.Z} energy {town.CanExert} timber {town.Timber} {town.CampIssue(-4,0)}");
                     RefreshScreen();
                     Press("Tools");
                     Press("Settle here");
@@ -1196,7 +1199,7 @@ namespace Hills
                         ConfirmTool();
                         if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                     }
-                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,5,4);
+                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,4);
                     Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
                     Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                     Advance(.5f);

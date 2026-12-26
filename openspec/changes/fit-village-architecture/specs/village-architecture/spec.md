@@ -78,3 +78,22 @@ Both house plans SHALL provide their stated capacity and fit the same village ec
 #### Scenario: Six residents
 - **WHEN** either occupied dwelling is saved and restored in this build
 - **THEN** six places, residents, furniture and stored goods survive without any capacity upgrade
+
+#### Scenario: Working mill
+- **WHEN** a worker saws in a completed five by three mill
+- **THEN** the moving blade, log feed and output rack show actual work and the waterwheel or treadle matches the rotated site and preview
+
+#### Scenario: Warehouse loading
+- **WHEN** a shared stack arrives, changes or leaves a four by four warehouse
+- **THEN** the display by its large loading doors follows the warehouse’s own public contents and the room permits ordinary transfers
+
+#### Scenario: Shared village
+- **WHEN** the six approved plans coexist after reload in River Meadow
+- **THEN** a player can distinguish all six at gameplay scale and inspect their costs, use entrances and continue village production
+
+### Requirement: Arrival clearance
+The controlled resident SHALL reach the entrance visibly at running pace while the ordinary yard clearance rules remain in force.
+
+#### Scenario: Return from the trading post
+- **WHEN** Runa runs from Signe to an open shelter entrance and stops
+- **THEN** her visible feet reach the approach, she can confirm construction and the game still checks workers against the proposed walls

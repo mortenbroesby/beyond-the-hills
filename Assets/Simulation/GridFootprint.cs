@@ -41,7 +41,7 @@ namespace Hills
         public static GridFootprint StepArea(int x, int z) =>
             new GridFootprint(x * Subdivisions, z * Subdivisions, Subdivisions, Subdivisions);
         public static (int Width,int Depth) Dimensions(Kind kind) =>
-            kind switch { Kind.Longhouse => (5,3), Kind.Warehouse => (4,4), Kind.Cottage => (2,3), _ => (Parcel,Parcel) };
+            kind switch { Kind.Longhouse or Kind.Sawmill => (5,3), Kind.Warehouse => (4,4), Kind.Cottage => (2,3), _ => (Parcel,Parcel) };
 
         // The extra cell of an even span starts to the left or behind the anchor.
         // Rotate those offsets with the entrance so four turns restore the same cells.

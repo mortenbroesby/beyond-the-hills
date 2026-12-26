@@ -135,9 +135,11 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 | 9×7 | [Kiln](captures/Interiors/Kiln.png) | Brickwork and bellows |
 | 9×9 | [Turf cottage](captures/Architecture/Landscape/TurfRoom.png) · [Lost cabin](captures/Interiors/Cabin.png) · [Forester](captures/Interiors/Forester.png) | Quilt and beds, skis and map, young trees |
 | 11×7 | [Hauling post](captures/Interiors/HaulingPost.png) | Wheel, coiled rope and scales |
-| 11×9 | [Woodcutter](captures/Interiors/Woodcutter.png) · [Sawmill](captures/Interiors/Sawmill.png) · [Carpenter](captures/Interiors/Carpenter.png) | Chopping block, saw rollers, joiner’s vise |
+| 11×9 | [Woodcutter](captures/Interiors/Woodcutter.png) · [Carpenter](captures/Interiors/Carpenter.png) | Chopping block, joiner’s vise |
 | 11×9 | [Bakery](captures/Interiors/Bakery.png) · [School](captures/Interiors/School.png) · [Trading post](captures/Interiors/Post.png) | Oven and mixing bowl, chalkboard and desk, striped awning and counter |
-| 11×9 | [Warehouse](captures/Interiors/Warehouse.png) · [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Winch, stone cart, hearth and anvil |
+| 19×9 | [Sawmill](captures/Architecture/Industry/Landscape/MachineRoom.png) | Saw rollers and feed bench |
+| 15×13 | [Warehouse](captures/Architecture/Industry/Landscape/Stores.png) | Winch and six shared chests |
+| 11×9 | [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Stone cart, hearth and anvil |
 | 13×9 | [Family cottage](captures/Architecture/Landscape/FamilyRoom.png) | Four beds beside a central aisle |
 | 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
 | 11×9 | [Loft house](captures/Architecture/Portrait/Level1.png) | Three floors with their own chests and two beds each |

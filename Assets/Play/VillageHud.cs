@@ -128,7 +128,7 @@ namespace Hills
                     var (source,distance)=town.LogDistance(cell.x,cell.y,planFacing);
                     string logs=distance<0 ? "No logs ready" :
                         (source==Kind.Hall ? "Hall" : "Log rack")+$" · {distance} grid steps";
-                    float seconds=town.SawTicks(cell.x,cell.y)/(20f*SimulationClock.ClockRate);
+                    float seconds=town.SawTicks(cell.x,cell.y,planFacing)/(20f*SimulationClock.ClockRate);
                     string tool=town.RiverCraft==RegionalCraft.Millwrights ? "Millwrights" : "Base cut";
                     detail=$"{tool} {seconds:0.0}s   ·   {logs}";
                 }
@@ -181,7 +181,7 @@ namespace Hills
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
-                hint=town.MillBank(target.Value.x,target.Value.y)==0 ? "Foot treadle" : "Waterwheel";
+                hint=town.MillBank(target.Value.x,target.Value.y,planFacing)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y,blueprint,planFacing);
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y,blueprint,planFacing);

@@ -688,7 +688,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 }
 {
     var t=new Town { Haulers=2 };
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0),"Two mills");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0,1),"Two mills");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     var rack=t.Sites[1];
@@ -847,7 +847,7 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0),"Shared rack");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0,1),"Shared rack");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Forester=false;
@@ -863,7 +863,7 @@ foreach(bool interrupt in new[]{false,true})
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0),"Cart fixture");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-4,-1) && t.Place(Kind.Sawmill,5,0,1),"Cart fixture");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Forester=false;
@@ -1756,8 +1756,8 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(hardVillage,()=>hardVillage.HallReady);
     var supperYards=easy.Definition.Shape switch
     {
-        Relief.Plain => new[]{(0,-3),(3,0),(-3,0),(3,-3),(3,3)},
-        Relief.Terraces => new[]{(3,0),(-3,-1),(0,7),(-5,2),(-6,-1)},
+        Relief.Plain => new[]{(0,-3),(4,0),(-3,0),(3,-3),(3,3)},
+        Relief.Terraces => new[]{(3,0),(-4,-1),(0,7),(-5,2),(-3,7)},
         _ => new[]{(-3,0),(2,4),(-6,0),(1,-3),(-1,-6)}
     };
     int supperSite=0;
@@ -1769,10 +1769,11 @@ foreach(var land in Enum.GetValues<Valley>())
             Until(hardVillage,()=>hardVillage.Learned(Study.Practice));
         }
         var (x,z)=supperYards[supperSite++];
+        int facing=kind==Kind.Sawmill && easy.Definition.Shape==Relief.Highland ? 1 : 0;
         // A passing villager can briefly occupy the next yard. Wait for clear
         // ground, still requiring all eight meals by the original deadline.
-        Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z));
-        Check(hardVillage.Place(kind,x,z),"Hard village opening · "+land+" "+kind);
+        Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z,facing));
+        Check(hardVillage.Place(kind,x,z,facing),"Hard village opening · "+land+" "+kind);
         if(kind==Kind.Sawmill) Check(hardVillage.SetCrew(supperSite,3),"Use available builders on the mill");
     }
     Check(hardVillage.Day==1 && hardVillage.DayTick<Town.SupperTick,"Before first supper");
@@ -1853,7 +1854,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
 }
 {
     var t=new Town();
-    Check(t.Place(Kind.Sawmill,5,4) && !t.BuildBridge(4) && !t.BuildBridge(3),"Leave working wheels clear");
+    Check(t.Place(Kind.Sawmill,4,4) && !t.BuildBridge(4) && !t.BuildBridge(3),"Leave working wheels clear");
     Check(t.BuildBridge(0),"Order near hall");
     Until(t,()=>t.BridgeBuilder.Timer<40);
     Check(t.TakeControl(t.Workers.IndexOf(t.BridgeBuilder)),"Interrupt a builder");
