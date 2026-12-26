@@ -74,8 +74,12 @@ namespace Hills
                 int edges=EdgesAt(roads,i);
                 if(edges==0) continue;
                 if(!Inside(CellX(i),CellZ(i)) || Bank(CellX(i),CellZ(i)) || !Known(CellX(i),CellZ(i))) return false;
-                if(OpenMeadow && (Body(MillX,MillZ).Overlaps(StepArea(CellX(i),CellZ(i))) ||
-                    PartApproach(StepArea(CellX(i),CellZ(i))))) return false;
+                if(OpenMeadow)
+                {
+                    var step=StepArea(CellX(i),CellZ(i));
+                    if(Body(InnX,InnZ).Overlaps(step) || Body(MillX,MillZ).Overlaps(step) || PartApproach(step))
+                        return false;
+                }
                 for(int bit=0;bit<4;bit++)
                 {
                     if((edges&(1<<bit))==0) continue;

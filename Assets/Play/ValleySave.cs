@@ -50,7 +50,7 @@ namespace Hills
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
                     (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                     (t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
-                if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidRoads()) return null;
+                if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidRoads()) return null;
                 for(int i=1;i<=3;i++)
                     if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
                 if(t.Depth>0 || t.HeadingUnderground)

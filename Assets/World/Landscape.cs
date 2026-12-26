@@ -201,6 +201,7 @@ namespace Hills
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
             if(town.OpenMeadow && (Abs(col-town.MillX)<=2 && Abs(row-town.MillZ)<=2 ||
+                Abs(col-town.InnX)<=2 && Abs(row-town.InnZ)<=2 ||
                 col==town.PartX && row==town.PartZ)) return;
             for(int i=0;i<Town.LeadCount;i++)
             {

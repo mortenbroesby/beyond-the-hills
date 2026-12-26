@@ -48,7 +48,7 @@ Begin with a sparsely inhabited frontier. Prove one independent property first. 
 
 A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. In this trial, Marta and Erik bring two sacks of grain and tend camp. The player can stay at the shelter as long as they like. [Raise hall](README.md#find-a-home-in-river-meadow) turns the shelter into a building site. Marta and Erik take up work, using the supplies they brought. Let Runa plan the next workshops herself or leave that to Marta while she explores. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
 
-Later the same inbox could carry a neighbour's request, a merchant's travel plans, a report from an expedition or an invitation to a festival. Handwriting, seals and signatures are ideas for recognising the sender. The first test is simply whether you can defer the decision, find the letter again and send for one party exactly once.
+[Runa’s inbox](README.md#an-evening-at-the-lantern-inn) now carries Edda’s nightly invitation beside letters from Signe, Nils and Marta. Read a letter without making a commitment. The inn keeps one current invitation and renews it each morning. Later the same inbox could carry a merchant’s travel plans, a report from an expedition or an invitation to a festival. Handwriting, seals and signatures are ideas for recognising the sender. The first test is simply whether you can defer the decision, find the letter again and send for one party exactly once.
 
 ## Neighbours with lives of their own
 
@@ -65,6 +65,8 @@ Give personal stories and visible changes to the world the most weight. Mix in o
 ## A life after founding
 
 You can plan a district in the morning, fish in the afternoon and spend the evening at the inn. Your home, belongings, friendships and interests still matter when the village thrives. Take charge of building, hand off individual responsibilities as those controls become available, or appoint a mayor and leave for an expedition. Return to see what happened and take responsibility back.
+
+[The first pastime](captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. The two travellers at the table are scenery. No one leaves work to attend.
 
 Imagine a first midsummer supper around the campfire. Years later you receive an invitation to a celebration in the square on that very spot. There might be music, games and people dancing whether you take part or simply watch. Try a small number of pastimes before committing to a calendar of festivals, tavern games, competitions, relationships, gardening, cooking or animal care.
 
@@ -85,7 +87,7 @@ The [ordered tasks](openspec/changes/found-a-home-with-runa/tasks.md) own implem
 
 - **Starting supplies.** Test whether one log feels right for both journeys. The trial returns the frame when packing a shelter and burns the fuel used for a temporary stop.
 - **Commitment.** The current trial fixes the site on sending the letter. Decide whether to support relocation with invited people before hall construction.
-- **The independent place.** Decide whether it is an inn, who lives there and how much space it needs. Names, dialogue and the repaired mill are examples.
+- **The independent place.** The Lantern Inn trial gives Edda her own yard, free lodging and a standing evening invitation. Review whether the gathering feels worth returning to and whether a bed should eventually cost something.
 - **The default opening.** Compare both journeys with the existing village start before replacing it or changing difficulty and mayor choices.
 
 The [manual](game-design.md#contents) remains the authority. Revisit [01](game-design.md#decision-01) and [30](game-design.md#decision-30) for the opening, [09](game-design.md#decision-09) and [11](game-design.md#decision-11) for land, [12](game-design.md#decision-12) and [13](game-design.md#decision-13) for building and arrivals, and [19](game-design.md#decision-19) and [27](game-design.md#decision-27) for delegation and personal control. Follow the [amendment process](game-design.md#amending-a-decision) as choices are adopted.

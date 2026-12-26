@@ -28,6 +28,7 @@ namespace Hills
             if(Button(left+270,14,92,"Settings",size:16)) Settings();
 
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
+            if(!town.BuildingStop && !target.HasValue && MailKey(left,71,122)) return;
             if(WalkingMode) WalkControls();
             TurnKey(W-128,H-217,-1);
             TurnKey(W-70,H-217,1);
@@ -51,7 +52,9 @@ namespace Hills
                 return;
             }
 
-            string status=town.HasTarget ? runa.Status : town.InvitationSent ? town.InvitationStatus :
+            string status=town.HasTarget ? runa.Status :
+                town.AtInn ? (town.InnEvening ? "Lantern Inn · The table is open" : "Lantern Inn · A bed for the night") :
+                town.InvitationSent ? town.InvitationStatus :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
                 (town.TemporaryFire ? "Campfire · No land claimed" : "Home · A letter from Marta") :
                 town.SupperPromised && !town.SupperShared ? "Signe needs one grilled fish" :
@@ -96,8 +99,16 @@ namespace Hills
             {
                 if(Foot(2,"Raise hall")) trailPage=TrailPage.Found;
             }
+            else if(town.AtInn)
+            {
+                if(Foot(2,"Lantern Inn")) ShowInnPage(InnPage.Door);
+            }
             else if(Foot(2,"Find Runa")) FocusResident();
-            if(option && Foot(3,"Letter")) trailPage=TrailPage.Letter;
+            if(option && Foot(3,"Letter"))
+            {
+                town.ReadLetter(Letter.Marta);
+                trailPage=TrailPage.Letter;
+            }
         }
 
         void ChooseStop(bool home)

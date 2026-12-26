@@ -173,6 +173,131 @@ namespace Hills
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
 
+        ProofAction CheckInn(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing inn action: "+caption));
+                RefreshScreen();
+            }
+            void FrameInn()
+            {
+                framingResident=false;
+                world.Focus(town.InnX,town.InnZ);
+                zoom=world.Size=Mathf.Max(3.2f,2.1f/Aspect);
+                toast="";
+            }
+            switch(step)
+            {
+                case 3:
+                    RefreshScreen();
+                    Press("Inbox · 2");
+                    Press("Edda · Tonight at the Lantern");
+                    Press("Back");
+                    Press("Back");
+                    if(town.InvitedDay!=0 || !Save()) throw new Exception("Just read the invitation");
+                    StartValley(saved);
+                    RefreshScreen();
+                    Press("Inbox · 1");
+                    Press("Edda · Tonight at the Lantern");
+                    Press("Accept tonight");
+                    Press("Walk to inn");
+                    Advance(15);
+                    if(!town.AtInn || town.Visits!=0) throw new Exception("Arrive without joining");
+                    FrameInn();
+                    Shot("LanternDay");
+                    break;
+                case 4:
+                    RefreshScreen();
+                    Press("Lantern Inn");
+                    Press("Wait until 18:00 · Time passes");
+                    if(!world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
+                        throw new Exception("Light the lanterns while the invitation is open");
+                    Press("Join the table");
+                    Press("Back");
+                    Advance(1);
+                    FrameInn();
+                    if(town.Visits!=1 || !world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
+                        throw new Exception("Open the inn");
+                    Shot("LanternNight");
+                    break;
+                case 5:
+                    RefreshScreen();
+                    Press("Lantern Inn");
+                    Press("Return to table");
+                    Press("Play Last Stone");
+                    Press("Take 2");
+                    if(town.StonesLeft!=5 || !Save()) throw new Exception("Remember the board");
+                    Shot("LastStone");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    RefreshScreen();
+                    Press("Lantern Inn");
+                    Press("Return to table");
+                    Press("Play Last Stone");
+                    Press("Take 1");
+                    Press("Take 3");
+                    if(town.Wins!=1 || town.Games!=1) throw new Exception("Last stone wins");
+                    Press("Back");
+                    Press("Tell a story");
+                    Press("My first morning on the road");
+                    Press("Back");
+                    Press("Back");
+                    Press("Lantern Inn");
+                    Press("Ask for a bed");
+                    Press($"Sleep until {town.WakeHour:00}:00");
+                    if(town.Day!=2 || !town.SeekingHome || town.LastTale!=Tale.Road)
+                        throw new Exception("Overnight stay before founding");
+                    if(town.MoveTo(-4,1)!="") throw new Exception("Walk home");
+                    Advance(16);
+                    RefreshScreen();
+                    Press("Settle here");
+                    Press("Build shelter");
+                    Advance(6);
+                    RefreshScreen();
+                    Press(MailLabel);
+                    Shot("Letters");
+                    break;
+                case 7:
+                    Press("Marta · The cart is ready");
+                    Press("Review invitation");
+                    if(town.InvitationSent) throw new Exception("Reading mail called the cart");
+                    Press("Send for them");
+                    Advance(18);
+                    RefreshScreen();
+                    Press("Raise hall");
+                    Press("I’ll plan");
+                    Advance(18);
+                    if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
+                    StartValley(saved);
+                    orders=true;
+                    RefreshScreen();
+                    Press(MailLabel);
+                    Press("Edda · Tonight at the Lantern");
+                    Press("Accept tonight");
+                    Press("Walk to inn");
+                    Advance(15);
+                    FrameInn();
+                    orders=true;
+                    RefreshScreen();
+                    Press("Lantern Inn");
+                    Shot("ReturnToEdda");
+                    break;
+                case 8:
+                    Press("Wait until 18:00 · Time passes");
+                    Press("Join the table");
+                    Press("Tell a story");
+                    Press("The day we raised a village");
+                    if(town.Visits!=2 || town.Wins!=1 || town.LastTale!=Tale.Home || !Save())
+                        throw new Exception("Remember the traveller after founding");
+                    Shot("VillageTale");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckMillStory(int step)
         {
             if(step<18) return CheckMeadow(step);

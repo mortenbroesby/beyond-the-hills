@@ -21,6 +21,8 @@ CommunityChecks.Run();
 MeadowEconomyChecks.Run();
 MillStoryChecks.Run();
 MillGroundChecks.Run();
+InnEveningChecks.Run();
+InnGroundChecks.Run();
 if(args.Contains("--solo-journey")) return;
 SiteNumberChecks.Run();
 if(args.Contains("--site-numbers")) return;

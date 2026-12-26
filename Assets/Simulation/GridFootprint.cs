@@ -81,21 +81,27 @@ namespace Hills
         bool PartApproach(GridFootprint area) => OpenMeadow && !PartRecovered &&
             (area.Overlaps(StepArea(PartX,PartZ)) || area.Overlaps(StepArea(PartX-1,PartZ)));
 
-        public bool ValidMillGround()
+        public int InnX => -14;
+        public int InnZ => 9;
+
+        bool Unclaimed(GridFootprint ground)
         {
-            if(!OpenMeadow) return true;
-            bool Conflict(int x,int z) => Yard(x,z).Overlaps(Yard(MillX,MillZ)) || PartApproach(Yard(x,z));
-            if(TemporaryFire && Conflict(FireX,FireZ) || BuildingStop && Conflict(BuildX,BuildZ)) return false;
-            foreach(var site in Sites) if(Conflict(site.X,site.Z)) return false;
-            foreach(var shell in Dismantling) if(Conflict(shell.X,shell.Z)) return false;
-            bool Cultivated(GridFootprint area) => PlotIn(area) || PatchIn(area);
-            return !Cultivated(Yard(MillX,MillZ)) &&
-                (PartRecovered || !Cultivated(StepArea(PartX,PartZ)) && !Cultivated(StepArea(PartX-1,PartZ))) &&
-                !NearBridge(MillX,MillZ) && (PartRecovered || !NearBridge(PartX,PartZ));
+            if(TemporaryFire && ground.Overlaps(Yard(FireX,FireZ)) ||
+                BuildingStop && ground.Overlaps(Yard(BuildX,BuildZ))) return false;
+            foreach(var site in Sites) if(ground.Overlaps(Yard(site.X,site.Z))) return false;
+            foreach(var shell in Dismantling) if(ground.Overlaps(Yard(shell.X,shell.Z))) return false;
+            return !PlotIn(ground) && !PatchIn(ground);
         }
 
+        public bool ValidInnGround() => !OpenMeadow || Unclaimed(Yard(InnX,InnZ));
+
+        public bool ValidMillGround() => !OpenMeadow ||
+            Unclaimed(Yard(MillX,MillZ)) && !NearBridge(MillX,MillZ) &&
+            (PartRecovered || Unclaimed(StepArea(PartX,PartZ)) &&
+                Unclaimed(StepArea(PartX-1,PartZ)) && !NearBridge(PartX,PartZ));
+
         // All solid footprints participate in routing, free walking and worker spacing.
-        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 1 : 0);
+        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 2 : 0);
         GridFootprint SolidArea(int index,bool yard=false)
         {
             if(index<Sites.Count)
@@ -109,9 +115,14 @@ namespace Hills
                 var d=Dismantling[index];
                 return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
             }
-            if(TemporaryFire && index==Dismantling.Count)
-                return yard ? Yard(FireX,FireZ) : Body(FireX,FireZ);
-            return yard ? Yard(MillX,MillZ) : Body(MillX,MillZ);
+            index-=Dismantling.Count;
+            if(TemporaryFire)
+            {
+                if(index==0) return yard ? Yard(FireX,FireZ) : Body(FireX,FireZ);
+                index--;
+            }
+            if(index==0) return yard ? Yard(MillX,MillZ) : Body(MillX,MillZ);
+            return yard ? Yard(InnX,InnZ) : Body(InnX,InnZ);
         }
 
         bool SiteIn(GridFootprint area, bool includeFront)
