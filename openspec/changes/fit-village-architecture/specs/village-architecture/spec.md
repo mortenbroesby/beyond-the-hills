@@ -66,3 +66,15 @@ Both house plans SHALL provide their stated capacity and fit the same village ec
 #### Scenario: Visible cottage construction
 - **WHEN** either cottage advances through footings, frame, enclosure and completion
 - **THEN** the visible structure matches the ordered kind and current stage at every step
+
+#### Scenario: Longhouse veranda
+- **WHEN** the player rotates and builds a five by three longhouse for three planks and one stone
+- **THEN** Runa can enter from all three veranda doors and six residents share a single wide furnished floor
+
+#### Scenario: Loft stairs
+- **WHEN** the player completes a three by three loft house for four planks and two stone
+- **THEN** the blue-green exterior shows three levels and a stair, and Runa can visit all three furnished floors
+
+#### Scenario: Six residents
+- **WHEN** either occupied dwelling is saved and restored in this build
+- **THEN** six places, residents, furniture and stored goods survive without any capacity upgrade

@@ -124,7 +124,7 @@ Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](capture
 
 ## Building interiors
 
-Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner’s visual review is pending.
+Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner approved both cottage designs after milestone 2.
 
 Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a fishing hut. The table, boat or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
 
