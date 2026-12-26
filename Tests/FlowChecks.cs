@@ -11,6 +11,43 @@ static class FlowChecks
 
     public static void Run()
     {
+        var stores=new Town();
+        stores.SetStock(Good.Plank,5);
+        var house=new Site { Kind=Kind.Cottage, Complete=true };
+        house.Furnish();
+        stores.Sites.Add(house);
+        var visit=new RoomVisit(house);
+        Check(visit.Toggle(79),"Make the cottage chest private");
+        visit.SelectChest(79);
+        visit.ChestSlots[0]=new PackSlot {Good=Good.Plank,Count=2};
+        stores.Workers[stores.Player].Add(Good.Plank,1);
+        Check(stores.Inventory(Good.Plank)==5,"Private and pack supplies stay separate");
+        stores.SetStock(Good.Plank,4);
+        var porter=stores.Workers[1];
+        porter.Cargo=Good.Plank;
+        Check(stores.Inventory(Good.Plank)==5 && stores.Available(Good.Plank)==4,"Owned in transit");
+        porter.Cargo=Good.None;
+        var order=new Site { Kind=Kind.Sawmill, Planks=1 };
+        stores.Sites.Add(order);
+        Check(stores.Inventory(Good.Plank)==5 && stores.Reserved(Good.Plank)==1,"Staged supplies remain owned");
+        order.Complete=true;
+        Check(stores.Inventory(Good.Plank)==4,"Spent materials leave stock");
+        porter.Metal=MetalLoad.Charge;
+        stores.Workers[2].Produce=Crop.Potato;
+        stores.Recoveries.Add(new Recovery {Furniture=true});
+        visit.ChestSlots[1]=new PackSlot {Tool=Gear.Axe,Count=1};
+        var loads=stores.Loads();
+        Check(loads.Ore==2 && loads.Charcoal==1 && loads.Roots==4 && loads.Furniture==1 &&
+            loads.Berries==0 && stores.StoredTools().Axes==0,"Special loads exclude private gear");
+        porter.Cargo=Good.Grain;
+        porter.CarriesSeed=true;
+        var logger=stores.Workers[3];
+        logger.Cargo=Good.Log;
+        logger.CarriesSeed=true;
+        var seeds=stores.Loads();
+        Check(seeds.GrainSeeds==1 && seeds.FirSeeds==1 && seeds.MixedSeeds==1,"Count seeds on returning loads");
+        porter.CarriesSeed=logger.CarriesSeed=false;
+        Check(stores.Loads().GrainSeeds==0 && stores.Loads().FirSeeds==0,"Ordinary loads carry no seed");
         var t=new Town();
         t.Workers.RemoveRange(3,t.Workers.Count-3);
         Check(t.History.Count==0 && t.Yesterday==null,"No invented history");

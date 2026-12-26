@@ -107,7 +107,70 @@ namespace Hills
         }
 
         // A load moving between a rack, a carrier and a workshop stays in the village.
-        int Inventory(Good g) => Available(g)+Carried(g)+Reserved(g);
+        public int Inventory(Good g) => g==Good.None ? Ore+Loads().Ore : Available(g)+Carried(g)+Reserved(g);
+
+        // Non-catalogue supplies can travel as a basket, a tool or a furnace batch.
+        // Count only public property, including recoveries awaiting collection.
+        public struct VillageLoads
+        {
+            public int Ore, Charcoal, Iron, Berries, Fish, Roots, Blankets, Remedies, Furniture;
+            public int Axes, Hammers, Picks, Lanterns, GrainSeeds, MixedSeeds, FirSeeds;
+
+            public void Add(PackSlot item)
+            {
+                if(item.IsOre) Ore+=item.Count;
+                switch(item.Tool)
+                {
+                    case Gear.Axe: Axes++; break;
+                    case Gear.Hammer: Hammers++; break;
+                    case Gear.Pickaxe: Picks++; break;
+                    case Gear.Lantern: Lanterns++; break;
+                }
+            }
+        }
+
+        public VillageLoads Loads()
+        {
+            var loads=new VillageLoads();
+            foreach(var s in Sites) loads.Berries+=s.Baskets;
+            foreach(var r in Recoveries)
+            {
+                loads.Add(r.Freight);
+                if(r.Furniture) loads.Furniture++;
+                else if(r.Good==Good.None && r.Freight.Empty) loads.Berries++;
+            }
+            foreach(var w in Workers)
+            {
+                loads.Add(w.Freight);
+                if(w.CarriesSeed && w.Cargo==Good.Grain) loads.GrainSeeds++;
+                if(w.CarriesSeed && w.Cargo==Good.Log) loads.FirSeeds++;
+                if(w.Produce is Crop.Potato or Crop.Turnip or Crop.Flax or Crop.Herbs) loads.MixedSeeds++;
+                if(w.Catch) loads.Fish++;
+                if(w.SalvagedSet) loads.Furniture++;
+                else if(w.Basket || w.Task==Work.Recover && w.Product==Good.None && w.Freight.Empty) loads.Berries++;
+                if(w.Produce is Crop.Potato or Crop.Turnip) loads.Roots+=w.Produce.Yield();
+                if(w.Produce==Crop.Flax) loads.Blankets++;
+                if(w.Produce==Crop.Herbs) loads.Remedies++;
+                switch(w.Metal)
+                {
+                    case MetalLoad.Charge: loads.Ore+=2; loads.Charcoal++; break;
+                    case MetalLoad.Iron: loads.Iron++; break;
+                    case MetalLoad.Charcoal: loads.Charcoal+=2; break;
+                }
+            }
+            return loads;
+        }
+
+        public VillageLoads StoredTools()
+        {
+            var tools=new VillageLoads();
+            foreach(var site in Sites)
+                foreach(var c in site.Chests)
+                    if(site.Floor[c.Cell]==Furnishing.Store)
+                        foreach(var item in c.Slots)
+                            if(item.Tool!=Gear.None) tools.Add(item);
+            return tools;
+        }
 
         internal void OpenDay()
         {

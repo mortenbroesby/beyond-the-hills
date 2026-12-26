@@ -128,24 +128,71 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
-        void CheckStockBinding()
+        ProofAction CheckGoods(int step)
+        {
+            void Press(string title)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(title) ?? throw new Exception("Unavailable "+title));
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.PackedSupper=false;
+                    town.SetStock(Good.Bread,0);
+                    town.SetStock(Good.Copper,4);
+                    town.Wire=7;
+                    town.Gears=3;
+                    toast="";
+                    break;
+                case 3:
+                    CheckVillageMap();
+                    Shot("Village");
+                    break;
+                case 4:
+                    RefreshScreen();
+                    SubmitButton(screen.Q<Button>("Overview"));
+                    ConsumeMapCommand();
+                    if(panel!=Panel.Overview) throw new Exception("Overview unavailable");
+                    break;
+                case 5: Shot("Overview"); break;
+                case 6:
+                    Press("Goods");
+                    if(panel!=Panel.Goods || goodsGroup!=0) throw new Exception("Goods unavailable");
+                    break;
+                case 17:
+                    Press("Bread report");
+                    if(panel!=Panel.Bread) throw new Exception("Bread unavailable");
+                    Back();
+                    if(panel!=Panel.Goods) throw new Exception("Return to Goods");
+                    break;
+            }
+            if(step>=7 && step<=16)
+            {
+                int index=(step-7)/2;
+                if(step%2==1) Press(GoodsTabs[index]);
+                else
+                {
+                    if(goodsGroup!=index) throw new Exception("Missed "+GoodsTabs[index]);
+                    Shot(GoodsTabs[index]);
+                }
+            }
+            return ProofAction.Hold;
+        }
+
+        void CheckVillageMap()
         {
             RefreshScreen();
             var build=screen.Q<Button>("Build");
-            var plank=screen.Q<Label>("PlankCount");
-            var stone=screen.Q<Label>("StoneCount");
-            if(build==null || plank==null || stone==null) throw new Exception("Missing bound village controls");
-            string unchanged=stone.text;
-            town.Loose[(int)Good.Plank]++;
-            try
-            {
-                RefreshScreen();
-                if(screen.Q<Button>("Build")!=build || screen.Q<Label>("PlankCount")!=plank ||
-                    screen.Q<Label>("StoneCount")!=stone || !ReferenceEquals(unchanged,stone.text) ||
-                    plank.text!=town.Available(Good.Plank).ToString())
-                    throw new Exception("Stock update changed unrelated controls");
-            }
-            finally { town.Loose[(int)Good.Plank]--; }
+            if(build==null || screen.Q<Button>("Overview")==null || screen.Q("Stocks")!=null ||
+                screen.Q<Button>("Planks")!=null || screen.Q<Button>("Beds")!=null)
+                throw new Exception("Expected navigation without a stock strip");
+            RefreshScreen();
+            if(screen.Q<Button>("Build")!=build) throw new Exception("Rebuilt unchanged toolbar");
             bool wasPaused=paused;
             SubmitButton(screen.Q<Button>("Pause"));
             RefreshScreen();
@@ -154,7 +201,7 @@ namespace Hills
             ConsumeMapCommand();
             if(paused==wasPaused) throw new Exception("Pause did not run exactly once");
             ExecuteMap(MapCommand.Pause,0);
-            Debug.Log("VALLEY isolated stock binding and single pause passed");
+            Debug.Log("VALLEY quiet village toolbar and single pause passed");
         }
 
         void CheckRetainedTitle()
@@ -1128,7 +1175,7 @@ namespace Hills
                     }
                     world.Size=zoom;
                     Shot("Opening"); break;
-                case 16: CheckStockBinding(); VerifyMix(); break;
+                case 16: CheckVillageMap(); VerifyMix(); break;
                 case 17: orders=true; Shot("Commands"); break;
                 case 19:
                     Open(Panel.Construct);
