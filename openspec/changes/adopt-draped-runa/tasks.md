@@ -1,0 +1,4 @@
+- [ ] 1. Preserve the selected source and licence, document editable settings and test a change and rebuild.
+- [ ] 2. Integrate the dressed hero and materials across views, preserving work, grip and cloth.
+- [ ] 3. Check bounds, pose and player captures, validate coverage and record limitations.
+- [ ] 4. Owner reviews the delivered traveller on a physical phone.
