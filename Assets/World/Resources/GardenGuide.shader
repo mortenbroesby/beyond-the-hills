@@ -37,14 +37,14 @@ Shader "Valley/GardenGuide" {
  #pragma fragment frag
  #include "Valley.cginc"
  float _Invalid;
- float2 _Gate;
+ float4 _Gate;
  float4 frag(v2f_img i):SV_Target {
     float3 tint=_Invalid>.5 ? float3(1,.42,.18) : float3(1,.83,.39);
     float3 key=float3(.12,.10,.045);
     // A brass chevron points inward from the active front edge, even behind the roof.
     float2 p=i.uv-.5;
-    float along=dot(p,_Gate);
-    float across=abs(dot(p,float2(-_Gate.y,_Gate.x)));
+    float along=dot(p,_Gate.xy);
+    float across=abs(dot(p,float2(_Gate.y,-_Gate.x))-_Gate.z);
     float mark=max(abs(along-.355-across*.8)-.023,across-.105);
     if(mark<.014) return float4(displayColor(mark<0 ? tint : key),.98);
     return 0;

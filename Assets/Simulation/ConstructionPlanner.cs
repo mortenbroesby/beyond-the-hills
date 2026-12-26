@@ -92,7 +92,7 @@ namespace Hills
         }
 
         bool ClearForSteward(Kind kind, int x, int z) =>
-            (!HasTarget || !Yard(x,z).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z);
+            (!HasTarget || !Yard(x,z,kind).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z);
     }
 
     // Home reviews and construction use the same deterministic tie breaker.

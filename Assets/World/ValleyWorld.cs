@@ -300,7 +300,7 @@ namespace Hills
         public void Preview(int x,int z,Kind kind,bool valid,int facing=0)
         {
             bool building=kind!=Kind.Hall;
-            var bounds=building ? Town.Yard(x,z) : Town.StepArea(x,z);
+            var bounds=building ? Town.Yard(x,z,kind,facing) : Town.StepArea(x,z);
             GuideArea(bounds,valid,facing:building ? facing : -1);
             if(!building || !valid)
             {

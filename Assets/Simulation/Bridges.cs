@@ -31,18 +31,19 @@ namespace Hills
 
         // The deck runs two tiles onto either bank. Keep a walking tile
         // between its outer edge and the entire yard, including corners.
-        bool NearDeck(int x,int z,int row) =>
-            Math.Abs((long)z-row)<=Parcel/2+1 && Math.Abs((long)x-RiverX(row))<=2+Parcel/2+1;
+        bool NearDeck(int x,int z,int row,Kind kind=Kind.Hall,int facing=0) =>
+            Yard(x,z,kind,facing).Overlaps(new GridFootprint((RiverX(row)-3)*Subdivisions,
+                (row-1)*Subdivisions,7*Subdivisions,3*Subdivisions));
 
-        public bool NearBridge(int x,int z)
+        public bool NearBridge(int x,int z,Kind kind=Kind.Hall,int facing=0)
         {
-            foreach(int row in Bridges) if(NearDeck(x,z,row)) return true;
-            return BridgeBuilder is Worker builder && NearDeck(x,z,builder.PickupZ);
+            foreach(int row in Bridges) if(NearDeck(x,z,row,kind,facing)) return true;
+            return BridgeBuilder is Worker builder && NearDeck(x,z,builder.PickupZ,kind,facing);
         }
 
         bool NearYard(int row) => OpenMeadow && (NearDeck(MillX,MillZ,row) ||
-            !PartRecovered && NearDeck(PartX,PartZ,row)) || Sites.Exists(s=>NearDeck(s.X,s.Z,row)) ||
-            Dismantling.Exists(s=>NearDeck(s.X,s.Z,row));
+            !PartRecovered && NearDeck(PartX,PartZ,row)) || Sites.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing)) ||
+            Dismantling.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing));
 
         public int SuggestBridge()
         {

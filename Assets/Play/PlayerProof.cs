@@ -2153,6 +2153,30 @@ namespace Hills
                     Shot("Rear"+kind.Value);
                 }
             }
+            if(step==26)
+            {
+                BeginValley(false);
+                Village();
+                town.Trees.Clear();
+                SeedStudy(Study.Sawing);
+                PlaceMode(Kind.Warehouse);
+                target=new Vector2Int(-7,-3);
+                PreviewPlan(target.Value);
+                FrameWorkshop(-7,-3,4.2f);
+                toast="";
+            }
+            if(step>=26 && step<=29)
+            {
+                if(step>26) RotatePlan();
+                if(!town.CanPlace(blueprint,-7,-3,planFacing)) throw new Exception("Warehouse turn "+planFacing);
+                Shot("WarehousePlan"+planFacing);
+            }
+            if(step==30)
+            {
+                ConfirmTool();
+                if(town.Sites.Count!=2 || RoadGate(new Vector2Int(-9,-1))!=new Vector2Int(-6,-3) ||
+                    !Save() || saved.Town.Sites[1].Facing!=3) throw new Exception("Warehouse gate and restore");
+            }
             return ProofAction.Hold;
         }
 
@@ -2237,7 +2261,7 @@ namespace Hills
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
                 "timber" => (0,8),
-                "orientation" => (0,26),
+                "orientation" => (0,31),
                 "hall" => (0,10),
                 "pacing" => (0,9),
                 "hearth" => (0,10),
