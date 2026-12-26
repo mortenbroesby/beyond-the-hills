@@ -112,6 +112,8 @@ The first path tells you where people have already decided to go. The first expe
 
 **Hybrid opening (D)**
 
+**Unsettled arrival trial · 26 December 2026.** The daylight village opening gives immediate access to workers but fixes home before the player sees the land. The owner prioritised a larger River Meadow and choosing where to settle in the discussion following [the founding plan](https://github.com/mortenbroesby/beyond-the-hills/pull/204). Offer a separate Normal trial with Runa on foot, no camp and no workers until the player chooses a site. Choosing the site alone never summons workers. Preserve ordinary village starts. See [trial boundaries](openspec/changes/found-a-home-with-runa/design.md#first-implementation-slice--26-december-2026).
+
 **Difficulty amendment · 20 December 2026.** The owner chose [three starts](README.md#difficulty). Easy keeps the original headquarters and a finished crossing. Normal opens with a marked supply camp, no completed buildings and no bridges. The first order raises the village hall for one plank. In resident play the steward orders the hall on the first daytime simulation tick. The crew must still carry the plank and build it. Scouting and fishing are available from camp. No tutorial completion is required.
 
 Hard uses the same camp and workers. As a tuning trial, remove the first packed supper so one [food decision](#decision-18) matters on day one. Keep work speeds, resource yields and hunger consequences unchanged. Check [both roles](openspec/changes/choose-starting-difficulty/tasks.md) before settling the tuning.

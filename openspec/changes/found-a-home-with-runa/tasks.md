@@ -40,3 +40,9 @@ All boxes are open. This PR records a plan. P0 is the alpha release boundary. Ea
 
 - [ ] Confirm the qualifying structure and cart interpretation with the owner. Build the shelter and leave the letter unanswered across several days and a reload. Pack it up and verify no invitation can be sent from a vacant site.
 - [ ] Send once, repeat the input, move camp during travel and restore mid-route. Observe one arrival by cart at the current shelter, one unloading and useful work without an automatic hall order. Repeat the simulation, recovery and mouse and phone checks above before acceptance.
+
+## First slice evidence · subset of P0.1, P0.2 and P0.4
+
+- [ ] Enlarge River Meadow and prove its additional land and open clearing while retaining the other presets' limits.
+- [ ] Verify on-foot solo entry, no preassigned camp, explicit placement and same-build recovery. Compare village starts.
+- [ ] Exercise the playable controls and record tested platforms and remaining gaps before owner review.

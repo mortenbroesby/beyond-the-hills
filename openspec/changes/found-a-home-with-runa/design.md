@@ -41,3 +41,9 @@ Use the current camp as the destination when the player sends the invitation. If
 Compare two hint-free runs on the same terrain. In one, choose the first suitable ground. In the other, pass it, meet the neighbour, complete the favour, cook, sleep, find an alternative, then relocate. Ask the player to point out what made them stay and what they expect to find on returning. Record where they mistook a stop for a commitment or felt pushed to start a village.
 
 If the trial breaks ordinary play, withdraw its entry and revert the affected slice. Preserve the baseline checks and same-build recovery policy. Leave this change active through owner playtest. After P1.1 acceptance archive the delivered scope and link any follow-up changes from the roadmap.
+
+## First implementation slice · 26 December 2026
+
+The owner prioritised larger maps and starting without a settled camp. Keep the River Meadow first trial from the earlier prioritisation. Expand its playable square from 690 to 770 cells per side (a trial value). Keep the other presets at 690 and preserve ordinary starting landmarks. Test storage stride, paths, discovery, camera edges and same-build recovery. Open a broad west-bank clearing for the solo start, keeping scenery consistent with traversable land. No new visual identity.
+
+Offer an explicit River Meadow Normal alpha before choosing who builds. Start on foot, with Runa alone. Preview a nearby site, reject unsuitable land, confirm or cancel, leave and return. Reuse existing camp art. Keep the village planner and orders out of this journey. Save and restore both before and after placement. This is an early test of space and consent. The travelling horse and cart, full resource observations, temporary fire, cooking, neighbours and invitation remain open. No invitation or permanent hall can follow from choosing a site in this slice.
