@@ -5,7 +5,7 @@ Completed village workplaces SHALL show their purpose through solid modelled fea
 
 #### Scenario: Approach the village
 - **WHEN** a player zooms in and rotates past the bakery, school, farm and windmill
-- **THEN** the oven has a recessed arched opening, the lantern a sloping roof and the loft and sails legible fittings from the relevant sides
+- **THEN** the oven has a stone surround, the lantern a stepped slate cap and the loft and sails legible fittings from the relevant sides
 
 #### Scenario: Work continues
 - **WHEN** the player views the same buildings from above during work
@@ -21,3 +21,10 @@ Broad homes and workplaces SHALL have raised ridges without scaling working feat
 #### Scenario: Compare the lower longhouse
 - **WHEN** the player sees the veranda beside the loft
 - **THEN** the main ridge is below the first 2.92-unit study and above the original 2.03, with a shallower centre gable and unchanged doors
+
+### Requirement: Owner selected school and bakery
+The school and bakery SHALL use their earlier style while the revised windmill stays in service.
+
+#### Scenario: Compare a new workplace study
+- **WHEN** a player views the school, bakery and mill in one village
+- **THEN** the school has its stepped lantern cap and plain canopy, the bakery has the original stone oven with a narrower facade and longer sides, and the windmill keeps its new hub and vane
