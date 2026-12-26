@@ -212,7 +212,7 @@ namespace Hills
                 var resident=town.Workers[town.Controlled];
                 string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
                     $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
-                Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.Kind==Kind.Cottage ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
+                Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);
                 if(site==0 && town.VisitorWaiting && gate) WelcomeButton();
@@ -225,7 +225,7 @@ namespace Hills
                 else if(s.Kind==Kind.Tavern && s.Furnished && town.GuidingHero)
                     Label(x,y+150,316,44,"Hearth festival · Invite two inside",16,true,Gold);
                 else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
-                bool workplace=s.Kind!=Kind.Hall && s.Kind!=Kind.Cottage;
+                bool workplace=s.Kind!=Kind.Hall && !s.IsHome;
                 if(site==0 && town.OpeningDay>0 && town.BellDay==0 && town.GuidingHero)
                 {
                     SiteButton(MapCommand.Bell,x,y+200,189,"Ring opening bell",true,gate,16);
@@ -383,18 +383,10 @@ namespace Hills
                 SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
                 return;
             }
-            if(s.Complete && s.Kind==Kind.Cottage)
+            if(s.Complete && s.IsHome)
             {
                 Label(x,y+94,316,46,Household(),18,true,Gold);
-                if(!s.Bunks)
-                {
-                    string issue=town.BunkIssue(site);
-                    bool reuse=town.SpareFurniture>0;
-                    string cost=reuse ? "1 recovered set" : "1 plank";
-                    SiteButton(MapCommand.Bunks,x,y+150,316,issue=="" ? "Upgrade to 4 beds · "+cost :
-                        "Bunks · "+issue,true,issue=="",16,reuse ? 1 : 0);
-                }
-                else Label(x,y+150,316,44,"Bunk beds installed",16);
+                Label(x,y+150,316,44,$"{s.HomeBeds} beds · "+(s.Furnished ? "Table and seats" : "No table yet"),16);
                 SiteButton(MapCommand.Daily,x,y+200,169,"Meals and homes",size:16);
                 SiteButton(MapCommand.Remove,x+175,y+200,141,"Demolish");
                 return;

@@ -29,7 +29,7 @@ namespace Hills
             Kind.Farm => ("Farm", "Grow grain", 1, 0, Good.Grain),
             Kind.Windmill => ("Windmill", "Mill grain into flour", 1, 2, Good.Flour),
             Kind.Bakery => ("Bakery", "Bake flour into bread", 1, 2, Good.Bread),
-            Kind.Cottage => ("Cottage", "House two villagers", 1, 0, Good.None),
+            Kind.Cottage => ("Turf cottage", "House two villagers", 1, 0, Good.None),
             Kind.Fishery => ("Fisher hut", "Catch fish by the river", 1, 0, Good.None),
             Kind.Warehouse => ("Warehouse", "Store extra supplies", 4, 2, Good.None),
             Kind.School => ("House of Learning", "Study with one villager", 1, 0, Good.None),
@@ -39,6 +39,7 @@ namespace Hills
             Kind.HaulingPost => ("Hauling post", "Direct log deliveries", 1, 0, Good.None),
             Kind.Tavern => ("Tavern", "Share a spare loaf", 1, 1, Good.None),
             Kind.Forester => ("Forester’s lodge", "Plant fir or birch", 1, 0, Good.None),
+            Kind.FamilyCottage => ("Family cottage", "House four villagers", 2, 1, Good.None),
             Kind.Forager => ("Forager’s hut", "Grow berries for supper", 1, 0, Good.None),
             _ => default
         };

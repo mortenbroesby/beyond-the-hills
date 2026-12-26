@@ -14,6 +14,10 @@ class CatalogTests(unittest.TestCase):
         for table, key, field, value in [
             ("goods", "Grain", "stack", True),
             ("goods", "Bread", "sell", 10),
+            ("buildings", "Cottage", "stone", 1),
+            ("buildings", "Cottage", "planks", 2),
+            ("buildings", "FamilyCottage", "planks", 1),
+            ("buildings", "FamilyCottage", "stone", 0),
             ("buildings", "Hall", "stone", 1),
             ("buildings", "Hall", "planks", 2),
             ("buildings", "Sawmill", "planks", 4),

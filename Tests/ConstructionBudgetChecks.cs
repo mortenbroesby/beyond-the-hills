@@ -38,12 +38,18 @@ static class ConstructionBudgetChecks
         t.DayTick=0;
         for(int i=0;i<2400 && t.Beds<8;i++) t.Tick(.05f);
         Check(t.Beds==8 && t.CottagePlan().Queued==0 && t.CottagePlan().Total==10,"Delivered beds counted once");
-        t.Workers[0].Task=Work.DeliverFurniture;
-        t.Workers[0].DeliverBunks=true;
-        var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
-        string before=JsonSerializer.Serialize(t,options);
-        Check(t.CottagePlan().Queued==2 && t.CottagePlan().Total==12 &&
-            JsonSerializer.Serialize(t,options)==before,"Include bunk delivery without changing orders");
+        Check(Town.Dimensions(Kind.Cottage)==(2,3) && Town.Dimensions(Kind.FamilyCottage)==(3,3),
+            "Actual cottage yards");
+        Check(t.CottagePlan(Kind.FamilyCottage).Total==12 && t.Place(Kind.FamilyCottage,-5,5) &&
+            t.PlannedBeds()==4,"Four permanent beds in the family order");
+        for(int i=0;i<2400 && t.Beds<12;i++) t.Tick(.05f);
+        var family=t.Sites[5];
+        Check(t.Beds==12 && family.Planks==2 && family.Stones==1 && t.Sites[1].Planks==1 &&
+            t.Sites[1].Stones==0 && family.RoomWidth>t.Sites[1].RoomWidth && RoomVisit.Valid(family) &&
+            Array.FindAll(family.Floor,x=>x==Furnishing.Bed).Length==4,"Family room and delivered costs");
+        var restored=BreadRouteChecks.Copy(t);
+        Check(restored.Beds==12 && restored.ValidHomes() && restored.ValidTrades() &&
+            RoomVisit.Valid(restored.Sites[5]),"Restore permanent beds and household");
         var full=Town.CrowdedValley().CottagePlan();
         Check(full.Total==34 && full.Diners==32 && full.Margin==0,"No promised arrivals past capacity");
     }

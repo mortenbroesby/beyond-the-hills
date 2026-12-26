@@ -6,7 +6,7 @@ namespace Hills
     {
         public int PostIndex => Sites.FindIndex(s=>s.Kind==Kind.HaulingPost);
         bool HallPriority => Sites.Exists(s=>s.Kind==Kind.HaulingPost && s.Complete && !s.Suspended && s.SupplyHall);
-        public int FurnishedHomes => Sites.FindAll(s=>s.Kind==Kind.Cottage && s.Furnished).Count;
+        public int FurnishedHomes => Sites.FindAll(s=>s.IsHome && s.Furnished).Count;
         static bool FurnitureTrip(Worker w) => w.Task==Work.Joinery || w.Task==Work.DeliverFurniture;
         static bool ForHouse(Worker w,Site s) => FurnitureTrip(w) && w.PickupX==s.X && w.PickupZ==s.Z;
 
@@ -15,34 +15,12 @@ namespace Hills
             foreach(var w in Workers) if(ForHouse(w,s)) w.GoHome();
         }
 
-        static bool CanFit(Site s,bool bunks) => s.Complete && !s.Suspended && (bunks ?
-            s.Kind==Kind.Cottage && !s.Bunks : (s.Kind==Kind.Cottage || s.Kind==Kind.Tavern) && !s.Furnished);
+        static bool CanFit(Site s) => s.Complete && !s.Suspended && (s.IsHome || s.Kind==Kind.Tavern) && !s.Furnished;
 
         public const int NewSetTicks=120;
         public int JoineryTicks(Worker w) => VillageWork(w,NewSetTicks);
 
-        public bool NeedsFurniture(Site s) => CanFit(s,false) && !Workers.Exists(w=>ForHouse(w,s));
-
-        public string BunkIssue(int target) => BunkIssue(target,out _);
-
-        string BunkIssue(int target,out int shop)
-        {
-            shop=-1;
-            if(target<=0 || target>=Sites.Count || !CanFit(Sites[target],true)) return "No upgrade available";
-            if(Workers.Exists(w=>ForHouse(w,Sites[target]))) return "Delivery in progress";
-            string issue=Unlocked(Kind.Carpenter) ? "Build a carpenter" : "Study Joinery";
-            for(int i=1;i<Sites.Count;i++)
-            {
-                if(Sites[i].Kind!=Kind.Carpenter || !Sites[i].Complete) continue;
-                if(Sites[i].Suspended) { if(shop<0) issue="Resume carpenter"; continue; }
-                shop=i;
-                issue=FurnitureIssue(i);
-                if(issue=="") break;
-            }
-            return issue;
-        }
-
-        public bool OrderBunks(int target) => BunkIssue(target,out int shop)=="" && SendOrder(shop,target,true);
+        public bool NeedsFurniture(Site s) => CanFit(s) && !Workers.Exists(w=>ForHouse(w,s));
 
         public string FurnitureIssue(int index) => FurnitureIssue(index,out _);
 
@@ -59,12 +37,11 @@ namespace Hills
         }
 
         public bool OrderFurniture(int index,int target) =>
-            target>0 && target<Sites.Count && NeedsFurniture(Sites[target]) && SendOrder(index,target,false);
+            target>0 && target<Sites.Count && NeedsFurniture(Sites[target]) && SendOrder(index,target);
 
-        bool SendOrder(int index,int target,bool bunks)
+        bool SendOrder(int index,int target)
         {
             if(FurnitureIssue(index,out var w)!="") return false;
-            w.DeliverBunks=bunks;
             if(SpareFurniture>0) { SpareFurniture--; w.SalvagedSet=true; }
             else { Take(Good.Plank,1); w.Cargo=Good.Plank; }
             w.PickupX=Sites[target].X;
@@ -83,22 +60,17 @@ namespace Hills
             if(w.Task==Work.Joinery)
             {
                 if(!Walk(w,shop.GateX,shop.GateZ)) return;
-                shop.Status=w.Status=w.DeliverBunks ? "Making bunk beds" : "Making a table and seats";
+                shop.Status=w.Status="Making a table and seats";
                 if(--w.Timer>0) return;
                 w.Task=Work.DeliverFurniture;
                 w.Revision=-1;
-                shop.Status=w.Status=w.DeliverBunks ? "Delivering bunk beds" : "Delivering furniture";
+                shop.Status=w.Status="Delivering furniture";
             }
             var house=Sites.Find(s=>ForHouse(w,s));
             if(house!=null && !Walk(w,house.GateX,house.GateZ)) return;
-            if(house!=null && CanFit(house,w.DeliverBunks))
+            if(house!=null && CanFit(house))
             {
-                if(w.DeliverBunks)
-                {
-                    house.Bunks=true;
-                    FillHomes();
-                }
-                else house.Furnished=true;
+                house.Furnished=true;
                 w.SalvagedSet=false;
                 if(w.Cargo==Good.Plank) Today.Consume(Good.Plank);
                 w.Cargo=Good.None;
@@ -265,14 +237,13 @@ namespace Hills
             int toasted=0;
             if(PostIndex>=0 && Sites.FindIndex(PostIndex+1,s=>s.Kind==Kind.HaulingPost)>=0) return false;
             foreach(var s in Sites)
-                if((s.Bunks && s.HomeBeds!=4) || (s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && s.Kind!=Kind.Cottage))) ||
+                if((s.Furnished && (!s.Complete || (s.Kind!=Kind.Tavern && !s.IsHome))) ||
                     (s.SupplyHall && (!s.Complete || s.Kind!=Kind.HaulingPost)) ||
                     s.Gatherings<0 || (s.Gatherings>0 && (s.Kind!=Kind.Tavern || !s.Furnished))) return false;
             foreach(var w in Workers)
             {
                 if(w.SharedDay<0 || w.SharedDay>Day || (w.Adventurer && (w.SharedDay!=0 || w.ReliefUsed)) ||
                     (w.Toasted && (w.SharedDay!=Day || FestivalDay!=Day || ++toasted>2))) return false;
-                if(w.DeliverBunks && !FurnitureTrip(w)) return false;
                 if(!FurnitureTrip(w) && w.Task!=Work.Gather && w.Task!=Work.FetchHall) continue;
                 if(w.Task==Work.FetchHall && w.SiteIndex==0)
                 {
@@ -288,7 +259,7 @@ namespace Hills
                         (w.Task==Work.Joinery ? w.Timer<=0 || w.Timer>120 : w.Timer!=0) ||
                         Workers.Exists(v=>v!=w && FurnitureTrip(v) && (v.SiteIndex==w.SiteIndex ||
                             (v.PickupX==w.PickupX && v.PickupZ==w.PickupZ))) ||
-                        !Sites.Exists(h=>ForHouse(w,h) && CanFit(h,w.DeliverBunks))) return false;
+                        !Sites.Exists(h=>ForHouse(w,h) && CanFit(h))) return false;
                 }
                 else if(w.Cargo!=Good.None || (w.Task==Work.FetchHall ? s.Kind!=Kind.HaulingPost :
                     s.Kind!=Kind.Tavern || !s.Furnished || w.Timer<0 || w.Timer>FullRest)) return false;

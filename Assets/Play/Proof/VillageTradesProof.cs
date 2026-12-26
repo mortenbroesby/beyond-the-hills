@@ -158,18 +158,15 @@ namespace Hills
                     break;
                 case 2:
                     PressOrder(MapCommand.NextFurniture);
-                    PressOrder(MapCommand.ViewBunks);
-                    if(site!=2 || town.SparePlanks!=1 || town.FurnishedHomes!=0)
-                        throw new Exception("Inspect the second cottage");
                     Shot("Review");
                     break;
                 case 3:
-                    PressOrder(MapCommand.Bunks);
-                    if(town.SparePlanks!=0 || !Save()) throw new Exception("One bunk order");
+                    PressOrder(MapCommand.Furnish,"Table · 1 plank");
+                    if(town.SparePlanks!=0 || !Save()) throw new Exception("One table order");
                     StartValley(saved);
                     Advance(60);
-                    if(town.Beds!=10 || town.FurnishedHomes!=0 || !town.Sites[2].Bunks)
-                        throw new Exception("Bunks after restore");
+                    if(town.Beds!=8 || town.FurnishedHomes!=1 || !town.Sites[2].Furnished)
+                        throw new Exception("Furniture must preserve capacity");
                     SelectSite(2,true);
                     Shot("Beds");
                     break;
@@ -217,8 +214,7 @@ namespace Hills
                     SelectSite(carpenter,true);
                     PressOrder(MapCommand.Workplace);
                     RefreshScreen();
-                    if(!Personal || siteLayer.Q<SiteAction>("ViewBunks")!=null ||
-                        siteLayer.Q<SiteAction>("Furnish")==null) throw new Exception("Runa workplace");
+                    if(!Personal || siteLayer.Q<SiteAction>("Furnish")==null) throw new Exception("Runa workplace");
                     ReturnToTitle();
                     if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Regular progress");
                     break;

@@ -33,20 +33,33 @@ static class FamilyChecks
                 t.Tick(10);
             }
             Check(t.Day<=25 && t.Adults==12 && t.Beds==12 && t.Learned(Study.Joinery),"Reach carpenter");
-            Console.WriteLine($"{map} {mode} day {t.Day} before bunks");
+            // Compare the same two founding couples across all invitation policies.
+            // Build their new homes with real orders and preserve both pairs in the fixture.
+            var pairs=t.Sites.Where(s=>s.HomeBeds==2 && s.Occupants==2).Take(2).ToArray();
+            foreach(var old in pairs)
+            {
+                GrowthChecks.Place(t,Kind.FamilyCottage);
+                var house=t.Sites.Last();
+                Check(house.Kind==Kind.FamilyCottage,"Site for family");
+                for(int sec=0;sec<Town.DaySeconds && !house.Complete;sec++) t.Tick(1);
+                Check(house.Complete && house.Occupants==0,"Build before moving");
+                house.ResidentFaces=old.ResidentFaces;
+                old.ResidentFaces=0;
+                Check(t.Demolish(t.Sites.IndexOf(old)) && t.ValidHomes(),"Move a founding couple");
+            }
+            Console.WriteLine($"{map} {mode} day {t.Day} with family cottages");
             foreach(var path in new[]{"visitors","families","mixed","immediate"}) ComparePath(Copy(t),path);
         }
     }
 
     static void ComparePath(Town t,string path)
     {
-        int start=t.Day,orders=0,welcomes=0,born=0,grown=0,missed=0;
+        int start=t.Day,welcomes=0,born=0,grown=0,missed=0;
         int guest=-1,firstBirth=0,firstWorker=0,fullTeam=0;
         bool restored=false;
         t.SetFamilyTrial(path!="visitors");
         while(t.Day<start+12)
         {
-            if(orders<2 && t.OrderBunks(t.Sites.FindIndex(s=>s.HomeBeds==2 && s.Occupants==2))) orders++;
             bool invite=path=="visitors" || path=="immediate" || (path=="mixed" && born>0);
             if(invite && t.WelcomeVisitor(false)) welcomes++;
             if(t.Adults==16 && fullTeam==0) fullTeam=t.Day;
@@ -78,8 +91,8 @@ static class FamilyChecks
             Check(t.Adults==12+welcomes+grown && t.Villagers==12+welcomes+born,"Account for every arrival");
         }
         Console.WriteLine($"{path} day {t.Day} beds {t.Beds} welcomes {welcomes} births {born} grown {grown} first birth {firstBirth} first adult from family {firstWorker} team of 16 {fullTeam} missed {missed} guest {t.VisitorWaiting}");
-        Check(orders==2 && t.Beds==16 && missed==0 && t.ValidHomes() && t.ValidSquare() && t.ValidEconomy(),"Sustainable households");
-        if(path=="visitors") Check(born==0 && welcomes==4 && fullTeam>0,"Guests fill bunks");
+        Check(t.Beds==16 && missed==0 && t.ValidHomes() && t.ValidSquare() && t.ValidEconomy(),"Sustainable households");
+        if(path=="visitors") Check(born==0 && welcomes==4 && fullTeam>0,"Guests fill spare beds");
         else
         {
             Check(restored && firstWorker==firstBirth+Town.GrowingNights && grown==born,"Four fed nights");
@@ -114,7 +127,7 @@ static class FamilyChecks
             var play=Copy(preview);
             if(rule=="stop") play.SetFamilyTrial(false);
             if(rule=="food") play.SetStock(Good.Bread,0);
-            if(rule=="beds") play.Sites[1].Bunks=false;
+            if(rule=="beds") play.Sites[1].Kind=Kind.Cottage;
             for(int i=0;i<300;i++) play.Tick(.05f);
             Check(play.VisitorWaiting && play.Adults==8 && play.Children.Count==(rule=="secure"?1:0),
                 "Automatic dawn with "+rule);
@@ -128,7 +141,7 @@ static class FamilyChecks
         foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             t.RegisterSite(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();
-        t.Sites[1].Bunks=true;
+        t.Sites[1].Kind=Kind.FamilyCottage;
         var guest=Copy(t);
         guest.SetStock(Good.Bread,5);
         Check(guest.WelcomeIssue=="" && guest.VisitorLoafGap==4 && !guest.FamilyForecast().Guest,
@@ -189,9 +202,9 @@ static class FamilyChecks
         scarce.SetStock(Good.Bread,10);
         Dawn(scarce);
         Check(scarce.SecureDawns==1 && scarce.Children.Count==0,"Restart the two dawn count");
-        scarce.Sites[1].Bunks=false;
+        scarce.Sites[1].Kind=Kind.Cottage;
         Dawn(scarce);
-        Check(scarce.SecureDawns==0 && scarce.Children.Count==0,"No room without bunks");
+        Check(scarce.SecureDawns==0 && scarce.Children.Count==0,"No room without a family cottage");
         Dawn(control);
         Dawn(control);
         Dawn(t);
@@ -208,7 +221,7 @@ static class FamilyChecks
         comingOfAge.Children.Single().Nights=Town.GrowingNights-1;
         var first=comingOfAge.Sites[1];
         var second=comingOfAge.Sites[2];
-        second.Bunks=true;
+        second.Kind=Kind.FamilyCottage;
         long moved=1L<<comingOfAge.Workers.First(w=>comingOfAge.HomeOf(w)==first).Face;
         first.ResidentFaces&=~moved;
         second.ResidentFaces|=moved;

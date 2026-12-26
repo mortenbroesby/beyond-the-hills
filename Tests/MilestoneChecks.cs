@@ -113,7 +113,7 @@ static class MilestoneChecks
         if(!study) return;
         bool delivered=skill switch {
             Study.Milling=>flour>grain,
-            Study.Joinery=>t.Beds==beds+2,
+            Study.Joinery=>t.FurnishedHomes>0 && t.Beds==beds,
             Study.Handcarts=>t.PostIndex>=0 && (!hall || (carts>0 && t.Available(Good.Log)>0)),
             Study.Hospitality=>t.Sites.Sum(s=>s.Gatherings)==1,
             _=>false
@@ -129,7 +129,7 @@ static class MilestoneChecks
         if(site<0) { GrowthChecks.Place(t,kind); return false; }
         if(!t.Sites[site].Complete) return false;
         if(skill==Study.Handcarts) { t.Sites[site].SupplyHall=hall; return true; }
-        if(skill==Study.Joinery) return t.OrderBunks(t.Sites.FindIndex(s=>s.Kind==Kind.Cottage));
+        if(skill==Study.Joinery) return t.OrderFurniture(site,t.Sites.FindIndex(s=>s.IsHome));
         int tavern=t.Sites.FindIndex(s=>s.Kind==Kind.Tavern);
         if(tavern<0) { GrowthChecks.Place(t,Kind.Tavern); return false; }
         if(!t.Sites[tavern].Furnished) { t.OrderFurniture(site,tavern); return false; }

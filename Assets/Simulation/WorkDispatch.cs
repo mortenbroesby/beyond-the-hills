@@ -164,9 +164,9 @@ namespace Hills
                 s.Status="Village storage";
                 return;
             }
-            if (s.Kind == Kind.Cottage && s.Complete)
+            if (s.IsHome && s.Complete)
             {
-                s.Status = "Two beds";
+                s.Status = s.HomeBeds==4 ? "Four beds" : "Two beds";
                 return;
             }
             if(s.Complete && FoodSite(s))

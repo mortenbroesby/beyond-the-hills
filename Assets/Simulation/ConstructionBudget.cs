@@ -26,18 +26,18 @@ namespace Hills
         {
             public readonly int Ready,Queued,Total,Margin,Diners,Missing;
 
-            internal CottageOutlook(Town town)
+            internal CottageOutlook(Town town,Kind kind)
             {
                 Ready=town.Beds;
                 Queued=town.PlannedBeds();
-                Total=Ready+Queued+2;
+                Total=Ready+Queued+Site.CapacityOf(kind);
                 Margin=System.Math.Min(Total,town.Capacity)-town.Villagers;
                 Diners=town.Villagers+System.Math.Max(0,Margin);
                 Missing=town.SupperGap(Diners,town.DayTick<SupperTick ? town.NextSupper() : default);
             }
         }
 
-        public CottageOutlook CottagePlan() => new CottageOutlook(this);
+        public CottageOutlook CottagePlan(Kind kind=Kind.Cottage) => new CottageOutlook(this,kind);
 
         public ConstructionBudget Projects(Kind? proposal=null,int selected=0)
         {

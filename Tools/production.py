@@ -11,7 +11,7 @@ OUTPUT = ROOT / "Assets/Simulation/ProductionCatalog.g.cs"
 PRODUCTS = dict(Hall="None", Woodcutter="Log", Sawmill="Plank", Quarry="Stone",
                 Farm="Grain", Windmill="Flour", Bakery="Bread", Cottage="None",
                 Fishery="None", Warehouse="None", School="None", Kiln="None", Blacksmith="None",
-                Carpenter="None", HaulingPost="None", Tavern="None", Forester="None", Forager="None")
+                Carpenter="None", HaulingPost="None", Tavern="None", Forester="None", FamilyCottage="None", Forager="None")
 INPUTS = dict(Plank="Log", Stone="None", Copper="None", Flour="Grain", Bread="Flour", Biscuit="Bread")
 
 
@@ -71,7 +71,10 @@ def generate(data):
             raise ValueError(f"{key} must supply {product}")
         name = label(row, key, "name", 20)
         job = label(row, key, "job", 30)
-        if key == "Sawmill":
+        if key == "FamilyCottage":
+            planks = value(row, key, "planks", 2, 2)
+            stone = value(row, key, "stone", 1, 1)
+        elif key == "Sawmill":
             # The founding cart must fund the hall, woodcutter and first mill.
             planks = value(row, key, "planks", 3, 3)
             stone = value(row, key, "stone", 1, 1)

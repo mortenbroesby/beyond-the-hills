@@ -124,6 +124,8 @@ Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](capture
 
 ## Building interiors
 
+Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner’s visual review is pending.
+
 Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a fishing hut. The table, boat or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
 
 | Floor | Mac player captures | Identifying details |
@@ -131,11 +133,12 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 | 7×7 | [Fisher hut](captures/Interiors/Fishery.png) · [Forager](captures/Interiors/Forager.png) | Clinker boat and net, herbs and mortar |
 | 7×9 | [Windmill](captures/Interiors/Windmill.png) | Hopper, stones and gears |
 | 9×7 | [Kiln](captures/Interiors/Kiln.png) | Brickwork and bellows |
-| 9×9 | [Cottage](captures/Interiors/Cottage.png) · [Lost cabin](captures/Interiors/Cabin.png) · [Forester](captures/Interiors/Forester.png) | Quilt and beds, skis and map, young trees |
+| 9×9 | [Turf cottage](captures/Architecture/Landscape/TurfRoom.png) · [Lost cabin](captures/Interiors/Cabin.png) · [Forester](captures/Interiors/Forester.png) | Quilt and beds, skis and map, young trees |
 | 11×7 | [Hauling post](captures/Interiors/HaulingPost.png) | Wheel, coiled rope and scales |
 | 11×9 | [Woodcutter](captures/Interiors/Woodcutter.png) · [Sawmill](captures/Interiors/Sawmill.png) · [Carpenter](captures/Interiors/Carpenter.png) | Chopping block, saw rollers, joiner’s vise |
 | 11×9 | [Bakery](captures/Interiors/Bakery.png) · [School](captures/Interiors/School.png) · [Trading post](captures/Interiors/Post.png) | Oven and mixing bowl, chalkboard and desk, striped awning and counter |
 | 11×9 | [Warehouse](captures/Interiors/Warehouse.png) · [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Winch, stone cart, hearth and anvil |
+| 13×9 | [Family cottage](captures/Architecture/Landscape/FamilyRoom.png) | Four beds beside a central aisle |
 | 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
 | 13×11 | [Hall](captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
 

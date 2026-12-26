@@ -192,7 +192,7 @@ namespace Hills
                 {
                     if(pending==0) pending=i;
                 }
-                else if(s.Kind!=Kind.Cottage) facts|=Fact(s.Kind);
+                else if(!s.IsHome) facts|=Fact(s.Kind);
             }
             int timber=Fact(Kind.Woodcutter)|Fact(Kind.Sawmill);
             int food=timber|Fact(Kind.Farm)|Fact(Kind.Windmill)|Fact(Kind.Bakery)|Fact(Kind.Quarry);
