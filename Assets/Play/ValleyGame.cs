@@ -687,6 +687,12 @@ namespace Hills
             var level=ray-view.forward*(ray.y/view.forward.y);
             return new Vector2(level.x,level.z).normalized;
         }
+        void KeyboardStep(Vector2 direction,bool walk)
+        {
+            Steer(direction*36);
+            if(walk && panel==Panel.Map && town.GuidingHero) stickInput*=Town.WalkInput;
+        }
+
         void KeyboardWalk()
         {
             if(Input.touchCount==0)
@@ -694,7 +700,8 @@ namespace Hills
                 int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
                 var direction=new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
                     Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
-                if(direction!=Vector2.zero) Steer(direction*36);
+                if(direction!=Vector2.zero)
+                    KeyboardStep(direction,Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
             }
         }
         void InputMap()

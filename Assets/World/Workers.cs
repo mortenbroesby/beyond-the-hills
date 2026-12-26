@@ -323,8 +323,8 @@ namespace Hills
         // The poses alternate between a planted foot and a passing stance.
         // Match short movements to distance, but keep the cadence relaxed when
         // gate spacing or fast-forward cover more ground.
-        internal static float WalkCycle(float distance,float seconds,bool stroll) =>
-            Min(distance/1.5f,seconds*(stroll ? .8f : .95f));
+        internal static float WalkCycle(float distance,float seconds,bool stroll,bool running=false) =>
+            Min(distance/1.5f,seconds*(running ? 1.7f : stroll ? .8f : .95f));
 
         partial void CountResidentPose();
 
@@ -386,7 +386,7 @@ namespace Hills
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
                     if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll),1);
+                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,town.RunningPace(w)),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
                 }
                 else

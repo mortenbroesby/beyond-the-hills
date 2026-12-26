@@ -16,6 +16,8 @@ if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 WindChecks.Run();
 if(args.Contains("--wind")) return;
+RunaPaceChecks.Run();
+if(args.Contains("--runa-pace")) return;
 PoleChecks.Run();
 if(args.Contains("--poles")) return;
 CopperSupplyChecks.Run();
