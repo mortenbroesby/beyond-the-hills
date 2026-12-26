@@ -74,6 +74,10 @@ Imagine a first midsummer supper around the campfire. Years later you receive an
 
 Three influences explain how the pieces fit together. *The Settlers* gives the pleasure of choosing ground and following goods through many hands. *Stardew Valley* suggests reasons to care about an ordinary evening and the people you meet. *Heroes of Might and Magic* suggests a landscape full of reasons to take a detour. The miller's story connects all three.
 
+## Runa’s own story
+
+[A familiar face at the Lantern Inn](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) plans real social visits first. In this proposal Runa can earn her own coins, barter, take missions and build friendships. She looks after her needs while the player manages the village. She comes here for a fresh start. A small link to her family’s past can wait as long as she likes. The inn stays independent and never becomes her home.
+
 ## What to build first
 
 | Milestone | What to put in a player's hands | What to learn |
