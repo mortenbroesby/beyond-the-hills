@@ -82,6 +82,23 @@ namespace Hills
             return Join("Cut stone");
         }
 
+        internal Mesh FieldTool(bool reap)
+        {
+            Block(0,.12f,0,.042f,.44f,.042f,Heart);
+            if(reap)
+            {
+                Beam(new Vector3(0,.29f,0),new Vector3(0,.4f,.12f),.048f,Iron);
+                Beam(new Vector3(0,.4f,.12f),new Vector3(0,.36f,.25f),.041f,Ash);
+                Beam(new Vector3(0,.36f,.25f),new Vector3(0,.24f,.28f),.025f,Ash);
+            }
+            else
+            {
+                Block(0,.31f,.056f,.062f,.06f,.16f,Iron);
+                Block(0,.26f,.13f,.19f,.15f,.03f,Slate);
+            }
+            return Join(reap ? "Sickle" : "Hoe");
+        }
+
         internal Mesh WorkTool(bool pick)
         {
             Block(0,.14f,0,.041f,.48f,.041f,Heart);
@@ -146,7 +163,7 @@ namespace Hills
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
 
-        Mesh quarryStone,copperLoad,axe,pickaxe,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
+        Mesh quarryStone,copperLoad,axe,pickaxe,hoe,sickle,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
             cargo==Good.Bread ? loaf : cargo==Good.Biscuit ? biscuits : null;
@@ -241,6 +258,8 @@ namespace Hills
             plank=Keep(Timber(false));
             hammer=Keep(new BuildingModel().BuilderHammer());
             axe=Keep(new BuildingModel().WorkTool(false));
+            hoe=Keep(new BuildingModel().FieldTool(false));
+            sickle=Keep(new BuildingModel().FieldTool(true));
             pickaxe=Keep(new BuildingModel().WorkTool(true));
             quarryStone=Keep(new BuildingModel().QuarryStone());
             copperLoad=Keep(new BuildingModel().CopperLoad());
@@ -429,6 +448,15 @@ namespace Hills
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
                 float strike=0, lift=0;
+                bool atPlot=Town.FieldJob(w.Task) && w.Task!=Work.CarrySheaf && w.Steps==0 &&
+                    town.Sites[w.SiteIndex].BedAt(w.Field)==(w.X,w.Z);
+                bool fieldTool=atPlot && (w.Task is Work.Till or Work.Harvest);
+                if(fieldTool)
+                {
+                    lift=reduced ? .46f : 1;
+                    if(!reduced) strike=Pow(Sin(PI*(w.Timer%16)/16),2);
+                }
+                else if(atPlot) toolReach=reduced ? .45f : Pow(Sin(PI*(w.Timer%20)/20),2);
                 if(chopping)
                 {
                     actor.Heading=new Vector3(1,0,-1).normalized;
@@ -490,10 +518,10 @@ namespace Hills
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                actor.Hammer.enabled=quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
+                actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
-                    var tool=quarry ? pickaxe : chopping ? axe : hammer;
+                    var tool=fieldTool ? (w.Task==Work.Till ? hoe : sickle) : quarry ? pickaxe : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;

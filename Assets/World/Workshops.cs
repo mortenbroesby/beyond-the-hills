@@ -605,6 +605,13 @@ namespace Hills
             return Finish();
         }
 
+        internal Mesh FieldStake()
+        {
+            Block(0,.19f,0,.048f,.41f,.048f,Heart);
+            Block(.06f,.34f,0,.18f,.12f,.032f,Ash);
+            return Join("Survey stake");
+        }
+
         internal Mesh FieldRail(bool opening)
         {
             Block(-.5f,.195f,0,.071f,.44f,.071f,Bark);

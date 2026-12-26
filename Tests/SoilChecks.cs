@@ -24,8 +24,9 @@ static class SoilChecks
         t.DayTick=0;
         var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Suspended=true,Facing=facing};
         t.Sites.Add(farm);
-        farm.Beds[0]=farm.Beds[1]=1;
-        farm.BarleyBeds=2;
+        farm.Beds=new[]{1,1};
+        farm.Field=FieldOrderChecks.Prepared(facing==3 ? 5 : 3,6);
+        farm.Field[1].Barley=true;
         for(int tick=1;tick<=130;tick++)
         {
             t.Tick(.05f);
@@ -47,6 +48,7 @@ static class SoilChecks
         t.SetStock(Good.Grain,0);
         var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Facing=facing};
         t.Sites.Add(farm);
+        Check(t.MarkField(1,new CropSquare(facing==3 ? 5 : 3,6)),"Designate grain");
         Check(t.AssignHut(1,2) && t.AssignHut(1,3,true),"Matched farmer and harvester");
         for(int tick=1;tick<=1800;tick++)
         {
@@ -66,7 +68,7 @@ static class SoilChecks
         t.Mode=mode;
         t.ShortFirstYear=shortYear;
         t.DayTick=Town.DaySeconds*20-36;
-        var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Suspended=true,Facing=3,BarleyBeds=barley ? 1 : 0};
+        var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Suspended=true,Facing=3,Field=FieldOrderChecks.Prepared(5,6,barley),Beds=new int[2]};
         farm.Beds[0]=1;
         t.Sites.Add(farm);
         int ticks=t.FieldTicks(farm,0);
@@ -94,21 +96,22 @@ static class SoilChecks
         t.Sites.Add(farm);
         Check(t.MarkField(1,new CropSquare(3,3),new CropSquare(4,3),new CropSquare(5,3),new CropSquare(3,4),new CropSquare(4,4),new CropSquare(5,4)),"Paint mixed soil");
         farm.Suspended=true;
+        for(int i=0;i<farm.Field.Length;i++) farm.Field[i].Tilled=true;
         Array.Fill(farm.Beds,1);
         t.DayTick=0;
         t.Tick(2);
-        for(int i=0;i<8;i++)
-            Check(farm.Beds[i]==(i==4 || i==7 ? 51 : 41),"Two river beds in the extension");
+        for(int i=0;i<6;i++)
+            Check(farm.Beds[i]==(i==2 || i==5 ? 51 : 41),"Two river beds in the extension");
         t.Day=43;
         t.DayTick=0;
         t.Tick(2);
-        Check(farm.Beds[4]==81 && farm.Beds[3]==71,"No winter bonus");
+        Check(farm.Beds[2]==81 && farm.Beds[3]==71,"No winter bonus");
         t.Day=1;
         t.DayTick=3;
-        farm.Beds[0]=farm.Beds[4]=Site.NeedsCare-1;
-        farm.Beds[7]=Site.Ripe-1;
+        farm.Beds[0]=farm.Beds[2]=Site.NeedsCare-1;
+        farm.Beds[5]=Site.Ripe-1;
         t.Tick(.05f);
-        Check(farm.Beds[4]==Site.NeedsCare && farm.Beds[7]==Site.Ripe,"Double step clamps");
+        Check(farm.Beds[2]==Site.NeedsCare && farm.Beds[5]==Site.Ripe,"Double step clamps");
         foreach(bool barley in new[]{true,false})
         {
             CheckSeason(42,false,Difficulty.Normal,barley);

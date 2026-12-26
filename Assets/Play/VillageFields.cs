@@ -23,13 +23,14 @@ namespace Hills
             Role(x,false);
             Role(x+161,true);
             StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer");
-            SiteButton(MapCommand.AutoFarm,x,y+200,155,"Automatic",town.HutWorker(farm,staffHarvest)==null);
-            SiteButton(MapCommand.DoneFarm,x+161,y+200,155,"Done");
+            SiteButton(MapCommand.AutoFarm,x,y+200,98,"Automatic",town.HutWorker(farm,staffHarvest)==null,size:15);
+            SiteButton(MapCommand.FarmCrew,x+103,y+200,104,$"Crew · {farm.FieldCrew}",size:16);
+            SiteButton(MapCommand.DoneFarm,x+212,y+200,104,"Done");
         }
 
         bool editingField;
         readonly System.Collections.Generic.List<(int X,int Z)> painted=new();
-        bool paintBarley,paintStroke;
+        bool paintBarley,paintStroke,panField;
         string fieldIssue;
 
         void FrameField(Site farm)
@@ -48,8 +49,8 @@ namespace Hills
 
         void FieldOrders(Site farm,float x,float y)
         {
-            SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",!farm.SowBarley,farm.Field.Length<Town.FieldLimit,16);
-            SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",farm.SowBarley,farm.Field.Length<Town.FieldLimit,16);
+            SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",size:16);
+            SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",size:16);
             SiteButton(MapCommand.Sow,x,y+147,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
             SiteButton(MapCommand.Planting,x+161,y+147,155,PolicyName(farm.Policy),size:16);
             SiteButton(MapCommand.Land,x,y+200,155,"Release land",false,farm.Extended,16);
@@ -58,14 +59,15 @@ namespace Hills
 
         void BeginPaint(Site farm,bool barley)
         {
-            if(farm.Field.Length>=Town.FieldLimit) { Notice("Finish crops and release land first"); return; }
+            panField=false;
             tool=Tool.Field;
             paintBarley=barley;
             target=null;
             painted.Clear();
             fieldIssue=null;
             world.Focus(farm.GateX,farm.GateZ);
-            world.Size=zoom=narrow ? 11 : 8;
+            world.Size=zoom=narrow ? 12 : 9;
+            world.FarmRange(farm);
         }
 
         CropSquare[] PaintPlan() => painted.ConvertAll(p=>new CropSquare(p.X,p.Z,paintBarley)).ToArray();
@@ -89,57 +91,53 @@ namespace Hills
             else
             {
                 painted.Add(square);
-                fieldIssue=town.FieldIssue(site,PaintPlan());
+                fieldIssue=town.FieldIssue(site,new[]{new CropSquare(cell.x,cell.y,paintBarley)});
                 if(fieldIssue!=null) { painted.RemoveAt(painted.Count-1); return; }
             }
             fieldIssue=null;
             world.ShowSquares(painted,true,false);
+            world.FarmRange(town.Sites[site]);
         }
 
         void FieldControls(float x,float y)
         {
-            int remaining=Town.FieldLimit-town.Sites[site].Field.Length;
+
             bool ready=painted.Count>0;
             PanelSurface(new Rect(x,y-66,370,122));
             int fertile=0;
             foreach(var p in painted) if(town.RiverSoil(p)) fertile++;
-            Label(x,y-62,370,28,(paintBarley?"Barley":"Wheat")+$" · {painted.Count}/{remaining} squares · {fertile} fertile",18,true,Gold);
-            Label(x,y-34,370,31,fieldIssue ?? (ready ? "Tap again to undo · 1 seed per square" :
-                "Tap or drag within 6 tiles of the door"),16);
-            if(Button(x+6,y+4,148,"Confirm",true,ready)) ConfirmTool();
-            if(Button(x+160,y+4,98,"Reset",false,ready,16)) { painted.Clear(); fieldIssue=null; world.HidePreview(); }
-            if(Button(x+264,y+4,100,"Cancel",size:16)) Map();
+            Label(x,y-62,370,28,(paintBarley?"Barley":"Wheat")+$" · {painted.Count} plots · {fertile} fertile",18,true,Gold);
+            Label(x,y-34,370,31,panField ? "Drag to move · Pinch to zoom" : fieldIssue ?? (ready ? "Till first · 1 seed per plot at sowing" :
+                "Tap or drag within 12 tiles of the door"),16);
+            if(Button(x+6,y+4,98,"Confirm",true,ready)) ConfirmTool();
+            if(Button(x+110,y+4,80,panField ? "Paint" : "Pan",panField,true,16)) panField=!panField;
+            if(Button(x+196,y+4,74,"Reset",false,ready,16))
+            {
+                painted.Clear();
+                fieldIssue=null;
+                world.HidePreview();
+                world.FarmRange(town.Sites[site]);
+            }
+            if(Button(x+276,y+4,88,"Cancel",size:16)) Map();
         }
 
         void FieldReport(Site farm,float x,float y)
         {
-            string Crop(int index)
+            if(!farm.Extended)
             {
-                int n=farm.Beds[index];
-                if(n==0) return "Empty";
-                if(n==Site.Ripe) return "Ripe";
-                if(n==Site.NeedsCare) return "Needs care";
-                string stage=n<Site.NeedsCare ? "Shoots" : "Tended";
-                return $"{stage} · {SimulationClock.NormalSeconds(town.FieldTicks(farm,index))}s";
-            }
-            int river=0;
-            for(int i=0;i<farm.Beds.Length;i++)
-                if(town.RiverSoil(farm.BedAt(i))) river++;
-            if(farm.Extended || farm.SowBarley || farm.BarleyBeds!=0 || farm.Policy!=Planting.Repeat)
-            {
-                int ripe=0,care=0,planted=0;
-                for(int i=0;i<farm.Beds.Length;i++)
-                {
-                    if(farm.Beds[i]>0) planted++;
-                    if(farm.Beds[i]==Site.Ripe) ripe++;
-                    if(farm.Beds[i]==Site.NeedsCare && !farm.IsBarley(i)) care++;
-                }
-                Label(x,y+91,316,24,$"{planted}/{farm.Beds.Length} sown  ·  {care} need care  ·  {ripe} ripe",16,true,Gold);
-                Label(x,y+115,316,27,$"{PolicyName(farm.Policy)}  ·  Gate {farm.ReadyCount}/1  ·  {town.GrainSeeds} seeds · {river} fertile",14);
+                Label(x,y+91,316,24,"Fields → Choose a crop and paint",16,true,Gold);
+                Label(x,y+115,316,27,"Farmers till before planting",15);
                 return;
             }
-            Label(x,y+91,316,24,$"1  {Crop(0)}     2  {Crop(1)}",16,true,Gold);
-            Label(x,y+115,316,27,$"Gate {farm.ReadyCount}/1  ·  Hall {town.Available(Good.Grain)} grain  ·  {town.GrainSeeds} seeds · {river} fertile",14);
+            int ripe=0,grass=0,planted=0;
+            for(int i=0;i<farm.Beds.Length;i++)
+            {
+                if(!farm.Field[i].Tilled) grass++;
+                if(farm.Beds[i]>0) planted++;
+                if(farm.Beds[i]==Site.Ripe) ripe++;
+            }
+            Label(x,y+91,316,24,$"{grass} to till · {planted} sown · {ripe} ripe",16,true,Gold);
+            Label(x,y+115,316,27,$"Crew {town.WorkingField(site)}/{farm.FieldCrew} · {town.GrainSeeds} seeds · {PolicyName(farm.Policy)}",15);
         }
     }
 }

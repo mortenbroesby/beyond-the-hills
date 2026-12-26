@@ -721,6 +721,7 @@ Until(town, () => town.Available(Good.Plank) == 5);
 town.Suspend(1);
 Until(town, () => town.Sites[1].Complete);
 Check(town.Place(Kind.Farm, 0, -5), "Farm");
+town.Sites[2].MayorField=true;
 town.Tick(60);
 Check(!town.Sites[2].Complete && town.Available(Good.Plank) == 4, "Protect timber startup");
 Check(town.Place(Kind.Woodcutter, -7, 4) && town.Place(Kind.Sawmill, -4, -1), "Timber works");
@@ -2256,6 +2257,7 @@ Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed=
     "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
 Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+stalled.Sites[1].MayorField=true;
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
 Console.WriteLine("Passed seeded construction planning, autonomous reviews, packed supper and manual dependencies.");
@@ -2711,6 +2713,8 @@ Check(trek.Available(Good.Grain)==1, "Harvest replenishes seed at hall");
 
 var villageFarm=new Town();
 Check(villageFarm.Place(Kind.Farm,5,0),"Place village farm");
+Until(villageFarm,()=>villageFarm.Sites[1].Complete);
+villageFarm.PlanGrain(1);
 Until(villageFarm,()=>villageFarm.GrainSeeds==3);
 var farmSite=villageFarm.Sites[1];
 Check(farmSite.Beds.Count(b=>b>0)==1,"One seed per bed");
@@ -2731,14 +2735,14 @@ Check(!farmCheckpoint.Contains("KeeperAwake") && !farmCheckpoint.Contains("Offer
 var restoredFarm=JsonSerializer.Deserialize<Town>(farmCheckpoint,options);
 Check(restoredFarm.Available(Good.Grain)==1 && !restoredFarm.Known(0,-24),"Harvest restores without revealing distant land");
 var choice=new Town();
-choice.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5,Beds=new[]{Site.Ripe,0}});
+choice.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5,Field=FieldOrderChecks.Prepared(3,3),Beds=new[]{Site.Ripe,0}});
 var seedFirst=JsonSerializer.Deserialize<Town>(Save(choice),options);
 seedFirst.Sites[1].SowFirst=true;
 choice.Tick(.05f); seedFirst.Tick(.05f);
 Check(choice.Workers.Any(w=>w.Task==Work.Harvest) && seedFirst.Workers.Any(w=>w.Task==Work.Sow),"Crop priority changes the trip");
 var normalCrop=new Town();
 normalCrop.SetStock(Good.Bread,2);
-normalCrop.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5,Beds=new[]{Site.NeedsCare,0}});
+normalCrop.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5,Field=FieldOrderChecks.Prepared(3,3),Beds=new[]{Site.NeedsCare,0}});
 Until(normalCrop,()=>normalCrop.Sites[1].Beds[0]!=Site.NeedsCare);
 Check(normalCrop.Sites[1].Beds[0]==Site.NeedsCare+1 && normalCrop.Available(Good.Grain)==0,
     "Tending resumes normal growth before harvest");
@@ -2751,6 +2755,7 @@ var fields = new Town { GrainSeeds = 0 };
 Check(fields.Place(Kind.Farm,5,0), "Farm in empty valley");
 fields.Tick(45);
 Check(fields.Sites[1].Complete && fields.Available(Good.Grain)==0, "A farm cannot sow without seeds");
+fields.PlanGrain(1);
 fields.GrainSeeds=1;
 Until(fields, () => fields.GrainSeeds==0);
 fields.Suspend(1);
@@ -3030,6 +3035,7 @@ Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
 Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));
 Until(reach, () => reach.Sites[1].Logs>0);
 Check(reach.Place(Kind.Farm,-33,33), "Far corner");
+reach.Sites[2].MayorField=true;
 Until(reach, () => reach.Available(Good.Grain)>0);
 Console.WriteLine("Passed distant construction, bridge crossing and deliveries.");
 

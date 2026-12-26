@@ -48,6 +48,7 @@ namespace Hills
             if (order.Ready && Place(order.Project,order.X,order.Z))
             {
                 PlanningRound++;
+                if(order.Project==Kind.Farm) Sites[Sites.Count-1].MayorField=true;
                 if(order.Project==Kind.Sawmill) SetCrew(Sites.Count-1,3);
                 changes.FirstProject ??= order.Project;
             }

@@ -36,10 +36,11 @@ static class SeasonChecks
             t=new Town {Day=43,Mode=mode};
             var p=new Plot {Kind=PlotKind.Plant,Crop=Crop.Turnip};
             t.Plots.Add(p);
-            var farm=new Site { Kind=Kind.Farm,X=-5,Complete=true,Suspended=true,BarleyBeds=2 };
+            var farm=new Site { Kind=Kind.Farm,X=-5,Complete=true,Suspended=true,Field=FieldOrderChecks.Prepared(-5,3),Beds=new int[2] };
             t.Sites.Add(farm);
+            farm.Field[1].Barley=true;
             farm.Beds[0]=farm.Beds[1]=1;
-            var kept=new Site { Kind=Kind.Farm,X=5,Complete=true,Suspended=true };
+            var kept=new Site { Kind=Kind.Farm,X=5,Complete=true,Suspended=true,Field=FieldOrderChecks.Prepared(3,3),Beds=new int[2] };
             t.Sites.Add(kept);
             kept.Beds[0]=Site.Ripe;
             kept.Beds[1]=Site.NeedsCare;

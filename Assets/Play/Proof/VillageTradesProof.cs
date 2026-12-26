@@ -437,6 +437,8 @@ namespace Hills
                     !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
                     throw new Exception("Bread shift layout");
                 foreach(var s in town.Sites) s.Complete=true;
+                town.PlanGrain(1);
+                town.Sites[1].Field[0].Tilled=true;
                 town.Sites[1].Beds[0]=Site.Ripe;
                 town.PackedSupper=false;
                 town.SetStock(Good.Grain,0);
@@ -696,6 +698,7 @@ namespace Hills
                     town.GrainSeeds=0;
                     if(!town.Place(Kind.Farm,0,-5)) throw new Exception("Farm placement");
                     Advance(40);
+                    town.PlanGrain(1);
                     if(!town.AssignHut(1,2) || !town.AssignHut(1,3,true) || town.TakeControl(2))
                         throw new Exception("Farm crew");
                     town.GrainSeeds=1;
@@ -896,6 +899,8 @@ namespace Hills
                         !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
                         throw new Exception("Bread route yards");
                     foreach(var workplace in town.Sites) workplace.Complete=true;
+                    town.PlanGrain(1);
+                    town.Sites[1].Field[0].Tilled=true;
                     town.Sites[1].Beds[0]=Site.Ripe;
                     town.GrainSeeds=0;
                     town.SetStock(Good.Grain,0);
@@ -963,16 +968,16 @@ namespace Hills
                     ExecuteMap(MapCommand.Fields,0);
                     ExecuteMap(MapCommand.Barley,0);
                     PaintLine(new Vector2Int(-2,-6),new Vector2Int(-2,-4));
-                    foreach(var (px,pz) in new[]{(-1,-6),(0,-6),(1,-6),(1,-6),(1,-6)})
+                    foreach(var (px,pz) in new[]{(-1,-7),(0,-7),(-1,-6),(0,-6),(1,-6),(1,-6),(1,-6)})
                         Pick(world.View.WorldToScreenPoint(world.Ground(px,pz)));
-                    if(fieldIssue!=null || painted.Count!=6 || town.Sites[1].Extended)
+                    if(fieldIssue!=null || painted.Count!=8 || town.Sites[1].Extended)
                         throw new Exception("Field preview "+fieldIssue);
                     toast="";
                     Shot("FieldPlan");
                     return ProofAction.Hold;
                 case 551:
                     ConfirmTool();
-                    if(!town.Sites[1].SowBarley || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
+                    if(!town.Sites[1].Field[0].Barley || town.Sites[1].Field[0].Tilled || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
                         !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
 
                     town.Sites[1].SowFirst=true;
@@ -985,7 +990,14 @@ namespace Hills
                     return ProofAction.Hold;
                 case 553:
                     editingField=false;
-                    for(int n=0;n<2000 && town.Sites[1].Beds[7]==0;n++) town.Tick(.05f);
+                    for(int n=0;n<700 && !town.Sites[1].Field[0].Tilled;n++) town.Tick(.05f);
+                    if(!town.Sites[1].Field[0].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
+                    StartValley(saved);
+                    FrameField(town.Sites[1]);
+                    Shot("Tilling");
+                    return ProofAction.Hold;
+                case 554:
+                    for(int n=0;n<4000 && town.Sites[1].Beds[7]==0;n++) town.Tick(.05f);
                     if(town.Sites[1].Beds[7]==0 || !Save()) throw new Exception("Staggered barley");
                     StartValley(saved);
                     SelectSite(1,false);
@@ -993,7 +1005,7 @@ namespace Hills
                     toast="";
                     Shot("VillageBarley");
                     return ProofAction.Hold;
-                case 554:
+                case 555:
                     for(int n=0;n<2000 && town.Workers[3].Task!=Work.CarrySheaf;n++) town.Tick(.05f);
                     if(town.Workers[3].Task!=Work.CarrySheaf || !Save()) throw new Exception("Carry sheaf");
                     StartValley(saved);
@@ -1004,14 +1016,13 @@ namespace Hills
                     toast="";
                     Shot("FieldHarvest");
                     return ProofAction.Hold;
-                case 555:
+                case 556:
                     for(int n=0;n<5000 && town.Available(Good.Grain)<8;n++) town.Tick(.05f);
                     if(town.Available(Good.Grain)!=8 || town.GrainSeeds!=8 || !town.ClearField(1))
                         throw new Exception("Finish field round and release");
                     Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");
                     return ProofAction.Hold;
-                case 556:
-                    return ProofAction.Hold;
+
             }
             return ProofAction.Advance;
         }

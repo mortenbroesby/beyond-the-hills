@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hills
@@ -7,8 +8,9 @@ namespace Hills
         static int FieldStage(Site farm,int i)
         {
             int ticks=farm.Beds[i];
+            if(ticks==0) return 0;
             if(farm.IsBarley(i)) return ticks<Site.NeedsCare ? 5 : ticks<Site.Ripe ? 6 : 7;
-            return ticks==0 ? 0 : ticks<Site.NeedsCare ? 1 : ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;
+            return ticks<Site.NeedsCare ? 1 : ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;
         }
 
         // Each tile crosses six terrain triangles. Reuse the same soil mesh on like slopes.
@@ -35,7 +37,7 @@ namespace Hills
             return mesh;
         }
 
-        Mesh rail,gatePost;
+        Mesh rail,gatePost,stake;
 
         void Fence(Transform house,Site farm)
         {
@@ -44,11 +46,19 @@ namespace Hills
             // Leave an opening on the exposed edge nearest the gate, never into a wall.
             var body=Town.Body(farm.X,farm.Z,farm.Facing,Kind.Farm);
             var edges=new System.Collections.Generic.List<(int x,int z,int dx,int dz)>();
+            var soil=new HashSet<(int x,int z)>();
+            foreach(var p in farm.Field) if(p.Tilled) soil.Add((p.X,p.Z));
+            var pending=new Queue<(int x,int z)>();
+            var visited=new HashSet<(int x,int z)>();
             int gate=-1,best=int.MaxValue;
             void Edge(int x,int z,int dx,int dz)
             {
                 int nx=x+dz,nz=z-dx;
-                if(farm.HasSquare(nx,nz)) return;
+                if(soil.Contains((nx,nz)))
+                {
+                    if(visited.Add((nx,nz))) pending.Enqueue((nx,nz));
+                    return;
+                }
                 int distance=Mathf.Abs(nx-farm.GateX)+Mathf.Abs(nz-farm.GateZ);
                 if(distance<best && !body.Overlaps(Town.StepArea(nx,nz)))
                 {
@@ -57,25 +67,20 @@ namespace Hills
                 }
                 edges.Add((x,z,dx,dz));
             }
-            int visited=0;
-            void Visit(int index)
-            {
-                if((visited & (1<<index))!=0) return;
-                visited|=1<<index;
-                var p=farm.Field[index];
-                Edge(p.X,p.Z,1,0); Edge(p.X,p.Z,-1,0);
-                Edge(p.X,p.Z,0,1); Edge(p.X,p.Z,0,-1);
-                for(int j=0;j<farm.Field.Length;j++)
-                    if(Mathf.Abs(p.X-farm.Field[j].X)+Mathf.Abs(p.Z-farm.Field[j].Z)==1) Visit(j);
-            }
             // Disconnected patches each need an entrance.
-            for(int n=0;n<farm.Field.Length;n++)
+            foreach(var square in soil)
             {
-                if((visited & (1<<n))!=0) continue;
+                if(!visited.Add(square)) continue;
                 edges.Clear();
                 gate=-1;
                 best=int.MaxValue;
-                Visit(n);
+                pending.Enqueue(square);
+                while(pending.Count>0)
+                {
+                    var (x,z)=pending.Dequeue();
+                    Edge(x,z,1,0); Edge(x,z,-1,0);
+                    Edge(x,z,0,1); Edge(x,z,0,-1);
+                }
                 DrawEdges();
             }
             void DrawEdges()
@@ -102,6 +107,12 @@ namespace Hills
                 if(RouteAt(x,z)) continue;
                 var row=Root("Field "+(i+1),x,z);
                 row.SetParent(house,true);
+                if(!site.Field[i].Tilled)
+                {
+                    if(!stake) stake=Keep(new BuildingModel().FieldStake());
+                    Draw("Planned crop",stake,solidSurface,row);
+                    continue;
+                }
                 var soil=Draw("Soil",FieldSoil(x,z),shade,row);
                 props.Clear();
                 props.SetFloat("_Bed",2);

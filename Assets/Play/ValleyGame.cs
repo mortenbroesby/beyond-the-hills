@@ -751,13 +751,13 @@ namespace Hills
                 paintStroke=false;
                 dragging=true;
             }
-            if(dragging && tool==Tool.Field && (paintStroke || Vector2.Distance(point,press)>=9*scale))
+            if(dragging && tool==Tool.Field && !panField && (paintStroke || Vector2.Distance(point,press)>=9*scale))
             {
                 if(!hud) PaintLine(Anchor(world.GroundAt(last)),Anchor(world.GroundAt(point)));
                 paintStroke=true;
                 last=point;
             }
-            else if(dragging && tool!=Tool.Field && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
+            else if(dragging && (tool!=Tool.Field || panField) && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
             {
                 follow=-1;
                 world.Pan(point-last);
@@ -839,7 +839,7 @@ namespace Hills
                     }
             if(tool==Tool.Field)
             {
-                Paint(cell,true);
+                if(!panField) Paint(cell,true);
                 return;
             }
             if(tool==Tool.Grove)
@@ -933,7 +933,6 @@ namespace Hills
                 var plan=PaintPlan();
                 if(town.MarkField(site,plan))
                 {
-                    town.Sites[site].SowBarley=paintBarley;
                     SelectSite(site,false);
                     FrameField(town.Sites[site]);
                 }

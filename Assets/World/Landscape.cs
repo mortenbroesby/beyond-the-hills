@@ -572,10 +572,10 @@ namespace Hills
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
                 if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
-                int beds=0;
+                int beds=site.FieldRevision;
                 if(site.Kind==Kind.Farm && site.Complete)
                     for(int bed=0;bed<site.Beds.Length;bed++)
-                        beds|=FieldStage(site,bed)<<(bed*3);
+                        beds=unchecked(beds*31+FieldStage(site,bed));
                 var appearance=(key,beds,site.Field);
                 if (i<houses.Count)
                 {

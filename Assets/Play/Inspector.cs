@@ -350,10 +350,10 @@ namespace Hills
             }
             if(editingField && s.Kind==Kind.Farm && s.Complete)
             {
-                int barley=s.SowBarley ? 2 : 0;
+                int barley=0;
                 foreach(var plot in s.Field) if(plot.Barley) barley++;
                 Heading($"Fields · {s.Beds.Length} plots",$"Wheat {s.Beds.Length-barley} · Barley {barley}\n"+
-                    (s.Field.Length==Town.FieldLimit ? "All squares in use" : "Pick a crop to paint"),19);
+                    "Pick a crop to paint",19);
                 FieldOrders(s,x,y);
                 return;
             }

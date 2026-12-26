@@ -165,13 +165,7 @@ namespace Hills
             }
             Picture(new Rect(x+10,y-78,55,55),world.BuildPortrait(blueprint,cell.x,cell.y,planFacing));
             string hint=ok ? "Arrow marks door" : "Choose open land";
-            if(blueprint==Kind.Farm && ok)
-            {
-                int fertile=town.RiverBeds(cell.x,cell.y,planFacing);
-                string rate=fertile==0 ? "Standard soil" :
-                    town.CurrentSeason==Season.Winter ? "No winter bonus" : "+25% growth";
-                hint=$"{fertile}/2 fertile · {rate}";
-            }
+            if(blueprint==Kind.Farm && ok) hint="Paint within 12 tiles";
             if(blueprint==Kind.Quarry && ok)
                 hint=town.SeamAt(cell.x,cell.y) switch {
                     var seam when seam!=StoneSeam.Plain && town.CutsLeft(seam)==0=>"Seam spent",

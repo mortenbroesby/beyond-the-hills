@@ -266,7 +266,17 @@ namespace Hills
         }
 
         // Subdivide the ground mesh only so the single outline follows elevation.
-        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1)
+        public void FarmRange(Site farm)
+        {
+            int left=Mathf.Max(-town.MapRadius,farm.GateX-Town.FieldRange);
+            int bottom=Mathf.Max(-town.MapRadius,farm.GateZ-Town.FieldRange);
+            int width=Mathf.Min(town.MapMaxCoord,farm.GateX+Town.FieldRange)-left+1;
+            int height=Mathf.Min(town.MapMaxCoord,farm.GateZ+Town.FieldRange)-bottom+1;
+            const int scale=Town.Subdivisions;
+            GuideArea(new GridFootprint(left*scale,bottom*scale,width*scale,height*scale),true,true,range:true);
+        }
+
+        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1,bool range=false)
         {
             if (!gardenGrid)
             {
@@ -291,12 +301,12 @@ namespace Hills
             }
             // Depth-test a valid yard so its rim never crosses the model. Blocked sites
             // and other tools still need their outline over obstructions.
-            if(facing>=0 && valid && !placementGuide)
+            if((range || facing>=0) && valid && !placementGuide)
             {
                 placementGuide=Keep(new Material(Guide));
                 placementGuide.SetInt("_DepthTest",(int)UnityEngine.Rendering.CompareFunction.LessEqual);
             }
-            gardenGrid.sharedMaterial=facing>=0 && valid ? placementGuide : Guide;
+            gardenGrid.sharedMaterial=(range || facing>=0) && valid ? placementGuide : Guide;
             if (!gardenGrid.enabled || area.GX!=guideBounds.GX || area.GZ!=guideBounds.GZ || area.Width!=guideBounds.Width || area.Height!=guideBounds.Height)
             {
                 guideBounds=area;
@@ -311,6 +321,7 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Invalid",valid || growing ? 0 : 1);
             props.SetFloat("_Growing",growing ? 1 : 0);
+            if(range) props.SetVector("_Range",new Vector4(area.Width/Town.Subdivisions,area.Height/Town.Subdivisions,0,0));
             int frontCells=((facing&1)==0 ? area.Width : area.Height)/Town.Subdivisions;
             // Even frontages put the door half a cell to the right of centre.
             props.SetVector("_Gate",facing<0 ? Vector4.zero :

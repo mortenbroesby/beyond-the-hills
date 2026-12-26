@@ -130,7 +130,7 @@ static class ForagerChecks
         Town Restore(Town source) => JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(source,options),options);
         var t=Town.NewValley(mode:Difficulty.Easy);
         t.SetPlanning(false);
-        var farm=new Site { Kind=Kind.Farm,X=5,Complete=true };
+        var farm=new Site { Kind=Kind.Farm,X=5,Complete=true,Field=FieldOrderChecks.Prepared(3,3),Beds=new int[2] };
         t.Sites.Add(farm);
         t.GrainSeeds=1;
         Check(!t.AssignHut(1,t.Adventurer) && t.AssignHut(1,2) && !t.AssignHut(1,2,true) &&
@@ -196,7 +196,7 @@ static class ForagerChecks
 
         var night=Town.NewValley(mode:Difficulty.Easy);
         night.SetPlanning(false);
-        var plot=new Site {Kind=Kind.Farm,Complete=true,X=5};
+        var plot=new Site {Kind=Kind.Farm,Complete=true,X=5,Field=FieldOrderChecks.Prepared(3,3),Beds=new int[2]};
         night.Sites.Add(plot);
         night.DayTick=Town.NightTick;
         Check(night.AssignHut(1,3),"Appoint before rest");
@@ -229,7 +229,7 @@ static class ForagerChecks
         Check(garden.Available(Good.Grain)==1 && garden.GardenSeeds>0,"Shared seed and harvest custody");
 
         var field=new Town();
-        field.Sites.Add(new Site {Kind=Kind.Farm,X=5,Complete=true});
+        field.Sites.Add(new Site {Kind=Kind.Farm,X=5,Complete=true,Field=FieldOrderChecks.Prepared(3,3),Beds=new int[2]});
         field.Tick(.05f);
         var first=field.Workers.Find(w=>w.Task==Work.Sow);
         Check(first!=null,"First sower");

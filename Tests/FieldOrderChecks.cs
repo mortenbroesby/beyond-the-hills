@@ -10,6 +10,9 @@ static class FieldOrderChecks
         if(!ok) throw new Exception(message);
     }
 
+    public static CropSquare[] Prepared(int x,int z,bool barley=false) =>
+        new[]{new CropSquare(x,z,barley){Tilled=true},new CropSquare(x+1,z){Tilled=true}};
+
     static Town Farm()
     {
         var t=new Town {GrainSeeds=4};
@@ -37,6 +40,38 @@ static class FieldOrderChecks
             Check(!barn.Extended && yard.Width*yard.Height==24 && yard.Overlaps(gate) &&
                 !Town.Body(-6,0,facing,Kind.Farm).Overlaps(gate),"Three by two with open gate");
         }
+        var large=Farm();
+        var wide=large.Sites[1];
+        large.GrainSeeds=0;
+        large.Tick(5);
+        Check(!wide.Extended && !wide.Sown,"No automatic starter plots");
+        var squares=Enumerable.Range(-6,9).SelectMany(x=>Enumerable.Range(3,5).Select(z=>new CropSquare(x,z))).ToArray();
+        Check(large.MarkField(1,squares) && !wide.Field.Any(p=>p.Tilled) && large.ValidFields(),"45 reserved grass squares");
+        Check(!large.MarkField(1,new CropSquare(-8,7)) && large.MarkField(1,new CropSquare(-7,7)),
+            "Twelve tile boundary from gate");
+        Until(large,()=>large.WorkingField(1)==2);
+        Check(large.ValidFields() && large.Workers.Where(w=>w.Task==Work.Till).Select(w=>w.Field).Distinct().Count()==2,
+            "Two distinct tillers");
+        Check(large.SetFarmCrew(1,1) && large.ValidFields() && !large.ClearField(1),"Finish current jobs on reduction");
+        Until(large,()=>wide.Field.Count(p=>p.Tilled)>=2);
+        Check(!wide.Sown && large.GrainSeeds==0 && large.WorkingField(1)<=1,"Prepare without seed");
+        Check(large.SetFarmCrew(1,4) && !large.SetFarmCrew(1,5),"Adjust crew");
+        Until(large,()=>large.WorkingField(1)==4);
+        var replayOptions=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        var resumed=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(large,replayOptions),replayOptions);
+        Check(resumed.ValidFields() && resumed.WorkingField(1)==4,"Restore four tillers");
+        Until(resumed,()=>resumed.Sites[1].Field[35].Tilled);
+        Check(resumed.GrainSeeds==0 && !resumed.Sites[1].Sown && resumed.ValidFields(),"Prepare beyond one bit mask");
+        var repeat=Farm();
+        Check(repeat.MarkField(1,new CropSquare(4,4)),"Mark repeat field");
+        Until(repeat,()=>repeat.WorkingField(1)==1);
+        repeat.Suspend(1);
+        repeat.Tick(5);
+        Check(!repeat.Sites[1].Field[0].Tilled && repeat.GrainSeeds==4,"Interrupted preparation");
+        repeat.Suspend(1);
+        Until(repeat,()=>repeat.Available(Good.Grain)==1);
+        Until(repeat,()=>repeat.Sites[1].Sown);
+        Check(repeat.Sites[1].Field[0].Tilled && repeat.GrainSeeds==3,"Repeat on prepared land");
         var plan=Farm();
         Check(plan.MarkField(1,new CropSquare(4,4),new CropSquare(5,4),new CropSquare(4,3,true)) &&
             !plan.Occupied(Town.StepArea(5,3)) && plan.ValidFields(),"L leaves its corner open");
@@ -47,11 +82,12 @@ static class FieldOrderChecks
         Check(shared.MarkField(1,new CropSquare(4,4)) && shared.AssignHut(1,2,true) &&
             shared.AssignHut(2,3,true),"Two harvest crews");
         shared.Sites[1].Policy=Planting.Finish;
-        shared.Sites[1].Beds[2]=Site.Ripe;
+        shared.Sites[1].Field[0].Tilled=true;
+        shared.Sites[1].Beds[0]=Site.Ripe;
         shared.Workers[2].Task=Work.Rest;
         shared.Workers[2].SiteIndex=0;
         shared.GrainSeeds=0;
-        shared.Sites[2].X=-5;
+        shared.Sites[2].X=-10;
         shared.Tick(.05f);
         Check(shared.Workers[3].Task!=Work.Harvest,"Distant barn cannot cover a resting harvester");
         shared.Sites[2].X=0;
@@ -64,14 +100,14 @@ static class FieldOrderChecks
             "One sheaf and seed, original appointment");
         var t=Farm();
         var farm=t.Sites[1];
-        Check(!t.MarkField(1,new CropSquare(0,0)) && !t.MarkField(1,new CropSquare[7]) && !t.MarkField(1,new CropSquare(-5,0)),"Reject hall, oversized and distant fields");
-        Check(t.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,true)) && farm.Beds.Length==4 && t.ValidFields(),"Two painted crops");
+        Check(!t.MarkField(1,new CropSquare(0,0)) && !t.MarkField(1,new CropSquare[626]) && !t.MarkField(1,new CropSquare(-9,0)),"Reject hall, oversized and distant fields");
+        Check(t.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,true)) && farm.Beds.Length==2 && t.ValidFields(),"Two painted crops");
         Check(!t.CanRoad(4,4) && !t.GardenGround(4,4) && !t.CanPlace(Kind.Cottage,4,4),"Protect the field");
         Check(t.SetPlanting(1,Planting.Once) && t.AssignHut(1,2) && t.AssignHut(1,3,true),"One round with a crew");
-        Until(t,()=>farm.Beds[2]>0);
-        Check(t.GrainSeeds==3 && !t.ClearField(1) && !farm.IsBarley(2),"Charge one seed on the field");
-        Until(t,()=>farm.Beds[3]>0);
-        Check(farm.IsBarley(3) && !farm.IsBarley(2) && farm.Beds[2]>=60,"Staggered crop change");
+        Until(t,()=>farm.Beds[0]>0);
+        Check(t.GrainSeeds==3 && !t.ClearField(1) && !farm.IsBarley(0),"Charge one seed on the field");
+        Until(t,()=>farm.Beds[1]>0);
+        Check(farm.IsBarley(1) && !farm.IsBarley(0) && farm.Beds[0]>=60,"Staggered crop change");
         Until(t,()=>t.Workers[3].Task==Work.CarrySheaf);
         Check(t.Workers[3].Cargo==Good.Grain && t.ValidFields(),"Carry from field before loading gate");
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
@@ -94,10 +130,10 @@ static class FieldOrderChecks
         Check(interrupted.Demolish(1) && interrupted.GrainSeeds==4 && interrupted.GardenGround(4,4),"Return each seed once");
         t=Copy();
         farm=t.Sites[1];
-        Until(t,()=>t.Available(Good.Grain)==4);
+        Until(t,()=>t.Available(Good.Grain)==2);
         t.Tick(30);
         Check(!farm.Sown && t.GrainSeeds==4 && t.ValidFields() && t.ClearField(1),"One harvest per bed and explicit release");
-        Check(t.SetPlanting(1,Planting.Repeat),"Resume sowing");
+        Check(t.SetPlanting(1,Planting.Repeat) && t.MarkField(1,new CropSquare(4,4)),"Resume sowing");
         Until(t,()=>farm.Sown);
         t.SetPlanting(1,Planting.Finish);
         t.Tick(60);
@@ -107,7 +143,7 @@ static class FieldOrderChecks
         small.GrainSeeds=0;
         var road=small.PlanRoad(3,4,5,4);
         Check(road.Issue==null && small.MarkField(1,new CropSquare(4,4)) && !road.IsCurrent(small),"Invalidate a crossing road preview");
-        small.Tick(12);
+        small.Tick(20);
         Check(!small.Sites[1].Sown && small.FarmNeedsSeed,"No free seed on marked ground");
         small.Suspend(2);
         Check(!small.MarkField(2,new CropSquare(4,4)) && !small.Decorate(Town.Fine(4),Town.Fine(4),PlotKind.Flowers),"No competing farm or garden");
@@ -116,7 +152,7 @@ static class FieldOrderChecks
         small.Tick(.05f);
         Check(!small.ClearField(1),"Keep a bed booked for sowing");
         small.SetPlanting(1,Planting.Finish);
-        small.Tick(12);
+        small.Tick(20);
         Check(small.GrainSeeds==1 && small.ClearField(1),"Stop before the seed is spent");
         Console.WriteLine("Passed field boundaries, crop rotation, one round, gate delivery, recovery and release.");
     }
