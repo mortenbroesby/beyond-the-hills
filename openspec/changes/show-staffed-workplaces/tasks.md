@@ -1,0 +1,3 @@
+- [ ] 1. Enforce three-tile yard separation, communicate the blocked reason and verify all bearings, planner and affected simulation routes.
+- [ ] 2. Show an operator handling the sawmill feed and check enclosed and outdoor work signals.
+- [ ] 3. Replay delivery, production, stopping and phone controls. Update proof locations, player guidance and evidence.
