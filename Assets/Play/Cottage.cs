@@ -318,6 +318,8 @@ namespace Hills
             if(SettingsCog(x+306,14)) return;
 
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
+            if(visit.Merchant) Face(x+253,15,46,"Merchant");
+            else if(visit.SurveyorPresent) Face(x+253,15,46,"Surveyor");
             if(house.Levels>1 && Button(x+248,16,55,"Stairs",true,
                 still && placing==Furnishing.None && !confirmSleep,14))
                 SwitchRoomLevel((visit.Level+1)%house.Levels);

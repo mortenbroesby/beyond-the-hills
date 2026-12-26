@@ -100,7 +100,7 @@ namespace Hills
             if(town.SeatedGuest is Worker guest)
             {
                 bool spoken=guest.InnTalkDay==town.Day;
-                Speech(x,y+8,guest.Name,spoken ? town.GuestReply : "Come sit a while, Runa.",world.ResidentPortrait(guest.Face));
+                Speech(x,y+8,guest.Name,spoken ? town.GuestReply : "Come sit a while, Runa.",guest.Face);
                 Label(x,y+111,370,38,$"Evenings together · {guest.InnTalks}",16,true,Gold);
                 if(Button(x+10,y+152,350,spoken ? "Already talked tonight" : "Sit with "+guest.Name,true,!spoken,16))
                     town.TalkToGuest();

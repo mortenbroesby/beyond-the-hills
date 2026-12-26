@@ -54,26 +54,48 @@ namespace Hills
             }
         }
 
-        Texture2D innFaces,neighbourFaces;
+        Texture2D innFaces,neighbourFaces,castFaces,arrivalFaces,hostFaces;
 
-        void BindFace(Medallion circle,float size,string name,Texture model)
+        (Texture2D sheet,Rect uv) FaceArt(string name,int slot=-1)
         {
-            bool inn=name=="Runa" || name=="Edda";
-            if(inn || name=="Marta" || name=="Signe")
+            // Read the painted sheets left to right from the top. Unity UVs start at the bottom.
+            static (Texture2D,Rect) Tile(Texture2D sheet,int i) =>
+                (sheet,new Rect(i%4*.25f,(3-i/4)*.25f,.25f,.25f));
+            static (Texture2D,Rect) Pair(Texture2D sheet,bool right) =>
+                (sheet,new Rect(right ? .5f : 0,0,.5f,1));
+
+            if(slot>=0 && slot!=Worker.HeroFace)
             {
-                if(inn && !innFaces) innFaces=Resources.Load<Texture2D>("FjordInn");
-                if(!inn && !neighbourFaces) neighbourFaces=Resources.Load<Texture2D>("FjordNeighbours");
-                circle.Bind(size,inn ? innFaces : neighbourFaces,
-                    new Rect(name=="Runa" || name=="Marta" ? 0 : .5f,0,.5f,1));
+                // Later arrivals keep their own slots. The founding cast is shuffled by seed.
+                const int firstArrival=Town.FaceSlots-(Town.PopulationLimit-Town.BaseResidents);
+                if(slot>=firstArrival)
+                    return Tile(arrivalFaces??=Resources.Load<Texture2D>("FjordArrivals"),slot-firstArrival);
+                int template=Town.Appearance(name).template;
+                if(template==0) return Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),false);
+                // Templates 9–11 are reserved for Runa and the two travelling hosts.
+                return Tile(castFaces??=Resources.Load<Texture2D>("FjordCast"),template<9 ? template-1 : template-4);
             }
-            else circle.Bind(size,model ? model : world.Speaker(name),new Rect(.035f,.035f,.93f,.93f));
+            return name switch
+            {
+                "Runa" or "Edda" => Pair(innFaces??=Resources.Load<Texture2D>("FjordInn"),name=="Edda"),
+                "Marta" or "Signe" => Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),name=="Signe"),
+                "Nils" => Tile(castFaces??=Resources.Load<Texture2D>("FjordCast"),15),
+                "Surveyor" or "Merchant" => Pair(hostFaces??=Resources.Load<Texture2D>("FjordHosts"),name=="Merchant"),
+                _ => throw new System.ArgumentException("Unknown speaker "+name)
+            };
         }
 
-        void Face(float x,float y,float size,string name,Texture model=null,bool speaking=true)
+        void BindFace(Medallion circle,float size,string name,int slot)
+        {
+            var (sheet,uv)=FaceArt(name,slot);
+            circle.Bind(size,sheet,uv);
+        }
+
+        void Face(float x,float y,float size,string name,int slot=-1,bool speaking=true)
         {
             Box(new Rect(x,y,size,size),speaking ? Brass : Line,size/2);
             var circle=Visual<Medallion>(new Rect(x+2,y+2,size-4,size-4));
-            BindFace(circle,size-4,name,model);
+            BindFace(circle,size-4,name,slot);
         }
 
         void SpeakerName(float centre,float y,string name)
@@ -96,13 +118,13 @@ namespace Hills
             Label(x+20,y+38,330,74,words.Trim('“','”').Replace("\n"," "),18,true,Cream,titleFont);
         }
 
-        void Speech(float x,float y,string name,string words,Texture face=null,bool reply=false,float height=104)
+        void Speech(float x,float y,string name,string words,int slot=-1,bool reply=false,float height=104)
         {
             float size=Min(100,height-10);
             float left=reply ? x+355-size : x+15;
             float text=reply ? x+15 : left+size+10;
             float width=330-size;
-            Face(left,y+(height-size)*.5f,size,name,face);
+            Face(left,y+(height-size)*.5f,size,name,slot);
             SpeakerName(text+width/2,y,name);
             Label(text,y+30,width,height-31,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
         }
@@ -110,7 +132,7 @@ namespace Hills
         void Portrait(int index,float x,float y,float size)
         {
             var worker=town.Workers[index];
-            Face(x,y,size,worker.Name,world.ResidentPortrait(worker.Face));
+            Face(x,y,size,worker.Name,worker.Face);
         }
         void Icon(float x,float y,float size,int tile) =>
             Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(tile));
