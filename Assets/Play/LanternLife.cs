@@ -70,10 +70,15 @@ namespace Hills
                 Box(new Rect(left,y+31,16,span),Moss,7);
                 Box(new Rect(left,y+31+span-fill,16,fill),colour,7);
             }
-            Visual<HealthDrop>(new Rect(x+8,y+6,20,20));
-            Visual<EnergyBolt>(new Rect(x+34,y+6,20,20));
-            Gauge(x+10,town.Health,new Color32(224,116,94,255));
-            Gauge(x+36,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
+            bool danger=town.OutdoorDanger;
+            if(danger)
+            {
+                Visual<HealthDrop>(new Rect(x+8,y+6,20,20));
+                Gauge(x+10,town.Health,new Color32(224,116,94,255));
+            }
+            float bolt=x+(danger ? 34 : 22);
+            Visual<EnergyBolt>(new Rect(bolt,y+6,20,20));
+            Gauge(bolt+2,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
             Label(x+1,bottom-25,62,20,town.EnergyLevel,14,true,town.LowEnergy ? Gold : Cream);
             if(ActionAt(new Rect(x,y,64,span+58),"Runa’s day")) ShowInnPage(InnPage.Care);
         }

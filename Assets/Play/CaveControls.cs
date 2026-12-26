@@ -88,8 +88,8 @@ namespace Hills
             if(Button(x+6,7,82,"Retreat",size:15)) { EndExpedition(); return; }
             Label(x+90,8,194,41,c.Name,19,true,Gold);
             if(Button(x+286,7,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
-            CaveMeter(x+14,"Health",c.Health,new Color32(220,108,88,255));
-            CaveMeter(x+194,"Stamina",c.Stamina,new Color32(112,189,145,255));
+            if(c.Danger) CaveMeter(x+14,"Health",c.Health,new Color32(220,108,88,255));
+            CaveMeter(x+(c.Danger ? 194 : 104),"Stamina",c.Stamina,new Color32(112,189,145,255));
 
             WalkControls();
             var enemy=c.Enemy;

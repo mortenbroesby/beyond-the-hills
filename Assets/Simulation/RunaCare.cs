@@ -40,14 +40,14 @@ namespace Hills
             }
         }
 
-        bool Exposed => !sleeping && MoonUp && !RunaSheltered;
+        public bool OutdoorDanger => OpenMeadow && !Cave.Active && Mode==Difficulty.Normal && Energy==0;
         bool NoFood => LowEnergy && GrilledFish==0 && Porridge==0 && Snacks==0;
         public string CareWarning => !OpenMeadow || Cave.Active ? "" :
+            OutdoorDanger ? "Health at risk · Eat or rest" :
             Health<40 ? "Weak · Treat at shelter" :
             SlowWork ? "Low energy · Slower work" :
             !CanExert ? "Low energy · Eat or rest before work" :
             LowEnergy ? "Low energy · Eat or rest" :
-            Mode==Difficulty.Normal && Exposed ? "Cold night · Seek shelter" :
             Health<70 ? "Recover by a fire, at home or at the inn" : "";
 
         public string CareNotice => Care switch
@@ -125,7 +125,7 @@ namespace Hills
                 Energy=Math.Max(0,Energy-1);
             }
             if(sleeping && DayTick%4==0) Energy=Math.Min(100,Energy+1);
-            if(Mode==Difficulty.Normal && (Energy==0 || Exposed))
+            if(OutdoorDanger)
             {
                 if(++RiskTicks==WarningTime)
                 {
@@ -164,7 +164,7 @@ namespace Hills
                 return;
             }
             if(supper || Care==CareAction.Home && w.Steps>0 ||
-                !RunaSheltered && (LowEnergy || Health<70 || Exposed || Care==CareAction.Home))
+                !RunaSheltered && (LowEnergy || Health<70 || Care==CareAction.Home))
             {
                 float x=w.X,z=w.Z;
                 Walk(w,HomeX,HomeZ);

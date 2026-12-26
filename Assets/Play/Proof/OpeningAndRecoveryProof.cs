@@ -128,6 +128,62 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
+        ProofAction CheckDanger(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void CheckMeters(bool danger)
+            {
+                RefreshScreen();
+                if((canvas.Q<HealthDrop>()!=null)!=danger || canvas.Q<EnergyBolt>()==null)
+                    throw new Exception("Contextual health and persistent energy");
+            }
+            switch(step)
+            {
+                case 3:
+                    music=true;
+                    town.DayTick=Town.NightTick;
+                    town.Energy=20;
+                    Advance(.1f);
+                    UpdateMusic(FadeSeconds,true,true);
+                    CheckMeters(false);
+                    if(playingDanger) throw new Exception("Low energy alone is safe");
+                    Shot("SafeNight");
+                    break;
+                case 4:
+                    town.Energy=0;
+                    Advance(.1f);
+                    break;
+                case 5:
+                    CheckMeters(true);
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(!dangerTheme.loop || !dangerTheme.isPlaying || dangerTheme.volume<=0 ||
+                        tune.volume>0 || town.Health!=100) throw new Exception("Danger before injury");
+                    Shot("Risk");
+                    break;
+                case 6:
+                    var song=tune.clip;
+                    if(!town.EatSnack()) throw new Exception("Eat in time");
+                    UpdateMusic(.5f,true,true);
+                    if(tune.volume<=0 || dangerTheme.volume<=0) throw new Exception("Danger fade");
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(tune.clip!=song || dangerTheme.isPlaying) throw new Exception("Return to same song");
+                    CheckMeters(false);
+                    break;
+                case 7:
+                    town.Energy=0;
+                    UpdateMusic(FadeSeconds,true,true);
+                    UpdateMusic(1,true,false);
+                    if(dangerTheme.isPlaying) throw new Exception("Mute danger");
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(!dangerTheme.isPlaying) throw new Exception("Resume danger");
+                    UpdateMusic(FadeSeconds,false,true);
+                    if(dangerTheme.isPlaying || !tune.loop || tune.volume<=0) throw new Exception("Title music");
+                    town.Energy=20;
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckEnergy(int step)
         {
             if(step<=2) return CheckMeadow(step);

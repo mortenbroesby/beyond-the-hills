@@ -30,9 +30,9 @@ The player SHALL be able to read energy and health, understand impending consequ
 - **WHEN** Runa works at low energy on Easy
 - **THEN** efficiency may decrease but low energy alone cannot injure her, cause collapse or prevent further travel and work
 
-#### Scenario: Normal in the cold
+#### Scenario: Exhaustion on Normal
 
-- **WHEN** Runa repeatedly works without food or rest and remains exposed on Normal
+- **WHEN** Runa keeps working until energy reaches zero on Normal
 - **THEN** visible warnings precede exhaustion, restricted strenuous work and eventual health loss
 - **AND** food, rest, warmth and treatment have distinct visible effects with a reachable recovery path even without coins or a home
 

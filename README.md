@@ -72,10 +72,10 @@ As Runa, tap the envelope beside the brass cog to open **Inbox**. After founding
 
 [Phone](captures/HybridFjord/Energy/Low.png) · [Landscape](captures/HybridFjord/Energy/Wide.png) · [Desktop](captures/HybridFjord/Energy/Desktop.png) · [Runa’s day](captures/HybridFjord/Energy/Care.png)
 
-Tap the meters on the right to open **Runa’s day**. The drop shows health and the bolt shows energy. Both fill upward. Energy is Low below 35, Medium from 35 to 69 and High from 70. Food restores energy immediately. An oatcake adds 20 and a hot meal adds 40, up to 100. You start with two oatcakes. Rest anywhere for five valley seconds to regain 32 energy. Sleep to recover over time. Treat injuries beside a fire, shelter, hall or the inn.
+Tap the bolt on the right to open **Runa’s day** and check health at any time. The energy meter fills upward. Staying awake [after dark](captures/HybridFjord/Energy/SafeNight.png) is safe. Energy is Low below 35, Medium from 35 to 69 and High from 70. Food restores energy immediately. An oatcake adds 20 and a hot meal adds 40, up to 100. You start with two oatcakes. Rest anywhere for five valley seconds to regain 32 energy. Sleep to recover over time. Treat injuries beside a fire, shelter, hall or the inn.
 
 - **Easy** slows heavy work below 25 energy. Fatigue never injures Runa or stops work.
-- **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. Prolonged exhaustion and unsheltered nights can cost health after a warning. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
+- **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. At [zero energy](captures/HybridFjord/Energy/Risk.png) the health drop appears. Runa loses two health every ten valley seconds until she regains energy. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
 - In **Village**, Runa eats from her own supply when energy is low, seeks shelter and rests or treats herself. Return to her at any time. She won’t spend your money or take missions. After the hall opens, **Allow spare fish** lets her go to the hall for a fresh fish when low on energy and out of personal food. She leaves at least one per villager. **Stop fish sharing** revokes permission.
 
 ### Work and company at the Lantern
@@ -822,7 +822,7 @@ Use **Goods** in Village or inspect the hall for stock, carried loads and materi
 
 [Settings](captures/Settings.png) groups sound and controls. In play, save and restore are grouped under Checkpoint. [Phone view](captures/Grouped/Settings.png). You can toggle music, nature sounds and reduced motion independently. *Lights on the Fjord* plays over the main menu and map selection. In a browser you may need to tap or click before you hear it. The loader stays quiet until the game reads your preferences.
 
-Entering the valley fades into a shuffled set of four original pieces. *The Weaver’s Waltz*, *Turning Tide* and *Hearth Embers* join *Rowan at the Ford*. Each plays once per round. Zoom, pause, game speed and restoring a checkpoint leave the music running.
+Entering the valley fades into a shuffled set of four original pieces. *The Weaver’s Waltz*, *Turning Tide* and *Hearth Embers* join *Rowan at the Ford*. Each plays once per round. *Frostwatch*, an original 40-second instrumental made with Sound, fades in over the playlist at zero energy while guiding Runa on Normal or when facing a [cave threat](captures/HybridFjord/Energy/Threat.png). In a [safe passage](captures/HybridFjord/Energy/Entrance.png), only stamina remains on the cave panel. Music controls the cue independently of Nature. Zoom, pause, game speed and restoring a checkpoint leave the music running.
 
 Listen for birds and wind, then pan to the river to bring the brook forward. Reduced motion also hides the chimney smoke.
 

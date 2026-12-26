@@ -4,14 +4,15 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        // Keep both voices outside the world so a restore never restarts the tune.
+        // Keep music voices outside the world so a restore never restarts the tune.
         const float FadeSeconds=2.5f;
         readonly string[] pieces={"Rowan","Loom","Tide","Embers"};
         readonly System.Random shuffle=new System.Random();
         int remaining;
-        AudioSource tune, outgoing;
+        AudioSource tune, outgoing, dangerTheme;
+        float dangerBlend;
         float blend, gain, previousLevel;
-        bool heardTune;
+        bool heardTune, playingDanger;
 
         string NextPiece()
         {
@@ -36,7 +37,7 @@ namespace Hills
         void ChangeTune(bool village)
         {
             string name=village ? NextPiece() : "FjordLights";
-            previousLevel=tune.volume;
+            previousLevel=Mathf.Sqrt(blend);
             (tune,outgoing)=(outgoing,tune);
             tune.Stop();
             tune.clip=Resources.Load<AudioClip>(name);
@@ -71,6 +72,31 @@ namespace Hills
             openingBell.Play();
         }
 
+        float MixDanger(float dt,bool danger)
+        {
+            if(danger && !dangerTheme)
+            {
+                dangerTheme=MusicVoice();
+                dangerTheme.clip=Resources.Load<AudioClip>("Frostwatch");
+                dangerTheme.loop=true;
+            }
+            if(!dangerTheme) return gain;
+            if(danger && !playingDanger)
+            {
+                dangerTheme.volume=0;
+                dangerTheme.Play();
+                playingDanger=true;
+            }
+            dangerBlend=Mathf.MoveTowards(dangerBlend,danger && dangerTheme.isPlaying ? 1 : 0,dt/FadeSeconds);
+            dangerTheme.volume=gain*Mathf.Sqrt(dangerBlend);
+            if(!danger && playingDanger && dangerBlend==0)
+            {
+                dangerTheme.Stop();
+                playingDanger=false;
+            }
+            return gain*Mathf.Sqrt(1-dangerBlend);
+        }
+
         void UpdateMusic(float dt,bool village,bool enabled)
         {
             if(!nature && openingBell && openingBell.isPlaying) openingBell.Stop();
@@ -85,6 +111,10 @@ namespace Hills
             {
                 tune.Stop();
                 outgoing.Stop();
+                if(dangerTheme) dangerTheme.Stop();
+                dangerBlend=0;
+                playingDanger=false;
+                blend=0;
                 tune.clip=outgoing.clip=null;
                 return;
             }
@@ -97,8 +127,10 @@ namespace Hills
                 heardTune=true;
                 blend=Mathf.Min(1,blend+dt/FadeSeconds);
             }
-            tune.volume=gain*Mathf.Sqrt(blend);
-            outgoing.volume=previousLevel*gain*Mathf.Sqrt(1-blend);
+            bool danger=village && town!=null && (town.Cave.Danger || town.GuidingHero && town.OutdoorDanger);
+            float level=MixDanger(dt,danger);
+            tune.volume=level*Mathf.Sqrt(blend);
+            outgoing.volume=previousLevel*level*Mathf.Sqrt(1-blend);
             if(blend>=1 && outgoing.clip)
             {
                 outgoing.Stop();

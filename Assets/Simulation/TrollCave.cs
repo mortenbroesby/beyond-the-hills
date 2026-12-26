@@ -44,6 +44,7 @@ namespace Hills
         [NonSerialized] int[] route;
         [NonSerialized] public float PreviousX,PreviousZ;
         public int Cleared => (Guards[0].Health==0 ? 1 : 0)+(Guards[1].Health==0 ? 1 : 0);
+        public bool Danger => Active && (Enemy!=null || VenomPool?.Covers(X,Z)==true);
         public Monster Enemy
         {
             get
