@@ -53,7 +53,7 @@ Passed `dotnet run --project Tests -c Release`, locked SimulationProperties and 
 
 ## The road and the hearth · integrated solo journey
 
-- [ ] Bring the horse and cart to both stops, show the unpacked shelter and fire and compare near and distant views.
+- [ ] Arrive alone. Verify deliberate chopping, timed hand construction, cancellation, scarce timber and recovery, then invite help only after settling.
 - [ ] Verify a shore catch, leaving and returning, two recipes, eating, waking, repacking, supply conservation and restore.
 - [ ] Show local site advice and prove the optional favour at the independent post changes it once.
 - [ ] Record one integrated player journey and remaining owner or platform checks.
