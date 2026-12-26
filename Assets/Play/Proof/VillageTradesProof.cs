@@ -74,7 +74,7 @@ namespace Hills
                     break;
                 case 4:
                     PressOrder(MapCommand.Bench);
-                    PressOrder(MapCommand.HandOrder,"1 ingot · 2 copper ore + 1 log");
+                    PressOrder(MapCommand.HandOrder,"1 ingot · 2 ore + 1 log");
                     for(int i=0;i<2000 && town.BenchTicks==0;i++) Advance(.05f);
                     if(town.BenchTicks==0 || !Save()) throw new Exception("Save smelting");
                     var foreign=ValleySave.Load();
@@ -98,6 +98,22 @@ namespace Hills
                 case 6:
                     PressOrder(MapCommand.DoneOrders);
                     if(editingOrders) throw new Exception("Close bench");
+                    if(!town.TakeControl(town.Adventurer)) throw new Exception("Runa");
+                    OpenRoom(new RoomVisit(town.Sites[0]));
+                    if(world.SampleVisible(0) || world.SampleVisible(1) ||
+                        !world.SampleVisible(2) || !world.SampleVisible(3)) throw new Exception("Shelf contents");
+                    town.CopperIngots=1;
+                    town.SetStock(Good.Copper,1);
+                    world.RoomFrame(visit,-1,false,0,true);
+                    for(int i=0;i<4;i++)
+                        if(!world.SampleVisible(i) || world.BenchPicture(i).width<512)
+                            throw new Exception("Missing material "+i);
+                    Shot("Shelf");
+                    break;
+                case 7:
+                    town.SetStock(Good.Copper,0);
+                    world.RoomFrame(visit,-1,false,0,true);
+                    if(world.SampleVisible(0)) throw new Exception("Empty ore position");
                     return ProofAction.Finish;
             }
             return ProofAction.Hold;

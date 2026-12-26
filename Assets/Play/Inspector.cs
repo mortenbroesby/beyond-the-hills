@@ -54,9 +54,38 @@ namespace Hills
             else Deselect();
         }
 
+        void BenchPanel()
+        {
+            float x=W/2-177,y=H-480;
+            HudPanel(x-5,y,364,458,68);
+            Label(x+10,y+6,334,30,"Hall bench",23,true,Gold);
+            Label(x+10,y+35,334,27,town.BenchStatus,16);
+            if(Dismiss(new Rect(x+300,y+6,48,44))) { editingOrders=false; return; }
+            for(int i=0;i<4;i++)
+            {
+                float left=x+5+i%2*174,top=y+73+i/2*164;
+                string item=i switch { 0=>"Copper ore",1=>"Ingots",2=>"Wire",_=>"Gears" };
+                Inset(new Rect(left,top,168,158),Walnut);
+                Picture(new Rect(left+40,top+3,88,88),world.BenchPicture(i));
+                Label(left,top+88,168,23,$"{item}  × {world.SampleCount(i)}",16,true,Gold);
+                if(i==0)
+                {
+                    Label(left,top+112,168,40,$"First seam\n{town.Veins[0]} left",15);
+                    continue;
+                }
+                string title=i switch { 1=>"1 ingot · 2 ore + 1 log",2=>"4 wire · 1 ingot",_=>"1 gear · 1 plank" };
+                SiteButton(MapCommand.HandOrder,left+4,top+110,160,title,(int)town.Bench==i,
+                    town.Bench==HandBatch.None,15,i);
+            }
+            if(town.Bench!=HandBatch.None && town.BenchTicks==0)
+                SiteButton(MapCommand.CancelHand,x+5,y+406,167,"Cancel order",size:16);
+            SiteButton(MapCommand.DoneOrders,x+179,y+406,168,"Done",true);
+        }
+
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
+            if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
@@ -178,22 +207,6 @@ namespace Hills
                 }
                 if(workplace) SiteButton(MapCommand.Workplace,x,y+200,155,"Workplace");
                 SiteButton(MapCommand.Close,x+(workplace?161:0),y+200,workplace?155:316,"Close");
-                return;
-            }
-            if(site==0 && town.HallReady && editingOrders)
-            {
-                Heading("Hall bench",town.BenchStatus);
-                Label(x,y+84,316,26,$"Ore {town.Available(Good.Copper)} · Ingots {town.CopperIngots} · Wire {town.Wire} · Gears {town.Gears}",15,true,Gold);
-                bool idle=town.Bench==HandBatch.None;
-                SiteButton(MapCommand.HandOrder,x,y+114,316,"1 ingot · 2 copper ore + 1 log",
-                    town.Bench==HandBatch.Ingot,idle,16,(int)HandBatch.Ingot);
-                SiteButton(MapCommand.HandOrder,x,y+163,153,"4 wire · 1 ingot",
-                    town.Bench==HandBatch.Wire,idle,15,(int)HandBatch.Wire);
-                SiteButton(MapCommand.HandOrder,x+160,y+163,156,"1 gear · 1 plank",
-                    town.Bench==HandBatch.Gear,idle,15,(int)HandBatch.Gear);
-                if(!idle && town.BenchTicks==0)
-                    SiteButton(MapCommand.CancelHand,x,y+212,153,"Cancel order",size:15);
-                SiteButton(MapCommand.DoneOrders,x+160,y+212,156,"Done",true);
                 return;
             }
             if(site==0)

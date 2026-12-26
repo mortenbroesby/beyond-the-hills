@@ -70,10 +70,41 @@ namespace Hills
              operatorAtBench.Body && operatorAtBench.Body.gameObject.activeInHierarchy);
 #endif
 
+        readonly Transform[] hallSamples=new Transform[4];
+
+        internal int SampleCount(int i) => i switch
+        {
+            0=>town.Available(Good.Copper), 1=>town.CopperIngots, 2=>town.Wire, _=>town.Gears
+        };
+
+        void DisplaySamples(bool hall)
+        {
+            for(int i=0;i<4;i++)
+            {
+                bool stocked=hall && SampleCount(i)>0;
+                if(stocked && !hallSamples[i])
+                {
+                    var mesh=Sample(i);
+                    var sample=hallSamples[i]=Draw(mesh.name,mesh,equipment,apparatus).transform;
+                    float size=.29f/Max(mesh.bounds.size.x,mesh.bounds.size.z);
+                    sample.localScale=Vector3.one*size;
+                    sample.localPosition=new Vector3((i-1.5f)*.334f,1.072f,.29f)-
+                        new Vector3(mesh.bounds.center.x,mesh.bounds.min.y,mesh.bounds.center.z)*size;
+                }
+                if(hallSamples[i] && hallSamples[i].gameObject.activeSelf!=stocked)
+                    hallSamples[i].gameObject.SetActive(stocked);
+            }
+        }
+
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        internal bool SampleVisible(int i) => hallSamples[i] && hallSamples[i].gameObject.activeInHierarchy;
+#endif
+
         void PrepareWork(RoomVisit room)
         {
             var kind=room.House.Kind;
             SetModel(apparatus,room.HasStation ? new BuildingModel().RoomEquipment(room) : null);
+            DisplaySamples(kind==Kind.Hall && !room.Merchant);
             SetModel(drive,new BuildingModel().MovingPart(kind));
             // Leave standing space within the existing six reserved cells.
             bool bench=kind is Kind.Bakery or Kind.Kiln or Kind.Blacksmith or Kind.Sawmill or
@@ -111,6 +142,7 @@ namespace Hills
 
         void ShowWork(Site site)
         {
+            if(site.Kind==Kind.Hall && !layout.Merchant) DisplaySamples(true);
             ShowRoomStock(site);
             Worker first=town.InsideAtWork(site);
             Worker second=first?.Task==Work.Gather ? town.InsideAtWork(site,first) : null;

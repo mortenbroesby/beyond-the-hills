@@ -2236,7 +2236,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
-                "village-copper" => (0,6),
+                "village-copper" => (0,8),
                 "joinery" => (0,8),
                 "breadrisk" => (0,12),
                 "delay" => (0,10),

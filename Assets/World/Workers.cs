@@ -74,23 +74,6 @@ namespace Hills
             return Join("Forged hammer");
         }
 
-        internal Mesh CopperLoad()
-        {
-            // Broken slate around a tilted copper seam. Expose ore on both faces.
-            var ore=Dye(0xc86a37);
-            var glint=Dye(0xffb461);
-            Log(new Vector3(-.14f,-.025f,0),new Vector3(.135f,.015f,.005f),.118f,Slate,Dye(0x707073));
-            Board(new Vector3(-.085f,.035f,.002f),new Vector3(.156f,.164f,.171f),Dye(0x67696b),Quaternion.Euler(27,25,26));
-            Board(new Vector3(.096f,.041f,-.024f),new Vector3(.127f,.154f,.163f),Slate,Quaternion.Euler(-14,38,33));
-            Log(new Vector3(.066f,.078f,-.09f),new Vector3(-.056f,.108f,.084f),.047f,ore,glint);
-            for(int side=-1;side<=1;side+=2)
-            {
-                Board(new Vector3(-.046f*side,.052f,.101f*side),new Vector3(.065f,.104f,.053f),
-                    ore,Quaternion.Euler(8,21,32));
-                Board(new Vector3(.016f*side,.008f,.117f*side),Vector3.one*.047f,glint,Quaternion.Euler(28,17,36));
-            }
-            return Join("Copper ore");
-        }
 
         internal Mesh QuarryStone()
         {

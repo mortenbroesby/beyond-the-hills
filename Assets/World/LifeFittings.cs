@@ -325,6 +325,14 @@ namespace Hills
             {
                 case Kind.Hall:
                     Table(Spruce,Bark);
+                    // Raised sample shelf behind the chart and its survey pins.
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        Block(i*.56f,.845f,.389f,.057f,.42f,.069f,Spruce);
+                        Beam(new Vector3(i*.56f,.80f,.37f),new Vector3(i*.56f,1.012f,.177f),.038f,Heart);
+                    }
+                    Block(0,1.04f,.292f,1.38f,.06f,.345f,Bark);
+                    Block(0,1.04f,.117f,1.394f,.024f,.024f,Gold);
                     Block(0,.678f,0,1.02f,.032f,.706f,paper);
                     for(int i=-1;i<=1;i+=2)
                         Log(new Vector3(i*.53f,.72f,-.36f),new Vector3(i*.53f,.72f,.36f),.064f,Trim,Ochre);
