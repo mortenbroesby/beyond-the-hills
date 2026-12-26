@@ -99,7 +99,7 @@ namespace Hills
             Label(x+4,y+177,328,27,issue ?? (mill.Motor ? "Automatic fallback · "+drive : PartsStock),15);
             if(Button(x+10,y+211,202,mill.Motor ? "Recover motor" : "Install motor",true,issue==null,16))
             {
-                town.ChangeMotor(mill,!mill.Motor);
+                town.ChangeMotor(mill,mill.Motor);
                 return;
             }
             if(Button(x+219,y+211,107,"Back",size:16)) motorPage=false;
