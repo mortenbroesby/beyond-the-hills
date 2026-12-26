@@ -13,7 +13,7 @@ namespace Hills
             if(!town.Known(cell.x,cell.y)) return cell;
             // A carrier arrives at the front gate, never at the centre of a wall.
             foreach(var building in town.Sites)
-                if(Town.Body(building.X,building.Z,building.Facing).Overlaps(Town.StepArea(cell.x,cell.y)))
+                if(Town.Body(building.X,building.Z,building.Facing,building.Kind).Overlaps(Town.StepArea(cell.x,cell.y)))
                     return new Vector2Int(building.GateX,building.GateZ);
             return cell;
         }

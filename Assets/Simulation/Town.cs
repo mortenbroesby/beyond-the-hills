@@ -25,8 +25,8 @@ namespace Hills
         public Kind Kind;
         public int X, Z, Planks, Stones;
         public int Facing;
-        public int GateX => Town.GateX(X,Facing);
-        public int GateZ => Town.GateZ(Z,Facing);
+        public int GateX => Town.GateX(X,Facing,Kind);
+        public int GateZ => Town.GateZ(Z,Facing,Kind);
         public long ResidentFaces; // One bit per stable villager face.
         public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
@@ -298,25 +298,31 @@ namespace Hills
         public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess)
         {
             blockedAccess=false;
-            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z)) return false;
+            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z,kind,facing)) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
-            if(AcrossRiver(x,z) || NearBridge(x,z)) return false;
+            if(AcrossRiver(x,z) || NearBridge(x,z,kind,facing)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
-            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess);
+            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind);
         }
 
-        bool YardInBounds(int x,int z) => x > -MapRadius && x < MapMaxCoord && z > -MapRadius && z < MapMaxCoord;
+        public bool YardInBounds(int x,int z,Kind kind=Kind.Hall,int facing=0)
+        {
+            if(x< -MapRadius || x>MapMaxCoord || z< -MapRadius || z>MapMaxCoord) return false;
+            var yard=Yard(x,z,kind,facing);
+            return Parent(yard.GX)>=-MapRadius && Parent(yard.MaxGX)<=MapMaxCoord &&
+                Parent(yard.GZ)>=-MapRadius && Parent(yard.MaxGZ)<=MapMaxCoord;
+        }
 
-        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess)
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall)
         {
             blockedAccess=false;
-            var yard = Yard(x, z);
-            var body = Body(x, z, facing);
+            var yard = Yard(x,z,kind,facing);
+            var body = Body(x,z,facing,kind);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!LevelYard(x,z) || SiteIn(yard, true) || PlotIn(yard)) return false;
+            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;
@@ -339,7 +345,7 @@ namespace Hills
                 }
             }
             var routes=navigation ??= new RouteSearch();
-            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing),GateZ(z,facing)),anchor,body);
+            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing,kind),GateZ(z,facing,kind)),anchor,body);
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
             if(OpenMeadow && !blockedAccess)

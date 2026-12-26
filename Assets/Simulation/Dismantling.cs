@@ -11,8 +11,8 @@ namespace Hills
         public const int Duration=120;
         public int X,Z,Remaining=Duration;
         public int Facing;
-        public int GateX => Town.GateX(X,Facing);
-        public int GateZ => Town.GateZ(Z,Facing);
+        public int GateX => Town.GateX(X,Facing,Kind);
+        public int GateZ => Town.GateZ(Z,Facing,Kind);
         public Kind Kind;
         public int Stage => (Remaining+Duration/3-1)/(Duration/3);
     }
@@ -94,11 +94,11 @@ namespace Hills
                 var d=Dismantling[i];
                 if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
                     d.Remaining<1 || d.Remaining>DismantleSite.Duration ||
-                    d.X<=-MapRadius || d.X>=MapMaxCoord || d.Z<=-MapRadius || d.Z>=MapMaxCoord) return false;
-                var yard=Yard(d.X,d.Z);
-                foreach(var s in Sites) if(yard.Overlaps(Yard(s.X,s.Z))) return false;
+                    !YardInBounds(d.X,d.Z,d.Kind,d.Facing)) return false;
+                var yard=Yard(d.X,d.Z,d.Kind,d.Facing);
+                foreach(var s in Sites) if(yard.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) return false;
                 for(int j=0;j<i;j++)
-                    if(yard.Overlaps(Yard(Dismantling[j].X,Dismantling[j].Z))) return false;
+                    if(yard.Overlaps(Yard(Dismantling[j].X,Dismantling[j].Z,Dismantling[j].Kind,Dismantling[j].Facing))) return false;
                 bool staffed=false;
                 foreach(var w in Workers)
                     if(Removing(w,d))

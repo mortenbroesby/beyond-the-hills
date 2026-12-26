@@ -311,8 +311,11 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Invalid",valid || growing ? 0 : 1);
             props.SetFloat("_Growing",growing ? 1 : 0);
+            int frontCells=((facing&1)==0 ? area.Width : area.Height)/Town.Subdivisions;
+            // Even frontages put the door half a cell to the right of centre.
             props.SetVector("_Gate",facing<0 ? Vector4.zero :
-                new Vector4(Town.GateX(0,facing),Town.GateZ(0,facing),0,0));
+                new Vector4(Town.GateX(0,facing),Town.GateZ(0,facing),
+                    frontCells%2==0 ? .5f/frontCells : 0,0));
             gardenGrid.SetPropertyBlock(props);
         }
     }

@@ -66,11 +66,11 @@ namespace Hills
         public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
         public int Rise(int x,int z) => heights[Row(x)+Row(z)*Width];
 
-        public bool LevelYard(int x,int z)
+        public bool LevelYard(int x,int z,GridFootprint yard)
         {
             int level=Rise(x,z);
-            for(int j=z-1;j<=z+1;j++)
-                for(int i=x-1;i<=x+1;i++)
+            for(int j=Town.Parent(yard.GZ);j<=Town.Parent(yard.MaxGZ);j++)
+                for(int i=Town.Parent(yard.GX);i<=Town.Parent(yard.MaxGX);i++)
                     if(Rise(i,j)!=level) return false;
             return true;
         }
@@ -147,6 +147,6 @@ namespace Hills
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
         public bool Water(int x,int z) => Land.Water(x,z);
         public int Rise(int x,int z) => Land.Rise(x,z);
-        public bool LevelYard(int x,int z) => Land.LevelYard(x,z);
+        public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) => Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }
 }
