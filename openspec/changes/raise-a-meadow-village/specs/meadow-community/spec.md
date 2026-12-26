@@ -58,3 +58,13 @@ Runa SHALL keep her prepared portions and be able to finish the favour after vil
 
 - **WHEN** Runa promised supper before inviting the first settlers
 - **THEN** she can still visit Signe and share a cooked portion once, and the set table remains on return
+
+### Requirement: Give directions from the relevant landmark
+
+Survey directions SHALL use the chosen hall for the search and the cabin for the chart reward.
+
+#### Scenario: Home west of the Meadow cabin
+
+- **WHEN** the hall lies west of the cabin and the surveyor reveals land to the west of the cabin
+- **THEN** the search points east from home and the completed chart points west from the cabin
+- **AND** a hall aligned with the cabin on the same meridian gives no false east or west instruction

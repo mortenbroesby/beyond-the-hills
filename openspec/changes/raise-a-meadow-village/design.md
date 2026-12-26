@@ -9,3 +9,5 @@ Bring Marta and Erik into the normal roster as themselves, before Runa, at the c
 ## Geography and risk
 
 Resolve routes, staffing, deliveries, worker returns, tools, placement searches, planner suggestions and personal return controls against the actual hall and gate. Preserve authored world coordinates for rivers, ore, independent properties and encounters. Check both origin and distant gates, a nonzero seed and a previously packed shelter. Check that the timber chain is buildable with the remaining materials. Keep previous map and village starts as controls. If the transition fails, leave the shelter playable. Withdraw the new order if regression requires rollback. No compatibility mode.
+
+Review of the relocated gate found that SurveyCard reused one direction for two origins. Distinguish the relative direction to the cabin from the fixed direction of the chart reward. Use the same offset for revealing the land and describing it.

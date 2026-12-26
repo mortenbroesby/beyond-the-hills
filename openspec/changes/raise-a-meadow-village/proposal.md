@@ -9,3 +9,5 @@ Once the cart has unloaded, offer a separate, costed order at the shelter to rai
 ## Impact
 
 Decisions 01, 02, 09, 11–13, 16–19, 24, 26–27 and 30. Reuse construction, route finding, stock, meals, worker animation, Village and personal controls. Keep the existing solo journey, ordinary openings and fixed terrain references. Excludes procedural maps, a new population system, new identity or release. No save migration.
+
+Include survey directions in the relocated home controls. Preserve the authored chart location.
