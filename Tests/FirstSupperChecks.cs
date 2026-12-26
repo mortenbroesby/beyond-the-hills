@@ -18,7 +18,7 @@ static class FirstSupperChecks
             Check(step.Kind==kind && step.Index==index,$"Expected {kind} {index}, got {step}");
         }
         Expect(Kind.Hall,0);
-        Check(t.Sites[0].Suspended && t.Available(Good.Plank)==3,"Read-only camp");
+        Check(t.Sites[0].Suspended && t.Available(Good.Plank)==5,"Read-only camp");
         Check(t.FoundHall(),"Order hall");
         Expect(Kind.Hall,0);
         t.Tick(35);

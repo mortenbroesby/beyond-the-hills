@@ -228,8 +228,8 @@ namespace Hills
         {
             RegisterSite(new Site { Kind = Kind.Hall, Complete = true, Progress = 1, Status = "Headquarters" });
             Sites[0].Furnish();
-            Supply.Deposit(Good.Plank,3);
-            Supply.Deposit(Good.Stone,2);
+            Supply.Deposit(Good.Plank,PartyPlanks);
+            Supply.Deposit(Good.Stone,PartyStone);
             for(int i=0;i<Worker.AstridFace;i++)
                 Workers.Add(new Worker { Name=Residents[i][0], Face=i });
             OpenDay();

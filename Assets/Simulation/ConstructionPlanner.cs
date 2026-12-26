@@ -11,7 +11,7 @@ namespace Hills
         // Blocked reviews change the wait, but never reroll a proposed yard.
         public int PlanningReview;
         const int RegularReviewTicks=33*20, ReviewVariation=4*20;
-        public const int MinReviewTicks=16*20, MaxReviewTicks=RegularReviewTicks+ReviewVariation;
+        public const int MinReviewTicks=10*20, MaxReviewTicks=RegularReviewTicks+ReviewVariation;
 
         // Keep the first minute quiet, then leave time for baking and delivery
         // before the second supper. Blocked reviews also use up the six shorter waits.
@@ -19,7 +19,10 @@ namespace Hills
         {
             get
             {
-                int minimum=PlanningReview is >=2 and <8 ? MinReviewTicks : RegularReviewTicks;
+                // A camp uses its first order on the hall. Bring forward the
+                // third review to leave time for four sawmill deliveries.
+                int minimum=PlanningReview==2 && Mode!=Difficulty.Easy ? MinReviewTicks :
+                    PlanningReview is >=2 and <8 ? 16*20 : RegularReviewTicks;
                 return minimum + (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (ReviewVariation+1));
             }
         }
@@ -40,6 +43,7 @@ namespace Hills
             if (order.Ready && Place(order.Project,order.X,order.Z))
             {
                 PlanningRound++;
+                if(order.Project==Kind.Sawmill) SetCrew(Sites.Count-1,3);
                 changes.FirstProject ??= order.Project;
             }
         }
@@ -81,7 +85,7 @@ namespace Hills
             }
             if (!choice.Ready) return (choice.Project, -1, 0, 0, false, choice.Detail);
 
-            int spacing = Definition.Spacing+1;
+            int spacing = choice.Project==Kind.Sawmill && Mode!=Difficulty.Easy ? Town.Parcel : Definition.Spacing+1;
             bool winterHomes=choice.Project==Kind.Cottage && HeatingTrial && Beds>=8;
             var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward,
                 winterHomes ? Sheltered : null);
@@ -161,7 +165,7 @@ namespace Hills
                         _ => timber
                     };
                     if((p.Facts & needs)!=needs) continue;
-                    int stone=supply.Available(Good.Stone);
+                    int stone=kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone;
                     if((p.Facts & ~start & Fact(Kind.Windmill))!=0) stone-=StoneCost(Kind.Windmill);
                     if(StoneCost(kind)>0 && stone<StoneCost(kind) && (p.Facts & Fact(Kind.Quarry))==0) continue;
                     int next=p.Facts|bit;
@@ -200,7 +204,7 @@ namespace Hills
                 Site s=sites[pending];
                 bool needsPlanks=s.Planks<new BuildingCost(s.Kind).Planks;
                 bool plank=needsPlanks && !supply.CanSpendPlank(s.Kind);
-                bool stone=!needsPlanks && s.Stones<StoneCost(s.Kind) && supply.Available(Good.Stone)==0;
+                bool stone=!needsPlanks && s.Stones<StoneCost(s.Kind) && (s.Kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone)==0;
                 Kind supplier=plank ? PlanBuild(facts,timber,delayed) : stone && (delayed & Fact(Kind.Quarry))==0 ? Kind.Quarry : Kind.Hall;
                 if(supplier!=Kind.Hall && !HasSite(sites,supplier))
                     return Propose(supplier,$"For {s.Kind}");
@@ -227,11 +231,14 @@ namespace Hills
 
         (Kind Project, int Site, bool Ready, string Detail) Propose(Kind kind, string purpose)
         {
-            if (!supply.CanSpendPlank(kind,new BuildingCost(kind).Planks)) return (kind,-1,false,supply.Available(Good.Plank)==0 ?
-                $"{kind} needs one hall plank." : $"{kind} waits while planks are saved for timber.");
-            int stones = StoneCost(kind);
-            if (supply.Available(Good.Stone)<stones)
-                return (kind,-1,false,$"{kind} needs stone · {supply.Available(Good.Stone)}/{stones} at hall");
+            var bill=new BuildingCost(kind);
+            if(!supply.CanSpendPlank(kind,bill.Planks))
+                return (kind,-1,false,supply.Available(Good.Plank)<bill.Planks ?
+                    $"{kind} needs {bill.Planks} hall plank{(bill.Planks==1 ? "" : "s")}." :
+                    $"{kind} waits while planks are saved for timber.");
+            int stone=kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone;
+            if(stone<bill.Stone)
+                return (kind,-1,false,$"{kind} needs stone · {stone}/{bill.Stone} available");
             return (kind, -1, true, purpose);
         }
 

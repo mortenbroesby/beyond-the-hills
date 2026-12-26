@@ -36,3 +36,14 @@ The six plans SHALL match the design table and retain ordinary interactions.
 #### Scenario: Later village
 - **WHEN** approved later homes and workshops operate
 - **THEN** both new homes accommodate six, saw motion reflects work and warehouse stock reflects actual goods with professions and transport intact
+
+### Requirement: Renewable timber opening
+The first woodcutter and sawmill SHALL remain affordable after founding the hall.
+
+#### Scenario: Part-paid mill
+- **WHEN** a mill has one plank on site and another travelling
+- **THEN** its safeguard covers one remaining plank and any outstanding stone, the woodcutter keeps its own plank and competing work cannot spend them
+
+#### Scenario: Starting village
+- **WHEN** Liv starts from camp or a village receives the invitation cart
+- **THEN** the hall, woodcutter and sawmill can finish through ordinary deliveries before the first renewable plank is produced

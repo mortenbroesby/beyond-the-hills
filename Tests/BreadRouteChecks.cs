@@ -97,7 +97,7 @@ static class BreadRouteChecks
             var priority=Copy(t);
             priority.Priority=1;
             priority.Tick(.05f);
-            Check(priority.Crew(1)==1 && priority.Available(Good.Stone)==2,"Keep the player's workshop first");
+            Check(priority.Crew(1)==1 && priority.Available(Good.Stone)==3,"Keep the player's workshop first");
             var packed=Copy(t);
             packed.PackedSupper=true;
             packed.Tick(.05f);
@@ -107,7 +107,7 @@ static class BreadRouteChecks
             t=Copy(t);
             t.Workers.Add(spare);
             t.Tick(.05f);
-            Check(t.Crew(2)==1 && t.Available(Good.Stone)==1 && t.Sites[2].Stones==0,"One stone in transit after restore");
+            Check(t.Crew(2)==1 && t.Available(Good.Stone)==2 && t.Sites[2].Stones==0,"One stone in transit after restore");
         }
     }
 

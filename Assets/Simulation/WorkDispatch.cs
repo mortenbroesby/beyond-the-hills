@@ -214,7 +214,12 @@ namespace Hills
             {
                 if (s.Planks < new BuildingCost(s.Kind).Planks) load = Good.Plank;
                 else if (s.Stones < StoneCost(s.Kind)) load = Good.Stone;
-                if (load == Good.Plank && !CanSpendPlank(s.Kind))
+                if(load==Good.Stone && s.Kind!=Kind.Sawmill && Supply.SpareStone==0 && Available(load)>0)
+                {
+                    s.Status="Stone protected for sawmill";
+                    return;
+                }
+                if (load == Good.Plank && !Supply.CanDispatchPlank(index))
                 {
                     s.Status = Available(load) == 0 ? "Needs plank" : "Planks protected for timber";
                     return;

@@ -16,6 +16,8 @@ class CatalogTests(unittest.TestCase):
             ("goods", "Bread", "sell", 10),
             ("buildings", "Hall", "stone", 1),
             ("buildings", "Hall", "planks", 2),
+            ("buildings", "Sawmill", "planks", 4),
+            ("buildings", "Sawmill", "stone", 4),
             ("buildings", "Warehouse", "planks", 0),
             ("buildings", "Warehouse", "planks", 5),
             ("buildings", "Bakery", "product", "Stone"),

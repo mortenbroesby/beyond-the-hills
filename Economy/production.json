@@ -14,7 +14,7 @@
   "buildings": {
     "Hall":       {"name": "Hall", "job": "Village stores", "planks": 1, "stone": 0, "product": "None"},
     "Woodcutter": {"name": "Woodcutter", "job": "Cut logs", "planks": 1, "stone": 0, "product": "Log"},
-    "Sawmill":    {"name": "Sawmill", "job": "Saw logs into planks", "planks": 1, "stone": 0, "product": "Plank"},
+    "Sawmill":    {"name": "Sawmill", "job": "Saw logs into planks", "planks": 3, "stone": 1, "product": "Plank"},
     "Quarry":     {"name": "Quarry", "job": "Gather stone", "planks": 1, "stone": 0, "product": "Stone"},
     "Farm":       {"name": "Farm", "job": "Grow grain", "planks": 1, "stone": 0, "product": "Grain"},
     "Windmill":   {"name": "Windmill", "job": "Mill grain into flour", "planks": 1, "stone": 2, "product": "Flour"},

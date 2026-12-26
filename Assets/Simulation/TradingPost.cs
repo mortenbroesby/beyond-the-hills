@@ -119,7 +119,7 @@ namespace Hills
             else
             {
                 if(Available(good)==0) return "None in store";
-                if(good==Good.Plank && SparePlanks==0) return "Reserved";
+                if(Transferable(good)==0) return "Reserved";
                 if(Coins>int.MaxValue-price) return "Purse full";
             }
             return "";

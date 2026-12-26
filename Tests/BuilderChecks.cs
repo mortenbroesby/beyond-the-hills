@@ -24,7 +24,7 @@ static class BuilderChecks
         t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         Check(t.ValidBuilders() && t.Builder(1)==t.Workers[2] && t.BuilderLimit==1,"Recover the appointment");
         t.Tick(20);
-        Check(t.HallReady && t.Available(Good.Plank)==2 && t.FreeHammers==2,"Found once and return tools");
+        Check(t.HallReady && t.Available(Good.Plank)==4 && t.FreeHammers==2,"Found once and return tools");
 
         t=new Town();
         t.SetStock(Good.Plank,8);

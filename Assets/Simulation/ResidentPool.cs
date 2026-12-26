@@ -113,7 +113,7 @@ namespace Hills
             t.Mode=Difficulty.Normal;
             t.PackedSupper=false;
             t.DayTick=1200;
-            t.SetStock(Good.Plank,3);
+            t.SetStock(Good.Plank,5);
             t.SetStock(Good.Bread,3);
             t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
             t.Reveal(0,0,30);
@@ -199,8 +199,8 @@ namespace Hills
             t.FrameDay=15;
             t.TrialWorkshop(Kind.School,-5,5);
             t.TrialWorkshop(Kind.Quarry,2,5).StockTarget=4;
-            t.SetStock(Good.Plank,18);
-            t.SetStock(Good.Stone,5);
+            t.SetStock(Good.Plank,20);
+            t.SetStock(Good.Stone,6);
             t.SetStock(Good.Bread,16);
             t.SetStock(Good.Biscuit,OpeningBiscuits);
             t.OpenDay();
