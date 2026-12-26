@@ -2237,6 +2237,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "wind-power" => (0,17),
                 "power-poles" => (0,16),
                 "village-copper" => (0,12),
                 "joinery" => (0,8),
@@ -2450,6 +2451,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "wind-power" => CheckWindPower(frame),
                     "power-poles" => CheckPowerPoles(frame),
                     "village-copper" => CheckVillageCopper(frame),
                     "joinery" => CheckJoinery(frame),

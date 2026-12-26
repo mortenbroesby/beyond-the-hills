@@ -81,7 +81,12 @@ namespace Hills
         readonly Mesh[] postModels=new Mesh[3];
         readonly BuildingModel wireBuilder=new();
         PoleGrid drawnGrid;
-        Pole? poleChange;
+        readonly List<Pole> builtTowers=new();
+        readonly List<(MeshRenderer Stand,Transform Rotor)> towers=new();
+        readonly Mesh[] towerModels=new Mesh[3];
+        Mesh rotorModel;
+        internal int VisibleTurbines { get; private set; }
+        Pole? poleChange,towerChange;
         bool poleAllowed;
         internal int VisiblePoleSpans { get; private set; }
 
@@ -90,17 +95,58 @@ namespace Hills
 
         public void ShowPoles(Pole? change,bool valid)
         {
-            if(poleAllowed!=valid || !System.Nullable.Equals(poleChange,change)) drawnGrid=null;
+            if(towerChange.HasValue || poleAllowed!=valid || !System.Nullable.Equals(poleChange,change)) drawnGrid=null;
+            towerChange=null;
             poleChange=change;
             poleAllowed=valid;
             RefreshPoles();
         }
 
+        public void ShowTurbine(Pole? change,bool valid)
+        {
+            if(poleChange.HasValue || poleAllowed!=valid || !System.Nullable.Equals(towerChange,change)) drawnGrid=null;
+            poleChange=null;
+            towerChange=change;
+            poleAllowed=valid;
+            RefreshPoles();
+        }
+
+        bool TowersMatch()
+        {
+            if(town.Turbines.Count!=builtTowers.Count) return false;
+            for(int i=0;i<builtTowers.Count;i++)
+                if(builtTowers[i].X!=town.Turbines[i].X || builtTowers[i].Z!=town.Turbines[i].Z) return false;
+            return true;
+        }
+
+        void ShowTower(Pole p,int style)
+        {
+            if(!towerModels[style]) towerModels[style]=Keep(new BuildingModel().WindTower(style));
+            if(!rotorModel) rotorModel=Keep(new BuildingModel().WindRotor());
+            if(VisibleTurbines==towers.Count)
+            {
+                var stand=Draw("Wind tower",towerModels[style],solidSurface);
+                var rotor=Draw("Rotor",rotorModel,solidSurface,stand.transform);
+                rotor.transform.localPosition=BuildingModel.RotorHub;
+                props.Clear();
+                props.SetFloat("_PivotHeight",BuildingModel.RotorHub.y);
+                rotor.SetPropertyBlock(props);
+                towers.Add((stand,rotor.transform));
+            }
+            var tower=towers[VisibleTurbines++].Stand;
+            tower.gameObject.SetActive(true);
+            tower.GetComponent<MeshFilter>().sharedMesh=towerModels[style];
+            tower.transform.position=Ground(p.X,p.Z);
+        }
+
         void RefreshPoles()
         {
-            if(!poleChange.HasValue && town.Poles.Count==0 && posts.Count==0) return;
+            if(!poleChange.HasValue && town.Poles.Count==0 && posts.Count==0 &&
+                !towerChange.HasValue && town.Turbines.Count==0 && towers.Count==0) return;
             var grid=town.PowerGrid(poleChange);
-            if(grid==drawnGrid) return;
+            if(grid==drawnGrid && TowersMatch()) return;
+            builtTowers.Clear();
+            builtTowers.AddRange(town.Turbines);
             drawnGrid=grid;
             int used=0;
             bool Selected(Pole p) => poleChange is Pole chosen && chosen.X==p.X && chosen.Z==p.Z;
@@ -119,7 +165,7 @@ namespace Hills
             for(int i=used;i<posts.Count;i++) posts[i].enabled=false;
 
             VisiblePoleSpans=0;
-            void Span(Pole a,Vector3 end,bool mill,bool proposed)
+            void Span(Pole a,Vector3 end,bool mill,bool proposed,bool turbine=false)
             {
                 if(VisiblePoleSpans==cables.Count)
                     cables.Add(Draw("Copper span",Keep(new Mesh {name="Copper span"}),solidSurface));
@@ -130,7 +176,7 @@ namespace Hills
                 cable.transform.position=origin;
                 float side=end.x>=origin.x ? 1 : -1;
                 var pin=new Vector3(side*BuildingModel.PinX,BuildingModel.PinY,0);
-                if(!mill) end+=new Vector3(end.x==origin.x ? pin.x : -pin.x,pin.y,0);
+                if(!mill && !turbine) end+=new Vector3(end.x==origin.x ? pin.x : -pin.x,pin.y,0);
                 wireBuilder.Cable(cable.GetComponent<MeshFilter>().sharedMesh,pin,end-origin,mill,proposed);
             }
             foreach(var (a,b) in grid.Spans)
@@ -140,6 +186,20 @@ namespace Hills
                 var socket=Ground(mill.X,mill.Z)+FacingRotation(mill.Facing)*new Vector3(0,2.79f,.5f);
                 Span(p,socket,true,Selected(p));
             }
+            VisibleTurbines=0;
+            void Tower(Pole t,int style,bool remove=false)
+            {
+                ShowTower(t,style);
+                if(remove || grid.Nearest(t.X,t.Z) is not Pole supply) return;
+                Span(supply,Ground(t.X,t.Z)+BuildingModel.TowerTap,false,style==1 || Selected(supply),true);
+            }
+            foreach(var t in builtTowers)
+            {
+                bool recovering=towerChange is Pole chosen && chosen.X==t.X && chosen.Z==t.Z;
+                Tower(t,recovering ? 2 : 0,recovering);
+            }
+            if(towerChange is Pole plan && !builtTowers.Contains(plan)) Tower(plan,poleAllowed ? 1 : 2);
+            for(int i=VisibleTurbines;i<towers.Count;i++) towers[i].Stand.gameObject.SetActive(false);
             for(int i=VisiblePoleSpans;i<cables.Count;i++) cables[i].enabled=false;
         }
     }

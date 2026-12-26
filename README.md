@@ -761,13 +761,24 @@ An order waits for supplies and a worker. Cancel while waiting. A hauler can bri
 
 ### Power poles
 
-In Village, open **Build → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.
+In Village, open **Build → Power grid → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.
 
 A pole reaches other poles up to eight tiles away. The grid favours short connections and avoids redundant loops. Each completed sawmill takes one lead from the nearest pole within six tiles of its centre. Separate grids stay separate even if both reach the same mill.
 
 To move a post, tap it in **Power poles**. Check the remaining links, then choose **Remove pole** to recover both materials. Make space for the plank in public storage first. **Done** returns to the village.
 
-This milestone lets you plan the network. The sawmill still uses its existing drive. [Wind generation and motors](openspec/changes/electrify-village-workshops/tasks.md) come next.
+### Wind power
+
+For a compact first circuit, draw **four wire** from one ingot. Start with **six spare planks**, carve two into gears and keep four for construction.
+
+1. Place one pole within six tiles of your finished sawmill.
+2. Select **Build → Power grid → Wind turbine**. Tap clear ground within six tiles of the same pole. The tower takes three planks, one gear and two wire. Keep three tiles between towers on the same row for the blades.
+3. Select the sawmill and choose **Fit motor → Install motor** for one gear and one wire. Keep a log and a worker available.
+4. Open **Motor · Grid** to compare local supply, demand and power in use. Each running motor needs 10 power. Wind varies every two game hours between calm, breeze (10) and strong wind (20). Separate grids cannot lend power.
+
+The motor can halve ordinary hand cutting time. The faster existing drive wins, so Millwrights do not draw power for work they can do just as quickly. Losing wind or a connection during a cut leaves the operator working at ordinary speed. The grain windmill is independent.
+
+Recover an idle motor before demolishing the mill. Select a tower with the turbine tool to recover it and its components. [Electrical roadmap](openspec/changes/electrify-village-workshops/tasks.md).
 
 ### Mine and refine
 

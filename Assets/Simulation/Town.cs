@@ -193,6 +193,7 @@ namespace Hills
             if(Cargo==Good.None && !Basket) HaulTrip=0;
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
+            SawBoost=SawRemainder=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
@@ -450,7 +451,7 @@ namespace Hills
 
         public bool Demolish(int index)
         {
-            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].HasBelongings) return false;
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].HasBelongings || Sites[index].Motor) return false;
             RemoveSite(index);
             return true;
         }
@@ -503,6 +504,7 @@ namespace Hills
                 GrowFields();
                 GrowBerries();
                 PlanConstruction(ref changes);
+                if(Turbines.Count!=0) AllocatePower();
                 foreach (Worker w in Workers)
                 {
                     w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
@@ -830,6 +832,13 @@ namespace Hills
                     w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
                         w.Product==Good.Plank ? SawTicks(s.X,s.Z) : recipe.Ticks;
                 }
+                if(s.Complete && s.Kind==Kind.Sawmill)
+                {
+                    // Freeze drive ratios at the start of this batch, just like the ordinary timer.
+                    int hand=ProductionCatalog.Batch(Good.Plank).Ticks;
+                    w.SawBoost=Math.Max(0,4*w.Timer/hand-2);
+                    w.SawRemainder=0;
+                }
                 w.Task = Work.Processing;
                 w.Timer = VillageWork(w,w.Timer);
                 if (s.Complete) w.Status="Making "+w.Product;
@@ -864,6 +873,12 @@ namespace Hills
                     if(builder.Task==Work.Processing || builder.Task==Work.Out) builder.GoHome();
                 }
                 return;
+            }
+            if (s.Kind==Kind.Sawmill && Turbines.Count!=0 && driven.Contains(w))
+            {
+                w.SawRemainder+=w.SawBoost;
+                w.Timer-=w.SawRemainder/2;
+                w.SawRemainder%=2;
             }
             if (--w.Timer > 0) return;
             if(w.Product==Good.Copper)

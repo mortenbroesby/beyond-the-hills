@@ -172,9 +172,9 @@ namespace Hills
         }
 
         public bool CanRoad(int x, int z) => Known(x,z) && !AcrossRiver(x,z) && Inside(x, z) && !Bank(x, z) &&
-            !HasPole(x,z) && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
+            !HasPole(x,z) && !HasTurbine(x,z) && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
-            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !HasPole(x,z) && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);
+            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !HasPole(x,z) && !HasTurbine(x,z) && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);
     }
 }

@@ -33,6 +33,32 @@ namespace Hills
             return k==mills.Count;
         }
 
+        readonly int[] groups;
+        int Closest(int x,int z)
+        {
+            int best=Town.LeadRange*Town.LeadRange+1,nearest=-1;
+            for(int i=0;i<Poles.Count;i++)
+            {
+                int d=Poles[i].Distance(x,z);
+                if(d>=best) continue;
+                best=d;
+                nearest=i;
+            }
+            return nearest;
+        }
+
+        public Pole? Nearest(int x,int z)
+        {
+            int i=Closest(x,z);
+            return i<0 ? (Pole?)null : Poles[i];
+        }
+
+        public int GroupAt(int x,int z)
+        {
+            int i=Closest(x,z);
+            return i<0 ? -1 : groups[i];
+        }
+
         internal PoleGrid(Town town,Pole? change)
         {
             original=town.Poles.ToArray();
@@ -68,19 +94,13 @@ namespace Hills
                 Spans.Add((Poles[edge.a],Poles[edge.b]));
                 Groups--;
             }
+            groups=new int[Poles.Count];
+            for(int i=0;i<groups.Length;i++) groups[i]=Root(i);
             foreach(var s in town.Sites)
             {
                 if(s.Kind!=Kind.Sawmill || !s.Complete) continue;
                 mills.Add((s,s.X,s.Z));
-                int best=Town.LeadRange*Town.LeadRange+1,nearest=-1;
-                for(int i=0;i<Poles.Count;i++)
-                {
-                    int d=Poles[i].Distance(s.X,s.Z);
-                    if(d>=best) continue;
-                    best=d;
-                    nearest=i;
-                }
-                if(nearest>=0) Leads.Add((Poles[nearest],s));
+                if(Nearest(s.X,s.Z) is Pole post) Leads.Add((post,s));
             }
         }
     }
@@ -118,6 +138,7 @@ namespace Hills
         bool PoleIn(GridFootprint area)
         {
             foreach(var p in Poles) if(area.Overlaps(StepArea(p.X,p.Z))) return true;
+            foreach(var p in Turbines) if(area.Overlaps(StepArea(p.X,p.Z))) return true;
             return false;
         }
 
@@ -132,7 +153,7 @@ namespace Hills
             return true;
         }
 
-        public bool PoleGround(int x,int z) => ClearPoleCell(x,z) && !HasPole(x,z) && !Claimed(x,z);
+        public bool PoleGround(int x,int z) => ClearPoleCell(x,z) && !HasPole(x,z) && !HasTurbine(x,z) && !Claimed(x,z);
 
         public string PoleIssue(int x,int z,bool remove)
         {
