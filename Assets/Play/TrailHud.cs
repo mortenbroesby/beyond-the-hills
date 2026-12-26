@@ -19,17 +19,23 @@ namespace Hills
         void JourneyHud()
         {
             float left=(W-370)/2;
-            HudPanel(left,6,370,60);
-            Portrait(town.Controlled,left+7,12,48);
-            if(ActionAt(new Rect(left+4,10,52,52),"Find Runa")) FocusResident();
-            Label(left+58,11,122,22,"Runa · Day "+town.Day,16,true,Gold);
-            Label(left+58,33,122,24,$"{town.Hour:00}:{town.Minute:00}",17,true,Cream);
-            if(Button(left+184,14,80,paused ? "Play" : "Pause",size:16)) paused=!paused;
-            if(Button(left+270,14,92,"Settings",size:16)) Settings();
+            float clock=10,controls=W-172;
+            HudPanel(clock,6,198,60);
+            Picture(new Rect(clock+3,9,54,54),world.SkyClock());
+            Label(clock+57,9,84,17,$"{town.CurrentSeason} {town.SeasonDay}",14,true,Cream);
+            Label(clock+57,24,84,24,$"{town.Hour:00}:{town.Minute:00}",20,true,Gold);
+            Label(clock+57,47,84,16,town.MoonUp ? "Night" : town.Phase,13,true,Cream);
+            Portrait(town.Controlled,clock+143,13,46);
+            if(ActionAt(new Rect(clock+140,10,52,52),"Find Runa")) FocusResident();
+            if(Button(controls,14,72,paused ? "Play" : "Pause",size:16)) paused=!paused;
+            if(Button(controls+78,14,84,"Settings",size:16)) Settings();
 
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
-            if(!town.BuildingStop && !target.HasValue && MailKey(left,71,122)) return;
-            if(!target.HasValue && !town.BuildingStop) NeedsStrip(left+126,71);
+            if(!town.BuildingStop && !target.HasValue)
+            {
+                if(MailKey(clock,71,122)) return;
+                NeedsStrip(clock+126,71);
+            }
             if(WalkingMode) WalkControls();
             TurnKey(W-128,H-217,-1);
             TurnKey(W-70,H-217,1);
@@ -68,7 +74,7 @@ namespace Hills
             if(!town.HasStop)
             {
                 if(Key(0,"Campfire",ready)) ChooseStop(false);
-                if(Key(1,"Settle here",ready,true)) ChooseStop(true);
+                if(Key(1,"Settle here",ready,!town.AtInn)) ChooseStop(true);
             }
             else if(town.AtFire)
             {
@@ -83,8 +89,8 @@ namespace Hills
             if(Key(2,"Fish",ready) && !town.FishFromShore()) Notice("Walk closer to a riverbank");
             bool option=town.AtFire && !town.SeekingHome && !town.InvitationSent;
             float w=option ? 84 : 114;
-            bool Foot(int i,string name,bool enabled=true) =>
-                Button(left+9+i*(w+5),y+94,w,name,false,enabled,15);
+            bool Foot(int i,string name,bool enabled=true,bool active=false) =>
+                Button(left+9+i*(w+5),y+94,w,name,active,enabled,15);
             if(Foot(0,"Cut fir",ready)) Notice(town.ChopNearestFir());
             if(Foot(1,town.SupperShared ? "Mill story" : "Signe",ready))
             {
@@ -102,7 +108,7 @@ namespace Hills
             }
             else if(town.AtInn)
             {
-                if(Foot(2,"Lantern Inn")) ShowInnPage(InnPage.Door);
+                if(Foot(2,"Lantern Inn",active:true)) ShowInnPage(InnPage.Door);
             }
             else if(Foot(2,"Find Runa")) FocusResident();
             if(option && Foot(3,"Letter"))

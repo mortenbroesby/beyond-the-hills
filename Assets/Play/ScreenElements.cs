@@ -79,9 +79,9 @@ namespace Hills
 
         sealed class OutlinedSurface : VisualElement { }
 
-        void PanelBorder(Rect bounds) => Outline(bounds,Surface,Brass,7,1.5f);
+        void PanelBorder(Rect bounds) => Outline(bounds,Surface,Brass,18,1);
 
-        void Outline(Rect r,Color fill,Color edge,float radius=5,float width=1)
+        void Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
         {
             var style=Visual<OutlinedSurface>(r).style;
             style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=width;

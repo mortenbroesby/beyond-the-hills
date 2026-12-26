@@ -7,9 +7,9 @@ namespace Hills
     {
         Texture2D tools;
         Font lettering, titleFont;
-        static readonly Color Ink=new Color32(15,26,29,255), Brass=new Color32(183,160,114,255),
-            Surface=new Color32(22,39,42,252), Line=new Color32(118,129,111,255),
-            Selected=new Color32(46,85,81,255), Warning=new Color32(89,47,45,255);
+        static readonly Color Ink=new Color32(10,24,38,255), Brass=new Color32(218,176,107,255),
+            Surface=new Color32(13,30,46,242), Line=new Color32(117,137,150,255),
+            Selected=new Color32(48,82,107,255), Warning=new Color32(106,44,43,255);
 
         void LoadControls()
         {
@@ -43,7 +43,7 @@ namespace Hills
 
         void Inset(Rect r,Color fill)
         {
-            if(fill==Cream || fill==Gold) Box(r,fill,2);
+            if(fill==Cream || fill==Gold) Box(r,fill,Min(16,r.height/2));
             else Outline(r,fill==Walnut ? Ink : fill,fill==Moss ? Gold : Line);
         }
 

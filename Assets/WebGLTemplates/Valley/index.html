@@ -37,13 +37,12 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
  }
 }
 output.done{opacity:0;pointer-events:none}
-section{width:min(72vw,350px)}
+section{position:relative;width:min(80vw,364px);padding:clamp(8px,2vh,18px) 20px;border-radius:20px;border:1px solid #d5ad6a;background:#0a1c2ceb;box-shadow:0 6px 24px #020f2180}
+small,.version{font-family:system-ui,sans-serif;color:#ffdea1}
 strong{font-size:min(7.4vw,4.4vh,36px);letter-spacing:.015em}
 small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
 .version{display:block;margin-top:3px;font-size:13px;letter-spacing:.06em;color:#e5d6ba}
-.track{height:10px;margin:14px auto 8px;position:relative;border:1px solid #dbaf60;background:#140f13;border-radius:6px;box-shadow:0 0 0 2px #160e0a,inset 0 1px 3px #000;padding:2px}
-.track:before,.track:after{content:"";position:absolute;top:-2px;width:10px;height:10px;transform:rotate(45deg);background:#ffde8c;border:1px solid #a56326;box-shadow:inset 0 0 0 2px #694021}
-.track:before{left:-6px}.track:after{right:-6px}
+.track{height:6px;margin:14px auto 8px;overflow:hidden;background:#39576d;border-radius:6px}
 #fill{height:100%;background:linear-gradient(#fff6c1,#efab39);box-shadow:0 0 9px #ffa539;transform-origin:left;transform:scaleX(0);transition:transform .3s}
 @media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 3px}strong{font-size:20px}}
 /* A handful of lights above the lantern. Keep progress tied to real loading. */

@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Walnut=new Color32(32,45,48,255);
+        static readonly Color Walnut=new Color32(18,34,52,255);
 
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
