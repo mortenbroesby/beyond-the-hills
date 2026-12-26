@@ -1,0 +1,3 @@
+- [ ] 1. Reserve, validate and save a walkable 3×3 square, route visits, preserve welcome and growth, and verify simulation.
+- [ ] 2. Add independent Build placement, physical preview, selection, visitor, and updated controls.
+- [ ] 3. Replay placement, visitors and recovery in both orientations. Update guidance.
