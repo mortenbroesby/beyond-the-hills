@@ -1,0 +1,3 @@
+- [ ] 1. Characterise the current four-profile limit and cover the full pool, household ties and daily choices in simulation.
+- [ ] 2. Implement named stories, personal routines, book and inn continuity and home visits.
+- [ ] 3. Replay friends, inn, families and recovery. Inspect phone and desktop captures, run strict specs and coverage and record evidence.
