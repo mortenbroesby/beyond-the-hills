@@ -10,6 +10,17 @@ static class EnergyChecks
 
     public static void Run()
     {
+        var night=new Town { DayTick=0 };
+        night.Poles.Add(new Pole(0,0));
+        night.Turbines.Add(new Pole(0,1));
+        var empty=new YardMachine{Kind=Machine.Generator,X=1,Z=1};
+        var idle=new YardMachine{Kind=Machine.Factory,X=-2,Z=-2,Ticks=40};
+        night.Machines.AddRange(new[]{empty,idle});
+        night.SetStock(Good.Log,4);
+        Check(night.Hour==3 && night.WindPower==0,"Calm before dawn");
+        night.Tick(1);
+        Check(idle.Ticks==40 && empty.Fuel==0 && night.Available(Good.Log)==4,"No implicit fuel at night");
+
         // Hold the two cutting loads constant to meter exactly six game hours.
         var t=new Town();
         t.Poles.Add(new Pole(0,0));
