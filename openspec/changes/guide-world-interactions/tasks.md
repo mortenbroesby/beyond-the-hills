@@ -6,7 +6,7 @@
 - [x] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
 - [x] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
 - [x] 7. Check the integrated public start through independent living and early founding. Verify first harvest with hints off, phone portrait and landscape, compact and desktop, mouse and touch layouts, saved and foreign builds, and review actual captures. Record usability limits.
-- [ ] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
+- [x] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
 
 Baseline at 1f8e3fe includes #245–250. Compare [the door](../../../captures/HybridFjord/Planning/Door.png), [Tools](../../../captures/HybridFjord/Drawers/Tools.png), [Build](../../../captures/HybridFjord/Planning/Build.png) and [research](../../../captures/HybridFjord/Planning/Path.png). The first question is whether players can distinguish immediate actions from destinations at phone scale.
 
@@ -131,4 +131,8 @@ These are scripted screen-coordinate and UI submissions on the Mac player. The p
 
 ### Journal follow-up
 
-- [ ] 9. Separate letters and activities, filter read letters into Archive, verify both empty states, reopening, recovery, daily mail and access after founding in Mac player layouts. Record captures, strict validation and coverage.
+- [x] 9. Separate letters and activities, filter read letters into Archive, verify both empty states, reopening, recovery, daily mail and access after founding in Mac player layouts. Record captures, strict validation and coverage.
+
+[Integrated checks and merge](https://github.com/mortenbroesby/beyond-the-hills/pull/261#issuecomment-8105660060) at 4de6aea. The owner asked to put read mail away. Previously a single mailbox button resembled an individual request. The two letter folders now sit together above Activities. Reading takes the same two choices after opening the book. Back removes opened mail from the unread list and preserves access to the request.
+
+ValleyBuild.Mac and the actions scenario passed in [portrait](../../../captures/HybridFjord/Journal/390x844Journal.png), [landscape](../../../captures/HybridFjord/Journal/844x390Journal.png), [compact](../../../captures/HybridFjord/Journal/360x640Journal.png) and [desktop](../../../captures/HybridFjord/Journal/1440x900Journal.png). Check [empty Unread](../../../captures/HybridFjord/Journal/390x844CaughtUp.png) and [Archive](../../../captures/HybridFjord/Journal/390x844Archive.png) after opening both invitations. The lantern and friends scenarios passed in both phone orientations, including restore, next-day mail and the village letter. These are scripted windows. Physical touch and owner acceptance remain open. Run openspec validate --all --strict and python3 Tools/check-openspec.py origin/main.

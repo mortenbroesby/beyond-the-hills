@@ -53,7 +53,7 @@ On the solo trail, use **Actions → Find Runa** to centre the camera. Tap the s
 
 ### Meet your neighbours
 
-After raising the hall, tap a villager and choose [**View** beside their portrait](captures/HybridFjord/Interaction/390x844Picked.png). **Cancel** returns to the map. You can also open **Journal → Letters → Village · Meet your neighbours → Neighbour book**.
+After raising the hall, tap a villager and choose [**View** beside their portrait](captures/HybridFjord/Interaction/390x844Picked.png). **Cancel** returns to the map. You can also open **Journal → Unread → Village · Meet your neighbours → Neighbour book**. Use **Archive** after reading it.
 
 - [Marta](captures/Friends/Marta.jpg) likes woodland paths at 10:00. [Erik](captures/Friends/Erik.jpg) prefers woodworking at 15:00. Other neighbours enjoy fresh bread or kitchen gardens. The hour is a preference. Work comes first.
 - **Walk over** brings Runa to a resting neighbour. Choose **Say hello** nearby. They remember one conversation with Runa per day. **Follow** moves the camera and leaves Runa where she is.
@@ -64,9 +64,9 @@ After raising the hall, tap a villager and choose [**View** beside their portrai
 
 Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](captures/HybridFjord/VillageTale.png) or [landscape](captures/HybridFjord/Wide.png). Look for the illustrated faces in [Signe’s letter](captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
 
-[Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
+[Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Archived mail](captures/HybridFjord/Journal/390x844Archive.png) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-As Runa, tap the book next to Settings or the village toolbar to open [your journal](captures/HybridFjord/Actions/Journal.png). Choose **Letters** to read your mail before or after founding. The gold badge counts unread letters. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
+As Runa, tap the book next to Settings or the village toolbar to open [your journal](captures/HybridFjord/Journal/390x844Journal.png). Under **Letters**, the **Unread** count matches the gold badge. Open a letter to move it to **Archive**. Edda sends a fresh invitation each day, replacing the previous one. **Activities** keeps requests and games available separately. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.

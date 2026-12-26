@@ -4,11 +4,11 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon }
+        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
-        string MailLabel => town.UnreadLetters==0 ? "Letters" : $"Letters · {town.UnreadLetters} unread";
+        string MailLabel => $"Unread · {town.UnreadLetters}";
         string SupperLabel => town.SupperPromised ? "Signe · Bring a grilled fish" : "Signe · A supper request";
         string LampLabel => town.Beacon switch
         {
@@ -43,10 +43,12 @@ namespace Hills
         void JournalPage(float x,float y)
         {
             Label(x,y+5,370,33,"Runa’s journal",22,true,Gold);
-            Label(x,y+37,370,26,"Runa’s day, requests and challenges",15,true,Cream);
-            bool Entry(int row,string text) => Button(x+10,y+71+row*50,350,text,size:16,h:46);
-            if(Entry(0,MailLabel)) innPage=InnPage.Inbox;
-            if(Entry(1,town.SupperShared ? "Mill story" : SupperLabel))
+            Label(x,y+36,370,24,"Letters",15,true,Cream);
+            if(Button(x+10,y+61,172,MailLabel,size:16,h:46)) innPage=InnPage.Inbox;
+            if(Button(x+188,y+61,172,"Archive",size:16,h:46)) innPage=InnPage.Archive;
+            Label(x,y+108,370,24,"Activities",15,true,Cream);
+            bool Entry(int row,string text) => Button(x+10,y+133+row*47,350,text,size:16,h:44);
+            if(Entry(0,town.SupperShared ? "Mill story" : SupperLabel))
             {
                 if(!town.SupperShared) ReadFrom(Letter.Signe,InnPage.Journal);
                 else
@@ -55,9 +57,9 @@ namespace Hills
                     trailPage=TrailPage.Mill;
                 }
             }
-            if(Entry(2,LampLabel)) innPage=InnPage.Beacon;
-            if(Button(x+10,y+221,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
-            if(Button(x+188,y+221,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
+            if(Entry(1,LampLabel)) innPage=InnPage.Beacon;
+            if(Button(x+10,y+227,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
+            if(Button(x+188,y+227,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
             if(town.FoundedVillage && Button(x+120,y+275,240,"Explore rumours",size:16)) ReadRumour();
         }
 
@@ -74,7 +76,7 @@ namespace Hills
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
-            else if(innPage is InnPage.Inbox or InnPage.Care) innPage=InnPage.Journal;
+            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Care) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();
@@ -111,11 +113,13 @@ namespace Hills
             switch(innPage)
             {
                 case InnPage.Inbox:
-                    Heading("Letters");
+                case InnPage.Archive:
+                    bool archive=innPage==InnPage.Archive;
+                    Heading(archive ? "Archived letters" : "Unread letters");
                     int row=0;
                     for(var from=Letter.Edda;from<=Letter.Village;from++)
                     {
-                        if(!town.HasLetter(from)) continue;
+                        if(!town.HasLetter(from) || town.Unread(from)==archive) continue;
                         string subject=from switch
                         {
                             Letter.Edda => "Tonight at the Lantern",
@@ -125,15 +129,13 @@ namespace Hills
                             _ => "Meet your neighbours"
                         };
                         float top=y+41+row++*46;
-                        bool unread=town.Unread(from);
                         if(Button(x+10,top,350,from+" · "+subject,false,true,16,44))
                         {
-                            ReadFrom(from,InnPage.Inbox);
+                            ReadFrom(from,innPage);
                             return;
                         }
-                        if(unread) Box(new Rect(x+338,top+18,9,9),Gold,4);
                     }
-                    if(row<4) Label(x+8,y+220,354,42,"A gold dot marks an unread letter.",15);
+                    if(row==0) Body(archive ? "Letters you open will appear here." : "You’re caught up. Find past letters in Archive.");
                     break;
                 case InnPage.Read:
                     Heading(reading==Letter.Village ? "From the hall" : "From "+reading);
