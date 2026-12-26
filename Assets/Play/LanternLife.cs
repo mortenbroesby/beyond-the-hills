@@ -8,7 +8,7 @@ namespace Hills
         static string CoinCount(int coins) => coins==1 ? "1 coin" : coins+" coins";
 
         string CareHint => town.KitchenTicks>0 ? $"Kitchen shift · {(town.KitchenTicks+19)/20}s left" :
-                town.Beacon==BeaconJob.Agreed && town.AtPost ? "Runa’s day · Hang the lamp" : town.CareWarning;
+                town.Beacon==BeaconJob.Agreed && town.AtPost ? "Journal · Hang the lamp" : town.CareWarning;
 
         sealed class HealthDrop : VisualElement
         {
@@ -112,7 +112,6 @@ namespace Hills
                         if(town.GrilledFish>0) town.EatFish();
                         else town.EatPorridge();
                     }
-                    if(Half(2,1,town.Beacon==BeaconJob.None ? "Rumours" : "The river lamp",!holding)) innPage=InnPage.Beacon;
                     break;
                 case InnPage.Kitchen:
                     Title($"Edda’s kitchen    ·    {CoinCount(town.Purse)}");

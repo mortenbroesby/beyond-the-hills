@@ -2,9 +2,11 @@
 
 A gameplay interface review of Beyond the Hills, 26 December 2026
 
-**First change to make.** Give Runa two recognisable ways into the game. The world answers “What can I do here?” The journal answers “What could I take on, and what did I promise?” Let the player ignore the second question indefinitely. An invitation is an opportunity, never the main objective.
+**First revision.** [Arrival](captures/HybridFjord/Actions/MeadowArrival.png) · [Actions](captures/HybridFjord/Actions/Actions.png) · [Journal](captures/HybridFjord/Actions/Journal.png) · [Read a request](captures/HybridFjord/Actions/Request.png) · [After founding](captures/HybridFjord/Actions/NewVillage.png)
 
-The current start puts a location name beside **Tools**. The first drawer mixes a character, two kinds of construction, immediate work and camera movement. Someone pressing **Signe** can start walking across the valley. The hardest part of that choice is predicting the result, regardless of how few buttons are on screen.
+**Opening diagnosis before the revision.** Give Runa two recognisable ways into the game. The world answers “What can I do here?” The journal answers “What could I take on, and what did I promise?” Let the player ignore the second question indefinitely. An invitation is an opportunity, never the main objective.
+
+The original start put a location name beside **Tools**. The first drawer mixes a character, two kinds of construction, immediate work and camera movement. Someone pressing **Signe** can start walking across the valley. The hardest part of that choice is predicting the result, regardless of how few buttons are on screen.
 
 [Start choice](captures/HybridFjord/Review/MeadowChoice.png) · [Trail](captures/HybridFjord/Energy/Medium.png) · [Letters](captures/HybridFjord/Review/Letters.png) · [After founding](captures/HybridFjord/Review/RunaWork.png) · [Village services](captures/HybridFjord/Review/VillageCommands.png)
 

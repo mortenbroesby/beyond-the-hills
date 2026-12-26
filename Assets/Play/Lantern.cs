@@ -4,16 +4,60 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Inbox, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon }
+        enum InnPage { Journal, Inbox, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon }
         InnPage innPage;
         Letter reading;
-        string MailLabel => town.UnreadLetters==0 ? "Inbox" : "Inbox · "+town.UnreadLetters;
-
-        bool MailKey(float x,float y,float width)
+        InnPage readOrigin;
+        string MailLabel => town.UnreadLetters==0 ? "Letters" : $"Letters · {town.UnreadLetters} unread";
+        string SupperLabel => town.SupperPromised ? "Signe · Bring a grilled fish" : "Signe · A supper request";
+        string LampLabel => town.Beacon switch
         {
-            if(!Button(x,y,width,MailLabel,town.UnreadLetters>0,true,16)) return false;
-            ShowInnPage(InnPage.Inbox);
-            return true;
+            BeaconJob.Agreed => "River lamp · Hang it at the post",
+            BeaconJob.Lit => "River lamp · Return to Edda",
+            BeaconJob.Paid => "River lamp · Completed",
+            _ => "River lamp · A merchant’s request"
+        };
+
+        void JournalKey(float x,float y)
+        {
+            var bounds=new Rect(x,y,50,48);
+            bool hot=bounds.Contains(pointer);
+            Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
+            Emblem(x+6,y+5,38,11);
+            if(town.UnreadLetters>0)
+            {
+                Box(new Rect(x+32,y-3,22,22),Gold,11);
+                Label(x+32,y-3,22,22,town.UnreadLetters.ToString(),14,true,Ink);
+            }
+            if(ActionAt(bounds,"Journal")) ShowInnPage(InnPage.Journal);
+        }
+
+        void ReadFrom(Letter letter,InnPage origin)
+        {
+            if(!town.ReadLetter(letter)) return;
+            readOrigin=origin;
+            reading=letter;
+            innPage=InnPage.Read;
+        }
+
+        void JournalPage(float x,float y)
+        {
+            Label(x,y+5,370,33,"Runa’s journal",22,true,Gold);
+            Label(x,y+37,370,26,"Optional requests and challenges",15,true,Cream);
+            bool Entry(int row,string text) => Button(x+10,y+71+row*50,350,text,size:16,h:46);
+            if(Entry(0,MailLabel)) innPage=InnPage.Inbox;
+            if(Entry(1,town.SupperShared ? "Mill story" : SupperLabel))
+            {
+                if(!town.SupperShared) ReadFrom(Letter.Signe,InnPage.Journal);
+                else
+                {
+                    if(town.SoloJourney) Map(); else Open(Panel.PersonalMeals);
+                    trailPage=TrailPage.Mill;
+                }
+            }
+            if(Entry(2,LampLabel)) innPage=InnPage.Beacon;
+            if(Entry(3,"Last Stone · Evenings at the inn")) ReadFrom(Letter.Edda,InnPage.Journal);
+            if(town.FoundedVillage && Button(x+120,y+275,240,"Explore rumours",size:16)) ReadRumour();
         }
 
         void ShowInnPage(InnPage next)
@@ -27,8 +71,9 @@ namespace Hills
             if(innPage==InnPage.Welcome) innPage=InnPage.Edda;
             else if(innPage is InnPage.Edda or InnPage.Guest) innPage=InnPage.Table;
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
-            else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Care;
-            else if(innPage==InnPage.Read) innPage=InnPage.Inbox;
+            else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
+            else if(innPage==InnPage.Read) innPage=readOrigin;
+            else if(innPage==InnPage.Inbox) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();
@@ -51,6 +96,7 @@ namespace Hills
             bool Key(int row,string text,bool ready=true) =>
                 Button(x+10,y+148+row*49,350,text,row==0,ready,16);
             if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
+            if(innPage==InnPage.Journal && town.KitchenTicks==0) { JournalPage(x,y); return; }
             Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
@@ -64,7 +110,7 @@ namespace Hills
             switch(innPage)
             {
                 case InnPage.Inbox:
-                    Heading("Runa’s inbox");
+                    Heading("Letters");
                     int row=0;
                     for(var from=Letter.Edda;from<=Letter.Village;from++)
                     {
@@ -79,10 +125,9 @@ namespace Hills
                         };
                         float top=y+41+row++*46;
                         bool unread=town.Unread(from);
-                        if(Button(x+10,top,350,from+" · "+subject,false,true,16,44) && town.ReadLetter(from))
+                        if(Button(x+10,top,350,from+" · "+subject,false,true,16,44))
                         {
-                            reading=from;
-                            innPage=InnPage.Read;
+                            ReadFrom(from,InnPage.Inbox);
                             return;
                         }
                         if(unread) Box(new Rect(x+338,top+18,9,9),Gold,4);
@@ -160,11 +205,7 @@ namespace Hills
                     if(town.DayTick>=Town.NightTick) Label(x,y+146,370,44,"The table is quiet until tomorrow.",16);
                     else if(town.InvitedDay!=town.Day)
                     {
-                        if(Key(0,"Read tonight’s invitation") && town.ReadLetter(Letter.Edda))
-                        {
-                            reading=Letter.Edda;
-                            innPage=InnPage.Read;
-                        }
+                        if(Key(0,"Read tonight’s invitation")) ReadFrom(Letter.Edda,InnPage.Door);
                     }
                     else if(!town.InnEvening)
                     {

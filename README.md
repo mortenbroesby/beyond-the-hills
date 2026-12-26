@@ -32,23 +32,23 @@ Every new game begins with Runa in River Meadow. Live independently for as long 
 
 ### Find a home in River Meadow
 
-[Arrival](captures/HybridFjord/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
+[Arrival](captures/HybridFjord/Actions/MeadowArrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
 Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Runa runs outdoors by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
+Runa starts alone with an axe, one log and three grain. Open [Actions](captures/HybridFjord/Actions/Actions.png) and choose [Camp](captures/HybridFjord/Actions/Camp.png) to compare stops or [Gather](captures/HybridFjord/Actions/Gather.png) to find supplies. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
-- **Tools → Campfire → Light fire** spends a log on a temporary stop. **Tools → Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Cut fir** to walk to a mature fir and replace your log.
-- **Tools → Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
+- **Actions → Camp → Campfire → Light fire** spends a log on a temporary stop. **Actions → Gather → Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Actions → Gather → Cut fir** to walk to a mature fir and replace your log.
+- **Actions → Camp → Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Marta’s letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
 
 - At the shelter after unloading, **Raise hall** shows [the offer](captures/Community/HallChoice.jpg). **Back** keeps life at camp. **I’ll plan** or **Appoint Marta** starts [construction](captures/Community/HallWork.jpg) and puts the cart’s five planks, three stone and two loaves into village use. Marta and Erik need one plank for the hall. Keep one plank for the woodcutter and three planks and one stone for the [sawmill](captures/Community/NewVillage.jpg). Its first deliveries make timber renewable.
-- You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Tools → Signe** lets you finish her favour.
+- You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
 
-On the solo trail, use **Tools → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress.
+On the solo trail, use **Actions → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress.
 
 ### Meet your neighbours
 
-As Runa, finish the hall and open **Tools → Inbox → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
+As Runa, finish the hall and open **Journal → Letters → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
 
 - [Marta](captures/Friends/Marta.jpg) likes woodland paths at 10:00. [Erik](captures/Friends/Erik.jpg) prefers woodworking at 15:00. Other neighbours enjoy fresh bread or kitchen gardens. The hour is a preference. Work comes first.
 - **Walk over** brings Runa to a resting neighbour. Choose **Say hello** nearby. They remember one conversation with Runa per day. **Follow** moves the camera and leaves Runa where she is.
@@ -61,7 +61,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-As Runa, tap the envelope beside the brass cog to open **Inbox**. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
+As Runa, tap the gold book to open [your journal](captures/HybridFjord/Actions/Journal.png). Choose **Letters** to read your mail before or after founding. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -85,13 +85,13 @@ Tap the bolt on the right to open **Runa’s day** and check health at any time.
 - Open **Runa’s day → Lantern Inn → Food & work** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
 - Join the evening table and choose **Company** after raising the hall. Invite a free neighbour early enough for the walk back, then wait or follow along. Talk again another evening to hear how their plans turned out. A larger village can spare a guest even without Runa. The first pair can send one when she joins them at the inn. Anyone with a job to finish stays at work.
 - Choose **Edda** and ask about the river. Talk on two evenings or give her a grilled fish after learning her favourite food. As a friend, advise her to lower the price of stew to one coin or raise kitchen pay to four. The choice lasts.
-- Choose **Rumours** to hear a merchant’s request. After accepting, use **Runa’s day → The river lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
+- Choose **Rumours** to hear a merchant’s request. After accepting, use **Journal → River lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
 
 ### The miller’s return
 
 [The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [Upstream](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)
 
-As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Mill story** on the trail or **Tools → Mill story** as Runa in the village. You can leave the story at any point to build your own home.
+As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Journal → Mill story** on the trail or in the village. You can leave the story at any point to build your own home.
 
 1. Deliver the letter to Nils. Follow the river and lift the wheel hub from the bank. Walking there leaves it untouched.
 2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
@@ -397,7 +397,7 @@ In **Stone Crown**, walk northwest toward the coast from the hall. The beach nea
 
 ### Follow a rumour
 
-Guide **Runa** and open **Tools → Rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
+Guide **Runa** and open **Journal → Explore rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
 
 | What you find | What to do |
 | --- | --- |
@@ -412,7 +412,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 For immediate entry, choose **Village → More → Adventure map → [Enter dungeon](captures/AdventureMap.png)**. Runa can go from day one without discovering the ruins or using provisions. If she’s scouting, wait for her to return. **Retreat** returns you to Village with Runa where she started. Both entrances share the same pack, encounters and rewards.
 
-To reach the arch on foot, guide Runa, open **Tools → Rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](captures/CaveArch.png)**. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
+To reach the arch on foot, guide Runa, open **Journal → Explore rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](captures/CaveArch.png)**. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
 
 **Straight to the boss** · Follow the red diamonds from the [entrance](captures/CaveEntrance.png). Stay on the outer gallery through both turns. The [narrow pass](captures/WardenPass.png) opens into the [warden’s hall](captures/WardenHall.png). You can walk all the way to his chest without fighting. Choose **Challenge → Risk 6** there to start the fight.
 
@@ -428,7 +428,7 @@ If you walked in, **Retreat** returns Runa to the arch. **Defeat** from either e
 
 ### Risk the ruins
 
-As Runa, open **Tools → Rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](captures/RuinChoice.png). No courier rank is required.
+As Runa, open **Journal → Explore rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](captures/RuinChoice.png). No courier rank is required.
 
 - **Take 2 bread safely** adds both loaves to Runa’s pack. Free up space first if needed.
 - **Risk both** leaves the loaves behind for a 50% chance of a brass compass. Otherwise the vault is empty. Nothing already in your pack is lost.

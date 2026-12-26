@@ -484,6 +484,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 ### 27 · How do I know what is happening without opening a panel?
 
+**World and journal amendment · 26 December 2026.** The owner found the opening buttons difficult to interpret. Separate actions on the world from optional stories and challenges. Try [illustrated choices](captures/HybridFjord/Actions/Actions.png) with short consequences for camp and gathering. Keep local actions within reach. The book opens a named journal. Reading an invitation leaves the decision to the player. See the [interface review](interface-review.md).
+
 **Refreshed nostalgic interface (C with D)**
 
 Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays. Let players watch a resident, request a tended bed or move directly. Show intent and an explicit way to hand back control after steering.
