@@ -300,8 +300,8 @@ static class RiverCraftChecks
     static void HallTrade(Town t)
     {
         t.DayTick=1200;
-        t.SetStock(Good.Plank,10);
-        t.SetStock(Good.Stone,17);
+        t.SetStock(Good.Plank,12);
+        t.SetStock(Good.Stone,18);
         t.SetStock(Good.Bread,12);
         var control=Copy(t);
         var before=JsonSerializer.Serialize(t,Fields);
@@ -315,16 +315,16 @@ static class RiverCraftChecks
         t=Copy(t);
         Check(cancelled.CancelPickup() && cancelled.HallBalance().Planks==2 && cancelled.HallBalance().Stone==-1,
             "Cancellation leaves the stage budget untouched");
-        t.SetStock(Good.Plank,9);
+        t.SetStock(Good.Plank,11);
         Check(t.HallBalance(Good.Plank).Planks==-1,"Export can consume planned civic timber");
-        t.SetStock(Good.Plank,10);
+        t.SetStock(Good.Plank,12);
         t.Tick(15);
         control.Tick(20);
         Check(t.PickupDay==t.Day && t.HallBalance().Stone==0 && t.HallBalance().Planks==0 &&
             t.HallStage==0 && t.RaiseHall() && !control.RaiseHall(),"Only the delivered offer enables payment");
-        Check(t.Available(Good.Plank)==2 && t.Available(Good.Stone)==0 && t.HallStage==1,"Footings preserve timber");
-        t.SetStock(Good.Plank,25);
-        t.SetStock(Good.Stone,10);
+        Check(t.Available(Good.Plank)==4 && t.Available(Good.Stone)==1 && t.HallStage==1,"Footings preserve timber");
+        t.SetStock(Good.Plank,27);
+        t.SetStock(Good.Stone,11);
         var frame=t.HallBalance(Good.Stone);
         Check(frame.Planks==0 && frame.Stone==0 && !t.RaiseHall(),"Frame needs a new season");
         t.RegisterSite(new Site {Kind=Kind.Cottage,X=3,Z=1});
@@ -334,7 +334,7 @@ static class RiverCraftChecks
 
     static void Orders(Town t)
     {
-        t.SetStock(Good.Plank,6);
+        t.SetStock(Good.Plank,8);
         t.SetStock(Good.Stone,4);
         t.SetStock(Good.Bread,12);
         Check(!t.OrderPickup(Good.Plank) && t.AdoptCraft(RegionalCraft.Millwrights),"Choose a craft first");
@@ -342,9 +342,9 @@ static class RiverCraftChecks
         Check(!t.OrderPickup(Good.Log) && t.OrderPickup(Good.Stone) && !t.OrderPickup(Good.Plank),"One batch");
         t.Tick(1);
         Check(t.CancelPickup() && !t.CancelPickup() && t.Available(Good.Stone)==4,"Withdraw without charge");
-        t.SetStock(Good.Plank,3);
+        t.SetStock(Good.Plank,5);
         Check(!t.OrderPickup(Good.Plank),"Keep timber for suppliers");
-        t.SetStock(Good.Plank,4);
+        t.SetStock(Good.Plank,6);
         t.Sites.Add(new Site {Kind=Kind.Cottage,X=3,Z=1});
         Check(!t.OrderPickup(Good.Plank),"Keep building promises");
         t.Sites.RemoveAt(t.Sites.Count-1);
@@ -357,16 +357,16 @@ static class RiverCraftChecks
         Check(t.ValidPickup() && t.PickupTicks==300,"Restore arrival");
         t.SetStock(Good.Bread,0);
         t.Tick(16);
-        Check(t.PickupTicks==0 && t.PickupWaiting && t.Available(Good.Plank)==4,"Wait for suppers");
-        t.SetStock(Good.Plank,2);
+        Check(t.PickupTicks==0 && t.PickupWaiting && t.Available(Good.Plank)==6,"Wait for suppers");
+        t.SetStock(Good.Plank,4);
         t.SetStock(Good.Bread,12);
         t.Tick(1);
         Check(t.PickupWaiting && t.Available(Good.Stone)==4,"Wait for stock");
         t=Copy(t);
         t.DayTick=Town.DaySeconds*20-1;
-        t.SetStock(Good.Plank,4);
+        t.SetStock(Good.Plank,6);
         t.Tick(.1f);
-        Check(t.PickupDay==t.Day && t.Available(Good.Plank)==2 && t.Available(Good.Stone)==5 &&
+        Check(t.PickupDay==t.Day && t.Available(Good.Plank)==4 && t.Available(Good.Stone)==5 &&
             t.Today.Goods[(int)Good.Plank].Trade==-2 && t.Today.Goods[(int)Good.Stone].Trade==1,"Trade on delivery day");
         t=Copy(t);
         Check(t.ValidPickup() && !t.CancelPickup() && !t.OrderPickup(Good.Stone),"Receipt locks both offers");
@@ -374,7 +374,7 @@ static class RiverCraftChecks
         t.Tick(.05f);
         Check(t.OrderPickup(Good.Stone),"Next day");
         t.Tick(21);
-        Check(t.Available(Good.Plank)==3 && t.Available(Good.Stone)==3 && t.Contract==ContractState.Open,"Reverse order");
+        Check(t.Available(Good.Plank)==5 && t.Available(Good.Stone)==3 && t.Contract==ContractState.Open,"Reverse order");
         t.PickupTicks=1;
         Check(!t.ValidPickup(),"Reject timer on receipt");
         Console.WriteLine("PASS regional pickup, reserves, cancellation, dawn and recovery");
@@ -390,9 +390,9 @@ static class RiverCraftChecks
         order.StockTarget=0;
         Check(!local.RaiseHall(),"Orders are not stock");
         var blocked=Copy(t);
-        blocked.SetStock(Good.Plank,17);
+        blocked.SetStock(Good.Plank,19);
         Check(blocked.HallExchange()==Good.None,"Keep opening timber");
-        blocked.SetStock(Good.Plank,18);
+        blocked.SetStock(Good.Plank,20);
         blocked.SetStock(Good.Bread,0);
         Check(blocked.HallExchange()==Good.None,"Protect suppers");
         blocked.SetStock(Good.Bread,16);

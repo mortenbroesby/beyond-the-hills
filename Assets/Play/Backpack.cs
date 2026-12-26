@@ -173,11 +173,11 @@ namespace Hills
                     packResult="";
                 }
             }
-            int spare=hallGood==Good.Plank ? town.SparePlanks : town.Available(hallGood);
+            int spare=town.Transferable(hallGood);
             int amount=Min(new PackSlot {Good=hallGood}.Limit,Min(spare,w.Room(hallGood)));
             Label(x,y+141,width,28,$"{hallGood}   ·   {spare} free   ·   {w.Count(hallGood)} packed",16,true,Gold);
             string hint=amount==0 && w.Room(hallGood)==0 ? "No room for this item" :
-                hallGood==Good.Plank && spare<town.Available(hallGood) ? "Reserved planks stay at the hall" :
+                spare<town.Available(hallGood) ? "Timber supplies stay at the hall" :
                 $"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir";
             Label(x,y+167,width,26,hint,15);
             float half=(width-6)/2;

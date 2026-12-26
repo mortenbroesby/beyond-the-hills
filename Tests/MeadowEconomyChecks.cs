@@ -22,7 +22,7 @@ static class MeadowEconomyChecks
                 "Show the actual hall order and leave Marta in charge");
         }
         t.Tick(15);
-        Check(t.HallReady && t.Available(Good.Plank)==2,"Keep the two timber planks");
+        Check(t.HallReady && t.Available(Good.Plank)==4,"Keep the four timber planks");
         if(delegated)
         {
             var next=t.NextOrder();
@@ -78,7 +78,7 @@ static class MeadowEconomyChecks
         {
             var t=Town.NewValley(17,map);
             Check(t.HallX==0 && t.HallZ==0 && t.HomeX==0 && t.HomeZ==1 && t.AtHall &&
-                t.Villagers==8 && t.Available(Good.Plank)==3,"Preserve the ordinary opening on "+map);
+                t.Villagers==8 && t.Available(Good.Plank)==5,"Preserve the ordinary opening on "+map);
         }
         Console.WriteLine("Passed distant gate, manual and delegated plank deliveries and ordinary starts.");
     }

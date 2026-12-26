@@ -62,7 +62,7 @@ static class TradeChecks
             !t.Unlocked(Kind.Forester) && !t.Unlocked(Kind.Tavern),"Lock trades");
         foreach(var study in new[]{Study.Practice,Study.Sawing,Study.Joinery,Study.Hospitality,Study.Handcarts})
             t.StudyProgress[(int)study]=t.StudyCost(study);
-        t.SetStock(Good.Plank,7);
+        t.SetStock(Good.Plank,9);
         t.SetStock(Good.Stone,6);
         Check(t.Place(Kind.Carpenter,-5,0) && t.Place(Kind.Tavern,5,0) &&
             t.Place(Kind.HaulingPost,0,-5) && t.Place(Kind.Cottage,-5,5),"Place trades "+t.Sites.Count);

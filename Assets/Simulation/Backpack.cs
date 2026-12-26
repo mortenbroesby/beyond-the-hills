@@ -126,7 +126,7 @@ namespace Hills
             PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots)[index];
             if (item.Empty) return 0;
             int room=SlotInventory.Total(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,item,true);
-            if(!store && roomVisit?.Shared==true && item.Good==Good.Plank) room=Math.Min(room,SparePlanks);
+            if(!store && roomVisit?.Shared==true && item.Good is Good.Plank or Good.Stone) room=Math.Min(room,Transferable(item.Good));
             return Math.Min(stack ? item.Count : 1,room);
         }
 

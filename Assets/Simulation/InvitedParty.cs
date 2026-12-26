@@ -4,7 +4,7 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int PartyGrain=2, PartyPlanks=3, PartyStone=2, PartyLoaves=2;
+        public const int PartyGrain=2, PartyPlanks=5, PartyStone=3, PartyLoaves=2;
         public bool FoundedVillage => !SoloJourney && PartyArrived;
         public bool CanFoundVillage => SoloJourney && PartyArrived && AtFire && !TemporaryFire &&
             Sites.Count==1 && Sites[0].Suspended && !HallReady && !BuildingStop && Workers.Count==1;

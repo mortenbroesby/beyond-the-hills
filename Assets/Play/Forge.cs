@@ -97,7 +97,7 @@ namespace Hills
             Rule(x+5,y+168,width-10);
             bool changed=!recipe.Equals(town.Quote(tool));
             string reason=changed ? "Supplies changed. Review the cost." :
-                recipe.Reserved ? town.HallReady ? "Planks reserved for timber production" : "Camp planks reserved until the hall is built" :
+                recipe.Reserved ? town.HallReady ? "Materials reserved for timber production" : "Camp planks reserved until the hall is built" :
                 recipe.MissingPlanks+recipe.MissingStone>0 ? "Collect the missing materials." :
                 !recipe.HasRoom ? "Free a slot in your pack." :
                 !recipe.AtStation ? "Return to the hall to craft." : "Uses pack first. Equips the new tool.";

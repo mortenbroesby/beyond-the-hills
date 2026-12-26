@@ -86,16 +86,16 @@ static class CommunityChecks
             t.Sites[0].X==-12 && !t.Sites[0].Suspended && !t.HallReady,"Keep the valley and Runa");
         Check(t.Workers[0].Name=="Marta" && t.Workers[1].Name=="Erik" &&
             t.Workers[0].X==-12 && t.Workers[1].X==-12 && t.Workers[1].Z==1,"Meet the two builders at home");
-        Check(t.Available(Good.Plank)==3 && t.Available(Good.Stone)==2 && t.Available(Good.Bread)==2 &&
+        Check(t.Available(Good.Plank)==5 && t.Available(Good.Stone)==3 && t.Available(Good.Bread)==2 &&
             t.Available(Good.Grain)==grain && t.CampGrain==0 && t.Fish==1 && t.PersonalFish==0 &&
             t.MealsEaten==1 && t.Wakes==2 && t.SupperShared && !t.PackedSupper &&
             !t.FoundVillage(true),"Receive supplies once");
         t.Tick(.5f);
         t=Restore(t);
-        Check(!t.HallReady && t.Available(Good.Plank)==2 && t.EatPorridge() && t.EatFish() &&
+        Check(!t.HallReady && t.Available(Good.Plank)==4 && t.EatPorridge() && t.EatFish() &&
             !t.EatFish() && t.MealsEaten==3,"Resume the real order and keep personal servings");
         t.Tick(16);
-        Check(t.HallReady && t.Available(Good.Plank)==2 && t.Place(Kind.Woodcutter,-17,0) &&
+        Check(t.HallReady && t.Available(Good.Plank)==4 && t.Place(Kind.Woodcutter,-17,0) &&
             t.Place(Kind.Sawmill,-7,0),"Build both timber workshops near home");
         t.Tick(180);
         Check(t.Sites[1].Complete && t.Sites[2].Complete && t.Available(Good.Plank)>0,

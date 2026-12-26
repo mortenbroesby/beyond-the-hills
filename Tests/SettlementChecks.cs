@@ -35,7 +35,8 @@ static class SettlementChecks
     static void CheckPlanner()
     {
         var stock = new int[8];
-        stock[(int)Good.Plank] = 2;
+        stock[(int)Good.Plank] = 4;
+        stock[(int)Good.Stone] = 1;
         var sites = new List<Site> { new Site { Kind = Kind.Hall, Complete = true } };
         var supply = new HallSupply(stock, sites, new List<Worker>(), new List<Recovery>());
         var planner = new ConstructionPlanner(7, 0, supply);
@@ -71,7 +72,7 @@ static class SettlementChecks
         sites[1].Suspended = true;
         var paused = planner.Choose(sites, 0, 8, 1);
         Check(!paused.Ready && paused.Site == 1 && paused.Detail == "Cottage paused", "Paused site bypassed");
-        Check(stock[(int)Good.Plank] == 2 && sites.Count == 2, "Planning spent stock or placed a site");
+        Check(stock[(int)Good.Plank] == 4 && sites.Count == 2, "Planning spent stock or placed a site");
     }
 
     static void CheckConstructionChanges()
@@ -209,12 +210,13 @@ static class SettlementChecks
         }
 
         var town = new Town();
-        town.SetStock(Good.Plank,2);
+        town.SetStock(Good.Plank,4);
         var yard = new Site { Kind = Kind.Woodcutter };
         town.Sites.Add(yard);
         var worker = town.Workers[0];
         Check(town.SparePlanks == 0, "Both timber yards need protection");
         worker.SiteIndex = 1;
+        worker.Task = Work.Out;
         worker.Cargo = Good.Plank;
         Check(town.SparePlanks == 1, "Incoming plank counted twice");
         worker.Cargo = Good.None;

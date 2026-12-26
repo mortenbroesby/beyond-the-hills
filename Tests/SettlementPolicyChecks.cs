@@ -35,7 +35,7 @@ static class SettlementPolicyChecks
         progress[(int)Study.Sawing]=StudyRules.Cost(Study.Sawing);
         Check(!studies.Follows(Study.Practice,Study.Sawing),"Skip learned topics");
 
-        var site=new Site { Kind=Kind.Sawmill, Planks=1, Stones=10 };
+        var site=new Site { Kind=Kind.Sawmill, Planks=3, Stones=1 };
         var worker=new Worker { BuildTicks=2, Timer=2, BuilderSlot=1 };
         Check(ConstructionWork.Staged(site) && !ConstructionWork.Advance(site,worker)
             && worker.Timer==1 && site.Progress==.5f,"Partial construction");

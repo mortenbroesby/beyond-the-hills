@@ -296,7 +296,7 @@ namespace Hills
                     StartValley(saved);
                     Advance(5);
                     if(!toast.StartsWith("Hall ready")) throw new Exception("Missing hall notice after restore");
-                    if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=2)
+                    if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=4)
                         throw new Exception("Founding recovery");
                     difficulty=Difficulty.Hard;
                     StartGuidedProof();
@@ -317,7 +317,7 @@ namespace Hills
                     }
                     paused=false;
                     speed=1;
-                    if(!town.Sites[0].Suspended || town.Available(Good.Plank)!=3 || System.Math.Abs(town.DayTick+town.Fraction-castStart-110)>.001f)
+                    if(!town.Sites[0].Suspended || town.Available(Good.Plank)!=5 || System.Math.Abs(town.DayTick+town.Fraction-castStart-110)>.001f)
                         throw new Exception("Opening cast should precede founding at the slower pace");
                     toast="";
                     Shot("HardFishing");
@@ -386,7 +386,7 @@ namespace Hills
                     for(int i=0;i<Town.RolePages;i++) TurnLesson(1);
                     Advance(40);
                     if(town.Tutorial!=Lesson.Off || town.HallReady || !town.Sites[0].Suspended ||
-                        town.Available(Good.Plank)!=3) throw new Exception("Lesson ordered work");
+                        town.Available(Good.Plank)!=5) throw new Exception("Lesson ordered work");
                     StartGuidedProof();
                     StartTutorial(Lesson.Resident);
                     if(town.Tutorial!=Lesson.Resident) throw new Exception("Resident opt-in");

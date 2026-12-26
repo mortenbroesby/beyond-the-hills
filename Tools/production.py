@@ -71,8 +71,13 @@ def generate(data):
             raise ValueError(f"{key} must supply {product}")
         name = label(row, key, "name", 20)
         job = label(row, key, "job", 30)
-        planks = value(row, key, "planks", 1, 4 if key == "Warehouse" else 1)
-        stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery", "Kiln", "Blacksmith", "Tavern", "Warehouse") else 0)
+        if key == "Sawmill":
+            # The founding cart must fund the hall, woodcutter and first mill.
+            planks = value(row, key, "planks", 3, 3)
+            stone = value(row, key, "stone", 1, 1)
+        else:
+            planks = value(row, key, "planks", 1, 4 if key == "Warehouse" else 1)
+            stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery", "Kiln", "Blacksmith", "Tavern", "Warehouse") else 0)
         sites.append(f"            Kind.{key} => ({name}, {job}, {planks}, {stone}, Good.{product}),")
     for key, ingredient in INPUTS.items():
         row = recipes[key]
