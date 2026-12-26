@@ -49,7 +49,7 @@ namespace Hills
                 SelectSite(0,true);
                 PressOrder(MapCommand.ReviewGuest);
                 GuestAction("Welcome "+town.VisitorName);
-                if(town.Villagers!=8+step || !world.ResidentPortrait(face) || !town.ValidHomes())
+                if(town.Villagers!=8+step || !HasPortrait(face) || !town.ValidHomes())
                     throw new Exception("Welcome "+step);
                 Deselect();
             }
@@ -1088,6 +1088,91 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        bool HasPortrait(int slot)
+        {
+            var w=town.Workers.Find(person=>person.Face==slot);
+            return w!=null && FaceArt(w.Name,w.Face).sheet;
+        }
+
+        void CheckFaceArt()
+        {
+            var valley=Town.CrowdedValley();
+            var unique=new System.Collections.Generic.HashSet<(Texture2D,Rect)>();
+            void Check(string who,int slot=-1)
+            {
+                var art=FaceArt(who,slot);
+                if(!art.sheet || art.uv.xMin<0 || art.uv.xMax>1 || art.uv.yMin<0 || art.uv.yMax>1 ||
+                    !unique.Add(art)) throw new Exception("Missing or repeated portrait "+who);
+            }
+            foreach(var w in valley.Workers) Check(w.Name,w.Face);
+            foreach(string host in new[]{"Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
+            if(unique.Count!=38) throw new Exception("Expected 32 residents, Runa and five hosts");
+            foreach(var w in valley.Workers)
+            {
+                if(w.Adventurer || !Town.ResidentFace(w.Face)) continue;
+                var original=Town.Appearance(w.Name).template;
+                var design=FaceArt(ResidentRig.Cast[original].asset,original);
+                if(FaceArt(w.Name,w.Face)!=design) throw new Exception("Portrait follows roster order");
+            }
+        }
+
+        ProofAction CheckChildhood(int step)
+        {
+            if(step<=3) return CheckFamilies(step);
+            var child=town.Children[0];
+            var home=town.ChildHome(child);
+            switch(step)
+            {
+                case 4:
+                    CheckFaceArt();
+                    Map();
+                    Deselect();
+                    town.DayTick=Town.DaySeconds*20/4;
+                    world.Refresh(0);
+                    var figure=world.ChildFigure(child.Face);
+                    if(!figure || !figure.gameObject.activeInHierarchy) throw new Exception("Missing child after restore");
+                    var wheel=figure.Find("Pinwheel");
+                    var before=wheel.localRotation;
+                    world.Refresh(.1f,true);
+                    if(wheel.localRotation!=before) throw new Exception("Reduced toy movement");
+                    world.Refresh(.1f);
+                    if(wheel.localRotation==before) throw new Exception("Toy stuck");
+                    world.Focus(home.GateX,home.GateZ);
+                    zoom=world.Size=2.1f;
+                    toast="";
+                    break;
+                case 5: Shot("AtPlay"); break;
+                case 6:
+                    home.ResidentFaces&=~(1L<<child.Face);
+                    world.Refresh(0);
+                    if(world.ChildFigure(child.Face)) throw new Exception("Child at former home");
+                    home.ResidentFaces|=1L<<child.Face;
+                    world.Refresh(0);
+                    if(!world.ChildFigure(child.Face)) throw new Exception("Missing after rehousing");
+                    town.DayTick=Town.NightTick;
+                    world.Refresh(0);
+                    if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
+                    GuideRuna();
+                    OpenRoom(new RoomVisit(home));
+                    if(!world.ChildFigure(child.Face)) throw new Exception("Missing in home");
+                    break;
+                case 7: Shot("InsideHome"); break;
+                case 8:
+                    Back();
+                    OpenRoom(RoomVisit.PreviewRoom(town,Enum.GetValues(typeof(Kind)).Length));
+                    if(world.ChildFigure(child.Face)) throw new Exception("Child followed visitor");
+                    break;
+                case 9: Shot("MerchantRoom"); break;
+                case 10:
+                    Back();
+                    town.Survey=SurveyState.Searching;
+                    OpenRoom(RoomVisit.PreviewRoom(town,Enum.GetValues(typeof(Kind)).Length+1));
+                    break;
+                case 11: Shot("SurveyorRoom"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFamilies(int step)
         {
             switch(step)
@@ -1163,8 +1248,8 @@ namespace Hills
                     int face=town.Children[0].Face;
                     town.SetStock(Good.Bread,20);
                     Advance(Town.DaySeconds);
-                    if(!Personal || !town.GuidingHero || town.Workers[8].Face!=face || town.Villagers!=9 ||
-                        town.Children.Count!=0 || !town.VisitorWaiting || !world.ResidentPortrait(face) || !Save())
+                    if(world.ChildFigure(face) || !Personal || !town.GuidingHero || town.Workers[8].Face!=face || town.Villagers!=9 ||
+                        town.Children.Count!=0 || !town.VisitorWaiting || !HasPortrait(face) || !Save())
                         throw new Exception("One adult at dawn");
                     StartValley(saved);
                     Open(Panel.Daily);
@@ -1256,7 +1341,7 @@ namespace Hills
                     break;
                 case 8:
                     GuestAction("Welcome Astrid");
-                    if(!town.GuidingHero || town.Villagers!=9 || !world.ResidentPortrait(Worker.AstridFace) || !Save())
+                    if(!town.GuidingHero || town.Villagers!=9 || !HasPortrait(Worker.AstridFace) || !Save())
                         throw new Exception("Welcome at hall");
                     StartValley(saved);
                     if(!town.ValidHomes() || town.VisitorWaiting || town.Workers[8].Name!="Astrid") throw new Exception("Lost household");

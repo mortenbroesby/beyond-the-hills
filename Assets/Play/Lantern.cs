@@ -138,7 +138,12 @@ namespace Hills
                     if(row==0) Body(archive ? "Letters you open will appear here." : "You’re caught up. Find past letters in Archive.");
                     break;
                 case InnPage.Read:
-                    Heading(reading==Letter.Village ? "From the hall" : "From "+reading);
+                    if(reading==Letter.Village) Heading("From the hall");
+                    else
+                    {
+                        Face(x+104,y+6,34,reading.ToString());
+                        Label(x+140,y+6,126,34,"From "+reading,21,true,Gold);
+                    }
                     if(reading==Letter.Edda)
                     {
                         Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");

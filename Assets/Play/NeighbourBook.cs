@@ -88,7 +88,7 @@ namespace Hills
             void Line(float top,float height,string text,int size=16,bool gold=false) =>
                 Label(x+9,y+top,352,height,text,size,true,gold ? Gold : Cream);
             if(spoken)
-                Speech(x,y+10,w.Name,Greeting(w,friend),world.ResidentPortrait(w.Face),height:110);
+                Speech(x,y+10,w.Name,Greeting(w,friend),w.Face,height:110);
             else
             {
                 Line(7,28,$"Neighbour book   ·   {bookIndex+1} of {town.Adults}",17,true);

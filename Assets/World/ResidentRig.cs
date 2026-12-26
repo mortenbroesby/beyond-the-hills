@@ -25,7 +25,6 @@ namespace Hills
         const int Head=(int)Bone.Head;
         readonly Traveller traveller;
         readonly float stature, waist, shoulders;
-        internal float Stature => stature;
         readonly Vector3 headScale;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={

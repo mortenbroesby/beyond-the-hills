@@ -486,6 +486,8 @@ Select the finished hall in Village to lay a square for one spare plank. Two fre
 
 The square checks for a spare bed and stored food at dawn. With eight neighbours and only bread, [four loaves leave one guest short](captures/Economy/ShortWelcome.png). Five feed all nine. A packed supper covers tonight without satisfying the stored food check. **Full suppers** includes that meal and shows up to 14 days.
 
+The village has [32 illustrated resident portraits](openspec/changes/recognise-village-families/tasks.md) plus Runa and five people you can meet on your travels. Each neighbour keeps their face when a different person becomes mayor or a household moves.
+
 Select **Meet** in Village or walk to the hall as Runa. [Review the invitation](captures/Economy/GuestPreview.png), then choose **Welcome**. Back leaves the guest waiting, as does a shortage. Prepare beds and meals for one arrival at a time, up to [32 residents plus Runa](captures/Economy/FullVillage.png). Former neighbours can return after a departure. Sixteen basic cottages house 32. A bread-only supper then takes sixteen loaves.
 
 ### Growing the village
@@ -516,6 +518,8 @@ Place cottages yourself or delegate planning. Once the current residents have ho
 Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.
 
 ### Family growth trial
+
+Look for [a child playing with a pinwheel](captures/HybridFjord/Families/AtPlay.png) beside their own door from 07:00 until 20:00. Visit the [ground floor](captures/HybridFjord/Families/InsideHome.png) to see them indoors. Rearranging furniture temporarily hides the children. They grow a little after each fed night at home.
 
 **Developer scenario.** Try a household just before dawn. Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 18 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
 
