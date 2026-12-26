@@ -204,7 +204,22 @@ namespace Hills
             world.HidePreview();
         }
 
-        void Settings() { returnPanel=panel; Open(Panel.Settings); }
+        bool cameraSettings,workBeforeSettings;
+        void Settings()
+        {
+            returnPanel=panel;
+            cameraSettings=playing && (panel==Panel.Room || panel==Panel.Map && (town.SoloJourney || CanTurnMap));
+            workBeforeSettings=choosingWork;
+            Open(Panel.Settings);
+        }
+
+        void RotateFromSettings(int direction)
+        {
+            Open(returnPanel);
+            choosingWork=workBeforeSettings;
+            if(panel==Panel.Room) world.TurnRoom(direction);
+            else TurnView(direction);
+        }
         void Back()
         {
             if(skyMenu) { skyMenu=false; return; }

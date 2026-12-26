@@ -294,28 +294,6 @@ namespace Hills
             else VillageHud();
         }
 
-        void TurnKey(float x,float y,int direction)
-        {
-            // Share the badge row, below both lessons and away from the stick.
-            var hit=new Rect(x,y,56,56);
-            var c=hit.center;
-            var fill=!Input.touchSupported && hit.Contains(pointer) ? Moss : Pine;
-            Box(new Rect(c.x-24,c.y-24,48,48),Ink,24);
-            Box(new Rect(c.x-22,c.y-22,44,44),Brass,22);
-            Box(new Rect(c.x-20,c.y-20,40,40),fill,20);
-            // Draw a mirrored quarter-turn arrow without relying on font glyphs.
-            Box(new Rect(c.x-12,c.y-12,24,24),Cream,12);
-            Box(new Rect(c.x-9,c.y-9,18,18),fill,9);
-            Box(new Rect(direction>0 ? c.x : c.x-13,c.y-13,13,16),fill,0);
-            for(int i=0;i<5;i++)
-                Box(new Rect(c.x+direction*i-1,c.y-16+i,2,11-2*i),Cream,0);
-            if(ActionAt(hit))
-            {
-                if(panel==Panel.Room) world.TurnRoom(direction);
-                else TurnView(direction);
-            }
-        }
-
         void WalkControls()
         {
             void Disc(Vector2 p,float radius,Color colour) =>

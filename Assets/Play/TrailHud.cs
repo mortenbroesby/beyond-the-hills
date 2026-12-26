@@ -31,9 +31,9 @@ namespace Hills
                 if(Button(18,129,146,showTrailTime ? "Hide time" : "Show time",size:16))
                     TogglePreference("trail-time",ref showTrailTime);
             }
-            if(Button(W-94,14,84,"Settings",size:16)) Settings();
+            if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || trailPage!=TrailPage.Walk) return;
-            float x=W-151;
+            float x=W-118;
             var mail=new Rect(x,12,50,48);
             Outline(mail,Pine,town.UnreadLetters>0 ? Brass : Line,23);
             Outline(new Rect(x+12,27,26,18),Pine,Cream,3);
@@ -57,11 +57,6 @@ namespace Hills
             bool toolsOpen=trailPage==TrailPage.Tools;
             if(!toolsOpen && trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             if(WalkingMode) WalkControls();
-            if(!toolsOpen)
-            {
-                TurnKey(W-128,H-217,-1);
-                TurnKey(W-70,H-217,1);
-            }
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
             float y=H-(busy ? 152 : toolsOpen ? 204 : 116);
@@ -78,8 +73,10 @@ namespace Hills
             if(runa.Task==Work.Fishing)
             {
                 Label(left,y+10,370,36,runa.Status,19,true,Gold);
-                Label(left,y+44,370,34,"The catch stays in your pack.",16);
-                if(Button(left+10,y+88,350,"Stop fishing")) town.StopFishing();
+                string warning=CareHint;
+                Label(left+4,y+41,362,31,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
+                NeedsStrip(left+7,y+72,190);
+                if(Button(left+204,y+82,155,"Stop fishing",size:16)) town.StopFishing();
                 return;
             }
 

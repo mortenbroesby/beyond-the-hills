@@ -655,6 +655,8 @@ namespace Hills
                     Press("Runa’s day");
                     if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Read the names behind the meters");
                     Press("Back");
+                    TurnFromSettings("Rotate left");
+                    TurnFromSettings("Rotate right");
                     Press("Sky clock");
                     Press("Pause");
                     if(!paused) throw new Exception("Pause from sky clock");
@@ -686,6 +688,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Tools");
                     Press("Fish");
+                    if(hitLayer.Q<ScreenAction>("Runa’s day")==null) throw new Exception("Show needs while fishing");
                     Advance(20);
                     if(town.PersonalFish!=1) throw new Exception("Fish for supper");
                     RefreshScreen();
