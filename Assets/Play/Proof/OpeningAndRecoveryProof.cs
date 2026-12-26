@@ -244,61 +244,11 @@ namespace Hills
                 case 12: Shot("Request"); break;
                 case 13:
                     Press("Back");
-                    Press("Last Stone · Evenings at the inn");
+                    Press("Last Stone");
                     Press("Back");
                     if(town.InvitedDay==town.Day || innPage!=InnPage.Journal || town.Beacon!=BeaconJob.None || town.HasTarget ||
                         town.SupperPromised || town.Timber!=1) throw new Exception("Browse optional requests");
                     Press("Back");
-                    break;
-            }
-            return ProofAction.Hold;
-        }
-
-        ProofAction CheckDanger(int step)
-        {
-            if(step<=2) return CheckMeadow(step);
-            void CheckMeters(bool danger)
-            {
-                RefreshScreen();
-                if((canvas.Q<HealthDrop>()!=null)!=danger || canvas.Q<EnergyBolt>()==null)
-                    throw new Exception("Contextual health and persistent energy");
-            }
-            switch(step)
-            {
-                case 3:
-                    music=true;
-                    town.DayTick=Town.NightTick;
-                    town.Energy=20;
-                    Advance(.1f);
-                    UpdateMusic(FadeSeconds,true,true);
-                    CheckMeters(false);
-                    if(playingDanger) throw new Exception("Low energy alone is safe");
-                    Shot("SafeNight");
-                    break;
-                case 4:
-                    town.Energy=0;
-                    Advance(.1f);
-                    break;
-                case 5:
-                    CheckMeters(true);
-                    UpdateMusic(FadeSeconds,true,true);
-                    if(playingDanger || tune.volume<=0 || town.Health!=100)
-                        throw new Exception("Exhaustion warns without fight music");
-                    Shot("Risk");
-                    break;
-                case 6:
-                    var song=tune.clip;
-                    if(!town.EatSnack()) throw new Exception("Eat in time");
-                    UpdateMusic(FadeSeconds,true,true);
-                    if(tune.clip!=song || playingDanger) throw new Exception("Keep the ordinary score");
-                    CheckMeters(false);
-                    break;
-                case 7:
-                    town.Energy=0;
-                    UpdateMusic(1,true,false);
-                    UpdateMusic(FadeSeconds,true,true);
-                    if(playingDanger || tune.volume<=0) throw new Exception("Ordinary music on re-enable");
-                    town.Energy=20;
                     break;
             }
             return ProofAction.Hold;
@@ -316,27 +266,23 @@ namespace Hills
             switch(step)
             {
                 case 3:
-                    town.Energy=20;
-                    town.Health=72;
+                    town.DayTick=Town.NightTick;
+                    Advance(15);
+                    if(town.Health!=100 || town.CareWarning!="" || playingDanger)
+                        throw new Exception("Staying up should be safe");
+                    CheckDock();
+                    Shot("Night");
                     break;
-                case 4: CheckDock(); Shot("Low"); break;
-                case 5: Press("Runa’s day"); break;
-                case 6: Shot("Care"); break;
-                case 7:
-                    Press($"Oatcake ×2 · +{Town.SnackEnergy}");
-                    if(town.Snacks!=1 || town.Energy!=40 || town.EnergyLevel!="Medium" || !Save())
-                        throw new Exception("Oatcake recovery");
+                case 4: Press("Journal"); break;
+                case 5: Shot("Journal"); break;
+                case 6: Press("Runa’s day"); break;
+                case 7: Shot("Care"); break;
+                case 8:
+                    Press("Eat oatcake · 2");
+                    if(town.Snacks!=1 || !Save()) throw new Exception("Optional snack");
                     StartValley(saved);
-                    toast="";
+                    if(town.Snacks!=1 || town.Health!=100) throw new Exception("Restore snack");
                     break;
-                case 8: Shot("Medium"); break;
-                case 9:
-                    Press("Runa’s day");
-                    Press("Rest · 5s");
-                    if(town.Energy!=72 || town.EnergyLevel!="High" || town.Snacks!=1)
-                        throw new Exception("Rest after restore");
-                    break;
-                case 10: Shot("High"); break;
             }
             return ProofAction.Hold;
         }
@@ -643,6 +589,7 @@ namespace Hills
             }
             void Door()
             {
+                Press("Journal");
                 Press("Runa’s day");
                 Press("Lantern Inn");
             }
@@ -738,25 +685,20 @@ namespace Hills
                     break;
                 case 22:
                     CloseTrail();
+                    Press("Journal");
                     Press("Runa’s day");
-                    Press("Allow spare fish");
-                    if(!town.ShareSurplusFish) throw new Exception("Opt in to surplus");
                     Shot("Care");
                     break;
                 case 23:
                     Press("Back");
+                    Press("Back");
                     int snacks=town.Snacks;
-                    town.Energy=35;
                     ExecuteMap(MapCommand.Role,0);
-                    Advance(.1f);
-                    if(town.GuidingHero || town.Snacks!=snacks) throw new Exception("Save snacks at medium energy");
-                    town.Energy=20;
-                    Advance(.1f);
-                    if(town.Snacks!=snacks-1 || town.Energy!=40 || !Save()) throw new Exception("Eat once at low energy");
+                    Advance(.2f);
+                    if(town.GuidingHero || town.Snacks!=snacks || !Save()) throw new Exception("No automatic snack");
                     StartValley(saved);
                     ExecuteMap(MapCommand.Role,0);
-                    if(!town.GuidingHero || town.Snacks!=snacks-1 || !town.ShareSurplusFish)
-                        throw new Exception("Reclaim after one bite");
+                    if(!town.GuidingHero || town.Snacks!=snacks) throw new Exception("Reclaim without upkeep");
                     break;
             }
             return ProofAction.Advance;
@@ -765,19 +707,16 @@ namespace Hills
         void CheckDock()
         {
             RefreshScreen();
-            var meter=MeterBounds;
             var journal=hitLayer.Q<ScreenAction>("Journal") ?? throw new Exception("Missing journal");
             var book=journal.key.Item1;
             var bar=MapControlBar;
             bool aligned=town.SoloJourney ? book.xMax==W-58-6 && book.center.y==36 :
                 narrow ? book.xMax==bar.xMax && book.y==bar.yMax+6 :
                 book.xMax==bar.x-6 && book.center.y==bar.center.y;
-            if(!aligned || book.Overlaps(meter) || !town.SoloJourney && book.Overlaps(bar))
+            if(!aligned || !town.SoloJourney && book.Overlaps(bar))
                 throw new Exception("Keep the journal separate and aligned with its neighbour");
-            if(meter.x>12 || meter.y<66 || meter.y>80 || meter.width<=meter.height ||
-                meter.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)) ||
-                hitLayer.Q<ScreenAction>("Runa’s day")==null)
-                throw new Exception("Anchor energy outside movement controls");
+            if(hitLayer.Q<ScreenAction>("Runa’s day")!=null)
+                throw new Exception("Keep care in the journal and the map clear");
         }
 
         ProofAction CheckNearby(int step)
@@ -1317,8 +1256,10 @@ namespace Hills
                         throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Settle here")!=null)
                         throw new Exception("Settlement belongs in Camp");
+                    Press("Journal");
                     Press("Runa’s day");
-                    if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Read the names behind the meters");
+                    if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Care through the journal");
+                    Press("Back");
                     Press("Back");
                     TurnFromSettings("Rotate left");
                     TurnFromSettings("Rotate right");
@@ -1371,7 +1312,7 @@ namespace Hills
                     Press("Actions");
                     Press("Gather");
                     Press("Fish");
-                    if(hitLayer.Q<ScreenAction>("Runa’s day")==null) throw new Exception("Show needs while fishing");
+                    CheckDock();
                     Advance(20);
                     if(town.PersonalFish!=1) throw new Exception("Fish for supper");
                     RefreshScreen();
@@ -1422,8 +1363,8 @@ namespace Hills
                     if(!town.SupperShared || town.MoveTo(-4,1)!="") throw new Exception("Return from Signe");
                     for(int i=0;i<400 && town.HasTarget;i++) Advance(.05f);
                     var runa=town.Workers[town.Player];
-                    if(!town.CanExert || town.Timber<1 || town.CampIssue(-4,0)!="")
-                        throw new Exception($"Shelter approach {runa.X},{runa.Z} energy {town.CanExert} timber {town.Timber} {town.CampIssue(-4,0)}");
+                    if(town.Timber<1 || town.CampIssue(-4,0)!="")
+                        throw new Exception($"Shelter approach {runa.X},{runa.Z} timber {town.Timber} {town.CampIssue(-4,0)}");
                     RefreshScreen();
                     Press("Actions");
                     Press("Camp");

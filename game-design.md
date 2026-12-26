@@ -342,9 +342,7 @@ Try a sawmill beside a working building site, then fill the site’s receiving s
 
 **Layered needs (C)**
 
-**River Meadow · 26 December 2026.** Track health and one energy reserve for Runa. Effort uses energy. Eating gives an immediate boost. Rest and sleep restore energy over time. When the player manages the village she seeks food and rest without taking on missions or spending money. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
-
-**Amendment · 26 December 2026.** The earlier trial added personal hunger so eating mattered outside village supper. The owner chose one energy level to avoid competing signals, with immediate food recovery and continued rest and sleep in the [energy revision](openspec/changes/unify-runa-energy/proposal.md). Decision 27 keeps care within reach on the personal map. The owner clarified that staying awake is safe. On Normal, ten seconds at zero energy still costs two health. [Danger cues](openspec/changes/signal-danger/proposal.md) reveal health during exhaustion or a cave threat. Only cave encounters trigger fight music. Household suppers are unchanged.
+**Owner trial · 26 December 2026.** The owner wants to see how exploration feels without personal upkeep. Pause [the previous energy rules](openspec/changes/unify-runa-energy/proposal.md) everywhere, including mines, caves and the vault. Keep health, attack timing, voluntary meals, sleep, shift pay and household supper. Runa never uses supplies automatically for fatigue. See the [trial and checks](openspec/changes/pause-personal-energy/tasks.md).
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
@@ -486,9 +484,9 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 **World drawers amendment · 26 December 2026.** The owner wants each button to explain its place. Keep single jobs on the [first page of Tools](captures/HybridFjord/Drawers/Tools.png) and the sickle for recurring work. Group occasional controls one level down. [More](captures/HybridFjord/Drawers/More.png) keeps research and the mayor within one step. See [the drawer design](openspec/changes/group-resident-tools/design.md).
 
-**Outdoor steering amendment · 26 December 2026.** Under decisions 08 and 27, the owner requested a 10% faster personal run. Release the stick to stop while keeping Runa framed. Leave deliberate panning and careful walking available. Try a horizontal energy bar beneath the clock at upper left. See the [steering and energy trial](openspec/changes/tighten-runa-steering/tasks.md).
+**Outdoor steering amendment · 26 December 2026.** Under decisions 08 and 27, the owner requested a 10% faster personal run. Release the stick to stop while keeping Runa framed. Leave deliberate panning and careful walking available. The energy trial has since removed the bar. See the [steering and energy trial](openspec/changes/tighten-runa-steering/tasks.md).
 
-**Nearby actions and planning amendment · 26 December 2026.** The owner found energy and the hall action adrift on mobile. Keep energy clear of the joystick. Pair places and people with a consistent named action. Let players compare building purposes and trace study dependencies before assigning anyone. Separate personal experience from school progress and show power for each connected line. Preserve decisions 08, 11–13, 15, 17, 19 and 20. See the [planning journeys](openspec/changes/organise-village-tools/design.md).
+**Nearby actions and planning amendment · 26 December 2026.** The owner found energy and the hall action adrift on mobile. Keep the joystick anchored at the lower left. Pair places and people with a consistent named action. Let players compare building purposes and trace study dependencies before assigning anyone. Separate personal experience from school progress and show power for each connected line. Preserve decisions 08, 11–13, 15, 17, 19 and 20. See the [planning journeys](openspec/changes/organise-village-tools/design.md).
 
 **World and journal amendment · 26 December 2026.** The owner found the opening buttons difficult to interpret. Separate actions on the world from optional stories and challenges. Try [illustrated choices](captures/HybridFjord/Actions/Actions.png) with short consequences for camp and gathering. Keep local actions within reach. The book opens a named journal. Reading an invitation leaves the decision to the player. See the [interface review](interface-review.md).
 
@@ -557,7 +555,7 @@ Sketch a road from the quay toward the market. Pull the endpoint back and watch 
 
 **An interconnected sandbox (D with C guidance)**
 
-**River Meadow trial · 26 December 2026.** The Normal-only journey gave no gentle way to learn survival. Also offer Easy on foot with the same solo supplies. Easy softens fatigue without harm. Normal makes food, effort and shelter consequential. Ordinary starts remain available. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+**River Meadow trial · 26 December 2026.** The Normal-only journey gave no gentle way to learn survival. Also offer Easy on foot with the same solo supplies. Winter crop growth remains faster on Easy. Neither difficulty requires managing personal energy during the trial. Ordinary starts remain available. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
 
 Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes. Start in the overview with free play. Both lessons remain optional in the valley.
 
@@ -681,7 +679,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Village electricity](openspec/changes/electrify-village-workshops/tasks.md) under decisions 17, 19, 20, 22 and 23 starts with [Village copper and parts](README.md#village-copper-and-parts). The [personal route](README.md#mine-and-refine) remains available. See the [supply checks](Tests/CopperSupplyChecks.cs) and Mac scenarios `village-copper`, `power-poles` `wind-power` and `utility-yards`. See [connection checks](Tests/PoleChecks.cs) for the pole trial.
 
-[Personal energy and health](README.md#runas-day) ([meter checks](openspec/changes/unify-runa-energy/tasks.md)) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
+[Personal health](README.md#runas-day) ([trial checks](openspec/changes/pause-personal-energy/tasks.md)) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
 
 [Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. The [dawn forecast](openspec/changes/forecast-dawn-visitors/tasks.md) accounts for supper before suggesting a bakery order review. [Guest supply](openspec/changes/follow-guest-supply/tasks.md) follows the shift through to an explicit welcome. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
 

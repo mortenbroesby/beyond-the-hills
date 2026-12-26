@@ -84,12 +84,13 @@ namespace Hills
         {
             var c=town.Cave;
             float x=(W-374)/2,y=H-76;
-            HudPanel(x,4,374,80);
+            bool showHealth=c.Danger || c.Health<100;
+            float hintY=showHealth ? 86 : 56;
+            HudPanel(x,4,374,showHealth ? 80 : 50);
             if(Button(x+6,7,82,"Retreat",size:15)) { EndExpedition(); return; }
             Label(x+90,8,194,41,c.Name,19,true,Gold);
             if(Button(x+286,7,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
-            if(c.Danger) CaveMeter(x+14,"Health",c.Health,new Color32(220,108,88,255));
-            CaveMeter(x+(c.Danger ? 194 : 104),"Stamina",c.Stamina,new Color32(112,189,145,255));
+            if(showHealth) CaveMeter(x+104,"Health",c.Health,new Color32(220,108,88,255));
 
             WalkControls();
             var enemy=c.Enemy;
@@ -105,8 +106,8 @@ namespace Hills
             if(!c.CanChallenge || paused) offeringWager=false;
             if(enemy!=null && !paused) hint=$"{enemy.Name} {enemy.Health}/{enemy.Maximum}   ·   "+hint;
             else if(!paused && !c.AtVault && !c.NearSpring && Time.unscaledTime<bountyUntil) hint="Spider bounty · +3 coins";
-            HudPanel(x,86,374,32);
-            Label(x,86,374,31,hint,15,true,enemy?.Windup>0 ? new Color32(255,172,140,255) : Cream);
+            HudPanel(x,hintY,374,32);
+            Label(x,hintY,374,31,hint,15,true,enemy?.Windup>0 ? new Color32(255,172,140,255) : Cream);
             float right=W-14;
             if(vein)
             {
