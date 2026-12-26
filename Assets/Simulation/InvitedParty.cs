@@ -12,7 +12,8 @@ namespace Hills
         public static Town NewVillage(int seed,Difficulty mode)
         {
             var t=NewJourney(seed,mode);
-            t.RegisterSite(new Site {Kind=Kind.Hall,Complete=true,Progress=1});
+            t.RegisterSite(new Site {Kind=Kind.Hall,Complete=true,Progress=1,Status="Headquarters"});
+            t.Sites[0].Furnish();
             t.UnpackStop();
             t.InvitationTick=1+RoadTicks+UnloadTicks;
             t.ReceiveSettlers();

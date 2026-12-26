@@ -1244,7 +1244,7 @@ namespace Hills
                     case 2:
                         Press("Start with a village");
                         if(!overview || town.Planning || !town.HallReady || town.Hour!=9 ||
-                            town.Available(Good.Plank)!=4 || !Save()) throw new Exception("Immediate Village");
+                            town.Available(Good.Plank)!=4 || !Save()) throw new Exception($"Immediate Village {overview} {town.Planning} {town.HallReady} {town.Hour} {town.Available(Good.Plank)}");
                         Shot("VillageStart");
                         break;
                     case 3:
@@ -1305,7 +1305,9 @@ namespace Hills
                 case 9:
                     StartValley(saved);
                     Advance(20);
-                    if(!town.HallReady || !Save()) throw new Exception("Rotated hall");
+                    var hall=world.transform.Find("Hall");
+                    if(!town.HallReady || !hall || Quaternion.Angle(hall.localRotation,Quaternion.Euler(0,90,0))>.01f ||
+                        !Save()) throw new Exception("Rotated hall");
                     toast="";
                     Shot("Ready");
                     break;

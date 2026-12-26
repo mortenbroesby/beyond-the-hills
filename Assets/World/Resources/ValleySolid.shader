@@ -12,7 +12,7 @@ Shader "Valley/Solid" {
  float4 _Origin;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Lamps, _Hall, _Inn;
+ float _Lamps, _Hall, _Inn, _HallPlan;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -41,6 +41,8 @@ Shader "Valley/Solid" {
     float3 sight=i.offset;
     sight.y+=_Inn*.30*smoothstep(.35,.68,sight.y);
     openView(i.position.xy,sight,i.bed,_Hall);
+    // Screen-door transparency keeps the preview depth-tested against the terrain.
+    if(_HallPlan>.5) clip(frac(dot(floor(i.position.xy),float2(.5,.25)))-.2);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
     float2 grain=float2(p.x+p.z,p.y);

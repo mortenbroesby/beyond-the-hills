@@ -58,7 +58,7 @@ namespace Hills
             Label(x+4,y+36,362,26,ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
                 : "Wait for Runa to finish moving",16,true,Cream);
-            const int log=-1, axe=-2, fish=-3, cook=-4;
+            const int log=-1, axe=-2, fish=-3, cook=-4, hall=-5;
             bool Row(int row,string verb,string detail,int emblem,bool enabled=true)
             {
                 float top=y+67+row*66;
@@ -67,7 +67,7 @@ namespace Hills
                 Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
                 if(emblem>=0) Emblem(x+20,top+9,42,emblem);
                 else ActionIcon(x+20,top+9,42,emblem switch {
-                    log=>MarkArt.Logs, fish=>MarkArt.Fish, cook=>MarkArt.Cook, _=>MarkArt.Axe });
+                    log=>MarkArt.Logs, fish=>MarkArt.Fish, cook=>MarkArt.Cook, hall=>MarkArt.Bell, _=>MarkArt.Axe });
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+72,top+4,274,26,verb,19,true,enabled ? Gold : Line);
@@ -78,7 +78,7 @@ namespace Hills
             if(Button(x+10,H-71,114,"Back",size:16,h:50)) { BackFromActions(); return; }
             if(root)
             {
-                if(Row(0,"Found village","Choose your village hall site",7,ready)) { ChooseHall(); return; }
+                if(Row(0,"Found village","Choose your village hall site",hall,ready)) { ChooseHall(); return; }
                 if(Row(1,"Camp",!town.HasStop ? "Light a fire or build a shelter" :
                     town.AtFire ? "Cook or sleep here" : "Return to your fire",7)) trailPage=TrailPage.Camp;
                 if(Row(2,"Gather","Catch fish or cut timber",12)) trailPage=TrailPage.Gather;
@@ -326,9 +326,8 @@ namespace Hills
             var w=town.Workers[town.Player];
             planFacing=0;
             var cell=new Vector2Int(RoundToInt(w.X),RoundToInt(w.Z)-1);
-            world.Focus(cell.x,cell.y);
             world.Size=zoom=narrow ? 9 : 6;
-            world.Pan(Vector2.up*(Screen.height*.09f));
+            world.Focus(cell.x,cell.y);
             PreviewHall(cell);
         }
 
@@ -336,6 +335,11 @@ namespace Hills
         {
             target=cell;
             siteNotes=town.HallIssue(cell.x,cell.y,planFacing);
+            if(siteNotes=="")
+            {
+                world.Focus(cell.x,cell.y);
+                world.Pan(Vector2.up*(Screen.height*.08f));
+            }
             world.Preview(cell.x,cell.y,Kind.Hall,siteNotes=="",planFacing);
         }
 
@@ -351,7 +355,12 @@ namespace Hills
                 PreviewHall(spot);
                 return;
             }
-            if(Button(x+210,y+89,151,"Confirm site",true,valid,16)) trailPage=TrailPage.Found;
+            if(Button(x+210,y+89,151,"Confirm site",true,valid,16))
+            {
+                world.Focus(spot.x,spot.y);
+                world.Pan(Vector2.up*(Screen.height*.12f));
+                trailPage=TrailPage.Found;
+            }
         }
 
         void CommitHall(bool delegatePlanning)

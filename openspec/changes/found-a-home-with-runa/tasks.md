@@ -79,5 +79,7 @@ Passed `dotnet run --project Tests -c Release` including [supper](../../../Tests
 [Grow Meadow friendships](../grow-meadow-friendships/tasks.md) adds individual routines, shared visits, remembered friendships and Runa’s conversations after the hall opens. See [the neighbour book](../../../README.md#meet-your-neighbours). Children, romance and new needs remain outside this trial.
 
 ## Direct founding · supersedes the earlier shelter and invitation gates
-- [ ] 9. Verify both starts, placement, rotation, optional camp, arrival, custody, role and restore.
-- [ ] 10. Present the two starts and direct founding in the player with progress and anchored controls. Replay the opening and update the guide.
+- [x] 9. Verify both starts, placement, rotation, optional camp, arrival, custody, role and restore.
+- [x] 10. Present the two starts and direct founding in the player with progress and anchored controls. Replay the opening and update the guide.
+
+Release simulation (dotnet run --project Tests -c Release) covers both difficulties, all four hall facings, invalid sites, one grant, shelter and fire custody and both roles. Mac player scenarios quick-village, place-hall, meadow, lantern and dock passed at 390×844, 844×390 and 1280×720. [Player captures](../../../README.md#find-a-home-in-river-meadow) show the start, completed hall, placement and planning choice. Verified prebuilt storage and restore, cancellation, recovery during arrival, completed hall rotation and role switching. The stick stays bottom left and Actions bottom right before founding. The personal tools stay clear of the stick after founding. No physical phone or WebGL acceptance claimed.

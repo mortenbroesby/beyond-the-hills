@@ -1,5 +1,7 @@
 # Finding a home beyond the hills
 
+**Historical proposal.** The [current opening](README.md#find-a-home-in-river-meadow) offers a completed village or a hall placed by Runa. The earlier shelter and invitation sequence below has been superseded.
+
 *Design direction from the owner discussion of 26 December 2026. [Play today](game-design.md#play-today) describes the current game. The [OpenSpec epic](openspec/changes/found-a-home-with-runa/proposal.md) sets the first delivery boundaries.*
 
 **You should be able to build a civilisation and live a life within it.** Long after the first houses go up, you should be able to point to a bend in the river and remember why you chose it.

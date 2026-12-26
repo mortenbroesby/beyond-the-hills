@@ -461,9 +461,10 @@ namespace Hills
             return root;
         }
 
-        Transform Hall(int x,int z)
+        Transform Hall(int x,int z,int facing)
         {
             var root=Root("Hall",x,z);
+            root.localRotation=FacingRotation(facing);
             var walls=Draw("Timber hall",hall,solidSurface,root);
             props.Clear();
             props.SetFloat("_Hall",1);

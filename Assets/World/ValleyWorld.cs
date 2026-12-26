@@ -318,6 +318,13 @@ namespace Hills
                 shownFacing=facing;
                 preview=Structure(kind,x,z,4,facing);
                 preview.name="Building preview";
+                if(kind==Kind.Hall)
+                {
+                    var walls=preview.GetChild(0).GetComponent<MeshRenderer>();
+                    walls.GetPropertyBlock(props);
+                    props.SetFloat("_HallPlan",1);
+                    walls.SetPropertyBlock(props);
+                }
                 shownAnchor=new Vector2Int(x,z);
                 shownKind=kind;
             }

@@ -13,7 +13,7 @@ static class InvitationChecks
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
         {
             var village=Town.NewVillage(9,mode);
-            Check(village.ValidOpening() && village.HallReady && village.Hour==9 && village.Controlled<0 &&
+            Check(village.ValidOpening() && RoomVisit.Valid(village.Sites[0]) && village.HallReady && village.Hour==9 && village.Controlled<0 &&
                 !village.Planning && village.Workers.Count==3 && village.Available(Good.Plank)==4 &&
                 village.Available(Good.Grain)==5 && village.Place(Kind.Woodcutter,-5,0),"Build immediately");
         }
@@ -37,6 +37,10 @@ static class InvitationChecks
             t.Tick(20);
             Check(t.HallReady && t.ValidOpening() && t.Available(Good.Plank)==4,"Build at rotated gate "+facing);
         }
+        var shelter=CommunityChecks.Arrived();
+        Check(shelter.Timber==0 && shelter.OrderVillage(-7,0,1,false) &&
+            shelter.Timber==1 && shelter.StopX==-7 && shelter.ValidOpening(),
+            "Relocating the hall returns the shelter log exactly once");
         var camp=Town.NewJourney();
         Check(camp.LightFire(0,0),"Optional fire");
         camp.Tick(6);
