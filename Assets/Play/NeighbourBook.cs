@@ -55,27 +55,6 @@ namespace Hills
             Open(Panel.Friends);
         }
 
-        string Greeting(Worker w,Worker friend)
-        {
-            if(w.Talks>=2 && friend!=null && town.Meetings(w,friend)>=2)
-                return "“Runa! When "+friend.Name+" comes by,\nlet’s make room for three.”";
-            if(w.Talks>=2)
-                return (w.Face%4) switch
-                {
-                    0 => "“There you are! I found a trail where\nthe pines grow right down to the bank.”",
-                    1 => "“I saved you a seat. Tell me, Runa,\ndo you prefer the heel or the middle?”",
-                    2 => "“I’ve been saving those offcuts, Runa.\nEnough for a little boat, I think.”",
-                    _ => "“You came back! I’ve been meaning\nto show you where the mint grows.”"
-                };
-            return (w.Face%4) switch
-            {
-                0 => "“I get my bearings from the trees.\nMy favourite paths smell of pine.”",
-                1 => "“I can tell when a loaf is done from\nacross the yard. Can you?”",
-                2 => "“See the grain in that timber? I can’t\nput even the smallest offcuts on the fire.”",
-                _ => "“I like a garden you can nibble at\non the way home. Peas, maybe.”"
-            };
-        }
-
         void NeighbourBook()
         {
             float x=(W-370)/2,y=(H-492)/2;
@@ -88,7 +67,7 @@ namespace Hills
             void Line(float top,float height,string text,int size=16,bool gold=false) =>
                 Label(x+9,y+top,352,height,text,size,true,gold ? Gold : Cream);
             if(spoken)
-                Speech(x,y+10,w.Name,Greeting(w,friend),w.Face,height:110);
+                Speech(x,y+10,w.Name,town.ConversationWith(w),w.Face,height:110);
             else
             {
                 Line(7,28,$"Neighbour book   ·   {bookIndex+1} of {town.Adults}",17,true);
@@ -112,9 +91,11 @@ namespace Hills
                 Label(x+77,y+164,270,40,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
                     $"\nDay {memory.LastDay} · {BuildingName(memory.Place)}",15,true,Cream);
             }
+            string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
             if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+
-                (town.Companion(w) is Worker companion ? CompanyLine(w,companion) : w.Status),15);
-            else Line(215,51,(w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
+                (town.Companion(w) is Worker companion ? CompanyLine(w,companion) : home ?? w.Status),15);
+            else Line(215,51,(home!=null ? $"{home}    ·    Talks {w.Talks}" :
+                w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
                 (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),15);
             bool resting=w.Task==Work.Idle || w.Task==Work.Square || w.Task==Work.Visit && w.Timer>0;
             if(Button(x+10,y+270,172,"Follow "+w.Name,true,size:16))
