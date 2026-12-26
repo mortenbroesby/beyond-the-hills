@@ -13,4 +13,6 @@
 - Unity 6000.3.31f1, `ValleyBuild.Mac`, `-valleyScenario meadow`, 1280 × 720 and 390 × 844. [Arrival](../../../captures/Community/Together.jpg), [optional order in portrait](../../../captures/Community/Portrait.jpg), [building](../../../captures/Community/HallWork.jpg), [restored workshops](../../../captures/Community/NewVillage.jpg), [personal supper](../../../captures/Community/VillageSupper.jpg). The scenario uses the buttons to cancel, reopen and appoint Marta. It resumes the build, reclaims planning and orders the two workshops directly through the simulation. It restores after delivery and checks the ordinary start.
 - Physical touch, WebGL and owner acceptance remain open. The next design question is whether sending the letter should fix the site or whether the player should still be able to move until the hall order. The current letter states the commitment. The two loaves and timing of the handover are tuning choices.
 
-- [ ] 6. Check search and chart bearings for halls west, east and directly in line with the cabin. Keep the existing reward location.
+- [x] 6. Check search and chart bearings for halls west, east and directly in line with the cabin. Keep the existing reward location.
+
+The review correction shares the chart offset between the reveal and the completed card. The focused Release suite (`--solo-journey`) passed for all three hall bearings, including the case where the search points east and the chart points west.

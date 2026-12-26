@@ -62,6 +62,16 @@ static class MeadowEconomyChecks
         var unclaimed=Town.NewJourney();
         Check(unclaimed.QuarryWalk(-5,0,0)<0 && unclaimed.FishingTrip(3,0,0).WalkTicks<0,
             "No phantom supply route while travelling");
+        var survey=Town.NewValley(17,Valley.Meadow);
+        int cabin=survey.SecretAt(Secret.Cabin).X;
+        survey.Sites[0].X=cabin-5;
+        Check(survey.CabinFromHall=="east of the hall" && survey.SurveyChartOffset==-18,
+            "Walk east to the cabin for a chart of land to its west");
+        survey.Sites[0].X=cabin;
+        Check(survey.CabinFromHall=="in line with the hall","No false east or west bearing");
+        survey.Sites[0].X=cabin+5;
+        Check(survey.CabinFromHall=="west of the hall" && survey.SurveyChartOffset==-18,
+            "A different hall site keeps the same reward");
         FirstPlank(false);
         FirstPlank(true);
         foreach(var map in Enum.GetValues<Valley>())
