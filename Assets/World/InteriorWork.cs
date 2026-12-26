@@ -26,19 +26,6 @@ namespace Hills
             }
             return Join("Workshop drive");
         }
-
-        internal Mesh RoomFire()
-        {
-            for(int i=-2;i<=2;i++)
-            {
-                float h=.53f-.086f*Abs(i);
-                Board(new Vector3(i*.17f,h*.48f,0),new Vector3(.16f,h,.07f),
-                    Dye(0xff5d20),Quaternion.Euler(0,0,12*i));
-                Board(new Vector3(i*.17f,h*.24f,-.05f),new Vector3(.13f,h*.52f,.045f),
-                    Dye(0xffda55),Quaternion.Euler(0,0,-8*i));
-            }
-            return Join("Hearth flames");
-        }
     }
 
     public sealed partial class ValleyWorld
@@ -108,7 +95,7 @@ namespace Hills
                 apparatus.localScale=new Vector3(kind==Kind.Woodcutter ? .81f : .58f,.78f,.82f);
             }
             if(!flame)
-                flame=Draw("Fire",Keep(new BuildingModel().RoomFire()),equipment,roomWalls[1]).transform;
+                flame=DrawFire(roomWalls[1]).transform;
             flame.localPosition=kind==Kind.Bakery ? new Vector3(0,.69f,-.46f) : new Vector3(0,.50f,-.37f);
         }
 
@@ -152,7 +139,7 @@ namespace Hills
             if(flame.gameObject.activeSelf!=hot) flame.gameObject.SetActive(hot);
             float heat=hot ? 1+.093f*Sin(t*17)+.067f*Sin(t*29) : 0;
             boards.SetFloat("_Hearth",heat);
-            if(hot) flame.localScale=new Vector3(1,heat,1);
+            if(hot) flame.localScale=new Vector3(1,.51f*heat,1);
             switch(site.Kind)
             {
                 case Kind.Bakery:

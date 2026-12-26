@@ -16,7 +16,7 @@ namespace Hills
             public readonly List<MeshFilter> Pieces=new();
         }
 
-        Mesh breadShelf,ovenFire;
+        Mesh breadShelf;
         readonly List<Shelf> shelves=new();
 
         void AddShelf(Transform house,Site site,bool input)
@@ -41,8 +41,9 @@ namespace Hills
             var shelf=new Shelf {Site=site,Board=board,Input=input};
             if(site.Kind==Kind.Bakery && !input)
             {
-                if(!ovenFire) ovenFire=Keep(new BuildingModel().OvenFire());
-                shelf.Fire=Draw("Oven fire",ovenFire,solidSurface,house);
+                shelf.Fire=DrawFire(house);
+                shelf.Fire.transform.localPosition=new Vector3(-.8f,.46f,-.635f);
+                shelf.Fire.transform.localScale=new Vector3(.45f,.202f,1);
             }
             shelves.Add(shelf);
         }
