@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -6,22 +7,78 @@ namespace Hills
     {
         static string CoinCount(int coins) => coins==1 ? "1 coin" : coins+" coins";
 
-        void NeedsStrip(float x,float y)
-        {
-            HudPanel(x,y,244,49);
-            void Gauge(int i,string title,int value,Color colour)
-            {
-                float left=x+8+i*78;
-                Label(left,y+4,72,23,title,14,true,Cream);
-                Box(new Rect(left,y+29,71,7),Walnut,3);
-                if(value>0) Box(new Rect(left,y+29,.71f*value,7),colour,3);
-            }
-            Gauge(0,"Health",town.Health,new Color32(224,116,94,255));
-            Gauge(1,"Hunger",town.Hunger,Gold);
-            Gauge(2,"Energy",town.Energy,new Color32(119,202,162,255));
-            if(ActionAt(new Rect(x,y,244,49),"Runa’s day")) ShowInnPage(InnPage.Care);
-            string hint=town.KitchenTicks>0 ? $"Kitchen shift · {(town.KitchenTicks+19)/20}s left" :
+        string CareHint => town.KitchenTicks>0 ? $"Kitchen shift · {(town.KitchenTicks+19)/20}s left" :
                 town.Beacon==BeaconJob.Agreed && town.AtPost ? "Runa’s day · Hang the lamp" : town.CareWarning;
+
+        sealed class HealthDrop : VisualElement
+        {
+            public HealthDrop()
+            {
+                generateVisualContent+=context=>
+                {
+                    var pen=context.painter2D;
+                    pen.fillColor=new Color32(246,102,90,255);
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(10,1));
+                    pen.BezierCurveTo(new Vector2(8,5),new Vector2(3,9),new Vector2(3,13));
+                    pen.BezierCurveTo(new Vector2(3,21),new Vector2(17,21),new Vector2(17,13));
+                    pen.BezierCurveTo(new Vector2(17,9),new Vector2(12,5),new Vector2(10,1));
+                    pen.Fill();
+                    pen.strokeColor=Cream;
+                    pen.lineWidth=1.5f;
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(6,12));
+                    pen.QuadraticCurveTo(new Vector2(6,15),new Vector2(8,16));
+                    pen.Stroke();
+                };
+            }
+        }
+
+        sealed class EnergyBolt : VisualElement
+        {
+            public EnergyBolt()
+            {
+                generateVisualContent+=context=>
+                {
+                    var pen=context.painter2D;
+                    pen.fillColor=new Color32(145,232,189,255);
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(10,1));
+                    pen.LineTo(new Vector2(17,1));
+                    pen.LineTo(new Vector2(11,8));
+                    pen.LineTo(new Vector2(17,8));
+                    pen.LineTo(new Vector2(5,20));
+                    pen.LineTo(new Vector2(8,12));
+                    pen.LineTo(new Vector2(3,12));
+                    pen.ClosePath();
+                    pen.Fill();
+                };
+            }
+        }
+
+        void NeedsStrip(float x,float y,float stackedWidth=0)
+        {
+            bool stacked=stackedWidth>0;
+            if(!stacked) HudPanel(x,y,244,49);
+            void Gauge(int i,int value,Color colour)
+            {
+                float left=stacked ? x+3 : x+8+i*78;
+                float top=stacked ? y+2+i*21 : y+14;
+                var icon=new Rect(left,top,20,20);
+                if(i==0) Visual<HealthDrop>(icon);
+                else if(i==1) Icon(left-2,top-2,24,(int)Good.Bread-1);
+                else Visual<EnergyBolt>(icon);
+                float span=stacked ? stackedWidth-36 : 47;
+                Box(new Rect(left+25,top+4,span+2,12),Ink,6);
+                Box(new Rect(left+26,top+5,span,10),Moss,5);
+                if(value>0) Box(new Rect(left+26,top+5,span*value/100,10),colour,5);
+            }
+            Gauge(0,town.Health,new Color32(224,116,94,255));
+            Gauge(1,town.Hunger,Gold);
+            Gauge(2,town.Energy,new Color32(119,202,162,255));
+            if(ActionAt(stacked ? new Rect(x,y,stackedWidth,66) : new Rect(x,y,244,49),"Runa’s day")) ShowInnPage(InnPage.Care);
+            if(stacked) return;
+            string hint=CareHint;
             if(!string.IsNullOrEmpty(hint))
             {
                 HudPanel(x,y+51,244,43);

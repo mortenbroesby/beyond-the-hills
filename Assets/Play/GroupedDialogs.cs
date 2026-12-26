@@ -123,9 +123,12 @@ namespace Hills
         void BuildDialog()
         {
             bool settings=panel==Panel.Settings;
-            bool columns=settings && playing && !narrow;
+            bool room=settings && returnPanel==Panel.Room;
+            bool columns=settings && playing && !narrow && !room;
             float width=columns ? 666 : narrow ? 330 : 450;
             float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
+            if(room) height=396;
+            if(settings && cameraSettings) height+=54;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
             dialogSettings.scale=unit;
@@ -193,6 +196,17 @@ namespace Hills
             Group(options,"CONTROLS");
             SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
             SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference("reverse",ref reverse));
+            if(cameraSettings)
+            {
+                var turns=Part(options,"pair");
+                DialogAction(turns,"Rotate left",()=>RotateFromSettings(-1),size:16);
+                DialogAction(turns,"Rotate right",()=>RotateFromSettings(1),size:16);
+            }
+            if(returnPanel==Panel.Room)
+            {
+                DialogAction(Part(body,"footer"),"Resume room",Back,true);
+                return;
+            }
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;

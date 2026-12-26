@@ -18,3 +18,39 @@ The game SHALL present coherent, readable controls across the player experience.
 #### Scenario: Begin and return
 - **WHEN** the player loads, starts, saves or returns to the game
 - **THEN** the fjord painting, ivory title, aurora, version in loading, title and Settings, and recovery behaviour are preserved
+
+### Requirement: Quiet trail
+The solo trail SHALL keep common actions reachable without showing the entire work menu.
+
+#### Scenario: Arrive alone
+- **WHEN** Runa enters the Meadow alone
+- **THEN** the header shows the living sky and mail without a portrait or a dedicated pause key, with numeric time hidden by default
+- **AND** the lower dock groups health, hunger and energy beside Tools and an optional contextual action
+
+#### Scenario: Control the day
+- **WHEN** the player opens the dial
+- **THEN** they can pause or resume and choose whether to keep exact time visible, without changing the daylight rules
+
+#### Scenario: Find more actions
+- **WHEN** the player opens Tools
+- **THEN** other work and Find Runa remain accessible, and dismissing the drawer does not spend resources
+
+#### Scenario: Decide where to settle
+- **WHEN** Runa arrives on open ground
+- **THEN** a drop, loaf and bolt identify the three gauges, tapping them opens named values, and Settle here is only in Tools
+- **AND** opening or cancelling its preview leaves the site unclaimed
+
+### Requirement: Camera settings
+The player SHALL be able to rotate the camera without floating arrow buttons during play.
+
+#### Scenario: Turn while exploring
+- **WHEN** a player chooses Rotate left or Rotate right from in-game Settings where camera turns are available
+- **THEN** the view returns with one quarter turn and retains the current work context, and Q and E remain available during play
+
+#### Scenario: Fish on the trail
+- **WHEN** Runa fishes
+- **THEN** her needs, care warnings and stop action remain available
+
+#### Scenario: Open Settings from the trail or a room
+- **WHEN** a player activates the brass cog
+- **THEN** the named Settings control opens the appropriate settings with camera actions and a route back

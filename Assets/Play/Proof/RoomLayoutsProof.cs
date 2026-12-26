@@ -531,7 +531,7 @@ namespace Hills
                     if(panel!=Panel.Room || !town.TransferChest(false,0,true,visit)) throw new Exception("Return from chest");
                     visit.Remove(37);
                     var outsideRotation=world.View.transform.rotation;
-                    world.TurnRoom(1);
+                    TurnFromSettings("Rotate right");
                     RoomTap(world.RoomPixel(visit.Door));
                     if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
                     if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[18]!=Furnishing.None)

@@ -133,13 +133,6 @@ namespace Hills
             bool tending=gardenTool!=PlotKind.Walk;
             if(!ShowingNotice && town.Tutorial==Lesson.Resident) RoleLesson();
             if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
-            if(CanTurnMap)
-            {
-                float row=tending ? H-(choosingCrop && SeedBar ? 280 : SeedBar ? 227 : 175) : WalkingRow-1;
-                float left=W-(tending ? 142 : 184);
-                TurnKey(left,row,-1);
-                TurnKey(left+58,row,1);
-            }
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero) NeedsStrip(8,70);
             WalkControls();
