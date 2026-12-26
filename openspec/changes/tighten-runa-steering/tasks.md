@@ -1,0 +1,3 @@
+- [ ] 1. Check direct pace, route recovery, braking and camera follow.
+- [ ] 2. Integrate outdoor running, stride, camera and energy layout.
+- [ ] 3. Verify simulation, player views, care and controls. Record limitations.
