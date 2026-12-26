@@ -4,16 +4,44 @@ namespace Hills
     {
         bool WalkResident(Worker w) => NeighboursOpen && w!=null && !w.Adventurer && Workers.Contains(w);
 
-        static (string Interest,int Hour,Kind First,Kind Second) WalkProfile(Worker w) => (w.Face%4) switch
-        {
-            0 => ("Woodland paths",10,Kind.Woodcutter,Kind.Forester),
-            1 => ("Fresh bread",11,Kind.Bakery,Kind.Windmill),
-            2 => ("Woodworking",15,Kind.Sawmill,Kind.Carpenter),
-            _ => ("Kitchen gardens",14,Kind.Farm,Kind.Forager)
-        };
+        public string Interest(Worker w) => WalkResident(w) ? Stories[w.Name].Interest : "";
+        public int VisitHour(Worker w) => WalkResident(w) ? Stories[w.Name].Hour : -1;
 
-        public string Interest(Worker w) => WalkResident(w) ? WalkProfile(w).Interest : "";
-        public int VisitHour(Worker w) => WalkResident(w) ? WalkProfile(w).Hour : -1;
+        string ChildAt(Site home)
+        {
+            foreach(var child in Children)
+                if((home.ResidentFaces & (1L<<child.Face))!=0) return ChildName(child);
+            return null;
+        }
+
+        public string Housemate(Worker w)
+        {
+            if(!WalkResident(w) || HomeOf(w) is not Site home) return null;
+            var child=ChildAt(home);
+            if(child!=null) return child;
+            foreach(var other in Workers)
+                if(w!=other && !other.Adventurer && (home.ResidentFaces & (1L<<other.Face))!=0) return other.Name;
+            return null;
+        }
+
+        public string ConversationWith(Worker w)
+        {
+            if(!WalkResident(w)) return "";
+            var story=Stories[w.Name];
+            int visits=w.Talks+w.InnTalks;
+            if(visits<=1) return story.Hello;
+            if(visits==2) return story.Later;
+            var mate=Housemate(w);
+            var friend=Closest(w);
+            if(mate!=null && visits%2==1)
+                return HomeOf(w) is Site house && ChildAt(house)!=null ?
+                    $"{mate} loves that pinwheel. We take turns making wind." :
+                    $"{mate} and I always leave a chair for you, Runa.";
+            if(visits%4==0 && friend!=null && Meetings(w,friend)>=2)
+                return $"When {friend.Name} comes by, let’s make room for three.";
+            if(visits%2==1) return $"I could talk about {story.Interest.ToLowerInvariant()} all day, Runa.";
+            return $"I try to take a walk around {story.Hour:00}:00. Come find me then.";
+        }
 
         bool FreeForWalk(Worker w,WorkerScheduler scheduler) =>
             !w.Adventurer && (Controlled<0 || Workers[Controlled]!=w) && Eligible(w) && scheduler.Available(w) &&
@@ -24,8 +52,8 @@ namespace Hills
         int WalkPreference(Worker guest,Worker companion,Site place)
         {
             bool host=HomeOf(companion)==place;
-            if(host && Meetings(guest,companion)>0) return 0;
-            var profile=WalkProfile(guest);
+            if(host && (Meetings(guest,companion)>0 || HomeOf(guest)==place && ChildAt(place)!=null)) return 0;
+            var profile=Stories[guest.Name];
             if(place.Kind==profile.First || place.Kind==profile.Second) return 1;
             return host ? 2 : 3;
         }
@@ -39,15 +67,17 @@ namespace Hills
             var scheduler=DispatchRoster();
             if(!FreeForWalk(guest,scheduler)) return (null,null,"Wait until "+guest.Name+" is free at the hall");
             Worker friend=null;
+            var home=HomeOf(guest);
             int best=-1;
             foreach(var other in Workers)
             {
                 if(other==guest || !FreeForWalk(other,scheduler)) continue;
-                int meetings=Meetings(guest,other);
-                if(friend==null || meetings>best || meetings==best && other.Face<friend.Face)
+                // Shared housing breaks ties, without inventing a meeting.
+                int score=2*Meetings(guest,other)+(home!=null && HomeOf(other)==home ? 1 : 0);
+                if(friend==null || score>best || score==best && other.Face<friend.Face)
                 {
                     friend=other;
-                    best=meetings;
+                    best=score;
                 }
             }
             if(friend==null) return (null,null,"Another free neighbour is needed at the hall");
@@ -68,15 +98,29 @@ namespace Hills
 
         bool StartNeighbourWalk(WorkerScheduler scheduler)
         {
-            Worker guest=null;
             int idle=0;
+            long waiting=0;
+            int count=0;
             foreach(var w in Workers)
             {
                 if(!FreeForWalk(w,scheduler)) continue;
                 idle++;
-                if(VisitHour(w)==Hour && (guest==null || w.Face<guest.Face)) guest=w;
+                if(VisitHour(w)!=Hour) continue;
+                waiting|=1L<<w.Face;
+                count++;
             }
-            return idle>=4 && guest!=null && InviteWalk(guest);
+            if(idle<4 || count==0) return false;
+            return InviteWalk(NextVisitor(waiting,count));
+        }
+
+        // Stable turns among eligible neighbours, independent of roster order.
+        Worker NextVisitor(long waiting,int count)
+        {
+            int turn=(Day-1)%count;
+            for(int face=0;face<FaceSlots;face++)
+                if((waiting & (1L<<face))!=0 && turn--==0)
+                    return Workers.Find(w=>w.Face==face);
+            return null;
         }
     }
 }

@@ -46,15 +46,18 @@ namespace Hills
         {
             if(!NeighboursOpen || !InnEvening || DayTick%40!=0 || InnGuestDay==Day || InnGuest!=null) return;
             int free=0;
-            Worker guest=null;
+            long waiting=0;
             for(int i=0;i<Adults;i++)
             {
                 var w=Workers[i];
                 if(!FreeForWalk(w,scheduler)) continue;
                 free++;
-                if(guest==null || w.Face==2) guest=w;
+                waiting|=1L<<w.Face;
             }
-            if(free>=(AtTable ? 2 : 3)) InviteToInn(guest);
+            if(free<(AtTable ? 2 : 3)) return;
+            // Keep Erik's opening visits while the founders are the only pair.
+            InviteToInn(Adults==2 ? Workers.Find(w=>w.Face==2) ?? NextVisitor(waiting,free) :
+                NextVisitor(waiting,free));
         }
 
         void VisitInn(Worker w)
@@ -104,14 +107,7 @@ namespace Hills
             {
                 var w=SeatedGuest;
                 if(w==null || w.InnTalkDay!=Day) return "";
-                bool again=w.InnTalks>1;
-                return (w.Face%4) switch
-                {
-                    0 => again ? "I took that pine trail again. This time I saw two fawns." : "I found a deer trail under the pines.",
-                    1 => again ? "Remember that sour loaf? A slower rise did the trick." : "My last loaf was too sour. I might try a slower rise.",
-                    2 => again ? "That little boat I told you about? She floats!" : "I’m carving a little boat from a scrap of pine.",
-                    _ => again ? "The mint I told you about has taken over the garden." : "I planted a sprig of mint beside the beans."
-                };
+                return ConversationWith(w);
             }
         }
 
