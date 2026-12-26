@@ -156,28 +156,22 @@ namespace Hills
                 case 5:
                     CheckMeters(true);
                     UpdateMusic(FadeSeconds,true,true);
-                    if(!dangerTheme.loop || !dangerTheme.isPlaying || dangerTheme.volume<=0 ||
-                        tune.volume>0 || town.Health!=100) throw new Exception("Danger before injury");
+                    if(playingDanger || tune.volume<=0 || town.Health!=100)
+                        throw new Exception("Exhaustion warns without fight music");
                     Shot("Risk");
                     break;
                 case 6:
                     var song=tune.clip;
                     if(!town.EatSnack()) throw new Exception("Eat in time");
-                    UpdateMusic(.5f,true,true);
-                    if(tune.volume<=0 || dangerTheme.volume<=0) throw new Exception("Danger fade");
                     UpdateMusic(FadeSeconds,true,true);
-                    if(tune.clip!=song || dangerTheme.isPlaying) throw new Exception("Return to same song");
+                    if(tune.clip!=song || playingDanger) throw new Exception("Keep the ordinary score");
                     CheckMeters(false);
                     break;
                 case 7:
                     town.Energy=0;
-                    UpdateMusic(FadeSeconds,true,true);
                     UpdateMusic(1,true,false);
-                    if(dangerTheme.isPlaying) throw new Exception("Mute danger");
                     UpdateMusic(FadeSeconds,true,true);
-                    if(!dangerTheme.isPlaying) throw new Exception("Resume danger");
-                    UpdateMusic(FadeSeconds,false,true);
-                    if(dangerTheme.isPlaying || !tune.loop || tune.volume<=0) throw new Exception("Title music");
+                    if(playingDanger || tune.volume<=0) throw new Exception("Ordinary music on re-enable");
                     town.Energy=20;
                     break;
             }

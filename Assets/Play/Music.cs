@@ -72,8 +72,11 @@ namespace Hills
             openingBell.Play();
         }
 
-        float MixDanger(float dt,bool danger)
+        float MixDanger(float dt,TrollCave cave)
         {
+            bool danger=cave?.Danger==true;
+            // Fade between rooms, but never carry combat music out of the dungeon.
+            if(cave?.Active!=true) dangerBlend=0;
             if(danger && !dangerTheme)
             {
                 dangerTheme=MusicVoice();
@@ -127,8 +130,7 @@ namespace Hills
                 heardTune=true;
                 blend=Mathf.Min(1,blend+dt/FadeSeconds);
             }
-            bool danger=village && town!=null && (town.Cave.Danger || town.GuidingHero && town.OutdoorDanger);
-            float level=MixDanger(dt,danger);
+            float level=MixDanger(dt,village ? town?.Cave : null);
             tune.volume=level*Mathf.Sqrt(blend);
             outgoing.volume=previousLevel*level*Mathf.Sqrt(1-blend);
             if(blend>=1 && outgoing.clip)
