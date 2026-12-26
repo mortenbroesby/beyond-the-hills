@@ -131,7 +131,10 @@ namespace Hills
         {
             var keeper=new ResidentRig(face,appearance ?? name);
             keeper.Pose(0,0,Good.None,0);
-            var host=Draw(name,Keep(keeper.Skin),figureKnit,house).transform;
+            var host=Draw(name,Keep(keeper.Skin),figureKnit).transform;
+            if((name=="Signe" || name=="Nils" || name=="Edda") && !hosts.ContainsKey(name))
+                hosts[name]=CapturePortrait(host.gameObject,keeper);
+            host.SetParent(house,false);
             host.localPosition=new Vector3(-.72f,0,-1.23f);
             host.localRotation=Quaternion.Euler(0,150,0);
             return host;

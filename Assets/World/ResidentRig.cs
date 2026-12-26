@@ -23,7 +23,7 @@ namespace Hills
         internal Vector3 Grip {get; private set;}
 
         const int Head=(int)Bone.Head;
-        static readonly Color Boot=Tint(0x583929), Ivory=Tint(0xead8b8), HeartThread=Tint(0xae8761);
+        readonly Traveller traveller;
         readonly float stature, waist, shoulders;
         internal float Stature => stature;
         readonly Vector3 headScale;
@@ -40,74 +40,6 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        // A stack of elliptical rings. Each ring has its own radius and dye.
-        void Form(int bone,Vector3 centre,params (float y,float x,float z,Color dye)[] rings)
-        {
-            // Spend the vertices on silhouettes rather than buttons or stitches.
-            float radius=0;
-            foreach(var ring in rings) radius=Max(radius,Max(ring.x,ring.z));
-            int sides=radius>=.1f ? 24 : radius>=.05f ? 16 : radius>=.02f ? 10 : 6;
-            for(int j=0;j<rings.Length;j++)
-            {
-                var r=rings[j];
-                int start=rest.Count;
-                for(int i=0;i<sides;i++)
-                {
-                    float angle=2*PI*i/sides;
-                    rest.Add(centre+new Vector3(r.x*Sin(angle),r.y,r.z*Cos(angle)));
-                    bones.Add(bone);
-                    colours.Add(r.dye);
-                }
-                if(j>0) JoinRing(start,sides);
-            }
-        }
-
-        void JoinRing(int start,int sides)
-        {
-            for(int i=0;i<sides;i++)
-            {
-                int a=start+i,b=start+(i+1)%sides;
-                indices.Add(a-sides); indices.Add(b-sides); indices.Add(a);
-                indices.Add(a); indices.Add(b-sides); indices.Add(b);
-            }
-        }
-
-        void Oval(int bone,float x,float y,float z,float w,float h,float d,Color colour)
-        {
-            var centre=new Vector3(x,y,z);
-            if(w>.048f || h>.055f)
-                Form(bone,centre,(-h,0,0,colour),(-h*.924f,w*.383f,d*.383f,colour),
-                    (-h*.707f,w*.707f,d*.707f,colour),(-h*.383f,w*.924f,d*.924f,colour),
-                    (0,w,d,colour),(h*.383f,w*.924f,d*.924f,colour),
-                    (h*.707f,w*.707f,d*.707f,colour),(h*.924f,w*.383f,d*.383f,colour),(h,0,0,colour));
-            else
-                Form(bone,centre,(-h,0,0,colour),(-h*.68f,w*.76f,d*.76f,colour),
-                    (0,w,d,colour),(h*.68f,w*.76f,d*.76f,colour),(h,0,0,colour));
-        }
-
-        // Carry the cross-section along a curved strand without twisting it.
-        void Cord(int bone,Color dye,float width,params Vector3[] path)
-        {
-            var normal=Vector3.forward;
-            for(int j=0;j<path.Length;j++)
-            {
-                var tangent=(path[Min(j+1,path.Length-1)]-path[Max(0,j-1)]).normalized;
-                normal=Vector3.ProjectOnPlane(normal,tangent).normalized;
-                if(normal.sqrMagnitude<.5f) normal=Vector3.Cross(tangent,Vector3.up).normalized;
-                var side=Vector3.Cross(tangent,normal);
-                int start=rest.Count;
-                float r=j==0 || j==path.Length-1 ? width*.57f : width;
-                for(int i=0;i<6;i++)
-                {
-                    float a=PI*i/3;
-                    rest.Add(path[j]+r*(Sin(a)*side+Cos(a)*normal));
-                    bones.Add(bone);
-                    colours.Add(dye);
-                }
-                if(j>0) JoinRing(start,6);
-            }
-        }
-
         internal ResidentRig(int face,string name)
         {
             // A slot follows the person through work and housing. Their name
@@ -119,9 +51,14 @@ namespace Hills
             shoulders=design.shoulders;
             // Keep the approved kerchief silhouette. Give uncovered faces a fuller crown.
             headScale=template==0 || template==7 || template==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
+            if(face==Worker.HeroFace)
+            {
+                traveller=new Traveller();
+                Skin=traveller.Skin;
+                return;
+            }
             blends=ReadSkin(design.asset,variant);
             bind=BindSkin();
-            if(face==Worker.HeroFace) TravellingGear(Tint(0x582e20));
             posed=new Vector3[rest.Count];
             Skin=new Mesh {name=name};
             Skin.MarkDynamic();
@@ -194,18 +131,12 @@ namespace Hills
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);
             }
-            PoseSkin(torso,gaze);
-            if(cloakEnd>0)
+            if(traveller!=null)
             {
-                // Leave the shoulders pinned. The lower folds lag behind the hips.
-                float sweep=Sin(2*PI*cycle-.7f)*weight;
-                for(int i=cloakStart;i<cloakEnd;i++)
-                {
-                    float fall=InverseLerp(.8f,.28f,rest[i].y);
-                    float drag=fall*fall;
-                    posed[i]+=new Vector3(.052f*sweep,.029f*weight,-.085f*weight)*drag;
-                }
+                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature);
+                return;
             }
+            PoseSkin(torso,gaze);
             Skin.vertices=posed;
             Skin.RecalculateNormals();
             Skin.RecalculateBounds();

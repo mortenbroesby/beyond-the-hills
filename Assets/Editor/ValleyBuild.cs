@@ -13,6 +13,9 @@ public sealed class ValleyImport : AssetPostprocessor
         if (!assetPath.StartsWith("Assets/Resources/")) return;
         var t = (TextureImporter)assetImporter;
         t.textureType = TextureImporterType.Default;
+        // Resident.shader performs display conversion after lighting.
+        if (assetPath=="Assets/Resources/RunaColour.png" || assetPath=="Assets/Resources/RunaRelief.png")
+            t.sRGBTexture=false;
         t.npotScale = TextureImporterNPOTScale.None;
         t.alphaIsTransparency = true;
         t.mipmapEnabled = true;

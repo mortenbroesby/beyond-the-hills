@@ -134,12 +134,11 @@ namespace Hills
                     }
                     break;
                 case InnPage.Door:
-                    Heading("The Lantern Inn");
-                    Body((town.Visits==0 ? "“A traveller! Come warm your hands.”" :
-                        town.Wins>0 ? "“Our Last Stone champion is back!”" :
-                        town.LastTale==Tale.Mill ? "“I can hear that wheel from here, Runa.”" :
-                        "“Welcome back, Runa. The usual seat?”")+
-                        "\nEdda keeps a free bed for travellers.\n\nEvenings from 18:00 until 22:00.");
+                    Speech(x,y+8,"Edda",town.Visits==0 ? "Cold hands? Come in, traveller. There’s always a free bed upstairs." :
+                        town.Wins>0 ? "Our Last Stone champion! I’ve been practising, you know." :
+                        town.LastTale==Tale.Mill ? "I can hear that wheel from here, Runa." :
+                        "Welcome back, Runa. The usual seat?");
+                    Label(x+10,y+113,350,31,"Free beds   ·   Evening table 18:00–22:00",15,true,Gold);
                     if(!town.AtInn)
                     {
                         if(Key(0,"Walk to inn",ready)) WalkFromLetter(town.InnX,town.InnZ+1);
@@ -176,19 +175,26 @@ namespace Hills
                     }
                     break;
                 case InnPage.Table:
-                    Heading("By the lantern");
-                    Body($"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}\n\n"+
-                        (town.TaleDay==0 ? "“What have you seen on the road?”" : TaleReply(town.LastTale)));
+                    Speech(x,y+8,"Edda",town.TaleDay==0 ? "What have you seen on the road, Runa?" : TaleReply(town.LastTale));
+                    Label(x+10,y+113,350,31,$"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}",15,true,Gold);
                     if(Key(0,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone")) innPage=InnPage.Stones;
                     if(Key(1,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story")) innPage=InnPage.Stories;
                     break;
                 case InnPage.Stories:
-                    Heading("A tale for the table");
                     if(town.TaleDay==town.Day)
                     {
-                        Body(TaleReply(town.LastTale)+"\n\nAnother tale tomorrow.");
+                        Speech(x,y+10,"Runa",town.LastTale switch
+                        {
+                            Tale.Mill => "The wheel turned. Nils stood quite still. Then he started singing!",
+                            Tale.Supper => "He offered me half the fish before he even knew my name.",
+                            Tale.Home => "We lifted the last beam and a swallow flew in. Our first neighbour!",
+                            _ => "I chased a light into the mist. By dawn I’d found a whole valley!"
+                        },height:113);
+                        Speech(x,y+130,"Edda",TaleReply(town.LastTale),reply:true,height:110);
+                        Label(x,y+241,370,30,"Another tale tomorrow",15,true,Gold);
                         break;
                     }
+                    Heading("A tale for the table");
                     for(var tale=Tale.Road;tale<=Tale.Home;tale++)
                     {
                         string topic=tale switch
@@ -204,15 +210,15 @@ namespace Hills
                     }
                     break;
                 case InnPage.Stones:
-                    Heading("Last Stone");
                     int left=town.StonesLeft;
                     if(left==0)
                     {
-                        Body(town.EddaTook==0 ? "You took the last stone.\n“Remind me never to play you for money!”" :
-                            $"Edda took the last {town.EddaTook}.\n“Close! Come back tomorrow, Runa.”");
+                        Speech(x,y+8,"Edda",town.EddaTook==0 ? "You took the last stone! Remind me never to play you for money." :
+                            $"I took the last {town.EddaTook}. Close! Come back tomorrow, Runa.");
                         Label(x,y+169,370,44,$"Wins {town.Wins}    ·    Rounds {town.Games}",17,true,Gold);
                         break;
                     }
+                    Heading("Last Stone");
                     Body("Take one, two or three. Edda takes a turn.\nWhoever takes the last stone wins.\n\n"+
                         (town.EddaTook==0 ? "You go first." : $"Edda took {town.EddaTook}. Your turn."));
                     for(int i=0;i<left;i++)

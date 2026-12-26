@@ -45,7 +45,7 @@ namespace Hills
                     }
                     else
                     {
-                        Story("A letter for Nils","“Father, I still wake before dawn, expecting\nto hear your wheel. Let me help.”\nSigne folds the page and waits.");
+                        Speech(x,y+8,"Signe","Father, I still wake before dawn, expecting to hear your wheel. Let me help.");
                         if(!town.AtPost) VisitSigne(0);
                         else if(Key(0,"Take the letter")) town.TakeMillLetter();
                     }
@@ -56,7 +56,7 @@ namespace Hills
                     else if(Key(0,"Give Nils the letter")) town.DeliverMillLetter();
                     break;
                 case MillStage.Search:
-                    Story("The broken spokes","“The rim I can make again. The iron hub?\nYour best chance is the bend upstream.\nLook for spokes sticking out of the mud.”");
+                    Speech(x,y+8,"Nils","The iron hub? Look for spokes in the mud at the bend upstream.");
                     if(!town.AtHub)
                     {
                         if(Key(0,"Follow the river")) Walk(town.PartX-1,town.PartZ);
@@ -95,7 +95,7 @@ namespace Hills
                             town.Mill!=MillStage.Partner ? "“Bring grain and I’ll grind it for your village.”" :
                             town.FlourReady ? "Your flour is ready to carry home." :
                             town.GrindingTicks>1 ? "Your grain is between the stones." : "One grain from your pack makes one flour.";
-                        Story("Nils · The river mill","Water drums on the paddles again.\n"+note+"\n"+(town.MillNews ? "Signe has heard the good news." : "Signe is waiting for news."));
+                        Speech(x,y+8,"Nils",note.Trim('“','”')+(town.MillNews ? "" : " Give Signe my news."));
                         if(!town.MillGift)
                         {
                             if(Key(0,"Take the first sack",room)) town.TakeMillGift();
@@ -119,8 +119,9 @@ namespace Hills
                     }
                     else
                     {
-                        Story(town.AtPost ? "Signe · The trading post" : "The wheel turns again",
-                            town.AtPost && town.MillNews ? "“I heard it this morning, Runa.\nFor the first time since the flood,\nI slept right through the bell.”" :
+                        if(town.AtPost && town.MillNews)
+                            Speech(x,y+8,"Signe","I heard the wheel, Runa. First time since the flood I slept through the bell.");
+                        else Story("The wheel turns again",
                             town.FlourReady ? "Nils has a sack of flour waiting for you." :
                             !town.MillGift ? "Visit Nils to collect your first sack of flour." :
                             town.GrindingTicks>0 ? "Nils is grinding your grain." :

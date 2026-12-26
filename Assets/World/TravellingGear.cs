@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -5,93 +6,108 @@ namespace Hills
 {
     internal sealed partial class ResidentRig
     {
-        int cloakStart,cloakEnd;
-
-        void TravellingGear(Color hair)
+        internal static Material Cloth()
         {
-            const int coat=(int)Bone.Coat;
-            Color wine=Tint(0x922738), scarlet=Tint(0xcb4538), gold=Tint(0xf3bd59);
-            Color saddle=Tint(0x97502b), hide=Tint(0xc87a3d);
+            var cloth=new Material(Resources.Load<Shader>("Resident"));
+            cloth.SetTexture("_RunaColour",Resources.Load<Texture2D>("RunaColour"));
+            cloth.SetTexture("_RunaRelief",Resources.Load<Texture2D>("RunaRelief"));
+            return cloth;
+        }
 
-            // Two faces of the same sweep. Fan the wool behind the heels and
-            // turn its leading edges away from the swing of each arm.
-            cloakStart=rest.Count;
-            const int spans=24;
-            void Row(float y,float width,float edge,float depth,Color dye)
+        // Tools/Runa/bake.mjs samples the approved GLB. Keep a single immutable
+        // copy of the walk (including the cloth solver) across all hero views.
+        sealed class Traveller
+        {
+            sealed class Pattern
             {
-                int start=rest.Count;
-                for(int i=0;i<2*(spans+1);i++)
+                internal readonly Vector3[][] Frames;
+                internal readonly Color32[] Colours;
+                internal readonly Vector4[] UV;
+                internal readonly float[] Arms;
+                internal readonly int[] Triangles;
+                internal readonly Matrix4x4[] Bind=new Matrix4x4[4];
+
+                public Pattern()
                 {
-                    bool lining=i>spans;
-                    float t=(lining ? 2*spans+1-i : i)/(float)spans;
-                    float a=PI*t, fold=Cos(12*a), fall=InverseLerp(.86f,.29f,y);
-                    float z=edge-depth*Sin(a)+(.003f+fall*.011f)*fold+(lining ? .008f : 0);
-                    rest.Add(new Vector3(width*Cos(a),y+fall*fall*(.068f*Abs(Cos(a))+.012f*fold),z));
-                    bones.Add(coat);
-                    colours.Add((lining ? wine*.67f : dye)*(.91f+.09f*fold));
+                    using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Runa").bytes));
+                    int count=input.ReadInt32(),indices=input.ReadInt32(),steps=input.ReadInt32();
+                    Vector3 Point()=>new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*.0001f;
+                    for(int i=0;i<4;i+=2)
+                    {
+                        var shoulder=Point();
+                        var elbow=Point();
+                        var palm=Point();
+                        Bind[i]=Segment(shoulder,elbow).inverse;
+                        Bind[i+1]=Segment(elbow,palm).inverse;
+                    }
+                    Colours=new Color32[count];
+                    UV=new Vector4[count];
+                    Arms=new float[count];
+                    for(int i=0;i<count;i++)
+                    {
+                        float u=input.ReadSingle(),v=input.ReadSingle();
+                        Arms[i]=input.ReadSingle();
+                        Colours[i]=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255);
+                        UV[i]=new Vector4(u,v,input.ReadByte()-1,-1);
+                    }
+                    Triangles=new int[indices];
+                    for(int i=0;i<indices;i++) Triangles[i]=input.ReadUInt16();
+                    Frames=new Vector3[steps+1][];
+                    for(int j=0;j<=steps;j++)
+                    {
+                        Frames[j]=new Vector3[count];
+                        for(int i=0;i<count;i++) Frames[j][i]=Point();
+                    }
                 }
-                if(start>cloakStart) JoinRing(start,2*(spans+1));
-            }
-            Row(.275f,.218f,-.175f,.112f,wine);
-            Row(.287f,.218f,-.174f,.112f,gold);
-            Row(.302f,.217f,-.171f,.111f,gold);
-            Row(.31f,.216f,-.17f,.11f,wine);
-            Row(.355f,.211f,-.16f,.108f,scarlet);
-            Row(.53f,.181f,-.11f,.062f,wine);
-            Row(.69f,.151f,-.074f,.033f,wine);
-            Row(.8f,.155f,-.022f,.075f,scarlet);
-            Row(.838f,.148f,.034f,.126f,scarlet);
-            Row(.874f,.086f,.045f,.118f,wine);
-            cloakEnd=rest.Count;
-
-            // Folded hood, wide mantle and hammered sun clasp.
-            Oval(coat,0,.812f,-.089f,.108f,.088f,.063f,wine);
-            Form(coat,Vector3.zero,(.797f,.085f,.069f,wine),(.815f,.148f,.091f,scarlet),
-                (.828f,.159f,.092f,gold),(.835f,.157f,.093f,scarlet),(.866f,.132f,.084f,scarlet),
-                (.892f,.089f,.073f,wine),(.909f,.075f,.066f,scarlet),(.911f,.056f,.044f,wine));
-            Cord(coat,saddle,.016f,new(-.094f,.856f,.062f),new(-.039f,.81f,.094f),
-                new(.022f,.722f,.078f),new(.084f,.646f,.052f),new(.105f,.586f,.028f));
-            Oval(coat,-.039f,.832f,.098f,.028f,.029f,.011f,gold);
-            Oval(coat,-.039f,.832f,.108f,.014f,.015f,.005f,Tint(0x28645c));
-
-            // Leather hip bag with a contrasting flap and a rolled blanket.
-            Form(coat,new Vector3(.097f,.56f,.049f),(-.082f,.043f,.025f,Boot),
-                (-.073f,.062f,.042f,saddle),(.046f,.06f,.045f,saddle),
-                (.049f,.061f,.047f,hide),(.072f,.053f,.036f,hide));
-            Oval(coat,.102f,.585f,.089f,.052f,.036f,.013f,hide);
-            Oval(coat,.103f,.564f,.102f,.009f,.01f,.005f,gold);
-            Cord(coat,Ivory,.045f,new(-.146f,.711f,-.15f),new(-.138f,.711f,-.15f),
-                new(.138f,.711f,-.15f),new(.146f,.711f,-.15f));
-            for(int side=-1;side<=1;side+=2)
-            {
-                float x=.08f*side;
-                Cord(coat,Boot,.05f,new(x-.014f,.711f,-.15f),new(x-.012f,.711f,-.15f),
-                    new(x+.012f,.711f,-.15f),new(x+.014f,.711f,-.15f));
-                Oval(coat,x,.711f,-.197f,.011f,.009f,.004f,gold);
-                Oval(coat,.145f*side,.711f,-.15f,.006f,.03f,.03f,HeartThread);
             }
 
-            // Plait from the nape over the shoulder, tapering to a brass tie.
-            for(int j=0;j<3;j++)
+            static readonly Pattern pattern=new Pattern();
+            readonly Vector3[] posed=new Vector3[pattern.UV.Length];
+            readonly Matrix4x4[] arms=new Matrix4x4[4];
+            internal readonly Mesh Skin=new Mesh {name="Runa"};
+
+            internal Traveller()
             {
-                var strand=new Vector3[40];
-                for(int i=0;i<strand.Length;i++)
+                Skin.MarkDynamic();
+                Skin.vertices=pattern.Frames[0];
+                Skin.colors32=pattern.Colours;
+                Skin.SetUVs(0,pattern.UV);
+                Skin.triangles=pattern.Triangles;
+            }
+
+            internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
+                bool loaded,float strike,float tend,float lift,float height)
+            {
+                var frames=pattern.Frames;
+                int steps=frames.Length-1;
+                float phase=Repeat(cycle,1)*steps;
+                int frame=FloorToInt(phase);
+                var a=frames[1+frame%steps];
+                var b=frames[1+(frame+1)%steps];
+                var idle=frames[0];
+                for(int j=0;j<4;j++)
+                    arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
+                float reach=loaded ? 1 : Max(strike,tend);
+                for(int i=0;i<posed.Length;i++)
                 {
-                    float t=i/39f, a=10*PI*t+2*PI*j/3;
-                    strand[i]=new Vector3(.053f+.035f*Sin(PI*t)+.012f*Sin(a),
-                        .97f-.287f*t,-.041f+.143f*SmoothStep(0,1,Min(1,t*2.7f))+.008f*Cos(a));
+                    var p=Vector3.Lerp(idle[i],Vector3.Lerp(a[i],b[i],phase-frame),weight);
+                    float arm=pattern.Arms[i];
+                    // Bend the upper body over the work, leaving feet planted.
+                    float bend=Max(Abs(arm)>.1f ? 1 : 0,InverseLerp(.28f,.61f,p.y));
+                    p=Vector3.LerpUnclamped(p,torso.MultiplyPoint3x4(p),bend);
+                    float action=arm>0 ? Max(lift,reach) : reach;
+                    if(action>0 && Abs(arm)>.08f)
+                    {
+                        int j=arm<0 ? 0 : 2;
+                        var target=Vector3.Lerp(arms[j].MultiplyPoint3x4(idle[i]),
+                            arms[j+1].MultiplyPoint3x4(idle[i]),InverseLerp(.28f,.4f,Abs(arm)));
+                        p=Vector3.Lerp(p,target,action*InverseLerp(.08f,.18f,Abs(arm)));
+                    }
+                    posed[i]=p*height;
                 }
-                Cord(coat,Color.Lerp(hair,hide,.18f*j),.011f,strand);
-            }
-            Oval(coat,.053f,.68f,.102f,.022f,.012f,.019f,gold);
-            Oval(coat,.053f,.655f,.102f,.015f,.024f,.013f,hair);
-
-            // Fit the mantle under the new jaw, keeping the hem and bag at hip level.
-            for(int i=cloakStart;i<rest.Count;i++)
-            {
-                var point=rest[i];
-                float upper=SmoothStep(0,1,InverseLerp(.50f,.80f,point.y));
-                rest[i]=new Vector3(point.x*.93f,point.y-.092f*upper,point.z);
+                Skin.vertices=posed;
+                Skin.RecalculateNormals();
+                Skin.RecalculateBounds();
             }
         }
     }

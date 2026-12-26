@@ -105,8 +105,6 @@ namespace Hills
                 if(blend.Weight>0) p=Vector3.LerpUnclamped(p,joints[blend.Other].MultiplyPoint3x4(point),blend.Weight);
                 posed[i]=p*stature;
             }
-            // Runa's travelling gear is rigidly attached to the torso.
-            for(int i=blends.Length;i<posed.Length;i++) posed[i]=torso.MultiplyPoint3x4(rest[i])*stature;
         }
     }
 }

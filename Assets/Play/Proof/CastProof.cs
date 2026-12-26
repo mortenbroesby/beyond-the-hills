@@ -61,7 +61,7 @@ namespace Hills
             const int width=384,height=600;
             var body=new GameObject("Cast study",typeof(MeshFilter),typeof(MeshRenderer));
             var camera=new GameObject("Cast camera").AddComponent<Camera>();
-            var colour=new Material(Resources.Load<Shader>("Resident"));
+            var colour=ResidentRig.Cloth();
             var target=new RenderTexture(width,height,24) { antiAliasing=4 };
             var pixels=new Texture2D(width,height,TextureFormat.RGB24,false);
             var active=RenderTexture.active;

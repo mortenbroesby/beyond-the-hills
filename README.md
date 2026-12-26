@@ -57,7 +57,9 @@ In **Explore as Runa · Alpha**, finish the hall and open **Tools → Inbox → 
 
 ### An evening at the Lantern Inn
 
-[Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Lantern/ReturnToEdda.jpg)
+Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](captures/Dialogue/VillageTale.png) or [landscape](captures/Dialogue/Wide.png). The same character models appear in [Signe’s letter](captures/Dialogue/LetterForNils.png) and [a neighbour’s greeting](captures/Dialogue/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
+
+[Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
 In **Explore as Runa · Alpha**, open **Inbox** under the clock. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 

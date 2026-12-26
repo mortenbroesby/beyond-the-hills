@@ -24,6 +24,42 @@ namespace Hills
             nordic=Resources.Load<Texture2D>("Nordic");
         }
 
+        // Keep speech separate from the controls. The facing portrait alternates
+        // across the page when two people share the same scene.
+        void Speech(float x,float y,string name,string words,Texture face=null,bool reply=false,float height=104)
+        {
+            float size=Min(106,height-6);
+            float left=reply ? x+351-size : x+19;
+            float top=y+(height-size)*.5f;
+            float text=reply ? x+19 : left+size+13;
+            float width=319-size;
+            Box(new Rect(x+10,y,350,height),new Color32(22,43,48,255),12);
+            // The arched frame closes under the shoulders. Crop the extra
+            // headroom in the traveller's portrait and turn both speakers inward.
+            void Arch(float inset,Color colour)
+            {
+                float w=size-2*inset;
+                Box(new Rect(left+inset,top+inset,w,w),colour,w*.5f);
+                Box(new Rect(left+inset,top+size*.5f,w,w*.5f),colour,0);
+            }
+            Arch(0,Brass);
+            Arch(2,new Color32(107,52,40,255));
+            Arch(7,new Color32(210,152,86,255));
+            var portrait=face ? face : world.Speaker(name);
+            float crop=portrait.width*(name=="Runa" ? .105f : .035f);
+            float span=portrait.width-2*crop;
+            Sprite(new Rect(left+2,top+2,size-4,size-4),portrait,
+                new Rect(reply ? crop : crop+span,crop,reply ? span : -span,span));
+            var previous=alignment;
+            alignment=TextAnchor.MiddleLeft;
+            Label(text,y+4,width,27,name,22,true,Gold);
+            Box(new Rect(text,y+33,width-15,1),Brass,0);
+            Box(new Rect(text+width-12,y+31,5,5),Gold,3);
+            Box(new Rect(text+width-4,y+32,3,3),Brass,2);
+            Label(text,y+35,width,height-39,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
+            alignment=previous;
+        }
+
         void Portrait(int index,float x,float y,float size)
         {
             Picture(new Rect(x,y,size,size),world.ResidentPortrait(town.Workers[index].Face));

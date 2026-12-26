@@ -114,7 +114,7 @@ namespace Hills
             bunkMesh=Keep(new BuildingModel().RoomBed(true));
             for(int i=0;i<furniture.Length;i++)
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
-            roomWalker=Draw("Visitor",null,Keep(new Material(Resources.Load<Shader>("Resident"))),interior).transform;
+            roomWalker=Draw("Visitor",null,Keep(ResidentRig.Cloth()),interior).transform;
         }
 
         // Keep only the current shell. Repeated visits never accumulate meshes.

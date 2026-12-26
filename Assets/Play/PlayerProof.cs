@@ -183,12 +183,26 @@ namespace Hills
             {
                 runa.Pose(0,0,Good.None,0);
                 var idle=runa.Skin.vertices;
-                int hem=Array.FindIndex(idle,p=>p.y<.46f && p.z<-.21f);
-                if(hem<0) throw new Exception("Missing travelling cloak");
-                runa.Pose(.25f,1,Good.None,0);
-                if(runa.Skin.vertices[hem].z>=idle[hem].z-.02f) throw new Exception("Cloak stride");
+                var uv=new System.Collections.Generic.List<Vector4>();
+                runa.Skin.GetUVs(0,uv);
+                int hem=-1;
+                for(int i=0;i<idle.Length;i++)
+                    if(uv[i].w<0 && uv[i].z==0 && (hem<0 || idle[i].y<idle[hem].y)) hem=i;
+                if(hem<0 || idle[hem].y<.4f || idle[hem].y>.6f || idle[hem].z>=0 || idle[hem].z<-.18f)
+                    throw new Exception("Travelling cloak fit");
+                float travel=0;
+                for(int i=0;i<8;i++)
+                {
+                    runa.Pose(i/8f,1,Good.None,0);
+                    travel=Mathf.Max(travel,Vector3.Distance(idle[hem],runa.Skin.vertices[hem]));
+                }
+                if(travel<.01f) throw new Exception("Cloak stride");
                 runa.Pose(.25f,1,Good.Log,0);
                 if(runa.Grip.z<.2f || runa.Skin.vertices[hem].z>0) throw new Exception("Traveller load");
+                runa.Pose(0,0,Good.None,1,0,1);
+                var working=runa.Skin.vertices;
+                if(!Array.Exists(working,p=>Vector3.Distance(p,runa.ToolGrip)<.04f))
+                    throw new Exception("Traveller lost tool");
                 runa.Pose(0,0,Good.None,0,1);
                 if(runa.Skin.vertices[hem].y<.1f) throw new Exception("Cloak drags while tending");
                 runa.Pose(0,0,Good.None,0);

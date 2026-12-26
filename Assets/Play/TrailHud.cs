@@ -220,20 +220,20 @@ namespace Hills
                     Label(x,y+124,370,34,town.HallReady ? "Grill at the hall gate for yourself or Signe." : "Finish the hall to use its hearth.",15);
                     break;
                 case TrailPage.Neighbour:
-                    Title("Signe · The trading post");
+                    void Signe(string line) => Speech(x,y+10,"Signe",line,height:151);
                     if(town.SupperShared)
                     {
-                        Body("Thank you, Runa. The traveller ate well.\nCould you carry a letter to my father?\nHis mill fell silent after the flood.");
+                        Signe("He ate every bite, Runa. Even the tail! Will you take a letter to Father? His mill’s been quiet since the flood.");
                         if(Act("Read the letter")) trailPage=TrailPage.Mill;
                     }
                     else if(!town.SupperPromised)
                     {
-                        Body("A traveller came in hungry this morning.\nCould you spare a grilled fish?\n\nTry the river east of here.");
+                        Signe("He says he’s eaten. His stomach says otherwise. Could you grill him a fish? Try the river east of here.");
                         if(Act("I’ll help") && town.AcceptFavour()) CloseTrail();
                     }
                     else
                     {
-                        Body("One grilled fish would do nicely.\nGrill it and bring it here.");
+                        Signe("One grilled fish will do. I’ll keep him talking while you get the fire going.");
                         if(Act("Share grilled fish",town.GrilledFish>0) && town.ShareSupper()) Notice("Supper shared with Signe");
                     }
                     break;

@@ -18,6 +18,7 @@ namespace Hills
         {
             if(step==1)
             {
+                CheckTravellingGear();
                 CheckCast();
                 chosenValley=Valley.Meadow;
                 difficulty=Difficulty.Easy;
