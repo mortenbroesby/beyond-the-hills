@@ -338,9 +338,10 @@ namespace Hills
                         Open(Panel.PersonalMeals);
                         return;
                     }
-                    if(Button(x+168,y,156,"Signe",size:16))
+                    if(Button(x+168,y,156,town.SupperShared ? "Mill story" : "Signe",size:16))
                     {
-                        if(!town.AtPost) VisitPost();
+                        if(town.SupperShared) { trailPage=TrailPage.Mill; Open(Panel.PersonalMeals); }
+                        else if(!town.AtPost) VisitPost();
                         else { trailPage=TrailPage.Neighbour; Open(Panel.PersonalMeals); }
                         return;
                     }

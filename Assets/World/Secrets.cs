@@ -127,8 +127,49 @@ namespace Hills
         Transform post,travellersTable;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
 
+        void PlaceKeeper(Transform house,int face,string name)
+        {
+            var keeper=new ResidentRig(face,name);
+            keeper.Pose(0,0,Good.None,0);
+            var host=Draw(name,Keep(keeper.Skin),figureKnit,house).transform;
+            host.localPosition=new Vector3(-.72f,0,-1.23f);
+            host.localRotation=Quaternion.Euler(0,150,0);
+        }
+
+        Transform meadowMill,meadowWheel,meadowAxle,lostHub;
+
+        void ShowMeadowMill()
+        {
+            if(!meadowMill && town.Known(town.MillX,town.MillZ))
+            {
+                meadowMill=Structure(Kind.Sawmill,town.MillX,town.MillZ,4,flourMill:true);
+                meadowMill.name="Nils's mill";
+                PlaceKeeper(meadowMill,4,"Nils");
+                meadowWheel=meadowMill.Find("Waterwheel");
+                meadowAxle=meadowMill.Find("Axle");
+            }
+            if(meadowWheel && meadowWheel.gameObject.activeSelf!=town.MillRepaired)
+            {
+                meadowWheel.gameObject.SetActive(town.MillRepaired);
+                meadowAxle.gameObject.SetActive(town.MillRepaired);
+            }
+            if(town.PartRecovered)
+            {
+                if(lostHub && lostHub.gameObject.activeSelf) lostHub.gameObject.SetActive(false);
+            }
+            else if(!lostHub && town.Known(town.PartX,town.PartZ))
+            {
+                lostHub=Root("Lost wheel hub",town.PartX,town.PartZ);
+                Shadow(lostHub,.4f);
+                var part=Draw("Broken spokes",Keep(new BuildingModel().Wheel(true)),solidSurface,lostHub).transform;
+                part.localPosition=Vector3.up*.34f;
+                part.localRotation=Quaternion.Euler(0,32,15);
+            }
+        }
+
         void ShowSecrets()
         {
+            if(town.OpenMeadow) ShowMeadowMill();
             if(!post && town.Known(town.PostX,Town.PostZ))
             {
                 int x=town.PostX,z=Town.PostZ;
@@ -145,14 +186,7 @@ namespace Hills
                 post.position=new Vector3(x,high,-z);
                 var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
                 Draw("Trading post",Keep(awning),solidSurface,post);
-                if(town.OpenMeadow)
-                {
-                    var keeper=new ResidentRig(3,"Signe");
-                    keeper.Pose(0,0,Good.None,0);
-                    var host=Draw("Signe",Keep(keeper.Skin),figureKnit,post).transform;
-                    host.localPosition=new Vector3(-.72f,0,-1.23f);
-                    host.localRotation=Quaternion.Euler(0,150,0);
-                }
+                if(town.OpenMeadow) PlaceKeeper(post,3,"Signe");
             }
             if(town.OpenMeadow && post && town.SupperShared && !travellersTable)
             {

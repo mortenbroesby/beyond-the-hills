@@ -342,6 +342,9 @@ namespace Hills
             blockedAccess=!routes.Connected(this,Cell(GateX(x,facing),GateZ(z,facing)),anchor,body);
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
+            if(OpenMeadow && !blockedAccess)
+                blockedAccess=!routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
+                    !PartRecovered && !routes.Connected(this,Cell(PartX,PartZ),anchor,body);
             return !blockedAccess;
         }
 
@@ -491,6 +494,7 @@ namespace Hills
                     w.DeltaZ = w.Z - z;
                 }
                 if(SoloJourney) { HandWork(); StepInvitation(); }
+                if(GrindingTicks>1) GrindingTicks--;
                 EndShift();
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;

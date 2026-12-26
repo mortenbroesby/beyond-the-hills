@@ -46,6 +46,17 @@ Runa starts alone with an axe, one log and three grain. The two choices in [the 
 
 Tap Runa’s portrait to find her on the trail. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
 
+### The miller’s return
+
+[The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [Upstream](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)
+
+In **Explore as Runa · Alpha**, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Mill story** on the trail or **Tools → Mill story** as Runa in the village. You can leave the story at any point to build your own home.
+
+1. Deliver the letter to Nils. Follow the river and lift the wheel hub from the bank. Walking there leaves it untouched.
+2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
+3. Pick up Nils’s first sack of flour and visit Signe to tell her the news. Either can wait.
+4. With a completed hall, agree to mill grain at Nils’s door. At the hall, store your flour and pack one grain. Bring it to the mill and choose **Grind 1 grain**. After eight simulation seconds the sack is ready. It stays there until you have room for it. Bring it to the hall for your bakers.
+
 ### Reading the sky clock
 
 The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.

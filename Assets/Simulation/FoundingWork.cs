@@ -65,7 +65,7 @@ namespace Hills
 
         public string ChopNearestFir()
         {
-            if(!SoloJourney || BuildingStop || !CanArrangePack) return "Finish your current task first";
+            if(!OnFoot) return "Finish your current task first";
             var w=Workers[Player];
             var tree=NearbyFir(Parent(Fine(w.X)),Parent(Fine(w.Z)));
             return tree==null ? "No mature fir in sight. Young firs need time." :

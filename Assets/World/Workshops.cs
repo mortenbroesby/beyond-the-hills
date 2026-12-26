@@ -329,7 +329,7 @@ namespace Hills
             return Join("Mill axle");
         }
 
-        internal Mesh Wheel()
+        internal Mesh Wheel(bool broken=false)
         {
             const int count=24;
             for(int i=0;i<count;i++)
@@ -337,6 +337,14 @@ namespace Hills
                 var r=Quaternion.Euler(360f*i/count,0,0);
                 void Part(float x,float radius,float w,float h,float d,Color c) =>
                     Board(r*new Vector3(x,radius,0),new Vector3(w,h,d),c,r);
+                if(broken)
+                {
+                    // The outer rim is gone. Keep the snapped ends of the spokes.
+                    if(i%3==0)
+                        for(int side=-1;side<=1;side+=2)
+                            Part(side*.185f,.20f,.075f,.23f+Roll()*.12f,.085f,Weather(Heart));
+                    continue;
+                }
                 Part(0,.674f,.47f,.158f,.044f,Weather(Pine));
                 for(int side=-1;side<=1;side+=2)
                 {
@@ -350,7 +358,7 @@ namespace Hills
                 }
             }
             Log(Vector3.left*.29f,Vector3.right*.29f,.15f,Bark,Iron);
-            return Join("Paddle wheel");
+            return Join(broken ? "Broken wheel hub" : "Paddle wheel");
         }
 
         internal Mesh Sails()
