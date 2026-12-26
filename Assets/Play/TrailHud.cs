@@ -127,9 +127,10 @@ namespace Hills
         Vector2Int? resourceCell;
         Plot selectedTree;
 
-        void ClearResource()
+        void ClearWorldChoice()
         {
             if(resourceCell.HasValue && world) world.HideGarden();
+            pickedNeighbour=null;
             selectedTree=null;
             resourceCell=null;
         }
@@ -162,7 +163,7 @@ namespace Hills
             var tree=selectedTree;
             if(!town.CanArrangePack || !town.GuidingHero || !WalkingMode || paused ||
                 (tree!=null ? !town.Trees.Contains(tree) : !town.FishingSpot(cell.x,cell.y)))
-            { ClearResource(); return false; }
+            { ClearWorldChoice(); return false; }
             float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
             HudPanel(x,y,238,162);
             string title=tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
@@ -174,16 +175,16 @@ namespace Hills
             Label(x+49,y+26,184,26,issue ?? (tree==null ? "Nearest known bank" : "1 log to your pack"),14);
             if(Button(x+6,y+55,226,tree==null ? "Fish nearby" : "Cut tree",true,issue==null,16,48))
             {
-                ClearResource();
+                ClearWorldChoice();
                 if(tree!=null) Notice(town.Tend(tree.GX,tree.GZ,PlotKind.Fell,true));
                 else if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
             }
             if(Button(x+6,y+108,122,"Walk here",size:16,h:48))
             {
-                ClearResource();
+                ClearWorldChoice();
                 Notice(town.MoveTo(cell.x,cell.y));
             }
-            if(Button(x+133,y+108,99,"Cancel",size:16,h:48)) ClearResource();
+            if(Button(x+133,y+108,99,"Cancel",size:16,h:48)) ClearWorldChoice();
             return true;
         }
 

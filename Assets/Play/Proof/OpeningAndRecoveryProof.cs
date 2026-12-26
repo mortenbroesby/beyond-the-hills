@@ -824,9 +824,27 @@ namespace Hills
                 Press("Village · Meet your neighbours");
                 Press("Neighbour book");
             }
-            switch(step)
+            if(step==17)
+            {
+                world.Refresh(0,true);
+                Pick(world.WorkerPoint(1));
+                RefreshScreen();
+                if(pickedNeighbour!=town.Workers[1] || town.HasTarget) throw new Exception("Select Erik in the world");
+                Shot("Picked");
+                return ProofAction.Hold;
+            }
+            switch(step-1)
             {
                 case 17:
+                    var erik=town.Workers[1];
+                    var pixel=world.WorkerPoint(1);
+                    GuestAction("Cancel");
+                    if(pickedNeighbour!=null || town.HasTarget) throw new Exception("Dismiss a portrait");
+                    Pick(pixel);
+                    GuestAction("View "+erik.Name);
+                    if(panel!=Panel.Friends || bookIndex!=1 || erik.Talks!=0 || town.HasTarget)
+                        throw new Exception("Inspect without greeting or walking");
+                    GuestAction("Close");
                     town.Suspend(1);
                     town.Suspend(2);
                     town.SetHaulers(0);

@@ -47,7 +47,7 @@ Runa starts alone with an axe, one log and three grain. Open **Actions** to foun
 - **Actions → Found village** previews the hall. Tap clear ground to move it. **Rotate** turns the entrance. Choose **Confirm site**, then **Manage the village** to plan yourself or **Continue as Runa** to have Marta plan. This packs any camp, returns a shelter log and calls the cart. Watch for **Unloading the cart**. The settlers start construction automatically. Both openings leave four planks, three stone and two loaves. Reserve one plank for a woodcutter and three planks and one stone for a sawmill.
 - Tap **Runa** or **Village** to switch roles. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → Village life → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
 
-At the [village door](captures/HybridFjord/Targets/390x844FoundedRest.png), choose **Enter** for the hall or **Meet** for a neighbour. Choose **Say hello** to speak. **Pack** shows all slots. Only occupied quick slots appear on the map and their number keys stay the same.
+At the [village door](captures/HybridFjord/Interaction/390x844NewVillage.png), choose **Enter** for the hall or **Meet** for a neighbour. Choose **Say hello** to speak. **Pack** shows all slots. Only occupied quick slots appear on the map and their number keys stay the same.
 
 After founding, open [Tools](captures/HybridFjord/Drawers/Tools.png) for a single task. Choose [Land and trees](captures/HybridFjord/Drawers/Land.png) for planting firs, felling and decoration, [Village life](captures/HybridFjord/Drawers/Life.png) for meals and visits, or **View and help** for the camera and tutorials. The sickle selects ongoing work. In Village, [Explore and trade](captures/HybridFjord/Drawers/Explore.png) sits under More. The journal stays on Runa’s map.
 
@@ -55,7 +55,7 @@ On the solo trail, use **Actions → Find Runa** to centre the camera. Tap the s
 
 ### Meet your neighbours
 
-As Runa, finish the hall and open **Journal → Letters → Village · Meet your neighbours → Neighbour book**. You can also tap a villager and open the book from their inspection card.
+After raising the hall, tap a villager and choose [**View** beside their portrait](captures/HybridFjord/Interaction/390x844Picked.png). **Cancel** returns to the map. You can also open **Journal → Letters → Village · Meet your neighbours → Neighbour book**.
 
 - [Marta](captures/Friends/Marta.jpg) likes woodland paths at 10:00. [Erik](captures/Friends/Erik.jpg) prefers woodworking at 15:00. Other neighbours enjoy fresh bread or kitchen gardens. The hour is a preference. Work comes first.
 - **Walk over** brings Runa to a resting neighbour. Choose **Say hello** nearby. They remember one conversation with Runa per day. **Follow** moves the camera and leaves Runa where she is.
@@ -68,7 +68,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-As Runa, tap the gold book to open [your journal](captures/HybridFjord/Actions/Journal.png). Choose **Letters** to read your mail before or after founding. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave.
+As Runa, tap the book next to Settings or the village toolbar to open [your journal](captures/HybridFjord/Actions/Journal.png). Choose **Letters** to read your mail before or after founding. The gold badge counts unread letters. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -609,7 +609,7 @@ As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable t
 
 ### Go inside
 
-Runa can enter every finished village building. Stop near an entrance and tap [Enter](captures/HybridFjord/Journal/390x844FoundedRest.png) beside the work tool. When a neighbour is also available, **Meet** opens their page. If several are present, choose a portrait. **Say hello** starts the conversation. Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Steer with the touch stick, WASD or arrow keys, or tap a floorboard. Use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
+Runa can enter every finished village building. Stop near an entrance and tap [Enter](captures/HybridFjord/Interaction/390x844NewVillage.png) beside the work tool. When a neighbour is also available, **Meet** opens their page. If several are present, choose a portrait. **Say hello** starts the conversation. Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Steer with the touch stick, WASD or arrow keys, or tap a floorboard. Use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
 
 Watch an [idle bakery](captures/Interiors/IdleBakery.png) as flour arrives. When the [baker starts work](captures/Interiors/BakerAtWork.png), the oven lights, the rolling pin moves and the name above the controls tells you who is baking. The fire goes out when the batch finishes. Try ordering charcoal at the [kiln](captures/Interiors/KilnAtWork.png) or following a log to the sawmill. Workers cutting trees or tending fields stay outdoors.
 

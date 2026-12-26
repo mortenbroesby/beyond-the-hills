@@ -102,7 +102,7 @@ namespace Hills
             mapHud=null;
             hudLayer?.Clear();
             siteLayer?.Clear();
-            ClearResource();
+            ClearWorldChoice();
             requested=default;
             town=null;
             bridgeAdvice=null;
@@ -155,7 +155,7 @@ namespace Hills
         Panel? breadOrigin;
         void Open(Panel p)
         {
-            ClearResource();
+            ClearWorldChoice();
             skyMenu=false;
             requested=default;
             benefitWorker=null;
@@ -208,7 +208,7 @@ namespace Hills
         void Back()
         {
             if(skyMenu) { skyMenu=false; return; }
-            if(resourceCell.HasValue) { ClearResource(); return; }
+            if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
             if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
@@ -505,7 +505,7 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearResource(); }
+            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
@@ -853,7 +853,7 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
-            ClearResource();
+            ClearWorldChoice();
             if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
                 tool==Tool.Inspect && town.Known(town.InnX,town.InnZ) &&
                 Vector2.Distance(point,world.InnPixel)<Max(20*scale,Screen.height/(2*world.Size)))
@@ -929,7 +929,7 @@ namespace Hills
                 if(Personal && gardenTool==PlotKind.Walk)
                 {
                     Deselect();
-                    if(SelectHarvest(cell,at,point)) return;
+                    if(SelectHarvest(cell,at,point) || PickNeighbour(point)) return;
                     if(PickSecret(point)) return;
                     // Only intercept taps on the building itself. Keep open ground walkable.
                     float reach=Screen.height/(2*world.Size);
