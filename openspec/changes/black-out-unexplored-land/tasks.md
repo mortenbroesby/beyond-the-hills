@@ -3,8 +3,9 @@
 - [x] 3. Update visual references and validate scope. Confirm the web preview.
 
 - [x] 4. Replace the hard cutoff with bounded mist after owner feedback. Check for intermediate tones and pure black beyond.
-- [ ] 5. Widen the outer bank and check fine detail against the first soft pass.
-- [ ] 6. Refresh daylight, wide and night evidence and verify browser rendering.
+- [x] 5. Compare a wider, finer bank. The owner rejected the streaked preview.
+- [ ] 6. Restore the original fog and substitute black only for the distant ridge layer.
+- [ ] 7. Refresh daylight, wide and night evidence and verify browser rendering.
 
 ## Original hard edge evidence
 

@@ -14,6 +14,6 @@ Use signed distance for two smooth transitions. Blend from clear ground to opaqu
 
 The owner clarified that black belongs beyond the mist. A hard edge exposes cell contours and a broad blue gradient recreates the original artifact. Check at a distance and up close, in daylight and after dark. Keep interface elements visible.
 
-## Owner refinement
+## Owner selection after comparing previews
 
-The first soft pass reached black within four walking steps. Extend only the outer falloff to about seven steps, inside the existing ten-step survey margin. Layer finer world-space noise at close zoom and filter subpixel wisps at a distance. Preserve the inner opacity curve so the playable clearing stays the same size.
+Restore the pre-220 mist from 77d841c. The narrow and streaked experiments changed the character of the fog. Keep the original noise, motion, palette, lighting, silhouette haze and opacity. The old shader introduced height and normal based ridges between 3.5 and 8 steps outside discovery. Use the same blend interval to reach black after lighting instead. Retain the unknown-root and weather protection from 220.

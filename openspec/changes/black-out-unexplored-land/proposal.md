@@ -4,7 +4,7 @@ The owner sees a rendering artifact in the blue relief and vapour beyond explore
 
 ## What Changes
 
-Show an opaque mask over unseen terrain. Keep a broader moving mist bank with fine wisps at the edge and confine precipitation to explored land.
+Show an opaque mask over unseen terrain. Keep the original drifting mist and tree haze at the edge. Replace only the distant ridge shading with black.
 
 ## Capabilities
 
