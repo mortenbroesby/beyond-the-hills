@@ -1204,6 +1204,77 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        Worker returningFisher;
+        int previousFish;
+        ProofAction CheckTrout(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                SeedStudy(Study.Practice);
+                if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fishing yard");
+                for(int n=0;n<2000;n++)
+                {
+                    town.Tick(.05f);
+                    returningFisher=town.HutWorker(town.Sites[1]);
+                    if(returningFisher!=null && returningFisher.Catch) break;
+                }
+                if(returningFisher==null || !returningFisher.Catch) throw new Exception("No catch");
+                previousFish=town.Fish;
+            }
+            AdvanceFrame(1f/24);
+            if(!returningFisher.Catch)
+            {
+                if(town.Fish!=previousFish+1) throw new Exception("Missing delivered trout");
+                world.VerifyTrades();
+                world.Focus(-1.5f,-.32f);
+                world.Size=1.05f;
+                Shot("Delivered");
+                return ProofAction.Finish;
+            }
+            if(step==399) throw new Exception("Trout never arrived");
+            if(step%24==0) world.Turn(1,true);
+            world.Focus(returningFisher.FootX,returningFisher.FootZ);
+            world.Size=1.15f;
+            if(step%6==0) Shot($"Work{step:000}");
+            return ProofAction.Hold;
+        }
+
+        int workFinish;
+        bool sawLoad,sawStrike;
+        ProofAction CheckWorkerMotion(int step)
+        {
+            if(step==1)
+            {
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
+            }
+            AdvanceFrame(1f/24);
+            var site=town.Sites[1];
+            float x=-5,z=1;
+            foreach(var w in town.Workers)
+                if(w.SiteIndex==1 && !site.Complete)
+                {
+                    if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
+                    if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
+                    x=w.FootX; z=w.FootZ;
+                    if(step%24==0) Debug.Log($"WORK {step} {x} {z} {w.Task} {w.Cargo} {site.Progress}");
+                    break;
+                }
+            if(site.Complete && workFinish==0) workFinish=step;
+            if(step==719 || workFinish>0 && step>workFinish+12)
+            {
+                if(!site.Complete || !sawLoad || !sawStrike) throw new Exception("Incomplete work replay");
+                return ProofAction.Finish;
+            }
+            world.Focus(x,z);
+            world.Size=1.38f;
+            Shot($"Work{step:000}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckCampFlames(int step)
         {
             if(step<=3) return CheckMeadow(step);

@@ -17,7 +17,9 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run)? previous;
+        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber }
+        internal Quaternion LoadRotation {get; private set;}
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -76,23 +78,30 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
             float wave=Sin(2*PI*cycle)*weight;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-strike*.035f;
+            bool building=hold==Hold.Builder;
+            bool cradle=hold is Hold.Trout or Hold.Timber;
+            float brace=building ? lift : 0;
+            float settle=cradle ? weight*Sin(4*PI*cycle-1.6f) : 0;
             // Drop the hips over planted boots, then fold towards the bed.
-            var shift=new Vector3(.018f*wave,rise-.166f*tend,-.046f*tend);
+            var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*tend-.032f*brace,-.046f*tend-.025f*brace);
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((loaded ? 7 : 0)+run*10+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
+                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+strike*16+46*tend+brace*10,
+                    loaded ? wave*3 : wave*8+brace*(18-24*strike),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
             joints[(int)Bone.Coat]=torso;
-            var gaze=Quaternion.Euler(strike*12-6+52*tend,wave*3,0);
+            var gaze=Quaternion.Euler(strike*12-6+52*tend+brace*19,wave*3,0);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
+            LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
+            if(cradle) handle+=new Vector3(-wave*.014f,.04f+.012f*settle,.012f);
             Grip=handle*stature;
             Belt=torso.MultiplyPoint3x4(new Vector3(.078f*waist,.569f,0))*stature;
             for(int side=0;side<2;side++)
@@ -101,7 +110,7 @@ namespace Hills
                 int leg=(int)Bone.LThigh+side*6,arm=leg+3;
                 float phase=Repeat(cycle+side*.5f,1);
                 var step=ValleyWorld.WalkingRig.Foot(phase)*weight;
-                var boot=new Vector3(s*.053f,step.y,step.x);
+                var boot=new Vector3(s*.053f,step.y,step.x-s*.078f*brace);
                 var hip=shift+new Vector3(s*.046f,.556f,0);
                 float roll=ValleyWorld.WalkingRig.BootRoll(phase,weight);
                 var contact=Vector3.forward*(roll>0 ? -.056f : .112f);
@@ -117,17 +126,40 @@ namespace Hills
                 var hand=cargo==Good.Bread ? handle+new Vector3(s*.127f,-.087f,.015f)
                     : loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
                     : shoulder+new Vector3(s*(.026f+(waist-1)*.056f),-.337f+strike*.17f,.032f-step.x*.87f+strike*.24f);
+                // Both palms follow the same rigid object, even on smaller villagers.
+                if(cradle)
+                {
+                    var support=hold==Hold.Trout ? new Vector3(s*.105f,s<0 ? -.059f : -.038f,0)
+                        : new Vector3(s*.174f,cargo==Good.Plank ? -.056f : -.098f,0);
+                    hand=handle+LoadRotation*support/stature;
+                }
+                if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
+                if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
                 if(side==1)
                 {
                     var raised=shoulder+new Vector3(.085f,.21f,.197f);
                     var impact=shoulder+new Vector3(.042f,-.21f,.311f);
-                    hand=Vector3.Lerp(hand,Vector3.Lerp(raised,impact,strike),lift);
+                    if(building)
+                    {
+                        // Sweep out in an arc and land the face on the peg at 90 degrees.
+                        raised=shoulder+new Vector3(.118f,.216f,.093f);
+                        impact=new Vector3(.138f,.438f,.442f)+new Vector3(0,.063f,-.172f)/stature;
+                    }
+                    var arc=Vector3.Lerp(raised,impact,strike);
+                    if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
+                    hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
+                if(cradle || building || hold==Hold.Cart)
+                {
+                    var span=hand-shoulder;
+                    var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
+                    elbow=(shoulder+hand)*.5f+pole*Sqrt(Max(.0004f,.21f*.21f-span.sqrMagnitude*.25f));
+                }
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);

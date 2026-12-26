@@ -24,11 +24,19 @@ namespace Hills
                     colors.Add(color);
                 }
             }
-            int sides=round ? 12 : 4;
+            // Chamfered edges and alternating strips of heartwood on the cut plank.
+            int sides=round ? 12 : 16;
             Vector3 Rim(int i)
             {
                 float angle=(i%sides+.5f)*2*PI/sides;
-                return new Vector3(0,Cos(angle)*(round ? .103f : .07f),Sin(angle)*(round ? .103f : .14f));
+                if(round) return new Vector3(0,Cos(angle)*.103f,Sin(angle)*.103f);
+                var edge=(i%8) switch {
+                    0 => new Vector3(0,.05f,-.09f), 1 => new Vector3(0,.05f,-.032f),
+                    2 => new Vector3(0,.05f,-.026f), 3 => new Vector3(0,.05f,.046f),
+                    4 => new Vector3(0,.05f,.09f), 5 => new Vector3(0,.04f,.10f),
+                    6 => new Vector3(0,.009f,.10f), _ => new Vector3(0,-.04f,.10f)
+                };
+                return i%16<8 ? edge : -edge;
             }
             var end=Vector3.right*(round ? .33f : .36f);
             var cut=new Color(1,.79f,.49f);
@@ -36,7 +44,7 @@ namespace Hills
             {
                 var a=Rim(i);
                 var b=Rim(i+1);
-                var wood=round ? new Color(.56f,.31f,.16f)*(i%2==0 ? 1 : .86f) : new Color(.95f,.71f,.4f);
+                var wood=round ? new Color(.56f,.31f,.16f)*(i%2==0 ? 1 : .86f) : new Color(.95f,.71f,.4f)*(i%8==1 ? .75f : i%2==0 ? 1 : .9f);
                 Triangle(a-end,b-end,b+end,wood);
                 Triangle(a-end,b+end,a+end,wood);
                 Triangle(end,end+a,end+b,cut);

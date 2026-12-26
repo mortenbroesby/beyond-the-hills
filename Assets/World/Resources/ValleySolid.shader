@@ -9,7 +9,7 @@ Shader "Valley/Solid" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float4 _Origin;
+ float4 _Origin, _BuildPlane;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
  float _Lamps, _Hall, _Inn, _HallPlan, _Firelight;
@@ -42,6 +42,7 @@ Shader "Valley/Solid" {
     sight.y+=_Inn*.30*smoothstep(.35,.68,sight.y);
     openView(i.position.xy,sight,i.bed,_Hall);
     // Screen-door transparency keeps the preview depth-tested against the terrain.
+    clip(dot(_BuildPlane,float4(i.localPos,1)));
     if(_HallPlan>.5) clip(frac(dot(floor(i.position.xy),float2(.5,.25)))-.2);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
@@ -114,17 +115,18 @@ Shader "Valley/Solid" {
  #pragma vertex project
  #pragma fragment shade
  #include "Valley.cginc"
- float4 _Origin;
+ float4 _Origin, _BuildPlane;
  float4 _Sun;
  float _PivotHeight;
- float4 project(appdata_base v):SV_POSITION {
+ float4 project(appdata_base v,out float visible:TEXCOORD0):SV_POSITION {
+    visible=dot(_BuildPlane,v.vertex);
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
     float ground=unity_ObjectToWorld._m13-_PivotHeight;
     world.xz+=float2(.72,.28)*(world.y-ground)*_Sun.y*1.65;
     world.y=ground+.014;
     return UnityWorldToClipPos(world);
  }
- float4 shade():SV_Target { return float4(displayColor(float3(.10,.15,.13)),_Sun.z); }
+ float4 shade(float visible:TEXCOORD0):SV_Target { clip(visible); return float4(displayColor(float3(.10,.15,.13)),_Sun.z); }
  ENDCG
  }
  }

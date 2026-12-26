@@ -554,6 +554,7 @@ namespace Hills
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
                 stages.RemoveAt(last);
+                assembly.RemoveAt(last);
                 fields.RemoveAt(last);
                 cranks.RemoveAt(last);
             }
@@ -580,16 +581,18 @@ namespace Hills
                 {
                     if (stages[i]==appearance && houses[i].position==Ground(x,z))
                     {
+                        if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                         continue;
                     }
                     houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
-                else { houses.Add(null); fields.Add(null); stages.Add(default); cranks.Add(0); }
+                else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
                 houses[i]=town.SoloJourney ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
+                BeginAssembly(i,site);
                 cranks[i]=0;
                 Outfit(houses[i],site);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;

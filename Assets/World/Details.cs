@@ -214,7 +214,7 @@ namespace Hills
                 if(kind==Kind.Hall)
                 {
                     mesh=trout;
-                    at=new Vector3((n%2-.5f)*.42f,.504f,.19f*(n/2)-.09f);
+                    at=new Vector3((n%2-.5f)*.42f,.402f,.19f*(n/2)-.09f);
                 }
                 else if(kind==Kind.Sawmill)
                 {
@@ -228,6 +228,7 @@ namespace Hills
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
+                if(kind==Kind.Hall) item.localRotation=Quaternion.Euler(90,0,0);
                 if(kind==Kind.Sawmill)
                     item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.59f,1,1);
                 item.localPosition=at;
