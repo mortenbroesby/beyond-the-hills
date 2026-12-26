@@ -1,0 +1,5 @@
+- [ ] 1. Check resident steering and door and conversation actions. Anchor the gauges and unify nearby controls.
+- [ ] 2. Verify and implement purpose groups, full construction list, research return and road access.
+- [ ] 3. Verify and implement personal skills and connected school progression including craft selection.
+- [ ] 4. Verify and implement guided power planning with network-specific reporting.
+- [ ] 5. Exercise the journeys in Mac player on desktop and both phone layouts, inspect captures, update guidance and record outstanding device checks.
