@@ -9,5 +9,7 @@ Unity 6000.3.31f1, ValleyBuild.Mac. Ran the standalone player with `-valleyScena
 Physical phone and WebGL rendering remain unverified. Check spark readability and frame cost there before deciding whether to tune further.
 
 ## 3. Calm the outdoor fire
-- [ ] 3.1 Expose the ember bed, lower the flames and soften outdoor light and sparks.
-- [ ] 3.2 Compare player captures, verify stillness and check the workshop boundary.
+- [x] 3.1 Expose the ember bed, lower the flames and soften outdoor light and sparks.
+- [x] 3.2 Compare player captures, verify stillness and check the workshop boundary.
+
+Repeated `camp-flames`, `dock` and `interior-work` on Mac at the sizes above. All passed. Coals remain visible at four bearings and at normal zoom. All 40 moving frames were distinct. The four stills matched each other and the bakery frame matched the previous build byte for byte. The updated clip compares the first animated fire on the left with the quieter fire on the right. Device and WebGL checks remain open.

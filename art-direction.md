@@ -156,7 +156,7 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 
 Leave room on the plinth for [incoming logs](captures/Interiors/MillLog.png) beside the saw. Use the same meshes as the carriers. A high board with red trim holds inputs. A lower board with slate trim holds [finished planks](captures/Interiors/MillBoards.png). Both stay on the station when the walls cut away.
 
-At a [cooking stop](captures/Hearth/CookingStop.png) or shelter, keep the heart of the fire low over the wood. Let separate tips curl upward and a few sparks fade above them. At [night](captures/Hearth/Night.png) warm the inward faces of the stones and the nearest grass. The [motion comparison](captures/Hearth/Comparison.mp4) shows the former fire on the left and the current one on the right. Confine workshop flames to the opening.
+At a [cooking stop](captures/Hearth/CookingStop.png) or shelter, keep the red and amber coals visible between the logs. Let low flames curl slowly over them and a few sparks fade inside the ring. At [night](captures/Hearth/Night.png) warm the inward faces of the stones and the nearest grass. The [motion comparison](captures/Hearth/Comparison.mp4) shows the former fire on the left and the current one on the right. Confine workshop flames to the opening.
 
 Inside a working room, leave space on the plinth for the actual worker. Use the same clothes and face as outdoors. Keep the [oven cold](captures/Interiors/IdleBakery.png) between batches. During [baking](captures/Hearth/Baker.png) the moving pin and fire share the village clock. With reduced motion, keep the worker, fire and name visible in a steady pose.
 

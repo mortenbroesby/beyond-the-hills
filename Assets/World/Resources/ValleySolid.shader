@@ -90,9 +90,11 @@ Shader "Valley/Solid" {
         c+=float3(.88,.34,.075)*bounce*_Firelight;
         // The three parallel logs meet along the hottest seams.
         if(abs(p.x)<.196 && abs(p.z)<.132) {
-            float seam=abs(abs(p.z)-.042);
-            float coal=(1-smoothstep(.002,.025,seam))*smoothstep(.24,.62,weather*2);
-            c+=float3(1,.27,.012)*coal*_Firelight;
+            float seam=1-smoothstep(.015,.046,abs(abs(p.z)-.042));
+            float pulse=.5+.5*sin(_Clock*2.1+42*p.x+26*p.z);
+            float heat=seam*smoothstep(.08,.14,p.y)*(.52+.3*pulse+.6*valleyNoise(p.xz*73));
+            float3 coal=lerp(float3(.82,.055,.006),float3(1,.67,.09),smoothstep(.79,1.34,heat));
+            c=lerp(c,coal,smoothstep(.24,.93,heat));
         }
     }
     float survey=tex2D(_Survey,i.root).r;
