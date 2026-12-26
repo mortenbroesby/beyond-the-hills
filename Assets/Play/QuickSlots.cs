@@ -125,7 +125,7 @@ namespace Hills
             var hit=new Rect(x,y,width,narrow ? 58 : 64);
             Icon(x+width/2-17,y+1,34,icon);
             Label(x,y+34,width,22,title,14,true,Cream);
-            return ActionAt(hit);
+            return ActionAt(hit,title);
         }
     }
 }

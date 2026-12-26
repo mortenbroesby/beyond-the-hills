@@ -12,7 +12,13 @@ namespace Hills
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         float scale,W,H;
         bool narrow => W<730;
-        bool orders;
+        enum Drawer { Closed, Root, Land, Life, Explore, View }
+        Drawer drawer;
+        bool orders
+        {
+            get => drawer!=Drawer.Closed;
+            set => drawer=value ? Drawer.Root : Drawer.Closed;
+        }
         readonly List<Rect> zones=new List<Rect>();
         void LoadArt()
         {
@@ -356,88 +362,129 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? (town.FoundedVillage && town.GuidingHero ? 454 : 404) : 266,y=H-height-38;
+            bool resident=Personal, home=resident && town.FoundedVillage && town.GuidingHero;
+            bool root=drawer==Drawer.Root;
+            float height=drawer switch {
+                Drawer.Root=>resident ? 392 : 314,
+                Drawer.Land=>230, Drawer.Life=>home ? 230 : 176, _=>176
+            };
+            float x=narrow ? (W-328)/2 : W-348,y=H-height-17;
             HudPanel(x-8,y-5,344,height+12,49);
-            if(Personal) Portrait(town.Controlled,x+8,y,44);
-            else Emblem(x+8,y,44,7);
-            Label(x+52,y,224,45,Personal ? town.Workers[town.Controlled].Name+"’s tools" : "Village services",21,true,Gold);
-            if(Dismiss(new Rect(x+280,y,44,44))) { orders=false; return; }
-            y+=46;
-            if(Personal)
+            string title=drawer switch {
+                Drawer.Land=>"Land and trees", Drawer.Life=>"Village life",
+                Drawer.Explore=>"Explore and trade", Drawer.View=>"View and help",
+                _=>resident ? town.Workers[town.Controlled].Name+"’s tools" : "Village services"
+            };
+            if(resident) Portrait(town.Controlled,x+8,y,44);
+            else Emblem(x+8,y,44,13);
+            Label(x+52,y,root ? 224 : 195,45,title,20,true,Gold);
+            if(root)
             {
-                void ToolSlot(int slot,PlotKind kind)
+                if(Dismiss(new Rect(x+280,y,44,44))) { orders=false; return; }
+            }
+            else if(Button(x+248,y,78,"Back",size:16)) { drawer=Drawer.Root; return; }
+            y+=52;
+            void ToolSlot(int slot,PlotKind kind)
+            {
+                if(Command(x+slot%4*82,y+slot/4*70,GardenIcons[(int)kind],GardenTools[(int)kind],kind)) Choose(kind);
+            }
+            bool Key(int row,int column,string name) => Button(x+4+column*164,y+row*54,156,name,size:16,h:49);
+            bool Group(int row,Drawer next,int icon,string name,string hint)
+            {
+                var r=new Rect(x+4,y+row*66,320,61);
+                Box(r,r.Contains(pointer) ? Moss : Pine,13);
+                Emblem(x+10,r.y+9,42,icon);
+                var old=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+60,r.y+4,241,26,name,18,true,Gold);
+                Label(x+60,r.y+29,241,26,hint,15);
+                alignment=old;
+                Label(x+292,r.y,30,61,"›",24,true,Gold);
+                if(!ActionAt(r,name)) return false;
+                drawer=next;
+                return true;
+            }
+            if(drawer==Drawer.Land)
+            {
+                ToolSlot(0,PlotKind.Sapling);
+                ToolSlot(1,PlotKind.Fell);
+                ToolSlot(2,PlotKind.Flowers);
+                ToolSlot(3,PlotKind.Fence);
+                ToolSlot(4,PlotKind.Stone);
+                ToolSlot(5,PlotKind.Clear);
+                Label(x+165,y+73,162,60,"Choose a tool, then preview a spot.",15);
+                return;
+            }
+            if(drawer==Drawer.View)
+            {
+                if(Key(0,0,resident ? "Find me" : "Home"))
                 {
-                    if(Command(x+slot%4*82,y+slot/4*70,GardenIcons[(int)kind],GardenTools[(int)kind],kind))
-                        Choose(kind);
+                    if(!resident) Centre();
+                    else { framingResident=true; zoom=PersonalZoom; Choose(PlotKind.Walk); }
+                    return;
                 }
+                if(Key(0,1,"Tutorials")) { Open(Panel.Tutorials); return; }
+                if(ZoomKey(x,y+60,false)) Magnify(.8f);
+                Label(x+64,y+60,200,44,"Zoom",17,true,Gold);
+                if(ZoomKey(x+268,y+60,true)) Magnify(1.25f);
+                return;
+            }
+            if(drawer==Drawer.Explore)
+            {
+                if(Key(0,0,"Adventure map")) { OpenAtlas(); return; }
+                if(Key(0,1,"Trading post")) { ShowPost(); return; }
+                Label(x+4,y+55,320,54,"Scout the far bank or check market prices.",16);
+                return;
+            }
+            if(drawer==Drawer.Life)
+            {
+                if(Key(0,0,"Daily life")) { Open(Panel.Daily); return; }
+                if(!resident)
+                {
+                    if(Key(0,1,"Buildings")) { Open(Panel.Buildings); return; }
+                    if(Button(x+4,y+55,320,"Decorate",size:16,h:49)) DecorateMode();
+                    return;
+                }
+                if(Key(0,1,"Mayor")) { Open(Panel.Mayor); return; }
+                if(Key(1,0,"Trading post")) { ShowPost(); return; }
+                if(home)
+                {
+                    if(Key(1,1,"Lantern Inn")) { ShowInnPage(InnPage.Door); return; }
+                    if(Key(2,0,"My supper")) { trailPage=TrailPage.Table; Open(Panel.PersonalMeals); return; }
+                    if(Key(2,1,"Journal")) ShowInnPage(InnPage.Journal);
+                }
+                else if(Key(1,1,"Rumours")) ReadRumour();
+                return;
+            }
+            if(resident)
+            {
                 ToolSlot(0,PlotKind.Walk);
-                if(Command(x+82,y,12,"Gather"))
-                {
-                    var patch=town.Finds.Find(f=>town.Known(f.X,f.Z) && !town.AcrossRiver(f.X,f.Z));
-                    if(patch==null) Choose(PlotKind.Gather);
-                    else PreviewSeeds(patch);
-                }
-                if(Command(x+164,y,5,"Sow")) SuggestPlot();
+                if(Command(x+82,y,12,"Gather")) { SeedChoice(PlotKind.Gather); return; }
+                if(Command(x+164,y,5,"Sow")) { SuggestPlot(); return; }
                 ToolSlot(3,PlotKind.Harvest);
-                ToolSlot(4,PlotKind.Sapling);
-                ToolSlot(5,PlotKind.Fell);
-                ToolSlot(6,PlotKind.Flowers);
-                ToolSlot(7,PlotKind.Fence);
-                ToolSlot(8,PlotKind.Stone);
-                ToolSlot(9,PlotKind.Clear);
-                if(Command(x+164,y+140,11,"Daily life")) Open(Panel.Daily);
-                if(Command(x+246,y+140,2,"Find me"))
-                {
-                    framingResident=true;
-                    zoom=PersonalZoom;
-                    Choose(PlotKind.Walk);
-                }
-                y+=210;
                 var fisher=town.Workers[town.Controlled];
                 bool casting=fisher.Task==Work.Fishing;
-                if(Button(x+168,y,156,"Trading post",size:16)) { ShowPost(); return; }
-                if(Button(x+4,y,156,casting ? "Cancel fishing" : $"Fish  ·  Skill {fisher.FishingSkill}/3",size:16))
+                if(Button(x+4,y+72,320,casting ? "Cancel fishing" : $"Fish once  ·  Skill {fisher.FishingSkill}/3",size:16,h:47))
                 {
                     if(casting) town.StopFishing();
                     else if(town.FishFromShore()) Choose(PlotKind.Walk);
                     else Notice(fisher.Task==Work.Manual ? "Explore closer to a riverbank" : "Finish delivery first");
                     orders=false;
+                    return;
                 }
-                y+=50;
-                if(town.FoundedVillage && town.GuidingHero)
-                {
-                    if(Button(x+4,y,156,"My supper",size:16))
-                    {
-                        trailPage=TrailPage.Table;
-                        Open(Panel.PersonalMeals);
-                        return;
-                    }
-                    if(Button(x+168,y,156,"Lantern Inn",size:16)) { ShowInnPage(InnPage.Door); return; }
-                    y+=50;
-                }
+                y+=129;
+                if(Group(0,Drawer.Land,5,"Land and trees","Plant, cut, decorate or clear")) return;
+                if(Group(1,Drawer.Life,13,"Village life",home ? "Meals, visits, trade and mayor" : "Trade, neighbours and mayor")) return;
             }
             else
             {
-                if(Command(x,y,13,"Buildings")) Open(Panel.Buildings);
-                if(Command(x+82,y,8,"Decorate")) DecorateMode();
-                if(Command(x+164,y,7,"Home")) Centre();
-                if(Command(x+246,y,2,"Daily life")) Open(Panel.Daily);
-                y+=70;
-                if(Button(x+4,y,156,"Adventure map",size:16)) { OpenAtlas(); return; }
-                if(Button(x+168,y,156,"Trading post",size:16)) { ShowPost(); return; }
-                y+=50;
+                if(Key(0,0,"Research")) { OpenKnowledge(); return; }
+                if(Key(0,1,"Mayor")) { Open(Panel.Mayor); return; }
+                y+=57;
+                if(Group(0,Drawer.Life,13,"Village life","Buildings, daily life and decor")) return;
+                if(Group(1,Drawer.Explore,4,"Explore and trade","Adventure map and prices")) return;
             }
-            if(Personal && town.FoundedVillage && town.GuidingHero)
-            {
-                if(Button(x+4,y,156,"Journal",size:16)) { ShowInnPage(InnPage.Journal); return; }
-            }
-            else if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
-            if(!Personal && Button(x+4,y,156,"Knowledge",size:16)) { OpenKnowledge(); return; }
-            if(Button(x+168,y,156,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
-            y+=50;
-            if(ZoomKey(x,y,false)) Magnify(.8f);
-            if(ZoomKey(x+268,y,true)) Magnify(1.25f);
-            if(Button(x+63,y,202,"Mayor",size:16)) Open(Panel.Mayor);
+            Group(2,Drawer.View,14,"View and help",resident ? "Find me, zoom and tutorials" : "Home, zoom and tutorials");
         }
 
         void SalvageCard(SalvagePile pile)

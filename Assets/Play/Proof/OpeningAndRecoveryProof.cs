@@ -248,6 +248,62 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckDrawers(int step)
+        {
+            if(step<=16) return CheckMeadow(step);
+            switch(step)
+            {
+                case 17:
+                    GuestAction("Tools");
+                    if(!orders || drawer!=Drawer.Root) throw new Exception("Open Tools");
+                    Shot("Tools");
+                    break;
+                case 18: GuestAction("Land and trees"); Shot("Land"); break;
+                case 19:
+                    GuestAction("Back");
+                    GuestAction("Village life");
+                    Shot("Life");
+                    break;
+                case 20:
+                    Back();
+                    Back();
+                    if(orders || !Personal || town.HasTarget || town.Independent || gardenTool!=PlotKind.Walk)
+                        throw new Exception("Browsing assigned work");
+                    GuestAction("Tools");
+                    GuestAction("View and help");
+                    Shot("View");
+                    break;
+                case 21:
+                    GuestAction("Tutorials");
+                    if(panel!=Panel.Tutorials || !Personal) throw new Exception("Resident help");
+                    Map();
+                    Village();
+                    ExecuteMap(MapCommand.More,0);
+                    Shot("More");
+                    break;
+                case 22: GuestAction("Explore and trade"); Shot("Explore"); break;
+                case 23:
+                    GuestAction("Back");
+                    GuestAction("Village life");
+                    Shot("Services");
+                    break;
+                case 24:
+                    Back();
+                    GuestAction("View and help");
+                    if(drawer!=Drawer.View || !orders || Personal) throw new Exception("View group");
+                    break;
+                case 25:
+                    GuestAction("Tutorials");
+                    if(panel!=Panel.Tutorials || Personal) throw new Exception("Village help");
+                    Map();
+                    ExecuteMap(MapCommand.More,0);
+                    GuestAction("Research");
+                    if(panel!=Panel.Knowledge) throw new Exception("Research from More");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPlanning(int step)
         {
             if(step<=5) return CheckToolbar(step);
@@ -843,6 +899,7 @@ namespace Hills
                     FrameInn();
                     orders=true;
                     RefreshScreen();
+                    Press("Village life");
                     Press("Lantern Inn");
                     Shot("ReturnToEdda");
                     break;
@@ -1253,6 +1310,7 @@ namespace Hills
                 case 17:
                     orders=true;
                     RefreshScreen();
+                    Press("Village life");
                     Press("My supper");
                     if(panel!=Panel.PersonalMeals) throw new Exception("Remember personal meals");
                     Shot("VillageSupper");
@@ -1315,8 +1373,9 @@ namespace Hills
                     if(!town.GuidingHero || !Personal || town.Steward!=1 || !town.Planning) throw new Exception("Mayor handoff");
                     orders=true;
                     RefreshScreen();
+                    Press("Village life");
                     Press("Mayor");
-                    if(panel!=Panel.Mayor || orders) throw new Exception("Open the mayor directly from Tools");
+                    if(panel!=Panel.Mayor || orders) throw new Exception("Open the mayor from Village life");
                     Shot("MayorProfile");
                     break;
                 case 7:

@@ -42,7 +42,9 @@ Runa starts alone with an axe, one log and three grain. Open [Actions](captures/
 - **Actions → Camp → Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Marta’s letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
 
 - At the shelter after unloading, **Raise hall** shows [the offer](captures/Community/HallChoice.jpg). **Back** keeps life at camp. **I’ll plan** or **Appoint Marta** starts [construction](captures/Community/HallWork.jpg) and puts the cart’s five planks, three stone and two loaves into village use. Marta and Erik need one plank for the hall. Keep one plank for the woodcutter and three planks and one stone for the [sawmill](captures/Community/NewVillage.jpg). Its first deliveries make timber renewable.
-- You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
+- You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → Village life → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
+
+After founding, open [Tools](captures/HybridFjord/Drawers/Tools.png) for a single task. Choose [Land and trees](captures/HybridFjord/Drawers/Land.png) for planting firs, felling and decoration, [Village life](captures/HybridFjord/Drawers/Life.png) for meals and visits, or **View and help** for the camera and tutorials. The sickle selects ongoing work. In Village, [Explore and trade](captures/HybridFjord/Drawers/Explore.png) sits under More. The journal stays on Runa’s map.
 
 On the solo trail, use **Actions → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress.
 
@@ -142,7 +144,7 @@ For a guided start, tap the day and choose **Tutorials**. The valley keeps runni
 
 - [Life as Runa](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and switching to Village.
 - [Run the village](captures/VillageLesson.png) covers the camp or hall, logs, planks, bridges and supper.
-- To start again, open **Tools → Tutorials** as Runa or **More → Tutorials** in Village. You can also tap the day and choose **Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
+- To start again, open **Tools → View and help → Tutorials** as Runa or **More → View and help → Tutorials** in Village. You can also tap the day and choose **Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
 
 ### Difficulty
 
@@ -166,7 +168,7 @@ Two shared hammers travel with builders and come back when they return. A person
 
 Tap **Overview** on the Village toolbar to check the next 20:00 supper. Gold marks one covered diner per segment. The [packed supper](captures/Economy/PackedOverview.png) counts once. After service, compare the last result with [tomorrow’s shortfall](captures/Economy/ShortOverview.png). Two fish or one more loaf can [cover the last two places](captures/Economy/ReadyOverview.png). Fish includes smoked portions. The reserve assumes the same diners and no new deliveries.
 
-If [anyone is short](captures/Economy/RescueShort.png), tap [**Food options**](captures/Economy/RescueChoices.png). Check how much time remains at 1×. **Guide Runa → Tools → Fish** sends her for one catch near a known bank. A [fish on its way home](captures/Economy/RescueReturning.png) counts only on delivery. Check the [actual result after supper](captures/Economy/RescueServed.png). On Stone Crown Hard, even casting repeatedly from 09:00 left one diner hungry in the seed 7 trial.
+If [anyone is short](captures/Economy/RescueShort.png), tap [**Food options**](captures/Economy/RescueChoices.png). Check how much time remains at 1×. **Guide Runa → Tools → Fish once** sends her for one catch near a known bank. A [fish on its way home](captures/Economy/RescueReturning.png) counts only on delivery. Check the [actual result after supper](captures/Economy/RescueServed.png). On Stone Crown Hard, even casting repeatedly from 09:00 left one diner hungry in the seed 7 trial.
 
 For a lasting supply, use the lower button to inspect the camp or a workplace, or preview a missing building. It checks timber, stone and food inputs before suggesting a plan. You still choose where to place it. You can also reach Food options from a missing site in today’s bread chain.
 
@@ -251,13 +253,13 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 Every building needs [level ground](captures/SlopePreview.png) across its plot, including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. River Meadow spans 770 × 770 tiles. The other three valleys span 690 × 690 each. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
 - **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Steer with the stick or tap a path. When she is idle, tap [the sickle](captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
-- Tap **Village** at the top for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap **Overview → Goods** for supplies, **Build** to preview a workshop or a site on the map to inspect it. **More → Buildings** lists sites, including paused work.
+- Tap **Village** at the top for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap **Overview → Goods** for supplies, **Build** to preview a workshop or a site on the map to inspect it. **More → Village life → Buildings** lists sites, including paused work.
 
 Pinch or scroll to change the view. Keep steering or tap a destination at any distance. Tap **Village** to plan from the same view. Tap **Runa** to move the camera back to her at your current zoom. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
 
 The [Village toolbar](captures/HybridFjord/Toolbar/Village.png) has four actions. **Build** opens construction, **People** lists residents, **Overview** shows village reports and **More** opens services.
 
-Open [Build](captures/HybridFjord/Planning/Build.png) and choose a purpose. [Homes](captures/HybridFjord/Planning/Homes.png) compares beds and materials. Food includes fields, mills, fishing and baking. Materials covers logging, sawing, forestry and stone. Workshops covers metal and furniture. Village contains the school and tavern. Transport includes the bridge, hauling post and warehouse. **All projects** retains the full list. Scroll with the wheel, swipe the cards or drag the gold scrollbar. The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/Economy/MillCost.png) shows what your plan costs and how much you would have left after existing orders. You can mark the site while waiting for stock. Tap **Rotate** or press **R** to turn the plan a quarter turn. The gold arrow marks the entrance. Aim it toward a path, then confirm with **Build here**. The entrance stays there once construction starts. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
+Open [Build](captures/HybridFjord/Planning/Build.png) and choose a purpose. [Homes](captures/HybridFjord/Planning/Homes.png) compares beds and materials. Food includes fields, mills, fishing and baking. Materials covers logging, sawing, forestry and stone. Workshops covers metal and furniture. Village contains the school and tavern. Transport includes the bridge, hauling post and warehouse. **All projects** retains the full list. Scroll with the wheel, swipe the cards or drag the gold scrollbar. The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/Economy/MillCost.png) shows what your plan costs and how much you would have left after existing orders. You can mark the site while waiting for stock. Tap **Rotate** or press **R** to turn the plan a quarter turn. The gold arrow marks the entrance. Aim it toward a path, then confirm with **Build here**. The entrance stays there once construction starts. Drag to move the map. Pinch or scroll to zoom. Open [More](captures/HybridFjord/Drawers/More.png) for village services. **View and help** includes zoom and **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
 If you see [Keep a path to the hall](captures/Economy/BlockedDoor.png), a wall would cut off a doorway. Try [rotating the plan](captures/Economy/OpenPassage.png) before moving it. Liv checks the same routes. A walkable gap is enough, even without a road.
 
@@ -291,7 +293,7 @@ A soft band of fog marks the edge of explored land. Beyond the fog the valley st
 
 [Pack → Skills](captures/HybridFjord/Planning/Skills.png) shows a resident’s own experience with each tool. **Build → Research** opens [the village tree](captures/HybridFjord/Planning/ResearchWide.png). Select a topic to trace the gold path and read its benefits and requirements. Selecting a locked building takes you straight to its topic. Close research to return to the same part of Build.
 
-After founding the hall, open **Build → Village → House of Learning** or **More → Knowledge**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
+After founding the hall, open **Build → Village → House of Learning** or **More → Research**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
 
 Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [tree](captures/HybridFjord/Planning/Path.png) to see who is studying and how much time remains.
 
@@ -316,14 +318,14 @@ Select a locked Build card to see its required study. Learn the branches in eith
 
 From **Village → Overview → Projects → Great Stave Hall** or the trading post’s **Offers**, choose [Find river notes](captures/Economy/RiverGoal.png). Review the suggested destination, plan a bridge if needed and send a scout separately. When the notes reach home, **View study** opens the next unfinished subject. The [time on the hall board](captures/Economy/RiverRemaining.png) includes all remaining lessons at 1×. Travelling and building take extra time. When the lessons finish, **Compare crafts** lets you inspect the workshops before committing.
 
-In Village, open **More → Knowledge → River crafts**. Choose **Compare crafts**, select Stonecutters or Millwrights and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
+In Village, open **More → Research → River crafts**. Choose **Compare crafts**, select Stonecutters or Millwrights and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
 
 Staff the House of Learning for **Workshop practice → Handcarts → River crafts**. Allow 120 seconds of study from scratch at 1×, plus walking. Once the notes arrive you can queue River crafts during Handcarts. The [same research opens both options](captures/Economy/RiverChoice.png). Choose one explicitly.
 
 - **Stonecutters** halve quarry cutting time. Runa still mines at her own pace.
 - **Millwrights** halve sawing time, including at a waterwheel.
 
-In **Knowledge → Compare crafts**, check [today so far](captures/Economy/CraftWait.png) or [yesterday](captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
+In **Research → Compare crafts**, check [today so far](captures/Economy/CraftWait.png) or [yesterday](captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
 
 For example, the sawmill spent its whole shift waiting for logs. Restoring supply [got it sawing again](captures/Economy/CraftSupplied.png). Faster cutting only helps once the mill has timber. Tap either craft to inspect its requirements and action. The comparison never changes your choice.
 
@@ -331,7 +333,7 @@ The craft applies to new batches across the village. It stays active until you s
 
 ### Regional offers
 
-After choosing a river craft, open **Village → More → Trading post → Offers**. Short of stone for a new building? [Offer two spare planks for one stone](captures/Economy/RegionalOffers.png). A quarry village can trade two stone for one plank instead. Both routes require two stored suppers, spare goods after building and timber commitments, and room for the import.
+After choosing a river craft, open **Village → More → Explore and trade → Trading post → Offers**. Short of stone for a new building? [Offer two spare planks for one stone](captures/Economy/RegionalOffers.png). A quarry village can trade two stone for one plank instead. Both routes require two stored suppers, spare goods after building and timber commitments, and room for the import.
 
 The [merchant](captures/Economy/RegionalPromise.png) takes 24 seconds to arrive at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
 
@@ -381,11 +383,11 @@ The hut holds the harvest. A hauler collects [waiting baskets](captures/HutPicku
 2. Wait for Runa to return. [View study](captures/Economy/AtlasNotes.png) in the map header opens River crafts. Choose **Assign a villager**. The scholar has to reach school and spend 48 seconds studying at 1×.
 3. Choose **Compare crafts**. Check [where the shifts went](captures/Economy/CrossingShifts.png) before choosing. Cutting faster helps a busy quarry more than a mill that spends most of its time waiting for timber. The trade takes effect only after you confirm your choice.
 
-The map shortcut is available to Village until you choose a craft. Use Knowledge → River crafts to revisit it. **Settings → Exit trial** discards temporary progress.
+The map shortcut is available to Village until you choose a craft. Use Research → River crafts to revisit it. **Settings → Exit trial** discards temporary progress.
 
 Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Transport → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Leave [one clear tile](captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
 
-The first crossing opens the far bank for scouting and work. Once the hall is ready, open **More → Adventure map**. Pick a [rumour across the river](captures/Economy/ScoutLead.png) and choose **Plan bridge**. Compare the hall round trip at 1× by tapping explored banks. A suitable stretch shows the [walk even while saving a plank](captures/Economy/ScoutSaving.png). The time covers walking both ways from the hall with the proposed deck. Building time, a different starting point or a changed route can affect the actual journey.
+The first crossing opens the far bank for scouting and work. Once the hall is ready, open **More → Explore and trade → Adventure map**. Pick a [rumour across the river](captures/Economy/ScoutLead.png) and choose **Plan bridge**. Compare the hall round trip at 1× by tapping explored banks. A suitable stretch shows the [walk even while saving a plank](captures/Economy/ScoutSaving.png). The time covers walking both ways from the hall with the proposed deck. Building time, a different starting point or a changed route can affect the actual journey.
 
 **Back to atlas** returns to the same lead. [Build bridge](captures/Economy/ScoutGrove.png) spends one plank. When ordered from the adventure map, [the selected lead stays open](captures/Economy/AtlasBuilding.png) while the worker builds. Send a scout separately once the bridge opens. The provision pays for the expedition. Bring the first find home to unlock the discovery needed for [river crafts](#river-crafts).
 
@@ -412,7 +414,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 ### The troll cave
 
-For immediate entry, choose **Village → More → Adventure map → [Enter dungeon](captures/AdventureMap.png)**. Runa can go from day one without discovering the ruins or using provisions. If she’s scouting, wait for her to return. **Retreat** returns you to Village with Runa where she started. Both entrances share the same pack, encounters and rewards.
+For immediate entry, choose **Village → More → Explore and trade → Adventure map → [Enter dungeon](captures/AdventureMap.png)**. Runa can go from day one without discovering the ruins or using provisions. If she’s scouting, wait for her to return. **Retreat** returns you to Village with Runa where she started. Both entrances share the same pack, encounters and rewards.
 
 To reach the arch on foot, guide Runa, open **Journal → Explore rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](captures/CaveArch.png)**. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
 
@@ -443,11 +445,11 @@ One lantern exists per valley. You can store it in your personal chest or exchan
 
 ### Trade timber as Runa
 
-Open **Goods → Trading post**, **Village → More → Trading post** or **Tools → Trading post** while guiding Runa. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. Stop within 2½ tiles of the [striped awning](captures/TradingPost.png) from any side and choose **Trade & contracts**. You can trade here directly or choose **Enter post** and tap the [merchant](captures/Interiors/Post.png) or a chest to reopen the exchange. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
+Open **Goods → Trading post**, **Village → More → Explore and trade → Trading post** or **Tools → Village life → Trading post** while guiding Runa. Inspect the [price board](captures/PostPrices.png) and choose **Visit**. Stop within 2½ tiles of the [striped awning](captures/TradingPost.png) from any side and choose **Trade & contracts**. You can trade here directly or choose **Enter post** and tap the [merchant](captures/Interiors/Post.png) or a chest to reopen the exchange. A price tap at the post trades one item immediately. The number beside each good is current village stock. The purse starts at zero and belongs to the village.
 
 **Try a logging village.** Choose **I’ll build** if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. The post has a standing supply at fixed prices.
 
-[Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Trading post → Guide Runa** or select her under **People**. Guiding Runa during her expedition recalls her to deliver her cargo first.
+[Runa](captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Choose **Village** to leave her waiting for [adventure orders](captures/HeroOrders.png). To find her again, open **More → Explore and trade → Trading post → Guide Runa** or select her under **People**. Guiding Runa during her expedition recalls her to deliver her cargo first.
 
 ### Deliver a merchant parcel
 
@@ -465,7 +467,7 @@ Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Tradi
 
 ### Paths beyond the bridge
 
-Choose **Village → More → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
+Choose **Village → More → Explore and trade → Adventure map** or tap the hall and open **Adventure map**. The [chart](captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
 
 | Destination | Pack | What arrives home |
 | --- | --- | --- |
@@ -530,7 +532,7 @@ In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move
 
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village research → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
-- **Resident** · Choose **Tools → Fish** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
+- **Resident** · Choose **Tools → Fish once** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Food → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
 - **Inspect the fisherman** · [View the cast](captures/InspectFisher.png) without interrupting the catch. Tap **Runa** to go fishing yourself.
 
@@ -560,7 +562,7 @@ In **Fields**, try **Harvest first** when the mill needs grain. Tap it to switch
 
 ### Your first supper
 
-For a five-step first harvest, choose **Tools → Tutorials → First harvest** as Runa. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
+For a five-step first harvest, choose **Tools → View and help → Tutorials → First harvest** as Runa. The counter follows what you do. You can play ahead or skip the first walk with **Show patch**.
 
 1. Drag the stick, use WASD or tap a path to [take your first steps](captures/FirstSteps.png).
 2. Choose **[Show patch](captures/Lesson.png)**. Tap **Seeds** in the meadow and confirm **Gather**.
@@ -568,7 +570,7 @@ For a five-step first harvest, choose **Tools → Tutorials → First harvest** 
 4. When the grain turns gold, **Show crop** selects it for harvest. Tap **Harvest** once. The resident carries the grain back to camp or hall.
 5. The delivery returns one seed on arrival. Open **Village life** to see who needs food and shelter.
 
-These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → Tutorials → First harvest**. The setting is saved with the valley.
+These tips follow your actual actions. Dismiss them with **×** at any time. To bring them back, choose **Tools → View and help → Tutorials → First harvest**. The setting is saved with the valley.
 
 **Give Runa a routine.** Tap [the sickle](captures/RunaWalkingPhone.png) and choose [one of four jobs](captures/RunaWorkPhone.png). Tap **Hold** to end the routine.
 
@@ -708,7 +710,7 @@ A woodcutter cuts mature firs and birches. Early on, **Replant on** lets shed wo
 
 Liv still works ordinary jobs as mayor. She balances shelter, timber and supper, choosing projects and clear yards as the village grows. Her decisions vary from valley to valley. You’ll hear about new orders when she gives them. Zoom out to [watch the village grow](captures/Growth.png) without changing who’s in charge.
 
-Open **Tools → Mayor** as Runa or **More → Mayor** in Village. Choose [**Pause planning**](captures/MayorProfile.png) to stop new mayor orders while you place your own. Runa stays under your control and workers keep their jobs. [**Resume planning**](captures/PlanningPause.png) lets the same mayor continue, even after saving and restoring. Workshop priorities stay in effect until you change them.
+Open **Tools → Village life → Mayor** as Runa or **More → Mayor** in Village. Choose [**Pause planning**](captures/MayorProfile.png) to stop new mayor orders while you place your own. Runa stays under your control and workers keep their jobs. [**Resume planning**](captures/PlanningPause.png) lets the same mayor continue, even after saving and restoring. Workshop priorities stay in effect until you change them.
 
 **Take charge** ends the appointment. During a pause the same action is called **Dismiss mayor**. Choose [**Appoint mayor**](captures/MayorVacancy.png) to start a new appointment. To choose a specific mayor, open **People**, select a villager and tap **Appoint mayor**. Cancelling or demolishing leaves the mayor in charge. The mayor may replace it later. You can place one immediately on clear ground.
 
@@ -811,7 +813,7 @@ One pole, one turbine, one motor and all four machines take eight wire altogethe
 
 ### Mine and refine
 
-For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
+For a guided trip, choose **Tools → View and help → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](captures/Mine.png).
 2. A first haul takes 3.6 seconds at 1×. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
