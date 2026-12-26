@@ -213,19 +213,22 @@ namespace Hills
         void RenewWildSeeds()
         {
             if (Finds.Count != 0) return;
+            int fromX=Sites.Count>0 ? HomeX : Parent(Fine(Workers[Player].X));
+            int fromZ=Sites.Count>0 ? HomeZ : Parent(Fine(Workers[Player].Z));
             int stride = Width * 17 + 13;
             int cell = (int)((long)Day * stride % Cells);
             for (int i = 0; i < Cells; i++, cell = (cell + stride) % Cells)
             {
                 int x = CellX(cell), z = CellZ(cell);
                 var area = StepArea(x, z);
-                if (Math.Abs(x) + Math.Abs(z) < 6 || Occupied(area) || Claimed(x, z)) continue;
+                if (Sites.Count>0 && Math.Abs(x-HallX)+Math.Abs(z-HallZ)<6) continue;
+                if (Occupied(area) || Claimed(x, z)) continue;
                 if (Recoveries.Exists(r => r.X == x && r.Z == z)) continue;
                 if (Workers.Exists(w => area.Contains(Fine(w.X), Fine(w.Z)) ||
                     area.Contains(Fine(w.FootX), Fine(w.FootZ)) ||
                     (w.Steps > 0 && w.Path[w.Cursor] == cell) ||
                     (w.Task == Work.Recover && w.PickupX == x && w.PickupZ == z))) continue;
-                if (TravelTime(0, 1, x, z) < 0) continue;
+                if (TravelTime(fromX,fromZ,x,z) < 0) continue;
                 Finds.Add(new WildFind { X = x, Z = z });
                 return;
             }

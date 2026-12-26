@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Cook, Letter, Neighbour, Sleep }
+        enum TrailPage { Walk, Cook, Letter, Neighbour, Sleep, Found, Table }
         TrailPage trailPage;
         bool previewHome;
         string siteNotes;
@@ -91,6 +91,10 @@ namespace Hills
             {
                 if(Foot(2,"Pack up",town.CanPackCamp) && town.PackCamp()) Notice("Packed for the road");
             }
+            else if(town.CanFoundVillage)
+            {
+                if(Foot(2,"Raise hall")) trailPage=TrailPage.Found;
+            }
             else if(Foot(2,"Find Runa")) FocusResident();
             if(option && Foot(3,"Letter")) trailPage=TrailPage.Letter;
         }
@@ -132,6 +136,23 @@ namespace Hills
             }
         }
 
+        void RaiseHall(bool appointMarta)
+        {
+            if(!town.FoundVillage(appointMarta)) { CloseTrail(); return; }
+            float elapsed=age;
+            int bearing=world.Bearing;
+            bool held=paused;
+            StartValley(null,town);
+            paused=held;
+            age=elapsed;
+            nextSave=age+60;
+            framingResident=false;
+            world.Turn(bearing,true);
+            world.Focus(town.HallX,town.HallZ);
+            world.Size=zoom=Max(5,2.7f/Aspect);
+            if(Save()) Notice(appointMarta ? "Marta will plan the village" : "You plan the village");
+        }
+
         void TrailCard(float x)
         {
             float y=H-244;
@@ -162,8 +183,28 @@ namespace Hills
                     break;
                 case TrailPage.Letter:
                     Title("A letter from Marta");
-                    Body("Erik and I have grain and a cart ready.\nShall we come and help?\n\nSending fixes this camp in place.\nYou can decide later.");
+                    Body($"Erik and I can bring {Town.PartyGrain} sacks of grain,\n{Town.PartyPlanks} planks, {Town.PartyStone} stone and {Town.PartyLoaves} loaves.\nShall we come?\n\nSending fixes this camp in place.");
                     if(Act("Send for them") && town.InviteSettlers()) CloseTrail();
+                    break;
+                case TrailPage.Found:
+                    Title("Raise the village hall?");
+                    Label(x,y+39,370,26,$"Cart · {Town.PartyPlanks} planks, {Town.PartyStone} stone, {Town.PartyLoaves} loaves",16);
+                    Label(x,y+64,370,26,"Spend 1 plank. Share grain and raw fish.",16);
+                    Label(x,y+92,370,26,"Start work and choose who plans next.",16,true,Gold);
+                    if(Button(x+10,y+125,172,"I’ll plan",true,size:16)) RaiseHall(false);
+                    else if(Button(x+188,y+125,172,"Appoint Marta",true,size:16)) RaiseHall(true);
+                    break;
+                case TrailPage.Table:
+                    Title("Runa’s supper");
+                    Label(x,y+40,370,28,$"Fresh fish in village stores · {town.Fish}",16);
+                    if(Button(x+10,y+72,172,"Eat fish · "+town.GrilledFish,false,town.GrilledFish>0,16)) town.EatFish();
+                    if(Button(x+188,y+72,172,"Eat porridge · "+town.Porridge,false,town.Porridge>0,16)) town.EatPorridge();
+                    if(!town.AtHall)
+                    {
+                        if(Act("Walk to hall")) { CloseTrail(); Notice(town.MoveTo(town.HomeX,town.HomeZ)); }
+                    }
+                    else if(Act("Grill 1 shared fish",town.HallReady && town.Fish>0)) town.GrillHallFish();
+                    Label(x,y+124,370,34,town.HallReady ? "Grill at the hall gate for yourself or Signe." : "Finish the hall to use its hearth.",15);
                     break;
                 case TrailPage.Neighbour:
                     Title("Signe · The trading post");
@@ -175,7 +216,7 @@ namespace Hills
                     }
                     else
                     {
-                        Body("One grilled fish would do nicely.\nCook it at your fire and bring it here.");
+                        Body("One grilled fish would do nicely.\nGrill it and bring it here.");
                         if(Act("Share grilled fish",town.GrilledFish>0) && town.ShareSupper()) Notice("Supper shared with Signe");
                     }
                     break;

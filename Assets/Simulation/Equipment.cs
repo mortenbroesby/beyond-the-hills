@@ -11,6 +11,12 @@ namespace Hills
         public bool Temporary;
 
         public Difficulty Mode=Difficulty.Normal;
+        // Centre for siting buildings, gate for travel and deliveries. An unclaimed
+        // valley has no destination, so callers must check for a site before routing.
+        public int HallX => Sites.Count>0 ? Sites[0].X : 0;
+        public int HallZ => Sites.Count>0 ? Sites[0].Z : 0;
+        public int HomeX => Sites.Count>0 ? Sites[0].GateX : 0;
+        public int HomeZ => Sites.Count>0 ? Sites[0].GateZ : 0;
         public bool HallReady => Sites.Count>0 && Sites[0].Complete;
 
         // The camp is the delivery point even before the first walls go up.
@@ -70,7 +76,7 @@ namespace Hills
         }
 
         public bool AtHall => Sites.Count>0 && Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
-            Parent(Fine(Workers[Controlled].X)) == Sites[0].GateX && Parent(Fine(Workers[Controlled].Z)) == Sites[0].GateZ && !HasTarget && Workers[Controlled].Steps==0;
+            Parent(Fine(Workers[Controlled].X)) == HomeX && Parent(Fine(Workers[Controlled].Z)) == HomeZ && !HasTarget && Workers[Controlled].Steps==0;
 
         int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
 
@@ -214,7 +220,7 @@ namespace Hills
         {
             if (!AtHall || other<0 || other>=Workers.Count || other==Controlled) return false;
             Worker a=Workers[Controlled], b=Workers[other];
-            return (b.Task==Work.Idle || b.Task==Work.Standby) && b.X==0 && b.Z==1 && b.Cargo==Good.None &&
+            return (b.Task==Work.Idle || b.Task==Work.Standby) && b.X==HomeX && b.Z==HomeZ && b.Cargo==Good.None &&
                 (a.Gear!=b.Gear || a.IronTool!=b.IronTool || a.CopperTool!=b.CopperTool || a.Fitted!=b.Fitted) && ToolSlot(a)>=0 && ToolSlot(b)>=0;
         }
 

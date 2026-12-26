@@ -70,6 +70,7 @@ namespace Hills
             View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
         int bearing;
+        public int Bearing => bearing;
         public void Turn(int steps,bool reduced=false)
         {
             bearing=(bearing+steps%4+4)%4;

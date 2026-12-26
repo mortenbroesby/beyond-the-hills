@@ -1,0 +1,75 @@
+using System;
+using Hills;
+
+static class MeadowEconomyChecks
+{
+    static void Check(bool ok,string issue)
+    {
+        if(!ok) throw new Exception(issue);
+    }
+
+    // Both coordinates differ from the old gate. The hall is beyond the planner's
+    // old 33-cell search radius, but there is room on all sides in the pasture.
+    static void FirstPlank(bool delegated)
+    {
+        var t=CommunityChecks.Arrived(-35,2);
+        Check(t.FoundVillage(delegated) && t.HallX==-35 && t.HallZ==2 &&
+            t.HomeX==-35 && t.HomeZ==3 && t.AtHall,"Start at the chosen gate");
+        if(delegated)
+        {
+            var hall=t.NextOrder();
+            Check(hall.Site==0 && hall.X==-35 && hall.Z==2 && t.MoveTo(-20,3)=="",
+                "Show the actual hall order and leave Marta in charge");
+        }
+        t.Tick(15);
+        Check(t.HallReady && t.Available(Good.Plank)==2,"Keep the two timber planks");
+        if(delegated)
+        {
+            var next=t.NextOrder();
+            Check(!t.AtHall && next.Ready && next.Project==Kind.Woodcutter &&
+                Math.Max(Math.Abs(next.X-t.HallX),Math.Abs(next.Z-t.HallZ))==t.Definition.Spacing+1,
+                "Plan the first yard around the new hall while Runa is away");
+        }
+        else
+        {
+            Check(t.Place(Kind.Woodcutter,-35,-2) && t.Place(Kind.Sawmill,-30,2),"Place the timber chain");
+            var road=t.PlanRoad(t.HomeX,t.HomeZ,-30,3);
+            Check(road.Issue==null && road.Cells[0]==(-35,3) && t.BuildRoad(-35,3,-30,3),
+                "Connect the actual gate to the sawmill");
+        }
+
+        // Watch a newly sawn plank reach the gate. Starting plank deliveries to
+        // the two construction sites must not satisfy this assertion.
+        for(int tick=0;tick<4*Town.DaySeconds*20;tick++)
+        {
+            var porter=t.Workers.Find(w=>w.Task==Work.Back && w.Cargo==Good.Plank);
+            t.Tick(.05f);
+            if(porter==null || porter.Cargo==Good.Plank) continue;
+            Check(porter.X==-35 && porter.Z==3 && t.Available(Good.Plank)>0 &&
+                t.Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete) &&
+                t.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete),"Deliver a new plank at home");
+            if(delegated) Check(t.SetPlanning(false) && !t.Planning,"Reclaim a working village");
+            t=BreadRouteChecks.Copy(t);
+            Check(t.ValidOpening() && t.HomeX==-35 && t.HomeZ==3 && !t.Road(0,1) &&
+                (delegated || t.Road(-35,3)) && t.Available(Good.Plank)>0,"Restore the working gate");
+            return;
+        }
+        throw new Exception($"No delivery at the meadow hall (delegated={delegated})");
+    }
+
+    internal static void Run()
+    {
+        var unclaimed=Town.NewJourney();
+        Check(unclaimed.QuarryWalk(-5,0,0)<0 && unclaimed.FishingTrip(3,0,0).WalkTicks<0,
+            "No phantom supply route while travelling");
+        FirstPlank(false);
+        FirstPlank(true);
+        foreach(var map in Enum.GetValues<Valley>())
+        {
+            var t=Town.NewValley(17,map);
+            Check(t.HallX==0 && t.HallZ==0 && t.HomeX==0 && t.HomeZ==1 && t.AtHall &&
+                t.Villagers==8 && t.Available(Good.Plank)==3,"Preserve the ordinary opening on "+map);
+        }
+        Console.WriteLine("Passed distant gate, manual and delegated plank deliveries and ordinary starts.");
+    }
+}

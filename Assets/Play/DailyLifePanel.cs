@@ -631,7 +631,7 @@ namespace Hills
                 bool needsHall=w.Ore>0 || town.Ore>=2 || town.Iron>0 || w.Gear!=Gear.Pickaxe || w.OreRoom==0;
                 if(needsHall && !town.AtHall)
                 {
-                    if(Offer("Bring your pack to the hall.","Go home")) Notice(town.MoveTo(0,1));
+                    if(Offer("Bring your pack to the hall.","Go home")) Notice(town.MoveTo(town.HomeX,town.HomeZ));
                 }
                 else if(w.Ore>0)
                 {
@@ -686,7 +686,7 @@ namespace Hills
                 else if(Offer("Bring your grain home.","Go home"))
                 {
                     Choose(PlotKind.Walk);
-                    town.MoveTo(0,1);
+                    town.MoveTo(town.HomeX,town.HomeZ);
                 }
             }
             else if(delivered)

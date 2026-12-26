@@ -450,13 +450,13 @@ namespace Hills
         void JoinVillage(int face,MealRecord meals=default)
         {
             int index=Adults;
-            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=0, Z=1 };
+            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=HomeX, Z=HomeZ };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
             FillHomes();
             int home=Sites.IndexOf(HomeOf(guest));
-            if(DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
+            if(home>=0 && DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
         }
 
         public bool ValidSquare()

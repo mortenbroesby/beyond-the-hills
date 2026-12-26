@@ -64,9 +64,9 @@ namespace Hills
             if (DayTick >= NightTick) return (Kind.Hall,-1,0,0,false,"New orders resume in the morning.");
             if(!HallReady)
             {
-                if(!Sites[0].Suspended) return (Kind.Hall,0,0,0,false,Sites[0].Status);
+                if(!Sites[0].Suspended) return (Kind.Hall,0,HallX,HallZ,false,Sites[0].Status);
                 bool ready=CanSpendPlank(Kind.Hall);
-                return (Kind.Hall,0,0,0,ready,ready ? "Hall · 1 plank" : "Hall needs one spare plank.");
+                return (Kind.Hall,0,HallX,HallZ,ready,ready ? "Hall · 1 plank" : "Hall needs one spare plank.");
             }
 
             var planner = new ConstructionPlanner(LayoutSeed, PlanningRound, Supply);
@@ -251,10 +251,11 @@ namespace Hills
             int bestCost=int.MaxValue;
             uint tie=0;
             for(int ring=Town.Parcel; ring<34 && ring<=bestCost; ring++)
-                for(int z=-ring; z<=ring; z++)
-                    for(int x=-ring; x<=ring; x++)
+                for(int dz=-ring; dz<=ring; dz++)
+                    for(int dx=-ring; dx<=ring; dx++)
                     {
-                        if(Math.Abs(x)!=ring && Math.Abs(z)!=ring) continue;
+                        if(Math.Abs(dx)!=ring && Math.Abs(dz)!=ring) continue;
+                        int x=sites[0].X+dx, z=sites[0].Z+dz;
                         int shortfall=0;
                         for(int i=0;i<sites.Count;i++)
                         {
@@ -268,7 +269,7 @@ namespace Hills
                         // Let it beat an exposed site at six, keeping a tile of garden.
                         if(sheltered!=null && (shortfall>2 || !sheltered(x,z))) cost+=5;
                         if(cost>bestCost) continue;
-                        uint rank=Preference((x+34+(z+34)*69)*8+(int)kind);
+                        uint rank=Preference((dx+34+(dz+34)*69)*8+(int)kind);
                         if(cost==bestCost && rank>=tie) continue;
                         if(!clear(kind,x,z)) continue;
                         best=(x,z);

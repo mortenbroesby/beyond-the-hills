@@ -17,8 +17,9 @@ namespace Hills
         // Unimpeded walking time in simulation seconds, excluding work and loading.
         public float QuarryWalk(int x,int z,int facing)
         {
+            if(Sites.Count==0) return -1;
             var routes=navigation ??= new RouteSearch();
-            int door=Cell(GateX(x,facing),GateZ(z,facing)),hall=Cell(0,1);
+            int door=Cell(GateX(x,facing),GateZ(z,facing)),hall=Cell(HomeX,HomeZ);
             var body=Body(x,z,facing);
             int outward=routes.Find(this,hall,door,null,false,body);
             if(outward<0) return -1;

@@ -42,7 +42,7 @@ namespace Hills
         {
             bool found=town.Survey==SurveyState.Charted, active=town.Survey==SurveyState.Searching;
             var cabin=town.SecretAt(Secret.Cabin);
-            string side=cabin.X<0 ? "west" : "east";
+            string side=cabin.X<town.HallX ? "west" : "east";
             Label(x,y+98,336,29,"Trusted courier  ·  "+(found ? "Complete" : active ? "Searching" : "New lead"),16,true,Gold);
             Label(x,y+128,336,38,found ? "The surveyor’s chart" : "The missing surveyor",21,true);
             Inset(new Rect(x+15,y+173,306,105),Walnut);
@@ -109,7 +109,7 @@ namespace Hills
             Deselect();
             Choose(PlotKind.Walk);
             town.Hold();
-            string issue=town.MoveTo(0,1);
+            string issue=town.MoveTo(town.HomeX,town.HomeZ);
             Notice(issue=="" ? "Walking to the village hall" : issue);
         }
 

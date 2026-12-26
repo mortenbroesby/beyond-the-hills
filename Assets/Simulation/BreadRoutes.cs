@@ -72,7 +72,7 @@ namespace Hills
         {
             if(s.ReachableAtRevision==MapRevision) return true;
             if(s.BlockedAtRevision==MapRevision) return false;
-            if(TravelTime(0,1,s.GateX,s.GateZ)<0) { s.BlockedAtRevision=MapRevision; return false; }
+            if(TravelTime(HomeX,HomeZ,s.GateX,s.GateZ)<0) { s.BlockedAtRevision=MapRevision; return false; }
             s.ReachableAtRevision=MapRevision;
             return true;
         }
