@@ -26,3 +26,10 @@ The solo interface SHALL let players predict and choose activities without commi
 #### Scenario: Learn a symbol
 - **WHEN** an icon replaces a navigation label on the HUD
 - **THEN** it has a stable position, a named action and an immediately recognisable destination with an exit, without requiring hover to learn the outcome
+
+### Requirement: Check for floating UI
+The game UI review skill SHALL require a visual anchoring check for every UI change.
+
+#### Scenario: An adjacent control moves
+- **WHEN** a HUD change leaves the mobile joystick base stranded above empty space, even if its coordinates are stable
+- **THEN** the review flags the floating control and requires a corrected layout before acceptance
