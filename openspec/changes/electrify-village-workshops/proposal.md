@@ -30,3 +30,6 @@ The owner selected the complete Village supply chain before wind testing on 26 D
 
 ## Bench readability
 Simplify the hall order list after the owner found the nested recipe controls visually heavy. Keep consumption and confirmation behaviour intact.
+
+## Next playable slice · poles
+Implement 2.1 under decisions 15, 17, 20 and 22. Let a player wire completed sawmills from Village, see proposed spans and undo a layout. Test connectivity separately from generation. Leave mill speed and grain windmills unchanged.

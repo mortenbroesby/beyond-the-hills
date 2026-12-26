@@ -30,3 +30,8 @@
 - [x] 1.7 Verify flat rows, stock, costs, inspection, ordering and active work at phone sizes and high density.
 
 The Mac `village-copper` proof submitted the ore and production rows at 390×844, 844×390 and 1170×1694. [Idle](../../../captures/Bench/Parts.png) · [active](../../../captures/Bench/Smelting.png) · [landscape](../../../captures/Bench/Landscape.png). Physical touch and owner review remain open.
+
+## Pole trial evidence
+- [ ] 2.1a Implement reversible public costs, occupancy, range and deterministic network tests.
+- [ ] 2.1b Verify native Village placement and removal previews, timber posts, visible leads, four bearings and same-build recovery.
+- [ ] 2.1c Record player evidence in both orientations and keep physical phone and owner art review open.
