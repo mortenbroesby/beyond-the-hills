@@ -2,8 +2,8 @@
 - [x] 2. Present original Hybrid Fjord icons and record explicit owner approval in the session. Hold visual implementation pending approval.
 - [ ] 3. Prove and implement Runa’s anchored target choices, safe walking, resource and neighbour actions, and compact equipment. Compare a crowded doorway with a single target.
 - [x] 3a. Check the anchored stick at rest, drag and release before and after founding with the horizontal meter under the clock.
-- [ ] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
-- [ ] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
+- [x] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
+- [x] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
 - [ ] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
 - [ ] 7. Check the integrated public start through independent living and early founding. Verify first harvest with hints off, phone portrait and landscape, compact and desktop, mouse and touch layouts, saved and foreign builds, and review actual captures. Record usability limits.
 - [ ] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
@@ -66,4 +66,22 @@ The resource choices merged in [#255](https://github.com/mortenbroesby/beyond-th
 
 After founding, align centres beside the wide toolbar. Match the right edge under Settings on a full-width header. Keep the portrait beside the clock and energy beneath it. The dock scenario presses Role twice, checks the gap, opens the journal and checks unread count, role, time controls and the return to world actions. Compare the steering phases with task 3a. Run ValleyBuild.Mac and -valleyScenario dock at the four sizes, strict validation and cumulative coverage. These are scripted Mac windows. Physical touch, browser rendering and player recognition remain unverified.
 
-- [ ] 4a. Verify map visibility, tray bounds, road, category and full catalogue, locked return and personal versus school learning at all four sizes.
+- [x] 4a. Verify map visibility, tray bounds, road, category and full catalogue, locked return and personal versus school learning at all four sizes.
+
+
+### Building and learning
+
+[Standalone journal alignment](https://github.com/mortenbroesby/beyond-the-hills/pull/257) merged at 2ee18cc. Compare the earlier centred Build and research panels at the start of this file with these Mac player captures.
+
+| Window | Browse | Compare | Follow prerequisites |
+| --- | --- | --- | --- |
+| 390x844 | [Build](../../../captures/HybridFjord/Toolbox/390x844Build.png) | [Homes](../../../captures/HybridFjord/Toolbox/390x844Homes.png) | [Path](../../../captures/HybridFjord/Toolbox/390x844Path.png) |
+| 844x390 | [Build](../../../captures/HybridFjord/Toolbox/844x390Build.png) | [Homes](../../../captures/HybridFjord/Toolbox/844x390Homes.png) | [Path](../../../captures/HybridFjord/Toolbox/844x390Path.png) |
+| 360x640 | [Build](../../../captures/HybridFjord/Toolbox/360x640Build.png) | [Research](../../../captures/HybridFjord/Toolbox/360x640Research.png) | [Path](../../../captures/HybridFjord/Toolbox/360x640Path.png) |
+| 1440x900 | [Build](../../../captures/HybridFjord/Toolbox/1440x900Build.png) | [Research](../../../captures/HybridFjord/Toolbox/1440x900Research.png) | [Path](../../../captures/HybridFjord/Toolbox/1440x900Path.png) |
+
+Compare personal mastery in portrait [Tools](../../../captures/HybridFjord/Toolbox/390x844Tools.png) and landscape [Tools](../../../captures/HybridFjord/Toolbox/844x390Tools.png).
+
+The tray sits on the bottom edge in portrait and bottom right on wider maps. Browsing keeps the map visible. Selection still precedes placement and one press on Road enters planning. The illustrated school path follows actual prerequisites. Inspecting Hospitality traces Joinery and Sawing without assigning a scholar. Personal mastery keeps tool progress and exchanges separate.
+
+Build with ValleyBuild.Mac and run planning at the four sizes, then toolbar, studies, fields, population, orientation, rivercraft and housing in both phone orientations. The catalogue test drags without selecting, follows a locked Warehouse to Sawing and returns at the same offset. Run strict OpenSpec and cumulative coverage. These are scripted windows. No hardware phone, browser, player recognition or colour-vision acceptance is implied.
