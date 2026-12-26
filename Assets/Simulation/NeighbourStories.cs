@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+
+namespace Hills
+{
+    public partial class Town
+    {
+        // A seed can put a different person in the same roster slot. Only the
+        // story belongs to the name. The worker keeps all conversation history.
+        static readonly Dictionary<string,(string Interest,int Hour,Kind First,Kind Second,string Hello,string Later)> Stories=new()
+        {
+            ["Marta"]=("Woodland paths",10,Kind.Woodcutter,Kind.Forester,"I mark the way home with little towers of stones.","My tallest tower has a pine cone roof now. Was that you?"),
+            ["Liv"]=("Fresh bread",11,Kind.Bakery,Kind.Windmill,"I always save the heel. It makes the best toast.","Butter the heel while it’s hot. Hear that little hiss?"),
+            ["Erik"]=("Woodworking",15,Kind.Sawmill,Kind.Carpenter,"See this offcut? There’s a little boat in there.","She floats! Now I need a scrap of cloth for a sail."),
+            ["Signe"]=("Kitchen gardens",14,Kind.Farm,Kind.Forager,"I plant mint by the door so my boots smell sweet.","The mint got into the peas. It tastes quite good."),
+            ["Asta"]=("Wild dyes",9,Kind.Forager,Kind.Farm,"I’m trying to dye wool with onion skins.","Look at this yellow. You’d think I’d spun sunshine."),
+            ["Hedda"]=("Cloud watching",12,Kind.Windmill,Kind.Farm,"That cloud has the very same nose as my uncle.","I saw my uncle again. This time he brought rain."),
+            ["Tove"]=("Herb salts",16,Kind.Forager,Kind.Fishery,"One pinch of salt, three sprigs of dill. Or was it two?","Two sprigs. I could finally taste the fish."),
+            ["Kaja"]=("Pressed leaves",13,Kind.Forester,Kind.School,"I press leaves between the pages of my old primer.","I opened my book and a whole autumn fell out."),
+            ["Nils"]=("Millstones",8,Kind.Windmill,Kind.Quarry,"I can tell a good millstone by the way it rings.","I found one that sings like a little iron bell."),
+            ["Gunnar"]=("Horseshoes",11,Kind.Blacksmith,Kind.Farm,"My lucky horseshoe has a nail that won’t sit still.","I pulled that loose nail. Now I have two lucky things."),
+            ["Sten"]=("Slate carving",9,Kind.Quarry,Kind.Carpenter,"I’m carving a fish into a piece of slate.","I gave my fish a grin. Looks like it knows a secret."),
+            ["Arne"]=("Fishing knots",16,Kind.Fishery,Kind.HaulingPost,"Try tying this knot with cold fingers. Go on.","I tied it in mittens! Getting it undone is harder."),
+            ["Bo"]=("Beech spoons",12,Kind.Carpenter,Kind.Forester,"A good spoon ought to fit the hand like a mitten.","That spoon fits my hand so well I ate two bowls."),
+            ["Ida"]=("Berry pies",9,Kind.Bakery,Kind.Forager,"I pinch little stars into my pie crusts.","The juice ran out through the stars. A pink sky!"),
+            ["Alma"]=("Flax weaving",14,Kind.Farm,Kind.Carpenter,"My loom skips a thread every seventh row.","I made the skipped threads into a row of windows."),
+            ["Frida"]=("Bird calls",8,Kind.Forester,Kind.Forager,"I can whistle every call except the thrush.","A thrush answered me today. We were both surprised."),
+            ["Lykke"]=("Clover crowns",13,Kind.Farm,Kind.Forager,"Can you braid clover without breaking the stems?","Soak them first. My crown lasted till supper."),
+            ["Maja"]=("Sour apples",15,Kind.Forager,Kind.Bakery,"I like apples so sharp they make my eyes water.","The baker put honey on mine. I ate it anyway."),
+            ["Oskar"]=("Roof beams",10,Kind.Sawmill,Kind.Carpenter,"I scratch the year into the beams where nobody sees.","I found a date older than my gran on a piece of oak."),
+            ["Emil"]=("Paper boats",16,Kind.School,Kind.Fishery,"How far do you think a paper boat could go?","Mine got as far as the reeds. A fine little harbour."),
+            ["Asger"]=("Wheelwrighting",14,Kind.Carpenter,Kind.HaulingPost,"That squeaky cart wheel keeps a perfect beat.","I oiled the wheel. Now I have to hum the tune."),
+            ["Johan"]=("Iron hinges",11,Kind.Blacksmith,Kind.Carpenter,"A door should close as softly as a book.","I got the hinge quiet. The floor still gives me away."),
+            ["Viggo"]=("Skipping stones",17,Kind.Fishery,Kind.Quarry,"Flat grey stones are best. My record is six skips.","Seven! I wish you’d been there to count them."),
+            ["Freja"]=("Wool patterns",14,Kind.Farm,Kind.School,"I knit the ridgeline into the cuffs of my sweaters.","Look, the peaks meet when I fold my arms."),
+            ["Inga"]=("Seed keeping",9,Kind.Farm,Kind.Warehouse,"I fold tiny envelopes for each kind of seed.","I drew a picture on each one. No more surprise turnips."),
+            ["Saga"]=("Tall tales",17,Kind.Tavern,Kind.School,"My best story starts with a very small giant.","The giant found a pair of boots. Now he’s taller."),
+            ["Eira"]=("Moss gardens",12,Kind.Forester,Kind.Quarry,"I’m growing a little forest in a cracked bowl.","A tiny fern grew in my forest. It towers over the moss."),
+            ["Karin"]=("Oak barrels",15,Kind.Carpenter,Kind.Warehouse,"A barrel tells you where it leaks if you listen.","The last stave stopped whistling. Dry feet at last!"),
+            ["Astrid"]=("Sunflowers",10,Kind.Farm,Kind.Windmill,"I want a sunflower tall enough to see over the roof.","Mine barely clears the fence. I gave it a taller stick."),
+            ["Tor"]=("Charcoal art",16,Kind.Kiln,Kind.School,"I draw faces with the ends of burnt sticks.","I sneezed and gave everyone a beard."),
+            ["Mads"]=("Knife edges",9,Kind.Blacksmith,Kind.Quarry,"I test a blade on the thinnest peel of an apple.","One long curl from stem to stem. Sharp enough!"),
+            ["Knud"]=("Pine resin",11,Kind.Woodcutter,Kind.Forester,"I keep a lump of pine resin in my pocket.","My pocket’s stuck shut. It smells wonderful, though."),
+            ["Magnus"]=("Stone walls",13,Kind.Quarry,Kind.Farm,"I like a stone wall with room for a fern or two.","Something green is peeking out of my wall already."),
+            ["Anders"]=("Fishing floats",8,Kind.Fishery,Kind.Woodcutter,"I paint my floats red so I can spot them in fog.","A gull spotted one too. We had a long discussion."),
+            ["Ingrid"]=("Rye crackers",11,Kind.Bakery,Kind.Windmill,"A proper rye cracker should snap across the room.","That batch was loud enough to wake the dog."),
+            ["Sigrid"]=("River maps",15,Kind.School,Kind.Fishery,"My map keeps running out of paper at the river bend.","I turned the page sideways. Now I can fit the sea."),
+            ["Birgit"]=("Pickling",14,Kind.Farm,Kind.Warehouse,"I put a sprig of dill in every jar but one.","Found the jar without dill. It needed dill."),
+            ["Greta"]=("Kiln glazes",16,Kind.Kiln,Kind.Quarry,"I’m after a glaze the colour of the winter fjord.","My cup came out green. I’ll call it spring instead."),
+            ["Elin"]=("Birch bark",10,Kind.Forester,Kind.Woodcutter,"I fold fallen birch bark into little boxes.","I made a box so small it holds a single seed."),
+            ["Leif"]=("Log rafts",9,Kind.Woodcutter,Kind.Sawmill,"Three logs or four for a raft? I’m leaning toward three.","Four. I’m still drying my socks."),
+            ["Ebbe"]=("Water wheels",13,Kind.Sawmill,Kind.Fishery,"I make little wheels to race in the shallows.","The crooked wheel won. It found a quicker current."),
+            ["Ivar"]=("Rope making",15,Kind.HaulingPost,Kind.Fishery,"My first rope always twists back on itself.","I twisted the strands the other way. Try pulling now."),
+            ["Finn"]=("Smoked fish",8,Kind.Fishery,Kind.Kiln,"I’m trying a pinch of juniper in the smoke.","Just one twig next time. Supper tasted like a forest."),
+            ["Kasper"]=("Toy animals",12,Kind.Carpenter,Kind.Sawmill,"I carve wooden sheep for rainy afternoons.","I’ve carved so many sheep I need a little fence."),
+            ["Solveig"]=("Star charts",17,Kind.School,Kind.Windmill,"I draw the evening stars on dark blue cloth.","I stitched in a silver thread for a falling star."),
+            ["Ragnhild"]=("Hearth tiles",10,Kind.Kiln,Kind.Carpenter,"I press a leaf into each tile before it dries.","The leaf burnt away. Every vein is still there."),
+            ["Ylva"]=("Wild berries",8,Kind.Forager,Kind.Forester,"I know a spot where the berries stain your fingers blue.","I’ve washed twice and my thumbs are still blue."),
+            ["Agnes"]=("Candle making",16,Kind.Tavern,Kind.Farm,"The wick keeps leaning to one side as the wax cools.","A twig across the top holds it straight. Simple!"),
+            ["Linnea"]=("Flower names",14,Kind.Forager,Kind.School,"I’m learning the names of all the little blue flowers.","Forget-me-not! How could I forget that one?"),
+            ["Birk"]=("Spruce tips",9,Kind.Forester,Kind.Forager,"The soft tips of spruce smell like lemons to me.","I still think it smells of lemon. Everyone says pine."),
+            ["Svend"]=("Brass buckles",13,Kind.Blacksmith,Kind.Warehouse,"I polish my buckle till I can see my face.","There’s a tiny dent that makes my nose look enormous."),
+            ["Lars"]=("Saw teeth",11,Kind.Sawmill,Kind.Blacksmith,"I count the teeth on a saw when I can’t sleep.","I fell asleep halfway through the second saw."),
+            ["Bjarne"]=("Bridge joints",15,Kind.Carpenter,Kind.Sawmill,"I build little bridges from scraps to test the joints.","My bridge held a whole bucket. Then I added water."),
+            ["Jens"]=("Cart trails",12,Kind.HaulingPost,Kind.Warehouse,"I sketch the cart tracks after rain.","Two tracks crossed and made a perfect knot."),
+            ["Alva"]=("Shell buttons",16,Kind.Fishery,Kind.Carpenter,"I collect shells with two little holes for buttons.","I found a pair that match. One for each cuff."),
+            ["Tyra"]=("Apple cakes",10,Kind.Bakery,Kind.Farm,"I’m trying thin slices of apple in the batter.","The slices rose to the top like petals."),
+            ["Selma"]=("Chalk riddles",13,Kind.School,Kind.Quarry,"What has a mouth but never eats? Think on it.","A river! I wrote the answer on a stone by the bank."),
+            ["Kirsten"]=("Flour prints",11,Kind.Windmill,Kind.Bakery,"I draw in spilled flour before I sweep it up.","I drew the mill today. One sneeze and the sails turned."),
+            ["Dagny"]=("Basketry",14,Kind.Forager,Kind.Warehouse,"I weave a red thread into every basket I make.","Saw my red thread all the way across the square."),
+            ["Rune"]=("Wind vanes",17,Kind.Windmill,Kind.Blacksmith,"I’m making a weather vane shaped like a whale.","My whale swims into the wind. Quite a sight."),
+            ["Kaj"]=("Lanterns",16,Kind.Blacksmith,Kind.Tavern,"I punch stars into the sides of tin lanterns.","Now there’s a whole sky on my ceiling."),
+            ["Harald"]=("Grain scales",12,Kind.Warehouse,Kind.Windmill,"I wonder how many grains weigh as much as my ring.","I lost count. I found my ring in the flour later."),
+            ["Olav"]=("Wood smoke",8,Kind.Kiln,Kind.Woodcutter,"I can tell birch from pine by the smoke alone.","You can test me. Just don’t mix the two again."),
+            ["Hakon"]=("Bench carving",15,Kind.Carpenter,Kind.Tavern,"I’m carving waves along the edge of a bench.","Sit still. The waves are making me seasick.")
+        };
+    }
+}

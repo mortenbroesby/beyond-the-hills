@@ -123,8 +123,81 @@ static class NeighbourWalkChecks
         Check(t.Workers.TrueForAll(w=>w.Task!=Work.Visit),"Three available workers cannot spare a pair");
     }
 
+    static void NamedRoutines()
+    {
+        var t=Village(4);
+        var interests=new System.Collections.Generic.HashSet<string>();
+        var visitor=t.Workers[3];
+        var introductions=new System.Collections.Generic.HashSet<string>();
+        var endings=new System.Collections.Generic.HashSet<string>();
+        for(int slot=0;slot<Town.FaceSlots;slot++)
+        {
+            if(!Town.ResidentFace(slot)) continue;
+            foreach(string name in Town.Neighbours(slot))
+            {
+                visitor.Name=name;
+                visitor.Talks=1;
+                string first=t.ConversationWith(visitor);
+                visitor.Talks=2;
+                string later=t.ConversationWith(visitor);
+                Check(first!=later && introductions.Add(first) && endings.Add(later),"Personal story for "+name);
+                Check(interests.Add(t.Interest(visitor)),"Repeated interest for "+name);
+                Check(t.VisitHour(visitor)>=8 && t.VisitHour(visitor)<=17,"Daylight hour for "+name);
+            }
+        }
+        Check(interests.Count==64,"Every resident name has a profile");
+    }
+
+    static void LifeAtHome()
+    {
+        var t=Village(4);
+        var m=t.Workers[0];
+        var e=t.Workers[1];
+        var mate=t.Workers[3];
+        var home=t.Sites[1];
+        home.Kind=Kind.FamilyCottage;
+        home.ResidentFaces=(1L<<m.Face)|(1L<<mate.Face);
+        Check(t.Housemate(m)==mate.Name && t.WalkOffer(m).Friend==mate,
+            "An equally familiar housemate comes first");
+        t.RegisterSite(new Site {Kind=Kind.Forester,X=-4,Z=5,Complete=true});
+        Check(t.WalkOffer(m).Place.Kind==Kind.Forester,"Marta enjoys the forest");
+        var child=new Child {Face=8,Born=t.Day};
+        t.Children.Add(child);
+        home.ResidentFaces|=1L<<child.Face;
+        Check(t.Housemate(m)==t.ChildName(child) && t.WalkOffer(m).Place==home &&
+            m.Talks==0 && t.Meetings(m,mate)==0,"A child at home changes the route, without free credit");
+        home.ResidentFaces&=~(1L<<child.Face);
+        Check(t.Housemate(m)==mate.Name && t.WalkOffer(m).Place.Kind==Kind.Forester,"Move out");
+        t.Friendships.Add(new Friendship {First=m.Face,Second=e.Face,Times=1,LastDay=t.Day});
+        Check(t.WalkOffer(m).Friend==e,"A closer friend still matters");
+        home.ResidentFaces=0;
+        Check(t.Housemate(m)==null,"No stale household");
+    }
+
+    static void RotateWalks()
+    {
+        for(int day=1;day<=2;day++)
+        {
+            var t=Village(4);
+            var first=t.Workers[0];
+            var second=t.Workers[3];
+            second.Name="Elin";
+            t.Workers[2].Name="Saga";
+            t.Day=day;
+            t.Sites[1].ResidentFaces=(1L<<first.Face)|(1L<<t.Workers[1].Face);
+            t.RegisterSite(new Site {Kind=Kind.Cottage,X=-4,Z=5,Complete=true,
+                ResidentFaces=(1L<<second.Face)|(1L<<t.Workers[2].Face)});
+            t.Tick(.05f);
+            Check((day==1 ? first : second).Task==Work.Visit &&
+                (day==1 ? second : first).Task==Work.Idle,"Rotate turns at ten");
+        }
+    }
+
     internal static void Run()
     {
+        NamedRoutines();
+        LifeAtHome();
+        RotateWalks();
         Founders();
         ProtectWork();
         GrowingVillage();
