@@ -7,3 +7,5 @@ Give both personal modes a compact journal with a next destination, material cos
 ## Risks
 
 Check the existing clearing, stops, invitations, fixed discoveries, other maps, automatic planning, camera, same-build checkpoints and ledger. Remove the trial as one unit if it disrupts ordinary play. Owner review remains open for service distance, gift and pacing.
+
+When the yard has already harvested all mature firs, surface its existing gate transaction beside the option to cut a tree. The first Mac run reached the hub without a ripe fir. A simulation of the same route found ten logs in the yard. Stop on the inland approach to the hub so Runa does not hide it.

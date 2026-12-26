@@ -33,3 +33,8 @@ A repaired mill SHALL offer an optional grain service with a separate agreement 
 #### Scenario: Invalid receipt
 - **WHEN** a checkpoint claims a service before repair or an impossible order
 - **THEN** recovery refuses that state
+
+#### Scenario: The foresters have already cut the ripe firs
+- **WHEN** a completed woodcutter has timber and Runa needs a log for repairs
+- **THEN** she may walk to the yard and choose to take one log using the existing stock transfer
+- **AND** walking alone spends nothing and cutting a ripe fir remains an alternative
