@@ -70,13 +70,13 @@ As Runa, tap the envelope beside the brass cog to open **Inbox**. After founding
 
 ### Runa’s day
 
-[On foot](captures/LanternDay/MeadowArrival.jpg) · [Needs and supplies](captures/LanternDay/Care.jpg) · [Hot supper](captures/LanternDay/Kitchen.jpg)
+[Phone](captures/HybridFjord/Energy/Low.png) · [Landscape](captures/HybridFjord/Energy/Wide.png) · [Desktop](captures/HybridFjord/Energy/Desktop.png) · [Runa’s day](captures/HybridFjord/Energy/Care.png)
 
-Tap the meters to open **Runa’s day** and see named values. The drop means health, the loaf means hunger and the lightning bolt means energy. On the solo trail they sit together in the lower dock. Full health and energy are good. A full hunger bar means it’s time to eat. Try an oatcake, cook by your fire or ask Edda for stew. Two oatcakes come with the pack. Rest anywhere for five valley seconds to regain energy. Treat injuries beside a fire, shelter, hall or the inn. A bed restores energy as time passes.
+Tap the meters on the right to open **Runa’s day**. The drop shows health and the bolt shows energy. Both fill upward. Energy is Low below 35, Medium from 35 to 69 and High from 70. Food restores energy immediately. An oatcake adds 20 and a hot meal adds 40, up to 100. You start with two oatcakes. Rest anywhere for five valley seconds to regain 32 energy. Sleep to recover over time. Treat injuries beside a fire, shelter, hall or the inn.
 
-- **Easy** slows heavy work when energy is low or hunger is high. Neither causes injury or stops work.
-- **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. Prolonged hunger, exhaustion and unsheltered nights can cost health after a warning. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
-- In **Village**, Runa eats from her own supply, seeks shelter and rests or treats herself. Return to her at any time. She won’t spend your money or take missions. After the hall opens, **Allow spare fish** lets her go to the hall for a fresh fish when out of personal food. She leaves at least one per villager. **Stop fish sharing** revokes permission. Without food she reports the shortage.
+- **Easy** slows heavy work below 25 energy. Fatigue never injures Runa or stops work.
+- **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. Prolonged exhaustion and unsheltered nights can cost health after a warning. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
+- In **Village**, Runa eats from her own supply when energy is low, seeks shelter and rests or treats herself. Return to her at any time. She won’t spend your money or take missions. After the hall opens, **Allow spare fish** lets her go to the hall for a fresh fish when low on energy and out of personal food. She leaves at least one per villager. **Stop fish sharing** revokes permission.
 
 ### Work and company at the Lantern
 

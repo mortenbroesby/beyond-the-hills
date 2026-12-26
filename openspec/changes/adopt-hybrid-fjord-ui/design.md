@@ -16,11 +16,11 @@ Check colour contrast, disabled states, portrait cropping, long labels and tap s
 
 ## Solo trail revision
 
-For decisions 26–28, replace the solo portrait shortcut with Find Runa in Tools. Keep the sky visible and put pause, resume and a remembered exact-time preference behind it. Put mail beside Settings. Stack the three labelled live gauges in the lower dock beside one contextual action and Tools. Keep warnings clear of movement. Preserve the existing work and confirmation routes, including cancel. Settlement HUD placement remains a separate review.
+For decisions 26–28, replace the solo portrait shortcut with Find Runa in Tools. Keep the sky visible and put pause, resume and a remembered exact-time preference behind it. Put mail beside Settings. Keep health and energy on the right, clear of the lower dock with one contextual action and Tools. Keep warnings clear of movement. Preserve the existing work and confirmation routes, including cancel. Settlement HUD placement remains a separate review.
 
 ## Owner refinement
 
-Use a drop, loaf and lightning bolt in health, hunger and energy order. Keep the names and totals in Runa’s day. On arrival, use the freed space for longer bars. Tools holds the existing Settle here preview and its confirmation. Show an extra action only when the surroundings or current work suggest one.
+Use a drop for health and a lightning bolt for energy. Keep the names and totals in Runa’s day. See the [energy revision](../unify-runa-energy/design.md). Tools holds the existing Settle here preview and its confirmation. Show an extra action only when the surroundings or current work suggest one.
 
 ## Camera access
 

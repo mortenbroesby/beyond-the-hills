@@ -22,7 +22,6 @@ static class RunaCareChecks
             var t=Town.NewJourney(9,mode);
             Check(t.Mode==mode && t.Timber==1 && t.Bridges.Count==0 && t.SeekingHome,"Keep the chosen difficulty");
             t.DayTick=Town.NightTick;
-            t.Hunger=100;
             t.Energy=2;
             t.Tick(0);
             Check(t.Health==100 && t.CareWarning!="","Warn before harm");
@@ -47,37 +46,40 @@ static class RunaCareChecks
             t.Tick(16);
             int before=t.Health;
             Check(t.RunaSheltered && t.TreatRuna() && t.Health>before && t.Purse==0,"Free treatment at the inn");
-            Check(t.SleepAtInn() && t.Energy==100 && t.Hunger>0,"Sleep restores energy without creating food");
+            Check(t.SleepAtInn() && t.Energy==100 && t.Snacks==0,"Sleep restores energy without creating food");
         }
         var a=Town.NewJourney();
-        a.Hunger=90;
+        foreach(var (points,label) in new[]{(0,"Low"),(34,"Low"),(35,"Medium"),(69,"Medium"),(70,"High"),(100,"High")})
+        {
+            a.Energy=points;
+            Check(a.EnergyLevel==label,"Energy level "+points);
+        }
         a.Energy=50;
-        Check(a.EatSnack() && a.Hunger==65 && a.Snacks==1 && a.Energy==54,"Snack effect");
+        Check(a.EatSnack() && a.Snacks==1 && a.Energy==70,"Snack effect");
         a.GrilledFish=1;
-        Check(a.EatFish() && a.Hunger==5 && a.Energy==66 && !a.EatFish(),"A hot meal restores more");
+        Check(a.EatFish() && a.Energy==100 && !a.EatFish(),"A hot meal restores more");
         var b=Town.NewJourney();
         Check(a.LightFire(0,0) && b.MoveTo(-7,1)=="","Compare building with walking");
         a.Energy=100;
         a.Tick(2);
         b.Tick(2);
         Check(a.Energy<b.Energy && b.Energy<100,"Work costs more than walking");
-        b.Hunger=101;
+        b.Energy=101;
         Check(!b.ValidOpening(),"Reject invalid needs");
 
         var v=CommunityChecks.Arrived();
         Check(v.FoundVillage(false) && v.MoveTo(-3,1)=="","Leave home");
         v.Tick(15);
-        v.Hunger=95;
         v.Energy=10;
         v.GrilledFish=1;
         int meals=v.MealsEaten;
         v.ReleaseControl();
         v.Tick(.05f);
         v=Restore(v);
-        Check(v.GrilledFish==0 && v.MealsEaten==meals+1 && v.CareNotice!="","Eat once in village view");
+        Check(v.GrilledFish==0 && v.Energy==50 && v.MealsEaten==meals+1 && v.CareNotice!="","Eat once in village view");
         v.Tick(0);
         Check(v.CareTicks==40 && v.TakeControl(v.Player) && v.MealsEaten==meals+1,"Return mid-meal");
-        v.Hunger=100;
+        v.Energy=10;
         v.Snacks=0;
         v.ReleaseControl();
         v.Tick(1);
@@ -88,32 +90,35 @@ static class RunaCareChecks
         int stock=v.Available(Good.Bread), coins=v.Coins;
         v.ReleaseControl();
         v.Tick(12);
-        Check(v.RunaSheltered && v.Energy>30 && v.Hunger==100 && v.CareNotice!="" &&
+        Check(v.RunaSheltered && v.Energy>=35 && v.CareNotice!="" &&
             v.Available(Good.Bread)==stock && v.Coins==coins && v.Purse==0,"No spending, no village food and no teleporting");
         Check(runa.Steps==0 && v.TakeControl(v.Player) && v.CanArrangePack,"Finish the current stride before resting");
         v.CareTicks=1;
         Check(!v.ValidOpening(),"Reject an autonomous action while under player control");
         v.CareTicks=0;
         v.ReleaseControl();
+        v.Energy=5;
         v.Fish=v.Villagers+1;
         Check(!v.ToggleFishShare(),"Only Runa can set sharing");
         v.Tick(1);
         Check(v.Fish==v.Villagers+1 && v.TakeControl(v.Player) && v.ToggleFishShare(),"Private by default");
+        v.Energy=5;
         v.ReleaseControl();
         v=Restore(v);
         int used=v.Today.Fresh.Used;
         v.Tick(9);
-        Check(v.Fish==v.Villagers && v.Today.Fresh.Used==used+1 && v.Hunger<70,"One surplus fish at the hall");
-        v.Hunger=99;
+        Check(v.Fish==v.Villagers && v.Today.Fresh.Used==used+1 && v.Energy>=35,"One surplus fish at the hall");
+        v.Energy=5;
         v.Tick(3);
         Check(v.Fish==v.Villagers && v.TakeControl(v.Player) && v.ToggleFishShare(),"Protect residents’ supper");
+        v.Energy=5;
         v.Fish++;
         v.ReleaseControl();
         v.Tick(4);
         Check(v.Fish==v.Villagers+1,"Honour revocation");
         var ordinary=Town.NewValley();
         ordinary.Tick(60);
-        Check(ordinary.Hunger==0 && ordinary.Energy==100 && !ordinary.RestRuna(),"Existing village rules");
+        Check(ordinary.Energy==100 && !ordinary.RestRuna(),"Existing village rules");
         Console.WriteLine("Passed Easy and Normal needs, meals, effort, shelter, recovery and handoffs.");
     }
 }

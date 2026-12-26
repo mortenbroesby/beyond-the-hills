@@ -128,6 +128,43 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
+        ProofAction CheckEnergy(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void Press(string title)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(title));
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 3:
+                    town.Energy=20;
+                    town.Health=72;
+                    break;
+                case 4: Shot("Low"); break;
+                case 5: Press("Runa’s day"); break;
+                case 6: Shot("Care"); break;
+                case 7:
+                    Press($"Oatcake ×2 · +{Town.SnackEnergy}");
+                    if(town.Snacks!=1 || town.Energy!=40 || town.EnergyLevel!="Medium" || !Save())
+                        throw new Exception("Oatcake recovery");
+                    StartValley(saved);
+                    toast="";
+                    break;
+                case 8: Shot("Medium"); break;
+                case 9:
+                    Press("Runa’s day");
+                    Press("Rest · 5s");
+                    if(town.Energy!=72 || town.EnergyLevel!="High" || town.Snacks!=1)
+                        throw new Exception("Rest after restore");
+                    break;
+                case 10: Shot("High"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckToolbar(int step)
         {
             void Choose(string name)
@@ -426,9 +463,13 @@ namespace Hills
                 case 23:
                     Press("Back");
                     int snacks=town.Snacks;
+                    town.Energy=35;
                     ExecuteMap(MapCommand.Role,0);
                     Advance(.1f);
-                    if(town.GuidingHero || town.Snacks!=snacks-1 || !Save()) throw new Exception("Hand over supper");
+                    if(town.GuidingHero || town.Snacks!=snacks) throw new Exception("Save snacks at medium energy");
+                    town.Energy=20;
+                    Advance(.1f);
+                    if(town.Snacks!=snacks-1 || town.Energy!=40 || !Save()) throw new Exception("Eat once at low energy");
                     StartValley(saved);
                     ExecuteMap(MapCommand.Role,0);
                     if(!town.GuidingHero || town.Snacks!=snacks-1 || !town.ShareSurplusFish)
