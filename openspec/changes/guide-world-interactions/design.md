@@ -37,3 +37,7 @@ Reuse the existing opening and recovery proof through a bounded standalone scena
 The separate owner trial in #259 supersedes the earlier energy layout for its duration. Keep the aligned journal and access care through it. The original horizontal meter remains historical evidence.
 
 For a direct tap on a visible neighbour, use the rendered worker position and the existing profile. Store the selected person by identity and clear selection on movement or mode change. Keep the existing entrance and workshop inspector and the nearby quick actions. A profile still needs explicit consent for travel, conversation and outings.
+
+## Journal follow-up
+
+Use equal Unread and Archive controls under Letters and a separate Activities section for named pursuits and care. Keep the existing five-row list capacity and filter by Town.Unread and HasLetter on each draw. Reuse read origin for Back. A fresh daily invitation replaces yesterday’s in the existing model. This is a view over the current save, with no new history or simulation state. Browsing folders never marks mail or commits Runa.

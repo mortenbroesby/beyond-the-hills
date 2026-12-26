@@ -240,7 +240,12 @@ namespace Hills
                 case 8: Shot("Gather"); break;
                 case 9: Press("Back"); Press("Back"); Press("Journal"); break;
                 case 10: Shot("Journal"); break;
-                case 11: Press(LampLabel); Press("Back"); Press(SupperLabel); break;
+                case 11:
+                    Press("Archive");
+                    if(town.UnreadLetters!=2 || hitLayer.Q<ScreenAction>("Edda · Tonight at the Lantern")!=null)
+                        throw new Exception("Archive must start empty");
+                    Press("Back");
+                    Press(LampLabel); Press("Back"); Press(SupperLabel); break;
                 case 12: Shot("Request"); break;
                 case 13:
                     Press("Back");
@@ -248,6 +253,23 @@ namespace Hills
                     Press("Back");
                     if(town.InvitedDay==town.Day || innPage!=InnPage.Journal || town.Beacon!=BeaconJob.None || town.HasTarget ||
                         town.SupperPromised || town.Timber!=1) throw new Exception("Browse optional requests");
+                    Press("Unread · 0");
+                    if(hitLayer.Q<ScreenAction>("Signe · A place at supper")!=null ||
+                        hitLayer.Q<ScreenAction>("Edda · Tonight at the Lantern")!=null)
+                        throw new Exception("Opened mail still in Unread");
+                    Shot("CaughtUp");
+                    break;
+                case 14:
+                    Press("Back");
+                    Press("Archive");
+                    Shot("Archive");
+                    break;
+                case 15:
+                    Press("Signe · A place at supper");
+                    Press("Back");
+                    if(innPage!=InnPage.Archive || town.SupperPromised || town.UnreadLetters!=0)
+                        throw new Exception("Reopening is separate from replying");
+                    Press("Back");
                     Press("Back");
                     break;
             }
@@ -920,7 +942,7 @@ namespace Hills
                 case 3:
                     RefreshScreen();
                     Press("Journal");
-                    Press("Letters · 2 unread");
+                    Press("Unread · 2");
                     Press("Edda · Tonight at the Lantern");
                     Press("Back");
                     Press("Back");
@@ -929,7 +951,12 @@ namespace Hills
                     StartValley(saved);
                     RefreshScreen();
                     Press("Journal");
-                    Press("Letters · 1 unread");
+                    Press("Unread · 1");
+                    if(hitLayer.Q<ScreenAction>("Edda · Tonight at the Lantern")!=null ||
+                        hitLayer.Q<ScreenAction>("Signe · A place at supper")==null)
+                        throw new Exception("Restore must preserve unread mail");
+                    Press("Back");
+                    Press("Archive");
                     Press("Edda · Tonight at the Lantern");
                     Press("Accept tonight");
                     Press("Walk to inn");

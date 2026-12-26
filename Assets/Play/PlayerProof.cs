@@ -2366,7 +2366,7 @@ namespace Hills
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
                 "targets" => (0,26),
-                "actions" => (0,14),
+                "actions" => (0,16),
                 "energy" => (0,12),
                 "toolbar" => (0,19),
                 "goods" => (0,18),
