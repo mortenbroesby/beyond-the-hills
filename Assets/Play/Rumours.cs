@@ -150,7 +150,7 @@ namespace Hills
             else
             {
                 bool cabin=kind==Secret.Cabin;
-                string bearing=(clue.X<0 ? "west" : "east")+" of the hall";
+                string bearing=(clue.X<town.HallX ? "west" : "east")+" of the hall";
                 Label(left,y+178,306,59,cabin && done && town.LanternCount()==0 ?
                     "A lantern waits inside" : done ? "Discovery complete" : near ?
                     cabin ? "The door is open" : "Inside · "+ParcelName(clue) :

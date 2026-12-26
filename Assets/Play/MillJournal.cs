@@ -39,9 +39,10 @@ namespace Hills
                 case MillStage.Quiet:
                     if(!town.SupperShared)
                     {
-                        Story("The silent mill","Nils keeps glancing towards the road.\nPerhaps his daughter Signe knows why.\nAsk about supper at the trading post.");
-                        if(!town.AtPost) VisitSigne(0);
-                        else if(Key(0,"Talk to Signe")) trailPage=TrailPage.Neighbour;
+                        Story("Nils’s mill","Nils keeps glancing towards the road.\nPerhaps his daughter Signe knows why.\nAsk about supper at the trading post.");
+                        if(!town.AtMill) VisitMill();
+                        if(!town.AtPost) VisitSigne(town.AtMill ? 0 : 1);
+                        else if(Key(1,"Talk to Signe")) trailPage=TrailPage.Neighbour;
                     }
                     else
                     {
@@ -51,12 +52,12 @@ namespace Hills
                     }
                     break;
                 case MillStage.Letter:
-                    Story("The silent mill","Deliver Signe’s letter to her father.\nLook for the red mill by the river.\nThe flood took its wheel.");
+                    Story("Nils’s mill","Deliver Signe’s letter to her father.\nLook for the turf roof by the river.\nThe flood took its wheel.");
                     if(!town.AtMill) VisitMill();
                     else if(Key(0,"Give Nils the letter")) town.DeliverMillLetter();
                     break;
                 case MillStage.Search:
-                    Speech(x,y+8,"Nils","The iron hub? Look for spokes in the mud at the bend upstream.");
+                    Speech(x,y+8,"Nils","Look south along this bank. The iron hub is in the mud among the broken spokes.");
                     if(!town.AtHub)
                     {
                         if(Key(0,"Follow the river")) Walk(town.PartX-1,town.PartZ);
