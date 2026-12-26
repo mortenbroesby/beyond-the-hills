@@ -20,3 +20,7 @@ Player interface, dialogue art, proof captures and art direction. No simulation,
 The solo opening presents six actions before the player has explored. Simplify the on-foot HUD first. Keep the sky cycle, all existing actions and the separate settlement controls.
 
 Use recognisable needs icons and keep settling out of the default dock. A future building-based founding flow is outside this revision.
+
+## Hide floating rotation controls
+
+The owner selected Settings for occasional camera turns. Keep both directions reachable on touch and desktop, including rooms. Preserve needs visibility during fishing as required by the solo HUD review.

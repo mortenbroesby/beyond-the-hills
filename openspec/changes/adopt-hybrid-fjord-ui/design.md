@@ -21,3 +21,7 @@ For decisions 26–28, replace the solo portrait shortcut with Find Runa in Tool
 ## Owner refinement
 
 Use a drop, loaf and lightning bolt in health, hunger and energy order. Keep the names and totals in Runa’s day. On arrival, use the freed space for longer bars. Tools holds the existing Settle here preview and its confirmation. Show an extra action only when the surroundings or current work suggest one.
+
+## Camera access
+
+Move the two quarter turns into in-game Settings. Return to the current view after one turn. Keep Q and E, fixed tilt, room and exterior bearings, selected work and building orientation independent. A room must not add checkpoint actions that bypass the existing room flow. Fishing keeps its stop action alongside the gauges and warnings.

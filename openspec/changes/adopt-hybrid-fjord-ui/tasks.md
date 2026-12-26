@@ -25,3 +25,4 @@ Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/
 [Arrival](../../../captures/HybridFjord/Arrival.png) · [Wide](../../../captures/HybridFjord/ArrivalWide.png) · [Inn](../../../captures/HybridFjord/TrailInn.png)
 
 Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tools check. Replayed `-valleyScenario meadow` at 390×844 and 844×390 and `-valleyScenario lantern` after the change. Checked the sky menu, pause and resume, icon access to named values, mail, camp, work and confirmation. Cancelling leaves the log and site intact. The saved trail clock preference is separate from the valley save. The settlement HUD retains its existing time controls. Building-based settlement remains a later design question.
+- [ ] 12. Verify settings turns, no floating arrows, work and room state, and care while fishing.

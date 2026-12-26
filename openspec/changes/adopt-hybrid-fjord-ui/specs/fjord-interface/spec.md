@@ -39,3 +39,14 @@ The solo trail SHALL keep common actions reachable without showing the entire wo
 - **WHEN** Runa arrives on open ground
 - **THEN** a drop, loaf and bolt identify the three gauges, tapping them opens named values, and Settle here is only in Tools
 - **AND** opening or cancelling its preview leaves the site unclaimed
+
+### Requirement: Camera settings
+The player SHALL be able to rotate the camera without floating arrow buttons during play.
+
+#### Scenario: Turn while exploring
+- **WHEN** a player chooses Rotate left or Rotate right from in-game Settings where camera turns are available
+- **THEN** the view returns with one quarter turn and retains the current work context, and Q and E remain available during play
+
+#### Scenario: Fish on the trail
+- **WHEN** Runa fishes
+- **THEN** her needs, care warnings and stop action remain available
