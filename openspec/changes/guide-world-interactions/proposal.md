@@ -16,3 +16,5 @@ The [interface review](../../../interface-review.md) and [door capture](../../..
 ## Impact
 
 Presentation, original graphics, proofs and guidance. Preserve the existing simulation, saves within a build, one public opening, optional village and separate journal. No new upgrades or electrical rules. Coordinate with active farm, power and world owners before shared edits.
+
+Separate correspondence from activities. The first journal row currently mixes a mailbox with individual pursuits and repeats opened messages.

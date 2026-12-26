@@ -99,3 +99,13 @@ The game SHALL retain current-build recovery across interface changes and reject
 #### Scenario: Recover from an interrupted session
 - **WHEN** a player restores a valid checkpoint or the newest slot is invalid
 - **THEN** the current state or valid backup remains playable and a checkpoint stamped with a different build is rejected
+
+#### Scenario: Separate mail from pursuits
+- **WHEN** Runa opens the journal
+- **THEN** unread mail and archived mail are grouped separately from activities and the unread count matches the book
+- **AND** opening either folder does not mark letters or start activities
+
+#### Scenario: Put opened letters away
+- **WHEN** Runa opens a letter and returns
+- **THEN** it leaves Unread and can be reopened in Archive without accepting a request
+- **AND** empty folders explain their state, ongoing pursuits remain reachable and the next day’s invitation appears as unread
