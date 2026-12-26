@@ -747,7 +747,7 @@ Each order runs once. Cancel a waiting order or suspend a working shop to send i
 
 After Runa founds a village in River Meadow, switch to **Village**. Finish a woodcutter and sawmill, then build a quarry. With only Marta and Erik, prioritise quarry construction and use **Orders → Work first** there if both villagers are busy. Select the **quarry → Mine copper**. A worker finishes any current stone trip, then brings copper home one piece at a time. **Orders** starts with a target of two copper in public stock. It refills after spending. Choose **Cut stone** after the first pair to save the remaining ore for later. All quarries and Runa share the six units on the first mine level.
 
-Select the **village hall → Bench**. Choose one batch at a time. Once the first pair arrives, turn off **Work first** so a villager can take the bench order.
+Select the **village hall → Bench**. Tap the copper ore row to inspect the seam or tap **Smelt**, **Draw** or **Carve** to order one batch. The smaller line shows the cost and the right column shows current stock. Once the first pair arrives, turn off **Work first** so a villager can take the bench order.
 
 Choose **Inspect parts** on the idle [hall bench](captures/Bench/Parts.png) to see the ore, ingot, wire and gear up close. The arrows cycle through models without spending supplies. Inside the hall, the [shelf above the map table](captures/Bench/Shelf.png) displays a sample of each material currently in public stock.
 

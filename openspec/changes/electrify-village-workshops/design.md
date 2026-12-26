@@ -44,3 +44,6 @@ Use the hall bench for one explicit order at a time. Reuse the personal recipe (
 ## Material study
 
 Owner feedback on 26 December calls for higher resolution copper, gear and wire at the hall. Model faceted ore with mineral inclusions, a bevelled copper bar, a wound copper reel and a toothed timber gear with a bored hub. Use the same geometry for close inspection and a sample shelf over the existing chart table. Preserve floor occupancy, camera, shield and trade-post interior. Render transparent, supersampled product portraits in isolation, cache them per world and retain ordinary screen density elsewhere. No new recipe or construction costs.
+
+## Flat order list
+Use one shared panel with four rows. Pair each material with its name or batch yield, secondary source or cost, and a right-aligned public count. Give native controls the full row, gentle hover and focus feedback. Keep inspection, dismissal and cancellation separate. No changes to other screens or production.

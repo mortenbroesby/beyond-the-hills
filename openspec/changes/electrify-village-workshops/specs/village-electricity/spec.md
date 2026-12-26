@@ -89,3 +89,8 @@ The bench SHALL pair physical models of copper ore, ingot, wire and wooden gear 
 #### Scenario: Inspect parts without ordering
 - **WHEN** a player opens Inspect parts and steps through the four materials
 - **THEN** the selected model fills the bench panel with its source and live public count, and returning to orders spends nothing
+
+#### Scenario: Order from the flat list
+- **WHEN** a Village player opens the bench
+- **THEN** the four models and stock counts align without nested frames or pill-shaped recipe buttons, and the smaller cost text sits below each batch action
+- **AND** tapping a production row requests one batch, active work is visible, and inspecting ore spends nothing
