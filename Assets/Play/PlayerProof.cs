@@ -2236,6 +2236,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "power-poles" => (0,16),
                 "village-copper" => (0,12),
                 "joinery" => (0,8),
                 "breadrisk" => (0,12),
@@ -2448,6 +2449,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "power-poles" => CheckPowerPoles(frame),
                     "village-copper" => CheckVillageCopper(frame),
                     "joinery" => CheckJoinery(frame),
                     "breadrisk" => CheckBreadRisk(frame),

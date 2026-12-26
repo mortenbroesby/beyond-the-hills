@@ -755,7 +755,17 @@ Choose **Inspect parts** on the idle [hall bench](captures/Bench/Parts.png) to s
 | Draw | 1 copper ingot | 4 wire |
 | Carve | 1 spare plank | 1 wooden gear |
 
-An order waits for supplies and a worker. Cancel while waiting. A hauler can bring a log from a stocked woodcutter once ore is ready. Heating logs and planks protected for the timber chain stay reserved. Check the bench for progress and finished parts. Wire and gears have no consumer yet. [Wind and wiring](openspec/changes/electrify-village-workshops/tasks.md) come later.
+An order waits for supplies and a worker. Cancel while waiting. A hauler can bring a log from a stocked woodcutter once ore is ready. Heating logs and planks protected for the timber chain stay reserved. Check the bench for progress and finished parts. Wire now pays for power poles. Keep gears for future machinery.
+
+### Power poles
+
+In Village, open **Build → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.
+
+A pole reaches other poles up to eight tiles away. The grid favours short connections and avoids redundant loops. Each completed sawmill takes one lead from the nearest pole within six tiles of its centre. Separate grids stay separate even if both reach the same mill.
+
+To move a post, tap it in **Power poles**. Check the remaining links, then choose **Remove pole** to recover both materials. Make space for the plank in public storage first. **Done** returns to the village.
+
+This milestone lets you plan the network. The sawmill still uses its existing drive. [Wind generation and motors](openspec/changes/electrify-village-workshops/tasks.md) come next.
 
 ### Mine and refine
 

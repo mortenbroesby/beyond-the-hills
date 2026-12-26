@@ -141,6 +141,7 @@ namespace Hills
             Crossings();
             Gardens(delta,reduced);
             Buildings();
+            RefreshPoles();
             if(town.SoloJourney)
             {
                 ShowTrailStop(reduced);
@@ -289,6 +290,7 @@ namespace Hills
         public void HidePreview()
         {
             if(roadGuide) roadGuide.enabled=false;
+            if(poleChange.HasValue) ShowPoles(null,true);
             if(preview) preview.gameObject.SetActive(false);
             HideGarden();
         }
