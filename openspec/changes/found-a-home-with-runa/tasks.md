@@ -1,0 +1,42 @@
+# Finding a home with Runa · story order
+
+All boxes are open. This PR records a plan. P0 is the alpha release boundary. Each story builds on the previous playable result. Record the tested revision, commands, captures and limitations against each story before ticking it.
+
+## P0.1 · Arrive on my own
+
+- [ ] Record the decision 01 trial amendment, agree on the entry and review the proposed visual changes with the owner. Capture the ordinary opening for comparison.
+- [ ] Start with a failing headless test for an unclaimed valley. Enter in daylight as Runa with a horse and loaded cart. Walk with hints off. Advance the clock and prove no hidden crew, household demand, mayor, hall delivery or construction appears.
+
+## P0.2 · Look for home
+
+- [ ] Cross River Meadow with the horse and cart. Turn around a tree, approach the bank and back away. Check the load stays with the party, the horse stops with Runa and no obstacle strands the player.
+- [ ] Compare the old meadow with a broad uninterrupted field on the same scale. Demonstrate three different accessible sites in one continuous clearing, with room for a future hall and adjacent workshops at each. Use the river, tree line and open centre as examples, never designated slots. Record footprints and a wide capture.
+- [ ] Compare local observations at two sites. Accept a poor but legal position, reject water and blocked access with reasons, and cancel without changing the world. Check the simulation and preview agree after camera rotation.
+
+## P0.3 · Spend a night on the road
+
+- [ ] Light a temporary fire, rest through dawn and pack. Repeat at a second spot. Compare the inventory before and after each stop. Verify waiting several days never forces settlement. Check that the direct route skips this story entirely.
+
+## P0.4 · Make this place home
+
+- [ ] Confirm a chosen site, unpack once even on a double tap and pitch a shelter. Return after walking out of sight. Check the camp remains useful without a hall, invitation or crew.
+- [ ] Try a blocked departure, then pack successfully and move to a new home. Verify one load, one camp, unchanged landmarks and no route back to a phantom gate.
+- [ ] Recover each stage in the same build. Check a foreign build is rejected without disturbing the current journey.
+
+**First playable checkpoint.** Put both routes in front of the owner now. Record whether the meadow feels spacious and stopping feels different from choosing home. Do not wait for quests or settlers.
+
+## P0.5 · Enjoy the journey
+
+- [ ] Catch a fish or gather food with personal controls, cook a simple supper at the fire and check exactly one portion changes hands. Try again without ingredients. Confirm no village store or worker is needed.
+- [ ] Visit one named neighbour at an independent property, decline a favour, return to accept it and finish it before founding. Reload and verify the visible result persists. Test the property boundary and free access when camped nearby.
+
+## P0.6 · Accept the solo alpha
+
+- [ ] Run `dotnet run --project Tests -c Release`, `python3 Tools/valleys.py --check`, `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Compare ordinary starts across difficulties and builder choices on River Meadow, including mayor orders and restored deliveries.
+- [ ] Follow [Build and check](../../../README.md#build-and-check) for Mac and Web. Replay both [journeys](design.md#evaluation-and-rollback) with mouse and phone portrait, hints off. Capture arrival, site comparison, fire, unpacking and the restored home. Verify the same version during portrait and landscape loading, in the menu and in Settings.
+- [ ] Owner playtest. Can the player tell when they are only resting, choose freely and return to the same home? Resolve findings before acceptance. Keep the [later stories](proposal.md#after-the-alpha) separate.
+
+## P1.1 · Invite the first party after the solo playtest
+
+- [ ] Confirm the qualifying structure and cart interpretation with the owner. Build the shelter and leave the letter unanswered across several days and a reload. Pack it up and verify no invitation can be sent from a vacant site.
+- [ ] Send once, repeat the input, move camp during travel and restore mid-route. Observe one arrival by cart at the current shelter, one unloading and useful work without an automatic hall order. Repeat the simulation, recovery and mouse and phone checks above before acceptance.
