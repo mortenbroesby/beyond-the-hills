@@ -50,4 +50,4 @@ Rebuild ValleyBuild.Mac and run -valleyScenario targets at all four sizes. Also 
 
 The mill now takes precedence over bank selection near its projected centre. The bank proof uses an unobstructed stretch. Roof edges across all four bearings have not been exhaustively tested.
 
-- [ ] 3c. Check the journal and badge within the header before and after the hall, with movement, meter access, role change and adjacent buttons in compact, portrait, landscape and desktop captures.
+- [ ] 3c. Check the separate journal and badge aligned outside the header before and after the hall, with movement, meter access, role change and adjacent buttons in compact, portrait, landscape and desktop captures.

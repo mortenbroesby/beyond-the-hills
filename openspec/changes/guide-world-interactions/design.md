@@ -26,4 +26,4 @@ The owner selected the horizontal meter from #252. Anchor the stick to the safe 
 
 Use the same lower right area for resource choices. Recheck availability before work, clear the choice on movement or a change of mode, and reuse existing inn, workshop and door views.
 
-The owner flagged the detached unread icon on desktop. Group the journal with Settings when alone and reserve a fixed space within the top toolbar after founding. On narrow screens the portrait can sit beside energy so that the time and journal remain distinct controls. Keep the unread badge within the bar.
+The owner clarified that the journal remains its own control. Keep the circular book with its badge. Align it alongside Settings while solo and alongside the left edge of the right toolbar on wide screens after founding. On narrow screens align its right edge with the full toolbar immediately below Settings. Keep the same six-unit separation, preserve the original portrait and avoid covering the energy or health meter.
