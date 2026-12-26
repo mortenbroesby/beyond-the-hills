@@ -39,3 +39,8 @@ The player SHALL be able to inspect personalities and relationships, follow resi
 #### Scenario: Ordinary play
 - **WHEN** starting an ordinary village or travelling before founding
 - **THEN** the new routines and village letter remain absent
+
+#### Scenario: Watch the conversation
+- **WHEN** the player follows a pair to a gate
+- **THEN** the inspector names the companion and leaves the pair visible in portrait and landscape
+- **AND** the two resting neighbours turn towards one another when their feet are apart

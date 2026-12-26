@@ -11,3 +11,7 @@ Use existing portraits and menus for a browseable neighbour book. Show a person'
 ## Risks
 
 Check a household move, departure or site loss, checkpoint replay, distance and busy workers. Keep ordinary planner and village openings as controls. Leave times, personalities, friendship thresholds and frequency open to tuning. Revert this chapter together if it harms production.
+
+## Follow view adjustment
+
+The first player capture put the inspector over the pair at the door. Move the card to one side on wide screens and frame walkers in the space above it on narrow ones. Use the existing foot positions and heading field to turn resting neighbours towards each other. Keep normal camera bearings and all gameplay coordinates.
