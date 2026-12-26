@@ -113,7 +113,7 @@ static class TrollCaveChecks
         {
             Check(t.CaveMove(x,z),"Pursue");
             for(int i=0;i<300 && !(t.Cave.Enemy?.Windup>0);i++) Step(1);
-            Check(t.Cave.Enemy?.Windup>0 && t.Cave.Enemy.Health==3,"Walk safely into warning");
+            Check(t.Cave.Danger && t.Cave.Enemy?.Windup>0 && t.Cave.Enemy.Health==3,"Walk safely into warning");
         }
         void Fight()
         {
@@ -138,7 +138,7 @@ static class TrollCaveChecks
         Check(!t.CaveMove(16,-24) && !t.CaveMove(12,-24),"Narrow warden passage");
         t=Restore(t);
         Walk(CaveTrail.ChestX,CaveTrail.ChestZ+1);
-        Check(t.Cave.Health==100 && t.Cave.Cleared==0 && t.Cave.Enemy==null && t.Cave.CanChallenge,
+        Check(t.Cave.Health==100 && t.Cave.Cleared==0 && !t.Cave.Danger && t.Cave.Enemy==null && t.Cave.CanChallenge,
             "Walk past all guards to a peaceful warden");
         foreach(var monster in t.Cave.Guards)
             if(monster.Kind!=TrollCave.Species.Warden) Check(monster.Health==monster.Maximum,"No kills required");

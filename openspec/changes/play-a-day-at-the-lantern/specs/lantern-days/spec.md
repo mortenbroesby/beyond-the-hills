@@ -15,7 +15,7 @@ The inn SHALL host a free, reachable resident after founding without pulling som
 Runa SHALL have visible health and energy affected by elapsed time, effort, meals, rest, shelter and care.
 
 #### Scenario: Two difficulties
-- **WHEN** Runa works and travels at low energy through a cold night
+- **WHEN** Runa works until energy reaches zero at any hour
 - **THEN** Easy can slow work without injury or blocking it and Normal warns before health loss and limits hard work while preserving a free route to recovery
 
 #### Scenario: Self-care

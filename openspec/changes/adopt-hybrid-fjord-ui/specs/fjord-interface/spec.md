@@ -25,7 +25,7 @@ The solo trail SHALL keep common actions reachable without showing the entire wo
 #### Scenario: Arrive alone
 - **WHEN** Runa enters the Meadow alone
 - **THEN** the header shows the living sky and mail without a portrait or a dedicated pause key, with numeric time hidden by default
-- **AND** two vertical meters sit clear of Tools and the optional contextual action
+- **AND** energy and contextual health sit clear of Tools and the optional contextual action
 
 #### Scenario: Control the day
 - **WHEN** the player opens the dial

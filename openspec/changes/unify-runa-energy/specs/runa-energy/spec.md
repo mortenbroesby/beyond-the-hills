@@ -13,7 +13,7 @@ Runa SHALL have one energy reserve, independent health and no personal hunger st
 
 #### Scenario: Read the personal HUD
 - **WHEN** the player guides Runa on the trail or after founding on a phone or large screen
-- **THEN** two vertical meters fill from the bottom and open care, where Low, Medium or High energy is readable without relying on colour, with no hunger warning or meter
+- **THEN** the vertical energy meter fills from the bottom, adds health during danger and opens care, where Low, Medium or High energy is readable without relying on colour, with no hunger warning or meter
 
 #### Scenario: Keep villagers fed
 - **WHEN** the village serves supper

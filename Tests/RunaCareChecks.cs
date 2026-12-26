@@ -22,13 +22,21 @@ static class RunaCareChecks
             var t=Town.NewJourney(9,mode);
             Check(t.Mode==mode && t.Timber==1 && t.Bridges.Count==0 && t.SeekingHome,"Keep the chosen difficulty");
             t.DayTick=Town.NightTick;
+            t.Tick(15);
+            Check(t.MoonUp && !t.RunaSheltered && !t.OutdoorDanger && t.CareWarning=="" &&
+                t.Health==100 && t.RiskTicks==0,"Staying awake outdoors is safe");
             t.Energy=2;
+            t.Tick(11);
+            Check(!t.OutdoorDanger && t.Health==100,"Low energy is safe at night");
+            t.Energy=0;
             t.Tick(0);
-            Check(t.Health==100 && t.CareWarning!="","Warn before harm");
+            Check(t.OutdoorDanger==(mode==Difficulty.Normal) && t.Health==100 && t.CareWarning!="","Warn before harm");
+            Check(t.CareWarning.Contains("Health at risk")==t.OutdoorDanger,"Explain exhaustion risk");
             t.Tick(5);
             Check(t.Health==100,"Allow time to respond");
             t=Restore(t);
-            t.Tick(10);
+            t.Tick(5);
+            Check(t.Health==(mode==Difficulty.Normal ? 98 : 100),"Ten seconds at zero energy");
             if(mode==Difficulty.Easy)
             {
                 Check(t.Health==100 && t.SlowWork && t.PitchCamp(0,0),"Easy permits tired work");
@@ -45,7 +53,7 @@ static class RunaCareChecks
             Check(t.RestRuna() && t.CanExert && t.MoveTo(t.InnX,t.InnZ+1)=="","Recover without money or fuel");
             t.Tick(16);
             int before=t.Health;
-            Check(t.RunaSheltered && t.TreatRuna() && t.Health>before && t.Purse==0,"Free treatment at the inn");
+            Check(!t.OutdoorDanger && t.RunaSheltered && t.TreatRuna() && t.Health>before && t.Purse==0,"Free treatment at the inn");
             Check(t.SleepAtInn() && t.Energy==100 && t.Snacks==0,"Sleep restores energy without creating food");
         }
         var a=Town.NewJourney();

@@ -298,6 +298,9 @@ namespace Hills
                     var pixel=world.CavePixel(0,CaveTrail.StartZ);
                     Advance(.025f);
                     if(world.CavePixel(0,CaveTrail.StartZ).x>=pixel.x) throw new Exception("Intermediate walk frame");
+                    music=true;
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(playingDanger) throw new Exception("Quiet entrance");
                     Shot("CaveEntrance");
                     break;
                 case 566 when scenario=="warden-pass":
@@ -332,6 +335,8 @@ namespace Hills
                     nature=true;
                     Meet(0,2);
                     CheckCall("TrollGrowl");
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(!playingDanger || dangerTheme.volume<=0) throw new Exception("Troll music");
                     if(!Save() || !saved.Town.Cave.Active) throw new Exception("Cave checkpoint");
                     Shot("TrollGuard");
                     break;
