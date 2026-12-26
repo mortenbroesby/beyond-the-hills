@@ -78,24 +78,31 @@ namespace Hills
                 return;
             }
             Label(x+10,y+6,334,30,"Hall bench",23,true,Gold);
-            Label(x+10,y+35,334,27,town.BenchStatus,16);
+            bool idle=town.Bench==HandBatch.None;
+            Label(x+10,y+35,334,27,idle ? "Tap a batch to order" : town.BenchStatus,16);
             if(Dismiss(new Rect(x+300,y+6,48,44))) { editingOrders=false; return; }
+            var muted=new Color32(184,204,217,255);
+            var prior=alignment;
             for(int i=0;i<4;i++)
             {
-                float left=x+5+i%2*174,top=y+73+i/2*164;
-                string item=i switch { 0=>"Copper ore",1=>"Ingots",2=>"Wire",_=>"Gears" };
-                Inset(new Rect(left,top,168,158),Walnut);
-                Picture(new Rect(left+40,top+3,88,88),world.BenchPicture(i));
-                Label(left,top+88,168,23,$"{item}  × {world.SampleCount(i)}",16,true,Gold);
-                if(i==0)
-                {
-                    Label(left,top+112,168,40,$"First seam\n{town.Veins[0]} left",15);
-                    continue;
-                }
-                string title=i switch { 1=>"1 ingot · 2 ore + 1 log",2=>"4 wire · 1 ingot",_=>"1 gear · 1 plank" };
-                SiteButton(MapCommand.HandOrder,left+4,top+110,160,title,(int)town.Bench==i,
-                    town.Bench==HandBatch.None,15,i);
+                float top=y+71+i*82;
+                bool active=!idle && (int)town.Bench==i;
+                string item=i switch { 0=>"Copper ore",1=>"Smelt 1 ingot",2=>"Draw 4 wire",_=>"Carve 1 gear" };
+                string detail=i switch { 0=>$"Quarry · {town.Veins[0]} left in seam",1=>"2 copper ore + 1 log",
+                    2=>"1 copper ingot",_=>"1 spare plank" };
+                if(i>0) Box(new Rect(x+12,top,330,1),Moss,0);
+                if(active) Box(new Rect(x+3,top+9,3,64),Gold,0);
+                Picture(new Rect(x+10,top+6,70,70),world.BenchPicture(i));
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+93,top+13,186,29,item,20,true,i==0 || active ? Cream : idle ? Gold : muted);
+                Label(x+93,top+42,186,24,detail,15,false,muted);
+                alignment=TextAnchor.MiddleRight;
+                Label(x+269,top+13,68,29,world.SampleCount(i).ToString(),19);
+                Label(x+269,top+42,68,24,"in store",14,false,muted);
+                SiteButton(i==0 ? MapCommand.InspectPart : MapCommand.HandOrder,x+5,top,344,
+                    item,enabled:i==0 || idle,arg:i,benchRow:true);
             }
+            alignment=prior;
             if(town.Bench!=HandBatch.None && town.BenchTicks==0)
                 SiteButton(MapCommand.CancelHand,x+5,y+406,167,"Cancel order",size:16);
             else SiteButton(MapCommand.InspectPart,x+5,y+406,167,"Inspect parts",size:16);

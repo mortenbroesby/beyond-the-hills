@@ -27,4 +27,6 @@
 
 [Supply trial #222](https://github.com/mortenbroesby/beyond-the-hills/pull/222) · `dotnet run --project Tests -c Release` and `-- --village-copper` cover four Easy starts and the two founders after River Meadow arrival. The Mac `village-copper` proof checks four bearings, same-build smelting recovery, foreign build rejection and browsing without spending. Captured at 390×844, 844×390 and 1170×1694. [Bench](../../../captures/Bench/Parts.png) · [ore](../../../captures/Bench/Ore.png) · [ingot](../../../captures/Bench/Ingot.png) · [wire](../../../captures/Bench/Wire.png) · [gear](../../../captures/Bench/Gear.png) · [delivery](../../../captures/Bench/CopperCarry.png) · [shelf](../../../captures/Bench/Shelf.png). The shelf fixture adds an ore and an ingot after verifying the two products alone. Physical phone, browser, owner art review and final yields remain open.
 
-- [ ] 1.7 Verify flat rows, stock, costs, inspection, ordering and active work at phone sizes and high density.
+- [x] 1.7 Verify flat rows, stock, costs, inspection, ordering and active work at phone sizes and high density.
+
+The Mac `village-copper` proof submitted the ore and production rows at 390×844, 844×390 and 1170×1694. [Idle](../../../captures/Bench/Parts.png) · [active](../../../captures/Bench/Smelting.png) · [landscape](../../../captures/Bench/Landscape.png). Physical touch and owner review remain open.

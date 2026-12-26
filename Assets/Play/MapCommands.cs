@@ -203,9 +203,9 @@ namespace Hills
         int siteIndex;
 
         void SiteButton(MapCommand command,float x,float y,float width,string title,
-            bool active=false,bool enabled=true,int size=18,int arg=0)
+            bool active=false,bool enabled=true,int size=18,int arg=0,bool benchRow=false)
         {
-            var r=new Rect(x,y,width,44);
+            var r=new Rect(x,y,width,benchRow ? 82 : 44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
@@ -219,7 +219,8 @@ namespace Hills
             key.style.fontSize=size;
             key.EnableInClassList("primary",active);
             key.EnableInClassList("warning",command==MapCommand.Remove);
-            key.EnableInClassList("secondary",!active && command!=MapCommand.Remove);
+            key.EnableInClassList("bench-row",benchRow);
+            key.EnableInClassList("secondary",!benchRow && !active && command!=MapCommand.Remove);
             if(key.enabledSelf!=enabled) key.SetEnabled(enabled);
         }
     }

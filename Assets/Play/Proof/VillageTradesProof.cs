@@ -74,7 +74,11 @@ namespace Hills
                     break;
                 case 4:
                     PressOrder(MapCommand.Bench);
-                    PressOrder(MapCommand.HandOrder,"1 ingot · 2 ore + 1 log");
+                    PressOrder(MapCommand.InspectPart,"Copper ore");
+                    if(benchPart!=0 || town.Available(Good.Copper)!=2 || town.Bench!=HandBatch.None)
+                        throw new Exception("Inspect quarry stock");
+                    PressOrder(MapCommand.InspectPart,"Back to bench");
+                    PressOrder(MapCommand.HandOrder,"Smelt 1 ingot");
                     for(int i=0;i<2000 && town.BenchTicks==0;i++) Advance(.05f);
                     if(town.BenchTicks==0 || !Save()) throw new Exception("Save smelting");
                     var foreign=ValleySave.Load();
@@ -88,9 +92,9 @@ namespace Hills
                     if(town.CopperIngots!=1 || town.Available(Good.Copper)!=0) throw new Exception($"Recover smelt {town.CopperIngots} ingots {town.Available(Good.Copper)} ore {town.BenchStatus}");
                     SelectSite(0,true);
                     PressOrder(MapCommand.Bench);
-                    PressOrder(MapCommand.HandOrder,"4 wire · 1 ingot");
+                    PressOrder(MapCommand.HandOrder,"Draw 4 wire");
                     for(int i=0;i<2000 && town.Wire<4;i++) Advance(.05f);
-                    PressOrder(MapCommand.HandOrder,"1 gear · 1 plank");
+                    PressOrder(MapCommand.HandOrder,"Carve 1 gear");
                     // The founding grant funds construction. Wait for the first renewable plank.
                     for(int i=0;i<5000 && town.Gears==0;i++) Advance(.05f);
                     if(town.Wire!=4 || town.Gears!=1 || Personal)
