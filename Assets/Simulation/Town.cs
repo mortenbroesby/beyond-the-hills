@@ -215,7 +215,10 @@ namespace Hills
 
         public bool ValidSiteNumbers()
         {
-            if(Sites.Count==0 || Sites[0].Number!=1 || LastSiteNumber==int.MaxValue) return false;
+            if(LastSiteNumber==int.MaxValue || LastSiteNumber<0) return false;
+            if(Sites.Count==0) return SeekingHome;
+            if(Sites[0].Number!=1 && !SoloJourney) return false;
+            if(Sites[0].Number<1) return false;
             for(int i=1;i<Sites.Count;i++)
                 if(Sites[i].Number<=Sites[i-1].Number) return false;
             return Sites[Sites.Count-1].Number<=LastSiteNumber;
@@ -295,11 +298,19 @@ namespace Hills
         public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess)
         {
             blockedAccess=false;
-            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || x <= -Radius || x >= MaxCoord || z <= -Radius || z >= MaxCoord) return false;
+            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z)) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
+            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess);
+        }
+
+        bool YardInBounds(int x,int z) => x > -MapRadius && x < MapMaxCoord && z > -MapRadius && z < MapMaxCoord;
+
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess)
+        {
+            blockedAccess=false;
             var yard = Yard(x, z);
             var body = Body(x, z, facing);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
@@ -328,10 +339,9 @@ namespace Hills
                 }
             }
             var routes=navigation ??= new RouteSearch();
-            int hall=Cell(Sites[0].GateX,Sites[0].GateZ);
-            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing),GateZ(z,facing)),hall,body);
+            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing),GateZ(z,facing)),anchor,body);
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
-                blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),hall,body);
+                blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
             return !blockedAccess;
         }
 
@@ -483,7 +493,7 @@ namespace Hills
                 EndShift();
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
-                ScheduleWork();
+                if(!SoloJourney) ScheduleWork();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.
             if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;

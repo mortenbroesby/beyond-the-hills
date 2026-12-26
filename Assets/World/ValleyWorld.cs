@@ -66,7 +66,7 @@ namespace Hills
 
         public void Focus(float x,float z)
         {
-            Centre = new Vector2(Clamp(x,-Town.Radius,Town.MaxCoord), Clamp(z,-Town.Radius,Town.MaxCoord));
+            Centre = new Vector2(Clamp(x,-town.MapRadius,town.MapMaxCoord), Clamp(z,-town.MapRadius,town.MapMaxCoord));
             View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
         int bearing;

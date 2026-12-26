@@ -64,7 +64,8 @@ namespace Hills
 
         void ValleySetup()
         {
-            float width=narrow ? 326 : 452, height=456;
+            bool meadow=chosenValley==Valley.Meadow && difficulty==Difficulty.Normal;
+            float width=narrow ? 326 : 452, height=meadow ? 512 : 456;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
@@ -99,7 +100,78 @@ namespace Hills
             if(Button(x+20+half,y+340,half,"7 · Short trial",shortFirstYear,size:16)) shortFirstYear=true;
             if(Button(x+12,y+396,90,"Maps",size:16)) Back();
             if(Button(x+110,y+396,width-122,"Start in Village",true,appointMayor.HasValue))
+            {
                 BeginValley(appointMayor.Value);
+                return;
+            }
+            if(meadow && Button(x+12,y+452,width-24,"Explore as Runa · Alpha"))
+            {
+                var journey=Town.NewJourney(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue));
+                journey.ShortFirstYear=shortFirstYear;
+                StartValley(null,journey);
+                if(saved!=null) Save();
+            }
+        }
+
+        void JourneyHud()
+        {
+            float left=(W-370)/2;
+            HudPanel(left,6,370,60);
+            Portrait(town.Controlled,left+7,12,48);
+            Label(left+58,11,122,22,"Runa · Day "+town.Day,16,true,Gold);
+            Label(left+58,33,122,24,$"{town.Hour:00}:{town.Minute:00}",17,true,Cream);
+            if(Button(left+184,14,80,paused ? "Play" : "Pause",size:16)) paused=!paused;
+            if(Button(left+270,14,92,"Settings",size:16)) Settings();
+            if(WalkingMode) WalkControls();
+            TurnKey(W-128,H-169,-1);
+            TurnKey(W-70,H-169,1);
+
+            float y=H-104;
+            HudPanel(left,y,370,96);
+            if(target is Vector2Int spot)
+            {
+                string issue=town.CampIssue(spot.x,spot.y);
+                bool valid=issue=="";
+                Label(left+6,y+2,358,37,valid ? "Tap nearby ground to adjust the site" : issue,15,true,valid ? Cream : Gold);
+                if(Button(left+9,y+42,171,"Cancel")) Map();
+                else if(Button(left+190,y+42,171,"Pitch camp",true,valid) && town.PitchCamp(spot.x,spot.y))
+                {
+                    Map();
+                    Notice("Camp pitched · Walk back here to pack up");
+                }
+            }
+            else
+            {
+                bool seeking=town.SeekingHome;
+                Label(left+6,y+2,358,37,seeking ? "Walk to a clearing to make it home" :
+                    town.CanPackCamp ? "Your camp · Pack up to move on" : "Your camp stays here while you explore",16,true,Cream);
+                if(Button(left+9,y+42,143,"Find Runa",size:16)) FocusResident();
+                if(seeking)
+                {
+                    if(Button(left+160,y+42,201,"Choose a site",true,town.CanArrangePack))
+                    {
+                        var runa=town.Workers[town.Controlled];
+                        var home=new Vector2Int(RoundToInt(runa.X),RoundToInt(runa.Z)-1);
+                        framingResident=false;
+                        world.Focus(home.x,home.y);
+                        PreviewCamp(home);
+                    }
+                }
+                else if(town.CanPackCamp)
+                {
+                    if(Button(left+160,y+42,201,"Pack up") && town.PackCamp()) Notice("Camp packed");
+                }
+                else if(Button(left+160,y+42,201,"Walk home",true,!town.HasTarget))
+                    Notice(town.MoveTo(town.Sites[0].GateX,town.Sites[0].GateZ));
+            }
+        }
+
+        void PreviewCamp(Vector2Int spot)
+        {
+            steering=false;
+            stickInput=Vector2.zero;
+            target=spot;
+            world.GroveGuide(spot.x,spot.y,town.CampIssue(spot.x,spot.y)=="");
         }
 
         int shownDay;

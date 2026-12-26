@@ -11,11 +11,12 @@ namespace Hills
         public bool Temporary;
 
         public Difficulty Mode=Difficulty.Normal;
-        public bool HallReady => Sites[0].Complete;
+        public bool HallReady => Sites.Count>0 && Sites[0].Complete;
 
         // The camp is the delivery point even before the first walls go up.
         public bool FoundHall()
         {
+            if(SoloJourney) return false;
             var camp=Sites[0];
             if(HallReady || !camp.Suspended || !CanSpendPlank(Kind.Hall)) return false;
             camp.Suspended=false;
@@ -68,8 +69,8 @@ namespace Hills
             w.Cargo = Good.None;
         }
 
-        public bool AtHall => Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
-            Parent(Fine(Workers[Controlled].X)) == 0 && Parent(Fine(Workers[Controlled].Z)) == 1 && !HasTarget && Workers[Controlled].Steps==0;
+        public bool AtHall => Sites.Count>0 && Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
+            Parent(Fine(Workers[Controlled].X)) == Sites[0].GateX && Parent(Fine(Workers[Controlled].Z)) == Sites[0].GateZ && !HasTarget && Workers[Controlled].Steps==0;
 
         int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
 

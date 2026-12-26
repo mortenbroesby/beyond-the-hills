@@ -55,7 +55,7 @@ static class BridgeWalkChecks
         var waiting=BreadRouteChecks.Copy(t);
         waiting.SetStock(Good.Plank,0);
         Check(waiting.DiscoveryWalk(near,target)==best && !waiting.BuildBridge(near) &&
-            waiting.DiscoveryWalk(Town.MaxCoord,target)<0,"Compare while saving for a plank");
+            waiting.DiscoveryWalk(waiting.MapMaxCoord,target)<0,"Compare while saving for a plank");
         foreach(int row in new[]{near,far})
         {
             var run=BreadRouteChecks.Copy(t);

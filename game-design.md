@@ -52,6 +52,8 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
+[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Walk through River Meadow, preview nearby land, pitch camp and move it again. The village walkthrough below follows the ordinary start.
+
 [Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
 **Release rule.** Save and restore within one build only. A new build starts a fresh settlement. Earlier versions have no compatibility guarantee and no migration path.
@@ -112,7 +114,7 @@ The first path tells you where people have already decided to go. The first expe
 
 **Hybrid opening (D)**
 
-**Unsettled arrival trial · 26 December 2026.** The daylight village opening gives immediate access to workers but fixes home before the player sees the land. The owner prioritised a larger River Meadow and choosing where to settle in the discussion following [the founding plan](https://github.com/mortenbroesby/beyond-the-hills/pull/204). Offer a separate Normal trial with Runa on foot, no camp and no workers until the player chooses a site. Choosing the site alone never summons workers. Preserve ordinary village starts. See [trial boundaries](openspec/changes/found-a-home-with-runa/design.md#first-implementation-slice--26-december-2026).
+**Unsettled arrival trial · 26 December 2026.** The daylight village opening gives immediate access to workers but fixes home before the player sees the land. The owner prioritised a larger River Meadow and choosing where to settle in the discussion following [the founding plan](https://github.com/mortenbroesby/beyond-the-hills/pull/204). Offer a separate Normal trial with Runa on foot, no workers and no camp until the player chooses a site. Choosing the site alone never summons workers. Preserve ordinary village starts. See [trial boundaries](openspec/changes/found-a-home-with-runa/design.md#first-implementation-slice--26-december-2026).
 
 **Difficulty amendment · 20 December 2026.** The owner chose [three starts](README.md#difficulty). Easy keeps the original headquarters and a finished crossing. Normal opens with a marked supply camp, no completed buildings and no bridges. The first order raises the village hall for one plank. In resident play the steward orders the hall on the first daytime simulation tick. The crew must still carry the plank and build it. Scouting and fishing are available from camp. No tutorial completion is required.
 
@@ -229,6 +231,8 @@ Generate a persistent landscape from a seed and populate it with handcrafted enc
 Distance should create a planning problem. Leave a stocked settlement working, travel upriver, then check whether the expected goods arrived. If they did not, look for a real interruption such as a blocked [connection](#decision-24). The camera must never be the reason production stopped. A known layout in [the first valley](#the-mill-beyond-the-bridge) makes it easier to tell a design problem from a difficult seed.
 
 **Coast and crossings amendment · 20 December 2026.** The previous fixed bridge guaranteed immediate access to both banks. The owner requested buildable crossings and a landscape mixing hills, a river and the sea. On Normal and Hard start with open water and let the player choose when and where to spend a plank. A completed span opens routes for [heroes](#decision-03), deliveries and [roads](#decision-24). Stone Crown’s river reaches a fishable northern beach. [Implementation and checks](openspec/changes/build-river-crossings/tasks.md) cover the starting layouts. Lakes, desert terrain and sailing remain open.
+
+**River Meadow trial · 26 December 2026.** The 690 × 690 maps gave room to travel but left little continuous open land near the start. In the [founding discussion](finding-a-home.md) the owner chose River Meadow first and then requested a larger map. Try 770 × 770 here, with a broader level clearing in the solo opening. Keep the other presets at 690 × 690 and defer procedural generation. The trial dimensions are tuning.
 
 **Long valleys and fishing amendment · 20 December 2026.** The owner chose ten times each dimension after the starting map trial. Each [690 × 690 valley](openspec/changes/sculpt-fjord-valleys/design.md) has its own connected river and bridge. Keep discovery rewards and mill production independent of river position. The owner added [shore fishing](openspec/changes/fish-from-shore/design.md) as the exception. A resident may fish by choice under [27](#decision-27), or a village may commission a fisherman under [08](#decision-08). A delivered catch feeds one person and spares bread under [19](#decision-19). Keep the farm route viable. Harbour trade remains a [later transport trial](openspec/changes/sculpt-fjord-valleys/design.md#later-harbour-trial).
 
@@ -683,11 +687,11 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Solo Meadow trial](README.md#find-a-home-in-river-meadow) starts without a camp. [Founding](Assets/Simulation/Founding.cs) · Ordinary starts offer [three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a [direct warden route](openspec/changes/open-warden-pass/tasks.md), [monster warnings and recovery windows](openspec/changes/deepen-cave-counterplay/tasks.md), guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
-| [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [690 × 690 valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
+| [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [valley](captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | The grove expedition improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Compare banks](README.md#fishing-for-supper) by the hall round trip before placing a fisher hut. [Landscape](Assets/World/Landscape.cs) |
 | [08 · People](#decision-08) | Named workers with distinct clothing, portraits, [garden initiative](Assets/Simulation/ResidentRoutine.cs), inspection, jobs, cargo and practice in three tool trades plus [fishing](README.md#fishing-for-supper). [Marta](Assets/World/ResidentRig.cs) uses a provisional 3D model. Seven residents retain illustrated torsos. No relationships. [Town](Assets/Simulation/Town.cs) |

@@ -5,13 +5,19 @@ namespace Hills
 {
     public partial class Town
     {
-        public const int Radius = ValleyTerrain.Radius, MaxCoord=Radius-1, Width = ValleyTerrain.Width, Cells = ValleyTerrain.Cells;
+        const int GridRadius = ValleyTerrain.Radius;
+        public const int Width = ValleyTerrain.Width, Cells = ValleyTerrain.Cells;
         // Shared memory of the valley. Only arrival, never issuing a route or
         // moving the camera, uncovers ground. Include water in the sight radius.
         public const int SightWords=(Cells+31)/32, RoadWords=(Cells+7)/8;
         public int[] Discovered = new int[SightWords];
         public int DiscoveryRevision;
-        public bool Known(int x,int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
+        bool InBounds(int x,int z)
+        {
+            int radius=MapRadius;
+            return x>=-radius && x<radius && z>=-radius && z<radius;
+        }
+        public bool Known(int x,int z) => InBounds(x,z) && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
         public int ScoutRange(Worker w) =>
             Controlled<0 || Workers[Controlled]!=w ? 7 :
@@ -20,8 +26,8 @@ namespace Hills
         void Reveal(int x,int z,int range)
         {
             bool changed=false;
-            for(int j=Math.Max(-Radius,z-range);j<=Math.Min(MaxCoord,z+range);j++)
-                for(int i=Math.Max(-Radius,x-range);i<=Math.Min(MaxCoord,x+range);i++)
+            for(int j=Math.Max(-MapRadius,z-range);j<=Math.Min(MapMaxCoord,z+range);j++)
+                for(int i=Math.Max(-MapRadius,x-range);i<=Math.Min(MapMaxCoord,x+range);i++)
                 {
                     if((i-x)*(i-x)+(j-z)*(j-z)>range*range) continue;
                     int cell=Cell(i,j);
@@ -38,10 +44,10 @@ namespace Hills
         static void Connect(int[] words,int i,int bit) => words[i>>3]|=1<<((i&7)*4+bit);
         public int MapRevision;
 
-        public bool Inside(int x, int z) => x>=-Radius && x<=MaxCoord && z>=-Radius && z<=MaxCoord && (!Water(x,z) || (Bridges.Contains(z) && x==RiverX(z)));
-        static int Cell(int x, int z) => x+Radius+(z+Radius)*Width;
-        static int CellX(int cell) => cell % Width - Radius;
-        static int CellZ(int cell) => cell / Width - Radius;
+        public bool Inside(int x, int z) => InBounds(x,z) && (!Water(x,z) || (Bridges.Contains(z) && x==RiverX(z)));
+        static int Cell(int x, int z) => x+GridRadius+(z+GridRadius)*Width;
+        static int CellX(int cell) => cell % Width - GridRadius;
+        static int CellZ(int cell) => cell / Width - GridRadius;
         public int RoadEdges(int x,int z) => Inside(x,z) ? EdgesAt(Roads,Cell(x,z)) : 0;
         public bool Road(int x,int z) => RoadEdges(x,z)!=0;
 
@@ -102,8 +108,7 @@ namespace Hills
         {
             var plan=new RoadPlan(this);
             proposed=null;
-            if(x< -Radius || x>MaxCoord || z< -Radius || z>MaxCoord ||
-                endX< -Radius || endX>MaxCoord || endZ< -Radius || endZ>MaxCoord)
+            if(!InBounds(x,z) || !InBounds(endX,endZ))
             {
                 plan.Issue="Choose points inside the valley";
                 return plan;

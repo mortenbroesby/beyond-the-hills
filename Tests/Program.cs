@@ -14,6 +14,8 @@ if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+JourneyChecks.Run();
+if(args.Contains("--solo-journey")) return;
 SiteNumberChecks.Run();
 if(args.Contains("--site-numbers")) return;
 BreadShiftChecks.Delays();
@@ -539,7 +541,7 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
 }
 
 var scout = new Town();
-Check(Town.Width==690 && scout.Inside(-345,-345) && scout.Inside(344,344) && !scout.Inside(345,0) && !scout.Inside(0,-346), "Expanded bounds");
+Check(Town.Width==770 && scout.Inside(-385,-385) && scout.Inside(384,384) && !scout.Inside(385,0) && !scout.Inside(0,-386), "Expanded bounds");
 Check(scout.Known(0,0) && !scout.Known(-30,20) && !scout.CanPlace(Kind.Farm,-30,20) &&
     !scout.BuildRoad(-5,0,-30,0) && !scout.Road(-5,0) &&
     !scout.Decorate(Town.Fine(-30),Town.Fine(20),PlotKind.Flowers), "Unknown ground rejects development");
@@ -1803,7 +1805,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Until(t,()=>t.Fish==1);
     Check(t.Workers[t.Controlled].Task==Work.Manual,"Fishing returns control");
     t=new Town {Map=land};
-    for(int row=-Town.Radius;row<Town.MaxCoord;row++)
+    for(int row=-t.MapRadius;row<t.MapMaxCoord;row++)
     {
         int x=t.RiverX(row);
         Check(t.Water(x,row) && !t.Inside(x,row),"No initial bridge");
@@ -1811,7 +1813,7 @@ foreach(var land in Enum.GetValues<Valley>())
     }
     Check(t.BuildBridge(t.CrossingZ),"First bridge on "+land);
     Until(t,()=>t.Bridges.Count==1);
-    Check(t.TravelTime(-345,t.Definition.Coast.HasValue ? -15 : -345,344,344)>200,"No overflow on a distant journey");
+    Check(t.TravelTime(-t.MapRadius,t.Definition.Coast.HasValue ? -15 : -t.MapRadius,t.MapMaxCoord,t.MapMaxCoord)>200,"No overflow on a distant journey");
     var far=new Town {Map=land};
     far.Bridges.Add(far.CrossingZ);
     far.TakeControl(0);
@@ -2924,7 +2926,7 @@ Explore(reach,20,-14);
 Explore(reach,-33,33);
 reach.ReleaseControl();
 Check(reach.Place(Kind.Woodcutter, 20, -14), "Build a logging camp across the river");
-Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -345, 33), "Leave river and border clear");
+Check(!reach.Place(Kind.Farm, 8, 2) && !reach.Place(Kind.Farm, -reach.MapRadius, 33), "Leave river and border clear");
 Check(!reach.BuildRoad(5, 3, 11, 3) && !reach.Road(5, 3), "No roads through water");
 Check(reach.BuildRoad(5, 0, 11, 0), "Road across bridge");
 Until(reach, () => reach.Workers.Any(w => w.X==8 && w.Z==0 && w.Cargo==Good.Plank));

@@ -10,8 +10,8 @@ namespace Hills
     {
         internal void CheckGrades()
         {
-            for(int z=-Radius;z<=MaxCoord;z+=7)
-                for(int x=-Radius;x<MaxCoord;x+=3)
+            for(int z=-MapRadius;z<=MapMaxCoord;z+=7)
+                for(int x=-MapRadius;x<MapMaxCoord;x+=3)
                 {
                     int a=Cell(x,z), b=Cell(x+1,z);
                     if(Land.Climb(a,b)!=Land.Climb(x,z,x+1,z) || Land.Climb(b,a)!=Land.Climb(x+1,z,x,z))

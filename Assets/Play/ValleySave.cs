@@ -25,10 +25,10 @@ namespace Hills
             {
                 var save=JsonUtility.FromJson<ValleySave>(json);
                 var t=save?.Town;
-                if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null || t.Sites.Count==0 ||
+                if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue || save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot || !Enum.IsDefined(typeof(Valley),t.Map) || t.Sites==null || t.Workers==null ||
                     !Enum.IsDefined(typeof(ResidentFocus),t.Focus) || !Enum.IsDefined(typeof(Lesson),t.Tutorial) || t.LessonPage<0 ||
                     t.LessonPage>=(t.Tutorial is Lesson.Resident or Lesson.Village ? Town.RolePages : 1) ||
-                    t.Sites[0].Kind!=Kind.Hall || t.Children==null || t.Adults==0 || t.Coins<0 || t.Loose?.Length!=ProductionCatalog.GoodSlots || Array.Exists(t.Loose,n=>n<0) ||
+                    t.Children==null || t.Coins<0 || t.Loose?.Length!=ProductionCatalog.GoodSlots || Array.Exists(t.Loose,n=>n<0) ||
                     t.Recoveries==null || t.Plots==null || t.Controlled < -1 || t.Controlled>=t.Workers.Count ||
                     t.Trees==null || t.Finds==null || t.GrainSeeds<0 || t.FirSeeds<0 || t.Fish<0 ||
                     t.Day<1 || t.DayTick<0 || t.DayTick>=Town.DaySeconds*20 || t.MealsServed<0 ||
@@ -45,10 +45,10 @@ namespace Hills
                     t.Player<0 || t.Player>=t.Workers.Count || (t.Temporary && t.Steward<0) ||
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Independent && t.Controlled<0) || t.GardenSeeds<0 || t.GardenSeeds>t.GrainSeeds ||
                     t.PlanningReview<0 || t.PlanningReview==int.MaxValue || t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
-                    t.Priority < 0 || t.Priority>=t.Sites.Count) return null;
-                if(!Enum.IsDefined(typeof(Difficulty),t.Mode) || t.Sites[0].X!=0 || t.Sites[0].Z!=0 ||
+                    t.Priority < 0 || (!t.SeekingHome && t.Priority>=t.Sites.Count)) return null;
+                if(!t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
-                    (!t.HallReady && (t.Sites.Count!=1 || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
+                    (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                     (t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
                 if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBridges() || !t.ValidRoads()) return null;
                 for(int i=1;i<=3;i++)
@@ -72,7 +72,7 @@ namespace Hills
                     if(find==null || !t.Inside(find.X,find.Z)) return null;
                 foreach(var s in t.Sites)
                     if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0) || !RoomVisit.Valid(s) ||
-                        s.X<=-Town.Radius || s.X>=Town.MaxCoord || s.Z<=-Town.Radius || s.Z>=Town.MaxCoord ||
+                        s.X<=-t.MapRadius || s.X>=t.MapMaxCoord || s.Z<=-t.MapRadius || s.Z>=t.MapMaxCoord ||
                         !t.LevelYard(s.X,s.Z) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return null;
                 if(!t.ValidSiteNumbers()) return null;
                 if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return null;

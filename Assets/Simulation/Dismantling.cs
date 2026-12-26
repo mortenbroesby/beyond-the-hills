@@ -94,7 +94,7 @@ namespace Hills
                 var d=Dismantling[i];
                 if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
                     d.Remaining<1 || d.Remaining>DismantleSite.Duration ||
-                    d.X<=-Radius || d.X>=MaxCoord || d.Z<=-Radius || d.Z>=MaxCoord) return false;
+                    d.X<=-MapRadius || d.X>=MapMaxCoord || d.Z<=-MapRadius || d.Z>=MapMaxCoord) return false;
                 var yard=Yard(d.X,d.Z);
                 foreach(var s in Sites) if(yard.Overlaps(Yard(s.X,s.Z))) return false;
                 for(int j=0;j<i;j++)
