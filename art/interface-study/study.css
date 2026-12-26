@@ -79,3 +79,7 @@ h3{font:var(--face);letter-spacing:-.025em}
 }
 @media(max-width:360px){body{padding:9px}.tile{font-size:13px}.caption span{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.tile:hover svg{transform:translateY(-3px)}.tile svg{transition:transform .16s ease}}
+
+[data-release-status]{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;font-size:14px}
+[data-release-status] a{color:inherit;text-underline-offset:3px}
+[data-release-status] a:first-child{color:#205847;font-weight:bold}
