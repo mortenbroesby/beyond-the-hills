@@ -25,3 +25,5 @@ Use a drop, loaf and lightning bolt in health, hunger and energy order. Keep the
 ## Camera access
 
 Move the two quarter turns into in-game Settings. Return to the current view after one turn. Keep Q and E, fixed tilt, room and exterior bearings, selected work and building orientation independent. A room must not add checkpoint actions that bypass the existing room flow. Fishing keeps its stop action alongside the gauges and warnings.
+
+Use the existing village toolbar cog in the room and solo trail. Retain the Settings action name and keyboard focus. The main menu keeps its text entry.

@@ -24,3 +24,5 @@ Use recognisable needs icons and keep settling out of the default dock. A future
 ## Hide floating rotation controls
 
 The owner selected Settings for occasional camera turns. Keep both directions reachable on touch and desktop, including rooms. Preserve needs visibility during fishing as required by the solo HUD review.
+
+Use one brass cog for in-play Settings across views.

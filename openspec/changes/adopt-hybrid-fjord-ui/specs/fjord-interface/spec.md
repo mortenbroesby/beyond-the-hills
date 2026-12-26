@@ -50,3 +50,7 @@ The player SHALL be able to rotate the camera without floating arrow buttons dur
 #### Scenario: Fish on the trail
 - **WHEN** Runa fishes
 - **THEN** her needs, care warnings and stop action remain available
+
+#### Scenario: Open Settings from the trail or a room
+- **WHEN** a player activates the brass cog
+- **THEN** the named Settings control opens the appropriate settings with camera actions and a route back
