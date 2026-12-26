@@ -1,0 +1,3 @@
+- [ ] 1. Check the old frontier and implement the hard mask for terrain, upright artwork and weather.
+- [ ] 2. Compare actual player pixels in both orientations and verify discovery and camera regression checks.
+- [ ] 3. Update visual references and validate scope. Confirm the web preview.
