@@ -7,6 +7,44 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckWorkplaces(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                Array.Fill(town.Discovered,-1);
+                foreach(var (kind,x,z) in new[]{(Kind.Bakery,-5,0),(Kind.School,0,-5),
+                    (Kind.Farm,-5,-5),(Kind.Windmill,0,5)})
+                    town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
+                Advance(.5f);
+                toast="";
+            }
+            if(step>=2 && step<22)
+            {
+                int index=(step-2)/4, bearing=(step-2)%4;
+                world.Turn(bearing-world.Bearing,true);
+                var site=town.Sites[index];
+                if(index==0)
+                {
+                    zoom=world.Size=Mathf.Max(10,7/Aspect);
+                    world.Focus(-2,0);
+                }
+                else
+                {
+                    zoom=world.Size=Mathf.Max(site.Kind==Kind.School ? 3.1f : 2.7f,2.25f/Aspect);
+                    world.Focus(site.X,site.Z-.35f);
+                    world.View.transform.position+=Vector3.up*(site.Kind==Kind.School ? 1.87f : 1.33f);
+                }
+                world.Refresh(0,true);
+                world.VerifyTrades();
+                Shot((index==0 ? "Village" : site.Kind.ToString())+bearing);
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckArchitecture(int step)
         {
             if(step==1)
