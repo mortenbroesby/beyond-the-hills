@@ -1,0 +1,4 @@
+- [ ] 1. Match speaker portraits to game models and frame speech.
+- [ ] 2. Integrate the encounters and a two-voice inn story without changing choices.
+- [ ] 3. Check Mac player captures and action paths at phone widths, then validate scope.
+- [ ] 4. Owner reviews the story treatment on a phone.
