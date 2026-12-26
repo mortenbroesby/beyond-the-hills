@@ -20,3 +20,9 @@ Use the approved original sheet for modelling. Scale usable interiors with the s
 Keep actual goods in the ordinary stores. Protect the outstanding bill for one usable supplier of each type, crediting delivered units and outbound cargo only. Exempt the supplier spending its own reserve. Pause and cancellation must not leave imaginary credit. Keep stock, transfer, trade, crafting and forecast views consistent.
 
 Runa keeps the solo opening. Only a confirmed hall releases five planks and three stone, plus the existing food. Developer village fixtures receive the same base building stock. The first hall and woodcutter consume a plank each. The sawmill takes the remaining three planks and one stone. Prefer the better-funded active mill when two orders compete for the last load. A delegated mill allows three builders, respecting the global limit. On starts without a prebuilt hall, favour shorter mill trips and bring the third review forward by six seconds.
+
+## Two permanent house types
+
+Retain the two-bed planning role as the turf cottage. The family cottage has a separate bill and always houses four. Neither permits a bunk order. The carpenter still delivers tables and seats and recovered sets remain useful furniture. Households, heat, family growth, Runa’s visits and chests use the actual dwelling. Manual planning can select either. The automatic first-home plan uses turf so one renewable plank still provides shelter.
+
+Use one original mesh per house across preview, portraits, gameplay and close views. Follow the owner sheet for the red low sod roof, exposed chimney and the taller pitched family roof with dormers. Keep the entrance aligned with the walkable gate, including the offset on the even-width turf site. Fit usable floor space and bed count to each plan. Keep the same-build checkpoint contract.

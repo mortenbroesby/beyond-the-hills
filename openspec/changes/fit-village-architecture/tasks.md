@@ -3,7 +3,7 @@
 - [x] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
 - [x] 1.3 Verify partial timber and stone reserves, competing spending, supplier reserves, construction stages and Liv opening under approved costs.
 ## 2. Cottages
-- [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
+- [ ] 2.0 Verify permanent capacity, placement, construction bills, furniture orders and family growth for both cottage plans.- [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
 - [ ] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
 - [ ] 2.3 STOP until explicit visual approval.
 ## 3. Larger homes
