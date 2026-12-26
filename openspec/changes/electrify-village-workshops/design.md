@@ -1,0 +1,36 @@
+## Context
+
+Decisions [15](../../../game-design.md#decision-15), [17](../../../game-design.md#decision-17), [19](../../../game-design.md#decision-19), [20](../../../game-design.md#decision-20), [22](../../../game-design.md#decision-22) and [23](../../../game-design.md#decision-23) connect discovery, distribution, jobs, recipes, depletion and winter. At 1b7f8a8 see WorkDispatch.cs for stone capacity, Town.cs for quarry yield and mill timing, Mining.cs for seams and refining, and TradingPost.cs for in-person exchange. The [existing copper route](../craft-copper-tools/design.md) stays available.
+
+## First circuit
+
+In Village, select Copper at the quarry. Follow the ore into public stores. Order a copper ingot at the hall using the existing two ore and one log recipe. Order wire from copper and gears from planks. Show missing inputs, reserved stock, worker and output destination. Use the existing jobs and stores. Never debit a private pack. Keep stone as the default. Snapshot each started batch so switching products cannot transform cargo. Share extraction accounting with the mine and respect exhaustion.
+
+Place a wind generator and a pole near an inland sawmill. Preview connections before spending. Fit the staffed mill with a visible motor. Watch the blades, belt and saw while comparing the same cut in calm weather. Hand work remains available. Keep the grain windmill separate. Compare against the river wheel and Millwrights before approving speeds to prevent accidental bonus stacking.
+
+## Network and storage
+
+Compute connections from completed sites and range. Preview and simulation use the same rule. Prefer short links with stable site tie breaks, one span per pair and one service connection per building. Rebuild on placement and removal. A workshop cannot bridge two grids. Show detached loads in the preview. Keep network identity independent of camera bearing.
+
+Use reproducible valley wind and account for each connected group separately. Serve active demand, store surplus up to charge and intake limits, then curtail excess. On a deficit discharge up to available charge and output limits before using delivered fuel. Keep charge with each bank on a split. Persist wind state, charge, fuel remainder, orders and partial work. Only simulation time advances them.
+
+Example for tests only. Two running loads of 10 each can share a bank with 120 energy and output 20 for six game hours in calm weather. With one idle, the same full bank lasts twelve. A disconnected bank helps neither. Show generation, active demand, charge and estimated time at current deficit. Distinguish no connection, calm, empty battery, missing fuel, missing inputs and blocked output.
+
+## Timber is a delivery decision
+
+Proposed first control is a finite order such as “Deliver 2 logs”, initially zero. Reserve eligible public timber once, honour heating and existing commitments, and show ordered, travelling and racked counts separately. Only delivery makes a log burnable. Consume local fuel on demand, retaining unused energy when demand stops. No automatic replenishment. Cancellation releases uncollected reservations and returns travelling logs through ordinary storage. Already delivered logs remain dedicated. Suspension stops burning. Recover unburnt stock once on removal.
+
+## Labour and land
+
+| Choice | Labour | What the player sees |
+| --- | --- | --- |
+| Hall bench | Villager, no power | Short batches of gears and wire |
+| Engineering workshop | Staffed, higher throughput | Bench machinery, visible drive when motorised |
+| Motorised mill | Operator and deliveries | Turning belt during a powered cut, hand work available in calm |
+| Automated factory | Deliveries and collection, no operator | Larger placement outline, distinct machinery, stopped line when disconnected |
+
+No conversion of a small workshop into an unattended factory. Hold inputs and progress during outages. Let full output storage stop work. Keep controls contextual on phones and verify silhouettes, wire endpoints and racks from all four bearings.
+
+## Decisions still open
+
+Review costs, range, throughput, fallback controls and wind intervals before their slices. Test access on every starting map. Consider zinc for batteries, brass for durable drives and gold for precision controls. Keep advanced metals out of the first circuit. Review research requirements, factory product and exact footprint separately. Dedicated hydroelectric generation, pumps and lighting remain candidates. Seek owner review of player captures and substantial economic choices before adoption.

@@ -378,6 +378,8 @@ Early recipes are short and useful throughout the game. Advanced workshops add i
 
 Work backwards from a hungry party. Is the oven busy, is the flour late or has the farm run short of grain? Each link gives you a different remedy. Add an expedition recipe and check that ordinary customers can still receive bread. A new process earns its complexity when it changes the choice at a familiar workshop. See [05](#decision-05) and [the trial quantities](#two-sets-of-numbers).
 
+**Electromechanical amendment · 26 December 2026.** Short recipes previously led to specialist goods and better hand tools. To let Village players build machinery independently, the owner chose [progressive automation and five production rules](openspec/changes/electrify-village-workshops/proposal.md). Assign the quarry to copper and order smelting, gears and wire at the hall. A staffed engineering workshop makes parts faster. Place poles to connect nearby machinery automatically. Wind and batteries can run a staffed motor. When both fall short, a generator can burn only logs villagers explicitly deliver as fuel (17, 23). Freeing the operator costs space for a separate larger factory. Haulers still supply and clear it (19). These are future rules.
+
 **Copper amendment · 21 December 2026.** The original iron route gave every tool a single upgrade. The owner wanted exploration and peaceful trade to support both personal crafting and village work. [Copper](README.md#mine-and-refine) adds an optional pickaxe grade between basic and iron. A shared crafting book shows both smelting routes. A resident can hand the upgraded pickaxe to a quarry worker. Iron remains directly accessible. See [craft-copper-tools](openspec/changes/craft-copper-tools/design.md).
 
 **Tool fittings amendment · 21 December 2026.** Copper and iron rewarded shorter work times. The owner asked for distinct uses for brass and gold in personal and village work. [Fittings](openspec/changes/forge-gold-brass/design.md) let a player choose between speed and yield. Brass shortens work and gold improves a pickaxe’s yield. A second quarry stone still needs carrying. Mining, trade and the forge remain available without combat.
@@ -660,6 +662,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Village electricity](openspec/changes/electrify-village-workshops/tasks.md) is planned under decision 20. Reviewed at 1b7f8a8, the [playable copper route](README.md#mine-and-refine) still uses personal controls.
 
 [Personal needs](README.md#runas-day) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
 
