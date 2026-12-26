@@ -29,6 +29,7 @@ namespace Hills
 
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             if(!town.BuildingStop && !target.HasValue && MailKey(left,71,122)) return;
+            if(!target.HasValue && !town.BuildingStop) NeedsStrip(left+126,71);
             if(WalkingMode) WalkControls();
             TurnKey(W-128,H-217,-1);
             TurnKey(W-70,H-217,1);
@@ -134,7 +135,8 @@ namespace Hills
         void ConfirmStop(float x,float y,Vector2Int spot)
         {
             string issue=town.CampIssue(spot.x,spot.y);
-            if(town.Timber==0) issue="Cut a fir first. You need one log.";
+            if(!town.CanExert) issue="Tap the energy bar to rest first.";
+            else if(town.Timber==0) issue="Cut a fir first. You need one log.";
             Label(x,y+3,370,28,previewHome ? "Build a home · 1 log" : "Light a temporary fire · 1 log",19,true,Gold);
             Label(x,y+31,370,24,previewHome ? "A shelter unlocks an invitation to settle." : "Cook or sleep here. Packing leaves no claim.",15);
             Label(x+4,y+56,362,31,issue=="" ? siteNotes : issue,15,true,Cream);

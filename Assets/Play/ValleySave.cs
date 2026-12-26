@@ -49,7 +49,7 @@ namespace Hills
                 if(!t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
                     (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
-                    (t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
+                    (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
                 if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidRoads()) return null;
                 for(int i=1;i<=3;i++)
                     if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
@@ -116,7 +116,7 @@ namespace Hills
                         (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
                             (w.SiteIndex==-1 ? t.Controlled<0 || t.Workers[t.Controlled]!=w :
                                 w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
-                        (w.Task==Work.Visit && (w.SiteIndex<=0 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
+                        (w.Task==Work.Visit && (w.SiteIndex==0 || w.SiteIndex< -1 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
                         w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
@@ -125,7 +125,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidSquare() || !t.ValidFriendships() || !t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidHall() || !t.ValidPickup() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
+                if(!t.ValidSquare() || !t.ValidLanternDay() || !t.ValidInnGuests() || !t.ValidFriendships() || !t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidHall() || !t.ValidPickup() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
                 return save;
             }
             catch(Exception) { return null; }

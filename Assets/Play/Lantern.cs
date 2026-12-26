@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Inbox, Read, Door, Bed, Table, Stones, Stories }
+        enum InnPage { Inbox, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon }
         InnPage innPage;
         Letter reading;
         string MailLabel => town.UnreadLetters==0 ? "Inbox" : "Inbox · "+town.UnreadLetters;
@@ -24,7 +24,11 @@ namespace Hills
 
         void LeaveInnPage()
         {
-            if(innPage==InnPage.Read) innPage=InnPage.Inbox;
+            if(innPage==InnPage.Welcome) innPage=InnPage.Edda;
+            else if(innPage is InnPage.Edda or InnPage.Guest) innPage=InnPage.Table;
+            else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
+            else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Care;
+            else if(innPage==InnPage.Read) innPage=InnPage.Inbox;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();
@@ -48,6 +52,14 @@ namespace Hills
             if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
             Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
+            if(town.KitchenTicks>0 && innPage!=InnPage.Care)
+            {
+                Heading("Cooking at the Lantern");
+                Body($"Stay by the kitchen for {(town.KitchenTicks+19)/20}s to earn {town.KitchenPay} coins.\nWalking away cancels the shift.");
+                if(Key(0,"Continue cooking")) CloseTrail();
+                if(Key(1,"Leave without pay")) { town.KitchenTicks=0; CloseTrail(); }
+                return;
+            }
             switch(innPage)
             {
                 case InnPage.Inbox:
@@ -163,7 +175,8 @@ namespace Hills
                     }
                     else if(Key(0,town.AtTable ? "Return to table" : "Join the table") &&
                         (town.AtTable || town.JoinEvening())) innPage=InnPage.Table;
-                    if(Key(1,"Ask for a bed")) innPage=InnPage.Bed;
+                    if(Button(x+10,y+198,171,"Ask for a bed",size:16)) innPage=InnPage.Bed;
+                    if(Button(x+188,y+198,172,"Food & work",true,size:16)) innPage=InnPage.Kitchen;
                     break;
                 case InnPage.Bed:
                     Heading("A bed upstairs");
@@ -177,8 +190,15 @@ namespace Hills
                 case InnPage.Table:
                     Speech(x,y+8,"Edda",town.TaleDay==0 ? "What have you seen on the road, Runa?" : TaleReply(town.LastTale));
                     Label(x+10,y+113,350,31,$"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}",15,true,Gold);
-                    if(Key(0,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone")) innPage=InnPage.Stones;
-                    if(Key(1,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story")) innPage=InnPage.Stories;
+                    if(Button(x+10,y+147,171,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone",size:15)) innPage=InnPage.Stones;
+                    if(Button(x+188,y+147,172,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story",size:15)) innPage=InnPage.Stories;
+                    if(Button(x+10,y+197,111,"Company",town.InnGuest!=null,true,15)) { inviteIndex=0; innPage=InnPage.Guest; }
+                    if(Button(x+129,y+197,111,"Edda",false,true,15)) innPage=InnPage.Edda;
+                    if(Button(x+248,y+197,112,"Rumours",false,true,15)) innPage=InnPage.Beacon;
+                    break;
+                case InnPage.Care: case InnPage.Kitchen: case InnPage.Guest:
+                case InnPage.Edda: case InnPage.Welcome: case InnPage.Beacon:
+                    LanternLife(x,y);
                     break;
                 case InnPage.Stories:
                     if(town.TaleDay==town.Day)

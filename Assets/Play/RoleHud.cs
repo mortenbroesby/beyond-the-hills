@@ -64,7 +64,7 @@ namespace Hills
 
         void ValleySetup()
         {
-            bool meadow=chosenValley==Valley.Meadow && difficulty==Difficulty.Normal;
+            bool meadow=chosenValley==Valley.Meadow && difficulty!=Difficulty.Hard;
             float width=narrow ? 326 : 452, height=meadow ? 512 : 456;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
@@ -106,7 +106,7 @@ namespace Hills
             }
             if(meadow && Button(x+12,y+452,width-24,"Explore as Runa · Alpha"))
             {
-                var journey=Town.NewJourney(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue));
+                var journey=Town.NewJourney(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),difficulty);
                 journey.ShortFirstYear=shortFirstYear;
                 StartValley(null,journey);
                 if(saved!=null) Save();
@@ -141,6 +141,7 @@ namespace Hills
                 TurnKey(left+58,row,1);
             }
             if(tending) { GardenBar(); return; }
+            if(town.OpenMeadow && town.GuidingHero) NeedsStrip(8,70);
             WalkControls();
             HarvestShortcuts();
             if(Personal) QuickBar();

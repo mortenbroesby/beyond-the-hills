@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
+[Explore as Runa](README.md#find-a-home-in-river-meadow) offers a separate Easy or Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
 
 [Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
@@ -318,6 +318,8 @@ A find gives you a question worth pursuing. Suppose two manuscripts come back an
 
 **Mixed economy (B)**
 
+**River Meadow trial · 26 December 2026.** Shared trading alone gave Runa no independent earnings. Give her a separate purse for inn work, purchases and voluntary barter. Existing village trades keep their owner. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+
 Manage essential resources and infrastructure collectively. Inhabitants earn and spend personal money on services, possessions and luxuries. The first demo can exercise the shared economy alone.
 
 Pooling essential supplies lets you plan a bridge without negotiating with every resident. Personal spending gives the baker a reason to care about her life after work. Compare a communal beam committed to the bridge with a coat bought by a household. You should be able to tell which stock or purse changed. [Custody](#who-can-use-a-load) alone does not grant ownership. The boundary between public provision and private purchase needs tuning.
@@ -337,6 +339,8 @@ Try a sawmill beside a working building site, then fill the site’s receiving s
 ### 18 · What do households need to thrive?
 
 **Layered needs (C)**
+
+**River Meadow trial · 26 December 2026.** Village supper alone left personal meals without consequences. Track Runa’s hunger, health and energy. When the player manages the village she seeks food and rest without taking on missions or spending money. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
@@ -535,6 +539,8 @@ Sketch a road from the quay toward the market. Pull the endpoint back and watch 
 
 **An interconnected sandbox (D with C guidance)**
 
+**River Meadow trial · 26 December 2026.** The Normal-only journey gave no gentle way to learn survival. Also offer Easy on foot with the same solo supplies. Easy softens fatigue without harm. Normal makes food, effort and shelter consequential. Ordinary starts remain available. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+
 Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes. Start in the overview with free play. Both lessons remain optional in the valley.
 
 The meaningful ending is another decision. After the party returns, let the player spend the next morning on village needs or prepare a longer trip. Can they explain why either choice is attractive? Test [both starting orders](#the-mill-beyond-the-bridge) with guidance dismissed. The half hour is a target for understanding the connection between home and expedition, never a clock that ends the settlement.
@@ -654,6 +660,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Personal needs](README.md#runas-day) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
 
 [Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. The [dawn forecast](openspec/changes/forecast-dawn-visitors/tasks.md) accounts for supper before suggesting a bakery order review. [Guest supply](openspec/changes/follow-guest-supply/tasks.md) follows the shift through to an explicit welcome. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
 

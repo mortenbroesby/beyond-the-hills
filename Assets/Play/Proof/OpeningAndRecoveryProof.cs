@@ -173,6 +173,132 @@ namespace Hills
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
 
+        ProofAction CheckLanternDay(int step)
+        {
+            if(step<=14) return CheckMeadow(step);
+            void Press(string caption)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception($"Missing {caption} at {step} on {panel} {innPage}"));
+                RefreshScreen();
+            }
+            void Door()
+            {
+                Press("Runa’s day");
+                Press("Lantern Inn");
+            }
+            void Evening()
+            {
+                Door();
+                Press("Read tonight’s invitation");
+                Press("Accept tonight");
+                Press("Lantern Inn");
+                Press("Wait until 18:00 · Time passes");
+                Press("Join the table");
+                Press("Company");
+                Press("Next neighbour");
+                Press("Invite Erik");
+                Press("Wait for company · Time passes");
+                Press("Sit with Erik");
+            }
+            switch(step)
+            {
+                case 15:
+                    StartValley(saved);
+                    town.SetPlanning(false);
+                    Advance(18);
+                    if(!town.HallReady || town.MoveTo(town.InnX,town.InnZ+1)!="") throw new Exception("Leave for the inn");
+                    Advance(16);
+                    town.SleepAtInn();
+                    world.Focus(town.InnX,town.InnZ);
+                    zoom=world.Size=Mathf.Max(3.2f,2.1f/Aspect);
+                    toast="";
+                    Shot("Needs");
+                    break;
+                case 16:
+                    Door();
+                    Press("Food & work");
+                    Press("Cook · 6s for 3 coins");
+                    Advance(2);
+                    if(town.KitchenTicks<=0 || !Save()) throw new Exception("Save at work");
+                    StartValley(saved);
+                    Advance(5);
+                    Door();
+                    Press("Food & work");
+                    Press("Stew · 2 coins");
+                    if(town.Purse!=1) throw new Exception("Stew from personal earnings");
+                    Shot("Kitchen");
+                    break;
+                case 17:
+                    Press("Back");
+                    Press("Back");
+                    Evening();
+                    if(town.SeatedGuest?.InnTalks!=1 || !Save()) throw new Exception("First conversation");
+                    Shot("Boat");
+                    break;
+                case 18:
+                    Press("Back to table");
+                    Press("Edda");
+                    Press("Ask about the river");
+                    Press("Back");
+                    Press("Rumours");
+                    Press("Accept the merchant’s lamp");
+                    Press("Walk to Signe");
+                    Advance(20);
+                    Press("Runa’s day");
+                    Press("The river lamp");
+                    Press("Hang the lamp");
+                    if(town.Beacon!=BeaconJob.Lit || !Save()) throw new Exception("Beacon placed");
+                    world.Focus(town.PostX,Town.PostZ);
+                    Shot("Beacon");
+                    break;
+                case 19:
+                    Press("Return to Edda");
+                    Advance(20);
+                    Press("Runa’s day");
+                    Press("The river lamp");
+                    Press("Collect 5 coins");
+                    if(town.Purse!=6 || !town.SleepAtInn() || !Save()) throw new Exception("Reward");
+                    StartValley(saved);
+                    world.Focus(town.InnX,town.InnZ);
+                    Evening();
+                    if(town.SeatedGuest?.InnTalks!=2) throw new Exception("Recognise Erik");
+                    Shot("Return");
+                    break;
+                case 20:
+                    Press("Back to table");
+                    Press("Edda");
+                    Press("Ask about the river");
+                    Press("Listen to Edda’s plans");
+                    Shot("Advice");
+                    break;
+                case 21:
+                    Press("Stew costs 1 coin instead of 2");
+                    if(town.StewPrice!=1 || !Save()) throw new Exception("Agree a new price");
+                    Shot("Friend");
+                    break;
+                case 22:
+                    CloseTrail();
+                    Press("Runa’s day");
+                    Press("Allow spare fish");
+                    if(!town.ShareSurplusFish) throw new Exception("Opt in to surplus");
+                    Shot("Care");
+                    break;
+                case 23:
+                    Press("Back");
+                    int snacks=town.Snacks;
+                    ExecuteMap(MapCommand.Role,0);
+                    Advance(.1f);
+                    if(town.GuidingHero || town.Snacks!=snacks-1 || !Save()) throw new Exception("Hand over supper");
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!town.GuidingHero || town.Snacks!=snacks-1 || !town.ShareSurplusFish)
+                        throw new Exception("Reclaim after one bite");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckFriends(int step)
         {
             if(step<=16) return CheckMeadow(step);

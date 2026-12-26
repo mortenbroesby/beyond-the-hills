@@ -63,7 +63,7 @@ namespace Hills
         public Worker Companion(Worker w)
         {
             if(!NeighboursOpen || w.Adventurer) return null;
-            if(w.Task==Work.Visit)
+            if(w.Task==Work.Visit && w.SiteIndex>0)
             {
                 foreach(var other in Workers)
                     if(w!=other && other.Task==Work.Visit && w.SiteIndex==other.SiteIndex) return other;
@@ -112,7 +112,7 @@ namespace Hills
                     if(first==null) first=w;
                     else { RememberCompany(first,w,Sites[0]); first=null; }
                 }
-                else if(w.Task==Work.Visit && w.Timer>0)
+                else if(w.Task==Work.Visit && w.SiteIndex>0 && w.Timer>0)
                 {
                     var site=Sites[w.SiteIndex];
                     if(!site.Complete || site.Suspended || w.X!=site.GateX || w.Z!=site.GateZ) continue;
