@@ -8,4 +8,6 @@ The Mac player passed danger, energy, meadow, lanternday and troll-cave at 360×
 
 Listened through the original 40-second Sound recording and final master, checked the Vorbis join and verified the crossfade, mute, re-enable and title in the player. Music and Nature remain independent. Strict validation and cumulative coverage passed. Mac layouts approximate phones. WebGL support is absent locally and physical device checks remain open.
 
-- [ ] 4. Verify outdoor exhaustion with unchanged music, cave-only combat playback, mute, recovery and exit on both phone layouts.
+- [x] 4. Verify outdoor exhaustion with unchanged music, cave-only combat playback, mute, recovery and exit on both phone layouts.
+
+The rebuilt Mac player passed danger and troll-cave at 390×844 and 844×390. The outdoor proof checks the ordinary score at zero energy, through eating and after re-enabling music. The cave proof checks the quiet entrance, live troll encounter, mute and resume, title transition, fade after victory and immediate cutoff on retreat. Strict validation and cumulative coverage passed. No simulation or audio asset changes.

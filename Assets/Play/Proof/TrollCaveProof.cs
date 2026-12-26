@@ -336,7 +336,15 @@ namespace Hills
                     Meet(0,2);
                     CheckCall("TrollGrowl");
                     UpdateMusic(FadeSeconds,true,true);
-                    if(!playingDanger || dangerTheme.volume<=0) throw new Exception("Troll music");
+                    if(!playingDanger || !dangerTheme.loop || !dangerTheme.isPlaying ||
+                        dangerTheme.volume<=0 || tune.volume>0) throw new Exception("Troll music");
+                    UpdateMusic(1,true,false);
+                    if(dangerTheme.isPlaying) throw new Exception("Mute combat");
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(!dangerTheme.isPlaying) throw new Exception("Resume combat");
+                    UpdateMusic(.01f,false,true);
+                    if(dangerTheme.isPlaying || !tune.loop) throw new Exception("Stop combat on title");
+                    UpdateMusic(FadeSeconds,true,true);
                     if(!Save() || !saved.Town.Cave.Active) throw new Exception("Cave checkpoint");
                     Shot("TrollGuard");
                     break;
@@ -349,11 +357,15 @@ namespace Hills
                     paused=false;
                     Fight();
                     if(dayTick==town.DayTick) throw new Exception("Village froze");
+                    UpdateMusic(.5f,true,true);
+                    if(tune.volume<=0 || dangerTheme.volume<=0) throw new Exception("Fade after combat");
                     Shot("TrollOre");
                     break;
                 case 568:
                     if(!town.TakeCaveOre()) throw new Exception("Collect ore");
                     Back();
+                    UpdateMusic(.01f,true,true);
+                    if(dangerTheme.isPlaying || tune.volume<=0) throw new Exception("Stop combat on retreat");
                     if(!world.View.enabled || town.Workers[town.Adventurer].Ore!=2)
                         throw new Exception("Keep troll ore on retreat");
                     if(scenario=="troll-cave") world.Turn(2,true);
