@@ -20,3 +20,5 @@ The owner superseded the 5×4 trial with this 3×2 barn. Decisions 17, 19, 20 an
 
 - Release simulation passed 121 groups including 46 designated squares, four tillers across restore, interrupted work, repeat planting and the 12/13 boundary. The social replay now uses seed 7 for two visits during the day-four window after the labour change. SimulationProperties passed 680 cases at seed 1739.
 - Replayed the five Mac scenarios above after merging #247. [Paint](../../../captures/Farmstead/FieldPlan.png), [mark](../../../captures/Farmstead/FieldOrders.png), [till](../../../captures/Farmstead/Tilling.png) and [staff](../../../captures/FarmStaff.png). The fields scenario restores partial preparation and grain in transit, then checks eight deliveries and eight returned seeds. Soil now checks actual painted squares. Crew control changes two workers to three. Physical phone and WebGL visual acceptance remain open.
+
+- [ ] 9. Use circular distance for designation, restoration and shared work. Verify the ring and cell boundaries in both orientations.
