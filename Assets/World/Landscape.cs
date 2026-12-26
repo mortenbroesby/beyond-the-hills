@@ -327,6 +327,7 @@ namespace Hills
             var sun=new Vector4(.32f+.27f*low,.46f+.32f*low,.32f*(1-.82f*night),0);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);
+            fog.SetFloat("_Clock",reduced ? 0 : clock);
             if(seenRevision==town.DiscoveryRevision) return;
             bool moved=seenRevision<0;
             seenRevision=town.DiscoveryRevision;

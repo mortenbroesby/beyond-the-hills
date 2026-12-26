@@ -48,7 +48,7 @@ namespace Hills
             shade = Keep(new Material(Resources.Load<Shader>("Patch")));
             terrain = Keep(new Material(Resources.Load<Shader>("Meadow")));
             // Shadows, reeds and stones sit under the mist. Upright paintings
-            // use their ground anchor to keep the entire silhouette visible.
+            // keep their silhouettes and take their haze from the ground anchor.
             lowPaint=Keep(new Material(paint) {renderQueue=2015});
 
             quad = Keep(new Mesh { name = "Illustration" });
@@ -60,7 +60,7 @@ namespace Hills
             Landscape();
             materials = new[] {terrain,paint,shade,lowPaint};
             Figures();
-            outdoors=new[]{terrain,paint,shade,lowPaint,solidSurface,figureWood,figureKnit};
+            outdoors=new[]{terrain,paint,shade,lowPaint,solidSurface,fog,figureWood,figureKnit};
             Refresh(0);
         }
 
