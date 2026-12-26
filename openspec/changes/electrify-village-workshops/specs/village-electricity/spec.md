@@ -70,3 +70,7 @@ Village orders SHALL preserve the shared first seam, public reserves and existin
 #### Scenario: Handcrafted parts
 - **WHEN** villagers finish wire and gear orders at the hall
 - **THEN** one copper ingot yields four wire and one spare plank yields one gear without spending protected construction planks
+
+#### Scenario: Follow the load
+- **WHEN** a quarry worker carries copper to public storage
+- **THEN** a solid copper-bearing rock is visible in the worker's hands at all four bearings and the public count increases only after delivery

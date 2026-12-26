@@ -20,3 +20,4 @@
 ## Supply trial evidence
 
 - [ ] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
+- [ ] 1.4 Verify copper cargo and tool visibility on the worker from four bearings.
