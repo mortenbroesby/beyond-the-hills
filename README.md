@@ -34,7 +34,7 @@ Every new game begins with Runa in River Meadow. Live independently for as long 
 
 [Arrival](captures/HybridFjord/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
-Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
+Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Runa runs outdoors by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
 Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
@@ -136,7 +136,7 @@ A shortage pauses the happy work bonus and supper bonuses on Normal and Hard unt
 
 ### Free play and tutorials
 
-After raising the hall you can switch between Runa and [Village](captures/VillageMorning.png). Tap **Runa** to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work.
+After raising the hall you can switch between Runa and [Village](captures/VillageMorning.png). Tap **Runa** to steer with the stick or tap a destination. Runa runs under your control. Villagers keep walking. Tap **Village** to return. Select villagers to inspect their work.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -246,7 +246,7 @@ To [author a valley](Maps/README.md), start with one of these four presets.
 
 Every building needs [level ground](captures/SlopePreview.png) across its plot, including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. River Meadow spans 770 × 770 tiles. The other three valleys span 690 × 690 each. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
-- **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. When she is idle, tap [the sickle](captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
+- **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Steer with the stick or tap a path. When she is idle, tap [the sickle](captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
 - Tap **Village** at the top for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap stocks for details, **Build** to preview a workshop or a site on the map to inspect it. **More → Buildings** lists sites, including paused work.
 
 Pinch or scroll to change the view. Keep steering or tap a destination at any distance. Tap **Village** to plan from the same view. Tap **Runa** to move the camera back to her at your current zoom. Zooming preserves the role, job, load and clock. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
@@ -271,7 +271,7 @@ Choose **Projects → Supplies**. If the sawmill has [no logs but a rack holds o
 
 **Still to send** excludes supplies delivered or on the road. [Paused sites](captures/Economy/PausedProject.png) keep their deliveries and stop competing for new ones. The projection assumes no new production. Workers still follow your priorities, so a shortage can delay a different site.
 
-A soft band of fog marks the edge of explored land. Beyond the fog the valley stays pure black in [daylight](captures/Discovery/Day.png) and [at night](captures/Discovery/Night.png). Start with the area within 13 walking steps of the hall. As Runa, choose **Walk** and tap beyond the known edge, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
+A soft band of fog marks the edge of explored land. Beyond the fog the valley stays pure black in [daylight](captures/Discovery/Day.png) and [at night](captures/Discovery/Night.png). Start with the area within 13 walking steps of the hall. As Runa, choose **Walk** and tap beyond the known edge, or use the stick to scout. A slight push makes you stroll. Push farther to run, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need four stone in total. Workers choose jobs, move one load at a time and return products to the hall.
    Open **Staff** at a completed [windmill](captures/MillerStaff.png) or [bakery](captures/BakerStaff.png). Use the arrows and **Assign** to choose a neighbour, or **Automatic** to leave that job open. The current worker finishes the batch before a replacement starts. A named miller or baker rests at night unless on the night shift. The [bakery controls](captures/BakeryControls.png) still let you choose biscuits.
@@ -800,7 +800,7 @@ Each valley keeps two local checkpoints. If the newest is unreadable, the game t
 
 | Key | Action |
 | --- | --- |
-| WASD or arrows | Walk while controlling a villager in Walk mode |
+| WASD or arrows | Run outdoors as Runa. Hold **Shift** while steering to walk. |
 | Space | Pause or resume |
 | B / R / G | Build / roads / goods |
 | Esc or secondary click on map | Back |
