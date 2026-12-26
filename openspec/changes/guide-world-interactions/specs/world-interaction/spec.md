@@ -54,12 +54,21 @@ The build tools SHALL support browsing categories and projects while retaining a
 - **WHEN** the player browses construction choices or returns from a prerequisite
 - **THEN** Road and the original catalogue remain reachable, costs and placement feedback remain clear and no materials are spent before confirmation
 
+#### Scenario: Browse while keeping a site visible
+- **WHEN** a player opens Build with a completed hall
+- **THEN** a bottom tray on narrow screens or a right edge tray on wide screens shows illustrated categories and Road without a full-screen dimmer
+- **AND** browsing and scrolling never place anything, and returning from research restores the catalogue position
+
 ### Requirement: Distinct learning paths
 The interface SHALL distinguish resident practice from school discovery.
 
 #### Scenario: Inspect a locked reward
 - **WHEN** the player selects an illustrated school discovery
 - **THEN** the required path, actual benefit, time and next possible action are visible without assigning staff, changing a queue or adopting a craft
+
+#### Scenario: Compare personal and village learning
+- **WHEN** a player checks a resident’s trade practice and the school tree
+- **THEN** the resident view identifies personal experience and its benefit while illustrated school nodes show village research and prerequisite paths
 
 ### Requirement: Local electrical information
 Power planning SHALL reveal connection state without altering simulation rules.

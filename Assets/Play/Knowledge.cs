@@ -227,8 +227,20 @@ namespace Hills
                 if(selected) Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Gold,10);
                 Box(r,selected ? Moss : OnPath(topic) ? Pine : Ink,9);
                 string name=StudyName(topic);
-                Label(r.x,r.center.y-22,r.width,24,name,narrow ? 15 : 17,true,selected || learned ? Gold : Cream);
-                Label(r.x,r.center.y+1,r.width,21,state,14,false,learned ? Gold : Cream);
+                var mark=topic switch {
+                    Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Seed,
+                    Study.Joinery=>MarkArt.Home, Study.Hospitality=>MarkArt.Bell,
+                    Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
+                    Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Road,
+                    Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Work };
+                float side=Min(46,Min(r.height-4,r.width*.26f));
+                ActionIcon(r.x+3,r.center.y-side/2,side,mark);
+                float left=r.x+side+5,span=r.width-side-8;
+                string caption=topic switch {
+                    Study.Sawing=>"Sawing", Study.Milling=>"Milling", Study.Smoking=>"Smoking", _=>name };
+                float line=Min(22,r.height/2);
+                Label(left,r.center.y-line,span,line,caption,narrow ? 14 : 17,true,selected || learned ? Gold : Cream);
+                Label(left,r.center.y,span,line,state,narrow ? 13 : 14,false,learned ? Gold : Cream);
                 if(ActionAt(r,name)) inspected=topic;
             }
             if(Button(x+half+6,y+step*5+2,half-10,"Compare crafts",size:15,h:step-4)) page=1;
