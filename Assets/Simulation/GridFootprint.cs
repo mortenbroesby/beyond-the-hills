@@ -89,9 +89,9 @@ namespace Hills
         }
 
         // The independent mill follows the same west-bank setback as a sawmill.
-        public int MillZ => -8;
+        public int MillZ => -14;
         public int MillX => RiverX(MillZ)-HalfWidth(MillZ)-Parcel/2-2;
-        public int PartZ => -14;
+        public int PartZ => -8;
         public int PartX => RiverX(PartZ)-HalfWidth(PartZ)-1;
 
         bool PartApproach(GridFootprint area) => OpenMeadow && !PartRecovered &&

@@ -64,7 +64,7 @@ namespace Hills
             }
         }
 
-        Mesh CottageShell(bool turf,int stage,string label)
+        Mesh CottageShell(bool turf,int stage,string label,bool miller=false)
         {
             float w=turf ? .79f : 1.26f, d=.74f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
@@ -127,8 +127,19 @@ namespace Hills
                 Block(flueX,height-.042f,.96f,.34f,.09f,.35f,Ash);
                 Block(flueX,height+.006f,.96f,.19f,.01f,.19f,Tar);
             }
+            if(miller)
+            {
+                // A millstone propped beside the door, with a square eye and iron rim.
+                var centre=new Vector3(-.44f,.312f,-.53f);
+                for(int i=0;i<16;i++)
+                {
+                    var turn=Quaternion.Euler(0,0,i*22.5f);
+                    Board(centre+turn*Vector3.up*.187f,new Vector3(.116f,.218f,.126f),Weather(Stone),turn);
+                    Board(centre+turn*Vector3.up*.297f,new Vector3(.12f,.023f,.13f),Iron,turn);
+                }
+            }
             // The second column of the turf plot lies to the left of the gate.
-            if(turf) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.5f;
+            if(turf && !miller) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.5f;
             return Join(label);
         }
 
@@ -630,7 +641,8 @@ namespace Hills
             if(kind==Kind.Farm) return Barn(stage,label);
             if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
             if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
-            if(kind==Kind.Warehouse || (kind==Kind.Sawmill && !flourMill))
+            if(flourMill) return CottageShell(true,stage,"Miller’s cottage",miller:true);
+            if(kind==Kind.Warehouse || kind==Kind.Sawmill)
             {
                 bool store=kind==Kind.Warehouse;
                 float halfWidth=store ? 1.47f : 2.209f, halfDepth=store ? 1.32f : .741f;
@@ -645,8 +657,8 @@ namespace Hills
                 return Join(label);
             }
             bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
-            bool saw=kind==Kind.Sawmill, lodge=kind==Kind.Woodcutter;
-            bool open=saw || lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
+            bool lodge=kind==Kind.Woodcutter;
+            bool open=lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
             float w=wind ? .77f : 1.17f;
             float d=.76f;
             float eave=wind ? 1.97f : pit ? 1.18f : 1.59f;
@@ -700,7 +712,6 @@ namespace Hills
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim,kind==Kind.Tavern);
             RearElevation(kind,w,Centre+d);
-            if(saw) SawBench();
             if(kind==Kind.Carpenter) JoinersBench();
             if(kind==Kind.HaulingPost) LoadingBay();
             if(kind==Kind.Tavern) InnFront();
@@ -844,16 +855,6 @@ namespace Hills
             Block(.43f,.92f,-.38f,.43f,.27f,.32f,Stone);
             Block(.43f,.92f,-.38f,.049f,.302f,.34f,Iron);
             for(int i=rig;i<vertices.Count;i++) vertices[i]+=new Vector3(-.51f,0,.03f);
-        }
-
-        void SawBench()
-        {
-            for(int side=-1;side<=1;side+=2)
-            {
-                Block(.73f*side,.424f,.04f,.128f,.41f,.43f,Bark);
-                Block(0,.614f,.04f+side*.19f,1.98f,.102f,.087f,Iron);
-                Block(0,.93f,.04f+side*.29f,.083f,1.03f,.084f,Tar);
-            }
         }
 
         internal Mesh SawLog()

@@ -11,6 +11,74 @@ namespace Hills
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
+        public enum MapPlace { None, Site, Camp, Post, Mill, Inn, Discovery, Clearance }
+
+        // Test a tap against the visible surfaces, not a circle around the door.
+        // Reuse buffers and reject distant meshes before reading any triangles.
+        readonly List<Vector3> pickVertices=new();
+        readonly List<int> pickIndices=new();
+
+        bool HitSurface(Transform part,Ray ray,ref float nearest)
+        {
+            if(!part.gameObject.activeInHierarchy || !part.TryGetComponent<MeshRenderer>(out var renderer) ||
+                !renderer.enabled || (renderer.sharedMaterial!=solidSurface && renderer.sharedMaterial!=figureKnit) ||
+                !renderer.bounds.IntersectRay(ray,out float start) || start>=nearest)
+                return false;
+            var mesh=part.GetComponent<MeshFilter>().sharedMesh;
+            if(!mesh) return false;
+            var origin=part.InverseTransformPoint(ray.origin);
+            var direction=part.InverseTransformVector(ray.direction);
+            mesh.GetVertices(pickVertices);
+            mesh.GetTriangles(pickIndices,0);
+            bool hit=false;
+            for(int i=0;i<pickIndices.Count;i+=3)
+            {
+                // Two-sided ray/triangle intersection. Preserve world distance through scaling.
+                var a=pickVertices[pickIndices[i]];
+                var b=pickVertices[pickIndices[i+1]]-a;
+                var c=pickVertices[pickIndices[i+2]]-a;
+                var normal=Vector3.Cross(direction,c);
+                float determinant=Vector3.Dot(b,normal);
+                if(Mathf.Abs(determinant)<1e-8f) continue;
+                float u=Vector3.Dot(origin-a,normal)/determinant;
+                if(u<0 || u>1) continue;
+                var q=Vector3.Cross(origin-a,b);
+                float v=Vector3.Dot(direction,q)/determinant;
+                if(v<0 || u+v>1) continue;
+                float distance=Vector3.Dot(c,q)/determinant;
+                if(distance<0 || distance>=nearest) continue;
+                nearest=distance;
+                hit=true;
+            }
+            return hit;
+        }
+
+        public (MapPlace place,int index) BuildingAt(Vector2 pixel)
+        {
+            var ray=View.ScreenPointToRay(pixel);
+            float nearest=float.MaxValue;
+            var result=(MapPlace.None,-1);
+            void Test(Transform root,MapPlace place,int index=-1)
+            {
+                if(!root || !root.gameObject.activeInHierarchy) return;
+                // Structures and their attached parts, never shadows, fields or UI.
+                for(int j=0;j<root.childCount;j++)
+                {
+                    if(HitSurface(root.GetChild(j),ray,ref nearest)) result=(place,index);
+                }
+            }
+            for(int i=0;i<houses.Count;i++)
+                Test(houses[i],town.SoloJourney ? MapPlace.Camp : MapPlace.Site,i);
+            for(int i=0;i<shells.Count;i++) Test(shells[i].root,MapPlace.Clearance,i);
+            Test(hearth,MapPlace.Camp);
+            Test(post,MapPlace.Post);
+            Test(meadowMill,MapPlace.Mill);
+            Test(lanternInn,MapPlace.Inn);
+            for(int i=0;i<secrets.Length;i++)
+                if(town.Lead(i).Kind is Secret.Cabin or Secret.Ruins) Test(secrets[i],MapPlace.Discovery,i);
+            return result;
+        }
+
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
 
         Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
