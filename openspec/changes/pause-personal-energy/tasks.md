@@ -1,0 +1,3 @@
+- [ ] 1. Check sustained work, handoff, saves and combat without stamina.
+- [ ] 2. Suspend upkeep and meters, preserve health, care access and meals.
+- [ ] 3. Check simulation and inspect actual HUD, journal and cave views. Record limitations.
