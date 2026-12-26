@@ -34,6 +34,7 @@
   "recipes": {
     "Plank":   {"input": "Log",   "amount": 1, "yield": 2, "ticks": 80},
     "Stone":   {"input": "None",  "amount": 0, "yield": 1, "ticks": 80},
+    "Copper":  {"input": "None",  "amount": 0, "yield": 1, "ticks": 80},
     "Flour":   {"input": "Grain", "amount": 1, "yield": 1, "ticks": 80},
     "Bread":   {"input": "Flour", "amount": 1, "yield": 2, "ticks": 80},
     "Biscuit": {"input": "Bread", "amount": 2, "yield": 1, "ticks": 160}

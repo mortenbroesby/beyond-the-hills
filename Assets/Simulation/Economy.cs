@@ -90,9 +90,21 @@ namespace Hills
         }
 
         public int OrderStock(Site s) => s.Kind==Kind.Woodcutter ? s.Logs :
-            Available(ProductionCatalog.Building(s.Kind).Product);
+            Available(s.Output);
 
-        public bool TargetMet(Site s) => s.StockTarget>0 && OrderStock(s)>=s.StockTarget;
+        public bool TargetMet(Site s)
+        {
+            if(s.StockTarget<=0) return false;
+            int units=OrderStock(s);
+            // Do not start another finite cut while the target is already on its way.
+            if(s.CopperOrder)
+            {
+                units+=Carried(Good.Copper);
+                foreach(var worker in Workers)
+                    if(worker.Product==Good.Copper && worker.Task is Work.Out or Work.Processing) units++;
+            }
+            return units>=s.StockTarget;
+        }
 
         // A load moving between a rack, a carrier and a workshop stays in the village.
         int Inventory(Good g) => Available(g)+Carried(g)+Reserved(g);

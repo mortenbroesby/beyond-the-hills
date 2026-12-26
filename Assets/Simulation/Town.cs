@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench }
 
     [Serializable]
     public class Recovery
@@ -358,7 +358,7 @@ namespace Hills
         public bool Place(Kind kind, int x, int z, int facing=0)
         {
             if (!CanPlace(kind, x, z, facing)) return false;
-            RegisterSite(new Site { Kind = kind, X = x, Z = z, Facing = facing });
+            RegisterSite(new Site { Kind = kind, X = x, Z = z, Facing = facing, OtherTarget=kind==Kind.Quarry ? 2 : 0 });
             MapRevision++;
             return true;
         }
@@ -663,6 +663,7 @@ namespace Hills
             if (w.Task==Work.Joinery || w.Task==Work.DeliverFurniture) { Joinery(w); return; }
             if (w.Task==Work.Gather) { Gather(w); return; }
             if (w.Task==Work.FetchHall) { FetchHall(w); return; }
+            if (w.Task == Work.Bench) { WorkBench(w); return; }
             if (w.Task == Work.Fire) { FireBatch(w); return; }
             if (w.Task == Work.Studying)
             {
@@ -856,6 +857,11 @@ namespace Hills
                 return;
             }
             if (--w.Timer > 0) return;
+            if(w.Product==Good.Copper)
+            {
+                if(!CopperLeft) { w.GoHome(); return; }
+                Veins[0]--;
+            }
             s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
             ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
             if(FoodSite(s)) SendFood(s,w);
@@ -864,6 +870,7 @@ namespace Hills
 
         void Collect(Worker w, Site s)
         {
+            if(s.Ready==Good.Copper && DeliveryRoom(Good.Copper)<=0) { w.GoHome(); return; }
             if(s.Ready==Good.Stone)
             {
                 int room=DeliveryRoom(Good.Stone);

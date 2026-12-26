@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Bread, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, QuarryMode, Bench, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -65,6 +65,10 @@ namespace Hills
                 case MapCommand.RotatePlan: RotatePlan(); break;
                 case MapCommand.People: Open(Panel.People); break;
                 case MapCommand.More: orders=true; break;
+                case MapCommand.QuarryMode: town.SetCopper(s,arg==1); break;
+                case MapCommand.Bench: editingOrders=site==0 && town.HallReady; break;
+                case MapCommand.HandOrder: town.OrderBench((HandBatch)arg); break;
+                case MapCommand.CancelHand: town.CancelBench(); break;
                 case MapCommand.Orders: editingOrders=s.HasOrders; break;
                 case MapCommand.DoneOrders: editingOrders=false; break;
                 case MapCommand.HaulFirst:

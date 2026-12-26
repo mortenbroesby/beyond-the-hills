@@ -21,6 +21,75 @@ namespace Hills
             throw new Exception("Missing order "+command);
         }
 
+        ProofAction CheckVillageCopper(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1) ||
+                        !town.Place(Kind.Quarry,3,1)) throw new Exception("Copper workshop plots");
+                    for(int i=0;i<2000 && !town.Sites[3].Complete;i++) Advance(.05f);
+                    SelectSite(3,true);
+                    PressOrder(MapCommand.QuarryMode);
+                    Shot("CopperOrder");
+                    break;
+                case 2:
+                    for(int i=0;i<2000 && town.Carried(Good.Copper)==0;i++) Advance(.05f);
+                    if(town.Carried(Good.Copper)!=1 || town.Available(Good.Copper)!=0) throw new Exception("Copper in transit");
+                    for(int i=0;i<4;i++)
+                    {
+                        world.Turn(1,true);
+                        world.VerifyTrades();
+                    }
+                    var porter=town.Workers.Find(w=>w.Cargo==Good.Copper);
+                    Deselect();
+                    world.Focus(porter.X,porter.Z);
+                    zoom=world.Size=narrow ? 2.4f : 1.6f;
+                    Shot("CopperCarry");
+                    break;
+                case 3:
+                    SelectSite(3,true);
+                    for(int i=0;i<2000 && town.Available(Good.Copper)<2;i++) Advance(.05f);
+                    if(town.Available(Good.Copper)!=2 || town.Veins[0]!=4) throw new Exception("Copper delivery");
+                    PressOrder(MapCommand.QuarryMode);
+                    SelectSite(0,true);
+                    zoom=world.Size=5;
+                    Shot("Hall");
+                    break;
+                case 4:
+                    PressOrder(MapCommand.Bench);
+                    PressOrder(MapCommand.HandOrder,"1 ingot · 2 copper ore + 1 log");
+                    for(int i=0;i<2000 && town.BenchTicks==0;i++) Advance(.05f);
+                    if(town.BenchTicks==0 || !Save()) throw new Exception("Save smelting");
+                    var foreign=ValleySave.Load();
+                    foreign.Build="other";
+                    if(ValleySave.Parse(JsonUtility.ToJson(foreign))!=null) throw new Exception("Foreign checkpoint");
+                    Shot("Smelting");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    Advance(12);
+                    if(town.CopperIngots!=1 || town.Available(Good.Copper)!=0) throw new Exception($"Recover smelt {town.CopperIngots} ingots {town.Available(Good.Copper)} ore {town.BenchStatus}");
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Bench);
+                    PressOrder(MapCommand.HandOrder,"4 wire · 1 ingot");
+                    Advance(12);
+                    PressOrder(MapCommand.HandOrder,"1 gear · 1 plank");
+                    Advance(12);
+                    if(town.Wire!=4 || town.Gears!=1 || Personal) throw new Exception("Village parts");
+                    Shot("Parts");
+                    break;
+                case 6:
+                    PressOrder(MapCommand.DoneOrders);
+                    if(editingOrders) throw new Exception("Close bench");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckJoinery(int step)
         {
             void StartShop()

@@ -515,6 +515,10 @@ static class WinterChecks
         Check(a.Available(Good.Log)==6 && !a.ColdWork && a.LastHeatNeed==0,"Winter trial off");
         a.HeatingTrial=true;
         Check(a.HeatDemand==2 && a.HeatTarget==6 && !a.HasFuel(Kind.Kiln),"Protect heating");
+        a.SetStock(Good.Copper,2);
+        Check(a.OrderBench(HandBatch.Ingot),"Order winter smelt");
+        a.Tick(6);
+        Check(a.CancelBench() && a.Available(Good.Log)==6 && a.Available(Good.Copper)==2,"Bench protects heating");
         foreach(var s in a.Sites.Where(s=>s.HomeBeds>0)) s.Furnished=true;
         Check(a.HeatDemand==1 && a.HeatTarget==3 && a.HasFuel(Kind.Kiln),"Insulation frees surplus");
         Supper(a,44);

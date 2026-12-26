@@ -142,7 +142,7 @@ namespace Hills
                 }
                 string Percent(int ticks) => ticks>0 && 100L*ticks<record.Observed ?
                     "<1%" : (100L*ticks/record.Observed)+"%";
-                string output=stone ? "stone" : "planks";
+                string output=stone ? "quarry goods" : "planks";
                 string count=record.Sites==1 ? "1 site" : record.Sites+" sites";
                 Label(x+12,top+60,width-24,24,$"{count} · {record.Made} {output} made · {Percent(record.Cutting)} cutting",16,true,Gold);
                 float span=width-52;

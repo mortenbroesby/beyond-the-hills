@@ -50,7 +50,7 @@ namespace Hills
                     var s=Sites[i];
                     if(s.Kind!=kind || !s.Complete) continue;
                     if(s.Ready==good) return null;
-                    if(s.Suspended) continue;
+                    if(s.Suspended || s.CopperOrder) continue;
                     if(!TargetMet(s)) return null;
                     site??=i;
                 }

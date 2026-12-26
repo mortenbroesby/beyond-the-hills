@@ -9,11 +9,13 @@ namespace Hills
 
         void WorkshopOrders(Site s,float x,float y)
         {
-            Good output=ProductionCatalog.Building(s.Kind).Product;
+            Good output=s.Output;
             bool first=town.Priority==site, haul=town.HaulPriority==site;
             int stock=town.OrderStock(s);
             string where=s.Kind==Kind.Woodcutter ? "on rack" : "in stores";
-            Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
+            if(s.Kind==Kind.Quarry)
+                Label(x,y+94,316,24,$"{output} · {stock} stored · {town.Carried(output)} carried",15,true,Gold);
+            else Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
             SiteButton(MapCommand.Priority,x,y+123,s.SharedRoute ? 155 : 316,first ? "Work first · On" : "Work first",first,size:16);
             if(s.SharedRoute)
                 SiteButton(MapCommand.HaulFirst,x+161,y+123,155,haul ? "Haul first · On" : "Haul first",haul,size:16);
@@ -178,6 +180,22 @@ namespace Hills
                 SiteButton(MapCommand.Close,x+(workplace?161:0),y+200,workplace?155:316,"Close");
                 return;
             }
+            if(site==0 && town.HallReady && editingOrders)
+            {
+                Heading("Hall bench",town.BenchStatus);
+                Label(x,y+84,316,26,$"Ore {town.Available(Good.Copper)} · Ingots {town.CopperIngots} · Wire {town.Wire} · Gears {town.Gears}",15,true,Gold);
+                bool idle=town.Bench==HandBatch.None;
+                SiteButton(MapCommand.HandOrder,x,y+114,316,"1 ingot · 2 copper ore + 1 log",
+                    town.Bench==HandBatch.Ingot,idle,16,(int)HandBatch.Ingot);
+                SiteButton(MapCommand.HandOrder,x,y+163,153,"4 wire · 1 ingot",
+                    town.Bench==HandBatch.Wire,idle,15,(int)HandBatch.Wire);
+                SiteButton(MapCommand.HandOrder,x+160,y+163,156,"1 gear · 1 plank",
+                    town.Bench==HandBatch.Gear,idle,15,(int)HandBatch.Gear);
+                if(!idle && town.BenchTicks==0)
+                    SiteButton(MapCommand.CancelHand,x,y+212,153,"Cancel order",size:15);
+                SiteButton(MapCommand.DoneOrders,x+160,y+212,156,"Done",true);
+                return;
+            }
             if(site==0)
             {
                 Heading(town.OpeningDay>0 ? "Great Stave Hall" : town.HallReady ? "Village hall" : "Supply camp",
@@ -198,8 +216,9 @@ namespace Hills
                     SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
                 else if(town.VisitorWaiting || town.Villagers<town.Capacity) WelcomeButton();
                 else Detail(15,"Village square");
-                SiteButton(MapCommand.Goods,x,y+150,152,"Inventory");
-                SiteButton(MapCommand.Atlas,x+158,y+150,158,"Adventure map",true,size:16);
+                SiteButton(MapCommand.Goods,x,y+150,96,"Inventory",size:15);
+                SiteButton(MapCommand.Bench,x+101,y+150,88,"Bench",town.Bench!=HandBatch.None,town.HallReady,size:16);
+                SiteButton(MapCommand.Atlas,x+194,y+150,122,"Adventure map",true,size:14);
                 SiteButton(MapCommand.Builders,x,y+200,152,"Builders",size:16);
                 SiteButton(MapCommand.Daily,x+158,y+200,158,"Meals and homes",size:15);
                 return;
@@ -350,7 +369,13 @@ namespace Hills
             }
             else if(farm) FieldReport(s,x,y);
             else if(s.Complete && s.Kind==Kind.Quarry)
-                Detail((int)s.Kind-1,(town.RiverCraft==RegionalCraft.Stonecutters ? "Half cut time\n" : "")+QuarryYield(s.X,s.Z));
+            {
+                string detail=s.CopperOrder ? $"Copper · {town.Veins[0]} left" : QuarryYield(s.X,s.Z);
+                if(town.RiverCraft==RegionalCraft.Stonecutters) detail="Half cut time\n"+detail;
+                Label(x,y+94,164,46,detail,15,true,Gold);
+                SiteButton(MapCommand.QuarryMode,x+168,y+95,148,s.CopperOrder ? "Cut stone" : "Mine copper",
+                    false,true,16,s.CopperOrder ? 0 : 1);
+            }
             else if(s.Complete && s.Kind==Kind.Sawmill && (town.MillGifts>0 || town.RiverCraft==RegionalCraft.Millwrights))
             {
                 string detail=town.MillGifts>0 ? "Blessed loads left · "+town.MillGifts : "";
