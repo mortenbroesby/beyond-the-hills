@@ -23,6 +23,15 @@ namespace Hills
 
         ProofAction CheckVillageCopper(int step)
         {
+            void CheckBearings()
+            {
+                for(int i=0;i<4;i++)
+                {
+                    world.Turn(1,true);
+                    world.VerifyTrades();
+                }
+            }
+
             switch(step)
             {
                 case 1:
@@ -37,17 +46,21 @@ namespace Hills
                     Shot("CopperOrder");
                     break;
                 case 2:
+                    bool Cutting() => town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Copper);
+                    for(int i=0;i<2000 && !Cutting();i++) Advance(.05f);
+                    if(!Cutting()) throw new Exception("No copper cut");
+                    CheckBearings();
                     for(int i=0;i<2000 && town.Carried(Good.Copper)==0;i++) Advance(.05f);
                     if(town.Carried(Good.Copper)!=1 || town.Available(Good.Copper)!=0) throw new Exception("Copper in transit");
-                    for(int i=0;i<4;i++)
-                    {
-                        world.Turn(1,true);
-                        world.VerifyTrades();
-                    }
                     var porter=town.Workers.Find(w=>w.Cargo==Good.Copper);
+                    var start=new Vector2(porter.FootX,porter.FootZ);
                     Deselect();
-                    world.Focus(porter.X,porter.Z);
-                    zoom=world.Size=narrow ? 2.4f : 1.6f;
+                    for(int i=0;i<100 && Vector2.Distance(start,new Vector2(porter.FootX,porter.FootZ))<1.4f;i++)
+                        Advance(.05f);
+                    if(porter.Cargo!=Good.Copper) throw new Exception("Lost copper on route");
+                    world.Focus(porter.FootX,porter.FootZ);
+                    zoom=world.Size=narrow ? 1.65f : 1.15f;
+                    CheckBearings();
                     Shot("CopperCarry");
                     break;
                 case 3:
