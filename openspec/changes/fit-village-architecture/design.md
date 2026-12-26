@@ -14,3 +14,7 @@ Deliver one unit per journey, planks before stone. Derive readiness, borrowing, 
 | Warehouse | 4×4 | — | — | 4 | 2 |
 
 Use the approved original sheet for modelling. Scale usable interiors with the shell. Remove the existing bunk order only with the cottage transition. Future upgrades must visibly change architecture.
+
+## Supplier funding
+
+Keep actual goods in the ordinary stores. Protect the outstanding bill for one usable supplier of each type, crediting delivered units and outbound cargo only. Exempt the supplier spending its own reserve. Pause and cancellation must not leave imaginary credit. Keep stock, transfer, trade, crafting and forecast views consistent.

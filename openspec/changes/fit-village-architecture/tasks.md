@@ -1,7 +1,7 @@
 ## 1. Foundations
 - [x] 1.1 Verify multi-load dispatch, staging, labour, costs and Liv affordability using the warehouse.
 - [x] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
-- [ ] 1.3 Verify supplier reserves, construction stages and Liv opening under approved costs.
+- [ ] 1.3 Verify partial timber and stone reserves, competing spending, supplier reserves, construction stages and Liv opening under approved costs.
 ## 2. Cottages
 - [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
 - [ ] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
