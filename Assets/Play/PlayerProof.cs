@@ -204,7 +204,20 @@ namespace Hills
                 for(int i=0;i<8;i++)
                 {
                     runa.Pose(i/8f,1,Good.None,0);
-                    travel=Mathf.Max(travel,Vector3.Distance(idle[hem],runa.Skin.vertices[hem]));
+                    var walk=runa.Skin.vertices;
+                    travel=Mathf.Max(travel,Vector3.Distance(idle[hem],walk[hem]));
+                    runa.Pose(i/8f,1,Good.None,0,run:1);
+                    var run=runa.Skin.vertices;
+                    foreach(int side in new[]{-1,1})
+                    {
+                        float Length(Vector3[] pose) => Vector3.Distance(ResidentRig.SampleArm(pose,side*.16f),
+                            ResidentRig.SampleArm(pose,side*.32f));
+                        float ratio=Length(run)/Length(walk);
+                        if(Mathf.Abs(ratio-1)>.05f) throw new Exception("Running upper arm stretch "+ratio);
+                        float Bend(Vector3[] pose) => Vector3.Angle(ResidentRig.SampleArm(pose,side*.32f)-ResidentRig.SampleArm(pose,side*.16f),
+                            ResidentRig.SampleArm(pose,side*.59f)-ResidentRig.SampleArm(pose,side*.39f));
+                        if(Bend(run)<Bend(walk)+20) throw new Exception("Stiff running elbow");
+                    }
                 }
                 if(travel<.01f) throw new Exception("Cloak stride");
                 runa.Pose(.25f,1,Good.Log,0);
@@ -2308,6 +2321,7 @@ namespace Hills
                 "lantern" => (0,15),
                 "millstory" => (0,26),
                 "runa-pace" => (0,6),
+                "runa-stride" => (0,34),
                 "meadow" => (0,20),
                 "mayor" => (0,17),
                 "dialogs" => (0,48),
@@ -2480,6 +2494,7 @@ namespace Hills
                     "lantern" => CheckInn(frame),
                     "millstory" => CheckMillStory(frame),
                     "runa-pace" => CheckRunaPace(frame),
+                    "runa-stride" => CheckRunaStride(frame),
                     "meadow" => CheckMeadow(frame),
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),

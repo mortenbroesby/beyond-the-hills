@@ -34,7 +34,7 @@ Every new game begins with Runa in River Meadow. Live independently for as long 
 
 [Arrival](captures/HybridFjord/Planning/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
-Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Runa [runs outdoors](captures/Stride/Run.png) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
+Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Runa [runs outdoors](captures/Stride/Swing.mp4) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
 Runa starts alone with an axe, one log and three grain. Open [Actions](captures/HybridFjord/Actions/Actions.png) and choose [Camp](captures/HybridFjord/Actions/Camp.png) to compare stops or [Gather](captures/HybridFjord/Actions/Gather.png) to find supplies. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
