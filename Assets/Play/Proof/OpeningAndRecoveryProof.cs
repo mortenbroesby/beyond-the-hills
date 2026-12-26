@@ -1399,7 +1399,6 @@ namespace Hills
                         PlaceMode(kind);
                         Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                         ConfirmTool();
-                        if(kind==Kind.Farm) ConfirmTool();
                         if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                     }
                     Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,4);

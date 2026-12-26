@@ -26,13 +26,13 @@ static class MillGroundChecks
         var v=CommunityChecks.Arrived();
         Check(v.FoundVillage(false),"Found nearby");
         v.Tick(15);
-        Check(v.HallReady && !v.CanPlace(Kind.Woodcutter,x,z) && v.BridgeSiteIssue(z)!=null &&
+        Check(v.HallReady && !v.CanPlace(Kind.Farm,x,z) && v.BridgeSiteIssue(z)!=null &&
             v.BridgeSiteIssue(pz)!=null && v.TravelTime(v.HomeX,v.HomeZ,x,z+1)>0 &&
             v.TravelTime(x,z+1,px,pz)>0,"The new hall preserves access and respects both destinations");
         v.Bridges.Add(z);
         Check(!v.ValidMillGround() && !v.ValidBridges(),"Reject a saved bridge across the wheel");
         v.Bridges.Remove(z);
-        v.Sites.Add(new Site { Kind=Kind.Woodcutter,X=x,Z=z });
+        v.Sites.Add(new Site { Kind=Kind.Farm,X=x,Z=z });
         Check(!v.ValidMillGround(),"Reject a saved building on the mill");
         v.Sites.RemoveAt(v.Sites.Count-1);
         var hut=new Site { Kind=Kind.Forager,X=x-3,Z=z };
@@ -49,7 +49,7 @@ static class MillGroundChecks
 
         var ordinary=Town.NewValley(17,Valley.Meadow,Difficulty.Easy);
         Check(ordinary.ValidMillGround() && ordinary.TravelTime(0,1,x,z)>0 &&
-            ordinary.CanPlace(Kind.Woodcutter,x,z) && ordinary.BridgeSiteIssue(z)==null,
+            ordinary.CanPlace(Kind.Farm,x,z) && ordinary.BridgeSiteIssue(z)==null,
             "The same bank remains available for an ordinary village");
     }
 }

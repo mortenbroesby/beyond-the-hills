@@ -93,18 +93,37 @@ namespace Hills
                 return;
             }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : Work.Sow;
-            // Resolve the role after the bed. Never substitute an idle worker for a busy appointee.
+            // The planting farm retains sole custody of the job and its delivery gate.
             bool harvest=job==Work.Harvest;
-            bool named=(harvest ? farm.HarvestFace : farm.HutFace)>=0;
-            if(named!=appointment) return;
+            var booked=HutWorker(farm,harvest);
+            if(appointment && booked==null) return;
             farm.Observation=SiteActivity.Labour;
-            if(named)
+            if(booked!=null && booked.Task==Work.Idle) free=booked;
+            else
             {
-                free=HutWorker(farm,harvest);
-                if(free!=null && free.Task!=Work.Idle)
+                if(appointment) return; // Give every crew its own work first.
+                if(booked!=null || free==null)
                 {
-                    farm.Status=free.Name+(free.Task is Work.Rest or Work.Sleeping ? " · resting" : " · finishing another job");
-                    return;
+                    Worker helper=null;
+                    if(bed>=2)
+                    {
+                        var plot=farm.BedAt(bed);
+                        foreach(var neighbour in Sites)
+                        {
+                            if(neighbour==farm || neighbour.Kind!=Kind.Farm || !neighbour.Complete || neighbour.Suspended ||
+                                !WithinFarm(neighbour,plot.x,plot.z)) continue;
+                            var worker=HutWorker(neighbour,harvest) ?? free;
+                            if(worker?.Task!=Work.Idle || TravelTime(neighbour.GateX,neighbour.GateZ,plot.x,plot.z)<0) continue;
+                            helper=worker;
+                            break;
+                        }
+                    }
+                    free=helper;
+                    if(free==null && booked!=null)
+                    {
+                        farm.Status=booked.Name+(booked.Task is Work.Rest or Work.Sleeping ? " · resting" : " · finishing another job");
+                        return;
+                    }
                 }
             }
             if(free==null) { farm.Status=job==Work.Harvest ? "Needs a harvester" : "Needs a farmer"; return; }
@@ -115,7 +134,7 @@ namespace Hills
             free.SiteIndex=index;
             free.Revision=-1;
             free.Timer=VillageWork(free,job==Work.Harvest ? 32 : 20);
-            string task=(job==Work.Sow ? "Sowing" : job==Work.Harvest ? "Harvesting" : "Tending")+" bed "+(bed+1);
+            string task=(job==Work.Sow ? "Sowing" : job==Work.Harvest ? "Harvesting" : "Tending")+" plot "+(bed+1);
             free.Status=(job==Work.Harvest ? "Harvester · " : "Farmer · ")+task;
             farm.Status=free.Name+" · "+task;
         }
@@ -138,7 +157,7 @@ namespace Hills
                 GrainSeeds--;
                 GardenSeeds = System.Math.Min(GardenSeeds,GrainSeeds);
                 bed=1;
-                if(farm.SowBarley) farm.BarleyBeds|=1<<w.Field;
+                if(w.Field<2 ? farm.SowBarley : farm.Field[w.Field-2].Barley) farm.BarleyBeds|=1<<w.Field;
                 if(farm.Extended)
                 {
                     farm.NextBed=(w.Field+1)%farm.Beds.Length;

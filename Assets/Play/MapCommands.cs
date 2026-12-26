@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -99,13 +99,17 @@ namespace Hills
                     editingField=true;
                     if(s.Extended) FrameField(s);
                     break;
-                case MapCommand.Grain: s.SowBarley=!s.SowBarley; break;
+                case MapCommand.Wheat: BeginPaint(s,false); break;
+                case MapCommand.Barley: BeginPaint(s,true); break;
                 case MapCommand.Planting:
                     town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
                     Notice(s.Policy==Planting.Once ? "One harvest per bed" :
                         s.Policy==Planting.Finish ? "Tend and harvest without sowing" : "Replant after harvest");
                     break;
-                case MapCommand.Land: ChangeField(s); break;
+                case MapCommand.Land:
+                    if(!town.ClearField(site)) Notice("Choose Finish crops and let the field empty");
+                    else FrameWork(s.X,s.Z);
+                    break;
                 case MapCommand.DoneFields: editingField=false; break;
                 case MapCommand.Sow: s.SowFirst=!s.SowFirst; break;
                 case MapCommand.FarmStaff: staffingFarm=true; break;

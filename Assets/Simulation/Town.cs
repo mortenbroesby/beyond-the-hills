@@ -400,11 +400,6 @@ namespace Hills
 
         public bool Place(Kind kind, int x, int z, int facing=0)
         {
-            if(kind==Kind.Farm)
-            {
-                var field=DefaultField(x,z,facing);
-                return PlaceFarm(x,z,facing,field.x,field.z,field.endX,field.endZ);
-            }
             if (!CanPlace(kind, x, z, facing)) return false;
             RegisterSite(new Site { Kind = kind, X = x, Z = z, Facing = facing, OtherTarget=kind==Kind.Quarry ? 2 : 0 });
             MapRevision++;

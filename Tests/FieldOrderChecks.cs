@@ -30,23 +30,38 @@ static class FieldOrderChecks
         {
             var village=new Town();
             village.Trees.Clear();
-            var strip=Town.DefaultField(-6,0,facing);
-            Check(village.Place(Kind.Farm,-6,0,facing) && village.ValidFields(),"Reserve before completion "+facing);
+            var yard=Town.Yard(-6,0,Kind.Farm,facing);
+            Check(village.Place(Kind.Farm,-6,0,facing) && village.ValidFields(),"Compact farm "+facing);
             var barn=village.Sites[1];
-            Check(barn.FieldX==strip.x && barn.FieldZ==strip.z && barn.FieldWidth*barn.FieldDepth==5 &&
-                !village.CanRoad(strip.x,strip.z) && !village.CanPlace(Kind.Cottage,strip.x,strip.z),
-                "Protect all four rotated plans");
+            var gate=Town.StepArea(barn.GateX,barn.GateZ);
+            Check(!barn.Extended && yard.Width*yard.Height==24 && yard.Overlaps(gate) &&
+                !Town.Body(-6,0,facing,Kind.Farm).Overlaps(gate),"Three by two with open gate");
         }
-        var plan=new Town();
-        plan.Trees.Clear();
-        Check(!plan.PlaceFarm(-6,0,0,-8,2,-4,2) && !plan.PlaceFarm(-6,0,0,-6,-3,-6,-3) &&
-            !plan.PlaceFarm(-6,0,0,-9,0,-9,6) && plan.Sites.Count==1,"Reject front, detached and oversized plans atomically");
-        Check(plan.PlaceFarm(-6,0,0,-9,1,-10,-1) && plan.ValidFields() && plan.Sites[1].Beds.Length==8,
-            "Reserve six side plots in reverse before delivery");
+        var plan=Farm();
+        Check(plan.MarkField(1,new CropSquare(4,4),new CropSquare(5,4),new CropSquare(4,3,true)) &&
+            !plan.Occupied(Town.StepArea(5,3)) && plan.ValidFields(),"L leaves its corner open");
+        Check(!plan.MarkField(1,new CropSquare(5,3),new CropSquare(4,4)) && plan.Sites[1].Field.Length==3,
+            "Stale plan rejected atomically");
+        var shared=Farm();
+        shared.Sites.Add(new Site {Kind=Kind.Farm,X=0,Z=5,Complete=true,Policy=Planting.Finish});
+        Check(shared.MarkField(1,new CropSquare(4,4)) && shared.AssignHut(1,2,true) &&
+            shared.AssignHut(2,3,true),"Two harvest crews");
+        shared.Sites[1].Policy=Planting.Finish;
+        shared.Sites[1].Beds[2]=Site.Ripe;
+        shared.Workers[2].Task=Work.Rest;
+        shared.Workers[2].SiteIndex=0;
+        shared.GrainSeeds=0;
+        shared.Tick(.05f);
+        Check(shared.Workers[3].Task==Work.Harvest && shared.Workers[3].SiteIndex==1 &&
+            shared.ValidFields(),"Neighbour helps the resting harvester");
+        Until(shared,()=>shared.Available(Good.Grain)==1);
+        shared.Tick(10);
+        Check(shared.GrainSeeds==1 && shared.Available(Good.Grain)==1 && shared.HutWorker(shared.Sites[2],true)==shared.Workers[3],
+            "One sheaf and seed, original appointment");
         var t=Farm();
         var farm=t.Sites[1];
-        Check(!t.MarkField(1,0,0,1,1) && !t.MarkField(1,2,-5,5,-4) && !t.MarkField(1,-5,0,-5,0),"Reject hall, oversized and distant fields");
-        Check(t.MarkField(1,5,4,4,4) && farm.Beds.Length==4 && t.ValidFields(),"Two additional beds, reversed corners");
+        Check(!t.MarkField(1,new CropSquare(0,0)) && !t.MarkField(1,new CropSquare[7]) && !t.MarkField(1,new CropSquare(-5,0)),"Reject hall, oversized and distant fields");
+        Check(t.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,true)) && farm.Beds.Length==4 && t.ValidFields(),"Two painted crops");
         Check(!t.CanRoad(4,4) && !t.GardenGround(4,4) && !t.CanPlace(Kind.Cottage,4,4),"Protect the field");
         Check(t.SetPlanting(1,Planting.Once) && t.AssignHut(1,2) && t.AssignHut(1,3,true),"One round with a crew");
         Until(t,()=>farm.Beds[2]>0);
@@ -59,7 +74,7 @@ static class FieldOrderChecks
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         Town Copy()=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         var broken=Copy();
-        broken.Sites[1].FieldWidth=9;
+        broken.Sites[1].Field[0].X=99;
         Check(!broken.ValidFields(),"Reject corrupt bounds");
         var duplicate=Copy();
         duplicate.Workers[4].SiteIndex=1;
@@ -86,11 +101,11 @@ static class FieldOrderChecks
         small.Sites.Add(new Site {Kind=Kind.Farm,X=0,Z=5,Complete=true,Suspended=true});
         small.GrainSeeds=0;
         var road=small.PlanRoad(3,4,5,4);
-        Check(road.Issue==null && small.MarkField(1,4,4,4,4) && !road.IsCurrent(small),"Invalidate a crossing road preview");
+        Check(road.Issue==null && small.MarkField(1,new CropSquare(4,4)) && !road.IsCurrent(small),"Invalidate a crossing road preview");
         small.Tick(12);
         Check(!small.Sites[1].Sown && small.FarmNeedsSeed,"No free seed on marked ground");
         small.Suspend(2);
-        Check(!small.MarkField(2,4,4,4,4) && !small.Decorate(Town.Fine(4),Town.Fine(4),PlotKind.Flowers),"No competing farm or garden");
+        Check(!small.MarkField(2,new CropSquare(4,4)) && !small.Decorate(Town.Fine(4),Town.Fine(4),PlotKind.Flowers),"No competing farm or garden");
         small.Suspend(2);
         small.GrainSeeds=1;
         small.Tick(.05f);

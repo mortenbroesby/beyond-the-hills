@@ -620,7 +620,7 @@ Check(scout.Known(-30,20) && !scout.Known(30,-20),"Reveal only travelled land");
 Explore(scout,0,1);
 Check(scout.CanPlace(Kind.Farm,-30,20) && scout.BuildRoad(-30,20,-34,20), "Discovered land stays usable");
 var courier = new Town();
-Check(courier.Place(Kind.Woodcutter,-11,0) && !courier.Known(-17,1), "Known worksite beside mist");
+Check(courier.Place(Kind.Farm,-11,0) && !courier.Known(-17,1), "Known worksite beside mist");
 Until(courier,()=>courier.Known(-17,1));
 Check(courier.Controlled<0 && !courier.Known(17,1),"An autonomous worker uncovers only its route");
 Console.WriteLine("Passed exploration, remote construction restrictions and outer roads.");
@@ -1741,7 +1741,7 @@ foreach(var land in Enum.GetValues<Valley>())
     normal.Tick(40);
     Check(normal.Mode==Difficulty.Normal && normal.PackedSupper && normal.Sites.All(s=>!s.Complete) &&
         normal.Bridges.Count==0 && !normal.BuildBridge(normal.CrossingZ) && normal.SparePlanks==0 &&
-        !normal.CanPlace(Kind.Farm,-5,0),"Manual opening waits and protects materials");
+        !normal.CanPlace(Kind.Farm,5,0),"Manual opening waits and protects materials");
     Check(normal.FoundHall() && !normal.FoundHall(),"Commission once");
     Until(normal,()=>normal.Sites[0].Progress>.1f);
     int builderId=normal.Workers.FindIndex(w=>w.SiteIndex==0);
@@ -1910,12 +1910,12 @@ foreach(var land in Enum.GetValues<Valley>())
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
     if(t.Definition.Shape==Relief.Plain)
-        Check(t.CanPlace(Kind.Farm,-5,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
+        Check(t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     else
     {
         bool pine=t.Definition.Shape==Relief.Terraces;
         int x=pine ? 0 : 5, z=pine ? -5 : 0;
-        Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==4,"Reject unlevel yard before spending");
+        Check(!t.LevelYard(x,z) && !t.Place(Kind.Woodcutter,x,z) && t.Available(Good.Plank)==4,"Reject unlevel yard before spending");
         int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
         var roadPlan=t.PlanRoad(a,b,c,d);
         Check(roadPlan.Issue==null && roadPlan.TripSeconds>5*.45f &&
@@ -2255,7 +2255,7 @@ Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !
 Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
     "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
-Check(stalled.Place(Kind.Farm,0,-5) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
 Console.WriteLine("Passed seeded construction planning, autonomous reviews, packed supper and manual dependencies.");
@@ -2710,7 +2710,7 @@ Check(trek.Available(Good.Grain)==1, "Harvest replenishes seed at hall");
 
 
 var villageFarm=new Town();
-Check(villageFarm.Place(Kind.Farm,-5,0),"Place village farm");
+Check(villageFarm.Place(Kind.Farm,5,0),"Place village farm");
 Until(villageFarm,()=>villageFarm.GrainSeeds==3);
 var farmSite=villageFarm.Sites[1];
 Check(farmSite.Beds.Count(b=>b>0)==1,"One seed per bed");
@@ -2748,7 +2748,7 @@ Check(new Town().CanPlace(Kind.Farm,0,-11),"Former keeper land follows ordinary 
 Console.WriteLine("Passed field care, harvest order, seed custody and normal growth.");
 
 var fields = new Town { GrainSeeds = 0 };
-Check(fields.Place(Kind.Farm,-5,0), "Farm in empty valley");
+Check(fields.Place(Kind.Farm,5,0), "Farm in empty valley");
 fields.Tick(45);
 Check(fields.Sites[1].Complete && fields.Available(Good.Grain)==0, "A farm cannot sow without seeds");
 fields.GrainSeeds=1;
@@ -3077,7 +3077,7 @@ meadow.Tick(5);
 Check(meadow.Plots.Count == 35, "No decorations on road or hall");
 
 var control = new Town();
-Check(control.Place(Kind.Farm, 0, -5), "Farm clear of bank");
+Check(control.Place(Kind.Farm, 5, 0), "Farm clear of bank");
 control.Tick(1);
 Check(control.Workers[0].Cargo == Good.Plank && control.TakeControl(0), "Take over loaded porter");
 control.MoveTo(-3, 0);
@@ -3102,16 +3102,16 @@ Check(yard.CentreX == -4 && yard.CentreZ == 3 && yard.MaxGX == -5 && yard.MaxGZ 
 Check(!yard.Overlaps(Town.Yard(-1, 3)) && yard.Overlaps(Town.Yard(-2, 3)), "Touch vs overlap");
 Check(!grid.BuildRoad(-3, -1, 1, -1) && !grid.Road(-3, -1), "Hall body blocks road atomically");
 Check(grid.BuildRoad(-3, 1, 3, 1), "Front strip provides access");
-Check(!grid.Place(Kind.Farm, -5, 1) && grid.Place(Kind.Farm, -5, 0), "Road can only overlap frontage");
+Check(!grid.Place(Kind.Woodcutter, -4, 1) && grid.Place(Kind.Woodcutter, -4, 0), "Road can only overlap frontage");
 Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-3, 0), "Building body blocks walking and roads");
-Check(grid.Occupied(Town.StepArea(-5, 1)) && grid.Occupied(Town.StepArea(-6, 1)) && !grid.Occupied(Town.StepArea(-8, 1)), "Yard occupancy");
+Check(grid.Occupied(Town.StepArea(-5, 1)) && !grid.Occupied(Town.StepArea(-6, 1)), "Yard occupancy");
 Check(grid.Occupied(new GridFootprint(-12, 0, 3, 1)), "Partial tree collision");
 Check(!grid.GardenGround(7, -2) && !grid.GardenGround(9, 3), "Reserve both banks");
 grid.Bridges.Add(0);
 Check(grid.BuildRoad(6, 0, 10, 0), "Bridge remains connected");
-Check(grid.TakeControl(0) && grid.MoveTo(-5, -1) != "" && grid.MoveTo(-5, 1) == "", "Manual access follows building masks");
+Check(grid.TakeControl(0) && grid.MoveTo(-4, -1) != "" && grid.MoveTo(-4, 1) == "", "Manual access follows building masks");
 Until(grid, () => !grid.HasTarget);
-Check(grid.Workers[0].X == -5 && grid.Workers[0].Z == 1, "Enter through gate");
+Check(grid.Workers[0].X == -4 && grid.Workers[0].Z == 1, "Enter through gate");
 Console.WriteLine("Passed footprint boundaries, road frontage, bridges and manual access.");
 
 

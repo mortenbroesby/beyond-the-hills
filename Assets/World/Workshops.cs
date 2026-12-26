@@ -524,10 +524,19 @@ namespace Hills
 
         Mesh Barn(int stage,string label)
         {
-            const float w=2.24f,d=.77f,eave=2.43f,rise=.94f,front=Centre-d;
+            const float w=1.30f,d=.51f,eave=2.43f,rise=.90f,front=Centre-d;
+            Mesh Finish()
+            {
+                for(int i=0;i<vertices.Count;i++)
+                {
+                    var v=vertices[i];
+                    vertices[i]=new Vector3(v.x,v.y*.86f,v.z-Centre);
+                }
+                return Join(label);
+            }
             if(stage==0) Stakes(w,d);
             else Sill(w,d);
-            if(stage<2) return Join(label);
+            if(stage<2) return Finish();
 
             // The ridge follows the long axis. Build the end trusses in roof coordinates.
             int first=vertices.Count;
@@ -545,31 +554,31 @@ namespace Hills
                 var v=vertices[i];
                 vertices[i]=new Vector3(v.z-Centre,v.y,Centre-v.x);
             }
-            if(stage<3) return Join(label);
+            if(stage<3) return Finish();
             for(int side=-1;side<=1;side+=2)
             {
                 float z=Centre+side*d;
-                for(int i=-20;i<=20;i++)
+                for(int i=-12;i<=12;i++)
                 {
-                    float x=i*w/20.5f;
-                    Block(x,1.33f,z,w/20.5f-.003f,2.2f,.052f,Weather(Red));
+                    float x=i*w/12.5f;
+                    Block(x,1.33f,z,w/12.5f-.003f,2.2f,.052f,Weather(Red));
                     Block(x+.052f,1.33f,z+side*.031f,.014f,2.2f,.024f,Weather(Red));
                 }
                 if(stage<4) continue;
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float x=end*1.53f;
-                    Window(new Vector3(x,1.23f,z+side*.048f),side<0 ? 0 : 180,.85f);
+                    float x=end*1.05f;
+                    Window(new Vector3(x,1.23f,z+side*.048f),side<0 ? 0 : 180,.51f);
                     Block(end*.79f,1.32f,z+side*.05f,.09f,2.22f,.07f,Trim);
-                    Beam(new Vector3(end*2.23f,1.82f,z+side*.054f),
-                        new Vector3(end*1.66f,2.4f,z+side*.054f),.076f,Trim);
+                    Beam(new Vector3(end*1.30f,1.82f,z+side*.054f),
+                        new Vector3(end*.92f,2.4f,z+side*.054f),.076f,Trim);
                 }
-                Window(new Vector3(side*(w+.04f),1.23f,Centre),-90*side,.94f);
+                Window(new Vector3(side*(w+.04f),1.23f,Centre),-90*side,.77f);
                 Block(side*w,eave,Centre,.125f,.1f,2*d,Trim);
                 for(int i=-2;i<=2;i++)
                     Block(side*(w+.037f),2.72f,Centre+i*.085f,.029f,.31f,.049f,Bark);
             }
-            if(stage<4) return Join(label);
+            if(stage<4) return Finish();
             // Paired sliding leaves under a working-height loft hatch.
             Block(0,.12f,front-.14f,1.45f,.21f,.31f,Stone);
             Block(0,1.59f,front-.091f,1.73f,.11f,.13f,Trim);
@@ -591,9 +600,9 @@ namespace Hills
             Block(0,1.97f,front-.094f,.8f,.51f,.044f,Tar);
             for(int i=-4;i<=4;i++) Block(i*.083f,1.85f,front-.13f,.08f,.22f+.08f*Roll(),.092f,Weather(Heart));
             Block(0,2.32f,front-.27f,.096f,.104f,.73f,Bark);
-            Log(new Vector3(-.055f,2.22f,-.87f),new Vector3(.055f,2.22f,-.87f),.083f,Iron,Heart);
-            Block(0,1.93f,-.94f,.023f,.6f,.023f,Heart);
-            return Join(label);
+            Log(new Vector3(-.055f,2.22f,front-.60f),new Vector3(.055f,2.22f,front-.60f),.083f,Iron,Heart);
+            Block(0,1.93f,front-.67f,.023f,.6f,.023f,Heart);
+            return Finish();
         }
 
         internal Mesh FieldRail(bool opening)

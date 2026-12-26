@@ -54,7 +54,7 @@ static class OrientationChecks
                     village.EntranceIndex(longhouse)==door,"Reach each veranda door");
             }
             Check(!t.CanPlace(Kind.Cottage,-5,0,-1) && !t.CanPlace(Kind.Cottage,-5,0,4),"Invalid facing");
-            var farm=new Site{Kind=Kind.Farm,X=-5,Z=0,Facing=turn,FieldX=-4,FieldZ=3,FieldWidth=2,FieldDepth=1};
+            var farm=new Site{Kind=Kind.Farm,X=-5,Z=0,Facing=turn,Field=new[]{new CropSquare(-4,3),new CropSquare(-3,3)}};
             Check(farm.BedAt(0)==(x-dz,z+dx) && farm.BedAt(1)==(x+dz,z-dx) &&
                 farm.BedAt(2)==(-4,3) && farm.BedAt(3)==(-3,3),"Turn farm frontage but keep marked plots fixed");
             t.Workers.Add(new Worker{X=x,Z=z});

@@ -281,7 +281,7 @@ namespace Hills
                 bool blockedAccess=false;
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing,out blockedAccess);
                 BuildingPreview(x,y,ok,blockedAccess);
-                if(Button(x+6,y+4,148,blueprint==Kind.Farm ? "Plan field" : "Build here",true,ok)) ConfirmTool();
+                if(Button(x+6,y+4,148,"Build here",true,ok)) ConfirmTool();
                 if(Button(x+160,y+4,110,Input.touchSupported ? "Rotate" : "Rotate (R)",size:16)) RotatePlan();
                 if(Button(x+276,y+4,88,"Cancel",size:16)) Map();
                 return;

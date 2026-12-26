@@ -176,8 +176,8 @@ namespace Hills
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
-            barnPlan=fieldStart=roadStart=target=null;
-            defaultStrip=false;
+            painted.Clear();
+            roadStart=target=null;
             pinnedBank=null;
             currentWalk=otherWalk=default;
             roadPlan=null;
@@ -747,21 +747,24 @@ namespace Hills
             {
                 if(orders) { orders=false; dragging=false; return; }
                 press=last=point;
+                paintStroke=false;
                 dragging=true;
             }
-            if(dragging && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
+            if(dragging && tool==Tool.Field && (paintStroke || Vector2.Distance(point,press)>=9*scale))
+            {
+                if(!hud) PaintLine(Anchor(world.GroundAt(last)),Anchor(world.GroundAt(point)));
+                paintStroke=true;
+                last=point;
+            }
+            else if(dragging && tool!=Tool.Field && (touch || Input.GetMouseButton(0)) && !up && Vector2.Distance(point,press)>6*scale)
             {
                 follow=-1;
-                if(tool==Tool.Field)
-                {
-                    if(!hud) PreviewField(Anchor(world.GroundAt(press)),Anchor(world.GroundAt(point)));
-                }
-                else world.Pan(point-last);
+                world.Pan(point-last);
                 last=point;
             }
             if(up)
             {
-                if(dragging && !hud && Vector2.Distance(press,point)<9*scale) Pick(point);
+                if(dragging && !hud && !paintStroke && Vector2.Distance(press,point)<9*scale) Pick(point);
                 dragging=false;
             }
             if(!hud && Input.mouseScrollDelta.y!=0)
@@ -835,7 +838,7 @@ namespace Hills
                     }
             if(tool==Tool.Field)
             {
-                PreviewField(defaultStrip ? cell : fieldStart ?? cell,cell);
+                Paint(cell,true);
                 return;
             }
             if(tool==Tool.Grove)
@@ -924,21 +927,20 @@ namespace Hills
 
         void ConfirmTool()
         {
-            if(!target.HasValue) return;
-            var p=target.Value;
-            if(tool==Tool.Field && fieldStart is Vector2Int start)
+            if(tool==Tool.Field)
             {
-                bool placing=barnPlan.HasValue;
-                if(barnPlan is Vector2Int barn
-                    ? town.PlaceFarm(barn.x,barn.y,planFacing,start.x,start.y,p.x,p.y)
-                    : town.MarkField(site,start.x,start.y,p.x,p.y))
+                var plan=PaintPlan();
+                if(town.MarkField(site,plan))
                 {
-                    SelectSite(placing ? town.Sites.Count-1 : site,false);
+                    town.Sites[site].SowBarley=paintBarley;
+                    SelectSite(site,false);
                     FrameField(town.Sites[site]);
                 }
-                else PreviewField(start,p);
+                else fieldIssue=town.FieldIssue(site,plan);
                 return;
             }
+            if(!target.HasValue) return;
+            var p=target.Value;
             if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
             {
                 SelectSite(site,false);
@@ -949,19 +951,6 @@ namespace Hills
                 if(bridgeLead>=0) ReturnToAdventure();
                 else Map();
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
-                return;
-            }
-            if(tool==Tool.Place && blueprint==Kind.Farm)
-            {
-                if(!town.CanPlace(blueprint,p.x,p.y,planFacing)) return;
-                barnPlan=p;
-                tool=Tool.Field;
-                world.Focus(p.x,p.y);
-                world.Size=zoom=narrow ? 10 : 7;
-                PreviewPlan(p);
-                var f=Town.DefaultField(p.x,p.y,planFacing);
-                PreviewField(new Vector2Int(f.x,f.z),new Vector2Int(f.endX,f.endZ));
-                defaultStrip=true;
                 return;
             }
             if(tool==Tool.Place && town.Place(blueprint,p.x,p.y,planFacing)) SelectSite(town.Sites.Count-1,false);

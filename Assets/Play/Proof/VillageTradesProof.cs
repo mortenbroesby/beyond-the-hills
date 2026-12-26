@@ -957,19 +957,24 @@ namespace Hills
                     PlaceMode(Kind.Farm);
                     Pick(world.View.WorldToScreenPoint(world.Ground(0,-5)));
                     ConfirmTool();
-                    if(!defaultStrip || fieldIssue!=null || town.Sites.Count!=1) throw new Exception("Default farm plan "+fieldIssue);
-                    Pick(world.View.WorldToScreenPoint(world.Ground(3,-6)));
-                    Pick(world.View.WorldToScreenPoint(world.Ground(5,-5)));
-                    if(fieldIssue!=null || town.Sites.Count!=1) throw new Exception("Field preview "+fieldIssue);
+                    Advance(40);
+                    if(!town.Sites[1].Complete || town.Sites[1].Extended) throw new Exception("Standalone barn");
+                    SelectSite(1,true);
+                    ExecuteMap(MapCommand.Fields,0);
+                    ExecuteMap(MapCommand.Barley,0);
+                    PaintLine(new Vector2Int(-2,-6),new Vector2Int(-2,-4));
+                    foreach(var (px,pz) in new[]{(-1,-6),(0,-6),(1,-6),(1,-6),(1,-6)})
+                        Pick(world.View.WorldToScreenPoint(world.Ground(px,pz)));
+                    if(fieldIssue!=null || painted.Count!=6 || town.Sites[1].Extended)
+                        throw new Exception("Field preview "+fieldIssue);
                     toast="";
                     Shot("FieldPlan");
                     return ProofAction.Hold;
                 case 551:
                     ConfirmTool();
-                    Advance(40);
-                    if(town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
+                    if(!town.Sites[1].SowBarley || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
                         !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
-                    town.Sites[1].SowBarley=true;
+
                     town.Sites[1].SowFirst=true;
                     town.GrainSeeds=8;
                     editingField=true;
