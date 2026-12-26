@@ -104,7 +104,7 @@ namespace Hills
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
             caveStone.SetVector("_Vault",new Vector4(CaveTrail.ChestX,CaveTrail.ChestZ,CaveTrail.WardenX,CaveTrail.WardenZ));
             caveStone.SetVectorArray("_Braziers",BuildingModel.Braziers);
-            var cloth=Keep(new Material(Resources.Load<Shader>("Resident")));
+            var cloth=Keep(ResidentRig.Cloth());
             Transform Actor(string label,Mesh mesh,Transform parent) =>
                 Draw(label,Keep(mesh),cloth,parent).transform;
             caveRig=new ResidentRig(worker.Face,worker.Name);

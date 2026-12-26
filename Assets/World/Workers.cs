@@ -188,7 +188,15 @@ namespace Hills
         void MakePortrait(Walker actor)
         {
             actor.Model.Pose(0,0,Good.None,0);
-            var body=actor.Body.gameObject;
+            portraits[actor.Resident.Face]=CapturePortrait(actor.Body.gameObject,actor.Model);
+        }
+
+        // Hosts share village clothing but never occupy a worker's portrait slot.
+        readonly Dictionary<string,RenderTexture> hosts=new Dictionary<string,RenderTexture>();
+        public Texture Speaker(string name) => name=="Runa" ? HeroPortrait : hosts[name];
+
+        RenderTexture CapturePortrait(GameObject body,ResidentRig model)
+        {
             int layer=body.layer;
             var camera=new GameObject("Resident portrait").AddComponent<Camera>();
             camera.enabled=false;
@@ -199,15 +207,15 @@ namespace Hills
                 camera.clearFlags=CameraClearFlags.SolidColor;
                 camera.backgroundColor=Color.clear;
                 camera.orthographic=true;
-                camera.orthographicSize=.195f*actor.Model.Stature;
+                camera.orthographicSize=.195f*model.Stature;
                 camera.nearClipPlane=.1f;
                 camera.farClipPlane=2;
                 camera.transform.rotation=Quaternion.Euler(4,158,0);
-                camera.transform.position=actor.Root.position+Vector3.up*(.91f*actor.Model.Stature)-camera.transform.forward;
+                camera.transform.position=body.transform.position+Vector3.up*(.91f*model.Stature)-camera.transform.forward;
                 var portrait=Keep(new RenderTexture(160,160,16));
-                portraits[actor.Resident.Face]=portrait;
                 camera.targetTexture=portrait;
                 camera.Render();
+                return portrait;
             }
             finally
             {
@@ -241,7 +249,7 @@ namespace Hills
             loaf=Keep(GrainModel.Baked(false));
             biscuits=Keep(GrainModel.Baked(true));
             figureWood=Keep(new Material(Resources.Load<Shader>("Timber")));
-            figureKnit=Keep(new Material(Resources.Load<Shader>("Resident")));
+            figureKnit=Keep(ResidentRig.Cloth());
             AddFigures();
         }
 

@@ -51,11 +51,16 @@ namespace Hills
             bool spoken=w.TalkDay==town.Day;
             void Line(float top,float height,string text,int size=16,bool gold=false) =>
                 Label(x+9,y+top,352,height,text,size,true,gold ? Gold : Cream);
-            Line(7,28,$"Neighbour book   ·   {bookIndex+1} of {town.Adults}",17,true);
-            Portrait(bookIndex,x+20,y+44,70);
-            Label(x+94,y+39,255,36,w.Name,23,true,Cream);
-            Label(x+90,y+72,270,24,$"{town.Interest(w)} · {town.VisitHour(w):00}:00",16,true,Gold);
-            Label(x+90,y+96,270,23,town.Companion(w) is Worker other ? CompanyLine(w,other) : w.Status,15,true,Cream);
+            if(spoken)
+                Speech(x,y+10,w.Name,Greeting(w,friend),world.ResidentPortrait(w.Face),height:110);
+            else
+            {
+                Line(7,28,$"Neighbour book   ·   {bookIndex+1} of {town.Adults}",17,true);
+                Portrait(bookIndex,x+20,y+44,70);
+                Label(x+94,y+39,255,36,w.Name,23,true,Cream);
+                Label(x+90,y+72,270,24,$"{town.Interest(w)} · {town.VisitHour(w):00}:00",16,true,Gold);
+                Label(x+90,y+96,270,23,town.Companion(w) is Worker other ? CompanyLine(w,other) : w.Status,15,true,Cream);
+            }
 
             Inset(new Rect(x+10,y+126,350,85),Walnut);
             if(friend==null)
@@ -71,7 +76,8 @@ namespace Hills
                 Label(x+77,y+164,270,40,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
                     $"\nDay {memory.LastDay} · {BuildingName(memory.Place)}",15,true,Cream);
             }
-            if(spoken) Line(215,51,Greeting(w,friend),16);
+            if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+
+                (town.Companion(w) is Worker companion ? CompanyLine(w,companion) : w.Status),15);
             else Line(215,51,(w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
                 (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),15);
             bool resting=w.Task==Work.Idle || w.Task==Work.Square || w.Task==Work.Visit && w.Timer>0;

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "node bake.mjs",
+    "dress": "cd source && node fittedBake.mjs && uv run fittedTex.py && cd .. && npm run build"
+  },
+  "dependencies": {
+    "three": "0.174.0",
+    "pngjs": "7.0.0",
+    "meshoptimizer": "0.24.0"
+  }
+}
