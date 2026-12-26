@@ -386,15 +386,16 @@ namespace Hills
                 }
             }
             var routes=navigation ??= new RouteSearch();
-            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing,kind),GateZ(z,facing,kind)),anchor,body);
+            bool Accessible(int cell) => routes.Connected(this,cell,anchor,body,replaceStop);
+            blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
-                blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
+                blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
             foreach(var m in Machines)
-                if(!blockedAccess) blockedAccess=!routes.Connected(this,Cell(m.X,m.GateZ),anchor,body);
+                if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
-                blockedAccess=!routes.Connected(this,Cell(InnX,InnZ+1),anchor,body) ||
-                    !routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
-                    !PartRecovered && !routes.Connected(this,Cell(PartX,PartZ),anchor,body);
+                blockedAccess=!Accessible(Cell(InnX,InnZ+1)) ||
+                    !Accessible(Cell(MillX,MillZ+1)) ||
+                    !PartRecovered && !Accessible(Cell(PartX,PartZ));
             return !blockedAccess;
         }
 

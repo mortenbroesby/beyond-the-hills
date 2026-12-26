@@ -44,6 +44,14 @@ static class InvitationChecks
         var camp=Town.NewJourney();
         Check(camp.LightFire(0,0),"Optional fire");
         camp.Tick(6);
+        foreach(var stop in new[]{camp,CommunityChecks.Arrived(0,0)})
+        {
+            Check(stop.MoveTo(0,4)=="","Step clear of the future walls");
+            stop.Tick(8);
+            for(int facing=0;facing<4;facing++)
+                Check(stop.HallIssue(0,0,facing)=="" && stop.HasStop,
+                    $"Replace stop at facing {facing}: {stop.HallIssue(0,0,facing)}");
+        }
         Check(camp.Timber==0 && camp.OrderVillage(-5,0,0,false) && !camp.TemporaryFire && camp.Timber==0,
             "No replacement log needed, no refund for burnt fuel");
         Console.WriteLine("Passed immediate Village, direct hall orders, rotation, cart recovery and automatic handoff.");
