@@ -210,7 +210,7 @@ namespace Hills
         public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
         public List<int> Path = new List<int>();
-        public int Steps, Cursor, Revision = -1;
+        public int Steps, Cursor, RunRemainder, Revision = -1;
 
         internal void GoHome()
         {

@@ -57,33 +57,29 @@ namespace Hills
         }
 
         // Logical coordinates already exclude browser safe-area insets.
-        // Leave the left thumbstick and the right-hand work prompts clear.
-        Rect MeterBounds => new Rect(8,H-(town.SoloJourney || !narrow ? 108 : 180),64,100);
+        Rect MeterBounds => new Rect(10,71,162,town.OutdoorDanger ? 72 : 44);
 
         void PersonalMeters()
         {
+            if(town.SoloJourney && skyMenu) return;
             var bounds=MeterBounds;
-            float span=bounds.height-58;
-            float x=bounds.x, y=bounds.y,bottom=bounds.yMax;
-            HudPanel(x,y,64,span+58);
-            void Gauge(float left,int value,Color colour)
+            float x=bounds.x,y=bounds.y;
+            HudPanel(x,y,bounds.width,bounds.height);
+            void Gauge(float top,float width,int value,Color colour)
             {
-                float fill=span*value/100;
-                Box(new Rect(left-2,y+29,20,span+4),Ink,9);
-                Box(new Rect(left,y+31,16,span),Moss,7);
-                Box(new Rect(left,y+31+span-fill,16,fill),colour,7);
+                Box(new Rect(x+32,top-2,width+4,16),Ink,8);
+                Box(new Rect(x+34,top,width,12),Moss,6);
+                if(value>0) Box(new Rect(x+34,top,width*value/100,12),colour,6);
             }
-            bool danger=town.OutdoorDanger;
-            if(danger)
+            Visual<EnergyBolt>(new Rect(x+8,y+12,20,20));
+            Gauge(y+16,60,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
+            Label(x+96,y+9,64,26,town.EnergyLevel,14,true,town.LowEnergy ? Gold : Cream);
+            if(town.OutdoorDanger)
             {
-                Visual<HealthDrop>(new Rect(x+8,y+6,20,20));
-                Gauge(x+10,town.Health,new Color32(224,116,94,255));
+                Visual<HealthDrop>(new Rect(x+8,y+40,20,20));
+                Gauge(y+44,116,town.Health,new Color32(224,116,94,255));
             }
-            float bolt=x+(danger ? 34 : 22);
-            Visual<EnergyBolt>(new Rect(bolt,y+6,20,20));
-            Gauge(bolt+2,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
-            Label(x+1,bottom-25,62,20,town.EnergyLevel,14,true,town.LowEnergy ? Gold : Cream);
-            if(ActionAt(new Rect(x,y,64,span+58),"Runa’s day")) ShowInnPage(InnPage.Care);
+            if(ActionAt(bounds,"Runa’s day")) ShowInnPage(InnPage.Care);
         }
 
         void LanternLife(float x,float y)

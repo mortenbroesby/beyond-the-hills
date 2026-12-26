@@ -162,19 +162,27 @@ namespace Hills
         // Each pair shares a trail axis. The upper four bits project to
         // horizontal and vertical screen travel. Roads still follow grid edges.
         static readonly int[] Directions = { 1,-1,Width,-Width, Width+1,-Width-1, Width-1,1-Width };
-        const int WalkTicks=9, RunTicks=5;
-        public const float WalkInput=(float)RunTicks/WalkTicks;
+        const int WalkTicks=9;
+        const float RunTicks=5/1.1f;
+        public const float WalkInput=RunTicks/WalkTicks;
 
         public bool RunningPace(Worker w) => w.Adventurer && GuidingHero && !Independent && Depth==0 &&
             w.Task is Work.Manual or Work.Fishing;
 
         static int CardinalCost(bool stroll) => stroll ? 15 : WalkTicks;
-        static int Cost(ValleyTerrain land,int from,int to,bool stroll,bool running=false)
+        static int Cost(ValleyTerrain land,int from,int to,bool stroll,Worker runner=null)
         {
             int run=Math.Abs(to-from);
             bool diagonal=run==Width+1 || run==Width-1;
             int flat=diagonal ? (stroll ? 21 : 13) : CardinalCost(stroll);
-            if(running) flat=diagonal ? 7 : RunTicks;
+            if(runner!=null)
+            {
+                // Round cumulative travel time to the nearest tick, including mixed
+                // routes. Each 11 old ticks now costs 10. Uphill effort stays fixed.
+                int units=(diagonal ? 70 : 50)+(runner.Cursor==0 ? 5 : runner.RunRemainder);
+                flat=units/11;
+                runner.RunRemainder=units%11;
+            }
             return flat+land.Climb(from,to);
         }
         // Queries on a thread are serial. Keep search memory out of saves.
@@ -247,7 +255,7 @@ namespace Hills
                     if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
                 }
                 int from=Cell(cx,cz);
-                w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll,RunningPace(w));
+                w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll,RunningPace(w) ? w : null);
             }
             int next = w.Path[w.Cursor];
             w.X += (CellX(next) - w.X) / w.Steps;

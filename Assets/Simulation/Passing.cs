@@ -161,8 +161,8 @@ namespace Hills
             if (!w.HasPreviousFoot) return;
             float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
             float distance=MathF.Sqrt(dx*dx+dz*dz);
-            // A diagonal run covers sqrt(2) tiles in seven ticks.
-            float limit=RunningPace(w) ? .21f : .15f;
+            // A rounded run step can cover one tile in four ticks.
+            float limit=RunningPace(w) ? .25f : .15f;
             if (distance>limit)
             {
                 w.OffsetX-=dx*(1-limit/distance);
