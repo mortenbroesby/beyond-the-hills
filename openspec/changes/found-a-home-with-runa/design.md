@@ -14,27 +14,25 @@ Keep the journey in the independent simulation. Reuse Runa's movement, pack, ter
 
 | Current state | Explicit action | Visible result |
 | --- | --- | --- |
-| Travelling | Stop for the night | A temporary fire beside the cart. No claim or forced tutorial. |
+| Travelling | Stop for the night | A temporary fire built by hand. No claim or forced tutorial. |
 | Temporary stop | Rest and pack, or pack immediately | The fire is out. Runa can move on with the remaining load. |
-| Travelling or stopped | Preview and confirm home | The cart is unpacked, a shelter stands and the same supplies are accessible at home. |
+| Travelling | Preview and confirm home | Runa builds a shelter by hand and stores the remaining food at home. |
 | Founded | Walk away | The camp stays put. Returning does not require another placement. |
-| Founded | Pack up | Check that the load fits and the departure is clear. On failure keep everything in place and explain why. On success remove the camp and resume travel. |
+| Founded before sending | Pack up | Check that the load fits and the departure is clear. On failure keep everything in place and explain why. On success remove the camp and resume travel. |
 
 Use the same placement rules for preview and confirmation. Check footprint, slope, water, reachability and access. Keep poor resource proximity advisory. Allow reconsideration without spending, clearing or teleporting. Show guidance at the site, with no persistent mark on Runa. Preserve four bearings and the fixed tilt. Review a proposed horse, cart and shelter against [art direction](../../../art-direction.md#reference-order) with the owner before substantial rendering work.
 
-Keep Runa's pack distinct from the travelling supplies. Move each load once on confirmation. Recheck availability before transfer and reject repeated input. A checkpoint must describe one coherent stage and its cargo. Test at dusk and on waking, including an attempted move that fails. No old-build reader.
+Keep Runa's personal pack distinct from camp provisions. Move each load once on confirmation. Recheck availability before transfer and reject repeated input. A checkpoint must describe one coherent stage and its cargo. Test at dusk and on waking, including an attempted move that fails. No old-build reader.
 
 ## Life before settlement
 
 Keep the first playtest small by proving the move and overnight stay before adding the other activities. Both are required for solo alpha acceptance. Reuse [shore fishing](../../../README.md#fishing-for-supper), gathering and the personal pack. Prove one simple fire recipe with one edible input. Use a personal portion, never a delivery to an absent hall. A failed recipe leaves the pack intact. Travel and founding remain available without a meal.
 
-Place a single independent property beside the clearing, outside its usable centre. Propose a roadside inn and a keeper named Signe for the trial. A missing keepsake by the river gives Runa a reason to look around. Return it and see the keeper display it. Remember the outcome across a reload. Protect the entrance and property from camp placement. Test the smallest useful buffer in play before agreeing a radius. No quest framework, relationship meter or second settlement is needed.
+Place a single independent property beside the clearing, outside its usable centre. Propose a roadside inn and a keeper named Signe for the trial. In this trial Signe at the trading post needs a grilled fish. Bring one back and see the table set for a traveller. Remember the outcome across a reload. Protect the entrance and property from camp placement. Test the smallest useful buffer in play before agreeing a radius. No quest framework, relationship meter or second settlement is needed.
 
 ## P1 handoff
 
-The owner wants a building and an explicit invitation before settlers come by cart. To preserve the earlier no-hall milestone, the proposed qualifying building is the pitched founding shelter. Review that interpretation before P1. A temporary fire or placement preview never counts. Keep Runa's original travel cart for unpacking in P0. Treat the arriving party's cart as a separate load for now. Neither driving nor horse care is a prerequisite.
-
-Use the current camp as the destination when the player sends the invitation. If packed before sending, disable sending until a shelter stands again. If moved in transit, recheck the route to the current shelter and wait safely if packed. Never duplicate the party, deliver to an abandoned site or spend a plank automatically. Keep the [square invitation](../welcome-at-square/proposal.md) for a later resident distinct from this first arrival. Only later does P1.2 turn the chosen home into a permanent hall.
+The pitched shelter qualifies as the required building. A temporary stop never does. Let Runa read the letter and return later. If packed before sending, disable sending until a shelter stands again. Confirm the destination before sending. Keep the [square invitation](../welcome-at-square/proposal.md) for a later resident distinct from this first arrival. Only later does P1.2 turn the chosen home into a permanent hall.
 
 ## Evaluation and rollback
 
@@ -47,3 +45,17 @@ If the trial breaks ordinary play, withdraw its entry and revert the affected sl
 The owner prioritised larger maps and starting without a settled camp. Keep the River Meadow first trial from the earlier prioritisation. Expand its playable square from 690 to 770 cells per side (a trial value). Keep the other presets at 690 and preserve ordinary starting landmarks. Test storage stride, paths, discovery, camera edges and same-build recovery. Open a broad west-bank clearing for the solo start, keeping scenery consistent with traversable land. No new visual identity.
 
 Offer an explicit River Meadow Normal alpha before choosing who builds. Start on foot, with Runa alone. Preview a nearby site, reject unsuitable land, confirm or cancel, leave and return. Reuse existing camp art. Keep the village planner and orders out of this journey. Save and restore both before and after placement. This is an early test of space and consent. The travelling horse and cart, full resource observations, temporary fire, cooking, neighbours and invitation remain open. No invitation or permanent hall can follow from choosing a site in this slice.
+
+## The road and the hearth · 26 December 2026
+
+The [first on-foot trial](../../../captures/Founding/MeadowHome.jpg) proved relocation but shows only crates. Following the owner's campsite and broader overhaul request, bring P0.1–5 together in one journey. Preserve the current projection, art identity, resident controls and other openings. Runa arrives on foot alone, with an axe, one log and a little grain. No horse, cart, prebuilt campsite or automatic assistants accompany her. Reuse solid geometry for a fire ring, visible hand construction and pitched shelter.
+
+Choose a temporary cooking stop or a founding home on nearby ground. Reuse the footprint and require confirmation. Only one can be unpacked at once. Both offer a fire, food and rest. A fire alone never claims a home. Carry personal fish from shore without a hall. Cook grilled fish or porridge from a small trial grain ration, eat a serving or share a grilled fish. Use the existing morning rule. No mandatory needs or economy rebalance.
+
+Use the existing protected trading post west of the start for the first independent neighbour. Signe asks for supper for a traveller. Make sharing explicit and remember it at the post. Show observations from terrain at potential home sites. Keep all of this optional. The permanent hall, mayor and full village economy stay outside this increment. Recover stable stop, load, meal and favour state in same-build saves only. Withdraw the solo entry if the slice breaks ordinary starts.
+
+## Building by hand · owner clarification, 26 December 2026
+
+This replaces the initial travelling-cart concept and the earlier proposed invitation sequence. Only Runa travels to the valley. The cart belongs to the arriving settlers. Give Runa enough timber for her first stop or home. Try one log for a fire and one for the recoverable shelter. Burning fuel consumes it. Pack a shelter to reclaim its frame. Let Runa deliberately choose and fell a real fir to replace a log. Chopping, fishing, cooking and building are personal orders. A valid preview is free. Confirming starts timed work, with materials charged once on completion. Cancel without losing the log.
+
+Offer a letter only at the completed home. Leaving it unanswered keeps Runa alone. Explain that sending commits this camp to the arriving party for this trial. Send once, show the approach, unload supplies, then show useful activity. Model the guests separately from the later town workforce so no implicit hall or mayor is created. Test the commitment boundary before any permanent hall work. This supersedes the earlier suggestion of moving the camp in transit for the first trial.

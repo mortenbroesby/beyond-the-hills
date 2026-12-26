@@ -48,6 +48,7 @@ namespace Hills
             // The extra trunk section needs its own trip, just like salvaged timber.
             if(tree.LodgeFir) Recoveries.Add(new Recovery { X=x, Z=z, Good=Good.Log });
             Trees.Remove(tree);
+            if(SoloJourney) Trees.Add(Fir(x,z));
             forestryRevision++;
             worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;

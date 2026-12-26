@@ -1,0 +1,185 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        enum TrailPage { Walk, Cook, Letter, Neighbour, Sleep }
+        TrailPage trailPage;
+        bool previewHome;
+        string siteNotes;
+
+        void CloseTrail()
+        {
+            trailPage=TrailPage.Walk;
+            Map();
+        }
+
+        void JourneyHud()
+        {
+            float left=(W-370)/2;
+            HudPanel(left,6,370,60);
+            Portrait(town.Controlled,left+7,12,48);
+            if(ActionAt(new Rect(left+4,10,52,52),"Find Runa")) FocusResident();
+            Label(left+58,11,122,22,"Runa · Day "+town.Day,16,true,Gold);
+            Label(left+58,33,122,24,$"{town.Hour:00}:{town.Minute:00}",17,true,Cream);
+            if(Button(left+184,14,80,paused ? "Play" : "Pause",size:16)) paused=!paused;
+            if(Button(left+270,14,92,"Settings",size:16)) Settings();
+
+            if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
+            if(WalkingMode) WalkControls();
+            TurnKey(W-128,H-217,-1);
+            TurnKey(W-70,H-217,1);
+            var runa=town.Workers[town.Controlled];
+            float y=H-152;
+            HudPanel(left,y,370,144);
+            if(town.BuildingStop)
+            {
+                Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
+                Inset(new Rect(left+19,y+53,332,12),Walnut);
+                Box(new Rect(left+19,y+53,332*town.StopProgress,12),Gold,3);
+                if(Button(left+10,y+88,350,"Cancel work")) town.CancelBuilding();
+                return;
+            }
+            if(target is Vector2Int spot) { ConfirmStop(left,y,spot); return; }
+            if(runa.Task==Work.Fishing)
+            {
+                Label(left,y+10,370,36,runa.Status,19,true,Gold);
+                Label(left,y+44,370,34,"The catch stays in your pack.",16);
+                if(Button(left+10,y+88,350,"Stop fishing")) town.StopFishing();
+                return;
+            }
+
+            string status=town.HasTarget ? runa.Status : town.InvitationSent ? town.InvitationStatus :
+                town.AtPost ? "Signe · The trading post" : town.AtFire ?
+                (town.TemporaryFire ? "Campfire · No land claimed" : "Home · A letter from Marta") :
+                town.SupperPromised && !town.SupperShared ? "Signe needs one grilled fish" :
+                town.HasStop ? "Your fire is waiting" : town.Timber==0 ? "Cut a fir to build another fire or shelter" : "Stop for a meal or choose a home";
+            Label(left,y+2,370,24,status,16,true,Gold);
+            Label(left,y+25,370,20,$"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}",14,true,Cream);
+            bool ready=town.CanArrangePack;
+            bool Key(int i,string name,bool enabled=true,bool active=false) =>
+                Button(left+9+i*119,y+46,114,name,active,enabled,16);
+            if(!town.HasStop)
+            {
+                if(Key(0,"Campfire",ready)) ChooseStop(false);
+                if(Key(1,"Settle here",ready,true)) ChooseStop(true);
+            }
+            else if(town.AtFire)
+            {
+                if(Key(0,"Cook",true,true)) trailPage=TrailPage.Cook;
+                if(Key(1,"Sleep")) trailPage=TrailPage.Sleep;
+            }
+            else
+            {
+                if(Button(left+9,y+46,233,"Walk to camp",true,ready,16))
+                    Notice(town.MoveTo(town.StopX,town.StopZ+1));
+            }
+            if(Key(2,"Fish",ready) && !town.FishFromShore()) Notice("Walk closer to a riverbank");
+            bool option=town.AtFire && !town.SeekingHome && !town.InvitationSent;
+            float w=option ? 84 : 114;
+            bool Foot(int i,string name,bool enabled=true) =>
+                Button(left+9+i*(w+5),y+94,w,name,false,enabled,15);
+            if(Foot(0,"Cut fir",ready)) Notice(town.ChopNearestFir());
+            if(Foot(1,"Signe",ready))
+            {
+                if(town.AtPost) trailPage=TrailPage.Neighbour;
+                else Notice(town.MoveTo(town.PostX,Town.PostZ+1));
+            }
+            if(town.AtFire && !town.InvitationSent)
+            {
+                if(Foot(2,"Pack up",town.CanPackCamp) && town.PackCamp()) Notice("Packed for the road");
+            }
+            else if(Foot(2,"Find Runa")) FocusResident();
+            if(option && Foot(3,"Letter")) trailPage=TrailPage.Letter;
+        }
+
+        void ChooseStop(bool home)
+        {
+            previewHome=home;
+            var w=town.Workers[town.Controlled];
+            var cell=new Vector2Int(RoundToInt(w.X),RoundToInt(w.Z)-1);
+            framingResident=false;
+            world.Focus(cell.x,cell.y);
+            PreviewCamp(cell);
+        }
+
+        void PreviewCamp(Vector2Int spot)
+        {
+            steering=false;
+            stickInput=Vector2.zero;
+            target=spot;
+            bool valid=town.CampIssue(spot.x,spot.y)=="";
+            siteNotes=valid ? town.SiteNotes(spot.x,spot.y) : "";
+            world.GroveGuide(spot.x,spot.y,valid);
+        }
+
+        void ConfirmStop(float x,float y,Vector2Int spot)
+        {
+            string issue=town.CampIssue(spot.x,spot.y);
+            if(town.Timber==0) issue="Cut a fir first. You need one log.";
+            Label(x,y+3,370,28,previewHome ? "Build a home · 1 log" : "Light a temporary fire · 1 log",19,true,Gold);
+            Label(x,y+31,370,24,previewHome ? "A shelter unlocks an invitation to settle." : "Cook or sleep here. Packing leaves no claim.",15);
+            Label(x+4,y+56,362,31,issue=="" ? siteNotes : issue,15,true,Cream);
+            if(Button(x+9,y+89,138,"Cancel")) CloseTrail();
+            if(Button(x+153,y+89,208,previewHome ? "Build shelter" : "Light fire",true,issue=="") &&
+                (previewHome ? town.PitchCamp(spot.x,spot.y) : town.LightFire(spot.x,spot.y)))
+            {
+                CloseTrail();
+                world.Focus(spot.x,spot.y);
+                zoom=Max(3.2f,2.1f/Aspect);
+            }
+        }
+
+        void TrailCard(float x)
+        {
+            float y=H-244;
+            HudPanel(x,y,370,236);
+            void Title(string text) => Label(x,y+7,370,30,text,20,true,Gold);
+            void Body(string text) => Label(x+15,y+42,340,125,text,17,true,Cream);
+            bool Act(string text,bool enabled=true) => Button(x+151,y+180,209,text,true,enabled,16);
+            if(Button(x+10,y+180,135,"Back",size:16)) { CloseTrail(); return; }
+            switch(trailPage)
+            {
+                case TrailPage.Sleep:
+                    Title("A night by the fire");
+                    Body($"Rest until {town.WakeHour:00}:00.\nYour supplies will be here when you wake.");
+                    if(Act("Sleep until morning") && town.SleepByFire())
+                    {
+                        CloseTrail();
+                        Notice("Morning in River Meadow");
+                    }
+                    break;
+                case TrailPage.Cook:
+                    Title("By the fire");
+                    Label(x,y+36,370,30,$"Fresh fish {town.PersonalFish}    Grain {town.CampGrain}    Meals eaten {town.MealsEaten}",16);
+                    if(Button(x+10,y+69,172,"Grill fish",true,town.PersonalFish>0,16)) town.CookFish();
+                    if(Button(x+188,y+69,172,"Make porridge",true,town.CampGrain>0,16)) town.CookPorridge();
+                    if(Button(x+10,y+119,172,"Eat fish · "+town.GrilledFish,false,town.GrilledFish>0,16)) town.EatFish();
+                    if(Button(x+188,y+119,172,"Eat porridge · "+town.Porridge,false,town.Porridge>0,16)) town.EatPorridge();
+                    Label(x+148,y+180,212,44,"One ingredient per serving",14,true,Cream);
+                    break;
+                case TrailPage.Letter:
+                    Title("A letter from Marta");
+                    Body("Erik and I have grain and a cart ready.\nShall we come and help?\n\nSending fixes this camp in place.\nYou can decide later.");
+                    if(Act("Send for them") && town.InviteSettlers()) CloseTrail();
+                    break;
+                case TrailPage.Neighbour:
+                    Title("Signe · The trading post");
+                    if(town.SupperShared) Body("Our guest had a warm supper.\nThe table is set for the next traveller.\nThank you, Runa.");
+                    else if(!town.SupperPromised)
+                    {
+                        Body("A traveller came in hungry this morning.\nCould you spare a grilled fish?\n\nTry the river east of here.");
+                        if(Act("I’ll help") && town.AcceptFavour()) CloseTrail();
+                    }
+                    else
+                    {
+                        Body("One grilled fish would do nicely.\nCook it at your fire and bring it here.");
+                        if(Act("Share grilled fish",town.GrilledFish>0) && town.ShareSupper()) Notice("Supper shared with Signe");
+                    }
+                    break;
+            }
+        }
+    }
+}

@@ -40,7 +40,7 @@ The player SHALL be able to choose any physically suitable, reachable site in th
 
 ### Requirement: A persistent founding camp
 
-Confirming a site SHALL unpack the cart into one visible camp at that site. The camp SHALL remain movable before hall construction and SHALL persist when Runa walks away.
+Runa SHALL build one visible camp by hand after explicitly confirming a site. The camp SHALL remain movable until an invitation is sent and SHALL persist when Runa walks away.
 
 #### Scenario: Come back home
 
@@ -59,7 +59,7 @@ A checkpoint SHALL recover travel, overnight stops and founding camps within the
 #### Scenario: Resume at each stage
 
 - **WHEN** the player reloads a same-build checkpoint taken at each of the three stages
-- **THEN** Runa, horse, cart, camp state, locations, time and cargo agree with that checkpoint and the player can continue the journey
+- **THEN** Runa, personal supplies, construction, camp state, locations, time and cargo agree with that checkpoint and the player can continue the journey
 
 #### Scenario: Reject another build
 
@@ -68,7 +68,7 @@ A checkpoint SHALL recover travel, overnight stops and founding camps within the
 
 ### Requirement: Travel through open country
 
-River Meadow SHALL provide a continuous open field with multiple usable home sites. The horse and loaded cart SHALL accompany Runa while travelling and stop with her at camp.
+River Meadow SHALL provide a continuous open field with multiple usable home sites. Runa SHALL travel alone carrying her own supplies.
 
 #### Scenario: Room to choose
 
@@ -78,8 +78,8 @@ River Meadow SHALL provide a continuous open field with multiple usable home sit
 
 #### Scenario: An obstacle on the way
 
-- **WHEN** Runa turns around a tree and approaches an impassable bank
-- **THEN** the horse and cart remain on accessible ground with their load and the party can turn back together
+- **WHEN** Runa approaches an impassable bank
+- **THEN** Runa stays on accessible ground and keeps her load
 
 ### Requirement: Optional life on the road
 
@@ -116,3 +116,41 @@ River Meadow SHALL provide a larger playable boundary and an explicit Normal sol
 
 - **WHEN** a player chooses the usual builder or mayor flow
 - **THEN** the selected difficulty retains its original crew, starting camp or hall and planning rules
+
+### Requirement: A working campsite
+
+Both kinds of stop SHALL support cooking and sleep while remaining distinct from a village. Runa SHALL be able to leave and return to the camp supplies and pack up without duplicating supplies.
+
+#### Scenario: Supper on the riverbank
+
+- **WHEN** Runa lights a temporary fire, walks to a known fishing bank and finishes a cast
+- **THEN** the catch stays with her and the fire stays at the stop without a hall delivery
+- **AND** returning lets her grill a fish, make porridge from one grain and eat a prepared serving
+
+#### Scenario: A rested traveller
+
+- **WHEN** Runa sleeps by the fire and packs up after waking
+- **THEN** the clock reaches the next waking morning, the stop disappears and only the remaining supplies travel with her
+- **AND** she can pitch a shelter instead at another site without a settlement order
+
+#### Scenario: A meal for a neighbour
+
+- **WHEN** Runa agrees to Signe's request and explicitly shares a grilled fish at the independent trading post
+- **THEN** exactly one serving leaves her supply and a visible change at the post survives restore
+- **AND** declining, postponing or completing the request never gates founding
+
+### Requirement: Build by hand
+
+Runa SHALL start with tools and enough timber for one stop or home. She SHALL do the work herself until she deliberately invites help.
+
+#### Scenario: An immediate home
+
+- **WHEN** Runa chooses to settle on suitable ground
+- **THEN** she works there over time and the shelter consumes one log only on completion
+- **AND** cancellation leaves the land, letter and materials unchanged
+
+#### Scenario: Replace fuel
+
+- **WHEN** Runa burns her first log at a temporary stop and packs up
+- **THEN** she needs more timber to settle and can explicitly cut a mature fir into her personal pack
+- **AND** walking past a tree never cuts it or spends a log

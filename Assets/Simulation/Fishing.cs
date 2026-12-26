@@ -118,6 +118,12 @@ namespace Hills
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
             w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
+            if(SoloJourney)
+            {
+                PersonalFish++;
+                BeginManual(w);
+                return;
+            }
             w.Catch=true;
             w.GoHome();
         }

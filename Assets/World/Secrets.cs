@@ -5,6 +5,19 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh TravellersTable()
+        {
+            foreach(float x in new[]{-.31f,.31f})
+                Block(x,.18f,0,.09f,.36f,.25f,Tar);
+            Block(0,.39f,0,.91f,.08f,.48f,Pine);
+            for(int i=-1;i<=1;i+=2)
+            {
+                Block(i*.23f,.456f,0,.28f,.045f,.24f,Trim);
+                Block(i*.23f,.51f,0,.19f,.065f,.12f,Ochre);
+            }
+            return Join("Supper for travellers");
+        }
+
         internal Mesh RuinedGate(float depth,int seed)
         {
             var moss=Dye(0x788647);
@@ -111,7 +124,7 @@ namespace Hills
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
             View.transform.up*(clue.Kind is Secret.Cabin or Secret.Ruins ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
 
-        Transform post;
+        Transform post,travellersTable;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
 
         void ShowSecrets()
@@ -132,6 +145,19 @@ namespace Hills
                 post.position=new Vector3(x,high,-z);
                 var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
                 Draw("Trading post",Keep(awning),solidSurface,post);
+                if(town.SoloJourney)
+                {
+                    var keeper=new ResidentRig(3,"Signe");
+                    keeper.Pose(0,0,Good.None,0);
+                    var host=Draw("Signe",Keep(keeper.Skin),figureKnit,post).transform;
+                    host.localPosition=new Vector3(-.72f,0,-1.23f);
+                    host.localRotation=Quaternion.Euler(0,150,0);
+                }
+            }
+            if(town.SoloJourney && post && town.SupperShared && !travellersTable)
+            {
+                travellersTable=Draw("Shared supper",Keep(new BuildingModel().TravellersTable()),solidSurface,post).transform;
+                travellersTable.localPosition=new Vector3(.81f,0,-1.35f);
             }
             for(int i=0;i<Town.LeadCount;i++)
             {

@@ -3,6 +3,16 @@ namespace Hills
     public partial class Town
     {
         public bool SoloJourney;
+        public const int StartingGrain=3;
+        public int CarriedGrain, CampGrain, PersonalFish, GrilledFish, Porridge, MealsEaten, Wakes;
+        public bool TemporaryFire;
+        public int FireX, FireZ;
+        public bool HasStop => SoloJourney && (TemporaryFire || Sites.Count>0);
+        public int StopX => SoloJourney && Sites.Count>0 ? Sites[0].X : FireX;
+        public int StopZ => SoloJourney && Sites.Count>0 ? Sites[0].Z : FireZ;
+        public bool NearFire => HasStop && GuidingHero && BuildingDistanceSquared(StopX,StopZ)<=BuildingReachSquared;
+        public bool AtFire => NearFire && CanArrangePack;
+
         public bool SeekingHome => SoloJourney && Sites.Count==0;
 
         public static Town NewJourney(int seed=0) => new Town(seed);
@@ -11,10 +21,14 @@ namespace Hills
         Town(int seed)
         {
             SoloJourney=true;
+            CarriedGrain=StartingGrain;
             LayoutSeed=seed;
             Map=Valley.Meadow;
             DayTick=DaySeconds*20/4;
-            Workers.Add(new Worker { Name="Runa", Face=Worker.HeroFace, X=0, Z=1 });
+            var runa=new Worker { Name="Runa", Face=Worker.HeroFace, X=0, Z=1, Equipped=0 };
+            runa.Slots[0]=new PackSlot { Tool=Gear.Axe, Count=1 };
+            runa.Add(Good.Log);
+            Workers.Add(runa);
             TakeControl(Player);
             OpenDay();
             // Show the open bank on arrival, leaving the far end to discover on foot.
@@ -24,8 +38,8 @@ namespace Hills
 
         public string CampIssue(int x,int z)
         {
-            if(!SeekingHome) return "A camp already stands";
-            if(!CanArrangePack) return "Stop walking to pitch camp";
+            if(!SoloJourney || HasStop) return "Pack up before choosing another spot";
+            if(!CanArrangePack) return "Stop walking to choose a site";
             if(!YardInBounds(x,z)) return "Choose ground inside the valley";
             if(BuildingDistanceSquared(x,z)>BuildingReachSquared) return "Walk closer to this spot";
             if(RiverStrip(x,z)) return "Move back from the water";
@@ -36,39 +50,111 @@ namespace Hills
             return "";
         }
 
-        public bool PitchCamp(int x,int z)
+        internal bool FinishCamp(int x,int z)
         {
             if(CampIssue(x,z)!="") return false;
             RegisterSite(new Site { Kind=Kind.Hall, X=x, Z=z, Suspended=true, Status="Founding camp" });
-            MapRevision++;
+            UnpackStop();
             return true;
         }
 
-        public bool CanPackCamp => SoloJourney && Sites.Count==1 && CanArrangePack &&
-            BuildingDistanceSquared(Sites[0].X,Sites[0].Z)<=BuildingReachSquared;
+        internal bool FinishFire(int x,int z)
+        {
+            if(CampIssue(x,z)!="") return false;
+            TemporaryFire=true;
+            FireX=x;
+            FireZ=z;
+            UnpackStop();
+            return true;
+        }
+
+        void UnpackStop()
+        {
+            CampGrain=CarriedGrain;
+            CarriedGrain=0;
+            MapRevision++;
+        }
+
+        public bool CanPackCamp => AtFire && !InvitationSent && (TemporaryFire || Workers[Player].Room(Good.Log)>0);
 
         public bool PackCamp()
         {
-            if(!CanPackCamp) return false;
-            // The unfurnished shelter leaves no salvage, rubble or rebuild delay.
+            if(!CanPackCamp || !TemporaryFire && !Workers[Player].Add(Good.Log)) return false;
+            CarriedGrain=CampGrain;
+            CampGrain=0;
+            TemporaryFire=false;
+            FireX=FireZ=0;
+            // A portable shelter leaves no rubble or rebuild delay.
             Sites.Clear();
             MapRevision++;
             return true;
         }
 
+        public bool CookFish()
+        {
+            if(!AtFire || PersonalFish<=0) return false;
+            PersonalFish--;
+            GrilledFish++;
+            return true;
+        }
+
+        public bool CookPorridge()
+        {
+            if(!AtFire || CampGrain<=0) return false;
+            CampGrain--;
+            Porridge++;
+            return true;
+        }
+
+        public bool EatFish() => EatServing(ref GrilledFish);
+        public bool EatPorridge() => EatServing(ref Porridge);
+
+        bool EatServing(ref int servings)
+        {
+            if(!SoloJourney || !CanArrangePack || servings<=0) return false;
+            servings--;
+            MealsEaten++;
+            return true;
+        }
+
+        public bool SleepByFire()
+        {
+            if(!AtFire) return false;
+            RestUntilMorning();
+            Wakes++;
+            return true;
+        }
+
+        bool ValidSupplies()
+        {
+            if(CarriedGrain<0 || CampGrain<0 || PersonalFish<0 || GrilledFish<0 ||
+                Porridge<0 || MealsEaten<0 || Wakes<0 || Wakes>=Day) return false;
+            int supplied=StartingGrain+(PartyArrived ? PartyGrain : 0);
+            long grain=(long)CarriedGrain+CampGrain+Porridge;
+            return (HasStop ? CarriedGrain : CampGrain)==0 &&
+                grain<=supplied && grain+MealsEaten>=supplied;
+        }
+
         public bool ValidOpening()
         {
-            if(!SoloJourney) return Adults>0 && Sites.Count>0 && Sites[0].Kind==Kind.Hall &&
+            if(!ValidInvitation()) return false;
+            if(!SoloJourney) return !TemporaryFire && Adults>0 && Sites.Count>0 && Sites[0].Kind==Kind.Hall &&
                 Sites[0].X==0 && Sites[0].Z==0;
             if(Map!=Valley.Meadow || Mode!=Difficulty.Normal || Workers.Count!=1 || !GuidingHero ||
                 Villagers!=0 || Steward!=-1 || Priority!=0 || HaulPriority!=0 || HallReady || PackedSupper ||
-                Workers[0].Task!=Work.Manual || Workers[0].SiteIndex!=-1 || Independent || Tool!=PlotKind.Walk ||
+                Workers[0].Task is not (Work.Manual or Work.Fishing) || Workers[0].SiteIndex!=-1 || Independent ||
+                Tool!=PlotKind.Walk && !(Tool==PlotKind.Fell && HasTarget && PackHarvest) ||
                 Tutorial!=Lesson.Off || Depth!=0 || Cave.Active) return false;
-            if(SeekingHome) return true;
-            var camp=Sites[0];
-            return Sites.Count==1 && camp.Kind==Kind.Hall && camp.Suspended && camp.Progress==0 &&
-                YardInBounds(camp.X,camp.Z) && Known(camp.X,camp.Z) && !RiverStrip(camp.X,camp.Z) &&
-                LevelYard(camp.X,camp.Z) && !PlotIn(Yard(camp.X,camp.Z));
+            if(!ValidFoundingWork() || !ValidFavour() || !ValidSupplies() || !TemporaryFire && (FireX!=0 || FireZ!=0)) return false;
+            if(!HasStop) return true;
+            if(TemporaryFire)
+            {
+                if(Sites.Count!=0) return false;
+            }
+            else if(Sites.Count!=1 || Sites[0].Kind!=Kind.Hall || !Sites[0].Suspended ||
+                Sites[0].Progress!=0) return false;
+            return YardInBounds(StopX,StopZ) && Known(StopX,StopZ) && !RiverStrip(StopX,StopZ) &&
+                LevelYard(StopX,StopZ) && !PlotIn(Yard(StopX,StopZ));
         }
     }
 }

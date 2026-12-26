@@ -77,6 +77,7 @@ namespace Hills
         void StartValley(ValleySave restore,Town fresh=null)
         {
             ClearScene();
+            trailPage=TrailPage.Walk;
             back.enabled=false;
             overview=restore?.Overview ?? false;
             town=restore?.Town ?? fresh;
@@ -204,7 +205,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
-            if(panel==Panel.Map && town.SoloJourney && target.HasValue) { Map(); return; }
+            if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
@@ -582,7 +583,7 @@ namespace Hills
                     FieldResult(GrainReceipt);
             }
             if(changes.NeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
-            if(changes.SupperServed)
+            if(changes.SupperServed && !town.SoloJourney)
                 Notice($"Supper · {town.LastSupper} of {town.LastDiners} fed. Open the day menu for details.");
             if(changes.JourneyDestination is int route && !Personal)
             {
@@ -630,8 +631,8 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : town.SoloJourney ? 178 : narrow ? 142 : 88));
-        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && target.HasValue);
+        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : town.SoloJourney ? 219 : narrow ? 142 : 88));
+        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
              gardenCell.HasValue && SeedBar);
@@ -792,6 +793,7 @@ namespace Hills
             var cell=Anchor(at);
             if(town.SoloJourney)
             {
+                if(town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(target.HasValue) PreviewCamp(cell);
                 else Notice(town.MoveTo(cell.x,cell.y));
                 return;

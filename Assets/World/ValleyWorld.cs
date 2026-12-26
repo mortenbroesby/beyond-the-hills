@@ -140,6 +140,11 @@ namespace Hills
             Crossings();
             Gardens(delta,reduced);
             Buildings();
+            if(town.SoloJourney)
+            {
+                ShowTrailStop(reduced);
+                ShowInvitedParty();
+            }
             StackLogs(delta,reduced);
             ShowBread();
             ShowSecrets();

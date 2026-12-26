@@ -440,6 +440,15 @@ namespace Hills
                     if(w.HasHammer) lift=reduced ? 1 : SmoothStep(0,1,(duration-w.Timer)/7f);
                 }
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
+                if(town.BuildingStop && i==town.Player)
+                {
+                    var toward=new Vector3(town.BuildX-pos.x,0,pos.y-town.BuildZ);
+                    if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
+                    // Bend to place the stones and pegs. Both hands follow the work clock.
+                    float reach=Sin(PI*town.StopProgress*(town.BuildingHome ? 6 : 3));
+                    toolReach=reduced ? .45f : .17f+.82f*reach*reach;
+                    weight=0;
+                }
                 if(w==gardener)
                 {
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);

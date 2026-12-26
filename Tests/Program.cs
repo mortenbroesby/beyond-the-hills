@@ -15,6 +15,8 @@ if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 JourneyChecks.Run();
+FoundingWorkChecks.Run();
+InvitationChecks.Run();
 if(args.Contains("--solo-journey")) return;
 SiteNumberChecks.Run();
 if(args.Contains("--site-numbers")) return;
