@@ -12,10 +12,10 @@ The inn SHALL host a free, reachable resident after founding without pulling som
 - **THEN** the visit is skipped or safely unwound and Edda’s activities remain available
 
 ### Requirement: One body across roles
-Runa SHALL have visible health, hunger and energy affected by elapsed time, effort, meals, rest, shelter and care.
+Runa SHALL have visible health and energy affected by elapsed time, effort, meals, rest, shelter and care.
 
 #### Scenario: Two difficulties
-- **WHEN** Runa works and travels hungry through a cold night
+- **WHEN** Runa works and travels at low energy through a cold night
 - **THEN** Easy can slow work without injury or blocking it and Normal warns before health loss and limits hard work while preserving a free route to recovery
 
 #### Scenario: Self-care
@@ -42,6 +42,6 @@ Runa SHALL have her own purse and personal relationships independent of the vill
 - **THEN** progress and ownership persist without duplicate rewards and invalid state or a foreign build is rejected
 
 #### Scenario: An agreed share of supper
-- **WHEN** the player explicitly permits surplus fish after the hall opens and an unattended hungry Runa has no private portions
+- **WHEN** the player explicitly permits surplus fish after the hall opens and an unattended Runa has low energy and no private portions
 - **THEN** she walks to the hall and uses one fresh fish only if more than one per villager remains available before serving herself
 - **AND** withdrawal of permission, return to personal control or depleted surplus prevents further use and the choice survives restore

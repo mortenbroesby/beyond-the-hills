@@ -56,34 +56,26 @@ namespace Hills
             }
         }
 
-        void NeedsStrip(float x,float y,float stackedWidth=0)
+        // Logical coordinates already exclude browser safe-area insets.
+        // Leave the left thumbstick and the right-hand work prompts clear.
+        void PersonalMeters(float bottom)
         {
-            bool stacked=stackedWidth>0;
-            if(!stacked) HudPanel(x,y,244,49);
-            void Gauge(int i,int value,Color colour)
+            float span=H<640 ? 60 : 90;
+            float x=W-74, y=bottom-span-58;
+            HudPanel(x,y,64,span+58);
+            void Gauge(float left,int value,Color colour)
             {
-                float left=stacked ? x+3 : x+8+i*78;
-                float top=stacked ? y+2+i*21 : y+14;
-                var icon=new Rect(left,top,20,20);
-                if(i==0) Visual<HealthDrop>(icon);
-                else if(i==1) Icon(left-2,top-2,24,(int)Good.Bread-1);
-                else Visual<EnergyBolt>(icon);
-                float span=stacked ? stackedWidth-36 : 47;
-                Box(new Rect(left+25,top+4,span+2,12),Ink,6);
-                Box(new Rect(left+26,top+5,span,10),Moss,5);
-                if(value>0) Box(new Rect(left+26,top+5,span*value/100,10),colour,5);
+                float fill=span*value/100;
+                Box(new Rect(left-2,y+29,20,span+4),Ink,9);
+                Box(new Rect(left,y+31,16,span),Moss,7);
+                Box(new Rect(left,y+31+span-fill,16,fill),colour,7);
             }
-            Gauge(0,town.Health,new Color32(224,116,94,255));
-            Gauge(1,town.Hunger,Gold);
-            Gauge(2,town.Energy,new Color32(119,202,162,255));
-            if(ActionAt(stacked ? new Rect(x,y,stackedWidth,66) : new Rect(x,y,244,49),"Runa’s day")) ShowInnPage(InnPage.Care);
-            if(stacked) return;
-            string hint=CareHint;
-            if(!string.IsNullOrEmpty(hint))
-            {
-                HudPanel(x,y+51,244,43);
-                Label(x+3,y+51,238,42,hint,14,true,Gold);
-            }
+            Visual<HealthDrop>(new Rect(x+8,y+6,20,20));
+            Visual<EnergyBolt>(new Rect(x+34,y+6,20,20));
+            Gauge(x+10,town.Health,new Color32(224,116,94,255));
+            Gauge(x+36,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
+            Label(x+1,bottom-25,62,20,town.EnergyLevel,14,true,town.LowEnergy ? Gold : Cream);
+            if(ActionAt(new Rect(x,y,64,span+58),"Runa’s day")) ShowInnPage(InnPage.Care);
         }
 
         void LanternLife(float x,float y)
@@ -99,13 +91,13 @@ namespace Hills
             {
                 case InnPage.Care:
                     Title($"Runa’s day    ·    {CoinCount(town.Purse)}");
-                    Lines($"Health {town.Health}    Hunger {town.Hunger}    Energy {town.Energy}\n"+
+                    Lines($"Health {town.Health}    Energy {town.Energy} · {town.EnergyLevel}\n"+
                         (town.RunaSheltered ? "Sheltered" : "Treat at a fire, hall or inn")+" · "+town.Mode+"\n"+
                         (holding ? "Walk away to abandon the shift" : town.HallReady ? "Spare fish · Keep 1 per villager first" : string.IsNullOrEmpty(town.CareNotice) ? town.CareWarning : town.CareNotice));
                     if(town.FoundedVillage && town.HallReady &&
                         Button(x+10,y+216,172,town.ShareSurplusFish ? "Stop fish sharing" : "Allow spare fish",town.ShareSurplusFish,true,15))
                         town.ToggleFishShare();
-                    if(Half(0,0,$"Oatcake · {town.Snacks} left",!holding && town.CanSnack)) town.EatSnack();
+                    if(Half(0,0,$"Oatcake ×{town.Snacks} · +{Town.SnackEnergy}",!holding && town.CanSnack)) town.EatSnack();
                     if(Half(0,1,"Rest · 5s",!holding && town.CanRest) && town.RestRuna()) CloseTrail();
                     if(Half(1,0,"Treat · 5s",!holding && town.CanTreat) && town.TreatRuna()) CloseTrail();
                     if(Half(1,1,"Lantern Inn",!holding)) innPage=InnPage.Door;
@@ -119,7 +111,7 @@ namespace Hills
                     break;
                 case InnPage.Kitchen:
                     Title($"Edda’s kitchen    ·    {CoinCount(town.Purse)}");
-                    Lines($"Hot stew · {town.StewLeft} portions left today\nHunger {town.Hunger}    Energy {town.Energy}\n"+
+                    Lines($"Hot stew · {town.StewLeft} portions left today\nEnergy {town.Energy} · {town.EnergyLevel}    Meal +{Town.MealEnergy}\n"+
                         (holding ? "Finish the shift outside this menu." : town.KitchenDay==town.Day ? "Shift paid. Come back tomorrow." :
                         !town.CanExert ? "Rest before working." : "Stay here until paid. Walking cancels."));
                     if(Half(0,0,$"Stew · {CoinCount(town.StewPrice)}",!holding && town.Purse>=town.StewPrice && town.StewLeft>0)) town.BuyStew(false);

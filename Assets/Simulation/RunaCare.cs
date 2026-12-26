@@ -14,14 +14,18 @@ namespace Hills
             return true;
         }
 
-        public int Energy=100, Hunger, Health=100, Snacks;
-        public int AppetiteTicks, EffortTicks, RiskTicks, CareTicks;
+        public int Energy=100, Health=100, Snacks;
+        public int EffortTicks, RiskTicks, CareTicks;
         public CareAction Care;
         const int ShortBreak=5*20, WarningTime=10*20;
         [NonSerialized] bool sleeping;
 
+        public bool LowEnergy => Energy<35;
+        public string EnergyLevel => LowEnergy ? "Low" : Energy<70 ? "Medium" : "High";
+        public const int SnackEnergy=20, MealEnergy=40;
+
         public bool CanExert => !OpenMeadow || Mode==Difficulty.Easy || Energy>=15;
-        public bool SlowWork => OpenMeadow && (Health<40 || Mode==Difficulty.Easy && (Energy<25 || Hunger>=75));
+        public bool SlowWork => OpenMeadow && (Health<40 || Mode==Difficulty.Easy && Energy<25);
         public bool CanSnack => OnFoot && KitchenTicks==0 && Snacks>0;
         public bool CanRest => OnFoot && KitchenTicks==0 && Energy<100;
         public bool CanTreat => OnFoot && KitchenTicks==0 && Health<100 && RunaSheltered;
@@ -37,13 +41,12 @@ namespace Hills
         }
 
         bool Exposed => !sleeping && MoonUp && !RunaSheltered;
-        bool NoFood => Hunger>=70 && GrilledFish==0 && Porridge==0 && Snacks==0;
+        bool NoFood => LowEnergy && GrilledFish==0 && Porridge==0 && Snacks==0;
         public string CareWarning => !OpenMeadow || Cave.Active ? "" :
             Health<40 ? "Weak · Treat at shelter" :
-            SlowWork ? "Tired or hungry · Slower work" :
-            !CanExert ? "Exhausted · Rest before heavy work" :
-            Energy<30 ? "Low energy · Rest soon" :
-            Hunger>=75 ? "Hungry · Eat before health falls" :
+            SlowWork ? "Low energy · Slower work" :
+            !CanExert ? "Low energy · Eat or rest before work" :
+            LowEnergy ? "Low energy · Eat or rest" :
             Mode==Difficulty.Normal && Exposed ? "Cold night · Seek shelter" :
             Health<70 ? "Recover by a fire, at home or at the inn" : "";
 
@@ -70,16 +73,14 @@ namespace Hills
         void TakeSnack()
         {
             Snacks--;
-            Hunger=Math.Max(0,Hunger-25);
-            Energy=Math.Min(100,Energy+4);
+            Energy=Math.Min(100,Energy+SnackEnergy);
             Care=CareAction.Snack;
         }
 
         void EatInnMeal()
         {
             MealsEaten++;
-            Hunger=Math.Max(0,Hunger-60);
-            Energy=Math.Min(100,Energy+12);
+            Energy=Math.Min(100,Energy+MealEnergy);
             Care=CareAction.Meal;
         }
 
@@ -117,12 +118,6 @@ namespace Hills
 
             bool hard=working || BuildingStop || ChopTicks>0;
             int effort=hard ? 4 : w.DeltaX!=0 || w.DeltaZ!=0 || w.Task==Work.Fishing ? 1 : 0;
-            AppetiteTicks+=1+effort;
-            if(AppetiteTicks>=60)
-            {
-                AppetiteTicks-=60;
-                Hunger=Math.Min(100,Hunger+1);
-            }
             EffortTicks+=effort;
             if(EffortTicks>=24)
             {
@@ -130,7 +125,7 @@ namespace Hills
                 Energy=Math.Max(0,Energy-1);
             }
             if(sleeping && DayTick%4==0) Energy=Math.Min(100,Energy+1);
-            if(Mode==Difficulty.Normal && (Hunger>=95 || Energy==0 || Exposed))
+            if(Mode==Difficulty.Normal && (Energy==0 || Exposed))
             {
                 if(++RiskTicks==WarningTime)
                 {
@@ -151,7 +146,7 @@ namespace Hills
             }
             // Food is in Runa's own pack. Debit it once at the first bite so
             // reclaiming control or restoring an unfinished meal cannot repeat it.
-            if(w.Steps==0 && Hunger>=70 && !NoFood)
+            if(w.Steps==0 && LowEnergy && !NoFood)
             {
                 if(Porridge>0) TakeServing(ref Porridge);
                 else if(GrilledFish>0) TakeServing(ref GrilledFish);
@@ -169,7 +164,7 @@ namespace Hills
                 return;
             }
             if(supper || Care==CareAction.Home && w.Steps>0 ||
-                !RunaSheltered && (Energy<35 || Health<70 || NoFood || Exposed || Care==CareAction.Home))
+                !RunaSheltered && (LowEnergy || Health<70 || Exposed || Care==CareAction.Home))
             {
                 float x=w.X,z=w.Z;
                 Walk(w,HomeX,HomeZ);
@@ -181,12 +176,11 @@ namespace Hills
                     return;
                 }
             }
-            if(Energy<35 || Health<70 && RunaSheltered)
+            if(LowEnergy || Health<70 && RunaSheltered)
             {
-                Care=Energy<35 ? CareAction.Rest : CareAction.Treatment;
+                Care=LowEnergy ? CareAction.Rest : CareAction.Treatment;
                 CareTicks=ShortBreak;
             }
-            else if(NoFood) Care=CareAction.NoFood;
             else if(Care==CareAction.Home) Care=CareAction.None;
         }
 
@@ -206,11 +200,11 @@ namespace Hills
         public bool ValidRunaCare()
         {
             if(ShareSurplusFish && (!FoundedVillage || !HallReady)) return false;
-            if((uint)Energy>100 || (uint)Hunger>100 || Health<1 || Health>100 || (uint)Snacks>2 ||
-                (uint)AppetiteTicks>=60 || (uint)EffortTicks>=24 || (uint)RiskTicks>=WarningTime ||
+            if((uint)Energy>100 || Health<1 || Health>100 || (uint)Snacks>2 ||
+                (uint)EffortTicks>=24 || (uint)RiskTicks>=WarningTime ||
                 (uint)Care>(uint)CareAction.NoFood || (uint)CareTicks>ShortBreak) return false;
             if(!OpenMeadow) return Care==CareAction.None && CareTicks==0 && Snacks==0 &&
-                Energy==100 && Health==100 && Hunger==0 && AppetiteTicks==0 && EffortTicks==0 && RiskTicks==0;
+                Energy==100 && Health==100 && EffortTicks==0 && RiskTicks==0;
             if(Mode==Difficulty.Easy && (Health!=100 || RiskTicks!=0)) return false;
             if(Care==CareAction.Meal && MealsEaten==0 || Care==CareAction.Snack && Snacks==2) return false;
             if(CareTicks==0 && Care is not (CareAction.Home or CareAction.Rest or CareAction.Treatment)) return true;
