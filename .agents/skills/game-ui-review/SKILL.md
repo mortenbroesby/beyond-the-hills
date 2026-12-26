@@ -1,11 +1,19 @@
 ---
 name: game-ui-review
-description: Audit or design Beyond the Hills gameplay UI, HUD, onboarding, menus and touch controls. Use for icon choices, crowded screens, player journeys, navigation and interaction reviews. Excludes purely decorative art and simulation balancing.
+description: Use for every Beyond the Hills UI change. Check for floating UI across gameplay, HUD, onboarding, menus and touch controls. Use for icon choices, crowded screens, player journeys, navigation and interaction reviews. Excludes purely decorative art and simulation balancing.
 ---
 
 # Game UI review
 
 Start with a player trying to do something. Write the expected result in their words. For an unfamiliar player, cover the labels in your notes and try to predict the consequence from the screen alone. Then check the actual handler. Never claim a player understood a control on the strength of a screenshot.
+
+## Check for floating UI on every UI change
+
+**Block acceptance if any control floats.** Inspect the whole affected screen, including unchanged neighbours. Every persistent control needs a clear visual anchor to a safe screen edge, a visible group or its target. Fixed coordinates and passing overlap tests alone are insufficient.
+
+- Compare rendered phone portrait, short landscape and desktop views. Check what happens when nearby bars, prompts or panels appear, move or disappear. Look for unexplained gaps, detached controls and jumps after rotation or a role change.
+- On mobile, show the joystick in the capture. Its base must stay anchored at the lower-left safe edge or directly above a visible control row, with only the intended spacing. Only the thumb knob should move during a drag. Check idle, drag and release before and after founding. Reject the [empty gap left below the joystick](../../../captures/Stride/Arrival.png) when energy moved under the clock.
+- Report the anchor, viewport, state and capture for each affected layout. Fix and recheck floating controls before marking the UI ready. Identify untested layouts explicitly.
 
 ## Follow the decision
 

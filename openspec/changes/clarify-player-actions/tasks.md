@@ -4,3 +4,7 @@
 
 [Baseline review](../../../interface-review.md) and [skill](../../../.agents/skills/game-ui-review/SKILL.md). The skill validator passed. An independent Goods and bread trial found a difference between the displayed value and the disabling condition and distinguished two fixture entry points. Both checks are now in the skill. All 44 panel identifiers were checked against the review.
 The Mac player passed actions and meadow at 360×640, 390×844, 844×390 and 1440×900. The proofs check nested returns, reading without accepting, costs, independent camp life and the hall handoff. Compare [Camp](../../../captures/HybridFjord/Actions/Camp.png), [Gather](../../../captures/HybridFjord/Actions/Gather.png) and [desktop arrival](../../../captures/HybridFjord/Actions/Wide.png). Release simulation, 680 generated cases and five Village Lab tests passed. Physical touch, current WebGL and first-time recognition of the journal still need human observation.
+
+- [x] 4. Require the floating UI check for every UI change and verify it catches the reported mobile joystick layout.
+
+The skill validator and both new links passed. Applied the rule to the existing [390 × 844 arrival](../../../captures/Stride/Arrival.png) and [844 × 390 village](../../../captures/Stride/Village.png). Both fail because the joystick sits above an empty gap with no visible row beneath it. The energy bar aligns with the clock. This review rule does not reposition the joystick or verify physical touch.
