@@ -234,7 +234,7 @@ namespace Hills
             }
         }
 
-        void Cladding(float w,float d,float eave,float rise,Color paint,bool open)
+        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,Kind? trade=null)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -259,6 +259,7 @@ namespace Hills
                 {
                     for(int end=-1;end<=1;end+=2)
                     {
+                        if(trade==Kind.Bakery && side<0 && end<0) continue;
                         float x=w*.67f*end;
                         Window(new Vector3(x,.86f,Centre+side*(d+.05f)),side<0 ? 0 : 180,.75f);
                         if(w<.9f) continue;
@@ -281,8 +282,20 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
                 Block(-.18f,.76f+side*.32f,front-.085f,.18f,.034f,.021f,Iron);
             Block(.18f,.72f,front-.103f,.051f,.08f,.052f,Gold);
-            Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
-            Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
+            if(trade!=Kind.School)
+            {
+                Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
+                Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
+            }
+            if(trade is Kind.School or Kind.Farm or Kind.Bakery or Kind.Windmill)
+            {
+                for(int i=-1;i<=1;i++)
+                {
+                    Block(i*.256f,.134f,front-.12f,.25f,.122f,.296f,Weather(Stone));
+                    Block(i*.29f,.043f,front-.22f,.285f,.081f,.44f,Weather(Ash));
+                }
+                return;
+            }
             Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
         }
     }
