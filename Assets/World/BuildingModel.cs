@@ -7,7 +7,7 @@ namespace Hills
     {
         static readonly Color Bark=Dye(0x65402c), Heart=Dye(0xe4b775), Ash=Dye(0x94816b),
             Ochre=Dye(0xd38c37), Spruce=Dye(0x355d50), Slate=Dye(0x4b5155);
-        internal static readonly Vector3 OvenFlue=new(.73f,2.38f,.76f);
+        internal static readonly Vector3 OvenFlue=new(.73f,2.86f,.76f);
         const float Centre=.5f;
 
         void Beam(Vector3 a,Vector3 b,float size,Color tone)
