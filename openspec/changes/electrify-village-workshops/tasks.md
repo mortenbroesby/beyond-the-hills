@@ -37,3 +37,8 @@ The Mac `village-copper` proof submitted the ore and production rows at 390×844
 - [x] 2.1c Record player evidence in both orientations and keep physical phone and owner art review open.
 
 [Build](../../../captures/Poles/BuildPoles.png) · [preview](../../../captures/Poles/SpanPreview.png) · [turn](../../../captures/Poles/PoleView2.png) · [recovery](../../../captures/Poles/RecoverPole.png). Release simulation and focused `--poles` check four Easy map fixtures, ties, splitting, nearest service, protected supplies, storage and refunds. Mac `power-poles` at 390×844 and 844×390 mines ore and makes wire, confirms and cancels previews, rejects a foreign build and duplicate posts, restores a network and verifies removal and reconnection at four bearings. Physical phone, browser and owner art acceptance remain open. Next review the circuit budget (1.2b) before generation and motor work (2.2).
+
+## Wind circuit evidence
+- [ ] 2.2a Validate costs, placement conflicts, one lead per device, deterministic wind and local power balance.
+- [ ] 2.2b Compare equal cuts with the existing river and craft bonuses and mid-cut outages. Cover insufficient stock, idle demand, recovery and invalid saves.
+- [ ] 2.2c Inspect turbine, moving drive and power readout in the player in both orientations and four bearings.

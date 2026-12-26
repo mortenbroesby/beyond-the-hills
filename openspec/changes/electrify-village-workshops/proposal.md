@@ -33,3 +33,6 @@ Simplify the hall order list after the owner found the nested recipe controls vi
 
 ## Next playable slice · poles
 Implement 2.1 under decisions 15, 17, 20 and 22. Let a player wire completed sawmills from Village, see proposed spans and undo a layout. Test connectivity separately from generation. Leave mill speed and grain windmills unchanged.
+
+## Working circuit and subsequent machinery
+Complete the approved roadmap in verified slices. Start with 1.2b and 2.2 under decisions 17, 19, 20, 22 and 23. Let Village players spend real parts, place a wind generator and fit a staffed sawmill. Account for each independent network and show what is available, consumed and idle. Retain the hand bench, existing mills and reversible pole controls.
