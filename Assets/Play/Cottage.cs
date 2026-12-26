@@ -19,7 +19,17 @@ namespace Hills
         void EnterRoom(Site house)
         {
             if(!town.AtDoor(house)) return;
-            OpenRoom(new RoomVisit(house));
+            OpenRoom(new RoomVisit(house,town.EntranceIndex(house)));
+        }
+
+        void SwitchRoomLevel(int level)
+        {
+            if(!visit.ChangeLevel(level)) return;
+            CancelPlacement();
+            selectedFurniture=roomGoal=-1;
+            confirmSleep=false;
+            world.ArriveOnLevel();
+            AdvanceRoom(0);
         }
 
         void HelpSurveyor()
@@ -146,7 +156,7 @@ namespace Hills
                 return;
             }
             selectedFurniture=-1;
-            if(cell==visit.Door && visit.Feet==cell && world.AtRoomCell(cell)) Back();
+            if(visit.IsDoor(cell) && visit.Feet==cell && world.AtRoomCell(cell)) Back();
             else roomGoal=cell;
         }
 
@@ -223,7 +233,7 @@ namespace Hills
         void UseFurniture()
         {
             visit.SelectChest(selectedFurniture);
-            var item=visit.House.Floor[selectedFurniture];
+            var item=visit.ItemAt(selectedFurniture);
             if(town.CanOpenChest(visit)) Open(Panel.Chest);
             else if(item==Furnishing.Bed) confirmSleep=true;
         }
@@ -301,15 +311,20 @@ namespace Hills
             Card(x,8,364,60);
             Portrait(town.Controlled,x+5,10,52);
             Picture(new Rect(x+199,14,46,46),world.SkyClock());
-            Label(x+57,10,141,28,visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house),house.Kind==Kind.School ? 16 : 18,true,Gold);
+            string title=visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
+            if(house.Levels>1) title+=$" · {visit.Level+1}/{house.Levels}";
+            Label(x+57,10,141,28,title,house.Kind is Kind.School or Kind.Longhouse or Kind.LoftHouse ? 16 : 18,true,Gold);
             Label(x+57,36,141,23,$"{town.Hour:00}:{town.Minute:00} · "+(paused ? "Paused" : $"Day {town.Day} · {speed}×"),14);
             if(SettingsCog(x+306,14)) return;
 
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
+            if(house.Levels>1 && Button(x+248,16,55,"Stairs",true,
+                still && placing==Furnishing.None && !confirmSleep,14))
+                SwitchRoomLevel((visit.Level+1)%house.Levels);
             bool cottage=house.IsHome;
             bool canFurnish=still && visit.Count<RoomVisit.Limit;
-            bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
-            bool shared=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Store;
+            bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
+            bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             float y=H-72;
             if(visit.Merchant)
             {
@@ -405,7 +420,7 @@ namespace Hills
             }
             else
             {
-                if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && System.Array.FindAll(house.Floor,f=>f==Furnishing.Bed).Length<2,16))
+                if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && visit.Beds<visit.BedLimit,16))
                     { placing=Furnishing.Bed; roomHint=""; }
                 if(visit.HasRack && Button(x+8,y+8,112,"Supplies",true,size:16)) ApproachRack();
                 if(Button(x+(cottage?116:visit.HasRack?126:8),y+8,cottage?122:visit.HasRack?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))

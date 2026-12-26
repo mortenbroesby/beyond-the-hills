@@ -19,6 +19,8 @@
     "Farm":       {"name": "Farm", "job": "Grow grain", "planks": 1, "stone": 0, "product": "Grain"},
     "Windmill":   {"name": "Windmill", "job": "Mill grain into flour", "planks": 1, "stone": 2, "product": "Flour"},
     "Bakery":     {"name": "Bakery", "job": "Bake flour into bread", "planks": 1, "stone": 2, "product": "Bread"},
+    "Longhouse":   {"name": "Timber longhouse", "job": "House six on one floor", "planks": 3, "stone": 1, "product": "None"},
+    "LoftHouse":   {"name": "Loft house", "job": "House six on three floors", "planks": 4, "stone": 2, "product": "None"},
     "FamilyCottage": {"name": "Family cottage", "job": "House four villagers", "planks": 2, "stone": 1, "product": "None"},
     "Cottage":    {"name": "Turf cottage", "job": "House two villagers", "planks": 1, "stone": 0, "product": "None"},
     "Fishery":    {"name": "Fisher hut", "job": "Catch fish by the river", "planks": 1, "stone": 0, "product": "None"},

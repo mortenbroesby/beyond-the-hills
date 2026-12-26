@@ -38,6 +38,21 @@ static class OrientationChecks
             var t=new Town();
             var (dx,dz)=offsets[turn];
             int x=-5+dx,z=dz;
+            var village=new Town();
+            var longhouse=new Site{Kind=Kind.Longhouse,X=-5,Z=0,Facing=turn,Complete=true};
+            village.Sites.Add(longhouse);
+            Check(village.TakeControl(0),"Guide a visitor");
+            for(int door=-1;door<=1;door++)
+            {
+                var point=Town.HouseEntrance(longhouse,door);
+                Check(point==(x+2*door*dz,z-2*door*dx) &&
+                    !Town.Body(-5,0,turn,Kind.Longhouse).Overlaps(Town.StepArea(point.X,point.Z)),
+                    "Rotated longhouse frontage");
+                village.Workers[0].X=point.X;
+                village.Workers[0].Z=point.Z;
+                Check(village.AtDoor(longhouse) && village.NearbyBuilding()==longhouse &&
+                    village.EntranceIndex(longhouse)==door,"Reach each veranda door");
+            }
             Check(!t.CanPlace(Kind.Cottage,-5,0,-1) && !t.CanPlace(Kind.Cottage,-5,0,4),"Invalid facing");
             var farm=new Site{Kind=Kind.Farm,X=-5,Z=0,Facing=turn,FieldX=-4,FieldZ=3,FieldWidth=2,FieldDepth=1};
             Check(farm.BedAt(0)==(x-dz,z+dx) && farm.BedAt(1)==(x+dz,z-dx) &&

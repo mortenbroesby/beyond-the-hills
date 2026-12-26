@@ -127,7 +127,10 @@ namespace Hills
                 case MapCommand.Atlas: OpenAtlas(); break;
                 case MapCommand.Workplace: workplacePage=true; break;
                 case MapCommand.Enter: if(town.AtDoor(s)) EnterRoom(s); break;
-                case MapCommand.Walk: Notice(town.MoveTo(s.GateX,s.GateZ)); break;
+                case MapCommand.Walk:
+                    var gate=town.VisitorGate(s);
+                    Notice(town.MoveTo(gate.X,gate.Z));
+                    break;
                 case MapCommand.DeliverLog: town.DeliverLog(s); break;
                 case MapCommand.TakeLog: town.TakeLog(s); break;
                 case MapCommand.Close: Deselect(); break;
