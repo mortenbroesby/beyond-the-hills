@@ -85,3 +85,7 @@ The bench SHALL pair physical models of copper ore, ingot, wire and wooden gear 
 #### Scenario: Phone and high density inspection
 - **WHEN** the player opens the bench at phone size or on a high density display
 - **THEN** all four materials have separate detailed portraits, readable quantities and accessible orders without covering the dismissal control
+
+#### Scenario: Inspect parts without ordering
+- **WHEN** a player opens Inspect parts and steps through the four materials
+- **THEN** the selected model fills the bench panel with its source and live public count, and returning to orders spends nothing
