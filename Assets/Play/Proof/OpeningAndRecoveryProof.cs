@@ -880,6 +880,9 @@ namespace Hills
                     if(town.Workers[0].Talks!=0) throw new Exception("No automatic greeting");
                     Press("Say hello");
                     if(town.Workers[0].Talks!=1) throw new Exception("Speak in person");
+                    if(town.Housemate(town.Workers[0])!="Erik" ||
+                        !town.ConversationWith(town.Workers[0]).Contains("stones"))
+                        throw new Exception("Marta remembers her own path and household");
                     Shot("Marta");
                     break;
                 case 18:
@@ -910,6 +913,8 @@ namespace Hills
                     Press("Say hello");
                     if(town.Meetings(town.Workers[0],town.Workers[1])<2 || town.Workers[0].Talks!=2 || !Save())
                         throw new Exception("Friendship over two days");
+                    if(!town.ConversationWith(town.Workers[0]).Contains("pine cone"))
+                        throw new Exception("Return to the stone towers after reload");
                     Shot("Friends");
                     break;
                 case 22:
