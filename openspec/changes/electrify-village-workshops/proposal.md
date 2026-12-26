@@ -23,7 +23,3 @@ The owner selected progressive automation and five design decisions on 26 Decemb
 ## Impact
 
 Design only in this PR. Future slices affect production data, dispatch, reservations, building placement, simulation, saves, rendering and inspectors. Preserve personal recipes, basic production, local waterwheels and existing homes. No release, new research gate or final balance numbers here.
-
-## First playable experiment
-
-Before pricing the grid, test the wind-to-saw interaction inside a real Village with one optional, removable loan assembly. This slice affects the mill inspector, simulation, model and checkpoint. The full network and component supply remain separate milestones.

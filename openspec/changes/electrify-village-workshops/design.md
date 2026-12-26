@@ -34,9 +34,3 @@ No conversion of a small workshop into an unattended factory. Hold inputs and pr
 ## Decisions still open
 
 Review costs, range, throughput, fallback controls and wind intervals before their slices. Test access on every starting map. Consider zinc for batteries, brass for durable drives and gold for precision controls. Keep advanced metals out of the first circuit. Review research requirements, factory product and exact footprint separately. Dedicated hydroelectric generation, pumps and lighting remain candidates. Seek owner review of player captures and substantial economic choices before adoption.
-
-## Local wind trial · 26 December
-
-To test the prototype before the parts economy, temporarily lend one compact turbine, lead and motor to one finished inland sawmill. Treat the loan as a reversible playtest assumption. No permanent tariff, construction change or network entitlement. Store the installation on its site so removal of that site releases the loan. Reserve this test for treadles. Preserve actual orders, workers and yields.
-
-Use the simulation clock to alternate a breeze and calm. During wind, add one tick of cutting per three ticks worked for approximately waterwheel speed. In calm weather resume treadling with the remaining work. Do not recalculate a started batch or multiply a wheel bonus. Use the existing timber, copper and canvas palette for a roof turbine, physical lead and drive. Show the weather and return action at the site. Hold animation with reduced motion. Review the trial before adopting permanent costs, balance, assets or network rules.
