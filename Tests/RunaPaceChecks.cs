@@ -38,6 +38,14 @@ static class RunaPaceChecks
         Check(path.MoveTo(-3,2)=="","Diagonal route");
         path.Tick(.35f);
         Check(!path.HasTarget && path.Workers[0].Z==2,"Seven ticks diagonally");
+        var returning=Town.NewJourney();
+        var runner=returning.Workers[0];
+        Check(returning.MoveTo(returning.PostX,Town.PostZ+1)=="","Visit Signe");
+        returning.Tick(30);
+        Check(returning.MoveTo(-4,1)=="","Run home from the post");
+        returning.Tick(20);
+        Check(Math.Abs(runner.FootX+4)<.01f && Math.Abs(runner.FootZ-1)<.01f &&
+            returning.PitchCamp(-4,0),"Visible arrival leaves the shelter yard clear");
         var routine=Town.NewValley();
         routine.CarryOn();
         Check(!routine.RunningPace(routine.Workers[routine.Player]),"Leave autonomous chores at walking pace");

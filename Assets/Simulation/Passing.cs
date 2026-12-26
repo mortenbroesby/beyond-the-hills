@@ -156,12 +156,13 @@ namespace Hills
             (w.Task==Work.Manual || w.Task==Work.Idle || w.Task==Work.Standby ||
              w.OffsetX*w.OffsetX+w.OffsetZ*w.OffsetZ<.01f);
 
-        static void LimitStep(Worker w)
+        void LimitStep(Worker w)
         {
             if (!w.HasPreviousFoot) return;
             float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
             float distance=MathF.Sqrt(dx*dx+dz*dz);
-            const float limit=.15f;
+            // A diagonal run covers sqrt(2) tiles in seven ticks.
+            float limit=RunningPace(w) ? .21f : .15f;
             if (distance>limit)
             {
                 w.OffsetX-=dx*(1-limit/distance);

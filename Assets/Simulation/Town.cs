@@ -51,13 +51,15 @@ namespace Hills
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         public int Levels => Kind==Kind.LoftHouse ? 3 : 1;
         public int RoomWidth => Kind switch {
-            Kind.Longhouse => 19,
+            Kind.Longhouse or Kind.Sawmill => 19,
+            Kind.Warehouse => 15,
             Kind.Hall or Kind.Farm or Kind.Tavern or Kind.FamilyCottage => 13,
             Kind.Forager or Kind.Fishery or Kind.Windmill => 7,
             Kind.Cottage or Kind.Forester or Kind.Kiln => 9,
             _ => 11 };
         public int RoomRows => Kind switch {
             Kind.Hall => 11,
+            Kind.Warehouse => 13,
             Kind.Forager or Kind.Fishery or Kind.HaulingPost or Kind.Kiln => 7,
             _ => 9 };
         public int StoreCell => RoomWidth+1;
@@ -642,10 +644,10 @@ namespace Hills
             return Math.Abs(Parent(tree.GX)-GateX(x,facing))+Math.Abs(Parent(tree.GZ)-GateZ(z,facing));
         }
 
-        public int SawTicks(int x,int z)
+        public int SawTicks(int x,int z,int facing=0)
         {
             int ticks=ProductionCatalog.Batch(Good.Plank).Ticks;
-            return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z)==0 ? ticks : ticks*3/4);
+            return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z,facing)==0 ? ticks : ticks*3/4);
         }
 
         bool ForestJob(Site shed, Worker worker)
@@ -852,7 +854,7 @@ namespace Hills
                     var recipe = ProductionCatalog.Batch(w.Product);
                     if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
                     w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
-                        w.Product==Good.Plank ? SawTicks(s.X,s.Z) : recipe.Ticks;
+                        w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
                 }
                 if(s.Complete && s.Kind==Kind.Sawmill)
                 {

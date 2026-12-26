@@ -19,10 +19,15 @@ namespace Hills
         {
             get
             {
-                // A camp uses its first order on the hall. Bring forward the
-                // third review to leave time for four sawmill deliveries.
-                int minimum=PlanningReview==2 && Mode!=Difficulty.Easy ? MinReviewTicks :
-                    PlanningReview is >=2 and <8 ? 16*20 : RegularReviewTicks;
+                // A camp spends its first order on the hall. Check again during
+                // the four mill deliveries and when the first planks arrive.
+                int minimum=PlanningReview switch
+                {
+                    2 when Mode!=Difficulty.Easy => MinReviewTicks,
+                    >=3 and <6 when Mode!=Difficulty.Easy => 12*20,
+                    >=2 and <8 => 16*20,
+                    _ => RegularReviewTicks
+                };
                 return minimum + (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (ReviewVariation+1));
             }
         }

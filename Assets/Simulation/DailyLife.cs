@@ -16,10 +16,10 @@ namespace Hills
     // Only the furnishing persists. The walker remains at the approach point in world space.
     public sealed class RoomVisit
     {
-        public const int MaxCells=19*9, Limit=9;
+        public const int MaxCells=15*13, Limit=9;
         public readonly Site House;
-        public int Width => House.RoomWidth;
-        public int Rows => House.RoomRows;
+        public int Width => Merchant ? 11 : House.RoomWidth;
+        public int Rows => Merchant ? 9 : House.RoomRows;
         public int Cells => Width*Rows;
         public int Door => Cells-Width/2-1;
         public const int DoorSpacing=6;
@@ -52,7 +52,7 @@ namespace Hills
             Ruin=merchant ? null : town;
             House=new Site { Kind=merchant ? Kind.Warehouse : Kind.Cottage, Complete=true };
             House.Floor[12]=Furnishing.Chest;
-            if(merchant) House.Floor[House.SecondStore]=Furnishing.Chest;
+            if(merchant) House.Floor[2*Width-3]=Furnishing.Chest;
             Feet=Door;
             IndexFloor();
         }

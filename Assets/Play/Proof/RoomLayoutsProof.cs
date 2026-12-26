@@ -7,6 +7,108 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckArchitecture(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                Array.Fill(town.Discovered,-1);
+                foreach(var study in new[]{Study.Practice,Study.Sawing})
+                    town.StudyProgress[(int)study]=town.StudyCost(study);
+                town.SetStock(Good.Plank,28);
+                town.SetStock(Good.Stone,16);
+                town.DayTick=0;
+                foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,4),(Kind.Warehouse,-5,0),
+                    (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-5),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
+                    if(!town.Place(kind,x,z)) throw new Exception("Place "+kind);
+                Advance(145);
+                if(town.Beds!=18 || !town.Sites.TrueForAll(s=>s.Complete) || !Save())
+                    throw new Exception("Complete the six projects and save");
+                StartValley(saved);
+                if(!town.ValidHomes() || town.Sites.Count!=7 || town.Beds!=18)
+                    throw new Exception("Restore village");
+                world.VerifyMillStyles();
+                toast="";
+            }
+            if(step==2)
+            {
+                var store=town.Sites[2];
+                CheckWarehouseStock(store);
+                var bin=store.Chests[0];
+                bin.Slots[0]=new PackSlot {Good=Good.Log,Count=3};
+                bin.Slots[1]=new PackSlot {Good=Good.Plank,Count=4};
+                bin.Slots[2]=new PackSlot {Good=Good.Stone,Count=2};
+                town.SetStock(Good.Log,4);
+                var saw=town.Sites[1];
+                for(int n=0;n<1000 && !town.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Processing);n++)
+                    Advance(.05f);
+                if(saw.Logs==0) throw new Exception("Feed the saw");
+                world.VerifyTrades();
+            }
+            if(step>=3 && step<15)
+            {
+                int shot=step-3, group=shot/4;
+                world.Turn(shot%4-world.Bearing,true);
+                zoom=world.Size=group==0 ? Mathf.Max(11,10/Aspect) :
+                    group==1 ? Mathf.Max(3.75f,3.55f/Aspect) : Mathf.Max(4.1f,3.1f/Aspect);
+                if(group==0) world.Focus(-1,0);
+                else if(group==1) world.Focus(4.5f,3.5f);
+                else world.Focus(-5.5f,-1);
+                world.View.transform.position+=Vector3.up*(group==2 ? 1.53f : 1);
+                world.Refresh(0,true);
+                Shot((group==0 ? "Village" : group==1 ? "Mill" : "Store")+shot%4);
+            }
+            if(step==15)
+            {
+                var saw=town.Sites[1];
+                for(int n=0;n<300 && saw.ReadyCount==0;n++) Advance(.05f);
+                if(saw.ReadyCount==0 || saw.Ready!=Good.Plank) throw new Exception("Receive sawn boards");
+                world.VerifyTrades();
+                FrameWorkshop(4,4,Mathf.Max(4.1f,3.55f/Aspect));
+                Shot("Planks");
+            }
+            if(step==16 || step==19)
+            {
+                if(step==16 && !town.TakeControl(town.Player)) throw new Exception("Guide Runa");
+                if(step==19) Back();
+                var site=town.Sites[step==16 ? 1 : 2];
+                if(town.MoveTo(site.GateX,site.GateZ)!="") throw new Exception("Approach "+site.Kind);
+                for(int n=0;n<800 && town.HasTarget;n++) town.Tick(.05f);
+                EnterRoom(site);
+                if(panel!=Panel.Room || !RoomVisit.Valid(site)) throw new Exception("Enter "+site.Kind);
+            }
+            if(step==18 || step==21) Shot(step==18 ? "MachineRoom" : "Stores");
+            if(step==22) Back();
+            return ProofAction.Hold;
+        }
+
+        void CheckWarehouseStock(Site warehouse)
+        {
+            void Check(params Good[] expected)
+            {
+                world.Refresh(0,true);
+                world.VerifyWarehouse(warehouse,expected);
+            }
+            var bin=warehouse.Chests[0];
+            Check();
+            bin.Slots[0]=new PackSlot {Good=Good.Log,Count=2};
+            bin.Slots[1]=new PackSlot {Good=Good.Plank,Count=1};
+            Check(Good.Log,Good.Log,Good.Plank);
+            bin.Slots[0]=new PackSlot {Good=Good.Stone,Count=2};
+            Check(Good.Stone,Good.Stone,Good.Plank);
+            bin.Slots[0]=bin.Slots[1]=default;
+            var room=new RoomVisit(warehouse);
+            if(!room.Toggle(bin.Cell)) throw new Exception("Private warehouse bin");
+            bin.Slots[0]=new PackSlot {Good=Good.Stone,Count=1};
+            Check();
+            bin.Slots[0]=default;
+            if(!room.Toggle(bin.Cell)) throw new Exception("Shared warehouse bin");
+            Check();
+        }
+
         ProofAction CheckLargerHomes(int step)
         {
             if(step==1)

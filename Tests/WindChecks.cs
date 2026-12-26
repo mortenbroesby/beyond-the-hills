@@ -16,8 +16,8 @@ static class WindChecks
         if(craft) t.RiverCraft=RegionalCraft.Millwrights;
         int z=-3;
         int x=river ? t.RiverX(z)-t.HalfWidth(z)-Town.Parcel/2-2 : -4;
-        Check((t.MillBank(x,z)!=0)==river,"Bank fixture "+x);
-        var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=x,Z=z,Motor=powered };
+        Check((t.MillBank(x,z,1)!=0)==river,"Bank fixture "+x);
+        var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=x,Z=z,Facing=1,Motor=powered };
         t.RegisterSite(mill);
         t.Poles.Add(new Pole(x-2,z));
         t.Turbines.Add(new Pole(x-3,z));

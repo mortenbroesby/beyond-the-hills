@@ -6,9 +6,9 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        readonly Dictionary<(Kind,int,int),Mesh> structures=new();
+        readonly Dictionary<(Kind,int,bool),Mesh> structures=new();
         Mesh wheelMesh,bladeMesh,sailMesh,treadleMesh;
-        readonly Mesh[] axles=new Mesh[2];
+        readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
@@ -16,11 +16,10 @@ namespace Hills
         Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z);
-            int style=kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
-            var key=(kind,stage,style);
+            var key=(kind,stage,flourMill);
             if(!structures.TryGetValue(key,out var model))
             {
-                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage));
+                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage,flourMill));
                 structures.Add(key,model);
             }
             var root=Root(kind.ToString(),x,z);
@@ -46,6 +45,7 @@ namespace Hills
             }
             if(kind==Kind.Sawmill)
             {
+                int style=flourMill ? town.FrontierBank : town.MillBank(x,z,facing);
                 if(!flourMill)
                 {
                     if(!bladeMesh) bladeMesh=Keep(new BuildingModel().Blade());
@@ -60,11 +60,12 @@ namespace Hills
                 {
                     if(!wheelMesh) wheelMesh=Keep(new BuildingModel().Wheel());
                     // The mill turns on its yard. The axle and wheel stay on the riverbank.
-                    int side=style<0 ? 0 : 1;
-                    if(!axles[side]) axles[side]=Keep(new BuildingModel().MillAxle(style));
+                    int extra=!flourMill && (facing&1)==0 ? 1 : 0;
+                    int side=extra*2+(style<0 ? 0 : 1);
+                    if(!axles[side]) axles[side]=Keep(new BuildingModel().MillAxle(style,extra));
                     var inverse=Quaternion.Inverse(root.rotation);
                     Machine("Axle",axles[side],Vector3.zero).localRotation=inverse;
-                    var wheel=Machine("Waterwheel",wheelMesh,inverse*new Vector3(style*2.52f,.65f,.5f));
+                    var wheel=Machine("Waterwheel",wheelMesh,inverse*new Vector3(style*(2.52f+extra),.65f,.5f));
                     wheel.localRotation=inverse;
                 }
             }
@@ -74,11 +75,13 @@ namespace Hills
         internal void VerifyMillStyles()
         {
             for(int facing=0;facing<4;facing++)
-            foreach(var cell in new[]{new Vector2Int(5,4),new Vector2Int(11,4),new Vector2Int(-4,-1),new Vector2Int(5,0)})
+            foreach(int bank in new[]{-1,1,0})
             {
+                int reach=(facing&1)==0 ? 4 : 3;
+                var cell=new Vector2Int(bank==0 ? -5 : town.RiverX(4)-bank*reach,4);
                 var mill=Structure(Kind.Sawmill,cell.x,cell.y,4,facing);
                 var wheel=mill.Find("Waterwheel");
-                if(cell.y==4)
+                if(bank!=0)
                 {
                     if(!wheel || Abs(wheel.position.x-town.RiverX(cell.y))>.6f ||
                        wheel.GetComponent<MeshRenderer>().bounds.min.y>0)
@@ -107,7 +110,8 @@ namespace Hills
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
                 if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
                    bounds.min.y>.01f || bounds.max.y<1 || bounds.size.z<1 ||
-                   bounds.min.z<-.83f || bounds.max.z>1.75f)
+                   bounds.min.z<(s.Kind==Kind.Warehouse ? -1.05f : -.83f) ||
+                   bounds.max.z>(s.Kind==Kind.Warehouse ? 2.5f : 1.75f))
                     throw new System.Exception("Misaligned building "+s.Kind+" "+bounds);
             }
             Debug.Log("VALLEY solid workshops at "+Size);

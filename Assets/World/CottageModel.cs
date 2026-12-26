@@ -144,6 +144,23 @@ namespace Hills
                 if(Workshop(kind)) WorkshopFitting(kind,side==1);
                 else LifeFitting(kind,side==1,room.Merchant,room.Ruin!=null);
             }
+            else if(doorway && kind==Kind.Warehouse && !room.Merchant)
+            {
+                // Both braced leaves meet behind the winch aisle.
+                Block(0,.98f,-.11f,2.44f,1.96f,.14f,Tar);
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    for(int i=0;i<6;i++) Block(sign*(.11f+i*.183f),.93f,-.20f,.172f,1.86f,.061f,Weather(Pine));
+                    for(int end=-1;end<=1;end+=2)
+                    {
+                        Block(.566f*sign,.93f+.74f*end,-.254f,1.08f,.095f,.06f,Heart);
+                        Beam(new Vector3(.075f*sign,.93f+.74f*end,-.25f),
+                            new Vector3(1.05f*sign,.93f-.74f*end,-.25f),.084f,Heart);
+                    }
+                    Block(.124f*sign,.91f,-.30f,.11f,.214f,.083f,Iron);
+                    Block(.124f*sign,.94f,-.35f,.07f,.07f,.06f,Gold);
+                }
+            }
             else if(doorway)
             {
                 int sideDoors=kind==Kind.Longhouse ? 1 : 0;

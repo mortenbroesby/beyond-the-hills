@@ -14,7 +14,7 @@ The game reads that file directly. Use `#` for a status, `##` for a chapter and 
 
 ### Build a sawmill
 
-Place a sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge clear. Bends without wheel clearance use a treadle. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
+Place a 5×3 sawmill on the first strip of clear land beside either riverbank. Look for **Waterwheel** in the preview before you commit. Leave the bridge clear. Bends without wheel clearance use a treadle. Turn the view to see the paddles reach the water. The wheel turns between orders, and the blade starts when a worker cuts a log.
 
 At 1× speed the [waterwheel](captures/Economy/WaterPower.png) takes 3.6 seconds to cut a log and the foot treadle takes 4.8 before worker bonuses. Both use the same recipe. A nearby treadle can deliver the first plank sooner. [Rotate the door](captures/Economy/ShortHaul.png) and compare the distance to the hall or a stocked log rack. The hall takes precedence when public logs are available for work. Racks respect hauling priority and reservations. **No logs ready** means the mill would need to wait for supply.
 
@@ -621,6 +621,8 @@ The [hall and each warehouse](captures/VillageChest.png) start with six blue che
 **Blue means public.** Choose **Open** on a blue chest to see [its own 24 slots](captures/VillageStores.png). Pick a stack in **Pack** to store one or the stack, or select a chest slot to retrieve goods. On [wide screens](captures/PublicChestWide.png) both grids appear together. On phones switch between **Pack** and **Chest**. Meals, trade and workers spend these same supplies. The forge can smelt public ore. Storing fresh grain or logs returns seed once. Reserved planks stay with the village. **Pack → Hall stores** still shows the combined supply at the gate.
 
 **Red means private.** Select an empty movable chest and choose **[Make private](captures/PrivateAccess.png)**. Use **Open** to put items in this particular chest’s [24 slots](captures/RoomChest.png). Only Runa can retrieve them here. Villagers cannot spend them. Empty the chest before choosing **Make public**, removing it or demolishing its building. Your personal locker at the camp or hall entrance stays separate.
+
+In the [working village](captures/Architecture/README.md#working-village), a 19×9 sawmill floor runs the length of the machinery. The 4×4 warehouse has a 15×13 floor. Its loading doors show up to 24 items from its own public chests. Check **Overview → Goods** for village totals.
 
 The [fisher’s hut](captures/Interiors/Fishery.png) has a 7×7 floor, the [cottage](captures/Interiors/Cottage.png) has a 9×9 floor and the [hall](captures/Interiors/Hall.png) has a 13×11 floor. See the [full room gallery](art-direction.md#building-interiors). Work areas take up six squares. Tap one to see the room size. The [placement view](captures/Interiors/Placement.png) marks the space to keep clear.
 

@@ -131,7 +131,7 @@ namespace Hills
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
             t.TrialWorkshop(Kind.Carpenter,-5,5);
-            t.TrialWorkshop(Kind.Sawmill,-10,-5).Suspended=true;
+            t.TrialWorkshop(Kind.Sawmill,-9,-5).Suspended=true;
             t.TrialWorkshop(Kind.Woodcutter,-10,0).Suspended=true;
             t.DayTick=1200;
             t.SetStock(Good.Plank,1);
@@ -151,7 +151,7 @@ namespace Hills
             t.TrialWorkshop(Kind.Bakery,-5,5);
             t.TrialWorkshop(Kind.Windmill,2,5).Suspended=true;
             var quarry=t.TrialWorkshop(Kind.Quarry,-10,5);
-            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.Sawmill,-9,-5);
             t.TrialWorkshop(Kind.Woodcutter,-10,0);
             t.Prioritize(t.Sites.IndexOf(quarry));
             t.SetHaulers(needsFlour ? 1 : t.HaulerLimit);
@@ -173,7 +173,7 @@ namespace Hills
             t.DayTick=600;
             t.TrialWorkshop(Kind.School,-5,5);
             t.TrialWorkshop(Kind.Quarry,2,5);
-            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.Sawmill,-9,-5);
             t.TrialWorkshop(Kind.Woodcutter,-10,0).Stores[(int)Good.Log]=10;
             foreach(var topic in new[]{Study.Practice,Study.Handcarts})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);

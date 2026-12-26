@@ -11,7 +11,7 @@ static class CrownAccessChecks
         t.Trees.Clear();
         Array.Fill(t.Discovered,-1);
         void Built(Kind kind,int x,int z) => t.Sites.Add(new Site {Kind=kind,X=x,Z=z,Complete=true});
-        Built(Kind.Sawmill,-5,5);
+        Built(Kind.Sawmill,-6,5);
         Built(Kind.FamilyCottage,1,6);
         Built(Kind.FamilyCottage,-2,4);
         if(t.CanPlace(Kind.FamilyCottage,-2,7) || t.Place(Kind.FamilyCottage,-2,7))

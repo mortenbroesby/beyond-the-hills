@@ -19,10 +19,14 @@ namespace Hills
         }
 
         // The axle and wheel occupy the row at the mill and the row immediately south.
-        public int MillBank(int x,int z)
+        public int FrontierBank => BankDrive(MillX,MillZ,Parcel);
+        public int MillBank(int x,int z,int facing=0) =>
+            BankDrive(x,z,(facing&1)==0 ? Dimensions(Kind.Sawmill).Width : Dimensions(Kind.Sawmill).Depth);
+
+        int BankDrive(int x,int z,int span)
         {
             int dx=RiverX(z)-x;
-            if(Math.Abs(dx)!=Parcel/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
+            if(Math.Abs(dx)!=span/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
                RiverX(z)!=RiverX(z-1) || HalfWidth(z)!=HalfWidth(z-1) ||
                Bridges.Contains(z) || Bridges.Contains(z-1) ||
                BridgeBuilder?.PickupZ==z || BridgeBuilder?.PickupZ==z-1) return 0;

@@ -79,7 +79,7 @@ namespace Hills
                     throw new Exception("Missing or uncached Build model "+project);
             }
             if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.FamilyCottage) ||
-               world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,5,4) ||
+               world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,4,4) ||
                town.Sites.Count!=count) throw new Exception("Build model variants");
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
             var first=BuildCard(0,area.width);
@@ -1777,7 +1777,7 @@ namespace Hills
                 town.Trees.Clear();
                 town.SetStock(Good.Plank,8);
                 void Built(Kind kind,int x,int z) => town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
-                Built(Kind.Sawmill,-5,5);
+                Built(Kind.Sawmill,-6,5);
                 Built(Kind.FamilyCottage,1,6);
                 Built(Kind.FamilyCottage,-2,4);
                 for(int i=0;i<8;i++) town.Sites[2+i/4].ResidentFaces |= 1L << town.Workers[i].Face;
@@ -2054,17 +2054,17 @@ namespace Hills
                     break;
                 case 2:
                     town.SetStock(Good.Log,1);
-                    ProofPlot(Kind.Sawmill,5,4);
-                    if(town.SawTicks(5,4)!=60) throw new Exception("Wrong machine");
+                    ProofPlot(Kind.Sawmill,4,4);
+                    if(town.SawTicks(4,4)!=60) throw new Exception("Wrong machine");
                     Shot("Wheel");
                     break;
                 case 3:
                     ExecuteMap(MapCommand.RotatePlan,0);
-                    if(town.LogDistance(5,4,planFacing).distance!=7) throw new Exception("Turn toward hall");
+                    if(town.LogDistance(4,4,planFacing).distance!=6) throw new Exception("Turn toward hall");
                     Shot("Turn");
                     break;
                 case 4:
-                    ProofPlot(Kind.Sawmill,3,0);
+                    ProofPlot(Kind.Sawmill,-5,0);
                     Shot("Treadle");
                     break;
                 case 5:
@@ -2311,6 +2311,7 @@ namespace Hills
                 "room-supplies" => (0,15),
                 "interior-work" => (0,10),
                 "seasons" => (0,15),
+                "architecture" => (0,23),
                 "goods" => (0,18),
                 "homes" => (0,24),
                 "large-homes" => (0,33),
@@ -2491,6 +2492,7 @@ namespace Hills
                     "room-supplies" => CheckRoomSupplies(frame),
                     "interior-work" => CheckInteriorWork(frame),
                     "seasons" => CheckSeasons(frame),
+                    "architecture" => CheckArchitecture(frame),
                     "goods" => CheckGoods(frame),
                     "homes" => CheckCottages(frame),
                     "large-homes" => CheckLargerHomes(frame),
