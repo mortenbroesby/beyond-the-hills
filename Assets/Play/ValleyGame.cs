@@ -102,6 +102,7 @@ namespace Hills
             mapHud=null;
             hudLayer?.Clear();
             siteLayer?.Clear();
+            ClearResource();
             requested=default;
             town=null;
             bridgeAdvice=null;
@@ -154,6 +155,7 @@ namespace Hills
         Panel? breadOrigin;
         void Open(Panel p)
         {
+            ClearResource();
             skyMenu=false;
             requested=default;
             benefitWorker=null;
@@ -205,6 +207,7 @@ namespace Hills
         void Back()
         {
             if(skyMenu) { skyMenu=false; return; }
+            if(resourceCell.HasValue) { ClearResource(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
@@ -500,7 +503,7 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; }
+            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearResource(); }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
@@ -842,6 +845,7 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            ClearResource();
             if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
                 tool==Tool.Inspect && town.Known(town.InnX,town.InnZ) &&
                 Vector2.Distance(point,world.InnPixel)<Max(20*scale,Screen.height/(2*world.Size)))
@@ -850,7 +854,9 @@ namespace Hills
                 return;
             }
             if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
-                tool==Tool.Inspect && Town.Body(town.MillX,town.MillZ).Contains(Town.Fine(at.x),Town.Fine(at.y)))
+                tool==Tool.Inspect && (Town.Body(town.MillX,town.MillZ).Contains(Town.Fine(at.x),Town.Fine(at.y)) ||
+                    town.Known(town.MillX,town.MillZ) && town.FishingSpot(cell.x,cell.y) &&
+                    Vector2.Distance(point,ScreenPoint(town.MillX,town.MillZ,1.35f))<Screen.height/(2*world.Size)))
             {
                 trailPage=TrailPage.Mill;
                 if(!town.SoloJourney) Open(Panel.PersonalMeals);
@@ -860,7 +866,7 @@ namespace Hills
             {
                 if(town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(target.HasValue) PreviewCamp(cell);
-                else Notice(town.MoveTo(cell.x,cell.y));
+                else if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -927,7 +933,7 @@ namespace Hills
                         if(distance<reach) { building=i; reach=distance; }
                     }
                     if(building>=0) { SelectSite(building,false); return; }
-                    Notice(town.MoveTo(cell.x,cell.y));
+                    if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

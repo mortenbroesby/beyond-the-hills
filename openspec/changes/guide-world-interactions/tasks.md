@@ -30,4 +30,22 @@ The phone proofs draw the touch stick and call the steering handler. The base si
 
 Rebuild with ValleyBuild.Mac and run -valleyScenario dock at the four sizes. Check friends, actions, meadow and work-menu in both phone orientations. Run dotnet run --project Tests -c Release, dotnet run --project Tools/SimulationProperties -c Release, python3 -B Tools/VillageLab/test_lab.py, strict OpenSpec and cumulative coverage. Task 3 continues with targeting resources from the map.
 
-- [ ] 3b. Check map selections, cancellation, walking, explicit cutting and nearest-bank fishing before and after the hall, with camp access while solo.
+- [x] 3b. Check map selections, cancellation, walking, explicit cutting and nearest-bank fishing before and after the hall, with camp access while solo.
+
+
+### Resource review
+
+Door, neighbours, empty slots and anchored steering landed in [#254](https://github.com/mortenbroesby/beyond-the-hills/pull/254) at 7425e78. On that base, the targets proof exercises a fresh start through independent camping, the invitation, raising the hall and returning to Runa. The founding replay consumes the timber, so the final tree check adds a mature fir to the test valley. The riverbank is part of the map.
+
+| Mac window | Solo | Founded |
+| --- | --- | --- |
+| 390x844 | [Timber](../../../captures/HybridFjord/Resources/390x844Timber.png) | [FoundedShore](../../../captures/HybridFjord/Resources/390x844FoundedShore.png) |
+| 844x390 | [Timber](../../../captures/HybridFjord/Resources/844x390Timber.png) | [FoundedShore](../../../captures/HybridFjord/Resources/844x390FoundedShore.png) |
+| 360x640 | [Timber](../../../captures/HybridFjord/Resources/360x640Timber.png) | [FoundedShore](../../../captures/HybridFjord/Resources/360x640FoundedShore.png) |
+| 1440x900 | [Timber](../../../captures/HybridFjord/Resources/1440x900Timber.png) | [FoundedShore](../../../captures/HybridFjord/Resources/1440x900FoundedShore.png) |
+
+The selection outline marks a walk destination. The right edge groups work, walking and cancel above equipment when present. Cut tree targets the selected fir in two presses instead of Actions → Gather → Cut fir picking the nearest tree. Fish nearby retains the existing nearest-bank search. A camp tap opens its menu without inviting anyone. The keyboard Back path clears the selection. Mouse coordinates and touch layouts are scripted on Mac. Physical devices and browser play remain unverified.
+
+Rebuild ValleyBuild.Mac and run -valleyScenario targets at all four sizes. Also check dock, actions and meadow in both orientations. Validate strict OpenSpec and cumulative coverage. No simulation edits. Further review covers doors and workshops from a distance and the integrated first harvest.
+
+The mill now takes precedence over bank selection near its projected centre. The bank proof uses an unobstructed stretch. Roof edges across all four bearings have not been exhaustively tested.

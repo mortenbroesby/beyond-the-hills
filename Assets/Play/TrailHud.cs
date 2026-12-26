@@ -120,6 +120,70 @@ namespace Hills
             }
         }
 
+        // A map selection is only a question. Never turn a walk into a work order.
+        Vector2Int? resourceCell;
+        Plot selectedTree;
+
+        void ClearResource()
+        {
+            if(resourceCell.HasValue && world) world.HideGarden();
+            selectedTree=null;
+            resourceCell=null;
+        }
+
+        bool OfferResource(Vector2Int cell)
+        {
+            if(!town.OpenMeadow || !town.GuidingHero || !WalkingMode || paused ||
+                !town.CanArrangePack || !town.Known(cell.x,cell.y)) return false;
+            if(town.HasStop && cell.x==town.StopX && cell.y==town.StopZ)
+            {
+                trailPage=TrailPage.Camp;
+                return true;
+            }
+            selectedTree=null;
+            foreach(var tree in town.Trees)
+                if(Town.Parent(tree.GX)==cell.x && Town.Parent(tree.GZ)==cell.y)
+                { selectedTree=tree; break; }
+            if(selectedTree==null && !town.FishingSpot(cell.x,cell.y)) return false;
+            choosingWork=false;
+            neighbourPage=-1;
+            resourceCell=cell;
+            world.ShowSpot(Town.Fine(cell.x),Town.Fine(cell.y),
+                selectedTree==null ? PlotKind.Gather : PlotKind.Fell,selectedTree==null || selectedTree.Ripe);
+            return true;
+        }
+
+        bool ResourceActions()
+        {
+            if(resourceCell is not Vector2Int cell) return false;
+            var tree=selectedTree;
+            if(!town.CanArrangePack || !town.GuidingHero || !WalkingMode || paused ||
+                (tree!=null ? !town.Trees.Contains(tree) : !town.FishingSpot(cell.x,cell.y)))
+            { ClearResource(); return false; }
+            float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
+            HudPanel(x,y,238,162);
+            string title=tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
+            string issue=tree==null ? null : !town.CanExert ? "Eat or rest first" :
+                town.SpotIssue(tree.GX,tree.GZ,PlotKind.Fell) ??
+                (town.Workers[town.Controlled].Room(Good.Log)==0 ? "Pack full" : null);
+            ActionIcon(x+8,y+7,42,tree==null ? MarkArt.Fish : MarkArt.Axe);
+            Label(x+50,y+2,182,26,title,18,true,Gold);
+            Label(x+49,y+26,184,26,issue ?? (tree==null ? "Nearest known bank" : "1 log to your pack"),14);
+            if(Button(x+6,y+55,226,tree==null ? "Fish nearby" : "Cut tree",true,issue==null,16,48))
+            {
+                ClearResource();
+                if(tree!=null) Notice(town.Tend(tree.GX,tree.GZ,PlotKind.Fell,true));
+                else if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
+            }
+            if(Button(x+6,y+108,122,"Walk here",size:16,h:48))
+            {
+                ClearResource();
+                Notice(town.MoveTo(cell.x,cell.y));
+            }
+            if(Button(x+133,y+108,99,"Cancel",size:16,h:48)) ClearResource();
+            return true;
+        }
+
         void JourneyHud()
         {
             float left=(W-370)/2;
@@ -127,6 +191,7 @@ namespace Hills
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             if(WalkingMode) WalkControls();
+            if(ResourceActions()) { PersonalMeters(); return; }
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
             float y=H-(busy ? 152 : 78);
