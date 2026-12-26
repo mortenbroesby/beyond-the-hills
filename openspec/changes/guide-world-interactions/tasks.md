@@ -49,3 +49,5 @@ The selection outline marks a walk destination. The right edge groups work, walk
 Rebuild ValleyBuild.Mac and run -valleyScenario targets at all four sizes. Also check dock, actions and meadow in both orientations. Validate strict OpenSpec and cumulative coverage. No simulation edits. Further review covers doors and workshops from a distance and the integrated first harvest.
 
 The mill now takes precedence over bank selection near its projected centre. The bank proof uses an unobstructed stretch. Roof edges across all four bearings have not been exhaustively tested.
+
+- [ ] 3c. Check the journal and badge within the header before and after the hall, with movement, meter access, role change and adjacent buttons in compact, portrait, landscape and desktop captures.

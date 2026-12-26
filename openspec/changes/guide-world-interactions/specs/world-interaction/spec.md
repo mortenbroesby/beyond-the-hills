@@ -27,6 +27,12 @@ The personal interface SHALL keep selectable targets identifiable and preserve e
 - **WHEN** a navigation icon appears without a persistent text label
 - **THEN** it has a programmatic name, feedback and an identifiable reversible destination without hover
 
+#### Scenario: Keep unread letters in the header
+- **WHEN** Runa walks alone or after founding on phone or desktop
+- **THEN** the book and its unread count sit inside a shared top bar with no detached button below
+- **AND** one press opens the journal without reading a letter or changing the role, time controls or settings
+- **AND** the portrait and horizontal energy stay visible after founding without overlapping the journal
+
 ### Requirement: Compact equipment
 The resident HUD SHALL keep tools and supplies accessible without requiring permanent empty slots.
 

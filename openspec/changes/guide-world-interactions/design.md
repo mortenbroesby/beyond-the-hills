@@ -25,3 +25,5 @@ The owner selected the illustrated Hybrid Fjord proposal with the warm open door
 The owner selected the horizontal meter from #252. Anchor the stick to the safe bottom edge unless a visible slot row occupies that space. Keep nearby choices to its right.
 
 Use the same lower right area for resource choices. Recheck availability before work, clear the choice on movement or a change of mode, and reuse existing inn, workshop and door views.
+
+The owner flagged the detached unread icon on desktop. Group the journal with Settings when alone and reserve a fixed space within the top toolbar after founding. On narrow screens the portrait can sit beside energy so that the time and journal remain distinct controls. Keep the unread badge within the bar.
