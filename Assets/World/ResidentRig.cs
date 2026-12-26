@@ -120,17 +120,6 @@ namespace Hills
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
-                // The traveller's left boot is behind at cycle zero. Pump the
-                // opposite arm with a bent elbow and fixed segment lengths.
-                var runningElbow=shoulder;
-                if(run>0 && !loaded)
-                {
-                    float swing=-s*Cos(2*PI*cycle);
-                    float upper=.57f*swing-.32f,forearm=upper+1.57f;
-                    runningElbow+=new Vector3(s*.024f,-.15f*Cos(upper),.15f*Sin(upper));
-                    var palm=runningElbow+new Vector3(-s*.018f,-.16f*Cos(forearm),.16f*Sin(forearm));
-                    hand=Vector3.Lerp(hand,palm,run);
-                }
                 if(side==1)
                 {
                     var raised=shoulder+new Vector3(.085f,.21f,.197f);
@@ -139,7 +128,6 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(!loaded) elbow=Vector3.Lerp(elbow,runningElbow,run);
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);

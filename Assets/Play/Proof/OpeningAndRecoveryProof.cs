@@ -1180,6 +1180,19 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckRunaStride(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            zoom=world.Size=1.65f;
+            for(int i=0;i<3;i++)
+            {
+                if(step<29) Steer(Vector2.right*(step<10 ? 21 : 36));
+                Advance(1f/60);
+            }
+            Shot($"Stride{step-3:00}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRunaPace(int step)
         {
             if(step<=2) return CheckMeadow(step);
