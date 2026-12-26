@@ -40,3 +40,8 @@ Runa SHALL have her own purse and personal relationships independent of the vill
 #### Scenario: Return tomorrow
 - **WHEN** a same-build checkpoint is restored during a visit, shift, care or mission
 - **THEN** progress and ownership persist without duplicate rewards and invalid state or a foreign build is rejected
+
+#### Scenario: An agreed share of supper
+- **WHEN** the player explicitly permits surplus fish after the hall opens and an unattended hungry Runa has no private portions
+- **THEN** she walks to the hall and uses one fresh fish only if more than one per villager remains available before serving herself
+- **AND** withdrawal of permission, return to personal control or depleted surplus prevents further use and the choice survives restore

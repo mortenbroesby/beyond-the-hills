@@ -3,3 +3,4 @@
 - [ ] 3. Check shift, purchase, barter, deferred errand, reward and both friendship outcomes.
 - [ ] 4. Integrate controls and save validation. Prove a return visit, recovery, ownership and consequences in the player.
 - [ ] 5. Verify simulation, ordinary starts, maps, OpenSpec and evidence. Record gaps.
+- [ ] 6. Check optional surplus fish at the hall, protected portions, revocation and resuming personal control.
