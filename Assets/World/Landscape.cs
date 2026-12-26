@@ -461,9 +461,32 @@ namespace Hills
 
         readonly List<float> cranks=new();
 
+        Mesh mountedMotor, beltWheel;
+        internal int VisibleMotors { get; private set; }
+
+        void FitMotor(Transform house)
+        {
+            if(!mountedMotor) mountedMotor=Keep(new BuildingModel().MillMotor());
+            if(!beltWheel) beltWheel=Keep(new BuildingModel().BeltWheel());
+            Draw("Copper motor",mountedMotor,solidSurface,house);
+            for(int i=0;i<2;i++)
+            {
+                var wheel=Draw(i==0 ? "Saw pulley" : "Motor pulley",beltWheel,solidSurface,house);
+                wheel.transform.localPosition=BuildingModel.SawDrive+Vector3.right*(i*BuildingModel.BeltLength);
+                props.Clear();
+                props.SetFloat("_PivotHeight",BuildingModel.SawDrive.y);
+                wheel.SetPropertyBlock(props);
+            }
+        }
+
         void RunMills(float dt)
         {
             if(dt<=0) return;
+            if(VisibleTurbines>0)
+            {
+                float angle=-dt*7.2f*town.WindPower;
+                for(int i=0;i<VisibleTurbines;i++) towers[i].Rotor.Rotate(0,0,angle);
+            }
             if(meadowWheel && town.MillRepaired) meadowWheel.Rotate(30*dt,0,0);
             for(int i=0;i<town.Sites.Count;i++)
             {
@@ -490,11 +513,17 @@ namespace Hills
                 if(!working) continue;
                 // Keep the crank phase per mill. It holds its last stroke between orders.
                 var blade=house.Find("Blade");
-                float phase=Repeat(cranks[i]+dt*2,1);
+                float speed=mill.Motor ? town.MotorSpeed(mill) : 1;
+                float phase=Repeat(cranks[i]+dt*2*speed,1);
+                if(speed>1)
+                {
+                    house.Find("Motor pulley").Rotate(0,0,dt*720*speed);
+                    house.Find("Saw pulley").Rotate(0,0,dt*720*speed);
+                }
                 cranks[i]=phase;
                 float stroke=Sin(phase*2*PI);
                 blade.localPosition=new Vector3(0,.965f+.123f*stroke,.04f);
-                if(!wheel) house.Find("Treadle").localRotation=Quaternion.Euler(12*stroke,0,0);
+                if(!wheel && speed<=1) house.Find("Treadle").localRotation=Quaternion.Euler(12*stroke,0,0);
             }
         }
 
@@ -502,6 +531,7 @@ namespace Hills
         {
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
+            VisibleMotors=0;
             while (houses.Count>town.Sites.Count)
             {
                 int last=houses.Count-1;
@@ -518,6 +548,11 @@ namespace Hills
                 int x=site.X,z=site.Z;
                 // Keep the full building kind above the delivery and field flags.
                 int key=stage | (site.Facing<<16) | ((int)site.Kind<<20);
+                if(site.Motor && site.Complete && site.Kind==Kind.Sawmill)
+                {
+                    key|=1<<5;
+                    VisibleMotors++;
+                }
                 if(i==0 && town.SquareOpen) key|=1<<25;
                 if(i==0 && town.VisitorWaiting) key|=(town.WaitingFace+1)<<26;
                 if(site.Furnished) key|=1<<18;
@@ -541,6 +576,7 @@ namespace Hills
                 houses[i]=town.SoloJourney ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                if(site.Motor && site.Complete && site.Kind==Kind.Sawmill) FitMotor(houses[i]);
                 if(site.Kind==Kind.School && site.Complete)
                 {
                     if(!lanternMesh) lanternMesh=Keep(new BuildingModel().StudyLantern());

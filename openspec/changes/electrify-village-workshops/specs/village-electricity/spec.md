@@ -115,3 +115,29 @@ The game SHALL let the player preview, place and recover individual poles and se
 #### Scenario: Inclusive span limits
 - **WHEN** a pole is eight tiles from another pole or six from a completed sawmill
 - **THEN** it is in range, using straight-line horizontal distance, and anything beyond the respective limit is out of range
+
+### Requirement: First working wind circuit
+The village SHALL allocate reproducible wind output only to active connected loads without multiplying speed bonuses or changing commodity yields.
+
+#### Scenario: Explicit wind equipment
+- **WHEN** a player uses the Village electrical tools to select a wind site or a completed sawmill
+- **THEN** the preview names the equipment and its cost before any change, and confirmation consumes only available public components and spare boards
+- **AND** a generator connects to one nearest pole within six tiles without joining independent networks, while the grain windmill remains separate
+
+#### Scenario: Supply follows work
+- **WHEN** a staffed motor has a log and wind in its own grid
+- **THEN** the generator rotor, motor and saw communicate the drive, a local readout reports generation, demand and supplied work, and output per cut stays unchanged
+- **AND** the faster existing drive wins if equally good or better, without drawing unnecessary power
+
+#### Scenario: Service interrupted
+- **WHEN** wind stops, the generator disappears or the network splits during a cut
+- **THEN** the remaining cut continues at ordinary speed and can regain assistance without recharging its inputs
+- **AND** a disconnected, idle, suspended or unstaffed motor consumes nothing
+
+#### Scenario: Reversible installation
+- **WHEN** a player recovers an idle installation with sufficient storage
+- **THEN** the paid parts return once, and restoring a valid checkpoint retains equipment, progress and wind while rejecting invalid overlaps
+
+#### Scenario: Room to turn
+- **WHEN** another turbine stands on the same row less than three tiles from the proposal
+- **THEN** the preview explains the blade clearance and the player cannot spend materials there

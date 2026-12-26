@@ -248,18 +248,19 @@ namespace Hills
         {
             bool removal=panel==Panel.Remove;
             var building=removal ? town.Sites[site] : null;
-            bool blocked=removal && (site==0 || building.HasBelongings);
+            bool blocked=removal && (site==0 || building.HasBelongings || building.Motor);
             string message=panel==Panel.StartOver && town?.StressTest==true ?
                 "Replace only the test save with a fresh village of 32 residents?" :
                 panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
                 !removal ? "Leave Beyond the Hills?" :
                 site==0 ? "The village hall is protected." :
+                building.Motor ? "Recover the motor in Motor · Grid before demolishing the sawmill." :
                 blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
                 RemovalSummary(building);
             var description=Caption(body,message,removal ? 17 : 19,"message");
             if(removal) description.style.height=194;
             var footer=Part(body,"footer");
-            if(blocked && site>0)
+            if(blocked && site>0 && !building.Motor)
                 DialogAction(footer,"Visit chest",()=>
                 {
                     if(!GuideForRecovery()) return;
@@ -277,7 +278,7 @@ namespace Hills
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
                 else if(panel==Panel.StartOver) Open(Panel.Journey);
-                else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.HasBelongings)
+                else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.Motor && !building.HasBelongings)
                 {
                     if(!building.Complete) town.Cancel(site);
                     else if(!town.Demolish(site)) Notice("Cannot demolish this workshop yet.");

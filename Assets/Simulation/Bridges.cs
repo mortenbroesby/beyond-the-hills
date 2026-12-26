@@ -66,6 +66,7 @@ namespace Hills
             if(!Narrow(z)) return "Choose a narrow, straight stretch";
             if(Bridges.Exists(row=>Math.Abs(row-z)<2)) return "Too close to a bridge";
             if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=2)) return "Move the pole off the deck";
+            if(Turbines.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=2)) return "Move the turbine off the deck";
             if(NearYard(z)) return "Leave one tile beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";

@@ -112,6 +112,7 @@ namespace Hills
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
+            if(motorPage && !Personal && SelectedSite?.Kind==Kind.Sawmill) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
@@ -460,6 +461,12 @@ namespace Hills
                 return;
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
+            if(s.Kind==Kind.Sawmill && !Personal)
+            {
+                SiteButton(MapCommand.Motor,x,y+200,155,s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
+                SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                return;
+            }
             SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");
             if(farm)
             {

@@ -125,7 +125,7 @@ namespace Hills
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }
-                if(!t.ValidSquare() || !t.ValidLanternDay() || !t.ValidInnGuests() || !t.ValidFriendships() || !t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidBench() || !t.ValidPoles() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidHall() || !t.ValidPickup() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
+                if(!t.ValidSquare() || !t.ValidLanternDay() || !t.ValidInnGuests() || !t.ValidFriendships() || !t.ValidHomes() || !t.ValidCrops() || !t.ValidFields() || !t.ValidBreadRoutes() || !t.ValidBuilders() || !t.ValidDismantling() || !t.ValidSalvage() || !t.ValidHauling() || !t.ValidForaging() || !t.ValidGardenWork() || !t.ValidEconomy() || !t.ValidStudy() || !t.ValidIndustry() || !t.ValidBench() || !t.ValidPoles() || !t.ValidPower() || !t.ValidTrades() || !t.ValidGroves() || !t.ValidJourney() || !t.ValidHall() || !t.ValidPickup() || !t.ValidContract() || !t.ValidRuin() || !t.ValidCave() || (t.Cave.Active && save.Overview)) return null;
                 return save;
             }
             catch(Exception) { return null; }
