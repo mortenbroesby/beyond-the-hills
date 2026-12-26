@@ -13,6 +13,9 @@ This guide starts with the valley you can play today. The last chapters describe
 ### River Meadow
 Runa brings an axe, one log and three grain. Find level ground near water and trees. Actions → Camp lets you light a fire or build a shelter. Both are optional.
 
+### Your first year
+When starting in Village, choose 14 days per season or a shorter first year with 7 days per season. From the second year, each season lasts 14 days.
+
 ### What difficulty changes
 In winter, crops grow at 75% speed on Easy and half speed on Normal. You arrive with the same supplies on either setting.
 
@@ -115,20 +118,33 @@ A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loa
 Once the hall has held four loaves, the bakery can make biscuits. Each batch uses two loaves for one biscuit. The recipe stays available when the bread runs low. Spending half of tonight’s bread on a trip for ore is a choice the village will feel.
 
 ### Welcome a neighbour to the village
-Each valley draws its neighbours from 64 people. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
+Build the square at the hall so guests have somewhere to meet you. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
 
 Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, a guest visits the square if there’s a spare bed and enough for supper.
 
-Select the hall and choose Welcome, or walk there as Runa and invite the guest in person. If supplies run short, you can replenish them before you invite anyone. Your new neighbour takes a vacant bed, joins the workforce and eats at the next supper. Look for their address in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you, up to 16 residents plus Runa. After a departure, a former neighbour can return.
+Select the hall in Village or walk there as Runa. Choose Meet to review the invitation, then Welcome to invite the guest. If supplies run short, you can replenish them before you invite anyone. Your new neighbour takes a vacant bed, joins the workforce and eats at the next supper. Look for their address in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you, up to 32 residents plus Runa. After a departure, a former neighbour can return.
 
 Eight cottages and eight loaves make room and supper for sixteen villagers. Runa keeps her own lodging. Use Next in Meals and homes or Skills and tools to find later arrivals.
 
 ### Where everyone sleeps
-Select a cottage to see who lives there. When a cottage opens, villagers without a bed move in. Taking down another house leaves their home unchanged. If a neighbour leaves, someone sleeping on the floor can take the spare bed.
+Select a home to see who lives there. When a home opens, villagers without a bed move in. Taking down another house leaves their home unchanged. If a neighbour leaves, someone sleeping on the floor can take the spare bed.
 
 Order a table and seats from the carpenter. When work is quiet, housemates can walk home together for a break before supper. Look for Resting together on their cottage.
 
-A turf cottage houses two on a 2×3 plot for one plank. A family cottage houses four on a 3×3 plot for two planks and one stone. The carpenter supplies tables and seats. To add beds, build another home. Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
+### Choosing a home for your neighbours
+A turf cottage houses two on a 2×3 plot for one plank. A family cottage houses four on a 3×3 plot for two planks and one stone.
+
+For six beds, choose between a timber longhouse on a 5×3 plot for three planks and one stone, or a loft house on a 3×3 plot for four planks and two stones. The longhouse keeps everyone on one floor. The loft house has three floors.
+
+### Growing families
+Open the square at the hall. In Village, choose Meals and homes → Families → Allow births. Two adults need a spare bed in their home. Feed everyone and keep two suppers in store for the larger village. Include a bed and food for an expected guest. After two secure dawns, a child arrives.
+
+If you pause births, the dawn count resets. Children already here still grow up after four nights with a bed and supper.
+
+### Keeping warm
+After the hall is built, choose Seasons → Winter fires → Start heating in Village. From autumn, haulers reserve shared logs for up to three nights. Check Readiness to see how long they will last. If you stop heating, workshops can use the reserved logs again.
+
+Food and shelter affect happiness and the pace of village work. A missed supper or missing bed can earn a warning at dawn. Even after three warnings there’s a day to help. A fed and housed villager clears their warnings the next dawn.
 
 ## Packs, trades and iron
 ### What travels with a person
@@ -179,7 +195,7 @@ For a direct visit, choose Village → More → Adventure map → Enter dungeon.
 
 The fourth rumour also leads to the troll cave. Steer as you do outdoors with the stick, WASD or arrows, or tap the floor. Inside buildings the same controls work around furniture. In the cave, step clear of the red circle or guard just before impact. Thrust during the counter window for double damage. Use G to guard and F to thrust. Pause freezes the fight and village together.
 
-Explore the winding galleries in either direction. Follow blue stones to the hidden spring and choose Drink to restore health and stamina. Gold marks the way to the treasure hall.
+Explore the winding galleries in either direction. Follow blue stones to the hidden spring and choose Drink if hurt to restore full health. Gold marks the way to the treasure hall.
 
 Each troll leaves two ore. On the side trails, avoid a spider’s venom by stepping out of the circle or guarding as it lands. Defeat a spider for 3 coins. You can bypass both spiders.
 
@@ -237,4 +253,4 @@ Imagine deciding in autumn whether the last cart of timber should go into anothe
 
 A future expedition might start with a sword forged in the village or bought at the trading post. Practice could improve Runa’s skills and discoveries could unlock recipes, routes and workshops. These are ideas for later caves.
 
-Seasons, those longer expeditions and knowledge passed between generations are part of the vision. A peaceful life close to home should remain as worthwhile as setting off into the hills.
+Longer expeditions and knowledge passed between generations are part of the vision. A peaceful life close to home should remain as worthwhile as setting off into the hills.

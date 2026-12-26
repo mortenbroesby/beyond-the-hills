@@ -2314,6 +2314,7 @@ namespace Hills
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),
+                "village-choices" => (0,11),
                 "pacing" => (0,9),
                 "hearth" => (0,10),
                 "meals" => (0,9),
@@ -2490,6 +2491,7 @@ namespace Hills
                 var action=scenario switch
                 {
                     "hall" => CheckHall(frame),
+                    "village-choices" => CheckVillageChoices(frame),
                     "pacing" => CheckPacing(frame),
                     "hearth" => CheckHearth(frame),
                     "meals" => CheckMeals(frame),

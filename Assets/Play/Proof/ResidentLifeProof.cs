@@ -109,6 +109,72 @@ namespace Hills
             }
         }
 
+        ProofAction CheckVillageChoices(int step)
+        {
+            switch(step)
+            {
+                case 1: return CheckPacing(1);
+                case 2:
+                    GuestAction("Start in Village");
+                    if(town.SeasonLength!=7 || temporary || !Save()) throw new Exception("Short first year");
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    Shot("BeforeSquare");
+                    break;
+                case 3:
+                    FourCottages(true);
+                    town.SetStock(Good.Bread,20);
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    if(town.FamilyTrial) throw new Exception("Unexpected automatic births");
+                    Shot("BirthsOff");
+                    break;
+                case 4:
+                    GuestAction("Allow births");
+                    if(!town.FamilyTrial) throw new Exception("Births not enabled");
+                    Shot("BirthsOn");
+                    break;
+                case 5:
+                    GuestAction("Pause births");
+                    if(town.FamilyTrial) throw new Exception("Births not paused");
+                    GuestAction("Back");
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("Readiness");
+                    break;
+                case 6:
+                    GuestAction("Winter fires");
+                    if(town.HeatingTrial) throw new Exception("Unexpected automatic heating");
+                    Shot("HeatingOff");
+                    break;
+                case 7:
+                    GuestAction("Start heating");
+                    if(!town.HeatingTrial) throw new Exception("Heating not enabled");
+                    Shot("HeatingOn");
+                    break;
+                case 8:
+                    GuestAction("Stop heating");
+                    if(town.HeatingTrial) throw new Exception("Heating not stopped");
+                    Map();
+                    OpenRoadmap();
+                    RefreshScreen();
+                    JumpToChapter(chapters.FindIndex(c=>c.title=="Choosing a home"));
+                    Shot("Guide");
+                    break;
+                case 9:
+                case 10:
+                case 11:
+                    string title=step==9 ? "Choosing a home for your neighbours" :
+                        step==10 ? "Growing families" : "Keeping warm";
+                    int line=paragraphs.FindIndex(p=>p.text==title);
+                    if(line<0) throw new Exception("Missing guide section "+title);
+                    readOffset=paragraphs[line].rect.y;
+                    Shot(step==9 ? "HomesGuide" : step==10 ? "FamilyGuide" : "HeatingGuide");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPacing(int step)
         {
             switch(step)
@@ -118,7 +184,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     Open(Panel.Setup);
                     GuestAction("I’ll build");
-                    GuestAction("7 · Short trial");
+                    GuestAction("7 · Short");
                     Shot("ShortYear");
                     break;
                 case 2:
@@ -551,7 +617,7 @@ namespace Hills
                     Back();
                     if(panel!=Panel.Daily || page!=ReadinessPage) throw new Exception("Back to readiness");
                     GuestAction("Winter fires");
-                    GuestAction("Start heating trial");
+                    GuestAction("Start heating");
                     if(!town.HeatingTrial || town.HeatTarget!=6) throw new Exception("Reserve");
                     Shot("Reserve");
                     break;
@@ -571,7 +637,7 @@ namespace Hills
                     Shot("Cold");
                     break;
                 case 4:
-                    GuestAction("Stop heating trial");
+                    GuestAction("Stop heating");
                     GuestAction("Seasons");
                     Back();
                     if(town.HeatingTrial || panel!=Panel.Daily || page!=0) throw new Exception("Stop reserve");
@@ -1056,7 +1122,7 @@ namespace Hills
                     Shot("Dawn");
                     break;
                 case 3:
-                    GuestAction("Stop family trial");
+                    GuestAction("Pause births");
                     Map();
                     Advance(16);
                     if(town.Children.Count!=0 || !town.VisitorWaiting) throw new Exception("Stopped growth");
@@ -1098,7 +1164,7 @@ namespace Hills
                     SelectSite(0,true);
                     PressOrder(MapCommand.Daily);
                     GuestAction("Families");
-                    GuestAction("Start family trial");
+                    GuestAction("Allow births");
                     if(!town.FamilyTrial || Personal || town.Tutorial!=Lesson.Off) throw new Exception("Start household trial");
                     Shot("FamilyRules");
                     break;
@@ -1132,7 +1198,7 @@ namespace Hills
                     GuideRuna();
                     Open(Panel.Daily);
                     GuestAction("Families");
-                    if(!Personal || !town.FamilyTrial || hitLayer.Q<ScreenAction>("Stop family trial")!=null)
+                    if(!Personal || !town.FamilyTrial || hitLayer.Q<ScreenAction>("Pause births")!=null)
                         throw new Exception("Runa cannot change household rules");
                     Shot("PersonalFamily");
                     break;
