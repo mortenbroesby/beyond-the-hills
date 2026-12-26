@@ -8,7 +8,7 @@ Shader "Valley/Meadow" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float4 _Routes_TexelSize, _InnGate;
+ float4 _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _MainTex, _Routes, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; float sea:TEXCOORD5; };
  v2f vert(appdata_full v){
@@ -135,6 +135,9 @@ Shader "Valley/Meadow" {
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }
+    float2 hearth=p-_CampLight.xy;
+    float pool=saturate(1-dot(hearth,hearth)*.59);
+    amber+=_CampLight.z*pool*pool*(.47+_Daylight.x);
     return float4(displayColor(saturate(daylight(land)+amber*float3(.22,.094,.015))),1);
  }
  ENDCG

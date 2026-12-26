@@ -21,29 +21,43 @@ namespace Hills
             return root;
         }
 
+        Material openFire,enclosedFire;
+        Mesh firePlane;
+        MeshRenderer fireCircle;
+
+        MeshRenderer DrawFire(Transform parent,bool open=false)
+        {
+            if(!firePlane)
+            {
+                firePlane=Keep(new Mesh { name="Fire and sparks" });
+                firePlane.vertices=new[] { new Vector3(-1,-.6f),new Vector3(-1,1.8f),
+                    new Vector3(1,1.8f),new Vector3(1,-.6f) };
+                firePlane.triangles=quad.triangles;
+                // Include the camera-facing rotation at the outdoor stop.
+                firePlane.bounds=new Bounds(Vector3.zero,Vector3.one*4);
+            }
+            return Draw(open ? "Campfire" : "Oven fire",firePlane,open ? openFire : enclosedFire,parent);
+        }
+
         void PrepareHearth()
         {
             hearth=Root("Runa's hearth",0,0);
             hearth.gameObject.SetActive(false);
-            kindling=Draw("Fire circle",Keep(new BuildingModel().FireCircle()),solidSurface,hearth).transform;
+            fireCircle=Draw("Fire circle",Keep(new BuildingModel().FireCircle()),solidSurface,hearth);
+            kindling=fireCircle.transform;
             standingPoles=Draw("Tent poles",Keep(new BuildingModel().ShelterPoles()),solidSurface,hearth).transform;
             standingPoles.localPosition=TentSpot;
             standingPoles.localScale=new Vector3(1,1,.92f);
-            var flames=Keep(new BuildingModel().RoomFire());
-            // The outdoor material treats this alpha range as self-lit even at dusk.
-            var dye=flames.colors;
-            for(int i=0;i<dye.Length;i++) dye[i].a=.2f;
-            flames.colors=dye;
-            blaze=Draw("Campfire",flames,solidSurface,kindling).transform;
-            blaze.localPosition=Vector3.up*.125f;
-            Draw("Cross flame",flames,solidSurface,blaze).transform.localRotation=Quaternion.Euler(0,90,0);
+            blaze=DrawFire(kindling,true).transform;
+            blaze.localPosition=Vector3.up*.121f;
+            blaze.localScale=new Vector3(.56f,.44f,.56f);
             var bag=Keep(new BuildingModel().GrainBag());
             rations=new Transform[Town.StartingGrain+Town.PartyGrain];
             for(int i=0;i<rations.Length;i++)
                 rations[i]=Draw("Grain",bag,solidSurface,hearth).transform;
         }
 
-        void ShowTrailStop(bool reduced)
+        void ShowTrailStop()
         {
             bool working=town.BuildingStop;
             if(!working && !town.HasStop)
@@ -51,6 +65,7 @@ namespace Hills
                 if(hearth && hearth.gameObject.activeSelf)
                 {
                     hearth.gameObject.SetActive(false);
+                    terrain.SetVector("_CampLight",Vector4.zero);
                     RefreshGroves();
                 }
                 return;
@@ -71,8 +86,12 @@ namespace Hills
             kindling.localPosition=new Vector3(home ? .69f : 0,0,-.114f);
             kindling.localScale=Vector3.one*(working ? Lerp(.46f,1,Clamp01(town.StopProgress*2)) : 1);
             blaze.gameObject.SetActive(lit);
-            float flicker=reduced ? 0 : .12f*Sin(13*clock)+.065f*Sin(21*clock);
-            blaze.localScale=new Vector3(.54f,.72f+flicker,.54f);
+            var source=kindling.position;
+            float warmth=lit ? 1+.09f*Sin(12*clock)+.055f*Sin(19*clock) : 0;
+            props.Clear();
+            props.SetFloat("_Firelight",warmth);
+            fireCircle.SetPropertyBlock(props);
+            terrain.SetVector("_CampLight",new Vector4(source.x,-source.z,warmth,0));
             for(int i=0;i<rations.Length;i++)
             {
                 rations[i].gameObject.SetActive(!working && i<town.CampGrain);
