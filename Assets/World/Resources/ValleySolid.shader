@@ -36,7 +36,6 @@ Shader "Valley/Solid" {
     return o;
  }
  float4 frag(Output i):SV_Target {
-    clip(tex2D(_Survey,i.root).r-.5);
     openView(i.position.xy,i.offset,i.bed,_Hall);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
@@ -61,6 +60,10 @@ Shader "Valley/Solid" {
         c=lerp(daylight(pane),float3(1,.77,.37),.24+.76*_Lamps);
     }
     else if(i.dye.a<.3) c=i.dye.rgb;
+    float survey=tex2D(_Survey,i.root).r;
+    clip(survey-.5);
+    float mist=1-smoothstep(.5,.69,survey);
+    c=lerp(c,daylight(float3(.53,.69,.68)),mist*(.94-.49*saturate(p.y*.4)));
     return float4(displayColor(c),1);
  }
  ENDCG

@@ -89,7 +89,7 @@ The following place and clothing notes describe the starting point for review.
 
 **Folklore.** Keep Nordic mythology playful and easy to overlook. A weathered boulder might blink while a porter passes. Keep these out of the way of routes, selection marks and stock. A sleeping stone need not promise a quest. [Decision 06](game-design.md#decision-06) governs when the extraordinary changes everyday work.
 
-**The edge of discovery · 26 December 2026.** The owner chose an opaque black boundary. Hide unknown ground completely, with no relief, vapour, weather or gradient. Keep the same edge at every zoom. Use the ground anchor for upright objects so a known tree retains its whole crown. Compare [daylight](captures/Discovery/Day.png), [wide](captures/Discovery/Wide.png) and [night](captures/Discovery/Night.png).
+**The edge of discovery · 26 December 2026.** Keep the original soft, drifting mist and the haze at the base of trees. Preserve the cloud shapes and colours through the first 3½ steps beyond discovery. Fade only the outer bank to pure black at eight steps so distant ridges and weather stay hidden. Use the ground anchor for upright objects so a known tree retains its whole crown. Compare [daylight](captures/Discovery/Day.png), [wide](captures/Discovery/Wide.png) and [night](captures/Discovery/Night.png).
 
 ## People
 
@@ -120,7 +120,7 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 Compare the [same clearing across the year](README.md#seasons-and-winter-stores). Keep firs evergreen under the snow and let birches turn gold. Apply snow to meadow and crowns while keeping paths and running water readable. [Rain](captures/Seasons/Rain.png) and [snow](captures/Seasons/SeasonSnow.png) stay outdoors. Preserve the seasonal palette with reduced motion.
 
-Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](captures/SkyClock/Sunset.png) and [night](captures/SkyClock/Night.png). Grade the explored landscape while keeping unknown ground black. Preserve warm windows, readable paths and villager silhouettes. Keep menus neutral and [rooms lit](captures/SkyClock/Room.png) so the clock conveys the outside time indoors.
+Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](captures/SkyClock/Sunset.png) and [night](captures/SkyClock/Night.png). Grade the explored landscape while keeping the distance beyond the mist black. Preserve warm windows, readable paths and villager silhouettes. Keep menus neutral and [rooms lit](captures/SkyClock/Room.png) so the clock conveys the outside time indoors.
 
 ## Building interiors
 
