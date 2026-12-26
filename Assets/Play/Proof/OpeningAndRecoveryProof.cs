@@ -433,7 +433,13 @@ namespace Hills
                     if(panel!=Panel.Construct || hitLayer.Q<ScreenAction>("Power grid")==null)
                         throw new Exception("Build and grid access");
                     break;
-                case 5: Shot("Build"); break;
+                case 5:
+                    var tray=BuildTray;
+                    if(tray.yMax>H || tray.xMax>W || (narrow ? tray.y<140 : tray.x<100) ||
+                        hitLayer.Q<ScreenAction>("Road")==null)
+                        throw new Exception("Retain a visible map beside construction");
+                    Shot("Build");
+                    break;
                 case 6:
                     BrowseBuildMenu();
                     RefreshScreen();

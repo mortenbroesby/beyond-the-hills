@@ -1,6 +1,6 @@
 # Beyond the Hills · Nordic art direction
 
-**Village toolbar · 26 December 2026.** The [four Village actions](captures/HybridFjord/Toolbar/Village.png) pair ivory labels with crossed tools, two villagers, a ledger and three brass dots. The [wide view](captures/HybridFjord/Toolbar/VillageWide.png) uses the same icons. Repeat each destination’s symbol in its header. Keep [Road in Build](captures/HybridFjord/Planning/Build.png) visible beside Power grid after founding.
+**Village toolbar · 26 December 2026.** The [four Village actions](captures/HybridFjord/Toolbar/Village.png) pair ivory labels with crossed tools, two villagers, a ledger and three brass dots. The [wide view](captures/HybridFjord/Toolbar/VillageWide.png) uses the same icons. Repeat each destination’s symbol in its header. Keep [Road in Build](captures/HybridFjord/Toolbox/390x844Build.png) visible beside Power grid after founding.
 
 **Solo trail · 26 December 2026.** On [arrival](captures/FreeTravel/Trail.png), show the sky and day phase with the journal and Settings. Leave the space below the clock clear. Keep the journal beside the toolbar [after founding](captures/FreeTravel/Wide.png). In the caves, keep [health](captures/FreeTravel/Threat.png) with the encounter name and the warning directly below. Pair a named destination with a verb beside the work tool. Group physical work in Actions and optional pursuits in the gold book. Let a nearby place offer an action, as [at the inn](captures/HybridFjord/TrailInn.png). Compare the [wide layout](captures/HybridFjord/Actions/Wide.png).
 
