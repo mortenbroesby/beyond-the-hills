@@ -48,8 +48,8 @@ namespace Hills
 
         void FieldOrders(Site farm,float x,float y)
         {
-            SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",!farm.SowBarley,size:16);
-            SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",farm.SowBarley,size:16);
+            SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",!farm.SowBarley,farm.Field.Length<Town.FieldLimit,16);
+            SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",farm.SowBarley,farm.Field.Length<Town.FieldLimit,16);
             SiteButton(MapCommand.Sow,x,y+147,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
             SiteButton(MapCommand.Planting,x+161,y+147,155,PolicyName(farm.Policy),size:16);
             SiteButton(MapCommand.Land,x,y+200,155,"Release land",false,farm.Extended,16);

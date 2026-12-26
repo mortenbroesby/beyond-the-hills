@@ -51,6 +51,10 @@ static class FieldOrderChecks
         shared.Workers[2].Task=Work.Rest;
         shared.Workers[2].SiteIndex=0;
         shared.GrainSeeds=0;
+        shared.Sites[2].X=-5;
+        shared.Tick(.05f);
+        Check(shared.Workers[3].Task!=Work.Harvest,"Distant barn cannot cover a resting harvester");
+        shared.Sites[2].X=0;
         shared.Tick(.05f);
         Check(shared.Workers[3].Task==Work.Harvest && shared.Workers[3].SiteIndex==1 &&
             shared.ValidFields(),"Neighbour helps the resting harvester");
@@ -66,7 +70,6 @@ static class FieldOrderChecks
         Check(t.SetPlanting(1,Planting.Once) && t.AssignHut(1,2) && t.AssignHut(1,3,true),"One round with a crew");
         Until(t,()=>farm.Beds[2]>0);
         Check(t.GrainSeeds==3 && !t.ClearField(1) && !farm.IsBarley(2),"Charge one seed on the field");
-        farm.SowBarley=true;
         Until(t,()=>farm.Beds[3]>0);
         Check(farm.IsBarley(3) && !farm.IsBarley(2) && farm.Beds[2]>=60,"Staggered crop change");
         Until(t,()=>t.Workers[3].Task==Work.CarrySheaf);
@@ -74,6 +77,8 @@ static class FieldOrderChecks
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         Town Copy()=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         var broken=Copy();
+        Check(!broken.Sites[1].Field[0].Barley && broken.Sites[1].Field[1].Barley && broken.ValidFields(),
+            "Each painted square keeps its own crop after recovery");
         broken.Sites[1].Field[0].X=99;
         Check(!broken.ValidFields(),"Reject corrupt bounds");
         var duplicate=Copy();

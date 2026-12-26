@@ -352,7 +352,7 @@ namespace Hills
             {
                 int barley=s.SowBarley ? 2 : 0;
                 foreach(var plot in s.Field) if(plot.Barley) barley++;
-                Heading($"Fields · {s.Beds.Length} plots",$"Next sowing · {s.Beds.Length-barley} wheat · {barley} barley\n"+
+                Heading($"Fields · {s.Beds.Length} plots",$"Wheat {s.Beds.Length-barley} · Barley {barley}\n"+
                     (s.Field.Length==Town.FieldLimit ? "All squares in use" : "Pick a crop to paint"),19);
                 FieldOrders(s,x,y);
                 return;

@@ -103,7 +103,7 @@ namespace Hills
                 case MapCommand.Barley: BeginPaint(s,true); break;
                 case MapCommand.Planting:
                     town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
-                    Notice(s.Policy==Planting.Once ? "One harvest per bed" :
+                    Notice(s.Policy==Planting.Once ? "One harvest per plot" :
                         s.Policy==Planting.Finish ? "Tend and harvest without sowing" : "Replant after harvest");
                     break;
                 case MapCommand.Land:
