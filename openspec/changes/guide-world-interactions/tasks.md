@@ -1,11 +1,11 @@
 - [x] 1. Check the current main, active owners and existing interaction journeys. Commit strict OpenSpec before implementation.
 - [x] 2. Present original Hybrid Fjord icons and record explicit owner approval in the session. Hold visual implementation pending approval.
-- [ ] 3. Prove and implement Runa’s anchored target choices, safe walking, resource and neighbour actions, and compact equipment. Compare a crowded doorway with a single target.
+- [x] 3. Prove and implement Runa’s anchored target choices, safe walking, resource and neighbour actions, and compact equipment. Compare a crowded doorway with a single target.
 - [x] 3a. Check the anchored stick at rest, drag and release before and after founding with the horizontal meter under the clock.
 - [x] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
 - [x] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
 - [x] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
-- [ ] 7. Check the integrated public start through independent living and early founding. Verify first harvest with hints off, phone portrait and landscape, compact and desktop, mouse and touch layouts, saved and foreign builds, and review actual captures. Record usability limits.
+- [x] 7. Check the integrated public start through independent living and early founding. Verify first harvest with hints off, phone portrait and landscape, compact and desktop, mouse and touch layouts, saved and foreign builds, and review actual captures. Record usability limits.
 - [ ] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
 
 Baseline at 1f8e3fe includes #245–250. Compare [the door](../../../captures/HybridFjord/Planning/Door.png), [Tools](../../../captures/HybridFjord/Drawers/Tools.png), [Build](../../../captures/HybridFjord/Planning/Build.png) and [research](../../../captures/HybridFjord/Planning/Path.png). The first question is whether players can distinguish immediate actions from destinations at phone scale.
@@ -15,7 +15,7 @@ The owner approved the Hybrid Fjord icon study in this thread after #251. Use th
 With six full slots, the equipment notice must also clear the clock group. Check the actual message after selecting the axe.
 
 
-### Doorway and movement review
+### Doorway and movement review before the no-energy trial
 
 Decision 27, after #252 and #253. Compare the [old gap](../../../captures/Stride/Arrival.png) and the numbered doorway above. Enter and Meet each take one tap from the hall. Choosing a portrait opens a conversation preview. Saying hello still needs its own press. Empty slots collapse while moving the axe to slot 5 preserves that slot's identity.
 
@@ -53,7 +53,7 @@ The mill now takes precedence over bank selection near its projected centre. The
 - [x] 3c. Check the separate journal and badge aligned outside the header before and after the hall, with movement, meter access, role change and adjacent buttons in compact, portrait, landscape and desktop captures.
 
 
-### Journal alignment
+### Journal alignment before the no-energy trial
 
 The resource choices merged in [#255](https://github.com/mortenbroesby/beyond-the-hills/pull/255) at 68cf153. In the [previous desktop layout](../../../captures/HybridFjord/Targets/1440x900FoundedRest.png) the book occupied an extra row below the speed control. Keep the journal as its own button with six logical units of space. The unread count belongs to the book.
 
@@ -108,5 +108,23 @@ The power-view fixture puts a log in a factory on the second line. One line prod
 
 The recovery scenario rejected the foreign build and recovered the current checkpoint and backup at 390×844 and 844×390. In the residents scenario all four bearings passed direct gathering, steering interruption without seed loss, planting and first harvest with lessons off in both windows. These use the existing settlement fixtures. The separate meadow and targets proofs exercise the public Runa journey. Tests, SimulationProperties and all five VillageLab checks passed.
 
-- [ ] 3d. Check direct neighbour selection against actual worker pixels, cancellation, safe ground and the existing workplace route on current main.
-- [ ] 7b. Capture the integrated journey after the #259 trial and compare it with prior doorway, journal, building, study and power evidence. Separate scripted checks from owner review.
+- [x] 3d. Check direct neighbour selection against actual worker pixels, cancellation, safe ground and the existing workplace route on current main.
+- [x] 7b. Capture the integrated journey after the #259 trial and compare it with prior doorway, journal, building, study and power evidence. Separate scripted checks from owner review.
+
+
+### Integrated interaction review
+
+The overlay and recovery replay merged in [#260](https://github.com/mortenbroesby/beyond-the-hills/pull/260) at 996d654 on top of the separate [energy trial](https://github.com/mortenbroesby/beyond-the-hills/pull/259). The earlier meter screenshots above describe those earlier builds. The trial leaves the clock clear and keeps the separate journal aligned with the toolbar. Open Journal → Runa’s day for care.
+
+| Mac window | Solo | At the doorway | After selecting Erik |
+| --- | --- | --- | --- |
+| 390x844 | [MeadowArrival](../../../captures/HybridFjord/Interaction/390x844MeadowArrival.png) | [NewVillage](../../../captures/HybridFjord/Interaction/390x844NewVillage.png) | [Picked](../../../captures/HybridFjord/Interaction/390x844Picked.png) |
+| 844x390 | [MeadowArrival](../../../captures/HybridFjord/Interaction/844x390MeadowArrival.png) | [NewVillage](../../../captures/HybridFjord/Interaction/844x390NewVillage.png) | [Picked](../../../captures/HybridFjord/Interaction/844x390Picked.png) |
+| 360x640 | [MeadowArrival](../../../captures/HybridFjord/Interaction/360x640MeadowArrival.png) | [NewVillage](../../../captures/HybridFjord/Interaction/360x640NewVillage.png) | [Picked](../../../captures/HybridFjord/Interaction/360x640Picked.png) |
+| 1440x900 | [MeadowArrival](../../../captures/HybridFjord/Interaction/1440x900MeadowArrival.png) | [NewVillage](../../../captures/HybridFjord/Interaction/1440x900NewVillage.png) | [Picked](../../../captures/HybridFjord/Interaction/1440x900Picked.png) |
+
+At the hall, Enter and Meet each open their destination in one press. From the world, tap a visible neighbour and choose View. Inspecting the profile leaves the player in control of speaking, walking over and suggesting a walk. Cancel returns to the available actions above Pack. A moving or sleeping neighbour can change which conversations are available. When two figures overlap, compare the selected name and portrait or use the nearby list. This needs human playtesting.
+
+Run ValleyBuild.Mac and the friends scenario at all four sizes. It taps Erik's rendered position, cancels and reopens, checks the profile without moving or greeting, then greets Marta separately. The public route starts with Runa, lives at a temporary fire and raises the hall by invitation. Recheck nearby, workplaces, dock, targets, planning and residents in both phone orientations. The nearby scenario opens the carpenter's workplace orders, returns to the door, enters and uses interior storage. Compare the earlier Build, mastery, school and power tables. The combined build after #259 also passed recovery, including a different-build rejection and backup restore.
+
+These are scripted screen-coordinate and UI submissions on the Mac player. The phone layouts use the touch stick in the friends and dock proofs. Physical mobile gestures, browser safe areas, assistive technology and player acceptance remain unverified. Keep this change active for owner review. Record final head checks and the merge in the delivery PR.
