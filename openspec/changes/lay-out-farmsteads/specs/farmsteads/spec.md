@@ -31,3 +31,7 @@ A new farmhouse SHALL begin with no starter crops and show its twelve-tile reach
 #### Scenario: Crew and recovery
 - **WHEN** the player changes the two-worker default or resumes interrupted jobs
 - **THEN** new work respects staffing, prepared soil persists and no plot, harvest or seed is duplicated
+#### Scenario: Circular boundary
+- **WHEN** painting around a rotated door or checking a neighbouring crew
+- **THEN** a square eight tiles along both axes is within reach, nine along both is outside, and exactly twelve straight is included
+- **AND** the guide shows a circular boundary in world space with grid cells selected by their centres

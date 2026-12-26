@@ -83,8 +83,11 @@ namespace Hills
                     MarkField(index,new CropSquare(farm.GateX+i*dx,farm.GateZ+j*dz));
         }
 
-        static bool WithinFarm(Site farm,int x,int z) =>
-            Math.Max(Math.Abs(farm.GateX-x),Math.Abs(farm.GateZ-z))<=FieldRange;
+        static bool WithinFarm(Site farm,int x,int z)
+        {
+            int dx=x-farm.GateX,dz=z-farm.GateZ;
+            return dx*dx+dz*dz<=FieldRange*FieldRange;
+        }
 
         string CheckField(Site farm,CropSquare[] squares,bool restore)
         {

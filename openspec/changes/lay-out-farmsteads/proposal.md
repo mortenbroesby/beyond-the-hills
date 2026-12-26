@@ -13,3 +13,6 @@ Village building controls, occupancy, farming, same-build checkpoints, procedura
 
 ## Owner follow-up
 Painting reserves grass for future work. Remove starter planting and the six-square quota. Let the village spend labour preparing any reachable square within a visible twelve-tile range. Keep prices and seed consumption unchanged.
+
+## Circular reach
+Replace the square reach with a twelve-tile radius around the door for painting and neighbour help.
