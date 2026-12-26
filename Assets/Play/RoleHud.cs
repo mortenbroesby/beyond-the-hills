@@ -59,8 +59,8 @@ namespace Hills
             if(Button(x+12,y+120,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
             if(Button(x+20+half,y+120,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
             Label(x+6,y+173,width-12,52,difficulty==Difficulty.Easy
-                ? "Low energy slows work.\nExhaustion causes no injury."
-                : "At zero energy Runa loses health.\nEat or rest to recover energy.",16,true,Cream);
+                ? "Gentler winters. Crops grow at 75%\nof their usual pace."
+                : "Colder winters. Crops grow at half\ntheir usual pace.",16,true,Cream);
             if(Button(x+12,y+244,90,"Back",size:16)) Back();
             if(Button(x+110,y+244,width-122,"Start as Runa",true))
             {
@@ -150,15 +150,14 @@ namespace Hills
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero)
             {
-                PersonalMeters();
                 var bar=MapControlBar;
                 if(narrow) JournalKey(bar.xMax-50,bar.yMax+6);
                 else JournalKey(bar.x-56,bar.center.y-24);
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {
-                    HudPanel(8,MeterBounds.yMax+4,244,43);
-                    Label(11,MeterBounds.yMax+4,238,42,hint,14,true,Gold);
+                    HudPanel(8,72,244,43);
+                    Label(11,72,238,42,hint,14,true,Gold);
                 }
             }
             WalkControls();

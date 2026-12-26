@@ -15,7 +15,7 @@ namespace Hills
         public int KitchenPay => Welcome==InnWelcome.Wages ? 4 : 3;
         public int StewLeft => StewDay==Day ? 2-Bowls : 2;
         public bool EddaFriend => EddaDays>=2 || EddaGiftDay>0;
-        public bool CanWorkKitchen => AtInn && CanExert && KitchenDay!=Day && KitchenTicks==0 &&
+        public bool CanWorkKitchen => AtInn && KitchenDay!=Day && KitchenTicks==0 &&
             DayTick<DaySeconds*20-240;
 
         public bool StartKitchen()
@@ -25,17 +25,16 @@ namespace Hills
             return true;
         }
 
-        bool StepKitchen()
+        void StepKitchen()
         {
-            if(KitchenTicks==0) return false;
-            if(!AtInn) { KitchenTicks=0; return false; }
+            if(KitchenTicks==0) return;
+            if(!AtInn) { KitchenTicks=0; return; }
             if(--KitchenTicks==0)
             {
                 Shifts++;
                 if(Welcome==InnWelcome.Wages) BonusShifts++;
                 KitchenDay=Day;
             }
-            return true;
         }
 
         public bool BuyStew(bool barter)

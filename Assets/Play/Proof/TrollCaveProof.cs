@@ -300,6 +300,7 @@ namespace Hills
                     music=true;
                     UpdateMusic(FadeSeconds,true,true);
                     if(playingDanger) throw new Exception("Quiet entrance");
+                    if(StickCentre!=new Vector2(70,H-70)) throw new Exception("Cave stick anchor");
                     Shot("CaveEntrance");
                     break;
                 case 566 when scenario=="warden-pass":

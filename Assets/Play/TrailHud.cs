@@ -92,7 +92,7 @@ namespace Hills
                     CloseTrail();
                     if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
                 }
-                if(Row(1,"Cut fir",town.CanExert ? "Walk to a fir and cut it" : "Eat or rest first",axe,ready && town.CanExert))
+                if(Row(1,"Cut fir","Walk to a fir and cut it",axe,ready))
                 {
                     CloseTrail();
                     Notice(town.ChopNearestFir());
@@ -163,7 +163,7 @@ namespace Hills
             float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
             HudPanel(x,y,238,162);
             string title=tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
-            string issue=tree==null ? null : !town.CanExert ? "Eat or rest first" :
+            string issue=tree==null ? null :
                 town.SpotIssue(tree.GX,tree.GZ,PlotKind.Fell) ??
                 (town.Workers[town.Controlled].Room(Good.Log)==0 ? "Pack full" : null);
             ActionIcon(x+8,y+7,42,tree==null ? MarkArt.Fish : MarkArt.Axe);
@@ -191,7 +191,7 @@ namespace Hills
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             if(WalkingMode) WalkControls();
-            if(ResourceActions()) { PersonalMeters(); return; }
+            if(ResourceActions()) return;
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
             float y=H-(busy ? 152 : 78);
@@ -213,7 +213,6 @@ namespace Hills
                 Label(left,y+10,span,36,runa.Status,19,true,Gold);
                 string warning=CareHint;
                 Label(left+4,y+41,span-8,40,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
-                PersonalMeters();
                 if(Button(left+10,y+88,span-20,"Stop fishing",size:16)) town.StopFishing();
                 return;
             }
@@ -230,7 +229,6 @@ namespace Hills
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
-            PersonalMeters();
             if(Button(W-100,y+8,90,"Actions",size:16,h:54))
             {
                 skyMenu=false;
@@ -294,8 +292,7 @@ namespace Hills
         void ConfirmStop(float x,float y,Vector2Int spot)
         {
             string issue=town.CampIssue(spot.x,spot.y);
-            if(!town.CanExert) issue="Tap the energy bar to rest first.";
-            else if(town.Timber==0) issue="Cut a fir first. You need one log.";
+            if(town.Timber==0) issue="Cut a fir first. You need one log.";
             Label(x,y+3,370,28,previewHome ? "Build a home · 1 log" : "Light a temporary fire · 1 log",19,true,Gold);
             Label(x,y+31,370,24,previewHome ? "A shelter unlocks an invitation to settle." : "Cook or sleep here. Packing leaves no claim.",15);
             Label(x+4,y+56,362,31,issue=="" ? siteNotes : issue,15,true,Cream);

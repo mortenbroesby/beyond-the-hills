@@ -199,7 +199,6 @@ namespace Hills
         {
             if (Depth > 0) return "Return to the surface first";
             if (Controlled < 0) return "Guide Runa first";
-            if(tool==PlotKind.Fell && !CanExert) return "Rest before cutting timber";
             Plot p = PlotAt(gx, gz);
             string reason = Obstacle(gx, gz, tool, p,crop);
             if (reason != null) return reason;

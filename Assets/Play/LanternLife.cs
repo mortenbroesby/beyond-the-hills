@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -9,78 +8,6 @@ namespace Hills
 
         string CareHint => town.KitchenTicks>0 ? $"Kitchen shift · {(town.KitchenTicks+19)/20}s left" :
                 town.Beacon==BeaconJob.Agreed && town.AtPost ? "Journal · Hang the lamp" : town.CareWarning;
-
-        sealed class HealthDrop : VisualElement
-        {
-            public HealthDrop()
-            {
-                generateVisualContent+=context=>
-                {
-                    var pen=context.painter2D;
-                    pen.fillColor=new Color32(246,102,90,255);
-                    pen.BeginPath();
-                    pen.MoveTo(new Vector2(10,1));
-                    pen.BezierCurveTo(new Vector2(8,5),new Vector2(3,9),new Vector2(3,13));
-                    pen.BezierCurveTo(new Vector2(3,21),new Vector2(17,21),new Vector2(17,13));
-                    pen.BezierCurveTo(new Vector2(17,9),new Vector2(12,5),new Vector2(10,1));
-                    pen.Fill();
-                    pen.strokeColor=Cream;
-                    pen.lineWidth=1.5f;
-                    pen.BeginPath();
-                    pen.MoveTo(new Vector2(6,12));
-                    pen.QuadraticCurveTo(new Vector2(6,15),new Vector2(8,16));
-                    pen.Stroke();
-                };
-            }
-        }
-
-        sealed class EnergyBolt : VisualElement
-        {
-            public EnergyBolt()
-            {
-                generateVisualContent+=context=>
-                {
-                    var pen=context.painter2D;
-                    pen.fillColor=new Color32(145,232,189,255);
-                    pen.BeginPath();
-                    pen.MoveTo(new Vector2(10,1));
-                    pen.LineTo(new Vector2(17,1));
-                    pen.LineTo(new Vector2(11,8));
-                    pen.LineTo(new Vector2(17,8));
-                    pen.LineTo(new Vector2(5,20));
-                    pen.LineTo(new Vector2(8,12));
-                    pen.LineTo(new Vector2(3,12));
-                    pen.ClosePath();
-                    pen.Fill();
-                };
-            }
-        }
-
-        // Logical coordinates already exclude browser safe-area insets.
-        Rect MeterBounds => new Rect(10,71,162,town.OutdoorDanger ? 72 : 44);
-
-        void PersonalMeters()
-        {
-            if(town.SoloJourney && skyMenu) return;
-            var bounds=MeterBounds;
-            float x=bounds.x,y=bounds.y;
-            HudPanel(x,y,bounds.width,bounds.height);
-            void Gauge(float top,float width,int value,Color colour)
-            {
-                Box(new Rect(x+32,top-2,width+4,16),Ink,8);
-                Box(new Rect(x+34,top,width,12),Moss,6);
-                if(value>0) Box(new Rect(x+34,top,width*value/100,12),colour,6);
-            }
-            Visual<EnergyBolt>(new Rect(x+8,y+12,20,20));
-            Gauge(y+16,60,town.Energy,town.LowEnergy ? Gold : new Color32(119,202,162,255));
-            Label(x+96,y+9,64,26,town.EnergyLevel,14,true,town.LowEnergy ? Gold : Cream);
-            if(town.OutdoorDanger)
-            {
-                Visual<HealthDrop>(new Rect(x+8,y+40,20,20));
-                Gauge(y+44,116,town.Health,new Color32(224,116,94,255));
-            }
-            if(ActionAt(bounds,"Runa’s day")) ShowInnPage(InnPage.Care);
-        }
 
         void LanternLife(float x,float y)
         {
@@ -95,28 +22,22 @@ namespace Hills
             {
                 case InnPage.Care:
                     Title($"Runa’s day    ·    {CoinCount(town.Purse)}");
-                    Lines($"Health {town.Health}    Energy {town.Energy} · {town.EnergyLevel}\n"+
-                        (town.RunaSheltered ? "Sheltered" : "Treat at a fire, hall or inn")+" · "+town.Mode+"\n"+
-                        (holding ? "Walk away to abandon the shift" : town.HallReady ? "Spare fish · Keep 1 per villager first" : string.IsNullOrEmpty(town.CareNotice) ? town.CareWarning : town.CareNotice));
-                    if(town.FoundedVillage && town.HallReady &&
-                        Button(x+10,y+216,172,town.ShareSurplusFish ? "Stop fish sharing" : "Allow spare fish",town.ShareSurplusFish,true,15))
-                        town.ToggleFishShare();
-                    if(Half(0,0,$"Oatcake ×{town.Snacks} · +{Town.SnackEnergy}",!holding && town.CanSnack)) town.EatSnack();
-                    if(Half(0,1,"Rest · 5s",!holding && town.CanRest) && town.RestRuna()) CloseTrail();
-                    if(Half(1,0,"Treat · 5s",!holding && town.CanTreat) && town.TreatRuna()) CloseTrail();
-                    if(Half(1,1,"Lantern Inn",!holding)) innPage=InnPage.Door;
-                    if(!town.HallReady && Half(2,0,town.GrilledFish>0 ? "Grilled fish · "+town.GrilledFish : "Porridge · "+town.Porridge,
-                        !holding && town.GrilledFish+town.Porridge>0 && town.CanArrangePack))
-                    {
-                        if(town.GrilledFish>0) town.EatFish();
-                        else town.EatPorridge();
-                    }
+                    Lines($"Health {town.Health} / 100   ·   {town.Mode}\n"+
+                        (town.RunaSheltered ? "Sheltered" : "Treat at a fire, hall or inn")+"\n"+
+                        (holding ? "Walk away to abandon the shift" : town.CareNotice));
+                    if(Half(0,0,$"Eat oatcake · {town.Snacks}",!holding && town.CanSnack)) town.EatSnack();
+                    if(Half(0,1,"Treat · 5s",!holding && town.CanTreat) && town.TreatRuna()) CloseTrail();
+                    if(Half(1,0,"Eat fish · "+town.GrilledFish,!holding && town.GrilledFish>0 && town.CanArrangePack))
+                        town.EatFish();
+                    if(Half(1,1,"Eat porridge · "+town.Porridge,!holding && town.Porridge>0 && town.CanArrangePack))
+                        town.EatPorridge();
+                    if(Button(x+10,y+217,350,"Lantern Inn",true,!holding,16)) innPage=InnPage.Door;
                     break;
                 case InnPage.Kitchen:
                     Title($"Edda’s kitchen    ·    {CoinCount(town.Purse)}");
-                    Lines($"Hot stew · {town.StewLeft} portions left today\nEnergy {town.Energy} · {town.EnergyLevel}    Meal +{Town.MealEnergy}\n"+
+                    Lines($"Hot stew · {town.StewLeft} portions left today\n"+
                         (holding ? "Finish the shift outside this menu." : town.KitchenDay==town.Day ? "Shift paid. Come back tomorrow." :
-                        !town.CanExert ? "Rest before working." : "Stay here until paid. Walking cancels."));
+                        "Stay here until paid. Walking cancels."));
                     if(Half(0,0,$"Stew · {CoinCount(town.StewPrice)}",!holding && town.Purse>=town.StewPrice && town.StewLeft>0)) town.BuyStew(false);
                     if(Half(0,1,"Trade grilled fish",!holding && town.GrilledFish>0 && town.StewLeft>0)) town.BuyStew(true);
                     if(Key(1,$"Cook · {(town.SlowWork ? 12 : 6)}s for {town.KitchenPay} coins",town.CanWorkKitchen && !paused) && town.StartKitchen())
