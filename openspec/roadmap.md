@@ -12,7 +12,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
-[Village electricity](changes/electrify-village-workshops/tasks.md) · [Quarry and hall bench](../README.md#village-copper-and-parts) supply wire and gears. A wind-powered saw, storage, fuel deliveries and a larger automated factory remain planned.
+[Village electricity](changes/electrify-village-workshops/tasks.md) · [Quarry and hall bench](../README.md#village-copper-and-parts) supply wire and gears. [Reversible poles](../README.md#power-poles) connect finished sawmills. A wind-powered saw, storage, fuel deliveries and a larger automated factory remain planned.
 
 [Exploration roadmap](adventure-roadmap.md) · [Three resident discoveries](changes/discover-valley-secrets/tasks.md) use the live valley, ordinary walking and private pack. The [cabin lantern](changes/carry-scouting-lantern/tasks.md) tests personal scouting. The [troll cave](changes/explore-troll-cave/tasks.md) adds an optional five-room expedition beneath the ruins.
 

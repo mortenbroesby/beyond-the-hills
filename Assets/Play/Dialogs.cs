@@ -79,7 +79,12 @@ namespace Hills
                 _=>7
             };
             Emblem(x+6,y+5,42,emblem);
-            Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
+            if(panel==Panel.Construct && town.HallReady)
+            {
+                Label(x+48,y,width-244,52,title,narrow?22:27,true,Gold);
+                if(Button(x+width-189,y+4,134,"Power poles",size:16)) { PoleMode(); return; }
+            }
+            else Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
             Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
