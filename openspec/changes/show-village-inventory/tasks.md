@@ -1,0 +1,3 @@
+- [ ] 1. Check ownership through transfer, private storage and consumption.
+- [ ] 2. Remove the strip, tap zones and automatic shortage notices. Keep Overview, housing and building context.
+- [ ] 3. Verify totals, availability, grouped supplies, daily comparisons and report navigation in both Mac phone layouts.
