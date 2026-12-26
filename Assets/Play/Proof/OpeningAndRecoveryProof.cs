@@ -29,7 +29,8 @@ namespace Hills
                     break;
                 case 2: Shot("CrowdSettings"); break;
                 case 3:
-                    SubmitButton(dialogRoot.Q<Button>("Load 32-resident test"));
+                    if(dialogRoot.Q<Button>("Load 32-resident test")!=null) throw new Exception("Public stress test");
+                    LoadCrowd(false);
                     if(saved==null || town.Villagers!=32 || !town.ValidHomes()) throw new Exception("Missing test save");
                     break;
                 case 5: Shot("CrowdMorning"); break;
@@ -635,11 +636,14 @@ namespace Hills
                     saved=null;
                     RefreshScreen();
                     Press("Play");
-                    Press("River Meadow");
+                    if(hitLayer.Q<ScreenAction>("Start as Runa")==null || hitLayer.Q<ScreenAction>("Hard")!=null ||
+                        hitLayer.Q<ScreenAction>("Start in Village")!=null) throw new Exception("Single journey opening");
+                    Press("Easy");
+                    Press("Normal");
                     Shot("MeadowChoice");
                     break;
                 case 2:
-                    Press("Explore as Runa · Alpha");
+                    Press("Start as Runa");
                     if(!Personal || !town.SeekingHome || town.Workers.Count!=1 || !Save())
                         throw new Exception("Expected a saveable, unclaimed meadow");
                     string current=saved.Build;
@@ -818,12 +822,19 @@ namespace Hills
                     break;
                 case 18:
                     Press("Back");
-                    ClearScene();
-                    Open(Panel.Setup);
+                    ReturnToTitle();
                     RefreshScreen();
-                    Press("I’ll build");
-                    Press("Start in Village");
-                    CheckVillageOpening(false);
+                    Press("New valley");
+                    break;
+                case 19:
+                    SubmitButton(dialogRoot.Q<Button>("Confirm"));
+                    RefreshScreen();
+                    if(panel!=Panel.Journey || saved==null || !saved.Town.HallReady)
+                        throw new Exception("Keep village until a new journey starts");
+                    Press("Easy");
+                    Press("Start as Runa");
+                    if(!Personal || !town.SeekingHome || town.Mode!=Difficulty.Easy || !saved.Town.SoloJourney)
+                        throw new Exception("Replacement must start alone as Runa");
                     break;
             }
             return ProofAction.Advance;
@@ -846,8 +857,9 @@ namespace Hills
                 case 3:
                     Back();
                     RefreshScreen();
-                    Press("Play");
-                    Press("River Meadow");
+                    chosenValley=Valley.Meadow;
+                    Open(Panel.Setup);
+                    RefreshScreen();
                     Shot("ValleySetup");
                     break;
                 case 4:

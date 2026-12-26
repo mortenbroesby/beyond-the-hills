@@ -185,7 +185,8 @@ namespace Hills
             if(GroupedPanel) return;
             if(panel==Panel.Cave) { CaveHud(); return; }
             if(panel==Panel.Room) { RoomHud(); return; }
-            if(panel==Panel.Maps) ChooseValley();
+            if(panel==Panel.Journey) JourneySetup();
+            else if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Setup) ValleySetup();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && panel==Panel.Map)
