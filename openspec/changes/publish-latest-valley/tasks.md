@@ -10,7 +10,9 @@
 
 ## Continuous delivery amendment
 
-- [ ] 4. Replay intervening pushes, invalid ancestry, unavailable history, mismatched packages and newer versions before changing the publication gates.
-- [ ] 5. Cache compatible Unity intermediates and check workflow syntax, trusted boundaries and cold builds.
-- [ ] 6. Verify gallery status on phone and desktop, including missing data. Update delivery guidance.
+- [x] 4. Replay intervening pushes, invalid ancestry, unavailable history, mismatched packages and newer versions before changing the publication gates.
+- [x] 5. Cache compatible Unity intermediates and check workflow syntax and trusted boundaries.
+- [x] 6. Verify gallery status on phone and desktop, including missing data. Update delivery guidance.
 - [ ] 7. Compare actual hosted cold and warm exports and confirm public version progression under normal pushes.
+
+Baseline release jobs 246, 247, 248 and 250 spent 8m09s, 8m43s, 10m41s and 10m57s building. Each skipped release after another merge. The offline test failed with the previous exact-tip check. `bash Tools/test-release-head.sh` now passes for a finished ancestor and rejects missing history, newer drafts, wrong packages and ordering failures. Actionlint checked the three delivery workflows. Chrome showed live 245, running 251 and waiting 252 at 390 and 1280 pixels. Failed manifest and API requests showed independent unavailable states. Hosted cache and delivery measurements require normal main pushes.
