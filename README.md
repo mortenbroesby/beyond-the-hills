@@ -273,7 +273,7 @@ Choose **Projects → Supplies**. If the sawmill has [no logs but a rack holds o
 
 **Still to send** excludes supplies delivered or on the road. [Paused sites](captures/Economy/PausedProject.png) keep their deliveries and stop competing for new ones. The projection assumes no new production. Workers still follow your priorities, so a shortage can delay a different site.
 
-The [mist](captures/Habitats.png) marks unexplored land. Distant ridges remain visible through the mist. Start with the area within 13 walking steps of the hall. As Runa, choose **Walk** and tap into the mist, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
+Unexplored land stays solid black in [daylight](captures/Discovery/Day.png) and [at night](captures/Discovery/Night.png). Start with the area within 13 walking steps of the hall. As Runa, choose **Walk** and tap beyond the known edge, or use the stick to scout. A slight push makes you stroll. Push farther to walk faster, change direction mid-step or release to stop. Steering takes over from a tapped route. Pinch to zoom without dismissing anyone. Every traveller uncovers a circle seven steps around each square they reach. The village remembers that ground even after everyone leaves. Panning and zooming reveal nothing. Scout the entire yard before building and the full route before laying a road.
 
 1. Order a woodcutter and sawmill for renewable planks. Add a quarry, farm, windmill and bakery. The last two need four stone in total. Workers choose jobs, move one load at a time and return products to the hall.
    Open **Staff** at a completed [windmill](captures/MillerStaff.png) or [bakery](captures/BakerStaff.png). Use the arrows and **Assign** to choose a neighbour, or **Automatic** to leave that job open. The current worker finishes the batch before a replacement starts. A named miller or baker rests at night unless on the night shift. The [bakery controls](captures/BakeryControls.png) still let you choose biscuits.
@@ -393,7 +393,7 @@ In **Stone Crown**, walk northwest toward the coast from the hall. The beach nea
 
 ### Follow a rumour
 
-Guide **Runa** and open **Tools → Rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring the mist on the starting side of the river. Walking reveals terrain. It never picks a reward.
+Guide **Runa** and open **Tools → Rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
 
 | What you find | What to do |
 | --- | --- |
