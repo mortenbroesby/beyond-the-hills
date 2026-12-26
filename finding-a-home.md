@@ -85,6 +85,10 @@ Three influences explain how the pieces fit together. *The Settlers* gives the p
 
 The [ordered tasks](openspec/changes/found-a-home-with-runa/tasks.md) own implementation evidence. [A life in the valley](valley-epic.md) covers the continuing relationship between personal play and village management. This plan adds no implementation authority to either.
 
+## Between shelter and village
+
+[A home before a village](openspec/changes/grow-a-meadow-homestead/proposal.md) proposes the missing stages. Improve a homestead alone, spend several days working and eating together as a household, then make an agreement with a second home to form a hamlet. The [first milestone](openspec/changes/grow-a-meadow-homestead/tasks.md) is three mornings with Runa, Marta and Erik. Players who prefer to raise the hall immediately keep that choice. This is planned work.
+
 ## Decisions still to make
 
 - **Starting supplies.** Test whether one log feels right for both journeys. The trial returns the frame when packing a shelter and burns the fuel used for a temporary stop.
