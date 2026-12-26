@@ -1,0 +1,3 @@
+- [ ] 1. Trace decorative scatter separately from real plants and discoveries.
+- [ ] 2. Add sparse, varied bushes on the Meadow journey while preserving occupancy and gameplay.
+- [ ] 3. Check portrait, landscape and distance views, strict validation and player evidence.
