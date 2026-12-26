@@ -128,6 +128,99 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
+        ProofAction CheckTargets(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            if(step>=9 && step<=21) return CheckMeadow(step-5);
+            void Tap(int x,int z)
+            {
+                world.Focus(x,z);
+                Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
+                RefreshScreen();
+            }
+            void Tree()
+            {
+                foreach(var t in town.Trees)
+                {
+                    if(!t.Ripe || town.SpotIssue(t.GX,t.GZ,PlotKind.Fell)!=null) continue;
+                    Tap(Town.Parent(t.GX),Town.Parent(t.GZ));
+                    if(resourceCell.HasValue && selectedTree==t && !town.HasTarget) return;
+                    throw new Exception("Map tap missed the fir");
+                }
+                throw new Exception("No available tree");
+            }
+            void Shore()
+            {
+                var w=town.Workers[town.Controlled];
+                for(int r=0;r<=14;r++)
+                for(int dz=-r;dz<=r;dz++)
+                for(int dx=-r;dx<=r;dx++)
+                {
+                    int x=Town.Parent(Town.Fine(w.X))+dx,z=Town.Parent(Town.Fine(w.Z))+dz;
+                    if(!town.FishingSpot(x,z) || Math.Abs(z-town.MillZ)<4 && Math.Abs(x-town.MillX)<5 || town.Sites.Exists(site=>
+                        Math.Abs(site.X-x)<=3 && Math.Abs(site.Z-z)<=3)) continue;
+                    Tap(x,z);
+                    if(!resourceCell.HasValue || selectedTree!=null || town.HasTarget)
+                        throw new Exception("Selecting a shore must not start fishing");
+                    return;
+                }
+                throw new Exception("No visible bank");
+            }
+            switch(step)
+            {
+                case 3: Tree(); Shot("Timber"); break;
+                case 4:
+                    GuestAction("Cancel");
+                    if(town.HasTarget || town.Timber!=1 || resourceCell.HasValue) throw new Exception("Cancel tree");
+                    Tree();
+                    GuestAction("Walk here");
+                    if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk safely");
+                    StartValley(saved);
+                    break;
+                case 5: Shore(); Shot("Shore"); break;
+                case 6:
+                    GuestAction("Fish nearby");
+                    if(town.Workers[town.Controlled].Task!=Work.Fishing) throw new Exception("Explicit fish");
+                    StartValley(saved);
+                    break;
+                case 7:
+                    Tree();
+                    var tree=selectedTree;
+                    GuestAction("Cut tree");
+                    if(!town.HasTarget || town.Tool!=PlotKind.Fell || town.TargetGX!=tree.GX ||
+                        town.TargetGZ!=tree.GZ || !town.PackHarvest) throw new Exception("Cut selected tree");
+                    break;
+                case 8:
+                    CheckMeadow(3);
+                    Tap(town.StopX,town.StopZ);
+                    if(trailPage!=TrailPage.Camp || town.InvitationSent) throw new Exception("Inspect camp");
+                    Back(); Back();
+                    break;
+                case 22:
+                    // The founding replay exhausts the original grove. Seed a mature managed fir.
+                    for(int z=-8;z<=8;z++)
+                    {
+                        int gx=Town.Fine(town.HallX-2),gz=Town.Fine(z);
+                        if(town.SpotIssue(gx,gz,PlotKind.Sapling)!=null) continue;
+                        town.Trees.Add(new Plot {GX=gx,GZ=gz,Kind=PlotKind.Sapling,Ripe=true,Growth=1});
+                        break;
+                    }
+                    StartValley(null,town);
+                    zoom=world.Size=UnityEngine.Mathf.Max(7,5/Aspect);
+                    Tree(); break;
+                case 23: Shot("FoundedTree"); break;
+                case 24:
+                    Back();
+                    if(town.HasTarget || resourceCell.HasValue) throw new Exception("Close tree");
+                    Shore(); Shot("FoundedShore"); break;
+                case 25:
+                    GuestAction("Walk here");
+                    if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk to shore");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckActionMenus(int step)
         {
             if(step<=2) return CheckMeadow(step);

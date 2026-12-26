@@ -160,7 +160,7 @@ namespace Hills
                 }
             }
             WalkControls();
-            HarvestShortcuts();
+            if(!ResourceActions()) HarvestShortcuts();
             if(Personal) QuickBar();
         }
     }

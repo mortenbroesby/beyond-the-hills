@@ -38,6 +38,7 @@ Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley i
 
 Runa starts alone with an axe, one log and three grain. Open [Actions](captures/HybridFjord/Actions/Actions.png) and choose [Camp](captures/HybridFjord/Actions/Camp.png) to compare stops or [Gather](captures/HybridFjord/Actions/Gather.png) to find supplies. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
+- Tap a [tree](captures/HybridFjord/Resources/390x844Timber.png) or a known bank when Runa is free. **Walk here** moves without working. **Cut tree** gathers timber from the marked tree. **Fish nearby** uses the nearest known fishing bank within reach. Tap your camp to return or use it.
 - **Actions → Camp → Campfire → Light fire** spends a log on a temporary stop. **Actions → Gather → Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Actions → Gather → Cut fir** to walk to a mature fir and replace your log.
 - **Actions → Camp → Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Marta’s letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
 
