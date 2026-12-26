@@ -29,3 +29,16 @@ The packaged Mac player ran the developer-only `homes` scenario in River Meadow.
 | Turf cottage · two beds | Family cottage · four beds |
 | --- | --- |
 | ![Turf room](Landscape/TurfRoom.png) | ![Family room](Landscape/FamilyRoom.png) |
+
+## Six-person homes
+
+The Mac player’s `large-homes` scenario builds and reloads the pair in River Meadow. Runa visits each veranda door and each loft floor. The proofs use the same prepared clearing as the cottages.
+
+| Timber longhouse | Loft house |
+| --- | --- |
+| ![Longhouse](Landscape/Longhouse0.png) | ![Loft stairs](Landscape/Loft3.png) |
+| ![Three entrances](Landscape/VerandaRoom.png) | ![Top floor](Landscape/Level2.png) |
+
+| Both homes | Upstairs |
+| --- | --- |
+| ![Both plans](Portrait/Pair0.png) | ![Middle floor](Portrait/Level1.png) |

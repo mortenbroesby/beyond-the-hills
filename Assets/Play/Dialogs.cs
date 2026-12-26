@@ -212,7 +212,7 @@ namespace Hills
         // A bridge uses a river crossing preview instead of a building yard.
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Forager,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.FamilyCottage,Kind.School,Kind.Kiln,Kind.Blacksmith,
+            Kind.Bakery,Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse,Kind.School,Kind.Kiln,Kind.Blacksmith,
             Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
         };
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;

@@ -26,3 +26,7 @@ Runa keeps the solo opening. Only a confirmed hall releases five planks and thre
 Retain the two-bed planning role as the turf cottage. The family cottage has a separate bill and always houses four. Neither permits a bunk order. The carpenter still delivers tables and seats and recovered sets remain useful furniture. Households, heat, family growth, Runa’s visits and chests use the actual dwelling. Manual planning can select either. The automatic first-home plan uses turf so one renewable plank still provides shelter.
 
 Use one original mesh per house across preview, portraits, gameplay and close views. Follow the owner sheet for the red low sod roof, exposed chimney and the taller pitched family roof with dormers. Keep the entrance aligned with the walkable gate, including the offset on the even-width turf site. Fit usable floor space and bed count to each plan. Keep the same-build checkpoint contract.
+
+## Six-person homes
+
+The owner approved the milestone 2 captures in this session. Keep the centre delivery gate and provide two additional entrances across the timber veranda. Rotate all three with the plot. Give the longhouse a wide shared room. Give the blue-green loft an external stair and three selectable floors with two beds apiece. Keep one household per building and distinct storage locations. Keep the affordable turf plan for Liv. Use the same staged models in the world and building cards.
