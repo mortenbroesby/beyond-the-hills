@@ -16,7 +16,7 @@ static class CopperSupplyChecks
             if(done()) return;
             t.Tick(.05f);
         }
-        throw new Exception($"Bench {t.Bench} {t.BenchStatus} · "+string.Join(", ",t.Sites.Select(s=>s.Status)));
+        throw new Exception($"Bench {t.Bench} {t.BenchStatus} · "+string.Join(", ",t.Sites.Select(s=>s.Status))+" · "+string.Join(", ",t.Workers.Select(w=>w.Status))+" · "+t.Day+" day "+t.Available(Good.Plank)+" planks");
     }
 
     public static void Run()
@@ -67,6 +67,27 @@ static class CopperSupplyChecks
         pit.StockTarget=0;
         mine.Tick(10);
         Check(mine.Available(Good.Copper)==2 && mine.Veins[0]==0,"No copper regenerated");
+        var founded=CommunityChecks.Arrived();
+        Check(founded.FoundVillage(false),"Found the first village");
+        founded.ReleaseControl();
+        Wait(founded,()=>founded.HallReady);
+        Check(founded.Place(Kind.Woodcutter,-17,0) && founded.Place(Kind.Sawmill,-7,0),"Timber near the new hall");
+        Wait(founded,()=>founded.SparePlanks>=2 && founded.Sites[2].Complete);
+        Check(founded.Place(Kind.Quarry,-12,-5),"Founders place quarry");
+        founded.Prioritize(3);
+        Wait(founded,()=>founded.Sites[3].Complete);
+        Check(founded.SetCopper(founded.Sites[3],true),"Founders mine copper");
+        founded.Priority=3;
+        Wait(founded,()=>founded.Available(Good.Copper)==2);
+        founded.SetCopper(founded.Sites[3],false);
+        founded.Priority=0;
+        foreach(var part in new[]{HandBatch.Ingot,HandBatch.Wire,HandBatch.Gear})
+        {
+            Check(founded.OrderBench(part),"Founders order "+part);
+            Wait(founded,()=>founded.Bench==HandBatch.None);
+        }
+        Check(founded.Wire==4 && founded.Gears==1 && founded.Controlled<0,"Founders supply parts in Village");
+
         foreach(var map in Enum.GetValues<Valley>())
         {
             var t=Town.NewSettlement(0,map,Difficulty.Easy);

@@ -74,3 +74,14 @@ Village orders SHALL preserve the shared first seam, public reserves and existin
 #### Scenario: Follow the load
 - **WHEN** a quarry worker carries copper to public storage
 - **THEN** a solid copper-bearing rock is visible in the worker's hands at all four bearings and the public count increases only after delivery
+
+### Requirement: Inspectable hall materials
+The bench SHALL pair physical models of copper ore, ingot, wire and wooden gear with public quantities and visible recipe costs.
+
+#### Scenario: An empty shelf and a full shelf
+- **WHEN** a resident enters the hall and public material counts change
+- **THEN** each stocked material has one representative model on the shelf, empty positions clear, and no goods or floor cells are spent
+
+#### Scenario: Phone and high density inspection
+- **WHEN** the player opens the bench at phone size or on a high density display
+- **THEN** all four materials have separate detailed portraits, readable quantities and accessible orders without covering the dismissal control

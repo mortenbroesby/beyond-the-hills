@@ -22,3 +22,4 @@
 
 - [ ] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
 - [ ] 1.4 Verify copper cargo and tool visibility on the worker from four bearings.
+- [ ] 1.5 Inspect material models, live hall shelf, high-density portraits and compact orders. Exercise both orientations and the River Meadow founding route.
