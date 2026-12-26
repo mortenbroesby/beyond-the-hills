@@ -76,7 +76,7 @@ namespace Hills
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
-                bool loaded,float strike,float tend,float lift,float height)
+                bool loaded,float strike,float tend,float lift,float height,float run)
             {
                 var frames=pattern.Frames;
                 int steps=frames.Length-1;
@@ -87,10 +87,13 @@ namespace Hills
                 var idle=frames[0];
                 for(int j=0;j<4;j++)
                     arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
-                float reach=loaded ? 1 : Max(strike,tend);
+                float reach=loaded ? 1 : Max(run,Max(strike,tend));
                 for(int i=0;i<posed.Length;i++)
                 {
                     var p=Vector3.Lerp(idle[i],Vector3.Lerp(a[i],b[i],phase-frame),weight);
+                    // Lift the swinging boot while keeping the supporting foot planted.
+                    if(run>0 && idle[i].y<.45f)
+                        p.y+=Max(0,p.y-idle[i].y)*run*InverseLerp(.45f,.12f,idle[i].y)*.8f;
                     float arm=pattern.Arms[i];
                     // Bend the upper body over the work, leaving feet planted.
                     float bend=Max(Abs(arm)>.1f ? 1 : 0,InverseLerp(.28f,.61f,p.y));

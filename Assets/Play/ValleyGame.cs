@@ -510,7 +510,9 @@ namespace Hills
             AdvanceSession(seconds);
             // Preserve the bakery unlock's priority over a save notice.
             if(changes.RecipeUnlocked) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
-            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident);
+            bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
+            bool trackStep=world.TrackSteering(steeringRuna);
+            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep);
         }
 
         // Keep identities, not worker indices, across a possible departure.
@@ -605,7 +607,7 @@ namespace Hills
             if(changes.ParcelExpired) Notice("Parcel expired · A new notice is up");
         }
 
-        void UpdatePresentation(float dt,float elapsed,bool followResident)
+        void UpdatePresentation(float dt,float elapsed,bool followResident,bool trackStep=false)
         {
             float blend=reduced ? 1 : 1-Exp(-elapsed*12);
             world.Size=Lerp(world.Size,zoom,blend);
@@ -624,11 +626,15 @@ namespace Hills
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }
+            if(trackStep) framingResident=true;
+            Vector2? beforeStep=null;
             if(!Personal || dragging || site>=0 || follow>=0 || gardenCell.HasValue) framingResident=false;
             if((framingResident || followResident) && !dragging && site<0 && follow<0 && !gardenCell.HasValue)
             {
                 var walker=town.Workers[town.Controlled];
-                var goal=world.Feet(walker)+Headroom;
+                var feet=world.Feet(walker);
+                if(trackStep) beforeStep=feet;
+                var goal=feet+Headroom;
                 var next=Vector2.Lerp(world.Centre,goal,blend);
                 if((next-goal).sqrMagnitude<.0001f) framingResident=false;
                 world.Focus(next.x,next.y);
@@ -637,6 +643,13 @@ namespace Hills
             BeginRefreshSample();
             world.Refresh(paused ? 0 : dt,reduced);
             EndRefreshSample();
+            // Track the exact rendered displacement, including the release frame.
+            // Only the initial offset from a panned camera needs easing.
+            if(beforeStep.HasValue)
+            {
+                var point=world.Centre+(world.Feet(town.Workers[town.Controlled])-beforeStep.Value);
+                world.Focus(point.x,point.y);
+            }
             if(panel==Panel.Room) AdvanceRoom(dt);
             if(panel==Panel.Cave)
             {
@@ -650,7 +663,7 @@ namespace Hills
         float pinchSpan;
         Vector2 thumb;
         Vector2 StickCentre => new Vector2(76,panel==Panel.Room ? H-167 :
-            town.OpenMeadow && town.GuidingHero ? MeterBounds.y-67 : H-(narrow ? 142 : 88));
+            town.OpenMeadow && town.GuidingHero ? H-(town.SoloJourney || !narrow ? 175 : 247) : H-(narrow ? 142 : 88));
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||

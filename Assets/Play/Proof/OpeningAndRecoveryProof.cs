@@ -226,7 +226,7 @@ namespace Hills
                     town.Energy=20;
                     town.Health=72;
                     break;
-                case 4: Shot("Low"); break;
+                case 4: CheckDock(); Shot("Low"); break;
                 case 5: Press("Runa’s day"); break;
                 case 6: Shot("Care"); break;
                 case 7:
@@ -673,7 +673,7 @@ namespace Hills
         {
             RefreshScreen();
             var meter=MeterBounds;
-            if(meter.x>12 || meter.yMax<H-(town.SoloJourney || !narrow ? 12 : 85) ||
+            if(meter.x>12 || meter.y<66 || meter.y>80 || meter.width<=meter.height ||
                 meter.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)) ||
                 hitLayer.Q<ScreenAction>("Runa’s day")==null)
                 throw new Exception("Anchor energy outside movement controls");
@@ -1070,12 +1070,32 @@ namespace Hills
             switch(step)
             {
                 case 3:
-                    Steer(Vector2.right*36);
-                    CheckDistance(5,1);
-                    break;
+                    zoom=world.Size=2.4f;
+                    for(int frame=0;frame<16;frame++)
+                    {
+                        Steer(Vector2.right*36);
+                        Advance(1f/60);
+                    }
+                    if(Mathf.Abs(Vector2.Distance(here,new Vector2(runa.X,runa.Z))-1.1f)>.002f)
+                        throw new Exception("Full stick pace");
+                    Shot("Run");
+                    return ProofAction.Hold;
                 case 4:
+                    // Release between ticks, then compare visible feet and camera.
+                    Advance(.001f);
+                    var stopped=world.Feet(runa);
+                    for(int frame=0;frame<32;frame++) Advance(1f/60);
+                    if(Vector2.Distance(stopped,world.Feet(runa))>.001f ||
+                        Vector2.Distance(world.Centre,stopped+Headroom)>.01f)
+                        throw new Exception("Stop and keep Runa framed");
+                    dragging=true;
+                    world.Focus(2,1);
+                    Advance(.05f);
+                    dragging=false;
+                    Advance(.05f);
+                    if(world.Centre!=new Vector2(2,1)) throw new Exception("Follow fought a pan");
                     KeyboardStep(Vector2.left,false);
-                    CheckDistance(5,1);
+                    CheckDistance(5,1.1f);
                     break;
                 case 5:
                     KeyboardStep(Vector2.left,true);

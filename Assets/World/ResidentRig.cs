@@ -17,7 +17,7 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -76,9 +76,10 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0)
         {
-            var pose=(cycle,weight,cargo,strike,tend,lift);
+            run*=weight;
+            var pose=(cycle,weight,cargo,strike,tend,lift,run);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -88,7 +89,7 @@ namespace Hills
             var shift=new Vector3(.018f*wave,rise-.166f*tend,-.046f*tend);
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((loaded ? 7 : 0)+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
+                Quaternion.Euler((loaded ? 7 : 0)+run*10+strike*16+46*tend,loaded ? 0 : wave*8,0))*Matrix4x4.Translate(-pivot);
             joints[(int)Bone.Coat]=torso;
             var gaze=Quaternion.Euler(strike*12-6+52*tend,wave*3,0);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
@@ -119,6 +120,17 @@ namespace Hills
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
+                // The traveller's left boot is behind at cycle zero. Pump the
+                // opposite arm with a bent elbow and fixed segment lengths.
+                var runningElbow=shoulder;
+                if(run>0 && !loaded)
+                {
+                    float swing=-s*Cos(2*PI*cycle);
+                    float upper=.57f*swing-.32f,forearm=upper+1.57f;
+                    runningElbow+=new Vector3(s*.024f,-.15f*Cos(upper),.15f*Sin(upper));
+                    var palm=runningElbow+new Vector3(-s*.018f,-.16f*Cos(forearm),.16f*Sin(forearm));
+                    hand=Vector3.Lerp(hand,palm,run);
+                }
                 if(side==1)
                 {
                     var raised=shoulder+new Vector3(.085f,.21f,.197f);
@@ -127,13 +139,14 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
+                if(!loaded) elbow=Vector3.Lerp(elbow,runningElbow,run);
                 Limb(arm,shoulder,elbow);
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);
             }
             if(traveller!=null)
             {
-                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature);
+                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature,run);
                 return;
             }
             PoseSkin(torso,gaze);

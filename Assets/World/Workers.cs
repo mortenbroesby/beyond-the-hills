@@ -152,7 +152,7 @@ namespace Hills
             public bool Positioned;
             public ResidentRig Model;
             public Vector3 Heading=Vector3.back;
-            public float Cycle, Weight;
+            public float Cycle, Weight, Run;
         }
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,freightCrate;
@@ -316,10 +316,29 @@ namespace Hills
             return StepPoint(w);
         }
 
+        bool drivingRuna, brakingRuna;
+
+        internal bool TrackSteering(bool driving)
+        {
+            if(!town.GuidingHero || !town.RunningPace(town.Workers[town.Controlled]))
+            {
+                drivingRuna=brakingRuna=false;
+                return false;
+            }
+            // Keep the last authoritative foot position until a neutral tick
+            // has replaced the old interpolation pair. Leave tap routes alone.
+            var w=town.Workers[town.Controlled];
+            brakingRuna=!driving && !town.HasTarget && w.Steps==0 &&
+                (drivingRuna || brakingRuna && (w.PreviousFootX!=w.FootX || w.PreviousFootZ!=w.FootZ));
+            drivingRuna=driving;
+            return drivingRuna || brakingRuna;
+        }
+
         Vector2 StepPoint(Worker w)
         {
             var current=new Vector2(w.FootX,w.FootZ);
-            if (!w.HasPreviousFoot) return current;
+            if (!w.HasPreviousFoot || (brakingRuna && w.Adventurer))
+                return current;
             return Vector2.Lerp(new Vector2(w.PreviousFootX,w.PreviousFootZ),current,(float)town.Fraction);
         }
 
@@ -343,7 +362,7 @@ namespace Hills
         // Match short movements to distance, but keep the cadence relaxed when
         // gate spacing or fast-forward cover more ground.
         internal static float WalkCycle(float distance,float seconds,bool stroll,bool running=false) =>
-            Min(distance/1.5f,seconds*(running ? 1.7f : stroll ? .8f : .95f));
+            Min(distance/1.5f,seconds*(running ? 1.87f : stroll ? .8f : .95f));
 
         partial void CountResidentPose();
 
@@ -396,7 +415,8 @@ namespace Hills
                     pos=new Vector2(town.InnX+.39f,town.InnZ+1.39f);
                     actor.Heading=new Vector3(1.09f,0,.46f).normalized;
                 }
-                if(!w.HasPreviousFoot) actor.Velocity=Vector2.zero;
+                bool direct=w.Adventurer && (drivingRuna || brakingRuna);
+                if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 var stride=pos-actor.Previous;
                 if (actor.Positioned && stride.sqrMagnitude>.0000001f)
@@ -416,6 +436,9 @@ namespace Hills
                     if(actor.Weight==0) actor.Cycle=0;
                     else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
                 }
+                float run=town.RunningPace(w) && !reduced && delta>0 ?
+                    InverseLerp(.125f,.19f,stride.magnitude/(20*delta)) : 0;
+                actor.Run=MoveTowards(actor.Run,run,delta*9);
                 if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+stride.magnitude*Rad2Deg/.18f,360);
                 actor.Previous=pos;
 
@@ -512,7 +535,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift);
+                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run);
                 }
                 var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);

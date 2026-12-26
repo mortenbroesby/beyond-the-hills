@@ -122,6 +122,7 @@ namespace Hills
                         (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                         w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
                         (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && w.Task!=Work.CarrySheaf && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
+                        w.RunRemainder<0 || w.RunRemainder>=11 ||
                         w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
                         w.Path.Exists(c=>c<0||c>=Town.Cells)) return null;
                 }

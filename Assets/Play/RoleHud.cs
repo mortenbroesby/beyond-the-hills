@@ -155,8 +155,8 @@ namespace Hills
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {
-                    HudPanel(8,70,244,43);
-                    Label(11,70,238,42,hint,14,true,Gold);
+                    HudPanel(8,MeterBounds.yMax+4,244,43);
+                    Label(11,MeterBounds.yMax+4,238,42,hint,14,true,Gold);
                 }
             }
             WalkControls();
