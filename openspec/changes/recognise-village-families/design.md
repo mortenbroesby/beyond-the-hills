@@ -5,3 +5,7 @@ Keep the original painted speakers. Use original equal-cell illustrated sheets, 
 ## Childhood
 
 Derive child figures from the existing child and home, with younger proportions, clothing, quiet play, movement preferences and a safe ground-floor position inside. Use the existing day clock. No path reservations, colliders, work, new save data or adult commands. Hide the figure without a home. Remove stale figures on maturity, reallocation or reload. Preserve opt-in growth and the four fed nights rule. Compare actual player captures before merging. Leave owner acceptance open.
+
+## Miller verification
+
+The current founding flow returns the shelter log. The millstory replay failed at Walk to woodcutter because the shortcut appears only with no log. Exercise both personal and yard supply to verify the miller art in context. Use the existing hall transfer in the yard replay and check consumption without changing the simulation.

@@ -24,3 +24,7 @@ The game SHALL show housed children without introducing workers or changing grow
 - **WHEN** a child is restored, loses housing or reaches working age
 - **THEN** their representation follows the current home and disappears without housing or on maturity
 - **AND** only the existing simulation can turn them into one working adult with the same identity
+
+#### Scenario: Meet Nils with either timber source
+- **WHEN** Runa takes a letter to Nils and repairs his mill using a packed log or a log from the yard
+- **THEN** the conversation uses the miller illustration and the repair spends exactly one log on either route
