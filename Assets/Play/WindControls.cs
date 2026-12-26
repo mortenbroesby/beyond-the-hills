@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -9,36 +10,147 @@ namespace Hills
         string WindReport => town.WindPower switch { 0=>"Calm",10=>"Breeze",_=>"Strong wind" };
         string PartsStock => $"Planks {town.SparePlanks}   ·   Gears {town.Gears}   ·   Wire {town.Wire}";
 
+        sealed class WindMark : VisualElement
+        {
+            public WindMark()
+            {
+                generateVisualContent+=context=>
+                {
+                    var p=context.painter2D;
+                    p.strokeColor=Gold;
+                    p.lineWidth=4;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(22,18));
+                    p.LineTo(new Vector2(22,41));
+                    p.Stroke();
+                    p.fillColor=Cream;
+                    for(int i=0;i<3;i++)
+                    {
+                        float a=i*2*Mathf.PI/3;
+                        var v=new Vector2(Mathf.Sin(a),-Mathf.Cos(a));
+                        var hub=new Vector2(22,20);
+                        p.BeginPath();
+                        p.MoveTo(hub);
+                        p.LineTo(hub+v*20);
+                        p.LineTo(hub+v*8+new Vector2(-v.y,v.x)*6);
+                        p.ClosePath();
+                        p.Fill();
+                    }
+                };
+            }
+        }
+
+        void PoleMark(float x,float y)
+        {
+            Box(new Rect(x+20,y+3,5,39),Gold,2);
+            for(int i=0;i<2;i++)
+            {
+                float top=y+10+12*i;
+                Box(new Rect(x+4,top,36,4),Gold,2);
+                Box(new Rect(x+7,top-5,6,6),Cream,2);
+                Box(new Rect(x+31,top-5,6,6),Cream,2);
+            }
+        }
+
+        int gridIndex;
         void PowerMenu(float x,float y,float width)
         {
-            Label(x,y,width,29,WindReport+" · "+town.WindPower+" power per turbine",17,true,Gold);
-            Label(x,y+30,width,25,PartsStock,16);
-            float half=(width-12)/2;
-            if(Button(x+3,y+62,half,"Power poles",size:17)) { PoleMode(); return; }
-            if(Button(x+9+half,y+62,half,"Wind turbine",size:17))
+            float tab=(width-12)/3;
+            if(Button(x,y,tab,"Connect",page==0,size:16)) page=0;
+            if(Button(x+tab+6,y,tab,"Machines",page==1,size:16)) page=1;
+            if(Button(x+tab*2+12,y,tab,"Networks",page==2,size:16)) page=2;
+            if(page==2) { NetworkReport(x,y+52,width); return; }
+            Label(x,y+48,width,28,PartsStock,16,true,Gold);
+            const int wind=-1,pole=-2;
+            bool Option(int row,string name,string purpose,string cost,int icon,Machine? machine=null)
             {
-                Map();
-                Deselect();
-                tool=Tool.Wind;
-                toast="";
-                return;
-            }
-            for(int i=0;i<4;i++)
-            {
-                var kind=(Machine)i;
-                float top=y+114+66*i;
-                var row=new Rect(x+3,top,width-6,65);
-                Rule(row.x,top,row.width);
-                Picture(new Rect(x+5,top+3,59,59),world.MachinePicture(kind));
-                string name=MachineName(kind);
+                var hit=new Rect(x,y+80+row*86,width,81);
+                Box(hit,hit.Contains(pointer) ? Moss : Pine,11);
+                if(machine.HasValue) Picture(new Rect(x+3,hit.y+10,60,60),world.MachinePicture(machine.Value));
+                else if(icon==wind) Visual<WindMark>(new Rect(x+9,hit.y+18,44,44));
+                else if(icon==pole) PoleMark(x+9,hit.y+18);
+                else Emblem(x+9,hit.y+18,44,icon);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+71,top+5,width-80,28,name,20,true,Gold);
-                Label(x+71,top+32,width-76,26,town.MachineCost(kind),15);
+                Label(x+65,hit.y+3,width-69,26,name,18,true,Gold);
+                Label(x+65,hit.y+28,width-69,24,purpose,14);
+                Label(x+65,hit.y+51,width-69,25,cost,14,true);
                 alignment=old;
-                if(ActionAt(row,name)) { StartMachine(kind); return; }
+                return ActionAt(hit,name);
             }
-            Label(x,y+382,width,37,"Select a sawmill to fit a motor · 10 power",15);
+            bool Equipment(int row,Machine kind)
+            {
+                if(!Option(row,MachineName(kind),MachinePurpose(kind),town.MachineCost(kind),0,kind)) return false;
+                StartMachine(kind);
+                return true;
+            }
+            if(page==0)
+            {
+                if(Option(0,"Wind turbine",WindReport+" · "+town.WindPower+" power now","3 planks · 1 gear · 2 wire",wind))
+                {
+                    Map();
+                    Deselect();
+                    tool=Tool.Wind;
+                    toast="";
+                    return;
+                }
+                if(Option(1,"Power poles",$"Span {Town.PoleRange} tiles · Reach {Town.LeadRange} tiles","1 plank · 1 wire",pole)) { PoleMode(); return; }
+                if(Equipment(2,Machine.Generator)) return;
+                Equipment(3,Machine.Battery);
+                return;
+            }
+            if(Option(0,"Hall workbench","Make wire and gears by hand","No electricity required",0))
+            {
+                SelectSite(0,true);
+                ExecuteMap(MapCommand.Bench,0);
+                return;
+            }
+            if(Equipment(1,Machine.Workshop) || Equipment(2,Machine.Factory)) return;
+            int mill=town.Sites.FindIndex(s=>s.Kind==Kind.Sawmill && s.Complete);
+            if(Option(3,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Fit a motor · Uses 10 power","1 gear · 1 wire",14))
+            {
+                if(mill>=0) SelectSite(mill,true);
+                else { Open(Panel.Construct); buildGroup=System.Array.FindIndex(BuildFamilies,f=>System.Array.IndexOf(f.items,(Kind?)Kind.Sawmill)>=0); }
+            }
+        }
+
+        void NetworkReport(float x,float y,float width)
+        {
+            var grid=town.PowerGrid();
+            if(grid.Groups==0)
+            {
+                Label(x,y+35,width,40,"No network yet",23,true,Gold);
+                Label(x,y+86,width,98,"Make wire and gears at the hall.\nPlace a turbine and a power pole\nwithin "+Town.LeadRange+" tiles of one another.",17);
+                if(Button(x+8,y+200,width-16,"See machines")) page=1;
+                if(Button(x+8,y+255,width-16,"Connect power")) page=0;
+                return;
+            }
+            gridIndex%=grid.Groups;
+            int group=0;
+            for(int i=0;i<grid.Poles.Count;i++)
+            {
+                var post=grid.Poles[i];
+                if(grid.GroupAt(post.X,post.Z)!=i || group++!=gridIndex) continue;
+                var power=town.PowerAt(post.X,post.Z);
+                var store=town.StorageAt(post.X,post.Z);
+                Label(x,y,width,38,$"Network {gridIndex+1} of {grid.Groups}",21,true,Gold);
+                Label(x,y+38,width,28,$"Pole at {post.X}, {post.Z} · {WindReport}",16);
+                void LineItem(int row,string name,string amount)
+                {
+                    float top=y+74+row*45;
+                    Rule(x+12,top,width-24);
+                    Label(x+8,top,width*.52f,43,name,17);
+                    Label(x+width*.53f,top,width*.44f,43,amount,18,true,Gold);
+                }
+                LineItem(0,"Supply",power.Generation.ToString());
+                LineItem(1,"Demand",power.Demand.ToString());
+                LineItem(2,"In use",power.Used.ToString());
+                LineItem(3,"Power-hours",$"{(float)store.Stored/Town.PowerHour:0.#}");
+                Label(x,y+261,width,46,power.Used<power.Demand ? "Demand exceeds delivered power" :
+                    power.Demand==0 ? "No active demand" : "Demand met",16,true);
+                if(grid.Groups>1 && Button(x+6,y+315,width-12,"Next network")) gridIndex=(gridIndex+1)%grid.Groups;
+                return;
+            }
         }
 
         string Flow(int x,int z)

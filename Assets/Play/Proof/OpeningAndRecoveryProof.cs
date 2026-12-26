@@ -248,6 +248,57 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckPlanning(int step)
+        {
+            if(step<=5) return CheckToolbar(step);
+            switch(step)
+            {
+                case 6: PressPower("Homes"); break;
+                case 7: Shot("Homes"); break;
+                case 8:
+                    PressPower("Back");
+                    PressPower("Power grid");
+                    break;
+                case 9: Shot("Electricity"); break;
+                case 10:
+                    Back();
+                    OpenKnowledge();
+                    break;
+                case 11: Shot("Research"); break;
+                case 12:
+                    PressPower("Hospitality");
+                    if(inspected!=Study.Hospitality || town.Scholar>=0) throw new Exception("Browsing research");
+                    break;
+                case 13: Shot("Path"); break;
+                case 14:
+                    Map();
+                    town.SetStock(Good.Plank,12);
+                    town.Wire=6;
+                    town.Gears=1;
+                    if(!town.ChangePole(-4,0,false) || !town.ChangeTurbine(-6,-3,false))
+                        throw new Exception("Planning network");
+                    for(int i=5;i<=10 && town.Poles.Count==1;i++)
+                        for(int j=-5;j<=5 && town.Poles.Count==1;j++) town.ChangePole(i,j,false);
+                    if(town.PowerGrid().Groups!=2) throw new Exception("Second network");
+                    OpenPower();
+                    PressPower("Networks");
+                    Shot("Grid");
+                    break;
+                case 15:
+                    PressPower("Next network");
+                    if(gridIndex!=1 || town.PowerAt(town.Poles[1].X,town.Poles[1].Z).Generation!=0)
+                        throw new Exception("Disconnected grid");
+                    Shot("SecondGrid");
+                    break;
+                case 16: PressPower("Machines"); Shot("Machines"); break;
+                case 17:
+                    PressPower("Hall workbench");
+                    if(site!=0 || !editingOrders || town.Poles.Count!=2) throw new Exception("Component route");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckToolbar(int step)
         {
             void Choose(string name)
@@ -562,6 +613,38 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        void CheckDock()
+        {
+            RefreshScreen();
+            var meter=MeterBounds;
+            if(meter.x>12 || meter.yMax<H-(town.SoloJourney || !narrow ? 12 : 85) ||
+                meter.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)) ||
+                hitLayer.Q<ScreenAction>("Runa’s day")==null)
+                throw new Exception("Anchor energy outside movement controls");
+        }
+
+        ProofAction CheckNearby(int step)
+        {
+            if(step<=16) return CheckMeadow(step);
+            RefreshScreen();
+            if(step==17)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>("Next nearby"));
+                RefreshScreen();
+                if(panel!=Panel.Map || visit!=null) throw new Exception("Browsing entered the hall");
+                Shot("Meet");
+            }
+            if(step==18)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>("Next nearby"));
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>("Enter Village hall"));
+                RefreshScreen();
+                if(panel!=Panel.Room) throw new Exception("Door failed");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFriends(int step)
         {
             if(step<=16) return CheckMeadow(step);
@@ -587,7 +670,10 @@ namespace Hills
                     if(!town.Place(Kind.Cottage,-4,5)) throw new Exception("Plan a cottage beside the lane");
                     Advance(Town.DaySeconds-town.DayTick/20f+70);
                     if(!town.Sites[3].Complete) throw new Exception("Finish the cottage");
-                    Book();
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Enter Village hall")!=null) Press("Next nearby");
+                    Press("Meet "+town.Workers[0].Name);
+                    if(panel!=Panel.Friends || bookIndex!=0) throw new Exception("Choose a neighbour");
                     if(town.Workers[0].Talks!=0) throw new Exception("No automatic greeting");
                     Press("Say hello");
                     if(town.Workers[0].Talks!=1) throw new Exception("Speak in person");
@@ -1007,6 +1093,7 @@ namespace Hills
                     Press("Back");
                     if(town.HasTarget || town.Timber!=1 || town.UnreadLetters!=unread || town.InvitationSent)
                         throw new Exception("Browsing changed journey");
+                    CheckDock();
                     Shot("MeadowArrival");
                     break;
                 case 3:
@@ -1159,6 +1246,8 @@ namespace Hills
                     world.Focus(town.HallX,town.HallZ);
                     zoom=world.Size=UnityEngine.Mathf.Max(7,5/Aspect);
                     toast="";
+                    CheckDock();
+                    if(hitLayer.Q<ScreenAction>("Enter Village hall")==null) throw new Exception("Door action");
                     Shot("NewVillage");
                     break;
                 case 17:

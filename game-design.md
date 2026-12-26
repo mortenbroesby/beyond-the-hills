@@ -484,6 +484,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 ### 27 · How do I know what is happening without opening a panel?
 
+**Nearby actions and planning amendment · 26 December 2026.** The owner found energy and the hall action adrift on mobile. Anchor energy at the lower left. Pair places and people with a consistent named action. Let players compare building purposes and trace study dependencies before assigning anyone. Separate personal experience from school progress and show power for each connected line. Preserve decisions 08, 11–13, 15, 17, 19 and 20. See the [planning journeys](openspec/changes/organise-village-tools/design.md).
+
 **World and journal amendment · 26 December 2026.** The owner found the opening buttons difficult to interpret. Separate actions on the world from optional stories and challenges. Try [illustrated choices](captures/HybridFjord/Actions/Actions.png) with short consequences for camp and gathering. Keep local actions within reach. The book opens a named journal. Reading an invitation leaves the decision to the player. See the [interface review](interface-review.md).
 
 **Refreshed nostalgic interface (C with D)**

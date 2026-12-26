@@ -71,6 +71,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 493:
                     Open(Panel.Construct);
+                    buildGroup=AllProjects;
                     buildOffset=BuildLimit;
                     if(world.BuildChoice(Kind.Fishery)!=world.BuildPortrait(Kind.Fishery) ||
                         world.BuildChoice(Kind.Warehouse)==world.BuildPortrait(Kind.Warehouse))

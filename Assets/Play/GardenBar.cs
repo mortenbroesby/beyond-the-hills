@@ -36,7 +36,19 @@ namespace Hills
             if(Button(x+215,y+31,113,"Back")) choosingCrop=false;
         }
 
-        bool WorkKey(float x,float doorY)
+        int nearbyIndex;
+        bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,int emblem,int person=-1,bool enabled=true)
+        {
+            var hit=new Rect(x,y,width,54);
+            Box(hit,enabled && hit.Contains(pointer) ? Moss : Pine,14);
+            if(person>=0) Portrait(person,x+5,y+5,44);
+            else Emblem(x+6,y+6,42,emblem);
+            Label(x+50,y+2,width-55,23,targetName,15,true,Cream);
+            Label(x+50,y+24,width-55,27,verb,17,true,enabled ? Gold : Line);
+            return enabled && ActionAt(hit,action);
+        }
+
+        bool WorkKey(float x)
         {
             float y=WalkingRow;
             var hit=new Rect(x+178,y,54,54);
@@ -58,8 +70,37 @@ namespace Hills
                 return true;
             }
             var nearby=town.NearbyBuilding();
-            if(nearby==null || !Button(x,doorY,232,"Enter "+RoomName(nearby),true,size:15)) return false;
-            EnterRoom(nearby);
+            int count=nearby==null ? 0 : 1, person=-1;
+            if(town.GuidingHero && town.NeighboursOpen)
+                for(int i=0;i<town.Workers.Count;i++)
+                    if(town.CanGreet(town.Workers[i]))
+                    {
+                        if(count==nearbyIndex) person=i;
+                        count++;
+                    }
+            if(nearbyIndex>=count) { nearbyIndex=0; return false; }
+            // Settlement fixtures can put a resident without gauges beside the stick.
+            float left=town.OpenMeadow && town.GuidingHero ? x-66 : x;
+            float width=hit.x-left-8-(count>1 ? 51 : 0);
+            if(count>1)
+            {
+                var next=new Rect(hit.x-54,y,46,54);
+                Box(next,Pine,12);
+                Label(next.x,y,46,54,$"{nearbyIndex+1}/{count} ›",15,true,Gold);
+                if(ActionAt(next,"Next nearby")) { nearbyIndex=(nearbyIndex+1)%count; return true; }
+            }
+            if(person>=0)
+            {
+                string name=town.Workers[person].Name;
+                if(!NearbyAction(left,y,width,name,"Meet","Meet "+name,2,person)) return false;
+                OpenNeighbour(person);
+            }
+            else
+            {
+                string name=RoomName(nearby);
+                if(!NearbyAction(left,y,width,name,"Enter","Enter "+name,7)) return false;
+                EnterRoom(nearby);
+            }
             return true;
         }
 
@@ -361,7 +402,7 @@ namespace Hills
             {
                 var place=town.Lead(i);
                 if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind))) continue;
-                if(available && WorkKey(x,y-51)) return;
+                if(available && WorkKey(x)) return;
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
@@ -375,7 +416,7 @@ namespace Hills
             bool report=age<resultUntil && fieldResult.Length>0;
             if(crop==null && !packed)
             {
-                if(available && WorkKey(x,y+52)) return;
+                if(available && WorkKey(x)) return;
                 if(report)
                 {
                     Card(x,y,232,40);
@@ -383,7 +424,7 @@ namespace Hills
                 }
                 return;
             }
-            if(available && WorkKey(x,y-51)) return;
+            if(available && WorkKey(x)) return;
             bool ripe=crop!=null && crop.Ripe;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
                 ripe ? "Ready to harvest" : $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s";

@@ -87,8 +87,10 @@ namespace Hills
             if(town.Destination<0) journey=Max(0,town.RiverDestination);
         }
 
+        bool researchFromBuild;
         void OpenKnowledge()
         {
+            researchFromBuild=panel==Panel.Construct;
             if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
             if(!studyHills) studyHills=Resources.Load<Texture2D>("StudyHills");
             inspected=town.Topic;
@@ -156,121 +158,80 @@ namespace Hills
             Trade(y+100,RegionalCraft.Stonecutters);
             Trade(y+244,RegionalCraft.Millwrights);
             Label(x+8,y+386,width-16,40,"Current sites · Output before delivery\nOnly new cuts take half the time.",14);
-            if(Button(x+12,y+430,width-24,"Back to trades",size:16)) page=0;
+            if(Button(x+12,y+430,width-24,"Back to research",size:16)) page=0;
         }
 
         void KnowledgeMap()
         {
             if(page!=0) { CraftComparison(); return; }
-            float width=narrow ? Min(W-52,450) : Min(W-60,824);
-            float height=narrow ? Min(H-72,694) : 480;
+            float width=narrow ? Min(W-24,475) : Min(W-40,860);
+            float height=narrow ? Min(H-24,672) : 500;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
-            bool trades=(int)inspected>=(int)Study.Joinery;
-            if(trades)
-            {
-                Label(x,y,width-209,46,narrow ? "Knowledge" : "Village knowledge",narrow ? 19 : 24,true,Cream);
-                if(Button(x+width-209,y+1,160,"Compare crafts",size:16)) { page=1; return; }
-            }
-            else Label(x+44,y,width-88,46,"Village knowledge",24,true,Cream);
-            if(Button(x+width-44,y,44,"×",size:24)) { Map(); return; }
+            Emblem(x+6,y+3,40,11);
+            Label(x+48,y,width-98,46,"Village research",23,true,Gold);
+            if(Button(x+width-48,y,46,"×",size:24)) { Back(); return; }
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
-            bool practical=(int)inspected>=(int)Study.Smoking;
-            float tab=(w-8)/3;
-            if(Button(x,y,tab,"Foundations",!practical,size:15) && practical) inspected=Study.Practice;
-            if(Button(x+tab+4,y,tab,"Practical skills",practical && !trades,size:14) && (!practical || trades)) inspected=Study.Smoking;
-            if(Button(x+2*tab+8,y,tab,"Trades",trades,size:16) && !trades) inspected=Study.Joinery;
-            float top=y+48, area=h-48;
-            Picture(new Rect(x,top,w,area),meadow,ScaleMode.ScaleAndCrop);
-            if(practical) PracticalStudies(x,top,w,area);
-            else Foundations(x,top,w,area);
+            ResearchTree(x,y,w,h);
             StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
         }
 
-        void PracticalStudies(float x,float y,float width,float height)
-        {
-            float row=height/4;
-            void Entry(int index,Study study,Kind building,RegionalCraft craft=RegionalCraft.None)
-            {
-                float top=y+index*row, size=Min(104,Min(row-10,width*.29f));
-                bool locked=!town.CanStudy(study);
-                WorkshopPicture(building,new Rect(x+3,top+(row-size)/2,size,size),locked:locked);
-                var card=new Rect(x+size+7,top+Max(5,(row-94)/2),width-size-14,Min(row-10,94));
-                bool river=craft!=RegionalCraft.None;
-                Inset(card,inspected==study && (!river || craft==proposedCraft) ? Moss : Walnut);
-                string status=town.Learned(study)?"Learned":town.QueuedStudy==(int)study?"Next in queue":
-                    town.Scholar>=0 && town.Topic==study?(town.ScholarPresent?"Studying":"Walking to school"):locked?"Needs "+StudyName(StudyRules.Prerequisite(study).Value):
-                    SimulationClock.NormalSeconds(town.StudyCost(study)-town.StudyTicks(study))+" s of study left";
-                string name=StudyName(study);
-                if(river)
-                {
-                    name=CraftName(craft);
-                    if(town.RiverCraft==craft) name+=" · Active";
-                    status=craft==RegionalCraft.Stonecutters ? "Half the quarry cutting time" : "Half the sawing time";
-                }
-                Label(card.x,card.center.y-29,card.width,30,name,18,true,Gold);
-                Label(card.x,card.center.y+1,card.width,29,status,14,true);
-                if(ActionAt(new Rect(x,top,width,row),name))
-                {
-                    inspected=study;
-                    if(river) proposedCraft=craft;
-                }
-            }
-            if((int)inspected>=(int)Study.Joinery)
-            {
-                Entry(0,Study.Joinery,Kind.Carpenter);
-                Entry(1,Study.Hospitality,Kind.Tavern);
-                Entry(2,Study.Rivercraft,Kind.Quarry,RegionalCraft.Stonecutters);
-                Entry(3,Study.Rivercraft,Kind.Sawmill,RegionalCraft.Millwrights);
-                return;
-            }
-            Entry(0,Study.Smoking,Kind.Fishery);
-            Entry(1,Study.Nursery,Kind.Forester);
-            Entry(2,Study.Handcarts,Kind.HaulingPost);
-            Entry(3,Study.Metalworking,Kind.Blacksmith);
-        }
+        // Two branches share a trunk. Indentation follows the prerequisite depth.
+        static readonly (Study topic,int column,int row)[] ResearchNodes={
+            (Study.Practice,0,0),
+            (Study.Sawing,0,1),(Study.Nursery,0,2),(Study.Joinery,0,3),(Study.Hospitality,0,4),
+            (Study.Metalworking,0,5),
+            (Study.Milling,1,1),(Study.Smoking,1,2),(Study.Handcarts,1,3),(Study.Rivercraft,1,4)
+        };
 
-        void Foundations(float x,float y,float w,float h)
+        void ResearchTree(float x,float y,float width,float height)
         {
-            float fork=y+h*.52f;
-            void Path(Rect r)
+            Picture(new Rect(x,y,width,height),meadow,ScaleMode.ScaleAndCrop);
+            Box(new Rect(x,y,width,height),new Color(.035f,.09f,.14f,.68f),8);
+            float step=height/6, half=width/2;
+            Rect Node(Study study)
             {
-                Box(r,Ink,2);
-                Box(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),town.Learned(Study.Practice)?Gold:Cream,2);
+                var cell=ResearchNodes[0];
+                foreach(var candidate in ResearchNodes)
+                    if(candidate.topic==study) { cell=candidate; break; }
+                float inset=0;
+                for(Study? p=StudyRules.Prerequisite(study);p.HasValue;p=StudyRules.Prerequisite(p.Value)) inset+=10;
+                return new Rect(x+cell.column*half+inset+5,y+cell.row*step+2,cell.row==0 ? width-10 : half-inset-8,step-4);
             }
-            Path(new Rect(x+w*.5f-3,y+h*.34f,6,h*.18f+3));
-            Path(new Rect(x+w*.255f-3,fork-3,w*.49f+6,6));
-            Path(new Rect(x+w*.255f-3,fork-2,6,h*.20f));
-            Path(new Rect(x+w*.745f-3,fork-2,6,h*.20f));
-
-            void Node(Study study,Kind building,float center,float bottom)
+            bool OnPath(Study topic)
             {
-                bool root=study==Study.Practice, chosen=inspected==study;
-                float size=Min(128,h*.36f-16), span=root?166:Min(158,w*.47f);
-                var plaque=new Rect(center-span/2,bottom-32,span,32);
-                bool locked=!root && !town.Learned(Study.Practice);
-                WorkshopPicture(building,new Rect(center-size/2,plaque.y-size+6,size,size),locked:locked);
-                if(locked) LockedPanel(plaque,chosen);
-                else Inset(plaque,chosen?Pine:Cream);
-                Label(plaque.x,plaque.y,span,30,StudyName(study),15,true,locked?Color.white:chosen?Cream:Ink);
-                bool done=town.Learned(study);
-                bool active=town.Scholar>=0 && town.Topic==study;
-                bool queued=town.QueuedStudy==(int)study;
-                if(done || active || locked || queued)
-                {
-                    float top=plaque.y-27;
-                    var badge=new Rect(center+9,top,64,26);
-                    if(locked && !queued) LockedPanel(badge);
-                    else Inset(badge,done?Moss:Gold);
-                    Label(center+9,top,64,24,queued?"Next":done?"Learned":active?(town.ScholarPresent?"Studying":"Walking"):"Locked",13,true,active || queued?Ink:Cream);
-                }
-                if(ActionAt(new Rect(plaque.x,plaque.y-size+6,span,size+26)))
-                    inspected=study;
+                for(Study? p=inspected;p.HasValue;p=StudyRules.Prerequisite(p.Value))
+                    if(p==topic) return true;
+                return false;
             }
-            Node(Study.Practice,Kind.School,x+w*.5f,y+h*.46f);
-            Node(Study.Milling,Kind.Windmill,x+w*.255f,y+h*.94f);
-            Node(Study.Sawing,Kind.Sawmill,x+w*.745f,y+h*.94f);
+            for(int pass=0;pass<2;pass++)
+            foreach(var node in ResearchNodes)
+            {
+                if(OnPath(node.topic)!=(pass==1) || StudyRules.Prerequisite(node.topic) is not Study parent) continue;
+                var child=Node(node.topic);
+                var from=Node(parent);
+                var colour=OnPath(node.topic) ? Gold : Line;
+                Box(new Rect(child.x-8,from.center.y,3,child.center.y-from.center.y+1),colour,1);
+                Box(new Rect(child.x-8,child.center.y-1,9,3),colour,1);
+            }
+            foreach(var node in ResearchNodes)
+            {
+                Study topic=node.topic;
+                var r=Node(topic);
+                bool selected=topic==inspected;
+                bool learned=town.Learned(topic);
+                string state=learned ? "Learned" : town.Scholar>=0 && topic==town.Topic ? town.ScholarPresent ? "Studying" : "On the way" :
+                    town.QueuedStudy==(int)topic ? "Queued" : !town.CanStudy(topic) ? "Locked" :
+                    town.StudyTicks(topic)>0 ? "Paused" : town.SchoolIndex<0 ? "Needs school" : "Unlocked";
+                if(selected) Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Gold,10);
+                Box(r,selected ? Moss : OnPath(topic) ? Pine : Ink,9);
+                string name=StudyName(topic);
+                Label(r.x,r.center.y-22,r.width,24,name,narrow ? 15 : 17,true,selected || learned ? Gold : Cream);
+                Label(r.x,r.center.y+1,r.width,21,state,14,false,learned ? Gold : Cream);
+                if(ActionAt(r,name)) inspected=topic;
+            }
+            if(Button(x+half+6,y+step*5+2,half-10,"Compare crafts",size:15,h:step-4)) page=1;
         }
 
         void StudyDetails(float x,float y,float width,float height)
@@ -385,6 +346,7 @@ namespace Hills
             else if(done && inspected==Study.Metalworking)
             {
                 Open(Panel.Construct);
+                buildGroup=AllProjects;
                 buildOffset=Min(BuildLimit,System.Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));
             }
             else if(done && inspected==Study.Smoking) OpenSmoking();

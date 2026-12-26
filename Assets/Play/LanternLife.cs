@@ -58,10 +58,13 @@ namespace Hills
 
         // Logical coordinates already exclude browser safe-area insets.
         // Leave the left thumbstick and the right-hand work prompts clear.
-        void PersonalMeters(float bottom)
+        Rect MeterBounds => new Rect(8,H-(town.SoloJourney || !narrow ? 108 : 180),64,100);
+
+        void PersonalMeters()
         {
-            float span=H<640 ? 60 : 90;
-            float x=W-74, y=bottom-span-58;
+            var bounds=MeterBounds;
+            float span=bounds.height-58;
+            float x=bounds.x, y=bounds.y,bottom=bounds.yMax;
             HudPanel(x,y,64,span+58);
             void Gauge(float left,int value,Color colour)
             {
