@@ -1,0 +1,3 @@
+Audit by player goal and consequence. Trace all panel routes, overlays, blocked actions and returns against current code. Distinguish observed captures, code inspection and proposed work. Use sourced comparisons and test the skill on a real decision.
+
+On the solo map replace the mixed Tools drawer with Actions. Explain the next choice before commitment. Separate camp decisions from gathering and visiting. Keep the contextual shortcut when useful. Give safe access to care and recentering. Retain the one-log preview and the separate invitation and hall decisions. Give nested pages a parent and a predictable Back path. Preserve the existing map, settings and village identity. Make the difficulty copy reflect the actual exhaustion rule.

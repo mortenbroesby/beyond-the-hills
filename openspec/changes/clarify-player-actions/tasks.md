@@ -1,0 +1,3 @@
+- [ ] 1. Validate a reusable game UI skill, trace the interface and record comparative findings with evidence and priorities.
+- [ ] 2. Verify and implement the first solo action menu, clear difficulty text, nested Back and safe camp previews.
+- [ ] 3. Exercise the opening, independent living and hall handoff on phone layouts and desktop. Update player guidance and record limitations.
