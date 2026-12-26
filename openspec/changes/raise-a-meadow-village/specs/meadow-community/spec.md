@@ -43,3 +43,18 @@ Checkpoints SHALL preserve the one-time transfer in the same build and reject in
 
 - **WHEN** the player follows the existing village flow on any preset
 - **THEN** the established origin, opening stock and roster are unchanged
+
+### Requirement: Personal life continues in the village
+
+Runa SHALL keep her prepared portions and be able to finish the favour after village founding. Fresh food in village stores SHALL require an explicit withdrawal before it feeds Runa or Signe.
+
+#### Scenario: Supper after founding
+
+- **WHEN** Runa visits the completed hall gate and selects a shared fish to grill
+- **THEN** exactly one available fresh fish becomes one of her prepared portions, with no free copy
+- **AND** she can eat a portion or bring it to Signe at the trading post
+
+#### Scenario: An unfinished favour
+
+- **WHEN** Runa promised supper before inviting the first settlers
+- **THEN** she can still visit Signe and share a cooked portion once, and the set table remains on return
