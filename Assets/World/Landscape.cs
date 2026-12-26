@@ -225,7 +225,20 @@ namespace Hills
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
             if(Roll()>=.48f*density || town.Rise(col,row)>30)
             {
-                if(Roll()<.21f)
+                if(town.OpenMeadow)
+                {
+                    // Mix both coordinates so neighbouring cells do not form rows.
+                    random=new System.Random(unchecked(col*73856093 ^ row*19349663 ^ 391));
+                    float patch=Roll();
+                    if(patch<.055f)
+                    {
+                        float px=x+.56f*(Roll()-.5f),pz=z+.56f*(Roll()-.5f);
+                        var plant=patch<.009f || town.Rise(col,row)>22 ?
+                            Detail(10,px,pz,.52f) : Shrub(px,pz,random);
+                        groves.Add((plant,area,false));
+                    }
+                }
+                else if(Roll()<.21f)
                 {
                     int tile=town.Rise(col,row)>22 ? 10 : random.Next(8,12);
                     var patch=Detail(tile,x+.5f*Roll()-.25f,z+.5f*Roll()-.25f,.48f);

@@ -1,5 +1,6 @@
 # Start here
 
+[Game interface review](interface-review.md) · [Reusable game UI skill](.agents/skills/game-ui-review/SKILL.md)
 [3D migration and progress](openspec/roadmap.md) · [Required OpenSpec workflow](AGENTS.md#mandatory-openspec-workflow)
 
 [Build a village](game-design.md#play-today) with eight workers. Start the timber chain, lay a shortcut and bring four loaves to the hall. That unlocks biscuits at the bakery. Or [play as a villager](README.md#play-as-a-villager), plant a garden and deliver grain yourself.
