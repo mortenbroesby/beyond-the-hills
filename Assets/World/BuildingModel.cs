@@ -133,7 +133,7 @@ namespace Hills
                     Beam(new Vector3(side*.48f,.25f,wall+.045f),new Vector3(0,.80f,wall+.045f),.085f,Heart);
                 Block(0,.86f,wall,1.08f,.082f,.16f,Trim);
             }
-            else if(kind==Kind.Cottage || kind==Kind.Tavern)
+            else if(kind==Kind.FamilyCottage || kind==Kind.Tavern)
             {
                 // A pair of planted boxes below the warm windows.
                 for(int side=-1;side<=1;side+=2)

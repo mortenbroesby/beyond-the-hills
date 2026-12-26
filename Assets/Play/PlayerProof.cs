@@ -78,7 +78,7 @@ namespace Hills
                 if(!picture || !picture.IsCreated() || picture!=world.BuildPortrait(project))
                     throw new Exception("Missing or uncached Build model "+project);
             }
-            if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.Cottage,1,0) ||
+            if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.FamilyCottage) ||
                world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,5,4) ||
                town.Sites.Count!=count) throw new Exception("Build model variants");
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
@@ -1778,12 +1778,12 @@ namespace Hills
                 town.SetStock(Good.Plank,8);
                 void Built(Kind kind,int x,int z) => town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
                 Built(Kind.Sawmill,-5,5);
-                Built(Kind.Cottage,1,6);
-                Built(Kind.Cottage,-2,4);
-                for(int i=0;i<4;i++) town.Sites[2+i/2].ResidentFaces |= 1L << town.Workers[i].Face;
+                Built(Kind.FamilyCottage,1,6);
+                Built(Kind.FamilyCottage,-2,4);
+                for(int i=0;i<8;i++) town.Sites[2+i/4].ResidentFaces |= 1L << town.Workers[i].Face;
                 Advance(.1f);
-                ProofPlot(Kind.Cottage,-2,7,false);
-                if(town.CanPlace(Kind.Cottage,-2,7,0,out bool sealedDoor) || !sealedDoor)
+                ProofPlot(Kind.FamilyCottage,-2,7,false);
+                if(town.CanPlace(Kind.FamilyCottage,-2,7,0,out bool sealedDoor) || !sealedDoor)
                     throw new Exception("Missing access warning");
                 ConfirmTool();
                 if(town.Sites.Count!=4) throw new Exception("Sealed a door");
@@ -1793,7 +1793,7 @@ namespace Hills
             {
                 RotatePlan();
                 RotatePlan();
-                if(!town.CanPlace(Kind.Cottage,-2,7,planFacing)) throw new Exception("Open passage");
+                if(!town.CanPlace(Kind.FamilyCottage,-2,7,planFacing)) throw new Exception("Open passage");
                 Shot("Passage");
             }
             if(step==3)
@@ -2141,8 +2141,9 @@ namespace Hills
                 toast="";
                 Shot("BridgeClearance");
             }
+            int warehouse=8+Projects.Length;
             if(step==8) Map();
-            if(step>=8 && step<26)
+            if(step>=8 && step<warehouse)
             {
                 var kind=Projects[step-8];
                 if(kind.HasValue)
@@ -2153,7 +2154,7 @@ namespace Hills
                     Shot("Rear"+kind.Value);
                 }
             }
-            if(step==26)
+            if(step==warehouse)
             {
                 BeginValley(false);
                 Village();
@@ -2165,13 +2166,13 @@ namespace Hills
                 FrameWorkshop(-7,-3,4.2f);
                 toast="";
             }
-            if(step>=26 && step<=29)
+            if(step>=warehouse && step<warehouse+4)
             {
-                if(step>26) RotatePlan();
+                if(step>warehouse) RotatePlan();
                 if(!town.CanPlace(blueprint,-7,-3,planFacing)) throw new Exception("Warehouse turn "+planFacing);
                 Shot("WarehousePlan"+planFacing);
             }
-            if(step==30)
+            if(step==warehouse+4)
             {
                 ConfirmTool();
                 if(town.Sites.Count!=2 || RoadGate(new Vector2Int(-9,-1))!=new Vector2Int(-6,-3) ||
@@ -2263,7 +2264,7 @@ namespace Hills
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
                 "timber" => (0,8),
-                "orientation" => (0,31),
+                "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),
                 "pacing" => (0,9),
                 "hearth" => (0,10),
@@ -2308,11 +2309,11 @@ namespace Hills
                 "room-supplies" => (0,15),
                 "interior-work" => (0,10),
                 "seasons" => (0,15),
-                "bunks" => (0,14),
+                "homes" => (0,24),
                 "resident-cost" => (0,132),
                 "crowd" => (0,145),
                 "daylight" => (0,10),
-                "interiors" => (0,82),
+                "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
                 "map-dungeon" => (0,5),
                 "troll-cave" => (562,576),
@@ -2484,7 +2485,7 @@ namespace Hills
                     "room-supplies" => CheckRoomSupplies(frame),
                     "interior-work" => CheckInteriorWork(frame),
                     "seasons" => CheckSeasons(frame),
-                    "bunks" => CheckBunks(frame),
+                    "homes" => CheckCottages(frame),
                     "vault" => CheckTrollCave(),
                     "copper" => CheckCopper(frame),
                     "map-dungeon" => CheckMapDungeon(frame),

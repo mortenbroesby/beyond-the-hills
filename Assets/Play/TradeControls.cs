@@ -170,8 +170,7 @@ namespace Hills
                     SiteButton(MapCommand.NextFurniture,x+272,y+94,44,"›",false,n>1,arg:n);
                     var dest=options[furnitureTarget%n];
                     int index=town.Sites.IndexOf(dest);
-                    bool cottage=dest.Kind==Kind.Cottage;
-                    bool beds=!Personal && cottage && !dest.Bunks;
+                    bool cottage=dest.IsHome;
                     string benefit="Enables shared meals";
                     if(cottage)
                     {
@@ -185,8 +184,7 @@ namespace Hills
                     string issue=town.FurnitureIssue(site);
                     bool reuse=town.SpareFurniture>0;
                     string price=reuse ? "Reuse a recovered set" : "Table · 1 plank";
-                    SiteButton(reuse?MapCommand.ReuseSet:MapCommand.Furnish,x,y+150,beds?188:316,issue==""?price:issue,true,issue=="",15,index);
-                    if(beds) SiteButton(MapCommand.ViewBunks,x+194,y+150,122,"+2 beds ›",size:16,arg:index);
+                    SiteButton(reuse?MapCommand.ReuseSet:MapCommand.Furnish,x,y+150,316,issue==""?price:issue,true,issue=="",15,index);
                 }
                 else
                 {

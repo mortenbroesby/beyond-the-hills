@@ -17,7 +17,7 @@ static class OrientationChecks
             Check(!span.CanPlace(Kind.Cottage,5,0,facing),"Reserved landing");
         Check(span.TakeControl(span.Workers.IndexOf(span.BridgeBuilder)) && span.CanPlace(Kind.Cottage,5,0),"Release cancelled crossing");
         span.Bridges.Add(0);
-        Check(!span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
+        Check(!span.CanPlace(Kind.FamilyCottage,4,0) && span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
             span.NearBridge(12,2) && !span.NearBridge(13,2) && span.NearBridge(5,-2) &&
             span.CanPlace(Kind.Cottage,5,-3),"One open tile on both banks and corners");
         var yard=new Town();

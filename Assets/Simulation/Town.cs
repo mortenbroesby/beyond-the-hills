@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, Forager }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench }
 
     [Serializable]
@@ -33,8 +33,11 @@ namespace Hills
         public int GroveX, GroveZ;
         public bool GroveSet, Birch;
         public bool Complete, Suspended;
-        public bool Furnished, Bunks, SupplyHall;
-        public int HomeBeds => Kind==Kind.Cottage && Complete ? (Bunks ? 4 : 2) : 0;
+        public bool Furnished, SupplyHall;
+        public static int CapacityOf(Kind kind) => kind switch {
+            Kind.Cottage => 2, Kind.FamilyCottage => 4, _ => 0 };
+        public bool IsHome => CapacityOf(Kind)>0;
+        public int HomeBeds => Complete ? CapacityOf(Kind) : 0;
         public int Occupants
         {
             get
@@ -47,7 +50,7 @@ namespace Hills
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         public int RoomWidth => Kind switch {
-            Kind.Hall or Kind.Farm or Kind.Tavern => 13,
+            Kind.Hall or Kind.Farm or Kind.Tavern or Kind.FamilyCottage => 13,
             Kind.Forager or Kind.Fishery or Kind.Windmill => 7,
             Kind.Cottage or Kind.Forester or Kind.Kiln => 9,
             _ => 11 };
@@ -75,6 +78,13 @@ namespace Hills
                     Floor[StoreCell+row*2*RoomWidth]=Furnishing.Store;
                     Floor[SecondStore+row*2*RoomWidth]=Furnishing.Store;
                 }
+            }
+            else if(Kind==Kind.FamilyCottage)
+            {
+                // A central aisle leads to two beds along each side.
+                Floor[0]=Floor[RoomWidth-2]=Furnishing.Bed;
+                Floor[4*RoomWidth]=Floor[5*RoomWidth-2]=Furnishing.Bed;
+                Floor[StoreCell+3]=Furnishing.Store;
             }
             else if(Kind==Kind.Cottage)
             {
@@ -146,7 +156,7 @@ namespace Hills
 
         public Work Task;
         public Good Cargo, Product;
-        public bool CartLog, PairedStone, SalvagedSet, Salvaging, DeliverBunks;
+        public bool CartLog, PairedStone, SalvagedSet, Salvaging;
         public PackSlot Freight;
         public MetalLoad Metal;
         public int LoadCount => Cargo==Good.None ? 0 : CartLog || PairedStone ? 2 : Freight.Empty ? 1 : Freight.Count;
@@ -181,7 +191,6 @@ namespace Hills
         internal void GoHome()
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
-            DeliverBunks=false;
             Task = Work.Back;
             BuildTicks=HammerPickup=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
@@ -418,7 +427,7 @@ namespace Hills
         {
             if (site <= 0 || site >= Sites.Count) return;
             Site s = Sites[site];
-            if (s.Complete && s.Kind == Kind.Cottage) return;
+            if (s.Complete && s.IsHome) return;
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
@@ -459,7 +468,7 @@ namespace Hills
             }
             StageSalvage(s);
             Sites.RemoveAt(site);
-            if(s.Kind==Kind.Cottage && s.Complete) FillHomes();
+            if(s.IsHome && s.Complete) FillHomes();
             if (Priority == site) Priority = 0;
             else if (Priority > site) Priority--;
             if(HaulPriority==site) HaulPriority=0;
@@ -840,7 +849,7 @@ namespace Hills
                 if(!ConstructionWork.Advance(s,w)) return;
                 Today.Consume(Good.Plank,s.Planks);
                 Today.Consume(Good.Stone,s.Stones);
-                if(s.Kind==Kind.Cottage) FillHomes();
+                if(s.IsHome) FillHomes();
                 if(s.HasStore) Supply.Shelve();
                 if(s.Kind==Kind.Hall)
                 {

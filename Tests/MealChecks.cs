@@ -67,13 +67,12 @@ static class MealChecks
         }
     }
 
-    enum InvestmentChoice { Save, Shop, Tables, Bunks }
+    enum InvestmentChoice { Save, Shop, Tables }
 
     static void Compare(Town t,InvestmentChoice policy)
     {
         int orders=0,missed=0,made=0,used=0;
-        bool bunks=policy==InvestmentChoice.Bunks;
-        int sets=bunks || policy==InvestmentChoice.Tables ? 4 : 0;
+        int sets=policy==InvestmentChoice.Tables ? 4 : 0;
         int cost=policy==InvestmentChoice.Save ? 0 : 1+sets;
         int threshold=2*ProductionCatalog.Item(Good.Plank).Stack;
         int initial=t.Available(Good.Plank);
@@ -89,11 +88,11 @@ static class MealChecks
                 if(orders<sets)
                 {
                     int target=t.Sites.IndexOf(homes[orders]);
-                    if(bunks ? t.OrderBunks(target) : t.OrderFurniture(shop,target)) orders++;
+                    if(t.OrderFurniture(shop,target)) orders++;
                 }
                 t.Tick(1);
                 if(restored<0 && t.Available(Good.Plank)>=threshold && (cost==0 || t.Sites[shop].Complete) &&
-                    (bunks ? t.Beds==16 : t.FurnishedHomes==sets))
+                    t.FurnishedHomes==sets)
                     restored=(day-1)*Town.DaySeconds+second;
                 if(t.DayTick==Town.SupperTick) missed+=t.LastDiners-t.LastSupper;
             }
@@ -105,8 +104,8 @@ static class MealChecks
         int end=t.Available(Good.Plank);
         Console.WriteLine($"{policy} beds {t.Beds} tables {t.FurnishedHomes} cut {made} used {used} planks {end} bread {t.Available(Good.Bread)} missed {missed} restored at 1x {SimulationClock.NormalSeconds(restored*20)}s");
         Check(orders==sets && used==cost && initial+made-used==end && restored>=0 &&
-            t.Villagers==8 && missed==0 && t.Beds==(bunks ? 16 : 8) &&
-            t.FurnishedHomes==(bunks ? 0 : sets),"Completed investment and balanced stock");
+            t.Villagers==8 && missed==0 && t.Beds==8 &&
+            t.FurnishedHomes==sets,"Completed investment and balanced stock");
     }
 
     static void OnePlank()
@@ -125,21 +124,20 @@ static class MealChecks
         paused.LastHeatNeed=2;
         Check(paused.TableBenefit(paused.Sites[1])==(0,2),"Cold stops benefits");
         Check(t.TableBenefit(new Site{Kind=Kind.Cottage,Complete=true})==(0,0),"No adults");
-        foreach(bool bunks in new[]{false,true})
         {
             var play=Copy(t);
-            Check(bunks ? play.OrderBunks(1) : play.OrderFurniture(shop,1),"One explicit purchase");
+            Check(play.OrderFurniture(shop,1),"One explicit purchase");
             Check(play.SparePlanks==0 && !play.OrderFurniture(shop,2),"Spend once");
             play=Copy(play);
             bool making=false,carrying=false;
             for(int i=0;i<1200;i++)
             {
                 play.Tick(.05f);
-                making|=play.Sites[shop].Status==(bunks ? "Making bunk beds" : "Making a table and seats");
-                carrying|=play.Sites[shop].Status==(bunks ? "Delivering bunk beds" : "Delivering furniture");
+                making|=play.Sites[shop].Status=="Making a table and seats";
+                carrying|=play.Sites[shop].Status=="Delivering furniture";
             }
             Check(making && carrying,"Matching order status");
-            Check(play.Beds==(bunks ? 10 : 8) && play.FurnishedHomes==(bunks ? 0 : 1) &&
+            Check(play.Beds==8 && play.FurnishedHomes==1 &&
                 play.ValidHomes() && play.ValidEconomy(),"One plank delivery after restore");
         }
     }

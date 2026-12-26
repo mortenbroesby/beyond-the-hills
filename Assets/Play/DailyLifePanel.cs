@@ -145,7 +145,7 @@ namespace Hills
                         $"1 scholar · {seconds} s left at school (1×)",15,true,Gold);
                     Label(x,y+235,width,26,skill switch {
                         Study.Milling=>"Windmill · "+MillingRate,
-                        Study.Joinery=>"Carpenter · bunks add 2 beds",
+                        Study.Joinery=>"Carpenter · tables and seats",
                         Study.Handcarts=>"Hauling post · Hall first for logs",
                         _=>"Tavern · 2 guests share a spare loaf"},15);
                 }
@@ -157,7 +157,7 @@ namespace Hills
             }
             Label(x,y+323,width,35,growthSpace switch {
                 HousingSpace.Bridge=>"The far bank may have room for homes.",
-                HousingSpace.Explore=>"Scout level ground or add bunks.",
+                HousingSpace.Explore=>"Scout level ground for a home.",
                 HousingSpace.Building=>"The mayor can check again after delivery.",
                 _ when oven is { } cost=>$"{cost.Flour} flour → {Loaves(cost.Loaves)} · {town.Available(Good.Flour)} flour stored",
                 _=>town.Planning ? "Mayor plans homes. You welcome guests." :
@@ -218,7 +218,7 @@ namespace Hills
                 "No standing farm crop",15);
             string gap=SupplyGap(plan);
             Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
-                town.Beds<town.Villagers ? "Build a cottage or add bunks." : "Current needs covered.",16,true,Gold);
+                town.Beds<town.Villagers ? "Build a turf or family cottage." : "Current needs covered.",16,true,Gold);
             float third=(width-8)/3;
             if(Personal)
             {

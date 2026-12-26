@@ -47,3 +47,22 @@ The first woodcutter and sawmill SHALL remain affordable after founding the hall
 #### Scenario: Starting village
 - **WHEN** Liv starts from camp or a village receives the invitation cart
 - **THEN** the hall, woodcutter and sawmill can finish through ordinary deliveries before the first renewable plank is produced
+
+### Requirement: Permanent cottage capacities
+Both house plans SHALL provide their stated capacity and fit the same village economy.
+
+#### Scenario: Turf cottage
+- **WHEN** a player turns and builds the two by three turf plan
+- **THEN** one plank and no stone create a low red home with a grass roof, stone chimney and two usable beds
+
+#### Scenario: Family cottage
+- **WHEN** a player builds the three by three family plan
+- **THEN** two planks and one stone create a storey and a half with dormers, a pitched roof, a family entrance and four beds
+
+#### Scenario: Ordinary domestic life
+- **WHEN** furniture arrives, a family moves in or Runa enters and restores a checkpoint
+- **THEN** furnishings, households and stored items survive, the rooms reflect the different footprints and no carpenter order changes capacity
+
+#### Scenario: Visible cottage construction
+- **WHEN** either cottage advances through footings, frame, enclosure and completion
+- **THEN** the visible structure matches the ordered kind and current stage at every step

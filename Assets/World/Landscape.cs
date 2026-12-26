@@ -424,7 +424,6 @@ namespace Hills
                 5*Town.Subdivisions,Town.Subdivisions),valid);
         }
 
-        public static int CottageStyle(int x,int z) => (x+z)&1;
 
         // A square parcel projects to its diagonal at the fixed isometric bearing.
         public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {

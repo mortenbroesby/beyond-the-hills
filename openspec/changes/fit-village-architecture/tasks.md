@@ -3,8 +3,10 @@
 - [x] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
 - [x] 1.3 Verify partial timber and stone reserves, competing spending, supplier reserves, construction stages and Liv opening under approved costs.
 ## 2. Cottages
-- [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
-- [ ] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
+- [x] 2.0 Verify permanent capacity, placement, construction bills, furniture orders and family growth for both cottage plans.
+- [x] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
+- [x] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
+- [x] 2.2a Verify both live cottage meshes against each construction stage in the Mac player.
 - [ ] 2.3 STOP until explicit visual approval.
 ## 3. Larger homes
 - [ ] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
@@ -26,3 +28,11 @@ The old yard accepted an overlapping road. Release Tests now cover four turns of
 ### 1.3 evidence
 
 Release Tests passed including delayed and delegated founding, a distant hall, two competing mills, protected stock, cancellation, stage timing, handoffs and second supper. The first reserve test exposed a disagreement about outbound loads. Both mill selection and dispatch now credit them. SimulationProperties passed 680 checks, Village Lab five and test_production four. Unity Mac meadow, crew and mayor passed at 390×844 and 844×390. Reviewed the cart offer in both layouts. The sawmill shape is deferred to milestone 4. Next deliver both cottages and stop for visual review.
+
+### 2.0–2.2 evidence
+
+Release Tests and `--family-growth` passed, including occupied homes, delivery over reload, dismantling and eight growth comparisons. The comparison seats existing couples in constructed family cottages before removing the old homes. No automatic relocation was added. Liv still chooses the affordable two-bed plan. The four-bed plan is available in Build. SimulationProperties passed 680 checks, Village Lab five and test_production four including invalid cottage prices.
+
+After integrating #222, the Mac player passed `homes`, `access`, `joinery`, `families`, `orientation` and `interiors` at 390×844 and 844×390. Reviewed [all 28 gameplay, close and room captures](../../../captures/Architecture/README.md). The larger home has one navigable 13×9 room under its dormers. Physical phones remain untested. Stop here for the owner’s visual decision.
+
+PR #227 review caught a mismatch with VerifyStage. The homes scenario now checks the live mesh of each cottage at all four building stages against the same contract as the long player proof. Both layouts passed with sufficient spare timber and all 28 gallery files matched byte for byte. The full campaign proof was not run.

@@ -32,7 +32,7 @@ namespace Hills
             if(Higher(x-3,z) || Higher(x+3,z) || Higher(x,z-3) || Higher(x,z+3)) return true;
             foreach(var neighbour in Sites)
             {
-                if(!neighbour.Complete || neighbour.Kind is not (Kind.Hall or Kind.Cottage)) continue;
+                if(!neighbour.Complete || neighbour.Kind!=Kind.Hall && !neighbour.IsHome) continue;
                 int dx=Math.Abs(neighbour.X-x),dz=Math.Abs(neighbour.Z-z);
                 if(Math.Min(dx,dz)<=1 && Math.Max(dx,dz) is 3 or 4) return true;
             }

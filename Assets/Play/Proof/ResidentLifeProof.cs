@@ -87,7 +87,7 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        void FourCottages()
+        void FourCottages(bool family=false)
         {
             difficulty=Difficulty.Easy;
             chosenValley=Valley.Meadow;
@@ -99,9 +99,14 @@ namespace Hills
             PressOrder(MapCommand.BuildSquare);
             Deselect();
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
-                if(!town.Place(Kind.Cottage,x,z)) throw new Exception("Family cottage");
+                if(!town.Place(family && town.Sites.Count==1 ? Kind.FamilyCottage : Kind.Cottage,x,z)) throw new Exception("Family cottage");
             Advance(140);
-            if(town.Beds!=8) throw new Exception("Expected four homes");
+            if(town.Beds!=(family ? 10 : 8)) throw new Exception("Expected four homes");
+            if(family)
+            {
+                foreach(var house in town.Sites) house.ResidentFaces=0;
+                for(int i=0;i<8;i++) town.Sites[1+i/2].ResidentFaces|=1L<<town.Workers[i].Face;
+            }
         }
 
         ProofAction CheckPacing(int step)
@@ -1088,8 +1093,7 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    FourCottages();
-                    town.Sites[1].Bunks=true;
+                    FourCottages(true);
                     town.SetStock(Good.Bread,20);
                     SelectSite(0,true);
                     PressOrder(MapCommand.Daily);
@@ -1168,8 +1172,7 @@ namespace Hills
                     Shot("NewAdult");
                     break;
                 case 9:
-                    FourCottages();
-                    town.Sites[1].Bunks=true;
+                    FourCottages(true);
                     town.PackedSupper=false;
                     town.SetStock(Good.Bread,10);
                     town.SetFamilyTrial(true);

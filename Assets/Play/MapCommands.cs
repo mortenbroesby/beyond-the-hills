@@ -14,7 +14,7 @@ namespace Hills
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
-            PrevFurniture, NextFurniture, Furnish, ReuseSet, ViewBunks, Bunks, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir, Bell
+            PrevFurniture, NextFurniture, Furnish, ReuseSet, MillRuns, HallFirst, VisitShop, Invite, BuildSquare, ReviewGuest, Birch, Fir, Bell
         }
 
         Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
@@ -144,15 +144,6 @@ namespace Hills
                         Open(Panel.Square);
                     break;
                 case MapCommand.Invite: town.Invite(site); break;
-                case MapCommand.Bunks:
-                    if((arg==1)==(town.SpareFurniture>0) && town.OrderBunks(site))
-                        Notice("Bunks ordered · Two more beds on delivery");
-                    else Notice("Check the cottage order again");
-                    break;
-                case MapCommand.ViewBunks:
-                    if(!Personal && arg>0 && arg<town.Sites.Count && town.Sites[arg].Kind==Kind.Cottage)
-                        SelectSite(arg,true);
-                    break;
                 case MapCommand.Furnish:
                 case MapCommand.ReuseSet:
                     if((action==MapCommand.ReuseSet)==(town.SpareFurniture>0) && town.OrderFurniture(site,arg))

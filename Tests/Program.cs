@@ -1230,7 +1230,7 @@ foreach(var type in Enum.GetValues<Kind>())
     }
     rooms.Sites.Remove(building);
     Check(room.Place(2,Furnishing.Chest) && !room.Place(3,Furnishing.Chest) &&
-        room.Place(0,Furnishing.Bed)==(type==Kind.Cottage),"Room access and furniture by building type");
+        room.Place(0,Furnishing.Bed)==(Site.CapacityOf(type)>0),"Room access and furniture by building type");
 }
 {
     var t=Town.NewValley(mode:Difficulty.Easy);
@@ -1260,7 +1260,7 @@ foreach(var type in Enum.GetValues<Kind>())
         var inside=new RoomVisit(siteRoom);
         sizes[kind]=inside.Cells;
         Check(inside.Feet==inside.Door && inside.Open(inside.Door) && RoomVisit.Valid(siteRoom),"Accessible start "+kind);
-        Check(Enumerable.Range(0,inside.Cells).Count(inside.WorkArea)==(kind==Kind.Cottage?0:6),"Permanent station "+kind);
+        Check(Enumerable.Range(0,inside.Cells).Count(inside.WorkArea)==(Site.CapacityOf(kind)>0?0:6),"Permanent station "+kind);
         for(int cell=0;cell<inside.Cells;cell++)
         {
             if(inside.WorkArea(cell))
@@ -1911,7 +1911,7 @@ foreach(var land in Enum.GetValues<Valley>())
     {
         var governed=Town.NewValley(seed,land);
         governed.Tick(600);
-        Check(governed.Recipe && governed.Beds>=2 && governed.Sites.All(s=>governed.LevelYard(s.X,s.Z)),
+        Check(governed.Recipe && governed.Beds>=2 && governed.Sites.All(s=>governed.LevelYard(s.X,s.Z,s.Kind,s.Facing)),
             $"Steward bread and level yards on {land} seed {seed} · {governed.NextOrder()}");
     }
     Console.WriteLine("Passed terrain opening, routes and independent bread on "+land);
@@ -1971,7 +1971,7 @@ foreach(var land in Enum.GetValues<Valley>())
 
 var placement=new Town();
 var sideStep=placement.Workers[0];
-sideStep.X=-3;
+sideStep.X=-4;
 sideStep.Z=0;
 sideStep.OffsetX=sideStep.OffsetZ=0;
 Check(placement.CanPlace(Kind.Cottage,-5,0),"Clear beside the route");
@@ -3297,7 +3297,10 @@ for(int tick=0; tick<7*20*Town.DaySeconds; tick++)
         for(int j=0; j<i; j++)
             if(steps.Workers[j].Task!=Work.Sleeping)
                 Check(FootGap(w,steps.Workers[j])>=.3f, "Keep space between walkers in the first week");
-        Check(!steps.Sites.Any(s=>Math.Abs(w.FootX-s.X)<1.69f && Math.Abs(w.FootZ-s.Z+.5f)<1.19f), "Keep a boot width clear of walls");
+        Check(!steps.Sites.Any(s=>{
+            var wall=Town.Body(s.X,s.Z,s.Facing,s.Kind);
+            return Math.Abs(w.FootX-wall.CentreX)<wall.ClearX-.01f && Math.Abs(w.FootZ-wall.CentreZ)<wall.ClearZ-.01f;
+        }), "Keep a boot width clear of walls");
     }
 }
 Check(peakStep<=.28f, "No gate jumps");
