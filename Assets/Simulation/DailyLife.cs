@@ -618,6 +618,7 @@ namespace Hills
             var home=HomeOf(guest);
             if(home!=null) home.ResidentFaces &= ~(1L<<guest.Face);
             Workers.RemoveAt(leaving);
+            Friendships.RemoveAll(pair=>pair.Includes(guest.Face));
             if(home!=null) FillHomes();
             if(Player>leaving) Player--;
             if(Controlled>leaving) Controlled--;
@@ -635,7 +636,9 @@ namespace Hills
         void StartVisit(WorkerScheduler scheduler)
         {
             const int interval = 12*20, margin = 20*20;
+            if(NeighboursOpen && DayTick%(DaySeconds*20/24)==0 && StartNeighbourWalk(scheduler)) return;
             if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && Sites.Count<2)) return;
+            bool AvailableForVisit(Worker w) => NeighboursOpen ? FreeForWalk(w,scheduler) : scheduler.Available(w);
             int turn = DayTick/interval + Day*3;
             int idle = 0, visiting = 0;
             Worker guest = null;
@@ -643,7 +646,7 @@ namespace Hills
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
                 if (w.Task==Work.Visit || w.Task==Work.StrollHome || w.Task==Work.Square) visiting++;
-                if (!scheduler.Available(w)) continue;
+                if (!AvailableForVisit(w)) continue;
                 idle++;
                 if (guest==null) guest=w;
             }
@@ -655,7 +658,7 @@ namespace Hills
                 for(int i=0;i<Workers.Count;i++)
                 {
                     var w=Workers[(i+turn)%Workers.Count];
-                    if(!scheduler.Available(w)) continue;
+                    if(!AvailableForVisit(w)) continue;
                     w.Task=Work.Square;
                     w.Timer=FullRest;
                     w.Status=VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
@@ -663,7 +666,7 @@ namespace Hills
                 }
                 return;
             }
-            if (idle<3 || visiting>=2) return;
+            if (FoundedVillage || idle<3 || visiting>=2) return;
             if(!ChooseVisit(guest) || visiting!=0 || idle<4) return;
             var home=Sites[guest.SiteIndex];
             if(!home.Furnished || HomeOf(guest)!=home) return;
@@ -679,13 +682,19 @@ namespace Hills
         {
             Outing plan = PlanVisit(w,sharedHome:sharedHome);
             if (plan.Gate == 0) return false;
+            BeginVisit(w,plan.Gate);
+            return true;
+        }
+
+        void BeginVisit(Worker w,int gate)
+        {
             w.Task = Work.Visit;
-            w.SiteIndex = plan.Gate;
+            w.SiteIndex = gate;
+            w.Timer = 0;
             w.Path.Clear();
             w.Cursor = 0;
             w.Revision = MapRevision;
-            w.Status = "Visiting the " + Sites[plan.Gate].Kind.ToString().ToLowerInvariant();
-            return true;
+            w.Status = "Visiting the " + Sites[gate].Kind.ToString().ToLowerInvariant();
         }
 
         void Visit(Worker w)

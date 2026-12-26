@@ -23,6 +23,8 @@ MillStoryChecks.Run();
 MillGroundChecks.Run();
 InnEveningChecks.Run();
 InnGroundChecks.Run();
+FriendshipChecks.Run();
+NeighbourWalkChecks.Run();
 if(args.Contains("--solo-journey")) return;
 SiteNumberChecks.Run();
 if(args.Contains("--site-numbers")) return;

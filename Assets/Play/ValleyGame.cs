@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -603,7 +603,16 @@ namespace Hills
             world.Size=Lerp(world.Size,zoom,blend);
             if(follow>=0)
             {
-                var point=world.Feet(town.Workers[follow]);
+                var watched=town.Workers[follow];
+                var point=world.Feet(watched);
+                if(town.NeighboursOpen && !watched.Adventurer)
+                {
+                    // Frame the feet in the space left by the neighbour inspector.
+                    var view=world.View;
+                    var centre=new Vector2(view.pixelWidth,view.pixelHeight)*.5f;
+                    var offset=narrow ? new Vector2(0,158*scale) : new Vector2(174*scale,0);
+                    point+=world.GroundAt(centre-offset)-world.Centre;
+                }
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
             }

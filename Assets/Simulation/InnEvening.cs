@@ -1,6 +1,6 @@
 namespace Hills
 {
-    public enum Letter { Edda, Signe, Nils, Marta }
+    public enum Letter { Edda, Signe, Nils, Marta, Village }
     public enum Tale { None, Road, Supper, Mill, Home }
 
     public partial class Town
@@ -20,6 +20,7 @@ namespace Hills
             Letter.Edda or Letter.Signe => true,
             Letter.Nils => MillRepaired,
             Letter.Marta => LastSiteNumber>0,
+            Letter.Village => NeighboursOpen,
             _ => false
         });
 
@@ -30,7 +31,7 @@ namespace Hills
             get
             {
                 int count=0;
-                for(var from=Letter.Edda;from<=Letter.Marta;from++) if(Unread(from)) count++;
+                for(var from=Letter.Edda;from<=Letter.Village;from++) if(Unread(from)) count++;
                 return count;
             }
         }
@@ -148,14 +149,14 @@ namespace Hills
 
         bool ValidInn()
         {
-            if((LettersRead & ~14)!=0 || EddaReadDay<0 || EddaReadDay>Day ||
+            if((LettersRead & ~30)!=0 || EddaReadDay<0 || EddaReadDay>Day ||
                 InvitedDay<0 || InvitedDay>EddaReadDay || VisitDay<0 || VisitDay>InvitedDay ||
                 Visits<0 || Visits>VisitDay || (Visits==0)!=(VisitDay==0) ||
                 TaleDay<0 || TaleDay>VisitDay || (TaleDay==0 ? LastTale!=Tale.None : !KnowsTale(LastTale)) ||
                 RoundDay<0 || RoundDay>VisitDay || Wins<0 || Wins>Games || Games>Visits ||
                 VisitDay==Day && DayTick<DoorsOpen) return false;
             if(!OpenMeadow && (EddaReadDay!=0 || LettersRead!=0)) return false;
-            for(var from=Letter.Signe;from<=Letter.Marta;from++)
+            for(var from=Letter.Signe;from<=Letter.Village;from++)
                 if((LettersRead & (1<<(int)from))!=0 && !HasLetter(from)) return false;
             if(RoundDay==0) return StoneMoves==0 && Games==0;
             if(!ReplayStones(RoundDay,StoneMoves,out int left,out int reply)) return false;

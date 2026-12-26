@@ -173,6 +173,77 @@ namespace Hills
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
 
+        ProofAction CheckFriends(int step)
+        {
+            if(step<=16) return CheckMeadow(step);
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing friends action: "+caption));
+                RefreshScreen();
+            }
+            void Book()
+            {
+                orders=true;
+                RefreshScreen();
+                Press(MailLabel);
+                Press("Village · Meet your neighbours");
+                Press("Neighbour book");
+            }
+            switch(step)
+            {
+                case 17:
+                    town.Suspend(1);
+                    town.Suspend(2);
+                    town.SetHaulers(0);
+                    if(!town.Place(Kind.Cottage,-4,5)) throw new Exception("Plan a cottage beside the lane");
+                    Advance(Town.DaySeconds-town.DayTick/20f+70);
+                    if(!town.Sites[3].Complete) throw new Exception("Finish the cottage");
+                    Book();
+                    if(town.Workers[0].Talks!=0) throw new Exception("No automatic greeting");
+                    Press("Say hello");
+                    if(town.Workers[0].Talks!=1) throw new Exception("Speak in person");
+                    Shot("Marta");
+                    break;
+                case 18:
+                    Press("Next");
+                    Shot("Erik");
+                    break;
+                case 19:
+                    Press("Suggest a walk");
+                    if(town.Workers[0].Task!=Work.Visit || town.Workers[1].Task!=Work.Visit ||
+                        town.Workers[0].SiteIndex!=3 || !town.GuidingHero) throw new Exception("Paired visit");
+                    Advance(2);
+                    toast="";
+                    Shot("Walk");
+                    break;
+                case 20:
+                    for(int i=0;i<80 && town.Workers[0].Timer==0;i++) Advance(.05f);
+                    Advance(.6f);
+                    if(town.Workers[0].Timer<=0 || !Save()) throw new Exception("Resume at the door");
+                    Shot("Cottage");
+                    break;
+                case 21:
+                    StartValley(saved);
+                    Advance(14);
+                    if(town.Meetings(town.Workers[0],town.Workers[1])<1 || !town.AtHall)
+                        throw new Exception("Remember the visit");
+                    Advance(Town.DaySeconds);
+                    Book();
+                    Press("Say hello");
+                    if(town.Meetings(town.Workers[0],town.Workers[1])<2 || town.Workers[0].Talks!=2 || !Save())
+                        throw new Exception("Friendship over two days");
+                    Shot("Friends");
+                    break;
+                case 22:
+                    Press("Follow Marta");
+                    Press("Neighbour book");
+                    if(panel!=Panel.Friends || bookIndex!=0) throw new Exception("Inspector to profile");
+                    Press("Close");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckInn(int step)
         {
             if(step<=2) return CheckMeadow(step);

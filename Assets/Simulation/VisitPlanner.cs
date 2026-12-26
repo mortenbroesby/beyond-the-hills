@@ -26,8 +26,12 @@ namespace Hills
         // Uniform-cost forward search. Travel costs time and effort. A brief
         // stop is less restorative, but may be the only way to fit supper in.
         // Each action advances a fact exactly once, so depth is at most three.
-        Outing PlanVisit(Worker guest, int atGate = -1,int sharedHome=0)
+        Outing PlanVisit(Worker guest, int atGate = -1,int sharedHome=0,Worker companion=null)
         {
+            // A map edit must not split companions already on their way to one gate.
+            if(FoundedVillage && atGate<0 && sharedHome==0 && guest.Task==Work.Visit &&
+                Workers.Exists(w=>w!=guest && w.Task==Work.Visit && w.SiteIndex==guest.SiteIndex))
+                sharedHome=guest.SiteIndex;
             int budget = SupperTick - DayTick - 1;
             var open = new List<Outing> { new Outing(atGate,atGate,0,0,0) };
             var home = HomeOf(guest);
@@ -52,7 +56,10 @@ namespace Hills
                                 Workers.Exists(w => w != guest && w.Task == Work.Visit && w.SiteIndex == i))) continue;
                         int walk = Route(start,Cell(s.GateX,s.GateZ),null,stroll:true);
                         if (walk < 0 || walk + ShortRest > budget) continue;
-                        open.Add(new Outing(i,i,0,walk,walk + (home != null && home != s ? 40 : 0)));
+                        // Rank paired destinations first, then compare actual travel costs within a rank.
+                        int penalty=companion!=null ? WalkPreference(guest,companion,s)*(SupperTick+FullRest) :
+                            home!=null && home!=s ? 40 : 0;
+                        open.Add(new Outing(i,i,0,walk,walk+penalty));
                     }
                 }
                 else if (p.Pause == 0)

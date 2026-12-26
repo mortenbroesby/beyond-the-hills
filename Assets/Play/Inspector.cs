@@ -58,6 +58,7 @@ namespace Hills
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
                 x=24;
+            if(!narrow && follow>=0 && town.NeighboursOpen && !town.Workers[follow].Adventurer) x=24;
             int extra=editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
             y-=extra;
             HudPanel(x-10,y-5,336,260+extra,94);
@@ -82,8 +83,15 @@ namespace Hills
             if(follow>=0)
             {
                 Worker worker=town.Workers[follow];
+                if(town.NeighboursOpen && !worker.Adventurer &&
+                    Button(x,y-55,316,"Neighbour book",true,size:16))
+                {
+                    OpenNeighbour(follow);
+                    return;
+                }
                 Portrait(follow,x+1,y+5,79);
                 Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Mayor":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
+                    town.Companion(worker) is Worker companion ? CompanyLine(worker,companion) :
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
