@@ -153,7 +153,7 @@ namespace Hills
             return floor;
         }
 
-        public bool CanSpendPlank(Kind project) => Available(Good.Plank) > ProtectedPlanks(project);
+        public bool CanSpendPlank(Kind project,int count=1) => Available(Good.Plank) >= count+ProtectedPlanks(project);
         public int SparePlanks => !sites[0].Complete ? 0 :
             Math.Max(0, Available(Good.Plank) - ProtectedPlanks(Kind.Hall));
 

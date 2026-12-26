@@ -66,13 +66,14 @@ def generate(data):
         items.append(f"            Good.{key} => ({stack}, {buy}, {sell}),")
     for key, product in PRODUCTS.items():
         row = buildings[key]
-        fields(row, ["name", "job", "stone", "product"], key)
+        fields(row, ["name", "job", "planks", "stone", "product"], key)
         if row["product"] != product:
             raise ValueError(f"{key} must supply {product}")
         name = label(row, key, "name", 20)
         job = label(row, key, "job", 30)
-        stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery", "Kiln", "Blacksmith", "Tavern") else 0)
-        sites.append(f"            Kind.{key} => ({name}, {job}, {stone}, Good.{product}),")
+        planks = value(row, key, "planks", 1, 4 if key == "Warehouse" else 1)
+        stone = value(row, key, "stone", 0, 4 if key in ("Windmill", "Bakery", "Kiln", "Blacksmith", "Tavern", "Warehouse") else 0)
+        sites.append(f"            Kind.{key} => ({name}, {job}, {planks}, {stone}, Good.{product}),")
     for key, ingredient in INPUTS.items():
         row = recipes[key]
         fields(row, ["input", "amount", "yield", "ticks"], key)
@@ -95,7 +96,7 @@ namespace Hills
             _ => default
         };
 
-        public static (string Name, string Job, int Stone, Good Product) Building(Kind kind) => kind switch
+        public static (string Name, string Job, int Planks, int Stone, Good Product) Building(Kind kind) => kind switch
         {
 %s
             _ => default

@@ -212,7 +212,7 @@ namespace Hills
             Good product = Good.None, load = Good.None;
             if (!s.Complete)
             {
-                if (s.Planks == 0) load = Good.Plank;
+                if (s.Planks < new BuildingCost(s.Kind).Planks) load = Good.Plank;
                 else if (s.Stones < StoneCost(s.Kind)) load = Good.Stone;
                 if (load == Good.Plank && !CanSpendPlank(s.Kind))
                 {
@@ -285,7 +285,7 @@ namespace Hills
                 return;
             }
             // Only the last delivery stays to build. Loans leave the stockyard with workers.
-            if(!s.Complete && s.Stones+(load==Good.Stone ? 1 : 0)>=StoneCost(s.Kind))
+            if(ConstructionWork.Staged(s,load))
                 free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
             if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
             if(Tracked(s)) s.Observation=load!=Good.None ? SiteActivity.Delivery : SiteActivity.Collection;

@@ -170,7 +170,7 @@ Tap **Priority** on a project to cycle through five levels. For example, put a c
 
 Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
-Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. Travel and tool pickup take extra time.
+Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. Before practice and happiness bonuses, one builder needs 21.6 seconds by hand, 7.2 with a loan, 4.8 with a personal hammer or 3.6 with an iron hammer at 1×. These times are per plank. A warehouse takes four planks and two stone. Watch the stacks grow at the site. The last delivery starts the build. Travel and tool pickup take extra time.
 
 Tap **Overview** on the Village toolbar to check the next 20:00 supper. Gold marks one covered diner per segment. The [packed supper](captures/Economy/PackedOverview.png) counts once. After service, compare the last result with [tomorrow’s shortfall](captures/Economy/ShortOverview.png). Two fish or one more loaf can [cover the last two places](captures/Economy/ReadyOverview.png). Fish includes smoked portions. The reserve assumes the same diners and no new deliveries.
 

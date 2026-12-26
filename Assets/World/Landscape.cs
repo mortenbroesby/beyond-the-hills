@@ -524,8 +524,7 @@ namespace Hills
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
-                if (!site.Complete && site.Planks>0) key|=256;
-                if (!site.Complete) key|=site.Stones<<9;
+                if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
                 int beds=0;
                 if(site.Kind==Kind.Farm && site.Complete)
                     for(int bed=0;bed<site.Beds.Length;bed++)
