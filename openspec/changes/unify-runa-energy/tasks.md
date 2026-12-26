@@ -1,0 +1,3 @@
+- [ ] 1. Verify energy thresholds, food and rest, health, delegated care, save boundaries and village custody.
+- [ ] 2. Verify responsive personal meters, care and inn, and update the trial and guide.
+- [ ] 3. Check simulation, phone and desktop layouts, strict specs and coverage. Record browser and device limitations.

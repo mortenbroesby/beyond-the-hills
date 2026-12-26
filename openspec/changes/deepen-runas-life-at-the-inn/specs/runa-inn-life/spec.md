@@ -23,7 +23,7 @@ The Lantern Inn SHALL host residents with their own schedules and remembered enc
 
 ### Requirement: Runa has distinct needs by difficulty
 
-The player SHALL be able to read energy, hunger and health, understand impending consequences and take recovery actions.
+The player SHALL be able to read energy and health, understand impending consequences and take recovery actions.
 
 #### Scenario: Easy on an empty stomach
 
