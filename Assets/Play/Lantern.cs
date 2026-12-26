@@ -43,7 +43,7 @@ namespace Hills
         void JournalPage(float x,float y)
         {
             Label(x,y+5,370,33,"Runa’s journal",22,true,Gold);
-            Label(x,y+37,370,26,"Optional requests and challenges",15,true,Cream);
+            Label(x,y+37,370,26,"Runa’s day, requests and challenges",15,true,Cream);
             bool Entry(int row,string text) => Button(x+10,y+71+row*50,350,text,size:16,h:46);
             if(Entry(0,MailLabel)) innPage=InnPage.Inbox;
             if(Entry(1,town.SupperShared ? "Mill story" : SupperLabel))
@@ -56,7 +56,8 @@ namespace Hills
                 }
             }
             if(Entry(2,LampLabel)) innPage=InnPage.Beacon;
-            if(Entry(3,"Last Stone · Evenings at the inn")) ReadFrom(Letter.Edda,InnPage.Journal);
+            if(Button(x+10,y+221,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
+            if(Button(x+188,y+221,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
             if(town.FoundedVillage && Button(x+120,y+275,240,"Explore rumours",size:16)) ReadRumour();
         }
 
@@ -73,7 +74,7 @@ namespace Hills
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
-            else if(innPage==InnPage.Inbox) innPage=InnPage.Journal;
+            else if(innPage is InnPage.Inbox or InnPage.Care) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();

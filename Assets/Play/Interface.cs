@@ -203,8 +203,8 @@ namespace Hills
                 float x=(W-width)/2;
                 float y=72;
                 if(Personal && town.OpenMeadow && town.GuidingHero && WalkingMode &&
-                    (x<MeterBounds.xMax+6 || x+width>W-138))
-                    y=Max(130,MeterBounds.yMax+6)+(!town.SoloJourney && !string.IsNullOrEmpty(CareHint) ? 47 : 0);
+                    (town.SoloJourney ? skyMenu : x+width>W-138 || !string.IsNullOrEmpty(CareHint)))
+                    y=town.SoloJourney ? 187 : 130;
                 HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
             }
@@ -312,7 +312,7 @@ namespace Hills
             get
             {
 #if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
-                return proof && (scenario is "quick-village" or "place-hall" or "meadow" or "dock" or "targets" or "danger" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "quick-village" or "place-hall" or "meadow" or "dock" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif

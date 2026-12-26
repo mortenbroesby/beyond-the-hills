@@ -547,7 +547,7 @@ namespace Hills
                     w.DeltaX = w.X - x;
                     w.DeltaZ = w.Z - z;
                 }
-                if(OpenMeadow) StepRunaCare(StepKitchen());
+                if(OpenMeadow) { StepKitchen(); StepRunaCare(); }
                 if(SoloJourney) HandWork();
                 if(GrindingTicks>1) GrindingTicks--;
                 EndShift();

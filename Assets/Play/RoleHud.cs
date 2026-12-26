@@ -58,8 +58,8 @@ namespace Hills
             if(Button(x+12,y+54,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
             if(Button(x+20+half,y+54,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
             Label(x+6,y+100,width-12,44,difficulty==Difficulty.Easy
-                ? "Low energy slows work. No injury."
-                : "Eat or rest to avoid exhaustion.",16,true,Cream);
+                ? "Winter crops grow at 75% speed."
+                : "Winter crops grow at half speed.",16,true,Cream);
             if(Button(x+12,y+146,width-24,"Start with a village",true,h:50))
             {
                 StartValley(null,Town.NewVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
@@ -157,15 +157,14 @@ namespace Hills
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero)
             {
-                PersonalMeters();
                 var bar=MapControlBar;
                 if(narrow) JournalKey(bar.xMax-50,bar.yMax+6);
                 else JournalKey(bar.x-56,bar.center.y-24);
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {
-                    HudPanel(8,MeterBounds.yMax+4,244,43);
-                    Label(11,MeterBounds.yMax+4,238,42,hint,14,true,Gold);
+                    HudPanel(8,72,244,43);
+                    Label(11,72,238,42,hint,14,true,Gold);
                 }
             }
             WalkControls();

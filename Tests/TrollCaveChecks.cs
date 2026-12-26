@@ -164,7 +164,15 @@ static class TrollCaveChecks
         Check(t.Cave.Defeated && !t.Cave.Active && !t.EnterCave(),"No arch entry from base");
         t=retry;
         Meet(0,2);
-        Check(!t.CaveAction() && t.Cave.Stamina==100,"Armoured troll");
+        Check(!t.CaveAction(),"Armoured troll");
+        var fight=t;
+        t=Restore(t);
+        for(int i=0;i<7;i++)
+        {
+            Check(t.CaveGuard() && !t.CaveGuard(),"Repeated guard respects recovery only");
+            Step(9);
+        }
+        t=fight;
         var foe=t.Cave.Enemy;
         float dx=t.Cave.X-foe.X,dz=t.Cave.Z-foe.Z;
         float length=MathF.Sqrt(dx*dx+dz*dz);
@@ -256,8 +264,7 @@ static class TrollCaveChecks
         Check(boss.Counter>0,"Parry club");
         for(int i=0;i<2;i++)
         {
-            for(int wait=0;wait<25 && t.Cave.Stamina<20;wait++) Step(1);
-            Check(t.CaveAction(),$"Spear {i} hp={boss.Health} stamina={t.Cave.Stamina} distance={boss.Range(t.Cave.X,t.Cave.Z)} hero={t.Cave.Health} counter={boss.Counter}");
+            Check(t.CaveAction(),$"Spear {i} hp={boss.Health} distance={boss.Range(t.Cave.X,t.Cave.Z)} hero={t.Cave.Health} counter={boss.Counter}");
             Step(9);
         }
         Check(boss.Health==3 && !t.CaveAction(),"Warden closes armour");

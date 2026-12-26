@@ -362,9 +362,7 @@ namespace Hills
         {
             int wakeDay=WakeToday ? Day : Day+1;
             int wakeTick=(WakeHour-3)*(DaySeconds*20/24);
-            sleeping=true;
             while(Day<wakeDay || DayTick<wakeTick) Tick(.05f);
-            sleeping=false;
         }
 
         public bool AtGate(Site house)

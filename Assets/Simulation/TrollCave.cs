@@ -39,7 +39,7 @@ namespace Hills
         }
         public Monster[] Guards={ Spawn(0),Spawn(1),Spawn(2),Spawn(3),new Monster{Kind=Species.Warden,Health=0,X=WardenX,Z=WardenZ} };
         public bool Active,Defeated,ChestOpen,FromMap;
-        public int Health=100,Stamina=100,Thrust,Guard;
+        public int Health=100,Thrust,Guard;
         public float X,Z,GoalX,GoalZ;
         [NonSerialized] int[] route;
         [NonSerialized] public float PreviousX,PreviousZ;
@@ -98,8 +98,8 @@ namespace Hills
         }
         public bool Ready => Active && ExtractionTicks==0 && Thrust==0 && Guard==0;
         public bool InReach => Enemy!=null && Enemy.Range(X,Z)<=2.1f;
-        public bool CanUse => Ready && (NearSpring ? Health<100 || Stamina<100 :
-            AtVault ? !ChestOpen : InReach && !Enemy.Armoured && Stamina>=20);
+        public bool CanUse => Ready && (NearSpring ? Health<100 :
+            AtVault ? !ChestOpen : InReach && !Enemy.Armoured);
         public string Name => NearSpring ? "Hidden spring" : Z<=-29 ? "Warden’s hall" :
             Z<=-18 ? "Warden’s pass" : X>=18 ? "Outer gallery" : Z<-7 && X>5 ? "Ore hall" :
             Z>7 ? "Troll cave" : "Stone galleries";
@@ -109,11 +109,10 @@ namespace Hills
             Guard>0 ? "Guard raised" : Enemy?.Windup>0 ?
                 (Enemy.Kind==Species.Spider ? "Venom · move or guard!" : "Step out of red or guard!") :
             VenomPool?.Covers(X,Z)==true ? "Venom · leave the pool!" :
-            Enemy!=null && Stamina<20 ? "Rest to recover stamina" :
             Enemy?.Counter>0 ? "Counter now · double damage" :
             Enemy?.Armoured==true ? "Bait a swing · then strike" :
             Enemy?.Recovery>0 && InReach ? "Exposed · strike now!" :
-            NearSpring ? "Spring · restore health and stamina" :
+            NearSpring ? "Spring · restore health" :
             CanChallenge ? "Take 12 coins or face the warden" :
             AtVault && !ChestOpen ? $"Chest unlocked · {Prize} coins" :
             Trial==Challenge.Fighting && Enemy==null ? "Warden awake · retreat leaves 6" :
@@ -199,7 +198,6 @@ namespace Hills
             bool blocking=Guard>0;
             if(blocking) Guard--;
             if(Thrust>0) Thrust--;
-            if(Guard==0 && Thrust==0 && Stamina<100) Stamina++;
             Move(dx,dz);
             for(int i=0;i<Guards.Length;i++)
             {
@@ -274,7 +272,7 @@ namespace Hills
         {
             Cave.FromMap=fromMap;
             Cave.Arrive();
-            Cave.Health=Cave.Stamina=100;
+            Cave.Health=100;
             Cave.Defeated=false;
             Cave.Active=true;
             return true;
@@ -331,13 +329,12 @@ namespace Hills
             Cave.ExtractionTicks=0;
             return true;
         }
-        public bool CanCaveGuard => Cave.Ready && Cave.Enemy!=null && !(Cave.Enemy.Quake && Cave.Enemy.Windup>0) && Cave.Stamina>=20;
+        public bool CanCaveGuard => Cave.Ready && Cave.Enemy!=null && !(Cave.Enemy.Quake && Cave.Enemy.Windup>0);
         public bool CaveGuard()
         {
             if(!CanCaveGuard) return false;
             Cave.Target(Cave.X,Cave.Z);
             Cave.Guard=9;
-            Cave.Stamina-=20;
             return true;
         }
         public bool TakeCaveOre()
@@ -351,7 +348,7 @@ namespace Hills
         {
             var c=Cave;
             if(!c.CanUse) return false;
-            if(c.NearSpring) c.Health=c.Stamina=100;
+            if(c.NearSpring) c.Health=100;
             else if(c.AtVault)
             {
                 if(Coins>int.MaxValue-c.Prize) return false;
@@ -363,7 +360,6 @@ namespace Hills
                 var g=c.Enemy;
                 c.Target(c.X,c.Z);
                 c.Thrust=8;
-                c.Stamina-=20;
                 g.Health=Math.Max(0,g.Health-(g.Counter>0 ? 2 : 1));
                 g.Counter=0;
                 if(g.Health==0)
@@ -397,7 +393,7 @@ namespace Hills
             return fighting==(c.Guards[TrollCave.Warden].Health>0) && (!fighting || (c.Active && !c.ChestOpen)) &&
                 (!c.Active || (GuidingHero && !c.Defeated && (c.FromMap ? CanArrangePack : AtSecret(Secret.Ruins)))) &&
                 c.Health>=0 && c.Health<=100 && (c.Health==0)==c.Defeated &&
-                c.Stamina>=0 && c.Stamina<=100 && c.Guard>=0 && c.Guard<=9 &&
+                c.Guard>=0 && c.Guard<=9 &&
                 c.Thrust>=0 && c.Thrust<=8 && Open(c.X,c.Z) && Open(c.GoalX,c.GoalZ);
         }
     }
