@@ -18,6 +18,10 @@
 Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/issues/214) is how much of the world to leave visible when the needs meters, inventory and work actions compete for space. Keep the cycle and time controls available.
 
 ## Solo HUD follow-up
-- [ ] 9. Verify the quiet arrival, optional time, pause, mail, stacked needs and full tool access on the solo journey.
-- [ ] 10. Review player captures in both orientations and repeat the inn, founding and regression checks.
-- [ ] 11. Check needs symbols, named details and settlement only through Tools.
+- [x] 9. Verify the quiet arrival, optional time, pause, mail, stacked needs and full tool access on the solo journey.
+- [x] 10. Review player captures in both orientations and repeat the inn, founding and regression checks.
+- [x] 11. Check needs symbols, named details and settlement only through Tools.
+
+[Arrival](../../../captures/HybridFjord/Arrival.png) · [Wide](../../../captures/HybridFjord/ArrivalWide.png) · [Inn](../../../captures/HybridFjord/TrailInn.png)
+
+Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tools check. Replayed `-valleyScenario meadow` at 390×844 and 844×390 and `-valleyScenario lantern` after the change. Checked the sky menu, pause and resume, icon access to named values, mail, camp, work and confirmation. Cancelling leaves the log and site intact. The saved trail clock preference is separate from the valley save. The settlement HUD retains its existing time controls. Building-based settlement remains a later design question.

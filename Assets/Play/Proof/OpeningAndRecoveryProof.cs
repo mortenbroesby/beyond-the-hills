@@ -459,6 +459,7 @@ namespace Hills
                     if(town.MoveTo(-4,1)!="") throw new Exception("Walk home");
                     Advance(16);
                     RefreshScreen();
+                    Press("Tools");
                     Press("Settle here");
                     Press("Build shelter");
                     Advance(6);
@@ -645,14 +646,35 @@ namespace Hills
                     saved.Build="foreign";
                     if(ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Foreign journey accepted");
                     saved.Build=current;
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Tools")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
+                        hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()!=null)
+                        throw new Exception("Expected a quiet trail header and folded tools");
+                    if(hitLayer.Q<ScreenAction>("Settle here")!=null)
+                        throw new Exception("Settlement belongs in Tools");
+                    Press("Runa’s day");
+                    if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Read the names behind the meters");
+                    Press("Back");
+                    Press("Sky clock");
+                    Press("Pause");
+                    if(!paused) throw new Exception("Pause from sky clock");
+                    Press("Play");
+                    if(paused) throw new Exception("Resume from sky clock");
+                    Press("Sky clock");
+                    Press("Tools");
+                    if(hitLayer.Q<ScreenAction>("Find Runa")==null) throw new Exception("Find Runa in Tools");
+                    Press("Back");
                     Shot("MeadowArrival");
                     break;
                 case 3:
                     StartValley(saved);
                     if(!town.SeekingHome) throw new Exception("Found a house on arrival");
                     RefreshScreen();
+                    Press("Tools");
                     Press("Settle here");
                     Press("Cancel");
+                    if(!town.SeekingHome || town.Timber!=1) throw new Exception("Preview must leave the meadow unclaimed");
+                    Press("Tools");
                     Press("Campfire");
                     Press("Light fire");
                     Advance(4);
@@ -662,6 +684,7 @@ namespace Hills
                     break;
                 case 4:
                     RefreshScreen();
+                    Press("Tools");
                     Press("Fish");
                     Advance(20);
                     if(town.PersonalFish!=1) throw new Exception("Fish for supper");
@@ -681,8 +704,10 @@ namespace Hills
                 case 6:
                     StartValley(saved);
                     RefreshScreen();
+                    Press("Tools");
                     Press("Sleep");
                     Press("Sleep until morning");
+                    Press("Tools");
                     Press("Pack up");
                     if(town.HasStop || town.Day!=2 || town.Timber!=0) throw new Exception("Breakfast departure");
                     Press("Cut fir");
@@ -691,6 +716,7 @@ namespace Hills
                     break;
                 case 7:
                     RefreshScreen();
+                    Press("Tools");
                     Press("Signe");
                     Advance(30);
                     RefreshScreen();
@@ -706,6 +732,7 @@ namespace Hills
                     if(!town.SupperShared || town.MoveTo(-4,1)!="") throw new Exception("Return from Signe");
                     Advance(20);
                     RefreshScreen();
+                    Press("Tools");
                     Press("Settle here");
                     Press("Build shelter");
                     Advance(2);

@@ -66,6 +66,7 @@ namespace Hills
             music=PlayerPrefs.GetInt("music",1)!=0;
             nature=PlayerPrefs.GetInt("nature",1)!=0;
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
+            showTrailTime=PlayerPrefs.GetInt("trail-time",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -175,6 +176,7 @@ namespace Hills
         Panel? breadOrigin;
         void Open(Panel p)
         {
+            skyMenu=false;
             requested=default;
             benefitWorker=null;
             choosingWork=false;
@@ -205,6 +207,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(skyMenu) { skyMenu=false; return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
