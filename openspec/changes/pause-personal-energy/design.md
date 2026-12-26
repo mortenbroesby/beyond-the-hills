@@ -1,1 +1,3 @@
 Keep the trial reversible as a standalone change in Git. No settings toggle or migration. Supersede the active personal energy and stamina rules for this trial. Keep food optional and never consume personal supplies or village fish to meet an energy requirement. Retain the kitchen clock and wages, health treatment, ordinary sleep and cave health. Close up space no longer needed by gauges, preserve intentional anchoring and check both orientations plus desktop.
+
+The HUD review found the cave stick still reserved an empty row in portrait. Match the outdoor lower-left inset in both orientations. Keep the health panel compact in safety and retain warnings beneath it.
