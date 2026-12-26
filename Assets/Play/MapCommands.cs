@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Bread, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, QuarryMode, Bench, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -66,7 +66,12 @@ namespace Hills
                 case MapCommand.People: Open(Panel.People); break;
                 case MapCommand.More: orders=true; break;
                 case MapCommand.QuarryMode: town.SetCopper(s,arg==1); break;
-                case MapCommand.Bench: editingOrders=site==0 && town.HallReady; break;
+                case MapCommand.InspectPart: benchPart=arg; break;
+                case MapCommand.Bench:
+                    benchPart=-1;
+                    editingOrders=site==0 && town.HallReady;
+                    if(editingOrders) toast="";
+                    break;
                 case MapCommand.HandOrder: town.OrderBench((HandBatch)arg); break;
                 case MapCommand.CancelHand: town.CancelBench(); break;
                 case MapCommand.Orders: editingOrders=s.HasOrders; break;

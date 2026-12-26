@@ -1,6 +1,6 @@
 ## Why
 
-Can a player stay in Village, make copper wire and see a wind turbine drive a saw? Today [Runa can mine, trade and refine](../../../README.md#mine-and-refine), but village quarry orders produce stone. The first circuit should be possible before any machine has power. Later, the player should weigh labour against land and fuel against timber for construction or heat.
+Can a player stay in Village, make copper wire and see a wind turbine drive a saw? Before this change [Runa could mine, trade and refine](../../../README.md#mine-and-refine), but village quarry orders produced only stone. The first circuit should be possible before any machine has power. Later, the player should weigh labour against land and fuel against timber for construction or heat.
 
 ## What Changes
 
@@ -22,8 +22,8 @@ The owner selected progressive automation and five design decisions on 26 Decemb
 
 ## Impact
 
-Design only in this PR. Future slices affect production data, dispatch, reservations, building placement, simulation, saves, rendering and inspectors. Preserve personal recipes, basic production, local waterwheels and existing homes. No release, new research gate or final balance numbers here.
+The original roadmap in #218 covered design only. Future slices affect production data, dispatch, reservations, building placement, simulation, saves, rendering and inspectors. Preserve personal recipes, basic production, local waterwheels and existing homes. No release, new research gate or final balance numbers here.
 
 ## First playable slice · Village parts
 
-The owner selected the complete Village supply chain before wind testing on 26 December. Implement tasks 1.1 and 1.2 in production, transport, worker scheduling, controls, saves and tests. No loan kit, electricity or factory yet. Preserve the personal route.
+The owner selected the complete Village supply chain before wind testing on 26 December. Implement tasks 1.1 and 1.2a in production, transport, worker scheduling, controls, saves and tests. No loan kit, electricity or factory yet. Preserve the personal route.

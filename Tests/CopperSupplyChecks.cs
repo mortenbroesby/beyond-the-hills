@@ -22,16 +22,17 @@ static class CopperSupplyChecks
     public static void Run()
     {
         var t0=new Town();
-        t0.SetStock(Good.Plank,2);
+        int reserve=ProductionCatalog.Building(Kind.Woodcutter).Planks+ProductionCatalog.Building(Kind.Sawmill).Planks;
+        t0.SetStock(Good.Plank,reserve);
         Check(t0.OrderBench(HandBatch.Gear),"Queue while protected");
         t0.Tick(6);
         Check(t0.Gears==0 && t0.CancelBench(),"Starter planks protected");
-        t0.SetStock(Good.Plank,3);
+        t0.SetStock(Good.Plank,reserve+1);
         t0.OrderBench(HandBatch.Gear);
         Wait(t0,()=>t0.BenchTicks>0);
         t0.Workers.Single(w=>w.Task==Work.Bench).GoHome();
         Wait(t0,()=>t0.Gears==1);
-        Check(t0.Available(Good.Plank)==2,"Interrupted worker does not spend twice");
+        Check(t0.Available(Good.Plank)==reserve,"Interrupted worker does not spend twice");
 
         var mine=new Town();
         var pit=new Site{Kind=Kind.Quarry,Complete=true,X=-4,Z=-1};

@@ -6,6 +6,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         bool workplacePage,editingOrders;
+        int benchPart=-1;
 
         void WorkshopOrders(Site s,float x,float y)
         {
@@ -58,6 +59,24 @@ namespace Hills
         {
             float x=W/2-177,y=H-480;
             HudPanel(x-5,y,364,458,68);
+            if(benchPart>=0)
+            {
+                string name=benchPart switch { 0=>"Copper ore",1=>"Copper ingot",2=>"Copper wire",_=>"Wooden gear" };
+                string source=benchPart switch {
+                    0=>$"Quarry · {town.Veins[0]} left in the first seam",
+                    1=>"2 copper ore + 1 log make 1 ingot",
+                    2=>"1 copper ingot makes 4 wire",
+                    _=>"1 spare plank makes 1 gear"
+                };
+                Label(x+10,y+6,334,30,name,23,true,Gold);
+                Label(x+10,y+35,334,27,$"In store · {world.SampleCount(benchPart)}",16);
+                Picture(new Rect(x+31,y+72,292,292),world.BenchPicture(benchPart,292*scale>512));
+                Label(x+5,y+365,344,32,source,17);
+                SiteButton(MapCommand.InspectPart,x+5,y+406,62,"‹",size:24,arg:(benchPart+3)%4);
+                SiteButton(MapCommand.InspectPart,x+73,y+406,208,"Back to bench",true,arg:-1);
+                SiteButton(MapCommand.InspectPart,x+287,y+406,62,"›",size:24,arg:(benchPart+1)%4);
+                return;
+            }
             Label(x+10,y+6,334,30,"Hall bench",23,true,Gold);
             Label(x+10,y+35,334,27,town.BenchStatus,16);
             if(Dismiss(new Rect(x+300,y+6,48,44))) { editingOrders=false; return; }
@@ -79,6 +98,7 @@ namespace Hills
             }
             if(town.Bench!=HandBatch.None && town.BenchTicks==0)
                 SiteButton(MapCommand.CancelHand,x+5,y+406,167,"Cancel order",size:16);
+            else SiteButton(MapCommand.InspectPart,x+5,y+406,167,"Inspect parts",size:16);
             SiteButton(MapCommand.DoneOrders,x+179,y+406,168,"Done",true);
         }
 

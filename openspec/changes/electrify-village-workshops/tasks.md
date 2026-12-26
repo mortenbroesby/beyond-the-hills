@@ -20,7 +20,9 @@
 
 ## Supply trial evidence
 
-- [ ] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
-- [ ] 1.4 Verify copper cargo and tool visibility on the worker from four bearings.
-- [ ] 1.5 Inspect material models, live hall shelf, high-density portraits and compact orders. Exercise both orientations and the River Meadow founding route.
-- [ ] 1.6 Verify all four enlarged views and return to the same bench without ordering.
+- [x] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
+- [x] 1.4 Verify copper cargo and tool visibility on the worker from four bearings.
+- [x] 1.5 Inspect material models, live hall shelf, high-density portraits and compact orders. Exercise both orientations and the River Meadow founding route.
+- [x] 1.6 Verify all four enlarged views and return to the same bench without ordering.
+
+[Supply trial #222](https://github.com/mortenbroesby/beyond-the-hills/pull/222) · `dotnet run --project Tests -c Release` and `-- --village-copper` cover four Easy starts and the two founders after River Meadow arrival. The Mac `village-copper` proof checks four bearings, same-build smelting recovery, foreign build rejection and browsing without spending. Captured at 390×844, 844×390 and 1170×1694. [Bench](../../../captures/Bench/Parts.png) · [ore](../../../captures/Bench/Ore.png) · [ingot](../../../captures/Bench/Ingot.png) · [wire](../../../captures/Bench/Wire.png) · [gear](../../../captures/Bench/Gear.png) · [delivery](../../../captures/Bench/CopperCarry.png) · [shelf](../../../captures/Bench/Shelf.png). The shelf fixture adds an ore and an ingot after verifying the two products alone. Physical phone, browser, owner art review and final yields remain open.

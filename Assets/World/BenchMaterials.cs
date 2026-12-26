@@ -114,11 +114,24 @@ namespace Hills
             {
                 float y=.036f+.0175f*i;
                 Band(y,.116f,y+.006f,.129f,Copper);
-                Band(y+.006f,.129f,y+.013f,.129f,Dye(0xed783f));
+                // A broken streak of reflected light across the polished turns.
+                for(int j=0;j<40;j++)
+                {
+                    float a=j*PI/20,b=(j+1)*PI/20;
+                    float glint=Pow(Max(0,Cos(a+2.35f+.05f*Sin(i))),18);
+                    Facet(Radial(.129f,y+.006f,a),Radial(.129f,y+.013f,a),
+                        Radial(.129f,y+.013f,b),Radial(.129f,y+.006f,b),
+                        Color.Lerp(Dye(0xda592c),Dye(0xffcd86),glint));
+                }
                 Band(y+.013f,.129f,y+.0175f,.116f,Burnished);
             }
             Band(.282f,.074f,.284f,.043f,Gold);
             Band(.282f,.136f,.283f,.131f,Bark);
+            for(int i=0;i<4;i++)
+            {
+                float a=i*PI/2;
+                Log(Radial(.102f,.281f,a),Radial(.102f,.286f,a),.006f,Iron,Gold);
+            }
             Beam(new Vector3(-.12f,.098f,0),new Vector3(-.115f,.072f,-.161f),.014f,Burnished);
             Beam(new Vector3(-.115f,.072f,-.161f),new Vector3(-.181f,.04f,-.19f),.014f,Copper);
             return Join("Copper winding");

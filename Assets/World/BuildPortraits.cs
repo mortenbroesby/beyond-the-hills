@@ -59,12 +59,20 @@ namespace Hills
             return benchMeshes[i];
         }
 
-        internal RenderTexture BenchPicture(int i)
+        // Share a single large target across the four close-ups on dense displays.
+        RenderTexture detailPicture;
+        int detailIndex=-1;
+
+        internal RenderTexture BenchPicture(int i,bool detail=false)
         {
-            if(samples[i] && samples[i].IsCreated()) return samples[i];
+            var cached=detail ? detailPicture : samples[i];
+            if(cached && cached.IsCreated() && (!detail || detailIndex==i)) return cached;
             var piece=Draw("Hall sample",Sample(i),solidSurface).transform;
             var direction=new Vector3(.56f,i==3 ? -1.65f : -.72f,1);
-            return samples[i]=RenderStudy(piece,direction,512,samples[i],true);
+            var picture=RenderStudy(piece,direction,detail ? 1024 : 512,cached,true);
+            if(!detail) return samples[i]=picture;
+            detailIndex=i;
+            return detailPicture=picture;
         }
 
         RenderTexture RenderStudy(Transform model,Vector3 direction,int pixels,RenderTexture picture,bool mip=false)

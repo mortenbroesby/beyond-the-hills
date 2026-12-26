@@ -96,6 +96,19 @@ namespace Hills
                     Shot("Parts");
                     break;
                 case 6:
+                case 7:
+                case 8:
+                case 9:
+                    PressOrder(MapCommand.InspectPart,step==6 ? "Inspect parts" : "›");
+                    bool dense=292*scale>512;
+                    if(benchPart!=step-6 || world.BenchPicture(benchPart,dense).width!=(dense ? 1024 : 512))
+                        throw new Exception("Inspect material");
+                    Shot(benchPart switch { 0=>"Ore",1=>"Ingot",2=>"Wire",_=>"Gear" });
+                    break;
+                case 10:
+                    PressOrder(MapCommand.InspectPart,"Back to bench");
+                    if(benchPart!=-1 || town.Bench!=HandBatch.None || town.Wire!=4 || town.Gears!=1 ||
+                        town.CopperIngots!=0 || town.Available(Good.Copper)!=0) throw new Exception("Inspection changed stock");
                     PressOrder(MapCommand.DoneOrders);
                     if(editingOrders) throw new Exception("Close bench");
                     if(!town.TakeControl(town.Adventurer)) throw new Exception("Runa");
@@ -110,7 +123,7 @@ namespace Hills
                             throw new Exception("Missing material "+i);
                     Shot("Shelf");
                     break;
-                case 7:
+                case 11:
                     town.SetStock(Good.Copper,0);
                     world.RoomFrame(visit,-1,false,0,true);
                     if(world.SampleVisible(0)) throw new Exception("Empty ore position");
