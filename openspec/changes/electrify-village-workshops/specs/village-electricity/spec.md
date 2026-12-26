@@ -111,3 +111,7 @@ The game SHALL let the player preview, place and recover individual poles and se
 - **WHEN** a player selects a pole for removal
 - **THEN** the preview reports disconnected mills and resulting groups, and confirmation restores one plank and one wire exactly once or refuses if storage is full
 - **AND** reconnecting and restoring the same build reproduce the layout while invalid and foreign saves are rejected
+
+#### Scenario: Inclusive span limits
+- **WHEN** a pole is eight tiles from another pole or six from a completed sawmill
+- **THEN** it is in range, using straight-line horizontal distance, and anything beyond the respective limit is out of range
