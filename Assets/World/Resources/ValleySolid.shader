@@ -12,7 +12,7 @@ Shader "Valley/Solid" {
  float4 _Origin;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Lamps, _Hall, _Inn;
+ float _Lamps, _Hall, _Inn, _Firelight;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -82,6 +82,17 @@ Shader "Valley/Solid" {
         }
     }
     else if(i.dye.a<.3) c=i.dye.rgb;
+    if(_Firelight>0) {
+        float3 ray=float3(0,.24,0)-p;
+        float bounce=saturate(dot(n,normalize(ray)))*saturate(1-dot(ray,ray)*4.5);
+        c+=float3(.88,.34,.075)*bounce*_Firelight;
+        // The three parallel logs meet along the hottest seams.
+        if(abs(p.x)<.196 && abs(p.z)<.132) {
+            float seam=abs(abs(p.z)-.042);
+            float coal=(1-smoothstep(.002,.025,seam))*smoothstep(.24,.62,weather*2);
+            c+=float3(1,.27,.012)*coal*_Firelight;
+        }
+    }
     float survey=tex2D(_Survey,i.root).r;
     clip(survey-.5);
     float mist=1-smoothstep(.5,.69,survey);
