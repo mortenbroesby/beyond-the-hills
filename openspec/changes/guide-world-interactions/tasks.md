@@ -65,3 +65,5 @@ The resource choices merged in [#255](https://github.com/mortenbroesby/beyond-th
 | 1440x900 | [SoloRest](../../../captures/HybridFjord/Journal/1440x900SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Journal/1440x900FoundedRest.png) |
 
 After founding, align centres beside the wide toolbar. Match the right edge under Settings on a full-width header. Keep the portrait beside the clock and energy beneath it. The dock scenario presses Role twice, checks the gap, opens the journal and checks unread count, role, time controls and the return to world actions. Compare the steering phases with task 3a. Run ValleyBuild.Mac and -valleyScenario dock at the four sizes, strict validation and cumulative coverage. These are scripted Mac windows. Physical touch, browser rendering and player recognition remain unverified.
+
+- [ ] 4a. Verify map visibility, tray bounds, road, category and full catalogue, locked return and personal versus school learning at all four sizes.
