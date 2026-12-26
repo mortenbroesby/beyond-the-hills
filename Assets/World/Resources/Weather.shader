@@ -3,6 +3,8 @@ Shader "Valley/Weather" {
  Tags { "Queue"="Transparent" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass {
+ // The discovery pass reserves bit 1 for unexplored ground.
+ Stencil { Ref 0 ReadMask 2 Comp Equal }
  CGPROGRAM
  #pragma vertex vert
  #pragma fragment frag
