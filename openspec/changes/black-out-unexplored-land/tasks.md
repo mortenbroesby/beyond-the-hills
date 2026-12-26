@@ -2,7 +2,10 @@
 - [x] 2. Compare actual player pixels in both orientations and verify discovery and camera regression checks.
 - [x] 3. Update visual references and validate scope. Confirm the web preview.
 
-## Player evidence
+- [ ] 4. Replace the hard cutoff with bounded mist after owner feedback. Check for intermediate tones and pure black beyond.
+- [ ] 5. Refresh daylight, wide and night evidence and verify browser rendering.
+
+## Original hard edge evidence
 
 Unity 6000.3.31f1, `ValleyBuild.Mac`, scenarios `dialogs`, `daylight` and `seasons` at 390×844 and 844×390. Repeated seasons at 3600×320 to include unseen ground during snowfall. The full `-valleyProof` run checks bearings, known cells and restoration.
 

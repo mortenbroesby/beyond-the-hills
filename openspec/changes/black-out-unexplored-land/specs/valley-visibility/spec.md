@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Opaque unexplored ground
-The outdoor player SHALL mask unknown ground with solid black without gradient, visible relief or vapour.
+The outdoor player SHALL mask unknown ground with soft, drifting frontier fog that reaches solid black beyond a bounded band.
 
 #### Scenario: Survey a frontier
 - **WHEN** a player views explored and unexplored areas together by day or night
-- **THEN** unseen ground is black up to the discovery boundary, without precipitation or terrain detail
+- **THEN** visible ground blends smoothly into mist that conceals all unknown terrain and fades to pure black without distant relief or precipitation
 - **AND** known trees keep their silhouettes and normal lighting
 
 #### Scenario: Move the camera

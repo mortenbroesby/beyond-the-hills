@@ -4,12 +4,12 @@ The earlier direction and Mist shader modelled distant relief and a band of vapo
 
 ## Goals / Non-Goals
 
-Render opaque black beyond the zero crossing. Preserve known silhouettes and all four bearings without changing exploration.
+Hide terrain from the zero crossing outward. Reach pure black beyond a short fog bank. Preserve known silhouettes and all four bearings without changing exploration.
 
 ## Decisions
 
-Test the shared field at its midpoint. Keep upright artwork anchored to explored ground and suppress weather on unknown ground. Use real wide and portrait captures to compare black pixels with the previous player.
+Use signed distance for two smooth transitions. Blend from clear ground to opaque vapour at the midpoint. Shade that vapour down to zero outside, with wind affecting density but never uncovering hidden land. Keep upright artwork anchored to explored ground and suppress weather on unknown ground. Use real wide and portrait captures to compare black pixels with the previous player.
 
 ## Risks / Trade-offs
 
-A hard edge exposes cell contours. Check at a distance and up close, in daylight and after dark. Keep interface elements visible.
+The owner clarified that black belongs beyond the mist. A hard edge exposes cell contours and a broad blue gradient recreates the original artifact. Check at a distance and up close, in daylight and after dark. Keep interface elements visible.

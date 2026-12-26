@@ -1,15 +1,15 @@
 ## Why
 
-The owner sees a rendering artifact in the blue relief and vapour beyond explored land and has selected a solid black edge. Decisions 09 and 26 keep the discovery and camera rules.
+The owner sees a rendering artifact in the blue relief and vapour beyond explored land and wants soft frontier fog with solid black beyond it. Decisions 09 and 26 keep the discovery and camera rules.
 
 ## What Changes
 
-Show a binary black mask over unseen terrain. Remove the mist tint at the edge and confine precipitation to explored land.
+Show an opaque mask over unseen terrain. Keep a narrow moving mist bank at the edge and confine precipitation to explored land.
 
 ## Capabilities
 
 ### New Capabilities
-- `valley-visibility` — hard exploration boundary on the existing survey texture.
+- `valley-visibility` — soft exploration boundary on the existing survey texture.
 
 ## Impact
 
