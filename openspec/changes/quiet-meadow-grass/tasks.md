@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce the dense dots on the current main build and identify the layer.
+- [ ] 2. Remove that layer while retaining clover and larger plants.
+- [ ] 3. Compare matching player views and record validation and outstanding device checks.
