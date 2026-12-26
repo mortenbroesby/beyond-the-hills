@@ -128,6 +128,39 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
+        ProofAction CheckActionMenus(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void Press(string title)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(title) ?? throw new Exception("Missing menu action "+title));
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 3: Press("Actions"); break;
+                case 4: Shot("Actions"); break;
+                case 5: Press("Camp"); break;
+                case 6: Shot("Camp"); break;
+                case 7: Press("Back"); Press("Gather"); break;
+                case 8: Shot("Gather"); break;
+                case 9: Press("Back"); Press("Back"); Press("Journal"); break;
+                case 10: Shot("Journal"); break;
+                case 11: Press(LampLabel); Press("Back"); Press(SupperLabel); break;
+                case 12: Shot("Request"); break;
+                case 13:
+                    Press("Back");
+                    Press("Last Stone · Evenings at the inn");
+                    Press("Back");
+                    if(town.InvitedDay==town.Day || innPage!=InnPage.Journal || town.Beacon!=BeaconJob.None || town.HasTarget ||
+                        town.SupperPromised || town.Timber!=1) throw new Exception("Browse optional requests");
+                    Press("Back");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckDanger(int step)
         {
             if(step<=2) return CheckMeadow(step);
@@ -471,8 +504,8 @@ namespace Hills
                     Press("Accept the merchant’s lamp");
                     Press("Walk to Signe");
                     Advance(20);
-                    Press("Runa’s day");
-                    Press("The river lamp");
+                    Press("Journal");
+                    Press(LampLabel);
                     Press("Hang the lamp");
                     if(town.Beacon!=BeaconJob.Lit || !Save()) throw new Exception("Beacon placed");
                     world.Focus(town.PostX,Town.PostZ);
@@ -481,8 +514,8 @@ namespace Hills
                 case 19:
                     Press("Return to Edda");
                     Advance(20);
-                    Press("Runa’s day");
-                    Press("The river lamp");
+                    Press("Journal");
+                    Press(LampLabel);
                     Press("Collect 5 coins");
                     if(town.Purse!=6 || !town.SleepAtInn() || !Save()) throw new Exception("Reward");
                     StartValley(saved);
@@ -539,8 +572,8 @@ namespace Hills
             }
             void Book()
             {
-                orders=true;
                 RefreshScreen();
+                Press("Journal");
                 Press(MailLabel);
                 Press("Village · Meet your neighbours");
                 Press("Neighbour book");
@@ -619,14 +652,17 @@ namespace Hills
             {
                 case 3:
                     RefreshScreen();
-                    Press("Inbox · 2");
+                    Press("Journal");
+                    Press("Letters · 2 unread");
                     Press("Edda · Tonight at the Lantern");
+                    Press("Back");
                     Press("Back");
                     Press("Back");
                     if(town.InvitedDay!=0 || !Save()) throw new Exception("Just read the invitation");
                     StartValley(saved);
                     RefreshScreen();
-                    Press("Inbox · 1");
+                    Press("Journal");
+                    Press("Letters · 1 unread");
                     Press("Edda · Tonight at the Lantern");
                     Press("Accept tonight");
                     Press("Walk to inn");
@@ -689,11 +725,13 @@ namespace Hills
                     if(town.MoveTo(-4,1)!="") throw new Exception("Walk home");
                     Advance(16);
                     RefreshScreen();
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Settle here");
                     Press("Build shelter");
                     Advance(6);
                     RefreshScreen();
+                    Press("Journal");
                     Press(MailLabel);
                     Shot("Letters");
                     break;
@@ -709,8 +747,8 @@ namespace Hills
                     Advance(18);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
-                    orders=true;
                     RefreshScreen();
+                    Press("Journal");
                     Press(MailLabel);
                     Press("Edda · Tonight at the Lantern");
                     Press("Accept tonight");
@@ -765,8 +803,8 @@ namespace Hills
             }
             void Journal()
             {
-                orders=true;
                 RefreshScreen();
+                Press("Journal");
                 Press("Mill story");
             }
             void Frame(int x,int z)
@@ -936,11 +974,11 @@ namespace Hills
                     if(ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Foreign journey accepted");
                     saved.Build=current;
                     RefreshScreen();
-                    if(hitLayer.Q<ScreenAction>("Tools")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
+                    if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
                         hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()!=null)
-                        throw new Exception("Expected a quiet trail header and folded tools");
+                        throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Settle here")!=null)
-                        throw new Exception("Settlement belongs in Tools");
+                        throw new Exception("Settlement belongs in Camp");
                     Press("Runa’s day");
                     if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Read the names behind the meters");
                     Press("Back");
@@ -952,20 +990,36 @@ namespace Hills
                     Press("Play");
                     if(paused) throw new Exception("Resume from sky clock");
                     Press("Sky clock");
-                    Press("Tools");
-                    if(hitLayer.Q<ScreenAction>("Find Runa")==null) throw new Exception("Find Runa in Tools");
+                    Press("Actions");
+                    if(hitLayer.Q<ScreenAction>("Find Runa")==null || hitLayer.Q<ScreenAction>("Settle here")!=null ||
+                        hitLayer.Q<ScreenAction>("Signe")!=null || hitLayer.Q<ScreenAction>("Mill story")!=null)
+                        throw new Exception("World actions only");
+                    Press("Camp");
+                    Back();
+                    RefreshScreen();
+                    Press("Gather");
                     Press("Back");
+                    Press("Back");
+                    int unread=town.UnreadLetters;
+                    Press("Journal");
+                    if(hitLayer.Q<ScreenAction>("Camp")!=null || hitLayer.Q<ScreenAction>("Fish")!=null)
+                        throw new Exception("Journal must not start work");
+                    Press("Back");
+                    if(town.HasTarget || town.Timber!=1 || town.UnreadLetters!=unread || town.InvitationSent)
+                        throw new Exception("Browsing changed journey");
                     Shot("MeadowArrival");
                     break;
                 case 3:
                     StartValley(saved);
                     if(!town.SeekingHome) throw new Exception("Found a house on arrival");
                     RefreshScreen();
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Settle here");
                     Press("Cancel");
                     if(!town.SeekingHome || town.Timber!=1) throw new Exception("Preview must leave the meadow unclaimed");
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Campfire");
                     Press("Light fire");
                     Advance(4);
@@ -975,7 +1029,8 @@ namespace Hills
                     break;
                 case 4:
                     RefreshScreen();
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Gather");
                     Press("Fish");
                     if(hitLayer.Q<ScreenAction>("Runa’s day")==null) throw new Exception("Show needs while fishing");
                     Advance(20);
@@ -996,10 +1051,12 @@ namespace Hills
                 case 6:
                     StartValley(saved);
                     RefreshScreen();
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Sleep");
                     Press("Sleep until morning");
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Pack up");
                     if(town.HasStop || town.Day!=2 || town.Timber!=0) throw new Exception("Breakfast departure");
                     Press("Cut fir");
@@ -1008,13 +1065,15 @@ namespace Hills
                     break;
                 case 7:
                     RefreshScreen();
-                    Press("Tools");
-                    Press("Signe");
+                    Press("Journal");
+                    Press(SupperLabel);
+                    if(town.HasTarget || town.SupperPromised) throw new Exception("Reading started travel or work");
+                    Press("Walk to Signe");
                     Advance(30);
                     RefreshScreen();
-                    Press("Signe");
+                    Press("Talk to Signe");
                     Press("I’ll help");
-                    Press("Signe");
+                    Press("Talk to Signe");
                     Press("Share grilled fish");
                     Press("Back");
                     if(!town.SupperShared || !Save()) throw new Exception("A favour for Signe");
@@ -1027,7 +1086,8 @@ namespace Hills
                     if(!town.CanExert || town.Timber<1 || town.CampIssue(-4,0)!="")
                         throw new Exception($"Shelter approach {runa.X},{runa.Z} energy {town.CanExert} timber {town.Timber} {town.CampIssue(-4,0)}");
                     RefreshScreen();
-                    Press("Tools");
+                    Press("Actions");
+                    Press("Camp");
                     Press("Settle here");
                     Press("Build shelter");
                     Advance(2);
@@ -1043,13 +1103,13 @@ namespace Hills
                     break;
                 case 10:
                     RefreshScreen();
-                    Press("Letter");
+                    Press("Marta’s letter");
                     Shot("Invitation");
                     break;
                 case 11:
                     Press("Back");
                     if(town.InvitationSent) throw new Exception("Reading a letter invited people");
-                    Press("Letter");
+                    Press("Marta’s letter");
                     Press("Send for them");
                     Advance(6);
                     if(!town.InvitationSent || !Save()) throw new Exception("Resume arrival");

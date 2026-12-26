@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Tools, Cook, Letter, Neighbour, Sleep, Found, Table, Mill }
+        enum TrailPage { Walk, Actions, Camp, Gather, Cook, Letter, Neighbour, Sleep, Found, Table, Mill }
         TrailPage trailPage;
         bool previewHome,skyMenu,showTrailTime;
         string siteNotes;
@@ -33,34 +33,111 @@ namespace Hills
             }
             if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || trailPage!=TrailPage.Walk) return;
-            float x=W-118;
-            var mail=new Rect(x,12,50,48);
-            Outline(mail,Pine,town.UnreadLetters>0 ? Brass : Line,23);
-            Outline(new Rect(x+12,27,26,18),Pine,Cream,3);
-            for(int i=0;i<6;i++)
+            JournalKey(W-118,12);
+        }
+
+        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Camp or TrailPage.Gather;
+
+        void BackFromActions()
+        {
+            if(trailPage==TrailPage.Actions) CloseTrail();
+            else trailPage=TrailPage.Actions;
+        }
+
+        void TrailActions()
+        {
+            float x=W-380;
+            float y=H-274;
+            HudPanel(x,y,370,266);
+            bool ready=town.CanArrangePack;
+            bool root=trailPage==TrailPage.Actions;
+            string heading=root ? "Actions" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
+            Label(x,y+5,370,31,heading,22,true,Gold);
+            Label(x+4,y+36,362,26,ready
+                ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
+                : "Wait for Runa to finish moving",16,true,Cream);
+            const int log=-1, axe=-2, fish=-3;
+            bool Row(int row,string verb,string detail,int emblem,bool enabled=true)
             {
-                Box(new Rect(x+14+i*2,28+i,3,2),Cream,0);
-                Box(new Rect(x+33-i*2,28+i,3,2),Cream,0);
+                float top=y+67+row*66;
+                var hit=new Rect(x+10,top,350,60);
+                bool hot=enabled && hit.Contains(pointer);
+                Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
+                if(emblem>=0) Emblem(x+20,top+9,42,emblem);
+                else if(emblem==log) Icon(x+20,top+9,42,0);
+                else if(emblem==fish)
+                {
+                    Box(new Rect(x+20,top+21,31,18),Gold,9);
+                    Box(new Rect(x+47,top+26,8,8),Gold,3);
+                    Box(new Rect(x+54,top+21,6,18),Gold,3);
+                    Box(new Rect(x+26,top+26,4,4),Ink,2);
+                }
+                else ItemPicture(new PackSlot { Tool=Gear.Axe,Count=1 },x+20,top+9,42);
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+72,top+4,274,26,verb,19,true,enabled ? Gold : Line);
+                Label(x+72,top+29,279,26,detail,16,false,Cream);
+                alignment=prior;
+                return enabled && ActionAt(hit,verb);
             }
-            if(town.UnreadLetters>0)
+            if(Button(x+10,y+203,114,"Back",size:16,h:50)) { BackFromActions(); return; }
+            if(root)
             {
-                Box(new Rect(x+32,9,22,22),Gold,11);
-                Label(x+32,9,22,22,town.UnreadLetters.ToString(),14,true,Ink);
+                if(Row(0,"Camp",!town.HasStop ? "Light a fire or build a home" :
+                    town.AtFire ? "Cook or sleep here" : "Return to your fire",7)) trailPage=TrailPage.Camp;
+                if(Row(1,"Gather","Catch fish or cut timber",12)) trailPage=TrailPage.Gather;
+                if(Button(x+130,y+203,230,"Find Runa",size:16,h:50))
+                {
+                    CloseTrail();
+                    FocusResident();
+                }
             }
-            if(ActionAt(mail,MailLabel)) ShowInnPage(InnPage.Inbox);
+            else if(trailPage==TrailPage.Gather)
+            {
+                if(Row(0,"Fish","Walk to a bank and fish",fish,ready))
+                {
+                    CloseTrail();
+                    if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
+                }
+                if(Row(1,"Cut fir",town.CanExert ? "Walk to a fir and cut it" : "Eat or rest first",axe,ready && town.CanExert))
+                {
+                    CloseTrail();
+                    Notice(town.ChopNearestFir());
+                }
+            }
+            else if(!town.HasStop)
+            {
+                if(Row(0,"Campfire","1 log · Temporary cooking fire",log,ready)) ChooseStop(false);
+                if(Row(1,"Settle here","1 log · A home, guests optional",7,ready)) ChooseStop(true);
+                Label(x+128,y+204,232,46,town.Timber==0 ? "Gather a log first" : "Preview before building",15,true,Gold);
+            }
+            else if(!town.AtFire)
+            {
+                if(Row(0,"Walk to camp","Return to cook or sleep",4,ready)) WalkFromLetter(town.StopX,town.StopZ+1);
+            }
+            else
+            {
+                if(Row(0,"Cook","Prepare or eat a meal",12)) trailPage=TrailPage.Cook;
+                if(Row(1,"Sleep","Rest until morning",7)) trailPage=TrailPage.Sleep;
+                if(!town.InvitationSent && Button(x+130,y+203,230,"Pack up",false,town.CanPackCamp,16,50) && town.PackCamp())
+                {
+                    CloseTrail();
+                    Notice("Packed for the road");
+                }
+            }
         }
 
         void JourneyHud()
         {
             float left=(W-370)/2;
             TrailHeader();
-            bool toolsOpen=trailPage==TrailPage.Tools;
-            if(!toolsOpen && trailPage!=TrailPage.Walk) { TrailCard(left); return; }
+            if(ActionMenu) { TrailActions(); return; }
+            if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             if(WalkingMode) WalkControls();
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
-            float y=H-(busy ? 152 : toolsOpen ? 204 : 78);
-            HudPanel(left,y,370,H-y-8);
+            float y=H-(busy ? 152 : 78);
+            if(busy) HudPanel(left,y,370,H-y-8);
             if(town.BuildingStop)
             {
                 Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
@@ -85,99 +162,46 @@ namespace Hills
                 town.InvitationSent ? town.InvitationStatus :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
                 (town.TemporaryFire ? "Campfire · No land claimed" : "Home · A letter from Marta") :
-                town.SupperPromised && !town.SupperShared ? "Signe needs one grilled fish" :
-                town.HasStop ? "Your fire is waiting" : town.Timber==0 ? "Cut a fir to build another fire or shelter" : "River Meadow";
-            bool ready=town.CanArrangePack;
-            bool option=town.AtFire && !town.SeekingHome && !town.InvitationSent;
-            bool innAction=town.AtInn && !(town.AtFire && !town.InvitationSent) && !town.CanFoundVillage;
-            string primary=town.CanFoundVillage ? "Raise hall" : innAction ? "Lantern Inn" :
-                town.AtPost ? (town.SupperShared ? "Mill story" : "Signe") :
-                option ? "Letter" : town.AtFire ? "Cook" : town.HasStop ? "Walk to camp" :
-                town.Timber==0 ? "Cut fir" : null;
-            if(toolsOpen)
+                town.HasStop ? "Your fire is waiting" : town.Timber==0 ? "Cut a fir for another log" : "";
+            bool invitation=town.AtFire && !town.SeekingHome && !town.InvitationSent;
+            string primary=town.CanFoundVillage ? "Raise hall" : invitation ? "Marta’s letter" :
+                town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
+                town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
+            string hint=CareHint;
+            if(!string.IsNullOrEmpty(hint)) status=hint;
+            left=W-380;
+            if(primary!=null || status!="")
             {
-                Label(left,y+5,370,32,$"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}",15,true,Cream);
-                if(Button(left+9,y+142,114,"Back",size:16)) { CloseTrail(); return; }
-                if(Button(left+128,y+142,233,"Find Runa",size:16))
-                {
-                    CloseTrail();
-                    FocusResident();
-                    return;
-                }
+                HudPanel(left,y,370,70);
+                Label(left+6,y+5,primary==null ? 258 : 150,60,status,15,true,Gold);
             }
-            else
+            PersonalMeters(y-8);
+            if(Button(left+274,y+11,86,"Actions",size:16,h:48))
             {
-                string hint=CareHint;
-                Label(left+6,y+5,primary==null ? 280 : 161,60,string.IsNullOrEmpty(hint) ? status : hint,15,true,Gold);
-                PersonalMeters(W>=600 ? H-10 : y-8);
-                if(Button(left+292,y+13,69,"Tools",size:16))
-                {
-                    skyMenu=false;
-                    trailPage=TrailPage.Tools;
-                    return;
-                }
+                skyMenu=false;
+                trailPage=TrailPage.Actions;
+                return;
             }
-            bool WorkKey(float x,float row,float width,string name,bool enabled)
+            if(primary==null || !Button(left+156,y+11,112,primary,true,town.CanArrangePack,15,48)) return;
+            skyMenu=false;
+            switch(primary)
             {
-                if(!toolsOpen && name!=primary) return false;
-                bool pressed=toolsOpen ? Button(x,y+row,width,name,name==primary,enabled,15)
-                    : Button(left+173,y+13,114,name,true,enabled,15);
-                if(pressed)
-                {
-                    skyMenu=false;
-                    trailPage=TrailPage.Walk;
-                }
-                return pressed;
-            }
-            bool Key(int i,string name,bool enabled=true) =>
-                WorkKey(left+9+i*119,42,114,name,enabled);
-            if(!town.HasStop)
-            {
-                if(Key(0,"Campfire",ready)) ChooseStop(false);
-                if(Key(1,"Settle here",ready)) ChooseStop(true);
-            }
-            else if(town.AtFire)
-            {
-                if(Key(0,"Cook")) trailPage=TrailPage.Cook;
-                if(Key(1,"Sleep")) trailPage=TrailPage.Sleep;
-            }
-            else
-            {
-                if(WorkKey(left+9,42,233,"Walk to camp",ready))
-                    Notice(town.MoveTo(town.StopX,town.StopZ+1));
-            }
-            if(Key(2,"Fish",ready) && !town.FishFromShore()) Notice("Walk closer to a riverbank");
-            float w=option ? 84 : 114;
-            bool Foot(int i,string name,bool enabled=true) =>
-                WorkKey(left+9+i*(w+5),92,w,name,enabled);
-            if(Foot(0,"Cut fir",ready)) Notice(town.ChopNearestFir());
-            if(Foot(1,town.SupperShared ? "Mill story" : "Signe",ready))
-            {
-                if(town.SupperShared) trailPage=TrailPage.Mill;
-                else if(town.AtPost) trailPage=TrailPage.Neighbour;
-                else Notice(town.MoveTo(town.PostX,Town.PostZ+1));
-            }
-            if(town.AtFire && !town.InvitationSent)
-            {
-                if(Foot(2,"Pack up",town.CanPackCamp) && town.PackCamp()) Notice("Packed for the road");
-            }
-            else if(town.CanFoundVillage)
-            {
-                if(Foot(2,"Raise hall")) trailPage=TrailPage.Found;
-            }
-            else if(innAction)
-            {
-                if(Foot(2,"Lantern Inn")) ShowInnPage(InnPage.Door);
-            }
-            if(option && Foot(3,"Letter"))
-            {
-                town.ReadLetter(Letter.Marta);
-                trailPage=TrailPage.Letter;
+                case "Raise hall": trailPage=TrailPage.Found; break;
+                case "Marta’s letter":
+                    town.ReadLetter(Letter.Marta);
+                    trailPage=TrailPage.Letter;
+                    break;
+                case "Cook": trailPage=TrailPage.Cook; break;
+                case "Lantern Inn": ShowInnPage(InnPage.Door); break;
+                case "Talk to Signe": trailPage=TrailPage.Neighbour; break;
+                case "Walk to camp": WalkFromLetter(town.StopX,town.StopZ+1); break;
+                case "Cut fir": Notice(town.ChopNearestFir()); break;
             }
         }
 
         void ChooseStop(bool home)
         {
+            trailPage=TrailPage.Walk;
             previewHome=home;
             var w=town.Workers[town.Controlled];
             var cell=new Vector2Int(RoundToInt(w.X),RoundToInt(w.Z)-1);

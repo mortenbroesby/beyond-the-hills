@@ -344,7 +344,7 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? (town.FoundedVillage && town.GuidingHero ? 504 : 404) : 266,y=H-height-38;
+            float x=(W-328)/2,height=Personal ? (town.FoundedVillage && town.GuidingHero ? 454 : 404) : 266,y=H-height-38;
             HudPanel(x-8,y-5,344,height+12,49);
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
@@ -400,15 +400,6 @@ namespace Hills
                         Open(Panel.PersonalMeals);
                         return;
                     }
-                    if(Button(x+168,y,156,town.SupperShared ? "Mill story" : "Signe",size:16))
-                    {
-                        if(town.SupperShared) { trailPage=TrailPage.Mill; Open(Panel.PersonalMeals); }
-                        else if(!town.AtPost) VisitPost();
-                        else { trailPage=TrailPage.Neighbour; Open(Panel.PersonalMeals); }
-                        return;
-                    }
-                    y+=50;
-                    if(MailKey(x+4,y,156)) return;
                     if(Button(x+168,y,156,"Lantern Inn",size:16)) { ShowInnPage(InnPage.Door); return; }
                     y+=50;
                 }
@@ -424,7 +415,11 @@ namespace Hills
                 if(Button(x+168,y,156,"Trading post",true,size:16)) { ShowPost(); return; }
                 y+=50;
             }
-            if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
+            if(Personal && town.FoundedVillage && town.GuidingHero)
+            {
+                if(Button(x+4,y,156,"Journal",size:16)) { ShowInnPage(InnPage.Journal); return; }
+            }
+            else if(Personal && Button(x+4,y,156,"Rumours",true,true,16)) { ReadRumour(); return; }
             if(!Personal && Button(x+4,y,156,"Knowledge",size:16)) { OpenKnowledge(); return; }
             if(Button(x+168,y,156,"Tutorials",size:16)) { Open(Panel.Tutorials); return; }
             y+=50;

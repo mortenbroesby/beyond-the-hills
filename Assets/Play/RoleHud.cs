@@ -59,8 +59,8 @@ namespace Hills
             if(Button(x+12,y+120,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
             if(Button(x+20+half,y+120,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
             Label(x+6,y+173,width-12,52,difficulty==Difficulty.Easy
-                ? "Runa tires slowly and stays safe."
-                : "Food, rest and shelter matter\nto Runa’s health.",16,true,Cream);
+                ? "Low energy slows work.\nExhaustion causes no injury."
+                : "At zero energy Runa loses health.\nEat or rest to recover energy.",16,true,Cream);
             if(Button(x+12,y+244,90,"Back",size:16)) Back();
             if(Button(x+110,y+244,width-122,"Start as Runa",true))
             {
@@ -151,6 +151,7 @@ namespace Hills
             if(town.OpenMeadow && town.GuidingHero)
             {
                 PersonalMeters(WalkingRow-223);
+                JournalKey(H>=650 ? W-68 : W-132,76);
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {

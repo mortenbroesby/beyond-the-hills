@@ -24,20 +24,20 @@ The solo trail SHALL keep common actions reachable without showing the entire wo
 
 #### Scenario: Arrive alone
 - **WHEN** Runa enters the Meadow alone
-- **THEN** the header shows the living sky and mail without a portrait or a dedicated pause key, with numeric time hidden by default
-- **AND** energy and contextual health sit clear of Tools and the optional contextual action
+- **THEN** the header shows the living sky and journal without a portrait or a dedicated pause key, with numeric time hidden by default
+- **AND** energy and contextual health sit clear of Actions and the optional contextual action
 
 #### Scenario: Control the day
 - **WHEN** the player opens the dial
 - **THEN** they can pause or resume and choose whether to keep exact time visible, without changing the daylight rules
 
 #### Scenario: Find more actions
-- **WHEN** the player opens Tools
+- **WHEN** the player opens Actions
 - **THEN** other work and Find Runa remain accessible, and dismissing the drawer does not spend resources
 
 #### Scenario: Decide where to settle
 - **WHEN** Runa arrives on open ground
-- **THEN** a drop and bolt identify the health and energy gauges, tapping them opens named values, and Settle here is only in Tools
+- **THEN** a bolt identifies energy, a drop identifies health during danger, tapping the gauges opens named values, and Settle here is in Actions under Camp
 - **AND** opening or cancelling its preview leaves the site unclaimed
 
 ### Requirement: Camera settings

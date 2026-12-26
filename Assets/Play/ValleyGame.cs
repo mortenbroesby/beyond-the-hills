@@ -204,6 +204,7 @@ namespace Hills
         {
             if(skyMenu) { skyMenu=false; return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
+            if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
