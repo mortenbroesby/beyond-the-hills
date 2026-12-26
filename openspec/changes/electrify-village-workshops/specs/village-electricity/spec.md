@@ -51,3 +51,22 @@ Unattended production SHALL require a separate larger factory with physical inpu
 #### Scenario: Tight site
 - **WHEN** a motorised workshop fits but the factory footprint does not
 - **THEN** the placement preview rejects the factory and the workshop cannot bypass staffing by upgrading in place
+
+### Requirement: Finite copper orders and staffed hall bench
+Village orders SHALL preserve the shared first seam, public reserves and existing personal supply paths.
+
+#### Scenario: Last unit under a personal pick
+- **WHEN** a villager finishes a copper cut with only one seam unit remaining during a first-level personal swing
+- **THEN** the personal swing retains its unit and the quarry cannot produce an extra load
+
+#### Scenario: Rack to bench
+- **WHEN** a smelt order has ore and an accessible staffed rack but no spare hall log
+- **THEN** a hauler can bring one physical log before the bench starts, preserving heating stock
+
+#### Scenario: Cancellation and recovery
+- **WHEN** an unpaid order is cancelled
+- **THEN** no inputs are spent, and a paid batch restored mid-work completes once without repeating payment
+
+#### Scenario: Handcrafted parts
+- **WHEN** villagers finish wire and gear orders at the hall
+- **THEN** one copper ingot yields four wire and one spare plank yields one gear without spending protected construction planks

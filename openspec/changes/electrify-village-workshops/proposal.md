@@ -23,3 +23,7 @@ The owner selected progressive automation and five design decisions on 26 Decemb
 ## Impact
 
 Design only in this PR. Future slices affect production data, dispatch, reservations, building placement, simulation, saves, rendering and inspectors. Preserve personal recipes, basic production, local waterwheels and existing homes. No release, new research gate or final balance numbers here.
+
+## First playable slice · Village parts
+
+The owner selected the complete Village supply chain before wind testing on 26 December. Implement tasks 1.1 and 1.2 in production, transport, worker scheduling, controls, saves and tests. No loan kit, electricity or factory yet. Preserve the personal route.

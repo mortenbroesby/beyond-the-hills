@@ -16,3 +16,7 @@
 - [ ] Record approved tuning and rendering decisions before coding the relevant slice. Extend scenarios first. Link each PR and its simulation tests here.
 - [ ] Verify same-build recovery and foreign-build rejection, both player orientations and four bearings. Record physical phone acceptance separately.
 - [ ] Update player guidance and the implementation index as each feature lands. Archive only after delivery and acceptance.
+
+## Supply trial evidence
+
+- [ ] 1.3 Exercise haul demand, waiting, cancellation, recovery, exhausted seams and public stock through the hall and quarry controls.
