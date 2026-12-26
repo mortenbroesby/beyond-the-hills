@@ -137,3 +137,7 @@ The village SHALL allocate reproducible wind output only to active connected loa
 #### Scenario: Reversible installation
 - **WHEN** a player recovers an idle installation with sufficient storage
 - **THEN** the paid parts return once, and restoring a valid checkpoint retains equipment, progress and wind while rejecting invalid overlaps
+
+#### Scenario: Room to turn
+- **WHEN** another turbine stands on the same row less than three tiles from the proposal
+- **THEN** the preview explains the blade clearance and the player cannot spend materials there
