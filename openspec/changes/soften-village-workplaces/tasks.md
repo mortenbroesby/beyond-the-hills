@@ -1,6 +1,12 @@
 ## Workplace study
-- [ ] 1. Capture current models at walking and village scale in a repeatable Mac scene.
-- [ ] 2. Shape the oven and school roof and refine agricultural fittings without new gameplay assets.
-- [ ] 3. Compare four bearings and both orientations and verify working parts.
+- [x] 1. Capture current models at walking and village scale in a repeatable Mac scene.
+- [x] 2. Shape the oven and school roof and refine agricultural fittings without new gameplay assets.
+- [x] 3. Compare four bearings and both orientations and verify working parts.
 - [ ] 4. Owner review and physical phone acceptance.
-- [ ] 5. Raise eaves and ridges, articulate the longhouse centre and verify housing, docks, study and bread work at both scales.
+- [x] 5. Raise eaves and ridges, articulate the longhouse centre and verify housing, docks, study and bread work at both scales.
+
+## Evidence
+
+[Matched player captures](../../../captures/Workplaces/README.md) include a new 09:00 fixture for the four workplaces. Compare the longhouse against the door heights. Its ridge rises from 2.03 to 2.92 units without widening the plot. The loft stays tallest. The saw shed still exposes the feed rollers. The tower reuses the loft’s pitched tile geometry.
+
+Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac`, then `-valleyScenario` at 390×844 and 844×390 on b528069. All 12 runs passed. `workplaces`, `homes`, `large-homes` and `architecture` cover four bearings, delivery construction, save, entry and stock. `rivercraft` covers the occupied school and learning after restore. `bread-shift` follows a full shift, including shelf counts, oven fire and smoke with reduced motion. WebGL and physical phones remain unverified.
