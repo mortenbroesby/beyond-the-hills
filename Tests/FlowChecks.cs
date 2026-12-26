@@ -39,6 +39,15 @@ static class FlowChecks
         var loads=stores.Loads();
         Check(loads.Ore==2 && loads.Charcoal==1 && loads.Roots==4 && loads.Furniture==1 &&
             loads.Berries==0 && stores.StoredTools().Axes==0,"Special loads exclude private gear");
+        porter.Cargo=Good.Grain;
+        porter.CarriesSeed=true;
+        var logger=stores.Workers[3];
+        logger.Cargo=Good.Log;
+        logger.CarriesSeed=true;
+        var seeds=stores.Loads();
+        Check(seeds.GrainSeeds==1 && seeds.FirSeeds==1 && seeds.MixedSeeds==1,"Count seeds on returning loads");
+        porter.CarriesSeed=logger.CarriesSeed=false;
+        Check(stores.Loads().GrainSeeds==0 && stores.Loads().FirSeeds==0,"Ordinary loads carry no seed");
         var t=new Town();
         t.Workers.RemoveRange(3,t.Workers.Count-3);
         Check(t.History.Count==0 && t.Yesterday==null,"No invented history");

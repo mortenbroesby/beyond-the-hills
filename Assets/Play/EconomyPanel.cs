@@ -322,9 +322,9 @@ namespace Hills
                     Supply("Smoked fish",town.SmokedFish);
                     Supply("Berries",town.Berries,loads.Berries);
                     Supply("Roots",town.Roots,loads.Roots);
-                    Supply("Grain seeds",town.GrainSeeds);
-                    Supply("Mixed seeds",town.MixedSeeds);
-                    Supply("Fir seeds",town.FirSeeds);
+                    Supply("Grain seeds",town.GrainSeeds,loads.GrainSeeds);
+                    Supply("Mixed seeds",town.MixedSeeds,loads.MixedSeeds);
+                    Supply("Fir seeds",town.FirSeeds,loads.FirSeeds);
                     note=town.FarmNeedsSeed ? "Gather wild seeds or deliver ripe grain" : town.PackedSupper ? "First supper packed separately" : "Fresh food counts once delivered for supper";
                     break;
                 case 2:

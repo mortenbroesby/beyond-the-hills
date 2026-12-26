@@ -114,7 +114,7 @@ namespace Hills
         public struct VillageLoads
         {
             public int Ore, Charcoal, Iron, Berries, Fish, Roots, Blankets, Remedies, Furniture;
-            public int Axes, Hammers, Picks, Lanterns;
+            public int Axes, Hammers, Picks, Lanterns, GrainSeeds, MixedSeeds, FirSeeds;
 
             public void Add(PackSlot item)
             {
@@ -142,6 +142,9 @@ namespace Hills
             foreach(var w in Workers)
             {
                 loads.Add(w.Freight);
+                if(w.CarriesSeed && w.Cargo==Good.Grain) loads.GrainSeeds++;
+                if(w.CarriesSeed && w.Cargo==Good.Log) loads.FirSeeds++;
+                if(w.Produce is Crop.Potato or Crop.Turnip or Crop.Flax or Crop.Herbs) loads.MixedSeeds++;
                 if(w.Catch) loads.Fish++;
                 if(w.SalvagedSet) loads.Furniture++;
                 else if(w.Basket || w.Task==Work.Recover && w.Product==Good.None && w.Freight.Empty) loads.Berries++;
