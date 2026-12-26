@@ -8,6 +8,12 @@ The personal interface SHALL keep selectable targets identifiable and preserve e
 - **THEN** the player can recognise and select either destination without cycling through unnamed numbers
 - **AND** browsing never enters or greets automatically
 
+#### Scenario: Pick a visible neighbour
+- **WHEN** Runa selects a visible adult neighbour on the map in a founded village
+- **THEN** a named portrait offers a reversible way to inspect that person without walking, talking or starting an outing
+- **AND** cancellation and movement clear the choice while selecting open ground still moves Runa
+- **AND** existing doorway and workplace actions remain reachable
+
 #### Scenario: Approach a resource
 - **WHEN** the player selects a tree, shore, camp, workshop or clear ground
 - **THEN** applicable actions identify the target and distinguish moving, inspecting and committing
@@ -31,7 +37,7 @@ The personal interface SHALL keep selectable targets identifiable and preserve e
 - **WHEN** Runa walks alone or after founding on phone or desktop
 - **THEN** the book keeps its own button and unread count, aligned just outside Settings or the toolbar with a six-unit gap
 - **AND** one press opens the journal without reading a letter or changing the role, time controls or settings
-- **AND** the portrait stays beside the clock after founding and horizontal energy stays underneath without overlapping the journal
+- **AND** the portrait stays beside the clock after founding without overlapping the journal
 
 ### Requirement: Compact equipment
 The resident HUD SHALL keep tools and supplies accessible without requiring permanent empty slots.
@@ -39,13 +45,13 @@ The resident HUD SHALL keep tools and supplies accessible without requiring perm
 #### Scenario: Carry a single tool
 - **WHEN** the pack has one occupied quick slot
 - **THEN** the tool and pack remain reachable and unused slots can collapse without renumbering keyboard shortcuts
-- **AND** the stick, journal and cancel remain usable, energy stays horizontal under the clock and health appears only in danger
+- **AND** the stick, journal and cancel remain usable, the journal opens care during the no-energy trial and map actions require no energy
 
 #### Scenario: Anchor movement across founding
 - **WHEN** Runa rests, steers and releases before or after raising the hall
 - **THEN** the base stays at the lower left safe edge or directly above visible slots while only the knob moves
 - **AND** nearby choices stay clear of the stick
-- **AND** equipment feedback leaves energy and danger health readable
+- **AND** equipment feedback leaves the header and journal readable
 
 ### Requirement: Map-visible construction
 The build tools SHALL support browsing categories and projects while retaining a view of the site.
