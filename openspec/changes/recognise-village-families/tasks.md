@@ -1,0 +1,3 @@
+- [ ] 1. Bind original illustrated portraits across the full roster and named encounters. Verify allocations and screen crops.
+- [ ] 2. Show children outdoors and at home. Verify growth, reload and absence of duplicate figures.
+- [ ] 3. Check simulation, phone and desktop Mac captures, recovery, strict validation and coverage. Record PR evidence and request owner review.
