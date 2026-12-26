@@ -7,7 +7,7 @@ namespace Hills
     {
         static readonly Color Bark=Dye(0x65402c), Heart=Dye(0xe4b775), Ash=Dye(0x94816b),
             Ochre=Dye(0xd38c37), Spruce=Dye(0x355d50), Slate=Dye(0x4b5155);
-        internal static readonly Vector3 OvenFlue=new(.73f,2.86f,.76f);
+        internal static readonly Vector3 OvenFlue=new(.73f,2.38f,.76f);
         const float Centre=.5f;
 
         void Beam(Vector3 a,Vector3 b,float size,Color tone)
@@ -259,7 +259,6 @@ namespace Hills
                 {
                     for(int end=-1;end<=1;end+=2)
                     {
-                        if(trade==Kind.Bakery && side<0 && end<0) continue;
                         float x=w*.67f*end;
                         Window(new Vector3(x,.86f,Centre+side*(d+.05f)),side<0 ? 0 : 180,.75f);
                         if(w<.9f) continue;
@@ -282,12 +281,9 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
                 Block(-.18f,.76f+side*.32f,front-.085f,.18f,.034f,.021f,Iron);
             Block(.18f,.72f,front-.103f,.051f,.08f,.052f,Gold);
-            if(trade!=Kind.School)
-            {
-                Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
-                Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
-            }
-            if(trade is Kind.School or Kind.Farm or Kind.Bakery or Kind.Windmill)
+            Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
+            Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
+            if(trade is Kind.Farm or Kind.Windmill)
             {
                 for(int i=-1;i<=1;i++)
                 {

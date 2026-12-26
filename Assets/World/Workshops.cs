@@ -342,7 +342,7 @@ namespace Hills
                 Block(.35f,.105f,-.41f,.68f,.18f,.31f,Stone);
                 Block(.35f,.052f,-.627f,.73f,.102f,.172f,Ash);
                 LoftStair(w,floor+storey);
-                HipRoof(eave,1.085f,.943f,.736f,Dye(0x55413b),8);
+                HipRoof(eave);
             }
         }
 
@@ -385,17 +385,17 @@ namespace Hills
                     new Vector3(.176f,.041f,.163f),Weather(Tar),slope);
         }
 
-        void HipRoof(float eave,float w,float d,float rise,Color slate,int rows)
+        void HipRoof(float eave)
         {
             var basePoint=new Vector3(0,eave,Centre);
-            float tip=.106f*rise;
+            var slate=Dye(0x55413b);
             // Taper each course to the hip so no tile projects past a corner.
             for(int face=0;face<4;face++)
             {
-                float length=face%2==0 ? w : d, depth=face%2==0 ? d : w;
+                float length=face%2==0 ? 1.085f : .943f, depth=face%2==0 ? .943f : 1.085f;
                 var orientation=Quaternion.Euler(0,face*90,0);
                 Vector3 Point(float x,float t,float lift) => basePoint+orientation*
-                    new Vector3(x*Lerp(length,tip,t),t*rise+lift,-Lerp(depth,tip,t));
+                    new Vector3(x*Lerp(length,.078f,t),t*.736f+lift,-Lerp(depth,.078f,t));
                 void Tile(float left,float right,float lo,float hi,float lift,Color shade)
                 {
                     int n=vertices.Count;
@@ -408,19 +408,19 @@ namespace Hills
                     triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
                 }
                 Tile(-1,1,0,1,0,Iron);
-                for(int row=0;row<rows;row++)
+                for(int row=0;row<8;row++)
                 {
-                    int count=rows+5-row;
+                    int count=13-row;
                     for(int tile=0;tile<count;tile++)
                     {
                         float x=2f*tile/count-1;
-                        Tile(x+.005f,x+2f/count-.005f,(float)row/rows,(row+.958f)/rows,.018f+.011f*Roll(),Weather(slate));
+                        Tile(x+.005f,x+2f/count-.005f,row/8f,(row+.958f)/8f,.018f+.011f*Roll(),Weather(slate));
                     }
                 }
                 Beam(Point(-1,0,.026f),Point(-1,1,.026f),.066f,Tar);
                 Beam(Point(-1,0,0),Point(1,0,0),.074f,Bark);
             }
-            Block(0,eave+rise+.021f,Centre,tip*2.9f,.076f,tip*2.9f,Tar);
+            Block(0,eave+.757f,Centre,.226f,.076f,.226f,Tar);
         }
 
         // The narrow roof shelters the drive and leaves the feed rollers visible.
@@ -572,7 +572,8 @@ namespace Hills
             float rise=wind ? .64f : pit ? .45f : barn ? 1.33f : .81f;
             Color paint=lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=wind || barn ? Slate : Dye(0x755745);
-            if(kind is Kind.Woodcutter or Kind.Bakery) { eave=1.87f; rise=1.14f; }
+            if(kind==Kind.Woodcutter) { eave=1.87f; rise=1.14f; }
+            if(kind==Kind.Bakery) { w=1.05f; d=.86f; }
             if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
             if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
             if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; eave=1.86f; rise=1.04f; }
@@ -580,6 +581,14 @@ namespace Hills
             if(kind==Kind.Tavern) { paint=Dye(0x992d21); roof=Dye(0x74332d); eave=1.78f; rise=1.03f; w=1.27f; }
             if(kind==Kind.Forager) { open=true; paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.81f; rise=1.17f; w=1.02f; }
+            // Extend the bakery behind the doorway. Keep the hearth, loading
+            // shelves and chimney smoke anchored to their original positions.
+            Mesh FinishShell(int? shellCount=null)
+            {
+                if(kind==Kind.Bakery)
+                    for(int i=0;i<(shellCount ?? vertices.Count);i++) vertices[i]+=Vector3.forward*(d-.76f);
+                return Join(label);
+            }
             if(stage==0)
             {
                 for(int i=-1;i<=1;i+=2)
@@ -589,10 +598,10 @@ namespace Hills
                     Block(i*w,.29f,Centre+j*d,.067f,.05f,.067f,Red);
                     Beam(new Vector3(i*w,.14f,Centre+j*d),new Vector3(j*w,.14f,Centre-i*d),.014f,Heart);
                 }
-                return Join(label);
+                return FinishShell();
             }
             Sill(w,d);
-            if(stage==1) return Join(label);
+            if(stage==1) return FinishShell();
             // Leave an open lifting bay to the left of the quarry shelter.
             int firstPost=vertices.Count;
             if(pit) w=.52f;
@@ -608,7 +617,7 @@ namespace Hills
                 }
             }
             Frame(w,d,eave,rise,stage==2 ? Pine : open ? Weather(Pine) : Trim);
-            if(stage==2) { ShapeFrame(); return Join(label); }
+            if(stage==2) { ShapeFrame(); return FinishShell(); }
             if(!pit) Cladding(w,d,eave,rise,paint,open,kind);
             if(stage==3)
             {
@@ -616,7 +625,7 @@ namespace Hills
                 for(int i=1;i<=3;i++)
                     Block(w*side*i/4,eave+rise*(1-i*.25f)+.05f,Centre,.079f,.052f,d*2+.18f,Pine);
                 ShapeFrame();
-                return Join(label);
+                return FinishShell();
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim,kind==Kind.Tavern);
             RearElevation(kind,w,Centre+d);
@@ -670,31 +679,22 @@ namespace Hills
             }
             if(kind==Kind.Bakery)
             {
-                // Alternating masonry courses around the existing smoke anchor.
-                for(int row=0;row<9;row++)
+                int firstFitting=vertices.Count;
+                float height=OvenFlue.y;
+                float x=OvenFlue.x;
+                for(int i=0;i<10;i++)
+                    Block(x,height-.16f-.1f*i,.76f,.282f,.098f,.29f,Weather(Dye(0x923f26)));
+                Block(x,height-.06f,.76f,.36f,.12f,.37f,Stone);
+                Block(x,height+.003f,.76f,.21f,.01f,.22f,Iron);
                 for(int side=-1;side<=1;side+=2)
                 {
-                    bool across=row%2==0;
-                    Block(OvenFlue.x+(across ? .075f*side : 0),OvenFlue.y-.14f-.09f*row,
-                        OvenFlue.z+(across ? 0 : .075f*side),across ? .146f : .30f,
-                        .086f,across ? .30f : .146f,Weather(Dye(0x98472e)));
-                }
-                Block(OvenFlue.x,OvenFlue.y-.052f,OvenFlue.z,.37f,.1f,.37f,Stone);
-                Block(OvenFlue.x,OvenFlue.y,OvenFlue.z,.21f,.01f,.22f,Iron);
-                for(int i=-4;i<=4;i++)
-                {
-                    Color cloth=i%2==0 ? Spruce : Trim;
-                    float stripe=.846f+.096f*i;
-                    Board(new Vector3(stripe,1.358f,-.388f),new Vector3(.096f,.026f,.263f),cloth,Quaternion.Euler(-12,0,0));
-                    Board(new Vector3(stripe,1.27f,-.63f),new Vector3(.096f,.026f,.258f),cloth,Quaternion.Euler(-28,0,0));
-                    Block(stripe,1.17f,-.744f,.095f,.097f,.027f,cloth);
-                }
-                for(int side=-1;side<=1;side+=2)
-                {
-                    float arm=.846f+.408f*side;
-                    Beam(new Vector3(arm,1.08f,-.31f),new Vector3(arm,1.184f,-.72f),.027f,Iron);
+                    if(side>0) continue; // Bakery pickup shelf below this window.
+                    Block(w*.67f*side,.56f,Centre-.76f-.15f,.46f,.106f,.16f,Bark);
+                    for(int i=-2;i<=2;i++)
+                        Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-.76f-.16f,.076f,.115f,.086f,Weather(Spruce));
                 }
                 Oven();
+                return FinishShell(firstFitting);
             }
             if(wind)
             {
@@ -717,12 +717,12 @@ namespace Hills
                     for(int i=-3;i<=3;i++) Block(side*1.013f,1.63f,Centre+i*.29f,.038f,.34f,.038f,Trim);
                 }
             }
-            return Join(label);
+            return FinishShell();
         }
 
         // A square roof lantern above the ridge is visible at every bearing.
         const float LanternHeight=.49f;
-        const float SchoolRise=1.14f, SchoolEave=1.83f;
+        const float SchoolRise=1.02f, SchoolEave=1.59f;
         internal static Vector3 SchoolLight => new(0,SchoolEave+SchoolRise+LanternHeight,Centre);
         void SchoolTower(float ridge,Color slate)
         {
@@ -737,24 +737,13 @@ namespace Hills
                     new Vector3(0,ridge+1.23f,Centre),.042f,Heart);
             }
             Block(0,ridge+.746f,Centre,.79f,.075f,.79f,Trim);
-            HipRoof(ridge+.78f,.45f,.45f,.42f,slate,5);
-            Log(new Vector3(0,ridge+1.23f,Centre),new Vector3(0,ridge+1.44f,Centre),.027f,Iron,Gold);
-            Log(new Vector3(0,ridge+1.32f,Centre),new Vector3(0,ridge+1.39f,Centre),.071f,Ochre,Gold);
-            Block(0,1.55f,-.466f,.067f,.054f,.463f,Heart);
-            for(int side=-1;side<=1;side+=2)
+            for(int row=0;row<8;row++)
             {
-                // Thin brass mullions stand outside the live scholar light.
-                Block(side*.28f,ridge+.49f,Centre,.03f,.46f,.024f,Gold);
-                Block(0,ridge+.49f,Centre+side*.28f,.024f,.46f,.03f,Gold);
-                Block(side*.39f,.708f,-.57f,.077f,1.274f,.076f,Trim);
-                Block(side*.39f,.17f,-.57f,.115f,.29f,.119f,Stone);
-                Beam(new Vector3(side*.39f,1.07f,-.57f),new Vector3(side*.16f,1.335f,-.57f),.041f,Heart);
-                var slope=Quaternion.Euler(0,0,-side*24);
-                for(int row=0;row<4;row++)
-                    Board(new Vector3(0,1.55f,-.466f)+slope*new Vector3(side*(row+.5f)*.145f,0,0),
-                        new Vector3(.144f,.045f,.428f),Weather(slate),slope);
-                Beam(new Vector3(0,1.55f,-.69f),new Vector3(side*.53f,1.315f,-.69f),.05f,Trim);
+                float span=.89f-.103f*row;
+                Block(0,ridge+.815f+.054f*row,Centre,span,.06f,span,Weather(slate));
             }
+            Block(0,ridge+1.26f,Centre,.055f,.19f,.055f,Iron);
+            Block(0,ridge+1.39f,Centre,.115f,.115f,.115f,Gold);
         }
 
         internal Mesh StudyLantern()
@@ -767,28 +756,14 @@ namespace Hills
 
         void Oven()
         {
-            // The dark recess stays behind the animated fire. The arch is
-            // built from radial bricks so the crown has a curved silhouette.
-            Color clay=Dye(0xb05938);
-            for(int row=0;row<4;row++)
+            Block(-.8f,.55f,-.38f,.76f,.88f,.38f,Stone);
+            Block(-.8f,.64f,-.58f,.52f,.42f,.04f,Iron);
+            for(int i=-4;i<=4;i++)
             {
-                int count=3+row%2;
-                float width=.78f/count;
-                for(int i=0;i<count;i++)
-                    Block(-1.19f+(i+.5f)*width,.075f+row*.101f,-.407f,width-.008f,.097f,.38f,Weather(Stone));
+                var r=Quaternion.Euler(0,0,i*20);
+                Board(new Vector3(-.8f,.66f,-.6f)+r*Vector3.up*.29f,new Vector3(.105f,.15f,.102f),Weather(Bark),r);
             }
-            Block(-.8f,.545f,-.425f,.49f,.20f,.30f,Iron);
-            Log(new Vector3(-.8f,.64f,-.30f),new Vector3(-.8f,.64f,-.571f),.25f,Tar,Iron);
-            for(int side=-1;side<=1;side+=2)
-            for(int row=0;row<2;row++)
-                Block(-.8f+side*.313f,.505f+row*.098f,-.445f,.14f,.094f,.39f,Weather(clay));
-            for(int i=-5;i<=5;i++)
-            {
-                var r=Quaternion.Euler(0,0,i*16.36f);
-                Board(new Vector3(-.8f,.64f,-.443f)+r*Vector3.up*.31f,
-                    new Vector3(.086f,i==0 ? .187f : .147f,.396f),i==0 ? Heart : Weather(clay),r);
-            }
-            Block(-.8f,.43f,-.59f,.79f,.066f,.232f,Weather(Ash));
+            Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
         }
 
         internal Mesh OvenFire()
