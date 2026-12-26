@@ -116,3 +116,25 @@ River Meadow SHALL provide a larger playable boundary and an explicit Normal sol
 
 - **WHEN** a player chooses the usual builder or mayor flow
 - **THEN** the selected difficulty retains its original crew, starting camp or hall and planning rules
+
+### Requirement: A working campsite
+
+Both kinds of stop SHALL support cooking and sleep while remaining distinct from a village. Runa SHALL be able to leave and return to the parked load and pack up without duplicating supplies.
+
+#### Scenario: Supper on the riverbank
+
+- **WHEN** Runa lights a temporary fire, walks to a known fishing bank and finishes a cast
+- **THEN** the catch stays with her and the cart stays at the stop without a hall delivery
+- **AND** returning lets her grill a fish, make porridge from one grain and eat a prepared serving
+
+#### Scenario: A rested traveller
+
+- **WHEN** Runa sleeps by the fire and packs up after waking
+- **THEN** the clock reaches the next waking morning, the stop disappears and only the remaining supplies travel with her
+- **AND** she can pitch a shelter instead at another site without a settlement order
+
+#### Scenario: A meal for a neighbour
+
+- **WHEN** Runa agrees to Signe's request and explicitly shares a grilled fish at the independent trading post
+- **THEN** exactly one serving leaves her supply and a visible change at the post survives restore
+- **AND** declining, postponing or completing the request never gates founding

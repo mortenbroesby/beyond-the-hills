@@ -50,3 +50,10 @@ All boxes are open. This PR records a plan. P0 is the alpha release boundary. Ea
 **26 December · first slice.** [Arrival](../../../captures/Founding/MeadowArrival.jpg) · [Site preview](../../../captures/Founding/MeadowPreview.jpg) · [Restored camp](../../../captures/Founding/MeadowHome.jpg). River Meadow now spans 770 × 770. The other three remain 690 × 690. A headless walk reached three sites with neighbouring space and recovered at the western limit. The trial uses existing supply crates, without a tent or cart.
 
 Passed `dotnet run --project Tests -c Release`, locked SimulationProperties and Village Lab checks, generated map and production checks, cumulative OpenSpec coverage and strict validation. Unity 6000.3.31f1 Mac build passed the scripted `meadow` scenario at 1280 × 720 and 390 × 844 including cancel, pitch, same-build recovery, wrong-build rejection and packing up. The `mayor` scenario passed at 1280 × 720. The first portrait run showed the site off centre. Choosing a site now centres the preview. Mac support only on this machine. WebGL, physical touch, owner acceptance and the wider P0 stories remain open. Next question for the owner is whether the clearing offers enough distinct places to stay.
+
+## The road and the hearth · integrated solo journey
+
+- [ ] Bring the horse and cart to both stops, show the unpacked shelter and fire and compare near and distant views.
+- [ ] Verify a shore catch, leaving and returning, two recipes, eating, waking, repacking, supply conservation and restore.
+- [ ] Show local site advice and prove the optional favour at the independent post changes it once.
+- [ ] Record one integrated player journey and remaining owner or platform checks.
