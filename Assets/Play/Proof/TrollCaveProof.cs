@@ -165,9 +165,8 @@ namespace Hills
                     difficulty=Difficulty.Normal;
                     BeginVillageProof(true);
                     ExecuteMap(MapCommand.More,0);
-                    RefreshScreen();
-                    SubmitButton(hitLayer.Q<ScreenAction>("Adventure map"));
-                    RefreshScreen();
+                    GuestAction("Explore and trade");
+                    GuestAction("Adventure map");
                     if(!atlas) throw new Exception("Open Adventure map from More");
                     Shot("DungeonMap");
                     break;

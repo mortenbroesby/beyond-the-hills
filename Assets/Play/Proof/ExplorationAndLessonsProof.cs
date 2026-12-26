@@ -112,7 +112,7 @@ namespace Hills
                 case 7:
                     Choose(PlotKind.Walk);
                     orders=true;
-                    Press("Fish  ·  Skill 0/3");
+                    Press("Fish once  ·  Skill 0/3");
                     if(town.Independent || town.Workers[town.Player].Task!=Work.Fishing)
                         throw new Exception("One cast");
                     break;

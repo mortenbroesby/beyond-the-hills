@@ -68,7 +68,7 @@ The [free play](README.md#free-play-and-tutorials) example below follows the ear
 
 **Trade as a hero.** Visit the [trading post](README.md#trade-timber-as-runa) to trade timber for stone. She can explore under direct control or wait for a journey without displacing a village worker.
 
-**Send a scout.** [Compare the first crossing](README.md#build-a-crossing) for a specific discovery before ordering it. Open [More → Adventure map](README.md#paths-beyond-the-bridge) in Village. Scout a destination on your side of the river, or [build a crossing](README.md#build-a-crossing) before sending a worker to the other bank. The worker must bring the find home to change the stock. Returned river notes give Village a [route to the next study](captures/Economy/AtlasNotes.png) from the adventure map. Compare a loaf sent to the grove for three extra planks with one kept for supper.
+**Send a scout.** [Compare the first crossing](README.md#build-a-crossing) for a specific discovery before ordering it. Open [More → Explore and trade → Adventure map](README.md#paths-beyond-the-bridge) in Village. Scout a destination on your side of the river, or [build a crossing](README.md#build-a-crossing) before sending a worker to the other bank. The worker must bring the find home to change the stock. Returned river notes give Village a [route to the next study](captures/Economy/AtlasNotes.png) from the adventure map. Compare a loaf sent to the grove for three extra planks with one kept for supper.
 
 **Share the work.** [The mayor](README.md#leave-someone-in-charge) plans homes and workshops while you play or watch. The mayor reviews village needs at varied intervals during daylight. The first check commissions the hall if needed. You can start sooner. The mayor weighs available supplies, housing needs, walking distance and room between yards. Buildings can still stand side by side. Every automatic order refreshes the saved preferences for the next project and nearby clear yards. Open Mayor to see who is in charge. The village announces decisions once orders are placed. The mayor can add a missing supplier when a manual project stalls. Suspending work pauses orders. You keep control of roads, priorities and recipes. Take charge in Mayor until you appoint someone. Existing orders continue.
 
@@ -483,6 +483,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 <a id="decision-27"></a>
 
 ### 27 · How do I know what is happening without opening a panel?
+
+**World drawers amendment · 26 December 2026.** The owner wants each button to explain its place. Keep single jobs on the [first page of Tools](captures/HybridFjord/Drawers/Tools.png) and the sickle for recurring work. Group occasional controls one level down. [More](captures/HybridFjord/Drawers/More.png) keeps research and the mayor within one step. See [the drawer design](openspec/changes/group-resident-tools/design.md).
 
 **Nearby actions and planning amendment · 26 December 2026.** The owner found energy and the hall action adrift on mobile. Anchor energy at the lower left. Pair places and people with a consistent named action. Let players compare building purposes and trace study dependencies before assigning anyone. Separate personal experience from school progress and show power for each connected line. Preserve decisions 08, 11–13, 15, 17, 19 and 20. See the [planning journeys](openspec/changes/organise-village-tools/design.md).
 

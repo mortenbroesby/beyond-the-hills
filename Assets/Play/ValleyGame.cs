@@ -259,7 +259,7 @@ namespace Hills
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
-            if(orders) { orders=false; return; }
+            if(orders) { drawer=drawer==Drawer.Root ? Drawer.Closed : Drawer.Root; return; }
             if(choosingWork) { choosingWork=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
@@ -563,7 +563,7 @@ namespace Hills
                     Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
                     Study.Joinery=>"Carpenter unlocked · Find it in Build",
                     Study.Hospitality=>"Tavern unlocked · Find it in Build",
-                    Study.Rivercraft=>"River crafts learned · Choose a trade in Knowledge",
+                    Study.Rivercraft=>"River crafts learned · Choose a craft in Research",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });
             if(changes.HallCompleted)
@@ -598,7 +598,7 @@ namespace Hills
             {
                 var place=Town.Places[route];
                 if(changes.ScoutReturned && changes.BroughtFind && town.RiverSource==route && !town.Learned(Study.Rivercraft))
-                    Notice(place.Reward+" · River notes in Knowledge → River crafts");
+                    Notice(place.Reward+" · River notes in Research → River crafts");
                 else if(changes.ScoutReturned) Notice(changes.BroughtFind ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else Notice(place.Name+" found · Heading home");
             }
