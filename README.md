@@ -786,6 +786,21 @@ The motor can halve ordinary hand cutting time. The faster existing drive wins, 
 
 Recover an idle motor before demolishing the mill. Select a tower with the turbine tool to recover it and its components. [Electrical roadmap](openspec/changes/electrify-village-workshops/tasks.md).
 
+### Powered equipment
+
+In Village, open **Build → Power grid**. Select a machine and tap clear level land. Check the preview for a lead to a pole within six tiles of the placement point. Tap **Build**, then tap the equipment on the map whenever you want to check its grid, give an order, suspend it or recover it.
+
+| Equipment | Cost in addition to one wire each | What to try |
+| --- | --- | --- |
+| Engineering workshop · 2×2 | 3 spare planks, 1 gear | Draw four wire from an ingot or carve a gear from a spare plank. Wait for a villager to arrive. Processing takes half the hall time by hand and a quarter on power. |
+| Battery bank · 1×1 | 1 spare plank, 1 zinc ore | Store spare wind. A full bank holds 120 power-hours and can supply two 10-power loads for six game hours. Each bank charges or discharges at up to 20 power. |
+| Log generator · 2×2 | 2 spare planks, 1 gear | Order two logs. Haulers respect the village heating reserve. Backup runs only when wind and batteries fall short. One log supplies 20 power-hours at up to 20 power. |
+| Plank factory · 3×3 | 4 spare planks, 2 gears, 1 brass ingot | Choose **Cut 1 log**. A hauler delivers it. The saw uses 10 power without an operator and pauses during outages. Wait for haulers to store both planks before ordering another cut. |
+
+The grid serves running sawmill motors first, then engineers, then factories. A battery estimate assumes steady demand and wind. Drain stored charge or finish partially burned fuel before recovering equipment. Whole logs left in the generator return to public storage.
+
+One pole, one turbine, one motor and all four machines take eight wire altogether. Reserve a third copper ingot for brass. Extra poles need more wire.
+
 ### Mine and refine
 
 For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.

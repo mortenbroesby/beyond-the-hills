@@ -31,6 +31,7 @@ namespace Hills
             bool directed=DispatchProjects(scheduler);
             CollectBaskets();
             DispatchHall();
+            StaffMachines(scheduler);
             DispatchTimber();
             StaffBench(scheduler);
 
@@ -74,14 +75,15 @@ namespace Hills
             new WorkerScheduler(Workers, Adults, Controlled, reserveCrew ? CrewSize : 0);
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
+            (Machines.Exists(m=>!m.Suspended && (m.Ordered>0 || m.Boards>0)) ||
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
-            (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
+            (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended))));
 
         int FreeLogs(Site shed)
         {
             int available=shed.Logs;
             foreach(var w in Workers)
-                if((w.Task==Work.FetchLog || w.Task==Work.FetchHall) && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
+                if((w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.FetchFuel) && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
             return available;
         }
 

@@ -164,7 +164,7 @@ namespace Hills
 
         public bool Occupied(GridFootprint area,Site except=null)
         {
-            if (PoleIn(area) || SiteIn(area, true) || PlotIn(area,except) || PatchIn(area)) return true;
+            if (MachineIn(area) || PoleIn(area) || SiteIn(area, true) || PlotIn(area,except) || PatchIn(area)) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
                     if (RiverStrip(x,z) || Road(x, z)) return true;
@@ -172,9 +172,9 @@ namespace Hills
         }
 
         public bool CanRoad(int x, int z) => Known(x,z) && !AcrossRiver(x,z) && Inside(x, z) && !Bank(x, z) &&
-            !HasPole(x,z) && !HasTurbine(x,z) && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
+            !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
-            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !HasPole(x,z) && !HasTurbine(x,z) && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);
+            Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);
     }
 }
