@@ -1,0 +1,3 @@
+- [ ] 1. Verify four retained destinations, Build access to Road and the keyboard path in the player proof.
+- [ ] 2. Draw and review the four labelled icons, keep the Build header accessible and update the guide.
+- [ ] 3. Check both phone windows, the integrated game, strict validation, coverage and current head review.
