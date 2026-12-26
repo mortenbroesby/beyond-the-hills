@@ -128,3 +128,7 @@ At the hall, Enter and Meet each open their destination in one press. From the w
 Run ValleyBuild.Mac and the friends scenario at all four sizes. It taps Erik's rendered position, cancels and reopens, checks the profile without moving or greeting, then greets Marta separately. The public route starts with Runa, lives at a temporary fire and raises the hall by invitation. Recheck nearby, workplaces, dock, targets, planning and residents in both phone orientations. The nearby scenario opens the carpenter's workplace orders, returns to the door, enters and uses interior storage. Compare the earlier Build, mastery, school and power tables. The combined build after #259 also passed recovery, including a different-build rejection and backup restore.
 
 These are scripted screen-coordinate and UI submissions on the Mac player. The phone layouts use the touch stick in the friends and dock proofs. Physical mobile gestures, browser safe areas, assistive technology and player acceptance remain unverified. Keep this change active for owner review. Record final head checks and the merge in the delivery PR.
+
+### Journal follow-up
+
+- [ ] 9. Separate letters and activities, filter read letters into Archive, verify both empty states, reopening, recovery, daily mail and access after founding in Mac player layouts. Record captures, strict validation and coverage.
