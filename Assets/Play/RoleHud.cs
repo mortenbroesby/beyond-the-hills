@@ -151,7 +151,9 @@ namespace Hills
             if(town.OpenMeadow && town.GuidingHero)
             {
                 PersonalMeters();
-                JournalKey(H>=650 ? W-68 : W-132,76);
+                var bar=MapControlBar;
+                if(narrow) JournalKey(bar.xMax-50,bar.yMax+6);
+                else JournalKey(bar.x-56,bar.center.y-24);
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {

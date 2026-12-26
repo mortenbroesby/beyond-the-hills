@@ -33,7 +33,7 @@ namespace Hills
             }
             if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || trailPage!=TrailPage.Walk) return;
-            JournalKey(W-118,12);
+            JournalKey(W-114,12);
         }
 
         bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Camp or TrailPage.Gather;

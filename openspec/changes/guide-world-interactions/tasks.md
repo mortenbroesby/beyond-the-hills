@@ -49,3 +49,19 @@ The selection outline marks a walk destination. The right edge groups work, walk
 Rebuild ValleyBuild.Mac and run -valleyScenario targets at all four sizes. Also check dock, actions and meadow in both orientations. Validate strict OpenSpec and cumulative coverage. No simulation edits. Further review covers doors and workshops from a distance and the integrated first harvest.
 
 The mill now takes precedence over bank selection near its projected centre. The bank proof uses an unobstructed stretch. Roof edges across all four bearings have not been exhaustively tested.
+
+- [x] 3c. Check the separate journal and badge aligned outside the header before and after the hall, with movement, meter access, role change and adjacent buttons in compact, portrait, landscape and desktop captures.
+
+
+### Journal alignment
+
+The resource choices merged in [#255](https://github.com/mortenbroesby/beyond-the-hills/pull/255) at 68cf153. In the [previous desktop layout](../../../captures/HybridFjord/Targets/1440x900FoundedRest.png) the book occupied an extra row below the speed control. Keep the journal as its own button with six logical units of space. The unread count belongs to the book.
+
+| Mac window | Solo, beside Settings | After returning from Village |
+| --- | --- | --- |
+| 390x844 | [SoloRest](../../../captures/HybridFjord/Journal/390x844SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Journal/390x844FoundedRest.png) |
+| 844x390 | [SoloRest](../../../captures/HybridFjord/Journal/844x390SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Journal/844x390FoundedRest.png) |
+| 360x640 | [SoloRest](../../../captures/HybridFjord/Journal/360x640SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Journal/360x640FoundedRest.png) |
+| 1440x900 | [SoloRest](../../../captures/HybridFjord/Journal/1440x900SoloRest.png) | [FoundedRest](../../../captures/HybridFjord/Journal/1440x900FoundedRest.png) |
+
+After founding, align centres beside the wide toolbar. Match the right edge under Settings on a full-width header. Keep the portrait beside the clock and energy beneath it. The dock scenario presses Role twice, checks the gap, opens the journal and checks unread count, role, time controls and the return to world actions. Compare the steering phases with task 3a. Run ValleyBuild.Mac and -valleyScenario dock at the four sizes, strict validation and cumulative coverage. These are scripted Mac windows. Physical touch, browser rendering and player recognition remain unverified.

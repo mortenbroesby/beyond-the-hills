@@ -26,8 +26,8 @@ namespace Hills
             ActionIcon(x+4,y+3,42,MarkArt.Journal);
             if(town.UnreadLetters>0)
             {
-                Box(new Rect(x+32,y-3,22,22),Gold,11);
-                Label(x+32,y-3,22,22,town.UnreadLetters.ToString(),14,true,Ink);
+                Box(new Rect(x+28,y-2,22,22),Gold,11);
+                Label(x+28,y-2,22,22,town.UnreadLetters.ToString(),14,true,Ink);
             }
             if(ActionAt(bounds,"Journal")) ShowInnPage(InnPage.Journal);
         }
