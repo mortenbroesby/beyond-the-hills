@@ -4,7 +4,7 @@
 - [x] 1.1 Village copper. Add quarry product choice and hall smelting. Test shared depletion, storage, switching mid-load, saved orders and simultaneous personal use.
 - [x] 1.2a Produce wire and wooden gears by hand on every starting map in Easy Village without Runa, electricity or advanced metals.
 - [ ] 1.2b Review trial yields and verify the eventual first circuit costs against available copper.
-- [ ] 2.1 Pole placement. Preview cost and automatic links. Exercise equal distances, isolated grids, removal, reconnection and save recovery.
+- [x] 2.1 Pole placement. Preview cost and automatic links. Exercise equal distances, isolated grids, removal, reconnection and save recovery.
 - [ ] 2.2 First working circuit. Connect wind to a visible staffed sawmill motor. Compare calm, wind, treadle and river operation with and without Millwrights. Capture the phone inspector.
 - [ ] 3.1 Engineering workshop. Compare identical batches at hall and workshop, including labour, delivery time and blocked output.
 - [ ] 4.1 Storage. Test the six-hour example, rate limits, split grids and time estimates through pause, time acceleration and reload.
@@ -30,3 +30,10 @@
 - [x] 1.7 Verify flat rows, stock, costs, inspection, ordering and active work at phone sizes and high density.
 
 The Mac `village-copper` proof submitted the ore and production rows at 390×844, 844×390 and 1170×1694. [Idle](../../../captures/Bench/Parts.png) · [active](../../../captures/Bench/Smelting.png) · [landscape](../../../captures/Bench/Landscape.png). Physical touch and owner review remain open.
+
+## Pole trial evidence
+- [x] 2.1a Implement reversible public costs, occupancy, range and deterministic network tests.
+- [x] 2.1b Verify native Village placement and removal previews, timber posts, visible leads, four bearings and same-build recovery.
+- [x] 2.1c Record player evidence in both orientations and keep physical phone and owner art review open.
+
+[Build](../../../captures/Poles/BuildPoles.png) · [preview](../../../captures/Poles/SpanPreview.png) · [turn](../../../captures/Poles/PoleView2.png) · [recovery](../../../captures/Poles/RecoverPole.png). Release simulation and focused `--poles` check four Easy map fixtures, ties, splitting, nearest service, protected supplies, storage and refunds. Mac `power-poles` at 390×844 and 844×390 mines ore and makes wire, confirms and cancels previews, rejects a foreign build and duplicate posts, restores a network and verifies removal and reconnection at four bearings. Physical phone, browser and owner art acceptance remain open. Next review the circuit budget (1.2b) before generation and motor work (2.2).

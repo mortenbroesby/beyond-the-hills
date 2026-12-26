@@ -238,6 +238,7 @@ namespace Hills
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
+            if(tool==Tool.Poles) { PolePanel(x,y); return; }
             if(tool==Tool.Bridge)
             {
                 string issue=target.HasValue ? town.BridgeIssue(target.Value.y) : "Tap an explored riverbank";

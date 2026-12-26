@@ -94,3 +94,24 @@ The bench SHALL pair physical models of copper ore, ingot, wire and wooden gear 
 - **WHEN** a Village player opens the bench
 - **THEN** the four models and stock counts align without nested frames or pill-shaped recipe buttons, and the smaller cost text sits below each batch action
 - **AND** tapping a production row requests one batch, active work is visible, and inspecting ore spends nothing
+
+### Requirement: Reversible Village pole trial
+The game SHALL let the player preview, place and recover individual poles and see the resulting sawmill connections without producing power.
+
+#### Scenario: Confirm a pole or cancel
+- **WHEN** a player selects clear explored land from the Village pole tool
+- **THEN** the map previews a pole and its proposed spans before charging one spare plank and one wire on confirmation
+- **AND** cancellation, occupied ground, insufficient stock or protected planks cause no spend
+
+#### Scenario: Equal links and split grids
+- **WHEN** several spans have equal length or a sawmill is near two groups
+- **THEN** coordinates break ties consistently across bearings and insertion order, each tree has no redundant spans and a completed mill takes at most one service lead without bridging groups
+
+#### Scenario: Reclaim and restore
+- **WHEN** a player selects a pole for removal
+- **THEN** the preview reports disconnected mills and resulting groups, and confirmation restores one plank and one wire exactly once or refuses if storage is full
+- **AND** reconnecting and restoring the same build reproduce the layout while invalid and foreign saves are rejected
+
+#### Scenario: Inclusive span limits
+- **WHEN** a pole is eight tiles from another pole or six from a completed sawmill
+- **THEN** it is in range, using straight-line horizontal distance, and anything beyond the respective limit is out of range
