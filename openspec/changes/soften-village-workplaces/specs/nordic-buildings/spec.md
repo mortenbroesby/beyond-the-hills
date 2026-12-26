@@ -17,3 +17,7 @@ Broad homes and workplaces SHALL have raised ridges without scaling working feat
 #### Scenario: Compare related buildings
 - **WHEN** a player turns past the longhouse, cottages, store, saw shed and production buildings
 - **THEN** the longhouse has a raised central gable, cottages keep their relative sizes, and the wide buildings rise above their doors while furniture and machinery stay aligned
+
+#### Scenario: Compare the lower longhouse
+- **WHEN** the player sees the veranda beside the loft
+- **THEN** the main ridge is below the first 2.92-unit study and above the original 2.03, with a shallower centre gable and unchanged doors
