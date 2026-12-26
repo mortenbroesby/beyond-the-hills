@@ -200,6 +200,8 @@ namespace Hills
         void Populate(int col,int row)
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
+            if(town.OpenMeadow && (Abs(col-town.MillX)<=2 && Abs(row-town.MillZ)<=2 ||
+                col==town.PartX && row==town.PartZ)) return;
             for(int i=0;i<Town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
@@ -462,6 +464,7 @@ namespace Hills
         void RunMills(float dt)
         {
             if(dt<=0) return;
+            if(meadowWheel && town.MillRepaired) meadowWheel.Rotate(30*dt,0,0);
             for(int i=0;i<town.Sites.Count;i++)
             {
                 var mill=town.Sites[i];

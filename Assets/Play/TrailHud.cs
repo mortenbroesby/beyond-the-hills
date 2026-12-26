@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Cook, Letter, Neighbour, Sleep, Found, Table }
+        enum TrailPage { Walk, Cook, Letter, Neighbour, Sleep, Found, Table, Mill }
         TrailPage trailPage;
         bool previewHome;
         string siteNotes;
@@ -82,9 +82,10 @@ namespace Hills
             bool Foot(int i,string name,bool enabled=true) =>
                 Button(left+9+i*(w+5),y+94,w,name,false,enabled,15);
             if(Foot(0,"Cut fir",ready)) Notice(town.ChopNearestFir());
-            if(Foot(1,"Signe",ready))
+            if(Foot(1,town.SupperShared ? "Mill story" : "Signe",ready))
             {
-                if(town.AtPost) trailPage=TrailPage.Neighbour;
+                if(town.SupperShared) trailPage=TrailPage.Mill;
+                else if(town.AtPost) trailPage=TrailPage.Neighbour;
                 else Notice(town.MoveTo(town.PostX,Town.PostZ+1));
             }
             if(town.AtFire && !town.InvitationSent)
@@ -155,6 +156,7 @@ namespace Hills
 
         void TrailCard(float x)
         {
+            if(trailPage==TrailPage.Mill) { MillCard(x); return; }
             float y=H-244;
             HudPanel(x,y,370,236);
             void Title(string text) => Label(x,y+7,370,30,text,20,true,Gold);
@@ -208,7 +210,11 @@ namespace Hills
                     break;
                 case TrailPage.Neighbour:
                     Title("Signe · The trading post");
-                    if(town.SupperShared) Body("Our guest had a warm supper.\nThe table is set for the next traveller.\nThank you, Runa.");
+                    if(town.SupperShared)
+                    {
+                        Body("Thank you, Runa. The traveller ate well.\nCould you carry a letter to my father?\nHis mill fell silent after the flood.");
+                        if(Act("Read the letter")) trailPage=TrailPage.Mill;
+                    }
                     else if(!town.SupperPromised)
                     {
                         Body("A traveller came in hungry this morning.\nCould you spare a grilled fish?\n\nTry the river east of here.");

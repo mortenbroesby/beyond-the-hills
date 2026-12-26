@@ -791,6 +791,13 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
+                tool==Tool.Inspect && Town.Body(town.MillX,town.MillZ).Contains(Town.Fine(at.x),Town.Fine(at.y)))
+            {
+                trailPage=TrailPage.Mill;
+                if(!town.SoloJourney) Open(Panel.PersonalMeals);
+                return;
+            }
             if(town.SoloJourney)
             {
                 if(town.BuildingStop || trailPage!=TrailPage.Walk) return;

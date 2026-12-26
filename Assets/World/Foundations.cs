@@ -13,7 +13,7 @@ namespace Hills
 
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
 
-        Transform Structure(Kind kind,int x,int z,int stage,int facing=0)
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z);
             int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
@@ -46,8 +46,11 @@ namespace Hills
             }
             if(kind==Kind.Sawmill)
             {
-                if(!bladeMesh) bladeMesh=Keep(new BuildingModel().Blade());
-                Machine("Blade",bladeMesh,new Vector3(0,.965f,.04f));
+                if(!flourMill)
+                {
+                    if(!bladeMesh) bladeMesh=Keep(new BuildingModel().Blade());
+                    Machine("Blade",bladeMesh,new Vector3(0,.965f,.04f));
+                }
                 if(style==0)
                 {
                     if(!treadleMesh) treadleMesh=Keep(new BuildingModel().Treadle());

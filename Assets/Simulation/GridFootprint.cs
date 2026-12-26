@@ -72,8 +72,30 @@ namespace Hills
             return false;
         }
 
-        // A shell has no stock or residents but remains solid until clearance.
-        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0);
+        // The independent mill follows the same west-bank setback as a sawmill.
+        public int MillZ => -8;
+        public int MillX => RiverX(MillZ)-HalfWidth(MillZ)-Parcel/2-2;
+        public int PartZ => -14;
+        public int PartX => RiverX(PartZ)-HalfWidth(PartZ)-1;
+
+        bool PartApproach(GridFootprint area) => OpenMeadow && !PartRecovered &&
+            (area.Overlaps(StepArea(PartX,PartZ)) || area.Overlaps(StepArea(PartX-1,PartZ)));
+
+        public bool ValidMillGround()
+        {
+            if(!OpenMeadow) return true;
+            bool Conflict(int x,int z) => Yard(x,z).Overlaps(Yard(MillX,MillZ)) || PartApproach(Yard(x,z));
+            if(TemporaryFire && Conflict(FireX,FireZ) || BuildingStop && Conflict(BuildX,BuildZ)) return false;
+            foreach(var site in Sites) if(Conflict(site.X,site.Z)) return false;
+            foreach(var shell in Dismantling) if(Conflict(shell.X,shell.Z)) return false;
+            bool Cultivated(GridFootprint area) => PlotIn(area) || PatchIn(area);
+            return !Cultivated(Yard(MillX,MillZ)) &&
+                (PartRecovered || !Cultivated(StepArea(PartX,PartZ)) && !Cultivated(StepArea(PartX-1,PartZ))) &&
+                !NearBridge(MillX,MillZ) && (PartRecovered || !NearBridge(PartX,PartZ));
+        }
+
+        // All solid footprints participate in routing, free walking and worker spacing.
+        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 1 : 0);
         GridFootprint SolidArea(int index,bool yard=false)
         {
             if(index<Sites.Count)
@@ -81,14 +103,20 @@ namespace Hills
                 var s=Sites[index];
                 return yard ? Yard(s.X,s.Z) : Body(s.X,s.Z,s.Facing);
             }
-            if(TemporaryFire && index==Sites.Count+Dismantling.Count)
+            index-=Sites.Count;
+            if(index<Dismantling.Count)
+            {
+                var d=Dismantling[index];
+                return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
+            }
+            if(TemporaryFire && index==Dismantling.Count)
                 return yard ? Yard(FireX,FireZ) : Body(FireX,FireZ);
-            var d=Dismantling[index-Sites.Count];
-            return yard ? Yard(d.X,d.Z) : Body(d.X,d.Z,d.Facing);
+            return yard ? Yard(MillX,MillZ) : Body(MillX,MillZ);
         }
 
         bool SiteIn(GridFootprint area, bool includeFront)
         {
+            if(includeFront && PartApproach(area)) return true;
             if(area.Overlaps(includeFront ? Yard(PostX,PostZ) : Body(PostX,PostZ))) return true;
             for(int i=0;i<Town.LeadCount;i++)
             {
@@ -100,13 +128,18 @@ namespace Hills
             return false;
         }
 
-        public bool Occupied(GridFootprint area,Site except=null)
+        bool PatchIn(GridFootprint area)
         {
-            if (SiteIn(area, true) || PlotIn(area,except)) return true;
             foreach(var s in Sites)
                 if(s.Kind==Kind.Forager)
                     foreach(var patch in s.Patches)
                         if(area.Overlaps(StepArea(patch.X,patch.Z))) return true;
+            return false;
+        }
+
+        public bool Occupied(GridFootprint area,Site except=null)
+        {
+            if (SiteIn(area, true) || PlotIn(area,except) || PatchIn(area)) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
                     if (RiverStrip(x,z) || Road(x, z)) return true;
@@ -114,7 +147,7 @@ namespace Hills
         }
 
         public bool CanRoad(int x, int z) => Known(x,z) && !AcrossRiver(x,z) && Inside(x, z) && !Bank(x, z) &&
-            !SiteIn(StepArea(x, z), false) && !PlotIn(StepArea(x, z));
+            !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
             Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);

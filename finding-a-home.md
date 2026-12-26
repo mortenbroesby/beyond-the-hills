@@ -58,7 +58,9 @@ Other households can take part gradually. A smith might serve villagers as soon 
 
 **A story worth coming back to.** At the inn, a young woman asks you to take a parcel to her father. He turns out to be the miller whose wheel washed away in a flood. Finding the missing machinery takes you upstream. Later you bring timber for repairs. When you return, the wheel is turning, father and daughter are working together and you have somewhere to take grain. A choice made while travelling has changed how the village can feed itself.
 
-That is the longer ambition. Give personal stories and visible changes to the world the most weight. Mix in occasional everyday favours, exploration and adventure, and recurring activities. The solo alpha needs only one small favour with a remembered result. The mill is an example for later.
+[The first playable version](README.md#the-millers-return) begins with Signe at the independent trading post. She asks Runa to carry a letter to Nils. The recovered hub and one log bring his wheel back to life. The new service lets Runa carry grain and flour between the village and the mill. Nils keeps his own establishment. A household joining the community, automatic deliveries and a working radius remain open.
+
+Give personal stories and visible changes to the world the most weight. Mix in occasional everyday favours, exploration and adventure, and recurring activities.
 
 ## A life after founding
 

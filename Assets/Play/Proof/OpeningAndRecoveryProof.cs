@@ -173,6 +173,123 @@ namespace Hills
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
 
+        ProofAction CheckMillStory(int step)
+        {
+            if(step<18) return CheckMeadow(step);
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing mill button: "+caption));
+                RefreshScreen();
+            }
+            void Journal()
+            {
+                orders=true;
+                RefreshScreen();
+                Press("Mill story");
+            }
+            void Frame(int x,int z)
+            {
+                framingResident=false;
+                world.Focus(x,z);
+                world.Size=zoom=Mathf.Max(3.3f,2.4f/Aspect);
+                toast="";
+            }
+            switch(step)
+            {
+                case 18:
+                    Press("Back");
+                    Journal();
+                    Press("Walk to Signe");
+                    Advance(18);
+                    Journal();
+                    Shot("LetterForNils");
+                    break;
+                case 19:
+                    Press("Back");
+                    if(town.Mill!=MillStage.Quiet) throw new Exception("Reading the letter took it");
+                    Journal();
+                    Press("Take the letter");
+                    Press("Walk to the mill");
+                    Advance(24);
+                    if(!town.AtMill || !Save()) throw new Exception("Reach the mill");
+                    Frame(town.MillX+1,town.MillZ);
+                    Shot("BrokenMill");
+                    break;
+                case 20:
+                    StartValley(saved);
+                    Journal();
+                    Press("Give Nils the letter");
+                    Press("Follow the river");
+                    Advance(10);
+                    if(!town.AtHub) throw new Exception("Follow the bank");
+                    Frame(town.PartX,town.PartZ);
+                    Shot("Hub");
+                    break;
+                case 21:
+                    Journal();
+                    Press("Lift the hub");
+                    Press("Walk to woodcutter");
+                    Advance(35);
+                    Journal();
+                    int logs=town.Sites[1].Logs;
+                    Press("Take 1 yard log");
+                    if(town.Workers[town.Player].Count(Good.Log)!=1 || town.Sites[1].Logs!=logs-1)
+                        throw new Exception("Take exactly one repair log");
+                    Press("Walk to the mill");
+                    Advance(35);
+                    Journal();
+                    Press("Fit the wheel · 1 log");
+                    Press("Take the first sack");
+                    Press("Agree to mill grain");
+                    Press("Back");
+                    Frame(town.MillX+1,town.MillZ);
+                    Shot("RunningMill");
+                    break;
+                case 22:
+                    var wheel=world.transform.Find("Nils's mill/Waterwheel");
+                    if(!town.MillRepaired || !wheel.gameObject.activeSelf ||
+                        world.transform.Find("Lost wheel hub").gameObject.activeSelf) throw new Exception("Show the repair");
+                    Journal();
+                    Press("Walk to hall");
+                    Advance(18);
+                    Journal();
+                    Press("Store 1 flour");
+                    Press("Pack 1 grain");
+                    Press("Walk to the mill");
+                    Advance(18);
+                    Journal();
+                    Press("Grind 1 grain · 8 seconds");
+                    Advance(1);
+                    if(town.GrindingTicks<=1 || !Save()) throw new Exception("Save a working mill");
+                    break;
+                case 23:
+                    StartValley(saved);
+                    Advance(9);
+                    Frame(town.MillX+1,town.MillZ);
+                    Journal();
+                    Shot("MilledGrain");
+                    break;
+                case 24:
+                    Press("Collect flour");
+                    Press("Walk to Signe");
+                    Advance(26);
+                    Journal();
+                    Press("Tell Signe");
+                    if(!town.MillNews) throw new Exception("Return to Signe");
+                    Press("Walk to hall");
+                    Advance(18);
+                    Journal();
+                    Press("Store 1 flour");
+                    Press("Back");
+                    if(town.Available(Good.Flour)!=2 || !Save()) throw new Exception("Two real deliveries");
+                    StartValley(saved);
+                    if(town.Available(Good.Flour)!=2 || !town.MillGift || town.GrindingTicks!=0)
+                        throw new Exception("Restored delivery");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckMeadow(int step)
         {
             void Press(string caption)
