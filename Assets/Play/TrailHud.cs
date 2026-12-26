@@ -59,7 +59,7 @@ namespace Hills
             if(WalkingMode) WalkControls();
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
-            float y=H-(busy ? 152 : toolsOpen ? 204 : 116);
+            float y=H-(busy ? 152 : toolsOpen ? 204 : 78);
             HudPanel(left,y,370,H-y-8);
             if(town.BuildingStop)
             {
@@ -75,8 +75,8 @@ namespace Hills
                 Label(left,y+10,370,36,runa.Status,19,true,Gold);
                 string warning=CareHint;
                 Label(left+4,y+41,362,31,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
-                NeedsStrip(left+7,y+72,190);
-                if(Button(left+204,y+82,155,"Stop fishing",size:16)) town.StopFishing();
+                PersonalMeters(y-8);
+                if(Button(left+10,y+82,350,"Stop fishing",size:16)) town.StopFishing();
                 return;
             }
 
@@ -108,10 +108,9 @@ namespace Hills
             else
             {
                 string hint=CareHint;
-                Label(left+4,y+3,362,26,string.IsNullOrEmpty(hint) ? status : hint,15,true,Gold);
-                Rule(left+15,y+31,340);
-                NeedsStrip(left+7,y+35,primary==null ? 278 : 161);
-                if(Button(left+292,y+47,69,"Tools",size:16))
+                Label(left+6,y+5,primary==null ? 280 : 161,60,string.IsNullOrEmpty(hint) ? status : hint,15,true,Gold);
+                PersonalMeters(W>=600 ? H-10 : y-8);
+                if(Button(left+292,y+13,69,"Tools",size:16))
                 {
                     skyMenu=false;
                     trailPage=TrailPage.Tools;
@@ -122,7 +121,7 @@ namespace Hills
             {
                 if(!toolsOpen && name!=primary) return false;
                 bool pressed=toolsOpen ? Button(x,y+row,width,name,name==primary,enabled,15)
-                    : Button(left+173,y+47,114,name,true,enabled,15);
+                    : Button(left+173,y+13,114,name,true,enabled,15);
                 if(pressed)
                 {
                     skyMenu=false;

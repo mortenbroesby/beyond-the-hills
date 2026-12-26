@@ -148,7 +148,16 @@ namespace Hills
             if(!ShowingNotice && town.Tutorial==Lesson.Resident) RoleLesson();
             if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(tending) { GardenBar(); return; }
-            if(town.OpenMeadow && town.GuidingHero) NeedsStrip(8,70);
+            if(town.OpenMeadow && town.GuidingHero)
+            {
+                PersonalMeters(WalkingRow-223);
+                string hint=CareHint;
+                if(!string.IsNullOrEmpty(hint))
+                {
+                    HudPanel(8,70,244,43);
+                    Label(11,70,238,42,hint,14,true,Gold);
+                }
+            }
             WalkControls();
             HarvestShortcuts();
             if(Personal) QuickBar();

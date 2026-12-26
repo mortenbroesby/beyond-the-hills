@@ -342,7 +342,9 @@ Try a sawmill beside a working building site, then fill the site’s receiving s
 
 **Layered needs (C)**
 
-**River Meadow trial · 26 December 2026.** Village supper alone left personal meals without consequences. Track Runa’s hunger, health and energy. When the player manages the village she seeks food and rest without taking on missions or spending money. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+**River Meadow · 26 December 2026.** Track health and one energy reserve for Runa. Effort uses energy. Eating gives an immediate boost. Rest and sleep restore energy over time. When the player manages the village she seeks food and rest without taking on missions or spending money. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+
+**Amendment · 26 December 2026.** The earlier trial added personal hunger so eating mattered outside village supper. The owner chose one energy level to avoid competing signals, with immediate food recovery and continued rest and sleep in the [energy revision](openspec/changes/unify-runa-energy/proposal.md). Decision 27 keeps care within reach on the personal map. Household suppers are unchanged.
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
@@ -671,7 +673,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Village electricity](openspec/changes/electrify-village-workshops/tasks.md) under decisions 17, 19, 20, 22 and 23 starts with [Village copper and parts](README.md#village-copper-and-parts). The [personal route](README.md#mine-and-refine) remains available. See the [supply checks](Tests/CopperSupplyChecks.cs) and Mac scenarios `village-copper`, `power-poles` `wind-power` and `utility-yards`. See [connection checks](Tests/PoleChecks.cs) for the pole trial.
 
-[Personal needs](README.md#runas-day) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
+[Personal energy and health](README.md#runas-day) ([meter checks](openspec/changes/unify-runa-energy/tasks.md)) and [Lantern visits](README.md#work-and-company-at-the-lantern) exercise decisions 08, 16, 18, 19, 27, 28 and 30 in the Meadow journey. [Player and simulation evidence](openspec/changes/play-a-day-at-the-lantern/tasks.md) covers work, voluntary sharing, a mission and friendship. Village coins and personal earnings remain separate.
 
 [Growing the village](README.md#growing-the-village) tests decisions 11–14, 16–18, 20, 23 and 27. The square supports 32 neighbours plus Runa. An optional bed goal guides delegated construction. The [dawn forecast](openspec/changes/forecast-dawn-visitors/tasks.md) accounts for supper before suggesting a bakery order review. [Guest supply](openspec/changes/follow-guest-supply/tasks.md) follows the shift through to an explicit welcome. [The comparison](openspec/changes/grow-square-households/tasks.md#village-economy-roadmap--3ci) uses ordinary supplies and individual invitations.
 

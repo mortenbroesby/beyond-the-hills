@@ -23,12 +23,12 @@ The Lantern Inn SHALL host residents with their own schedules and remembered enc
 
 ### Requirement: Runa has distinct needs by difficulty
 
-The player SHALL be able to read energy, hunger and health, understand impending consequences and take recovery actions.
+The player SHALL be able to read energy and health, understand impending consequences and take recovery actions.
 
-#### Scenario: Easy on an empty stomach
+#### Scenario: Easy at low energy
 
-- **WHEN** Runa works hungry and tired on Easy
-- **THEN** efficiency may decrease but those needs alone cannot injure her, cause collapse or prevent further travel and work
+- **WHEN** Runa works at low energy on Easy
+- **THEN** efficiency may decrease but low energy alone cannot injure her, cause collapse or prevent further travel and work
 
 #### Scenario: Normal in the cold
 
@@ -42,7 +42,7 @@ Runa SHALL look after herself during village management using actual time and av
 
 #### Scenario: Return during supper
 
-- **WHEN** the player hands over a hungry Runa, lets her seek food and resumes control while she eats
+- **WHEN** the player hands over Runa at low energy, lets her seek food and resumes control while she eats
 - **THEN** Runa remains at her actual position with the same meal in progress or accounted for once
 - **AND** the player can see what changed and direct her without an energy reset or a second deduction
 
