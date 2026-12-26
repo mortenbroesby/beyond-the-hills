@@ -13,6 +13,16 @@ The personal interface SHALL keep selectable targets identifiable and preserve e
 - **THEN** applicable actions identify the target and distinguish moving, inspecting and committing
 - **AND** walking alone cannot cut, spend, clear, fight or accept a mission
 
+#### Scenario: Choose a tree or a bank
+- **WHEN** Runa selects a known tree or a fishing bank while free to work
+- **THEN** the dock offers walking, cancellation and an explicit cut or nearby fishing order
+- **AND** cutting checks that the same tree is still available and fishing describes the existing nearest-bank behaviour
+- **AND** leaving the dock does not start a job
+
+#### Scenario: Return to camp
+- **WHEN** the player selects the existing camp
+- **THEN** the dock offers a walk back or the available camp actions without automatically accepting the invitation
+
 #### Scenario: Read a symbol on a phone
 - **WHEN** a navigation icon appears without a persistent text label
 - **THEN** it has a programmatic name, feedback and an identifiable reversible destination without hover

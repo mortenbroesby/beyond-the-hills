@@ -23,3 +23,5 @@ A narrow display cannot show every target at once. Test a crowded doorway, a sin
 The owner selected the illustrated Hybrid Fjord proposal with the warm open door, actual neighbour portrait, leather pack and curved sickle. Use the selected objects as the reference for original transparent game artwork. Keep verbs with unfamiliar choices. Two targets should be individually selectable. With more people, keep the door visible and offer a named list of available neighbours. Keep real slot numbers and preserve the difference between selecting goods and equipping a tool.
 
 The owner selected the horizontal meter from #252. Anchor the stick to the safe bottom edge unless a visible slot row occupies that space. Keep nearby choices to its right.
+
+Use the same lower right area for resource choices. Recheck availability before work, clear the choice on movement or a change of mode, and reuse existing inn, workshop and door views.

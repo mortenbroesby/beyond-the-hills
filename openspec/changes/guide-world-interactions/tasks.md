@@ -29,3 +29,5 @@ Decision 27, after #252 and #253. Compare the [old gap](../../../captures/Stride
 The phone proofs draw the touch stick and call the steering handler. The base sits at the lower left or directly above the visible full row in portrait. Desktop keeps mouse and keyboard controls and hides the stick. The horizontal energy meter stays with the clock. These are scripted Mac captures. Physical touch, browser rendering, safe-area cutouts and player recognition remain unverified.
 
 Rebuild with ValleyBuild.Mac and run -valleyScenario dock at the four sizes. Check friends, actions, meadow and work-menu in both phone orientations. Run dotnet run --project Tests -c Release, dotnet run --project Tools/SimulationProperties -c Release, python3 -B Tools/VillageLab/test_lab.py, strict OpenSpec and cumulative coverage. Task 3 continues with targeting resources from the map.
+
+- [ ] 3b. Check map selections, cancellation, walking, explicit cutting and nearest-bank fishing before and after the hall, with camp access while solo.
