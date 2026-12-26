@@ -35,6 +35,17 @@ namespace Hills
             Sprite(new Rect(x,y,side,side),tools,crop);
         }
 
+        bool SettingsCog(float x,float y)
+        {
+            var hit=new Rect(x,y,48,48);
+            bool hot=hit.Contains(pointer);
+            Outline(hit,hot ? Moss : Pine,hot ? Gold : Line,24);
+            Emblem(x+7,y+7,34,14);
+            if(!ActionAt(hit,"Settings")) return false;
+            Settings();
+            return true;
+        }
+
         void Well(Rect r,Color fill)
         {
             bool selected=fill==Moss;

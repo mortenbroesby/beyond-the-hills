@@ -7,6 +7,28 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        void TurnFromSettings(string name)
+        {
+            var origin=panel;
+            RefreshScreen();
+            if(panel==Panel.Room || town.SoloJourney)
+            {
+                var cog=hitLayer.Q<ScreenAction>("Settings");
+                if(cog==null || cog.key.Item1.width!=cog.key.Item1.height || cog.key.Item1.width<44)
+                    throw new Exception("Expected a square Settings target");
+                SubmitButton(cog);
+            }
+            else
+            {
+                SubmitButton(screen.Q<Button>("Settings"));
+                ConsumeMapCommand();
+            }
+            RefreshScreen();
+            SubmitButton(dialogRoot.Q<Button>(name));
+            RefreshScreen();
+            if(panel!=origin) throw new Exception("Turn must return to the same view");
+        }
+
         ProofAction CheckWorkMenu(int step)
         {
             void Press(string title)
@@ -17,22 +39,12 @@ namespace Hills
             }
             void CheckTurns()
             {
-                var turns=hitLayer.Query<ScreenAction>("TurnKey").ToList();
-                var sickle=hitLayer.Q<ScreenAction>("Choose work").key.Item1;
-                if(turns.Count!=2) throw new Exception("Missing camera controls");
-                var left=turns[0].key.Item1;
-                var right=turns[1].key.Item1;
-                if(left.center.y!=sickle.center.y || right.center.y!=sickle.center.y ||
-                   left.xMax>right.xMin || right.xMax>sickle.xMin || sickle.xMin-right.xMax>12 ||
-                   left.xMin<StickCentre.x+61 || left.yMax>H-78)
-                    throw new Exception("Turn controls must sit beside the sickle");
+                if(hitLayer.Q<ScreenAction>("TurnKey")!=null) throw new Exception("Floating camera arrows");
                 var start=world.View.transform.rotation;
                 bool open=choosingWork;
-                SubmitButton(turns[0]);
-                RefreshScreen();
+                TurnFromSettings("Rotate left");
                 if(Quaternion.Angle(start,world.View.transform.rotation)<89) throw new Exception("Left turn");
-                SubmitButton(turns[1]);
-                RefreshScreen();
+                TurnFromSettings("Rotate right");
                 if(start!=world.View.transform.rotation || open!=choosingWork) throw new Exception("Right turn or work toggle");
             }
             void Folded()

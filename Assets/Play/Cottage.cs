@@ -303,8 +303,7 @@ namespace Hills
             Picture(new Rect(x+199,14,46,46),world.SkyClock());
             Label(x+57,10,141,28,visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house),house.Kind==Kind.School ? 16 : 18,true,Gold);
             Label(x+57,36,141,23,$"{town.Hour:00}:{town.Minute:00} · "+(paused ? "Paused" : $"Day {town.Day} · {speed}×"),14);
-            TurnKey(x+248,10,-1);
-            TurnKey(x+304,10,1);
+            if(SettingsCog(x+306,14)) return;
 
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
             bool cottage=house.Kind==Kind.Cottage;
