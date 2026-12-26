@@ -670,6 +670,42 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckRunaPace(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            var runa=town.Workers[town.Player];
+            var here=new Vector2(runa.X,runa.Z);
+            void CheckDistance(int ticks,float expected)
+            {
+                int start=town.DayTick;
+                // Stay just inside the tick boundary even on runtimes that widen float products.
+                Advance(ticks/20f+.001f);
+                if(town.DayTick-start!=ticks) throw new Exception($"Travel {step} advanced {town.DayTick-start} ticks");
+                float travelled=Vector2.Distance(here,new Vector2(runa.X,runa.Z));
+                if(Mathf.Abs(travelled-expected)>.002f) throw new Exception($"Travel {step} covered {travelled}");
+            }
+            switch(step)
+            {
+                case 3:
+                    Steer(Vector2.right*36);
+                    CheckDistance(5,1);
+                    break;
+                case 4:
+                    KeyboardStep(Vector2.left,false);
+                    CheckDistance(5,1);
+                    break;
+                case 5:
+                    KeyboardStep(Vector2.left,true);
+                    CheckDistance(9,1);
+                    break;
+                case 6:
+                    CheckDistance(5,0);
+                    if(town.Timber!=1 || town.HasStop || !Save()) throw new Exception("Stop without spending");
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckMeadow(int step)
         {
             void Press(string caption)
