@@ -50,17 +50,6 @@ Shader "Valley/Meadow" {
     float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
-    // Small groups of buttercups and star flowers among pointed leaf pairs.
-    float2 bed=p*6.2+leaves.rg*.44;
-    float seed=hash2(floor(bed));
-    float2 flowerUV=frac(bed)-.5+.32*(frac(seed*float2(13,71))-.5);
-    float2 petal=abs(float2(flowerUV.x+flowerUV.y,flowerUV.x-flowerUV.y))*.707;
-    float bloom=1-smoothstep(.11,.20,max(petal.x,petal.y)+.38*min(petal.x,petal.y));
-    float leaf=1-smoothstep(.12,.22,abs(petal.x-.135)*1.8+petal.y*.42);
-    float tuft=smoothstep(.49,.74,valleyNoise(p*2.35))*closeGrass;
-    land=lerp(land,float3(.48,.62,.135)*light,leaf*tuft*.74);
-    float3 blossom=seed>.84 ? float3(1,.95,.8) : float3(1,.68,.09);
-    land=lerp(land,blossom,tuft*bloom*smoothstep(.53,.61,seed));
     // A small apron of worn stones at the discovered inn. Paint it before
     // weather and roads so snow and placed paving always take precedence.
     float2 gate=p-_InnGate.xy;

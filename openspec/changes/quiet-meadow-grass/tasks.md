@@ -1,0 +1,13 @@
+- [x] 1. Reproduce the dense dots on the current main build and identify the layer.
+- [x] 2. Remove that layer while retaining clover and larger plants.
+- [x] 3. Compare matching player views and record validation and outstanding device checks.
+
+## Player comparison · 26 December 2026
+
+Decision 27. The Mac player on 7965fec reproduced little white and yellow marks across open ground. The procedural flower pass in Meadow.shader was drawing them over the underlying painted grass. Removing that pass leaves the larger flower clumps, clover, blue flowers and shifting pools of light. These are native game captures.
+
+| Before at 590 × 1280 | After at 590 × 1280 |
+| --- | --- |
+| ![Opening with scattered flower dots](../../../captures/QuietMeadow/Before.png) | ![Opening with quieter grass](../../../captures/QuietMeadow/After.png) |
+
+Unity 6000.3.31f1, `ValleyBuild.Mac`, `-valleyScenario lantern` passed before and after at 590 × 1280 and after at 844 × 390. Inspected arrival, the [inn threshold](../../../captures/QuietMeadow/Inn.png) and the wide evening view. No shader errors in build or player logs. Physical phone, WebGL and owner review remain open.
