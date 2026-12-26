@@ -137,7 +137,9 @@ namespace Hills
             var runa=town.Workers[town.Controlled];
             bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
             float y=H-(busy ? 152 : 78);
-            if(busy) HudPanel(left,y,370,H-y-8);
+            bool fishing=runa.Task==Work.Fishing;
+            if(fishing) left=W-310;
+            if(busy) HudPanel(left,y,fishing ? 300 : 370,H-y-8);
             if(town.BuildingStop)
             {
                 Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
@@ -149,11 +151,11 @@ namespace Hills
             if(target is Vector2Int spot) { ConfirmStop(left,y,spot); return; }
             if(runa.Task==Work.Fishing)
             {
-                Label(left,y+10,370,36,runa.Status,19,true,Gold);
+                Label(left,y+10,300,36,runa.Status,19,true,Gold);
                 string warning=CareHint;
-                Label(left+4,y+41,362,31,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
-                PersonalMeters(y-8);
-                if(Button(left+10,y+82,350,"Stop fishing",size:16)) town.StopFishing();
+                Label(left+4,y+41,292,40,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
+                PersonalMeters();
+                if(Button(left+10,y+88,280,"Stop fishing",size:16)) town.StopFishing();
                 return;
             }
 
@@ -169,20 +171,30 @@ namespace Hills
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
-            left=W-380;
-            if(primary!=null || status!="")
-            {
-                HudPanel(left,y,370,70);
-                Label(left+6,y+5,primary==null ? 258 : 150,60,status,15,true,Gold);
-            }
-            PersonalMeters(y-8);
-            if(Button(left+274,y+11,86,"Actions",size:16,h:48))
+            PersonalMeters();
+            if(Button(W-100,y+8,90,"Actions",size:16,h:54))
             {
                 skyMenu=false;
                 trailPage=TrailPage.Actions;
                 return;
             }
-            if(primary==null || !Button(left+156,y+11,112,primary,true,town.CanArrangePack,15,48)) return;
+            if(primary==null)
+            {
+                if(status!="")
+                {
+                    HudPanel(W-310,y+8,204,54);
+                    Label(W-309,y+8,202,54,status,15,true,Gold);
+                }
+                return;
+            }
+            string place=town.AtFire ? town.TemporaryFire ? "Campfire" : "Shelter" :
+                town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
+            if(!string.IsNullOrEmpty(hint) || town.InvitationSent && !town.CanFoundVillage || town.HasTarget)
+            {
+                HudPanel(W-310,y-48,300,48);
+                Label(W-306,y-48,292,48,status,15,true,Gold);
+            }
+            if(!NearbyAction(W-310,y+8,204,place,primary,primary,town.AtPost ? 2 : town.AtInn ? 12 : 7,-1,town.CanArrangePack)) return;
             skyMenu=false;
             switch(primary)
             {

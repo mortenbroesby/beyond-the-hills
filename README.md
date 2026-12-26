@@ -32,7 +32,7 @@ Every new game begins with Runa in River Meadow. Live independently for as long 
 
 ### Find a home in River Meadow
 
-[Arrival](captures/HybridFjord/Actions/MeadowArrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
+[Arrival](captures/HybridFjord/Planning/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
 Choose **Play → Easy or Normal → Start as Runa**. This starts a new valley in the usual save slot. Runa runs outdoors by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
@@ -72,7 +72,7 @@ As Runa, tap the gold book to open [your journal](captures/HybridFjord/Actions/J
 
 [Phone](captures/HybridFjord/Energy/Low.png) · [Landscape](captures/HybridFjord/Energy/Wide.png) · [Desktop](captures/HybridFjord/Energy/Desktop.png) · [Runa’s day](captures/HybridFjord/Energy/Care.png)
 
-Tap the bolt on the right to open **Runa’s day** and check health at any time. The energy meter fills upward. Staying awake [after dark](captures/HybridFjord/Energy/SafeNight.png) is safe. Energy is Low below 35, Medium from 35 to 69 and High from 70. Food restores energy immediately. An oatcake adds 20 and a hot meal adds 40, up to 100. You start with two oatcakes. Rest anywhere for five valley seconds to regain 32 energy. Sleep to recover over time. Treat injuries beside a fire, shelter, hall or the inn.
+Tap the bolt at the bottom left to open **Runa’s day** and check health at any time. The energy meter fills upward. Staying awake [after dark](captures/HybridFjord/Energy/SafeNight.png) is safe. Energy is Low below 35, Medium from 35 to 69 and High from 70. Food restores energy immediately. An oatcake adds 20 and a hot meal adds 40, up to 100. You start with two oatcakes. Rest anywhere for five valley seconds to regain 32 energy. Sleep to recover over time. Treat injuries beside a fire, shelter, hall or the inn.
 
 - **Easy** slows heavy work below 25 energy. Fatigue never injures Runa or stops work.
 - **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. At [zero energy](captures/HybridFjord/Energy/Risk.png) the health drop appears. Runa loses two health every ten valley seconds until she regains energy. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
@@ -227,7 +227,7 @@ Bars show time at that workplace at normal speed. Today highlights the latest ob
 
 ### Find a rich stone seam
 
-Choose **Build → Quarry**. Compare the [round trip](captures/Economy/QuarryWalk.png) with the stone per cut. Turn the door towards the bridge or hall to shorten the walk. The estimate covers both walks at 1× around the planned walls and over open bridges. Allow extra time for cutting, turns and passing neighbours. Starting-bank ground at elevation three or higher shares the [highland seam](captures/Economy/HighlandSeam.png). Across the river, every quarry shares the separate far bank seam. Each seam gives one extra stone for its first eight completed cuts across all quarries. The inspector shows the remaining cuts. A gold fitting still adds its own stone.
+Choose **Build → Materials → Quarry**. Compare the [round trip](captures/Economy/QuarryWalk.png) with the stone per cut. Turn the door towards the bridge or hall to shorten the walk. The estimate covers both walks at 1× around the planned walls and over open bridges. Allow extra time for cutting, turns and passing neighbours. Starting-bank ground at elevation three or higher shares the [highland seam](captures/Economy/HighlandSeam.png). Across the river, every quarry shares the separate far bank seam. Each seam gives one extra stone for its first eight completed cuts across all quarries. The inspector shows the remaining cuts. A gold fitting still adds its own stone.
 
 A cutter brings the two stones home together if there is space. With one free slot, the other waits at the quarry. A gold bonus still needs a separate pickup. Check **Orders** for stone made and public stock for arrivals. Other workers can use stone as soon as it arrives.
 
@@ -257,7 +257,7 @@ Pinch or scroll to change the view. Keep steering or tap a destination at any di
 
 The [Village toolbar](captures/HybridFjord/Toolbar/Village.png) has four actions. **Build** opens construction, **People** lists residents, **Overview** shows village reports and **More** opens services.
 
-Open **Build** and scroll with the wheel, swipe the cards or drag the gold scrollbar. The [Build menu](captures/HybridFjord/Toolbar/BuildWide.png) shows two columns on wide screens and [one on narrow screens](captures/HybridFjord/Toolbar/Build.png). Scroll down for [House of Learning, Bridge, Fisher hut and Warehouse](captures/BuildEnd.png). [See the last four cards on a phone](captures/PortraitBuildEnd.png). The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/Economy/MillCost.png) shows what your plan costs and how much you would have left after existing orders. You can mark the site while waiting for stock. Tap **Rotate** or press **R** to turn the plan a quarter turn. The gold arrow marks the entrance. Aim it toward a path, then confirm with **Build here**. The entrance stays there once construction starts. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
+Open [Build](captures/HybridFjord/Planning/Build.png) and choose a purpose. [Homes](captures/HybridFjord/Planning/Homes.png) compares beds and materials. Food includes fields, mills, fishing and baking. Materials covers logging, sawing, forestry and stone. Workshops covers metal and furniture. Village contains the school and tavern. Transport includes the bridge, hauling post and warehouse. **All projects** retains the full list. Scroll with the wheel, swipe the cards or drag the gold scrollbar. The pictures use the finished 3D models. Tap a grey card to see the study it needs. Pick a cottage or sawmill site to see its local variant. The [site preview](captures/Economy/MillCost.png) shows what your plan costs and how much you would have left after existing orders. You can mark the site while waiting for stock. Tap **Rotate** or press **R** to turn the plan a quarter turn. The gold arrow marks the entrance. Aim it toward a path, then confirm with **Build here**. The entrance stays there once construction starts. Drag to move the map. Pinch or scroll to zoom. Open **More** for village services and zoom controls. **Home** returns to the hall. Zoom out to see the [wider valley](captures/Valley.png). The opposite bank opens for development once a worker finishes a bridge.
 
 If you see [Keep a path to the hall](captures/Economy/BlockedDoor.png), a wall would cut off a doorway. Try [rotating the plan](captures/Economy/OpenPassage.png) before moving it. Liv checks the same routes. A walkable gap is enough, even without a road.
 
@@ -289,9 +289,11 @@ A soft band of fog marks the edge of explored land. Beyond the fog the valley st
 
 ### Village knowledge
 
-After founding the hall, open **Build → House of Learning** or **More → Knowledge**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
+[Pack → Skills](captures/HybridFjord/Planning/Skills.png) shows a resident’s own experience with each tool. **Build → Research** opens [the village tree](captures/HybridFjord/Planning/ResearchWide.png). Select a topic to trace the gold path and read its benefits and requirements. Selecting a locked building takes you straight to its topic. Close research to return to the same part of Build.
 
-Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [map](captures/Knowledge.png) or [phone layout](captures/KnowledgePhone.png) to see who is studying and how much time remains.
+After founding the hall, open **Build → Village → House of Learning** or **More → Knowledge**. Choose a site for the [school](captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
+
+Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [tree](captures/HybridFjord/Planning/Path.png) to see who is studying and how much time remains.
 
 | Study | Staffed time at 1× | What changes |
 | --- | --- | --- |
@@ -306,7 +308,7 @@ Select the finished school, open **Village knowledge** and assign a free village
 | [Metalworking](captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
 | [River crafts](#river-crafts) | 48 seconds | After Handcarts and a far bank discovery, choose Stonecutters or Millwrights |
 
-While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Open [Practical skills](captures/PracticalStudies.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. [Phone layout](captures/PracticalPhone.png). Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
+While a scholar is working, select an unfinished branch and choose [Study next](captures/QueuedStudy.png). The same scholar starts it after the current study. Use the [research tree](captures/HybridFjord/Planning/Path.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
@@ -314,14 +316,14 @@ Select a locked Build card to see its required study. Learn the branches in eith
 
 From **Village → Overview → Projects → Great Stave Hall** or the trading post’s **Offers**, choose [Find river notes](captures/Economy/RiverGoal.png). Review the suggested destination, plan a bridge if needed and send a scout separately. When the notes reach home, **View study** opens the next unfinished subject. The [time on the hall board](captures/Economy/RiverRemaining.png) includes all remaining lessons at 1×. Travelling and building take extra time. When the lessons finish, **Compare crafts** lets you inspect the workshops before committing.
 
-In Village, open **More → Knowledge → Trades**. Select [Stonecutters or Millwrights](captures/Economy/RiverDiscovery.png) and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
+In Village, open **More → Knowledge → River crafts**. Choose **Compare crafts**, select Stonecutters or Millwrights and choose **Open adventure map**. It points to a [far bank discovery](captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
 
 Staff the House of Learning for **Workshop practice → Handcarts → River crafts**. Allow 120 seconds of study from scratch at 1×, plus walking. Once the notes arrive you can queue River crafts during Handcarts. The [same research opens both options](captures/Economy/RiverChoice.png). Choose one explicitly.
 
 - **Stonecutters** halve quarry cutting time. Runa still mines at her own pace.
 - **Millwrights** halve sawing time, including at a waterwheel.
 
-In **Knowledge → Trades → Compare crafts**, check [today so far](captures/Economy/CraftWait.png) or [yesterday](captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
+In **Knowledge → Compare crafts**, check [today so far](captures/Economy/CraftWait.png) or [yesterday](captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
 
 For example, the sawmill spent its whole shift waiting for logs. Restoring supply [got it sawing again](captures/Economy/CraftSupplied.png). Faster cutting only helps once the mill has timber. Tap either craft to inspect its requirements and action. The comparison never changes your choice.
 
@@ -358,7 +360,7 @@ Turn on biscuits at a bakery when you have bread to spare. After [opening](captu
 
 ### Four village trades
 
-Use the [Trades tab](captures/Economy/RiverChoice.png) for Joinery, Hospitality and River crafts. Handcarts and Forestry are under Practical skills. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
+Follow Efficient sawing to Joinery and Hospitality. The other branch from sawing leads to Forestry. Follow Handcarts to River crafts. Tap any locked [Build card](captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
 
 - **[Carpenter](captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. [Compare the choices](captures/Economy/OnePlank.png). The first number counts adults who qualify now. A table saves five more percentage points of work time for each eligible adult. **Table** places the order for one spare plank or reuses a recovered set. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. The dining set stays outside.
 - **House capacity** stays fixed. The carpenter makes tables and seats. Build another home for more beds.
@@ -379,9 +381,9 @@ The hut holds the harvest. A hauler collects [waiting baskets](captures/HutPicku
 2. Wait for Runa to return. [View study](captures/Economy/AtlasNotes.png) in the map header opens River crafts. Choose **Assign a villager**. The scholar has to reach school and spend 48 seconds studying at 1×.
 3. Choose **Compare crafts**. Check [where the shifts went](captures/Economy/CrossingShifts.png) before choosing. Cutting faster helps a busy quarry more than a mill that spends most of its time waiting for timber. The trade takes effect only after you confirm your choice.
 
-The map shortcut is available to Village until you choose a craft. Use Knowledge → Trades to revisit it. **Settings → Exit trial** discards temporary progress.
+The map shortcut is available to Village until you choose a craft. Use Knowledge → River crafts to revisit it. **Settings → Exit trial** discards temporary progress.
 
-Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Leave [one clear tile](captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
+Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Transport → Bridge**. The [outline](captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight, one-tile channel with clear approaches. Leave [one clear tile](captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
 
 The first crossing opens the far bank for scouting and work. Once the hall is ready, open **More → Adventure map**. Pick a [rumour across the river](captures/Economy/ScoutLead.png) and choose **Plan bridge**. Compare the hall round trip at 1× by tapping explored banks. A suitable stretch shows the [walk even while saving a plank](captures/Economy/ScoutSaving.png). The time covers walking both ways from the hall with the proposed deck. Building time, a different starting point or a changed route can affect the actual journey.
 
@@ -526,10 +528,10 @@ Look at the top of **Families** for the [next child who could start work](captur
 
 In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move the plan and use **View river** or **View sea** to swap sites, including door rotation. The [river](captures/Economy/RiverWalk.png) and [sea](captures/Economy/SeaWalk.png) estimates cover walking from the hall to the selected bank and back at 1×. Allow extra time for building, finding a worker and casting. Only **Build here** orders a hut. Leaving placement clears the pin.
 
-After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village knowledge → Practical skills → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
+After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village research → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
 - **Resident** · Choose **Tools → Fish** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
-- **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
+- **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Food → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
 - **Inspect the fisherman** · [View the cast](captures/InspectFisher.png) without interrupting the catch. Tap **Runa** to go fishing yourself.
 
 Each fish feeds one villager. Save bread for biscuits and expeditions, or feed everyone from the farm and use your spare worker elsewhere. The mayor leaves the hut decision to you.
@@ -608,7 +610,7 @@ As mayor, Liv aims for a [two-bed cottage](captures/Cottage.png) and renewable t
 
 ### Go inside
 
-Runa can enter every finished village building. Stop within 2½ tiles of its centre, on any side, and tap **Enter** for the [nearest building](captures/NearbyDoor.png). Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Steer with the touch stick, WASD or arrow keys, or tap a floorboard. Use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
+Runa can enter every finished village building. Stop near an entrance and tap [Enter](captures/HybridFjord/Planning/Door.png) beside the work tool. When a neighbour is also available, tap the numbered arrow to cycle between targets. [Meet](captures/HybridFjord/Planning/Meet.png) opens their page. **Say hello** starts the conversation. Tap a specific building to choose it instead. For orders, recipes or staffing, tap **Workplace**. Close that page to return to entry controls without leaving Runa. From farther away, choose **Walk to door** and then **Enter**. Timber pickup and delivery use the same reach. Steer with the touch stick, WASD or arrow keys, or tap a floorboard. Use the circular arrows or **Q** and **E** to turn the room. **Outside** or **Escape** returns you to the spot where you entered.
 
 Watch an [idle bakery](captures/Interiors/IdleBakery.png) as flour arrives. When the [baker starts work](captures/Interiors/BakerAtWork.png), the oven lights, the rolling pin moves and the name above the controls tells you who is baking. The fire goes out when the batch finishes. Try ordering charcoal at the [kiln](captures/Interiors/KilnAtWork.png) or following a log to the sawmill. Workers cutting trees or tending fields stay outdoors.
 
@@ -771,6 +773,8 @@ An order waits for supplies and a worker. Cancel while waiting. A hauler can bri
 
 ### Power poles
 
+Open [Build → Power grid](captures/HybridFjord/Planning/Electricity.png). **Connect** offers wind, poles, a log generator and batteries. [Machines](captures/HybridFjord/Planning/Machines.png) leads to the hall workbench for hand-made components, the engineering workshop, the plank factory and sawmill motors. **Networks** shows one connected line at a time. Compare [a supplied line](captures/HybridFjord/Planning/Grid.png) with [a separate line](captures/HybridFjord/Planning/SecondGrid.png).
+
 In Village, open **Build → Power grid → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.
 
 A pole reaches other poles up to eight tiles away. The grid favours short connections and avoids redundant loops. Each completed sawmill takes one lead from the nearest pole within six tiles of its centre. Separate grids stay separate even if both reach the same mill.
@@ -792,7 +796,7 @@ Recover an idle motor before demolishing the mill. Select a tower with the turbi
 
 ### Powered equipment
 
-In Village, open **Build → Power grid**. Select a machine and tap clear level land. Check the preview for a lead to a pole within six tiles of the placement point. Tap **Build**, then tap the equipment on the map whenever you want to check its grid, give an order, suspend it or recover it.
+In Village, open **Build → Power grid**. Choose a source or battery under **Connect**, or a workshop or factory under **Machines**. Tap clear level land. Check the preview for a lead to a pole within six tiles of the placement point. Tap **Build**, then tap the equipment on the map whenever you want to check its grid, give an order, suspend it or recover it.
 
 | Equipment | Cost in addition to one wire each | What to try |
 | --- | --- | --- |

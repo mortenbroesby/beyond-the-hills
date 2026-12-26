@@ -75,29 +75,23 @@ namespace Hills
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Forge=>0,Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
+                Panel.Power=>14,Panel.Forge=>0,Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
                 _=>7
             };
             if(panel is Panel.Construct or Panel.People or Panel.Overview)
                 Visual<VillageIcon>(new Rect(x+8,y+7,38,38)).Show(panel switch {
                     Panel.Construct=>MapCommand.Build, Panel.People=>MapCommand.People, _=>MapCommand.Overview });
             else Emblem(x+6,y+5,42,emblem);
-            if(panel==Panel.Construct)
+            if(panel==Panel.Construct && buildGroup!=BuildHome)
             {
-                float right=x+width-52;
-                if(town.HallReady)
-                {
-                    float grid=narrow ? 98 : 134;
-                    right-=grid;
-                    if(Button(right,y+4,grid,"Power grid",size:16)) { Open(Panel.Power); return; }
-                    right-=6;
-                }
-                float road=narrow ? 64 : 94;
-                Label(x+48,y,right-road-x-52,52,title,narrow?20:27,true,Gold);
-                if(Button(right-road,y+4,road,"Road",size:16)) { RoadMode(); return; }
+                Label(x+48,y,width-145,52,buildGroup==AllProjects ? "All projects" : BuildFamilies[buildGroup].name,20,true,Gold);
+                if(Button(x+width-91,y+4,87,"Back",size:16)) { Back(); return; }
             }
-            else Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
-            if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
+            else
+            {
+                Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
+                if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
+            }
             Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)
@@ -191,12 +185,17 @@ namespace Hills
             void Skill(int column,Gear gear,string label)
             {
                 int n=other.Practice[(int)gear];
-                Label(x+width/3*column,y+219,width/3,52,label+"\n"+(n==Worker.Trained?"Skilled":n+" / "+Worker.Trained),16,true);
+                float span=width/3,left=x+span*column;
+                Box(new Rect(left+2,y+216,span-4,75),Pine,9);
+                ItemPicture(new PackSlot { Tool=gear,Count=1 },left+span/2-16,y+216,32);
+                Label(left,y+247,span,24,label+" "+n+"/"+Worker.Trained,14,true,Gold);
+                for(int i=0;i<Worker.Trained;i++)
+                    Box(new Rect(left+9+i*(span-16)/Worker.Trained,y+276,(span-16)/Worker.Trained-3,6),i<n ? Gold : Ink,3);
             }
             Skill(0,Gear.Hammer,"Building");
             Skill(1,Gear.Axe,"Felling");
             Skill(2,Gear.Pickaxe,"Mining");
-            Label(x,y+273,width,44,"Finish three jobs in a trade to cut its work time by about 10%.",15);
+            Label(x,y+291,width,30,"3 jobs in a trade · About 10% faster",15);
             string hint=other==own ? "Pick a neighbour to compare tools." :
                 !town.AtHall ? "Walk to the hall to exchange tools." :
                 other.Task!=Work.Idle ? "Wait for "+other.Name+" to be free at the hall." :
@@ -228,10 +227,41 @@ namespace Hills
             Kind.Bakery,Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse,Kind.School,Kind.Kiln,Kind.Blacksmith,
             Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
         };
+        const int BuildHome=-2, AllProjects=-1;
+        int buildGroup=BuildHome;
+        static readonly (string name,string hint,Kind?[] items)[] BuildFamilies={
+            ("Homes","2 to 6 residents",new Kind?[]{Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse}),
+            ("Food","Fields, fish and bread",new Kind?[]{Kind.Farm,Kind.Forager,Kind.Fishery,Kind.Windmill,Kind.Bakery}),
+            ("Materials","Timber and stone",new Kind?[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Forester}),
+            ("Workshops","Tools and furniture",new Kind?[]{Kind.Kiln,Kind.Blacksmith,Kind.Carpenter}),
+            ("Village","School and tavern",new Kind?[]{Kind.School,Kind.Tavern}),
+            ("Transport","Bridge and stores",new Kind?[]{null,Kind.Warehouse,Kind.HaulingPost})
+        };
+        Kind?[] DisplayedProjects => buildGroup<0 ? Projects : BuildFamilies[buildGroup].items;
+        void BuildDirectory(float x,float y,float width)
+        {
+            float span=(width-8)/2;
+            for(int i=0;i<BuildFamilies.Length;i++)
+            {
+                var family=BuildFamilies[i];
+                float left=x+i%2*(span+8), top=y+i/2*105;
+                var hit=new Rect(left,top,span,100);
+                Box(hit,hit.Contains(pointer) ? Moss : Pine,13);
+                Picture(new Rect(hit.center.x-29,top,58,56),world.BuildPortrait(family.items[0]));
+                Label(left,top+51,span,25,family.name,18,true,Gold);
+                Label(left,top+75,span,22,family.hint,14);
+                if(ActionAt(hit,family.name)) { buildGroup=i; return; }
+            }
+            if(Button(x,y+318,span,"Road",size:17,h:49)) { RoadMode(); return; }
+            if(Button(x+span+8,y+318,span,"Power grid",size:17,h:49)) { Open(Panel.Power); return; }
+            if(Button(x,y+374,span,"All projects",size:16,h:46)) buildGroup=AllProjects;
+            if(Button(x+span+8,y+374,span,"Research",size:16,h:46)) OpenKnowledge();
+        }
+
         const float CardHeight=100, CardGap=6, BuildHeight=4*CardHeight+3*CardGap;
         float buildOffset;
         int BuildColumns => narrow ? 1 : 2;
-        float BuildLimit => Max(0,CeilToInt((float)Projects.Length/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
+        float BuildLimit => Max(0,CeilToInt((float)DisplayedProjects.Length/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
 
         Rect BuildCard(int index,float width)
         {
@@ -244,11 +274,11 @@ namespace Hills
         {
             var point=e.mousePosition-area.position;
             if(!ScrollInput(area,BuildLimit,ref buildOffset,e)) return;
-            for(int i=0;i<Projects.Length;i++)
+            for(int i=0;i<DisplayedProjects.Length;i++)
             {
                 var card=BuildCard(i,area.width);
                 if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(Projects[i] is Kind kind)
+                if(DisplayedProjects[i] is Kind kind)
                 {
                     if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
                     else if(kind==Kind.HaulingPost && town.PostIndex>=0) SelectSite(town.PostIndex,true);
@@ -268,6 +298,7 @@ namespace Hills
                 Picture(new Rect(x+width/2-78,y+12,156,156),world.BuildPortrait(Kind.Hall));
                 Label(x,y+176,width,40,"Village hall",24,true,Gold);
                 Label(x,y+224,width,78,"Raise the hall at camp first.\nKeep 4 planks and 1 stone for the\nwoodcutter and sawmill.",17);
+                if(Button(x,y+376,width,"Road",size:17)) { RoadMode(); return; }
                 if(Button(x,y+325,width,camp.Suspended ? "Build at camp · 1 plank" : "View construction",true))
                 {
                     if(camp.Suspended) town.FoundHall();
@@ -275,17 +306,18 @@ namespace Hills
                 }
                 return;
             }
+            if(buildGroup==BuildHome) { BuildDirectory(x,y,width); return; }
             var area=new Rect(x,y,width,BuildHeight);
             ScrollBar(area,BuildLimit,buildOffset);
             BeginList(area,BuildLimit);
             void Caption(float left,float top,float w,float h,string text,int size,Color color) =>
                 Label(left,top,w,h,text,size,true,color);
-            for(int i=0;i<Projects.Length;i++)
+            for(int i=0;i<DisplayedProjects.Length;i++)
             {
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(pointer-area.position);
-                var project=Projects[i];
+                var project=DisplayedProjects[i];
                 bool locked=project.HasValue && !town.Unlocked(project.Value);
                 if(locked) LockedPanel(row,hot);
                 else Inset(row,hot?Moss:Walnut);
@@ -293,6 +325,7 @@ namespace Hills
                 Picture(art,world.BuildChoice(project));
                 string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
                 string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
+                if(project is Kind home && Site.CapacityOf(home)>0) job=Site.CapacityOf(home)+" residents";
                 float left=row.x+96, span=row.width-102;
                 Caption(left,row.y+8,span,26,name,18,locked?Color.white:Gold);
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
