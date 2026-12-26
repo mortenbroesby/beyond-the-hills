@@ -18,3 +18,5 @@ Player interface, dialogue art, proof captures and art direction. No simulation,
 ## Owner feedback · quiet trail
 
 The solo opening presents six actions before the player has explored. Simplify the on-foot HUD first. Keep the sky cycle, all existing actions and the separate settlement controls.
+
+Use recognisable needs icons and keep settling out of the default dock. A future building-based founding flow is outside this revision.

@@ -20,3 +20,4 @@ Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/
 ## Solo HUD follow-up
 - [ ] 9. Verify the quiet arrival, optional time, pause, mail, stacked needs and full tool access on the solo journey.
 - [ ] 10. Review player captures in both orientations and repeat the inn, founding and regression checks.
+- [ ] 11. Check needs symbols, named details and settlement only through Tools.

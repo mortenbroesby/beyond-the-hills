@@ -25,7 +25,7 @@ The solo trail SHALL keep common actions reachable without showing the entire wo
 #### Scenario: Arrive alone
 - **WHEN** Runa enters the Meadow alone
 - **THEN** the header shows the living sky and mail without a portrait or a dedicated pause key, with numeric time hidden by default
-- **AND** the lower dock groups health, hunger and energy beside a contextual action and Tools
+- **AND** the lower dock groups health, hunger and energy beside Tools and an optional contextual action
 
 #### Scenario: Control the day
 - **WHEN** the player opens the dial
@@ -34,3 +34,8 @@ The solo trail SHALL keep common actions reachable without showing the entire wo
 #### Scenario: Find more actions
 - **WHEN** the player opens Tools
 - **THEN** other work and Find Runa remain accessible, and dismissing the drawer does not spend resources
+
+#### Scenario: Decide where to settle
+- **WHEN** Runa arrives on open ground
+- **THEN** a drop, loaf and bolt identify the three gauges, tapping them opens named values, and Settle here is only in Tools
+- **AND** opening or cancelling its preview leaves the site unclaimed
