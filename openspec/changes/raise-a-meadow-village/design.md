@@ -1,0 +1,13 @@
+## The transition
+
+[The arriving cart](../../../captures/Trail/ComingHome.jpg) currently delivers two grain, after which the people keep moving without participating in the economy. The hall in normal play is at the origin. [Town](../../../Assets/Simulation/Town.cs) returns goods to (0,1), and several placement, routing and UI helpers share the assumption. That can send a worker across the whole valley or block an otherwise reachable home.
+
+Keep the same Town, terrain, discoveries, trees, clock, shelter number, Runa and her pack. Use the existing invitation receipt to distinguish this opening after switching from the solo controls. Only at home after unloading, preview the conversion and confirm it separately from inviting. Cancel freely. Stage the cart's standard three planks and two stone with a trial two loaves for two people, in addition to the grain. Disclose them before sending the invitation and before committing. Apply the building stores once and order the hall for one plank. Transfer raw fish and remaining grain to shared supplies. Keep cooked servings for Runa. Do not duplicate cooked or donated food. No free packed supper or time reset on transition.
+
+Bring Marta and Erik into the normal roster as themselves, before Runa, at the chosen gate. Keep their identities stable across seeds and restores. No extra residents. Let the user plan, or appoint Marta. Delegation can be revoked while playing. Rebuild the world presentation from the same simulation to retire the temporary party and shelter visuals and reveal the actual crew. Use the existing hall construction stages and worker work cycle. Preserve Signe and her table. Keep the solo terrain and centred camera, with no second gate or hidden hall at the origin.
+
+## Geography and risk
+
+Resolve routes, staffing, deliveries, worker returns, tools, placement searches, planner suggestions and personal return controls against the actual hall and gate. Preserve authored world coordinates for rivers, ore, independent properties and encounters. Check both origin and distant gates, a nonzero seed and a previously packed shelter. Check that the timber chain is buildable with the remaining materials. Keep previous map and village starts as controls. If the transition fails, leave the shelter playable. Withdraw the new order if regression requires rollback. No compatibility mode.
+
+Review of the relocated gate found that SurveyCard reused one direction for two origins. Distinguish the relative direction to the cabin from the fixed direction of the chart reward. Use the same offset for revealing the land and describing it.

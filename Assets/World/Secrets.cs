@@ -145,7 +145,7 @@ namespace Hills
                 post.position=new Vector3(x,high,-z);
                 var awning=new BuildingModel().OldTimbers(high-low,high-Height(x,z+1),true);
                 Draw("Trading post",Keep(awning),solidSurface,post);
-                if(town.SoloJourney)
+                if(town.OpenMeadow)
                 {
                     var keeper=new ResidentRig(3,"Signe");
                     keeper.Pose(0,0,Good.None,0);
@@ -154,7 +154,7 @@ namespace Hills
                     host.localRotation=Quaternion.Euler(0,150,0);
                 }
             }
-            if(town.SoloJourney && post && town.SupperShared && !travellersTable)
+            if(town.OpenMeadow && post && town.SupperShared && !travellersTable)
             {
                 travellersTable=Draw("Shared supper",Keep(new BuildingModel().TravellersTable()),solidSurface,post).transform;
                 travellersTable.localPosition=new Vector3(.81f,0,-1.35f);

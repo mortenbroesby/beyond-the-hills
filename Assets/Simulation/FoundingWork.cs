@@ -87,16 +87,25 @@ namespace Hills
         public bool SupperPromised, SupperShared;
         bool ValidFavour() => !SupperShared || SupperPromised;
 
+        public bool GrillHallFish()
+        {
+            if(!FoundedVillage || !GuidingHero || !HallReady || !AtHall || Fish<1) return false;
+            Fish--;
+            Today.Fresh.Used++;
+            GrilledFish++;
+            return true;
+        }
+
         public bool AcceptFavour()
         {
-            if(!SoloJourney || !AtPost || SupperPromised || BuildingStop) return false;
+            if(!OpenMeadow || !GuidingHero || !AtPost || SupperPromised || BuildingStop) return false;
             SupperPromised=true;
             return true;
         }
 
         public bool ShareSupper()
         {
-            if(!SoloJourney || !AtPost || !SupperPromised || SupperShared || GrilledFish<1 || BuildingStop) return false;
+            if(!OpenMeadow || !GuidingHero || !AtPost || !SupperPromised || SupperShared || GrilledFish<1 || BuildingStop) return false;
             GrilledFish--;
             SupperShared=true;
             return true;

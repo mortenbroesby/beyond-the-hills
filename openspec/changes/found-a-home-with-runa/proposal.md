@@ -40,3 +40,7 @@ P1.1 has [its own acceptance scenarios](specs/founding-invitations/spec.md) and 
 | P3 | I can enjoy the valley between projects. | Try one repeatable pastime and an exploration encounter before expanding hobbies, festivals or relationships. Later vary population by map. |
 
 Larger worlds and procedural generation are a separate discussion. No fixed quest cast, building radius, mandatory greeting or permanent inn identity is agreed here.
+
+## P1.2–3 · From shelter to village
+
+[Raise a Meadow village](../raise-a-meadow-village/tasks.md) follows the invitation trial. The order to raise a hall is optional. Marta and Erik become working residents at the chosen site, and Runa can keep playing in person while Marta plans. See [the controls and captures](../../../README.md#find-a-home-in-river-meadow). Wider household and neighbour stories remain open.

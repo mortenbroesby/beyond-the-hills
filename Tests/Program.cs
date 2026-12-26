@@ -17,6 +17,8 @@ if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 JourneyChecks.Run();
 FoundingWorkChecks.Run();
 InvitationChecks.Run();
+CommunityChecks.Run();
+MeadowEconomyChecks.Run();
 if(args.Contains("--solo-journey")) return;
 SiteNumberChecks.Run();
 if(args.Contains("--site-numbers")) return;

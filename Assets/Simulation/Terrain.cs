@@ -139,7 +139,7 @@ namespace Hills
         public int CrossingZ => Definition.CrossingZ;
         public int MapRadius => Definition.Extent;
         public int MapMaxCoord => MapRadius-1;
-        public bool OpenMeadow => SoloJourney && Map==Valley.Meadow;
+        public bool OpenMeadow => (SoloJourney || FoundedVillage) && Map==Valley.Meadow;
         public static float PastureEdge(int x,int z) => (float)ValleyTerrain.PastureEdge(x,z);
         ValleyTerrain Land => OpenMeadow ? ValleyTerrain.Journey.Value : Definition.Terrain;
         public int RiverX(int z) => Land.RiverX(z);

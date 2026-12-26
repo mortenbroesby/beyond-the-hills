@@ -68,7 +68,7 @@ namespace Hills
                 if(Button(x+8,y+3,210,started ? "New start" : "Start at hall gate",true))
                 {
                     if(started) RoadMode();
-                    else { world.Focus(0,1); RoadPoint(new Vector2Int(0,1)); }
+                    else { world.Focus(town.HomeX,town.HomeZ); RoadPoint(new Vector2Int(town.HomeX,town.HomeZ)); }
                 }
                 if(Button(x+222,y+3,140,"Cancel")) Map();
                 return;

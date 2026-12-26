@@ -2241,7 +2241,7 @@ namespace Hills
                 "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
-                "meadow" => (0,16),
+                "meadow" => (0,20),
                 "mayor" => (0,17),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
