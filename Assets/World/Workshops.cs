@@ -53,17 +53,145 @@ namespace Hills
             return Join("Supply crates");
         }
 
-        internal Mesh SiteModel(Kind kind,int stage,int style)
+        Mesh CottageShell(bool turf,int stage)
         {
-            bool cottage=kind==Kind.Cottage, wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
+            float w=turf ? .79f : 1.26f, d=.74f;
+            float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
+            if(stage==0)
+            {
+                foreach(int i in new[]{-1,1})
+                foreach(int j in new[]{-1,1})
+                {
+                    Block(i*w,.16f,Centre+j*d,.065f,.34f,.065f,Pine);
+                    Block(i*w,.31f,Centre+j*d,.075f,.058f,.075f,Red);
+                    Beam(new Vector3(i*w,.14f,Centre+j*d),new Vector3(j*w,.14f,Centre-i*d),.014f,Heart);
+                }
+            }
+            if(stage>=1) Sill(w,d);
+            if(stage>=2) Frame(w,d,eave,rise,stage==2 ? Pine : Trim);
+            if(stage>=3)
+            {
+                if(turf)
+                {
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        for(int i=-7;i<=7;i++)
+                        {
+                            float x=i*.101f, h=eave+rise*(1-Abs(x)/w)-.22f;
+                            Block(x,.22f+h/2,Centre+side*d,.098f,h,.064f,Weather(Red));
+                            Block(side*w,.74f,Centre+i*.096f,.069f,1.04f,.093f,Weather(Red));
+                        }
+                        Window(new Vector3(side*(w+.048f),.77f,Centre),-90*side,.71f);
+                    }
+                    Window(new Vector3(-.34f,.81f,Centre-d-.052f),0,.76f);
+                    Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
+                }
+                else Cladding(w,d,eave,rise,Red,false);
+            }
+            if(stage==4)
+            {
+                if(turf)
+                {
+                    SodRoof(w,d,eave,rise);
+                    float front=Centre-d-.067f;
+                    Block(.33f,.71f,front,.62f,.99f,.09f,Trim);
+                    for(int i=-2;i<=2;i++)
+                        Block(.33f+i*.1f,.697f,front-.056f,.096f,.927f,.038f,Weather(Dye(0x606338)));
+                    Block(.46f,.68f,front-.09f,.056f,.09f,.052f,Iron);
+                    Block(.33f,.112f,front-.13f,.64f,.18f,.31f,Stone);
+                }
+                else
+                {
+                    Shingles(w,d,eave,rise,Dye(0x65443b),Trim);
+                    RearElevation(Kind.FamilyCottage,w,Centre+d);
+                    // The front porch sits on the gate axis. Both roof slopes have a dormer.
+                    foreach(int side in new[]{-1,1})
+                    {
+                        Block(side*.36f,.74f,-.58f,.068f,1.08f,.072f,Trim);
+                        Beam(new Vector3(side*.36f,1.04f,-.58f),new Vector3(side*.17f,1.28f,-.58f),.048f,Heart);
+                        Block(side*.84f,.52f,-.38f,.54f,.115f,.17f,Bark);
+                        for(int i=-2;i<=2;i++)
+                            Block(side*.84f+i*.093f,.615f+.05f*Roll(),-.393f,.087f,.099f,.079f,Weather(Spruce));
+                        for(int i=-2;i<=2;i++)
+                            Block(side*.84f+i*.093f,.69f+.04f*Roll(),-.393f,.049f,.059f,.051f,i%2==0 ? Ochre : Red);
+                        Dormer(side);
+                    }
+                    Board(new Vector3(0,1.4f,-.47f),new Vector3(.94f,.073f,.57f),Slate,Quaternion.Euler(-14,0,0));
+                    Block(0,.058f,-.64f,.92f,.108f,.25f,Stone);
+                }
+                float flueX=turf ? -.16f : -.39f, height=turf ? 2.22f : 2.9f;
+                for(int i=0;i<9;i++)
+                    Block(flueX,height-.14f-i*.099f,.96f,.265f+.028f*Roll(),.096f,.28f+.026f*Roll(),Weather(Stone));
+                Block(flueX,height-.042f,.96f,.34f,.09f,.35f,Ash);
+                Block(flueX,height+.006f,.96f,.19f,.01f,.19f,Tar);
+            }
+            // The second column of the turf plot lies to the left of the gate.
+            if(turf) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.5f;
+            return Join((turf ? "Turf" : "Family")+" cottage "+stage);
+        }
+
+        void SodRoof(float w,float d,float eave,float rise)
+        {
+            float length=Sqrt(w*w+rise*rise)+.11f;
+            foreach(int side in new[]{-1,1})
+            {
+                var rotation=Quaternion.Euler(0,0,-side*Atan2(rise,w)*Rad2Deg);
+                Vector3 Point(float t,float lift,float z) =>
+                    new Vector3(0,eave+rise,z)+rotation*new Vector3(t*side,lift,0);
+                Board(Point(length/2,.045f,Centre),new Vector3(length,.12f,2*d+.29f),Dye(0x5c6428),rotation);
+                foreach(int edge in new[]{-1,1})
+                    Board(Point(length/2,.013f,Centre+edge*(d+.15f)),new Vector3(length,.098f,.057f),Trim,rotation);
+                // Scatter irregular clumps along the slope and break up the eave outline.
+                for(int i=0;i<290;i++)
+                {
+                    float t=Roll()*length, z=Centre+(Roll()-.5f)*(2*d+.26f);
+                    float patch=PerlinNoise(t*3+side*7,z*2);
+                    var moss=Weather(Color.Lerp(Dye(0x69741f),Dye(0xbfbe42),patch));
+                    float lift=.106f+.038f*patch+.025f*Roll();
+                    Board(Point(t,lift,z),new Vector3(.075f+.075f*Roll(),.064f,.071f+.082f*Roll()),
+                        moss,rotation*Quaternion.Euler(0,Roll()*90,0));
+                    var root=Point(t,lift+.018f,z);
+                    Beam(root,root+new Vector3(.02f+side*.065f*Roll(),.035f+Roll()*.095f,.04f-Roll()*.08f),
+                        .017f+.012f*Roll(),moss);
+                }
+            }
+        }
+
+        void Dormer(int side)
+        {
+            for(int i=-4;i<=4;i++)
+            {
+                float h=.74f-.062f*Abs(i);
+                Block(side*.79f,1.955f+h/2,Centre+i*.065f,.55f,h,.065f,Weather(Red));
+            }
+            Window(new Vector3(side*1.08f,2.214f,Centre),-90*side,.62f);
+            foreach(int end in new[]{-1,1})
+            {
+                var slope=Quaternion.Euler(end*38,0,0);
+                Board(new Vector3(side*.79f,2.57f,Centre+end*.185f),new Vector3(.79f,.071f,.48f),Slate,slope);
+                for(int row=0;row<4;row++)
+                for(int col=0;col<6;col++)
+                {
+                    float offset=(row+.5f)*.12f-.24f;
+                    var centre=new Vector3(side*(.466f+.13f*col),2.57f,Centre+end*.185f);
+                    Board(centre+slope*new Vector3(0,.046f,end*offset),new Vector3(.126f,.029f,.115f),Weather(Slate),slope);
+                }
+                Board(new Vector3(side*1.18f,2.543f,Centre+end*.185f),new Vector3(.06f,.076f,.49f),Trim,slope);
+            }
+        }
+
+        internal Mesh SiteModel(Kind kind,int stage)
+        {
+            if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage);
+            bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
             bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
             bool open=saw || lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
-            float w=wind ? .77f : cottage ? .96f : barn ? 1.31f : 1.17f;
-            float d=cottage ? .68f : .76f;
-            float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : cottage ? 1.46f : 1.59f;
+            float w=wind ? .77f : barn ? 1.31f : 1.17f;
+            float d=.76f;
+            float eave=wind ? 1.97f : barn ? 1.73f : pit ? 1.18f : 1.59f;
             float rise=wind ? .64f : pit ? .45f : barn ? .97f : .81f;
-            Color paint=cottage && style==1 ? Ash : lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
-            Color roof=cottage && style==1 ? Dye(0x9a4930) : wind || barn ? Slate : Dye(0x755745);
+            Color paint=lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
+            Color roof=wind || barn ? Slate : Dye(0x755745);
             if(kind==Kind.Warehouse) { paint=Dye(0x46635c); roof=Slate; }
             if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
             if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
@@ -160,32 +288,22 @@ namespace Hills
                 for(int i=-1;i<=1;i+=2)
                     Beam(new Vector3(i*.22f,1.82f,-.433f),new Vector3(-i*.22f,2.24f,-.433f),.034f,Trim);
             }
-            if(cottage || kind==Kind.Bakery)
+            if(kind==Kind.Bakery)
             {
-                float height=cottage ? 2.29f : OvenFlue.y;
-                float x=cottage ? -.48f : OvenFlue.x;
+                float height=OvenFlue.y;
+                float x=OvenFlue.x;
                 for(int i=0;i<10;i++)
-                    Block(x,height-.16f-.1f*i,.76f,.282f,.098f,.29f,Weather(cottage ? Stone : Dye(0x923f26)));
+                    Block(x,height-.16f-.1f*i,.76f,.282f,.098f,.29f,Weather(Dye(0x923f26)));
                 Block(x,height-.06f,.76f,.36f,.12f,.37f,Stone);
                 Block(x,height+.003f,.76f,.21f,.01f,.22f,Iron);
                 for(int side=-1;side<=1;side+=2)
                 {
-                    if(!cottage && side>0) continue; // Bakery pickup shelf below this window.
+                    if(side>0) continue; // Bakery pickup shelf below this window.
                     Block(w*.67f*side,.56f,Centre-d-.15f,.46f,.106f,.16f,Bark);
                     for(int i=-2;i<=2;i++)
                         Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-d-.16f,.076f,.115f,.086f,Weather(Spruce));
                 }
-                if(!cottage) Oven();
-                else
-                {
-                    for(int side=-1;side<=1;side+=2)
-                    {
-                        Beam(new Vector3(side*.31f,1.08f,-.27f),new Vector3(side*.31f,1.29f,-.56f),.048f,Bark);
-                        for(int i=-2;i<=2;i++)
-                            Block(side*w*.67f+i*.077f,.705f+.03f*Roll(),-.35f,.04f,.05f,.04f,
-                                i%2==0 ? Ochre : Red);
-                    }
-                }
+                Oven();
             }
             if(wind)
             {

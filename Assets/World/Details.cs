@@ -208,7 +208,7 @@ namespace Hills
                 if(!diningSet) diningSet=Keep(new BuildingModel().DiningSet());
                 // Keep the entrance and road clear, even with both apron lanes paved.
                 Draw("Table and stools",diningSet,solidSurface,house).transform.localPosition=
-                    new Vector3(-.84f,0,site.Kind==Kind.Cottage ? -.56f : -.62f);
+                    new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
             }
             switch(site.Kind)
             {

@@ -306,7 +306,7 @@ namespace Hills
             if(SettingsCog(x+306,14)) return;
 
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
-            bool cottage=house.Kind==Kind.Cottage;
+            bool cottage=house.IsHome;
             bool canFurnish=still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Bed;
             bool shared=selectedFurniture>=0 && house.Floor[selectedFurniture]==Furnishing.Store;
@@ -354,7 +354,7 @@ namespace Hills
                 fixedChest ? "Public chest · 24 slots · Permanent" :
                 shared ? (editable ? "Public chest · 24 slots · Shared with villagers" : "Public · Empty before changing or removing") :
                 selectedFurniture>=0 && !editable ? "Private · Empty before changing or removing" :
-                selectedFurniture>=0 ? (bed ? (house.Bunks ? "Bunk beds" : "Bed") : "Private · Villagers leave these items here") : !still ? "Walking" :
+                selectedFurniture>=0 ? (bed ? "Bed" : "Private · Villagers leave these items here") : !still ? "Walking" :
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
                 world.RoomActivity!=null ? world.RoomActivity+(world.RoomStock==null ? "" : " · "+world.RoomStock) :
                 world.RoomStock!=null ? world.RoomStock :

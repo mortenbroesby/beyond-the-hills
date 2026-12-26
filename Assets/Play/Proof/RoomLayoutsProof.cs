@@ -7,48 +7,50 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        ProofAction CheckBunks(int step)
+        ProofAction CheckCottages(int step)
         {
-            switch(step)
+            if(step==1)
             {
-                case 1:
-                    StartSettlementProof();
-                    TakeCharge(false);
-                    foreach(var study in new[]{Study.Practice,Study.Sawing,Study.Joinery})
-                        town.StudyProgress[(int)study]=town.StudyCost(study);
-                    town.Trees.Clear();
-                    town.SetStock(Good.Plank,12);
-                    town.SetStock(Good.Stone,8);
-                    if(!town.Place(Kind.Cottage,-5,0) || !town.Place(Kind.Carpenter,0,-5))
-                        throw new Exception("Cottage and carpenter");
-                    Advance(70);
-                    SelectSite(1,true);
-                    break;
-                case 3: Shot("BunkOrder"); break;
-                case 4:
-                    SubmitButton(siteLayer.Q<Button>("Bunks"));
-                    ConsumeMapCommand();
-                    if(!town.Workers.Exists(w=>w.DeliverBunks) || town.Beds!=2 || !Save())
-                        throw new Exception("Bunk order");
-                    StartValley(saved);
-                    break;
-                case 5:
-                    Advance(45);
-                    if(town.Beds!=4 || town.Sites[1].Occupants!=4 || !Save()) throw new Exception("Bunk delivery");
-                    SelectSite(1,true);
-                    break;
-                case 7: Shot("BunkHousehold"); break;
-                case 8:
-                    StartValley(saved);
-                    if(!town.TakeControl(0)) throw new Exception("Visit bunks");
-                    town.MoveTo(-5,1);
-                    Advance(15);
-                    EnterRoom(town.Sites[1]);
-                    if(panel!=Panel.Room || !visit.House.Bunks || visit.Count!=3) throw new Exception("Bunk layout");
-                    break;
-                case 11: Shot("BunkInterior"); break;
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                Array.Fill(town.Discovered,-1);
+                town.SetStock(Good.Plank,9);
+                town.DayTick=0;
+                if(!town.Place(Kind.Cottage,-9,0) || !town.Place(Kind.FamilyCottage,-5,0))
+                    throw new Exception("Place both cottages");
+                Advance(100);
+                if(town.Beds!=6 || !town.ValidHomes() || !Save()) throw new Exception("Complete the two homes");
+                StartValley(saved);
+                if(town.Beds!=6 || town.Sites[1].HomeBeds!=2 || town.Sites[2].HomeBeds!=4)
+                    throw new Exception("Restore both homes");
+                toast="";
             }
-            return ProofAction.Advance;
+            if(step>=2 && step<=13)
+            {
+                int shot=step-2, turn=shot%4, group=shot/4;
+                world.Turn(turn-world.Bearing,true);
+                zoom=world.Size=group==0 ? 7.5f : Mathf.Max(group==2 ? 3.25f : 2.6f,2.05f/Aspect);
+                world.Focus(group==0 ? -7.25f : group==1 ? -9.5f : -5,-.5f);
+                world.View.transform.position+=Vector3.up*(group==2 ? 1.26f : .91f);
+                world.Refresh(0,true);
+                Shot((group==0 ? "Village" : group==1 ? "Turf" : "Family")+turn);
+            }
+            if(step==14 || step==17)
+            {
+                if(step==14 && !town.TakeControl(town.Player)) throw new Exception("Control Runa");
+                if(step==17) Back();
+                var house=town.Sites[step==14 ? 1 : 2];
+                if(town.MoveTo(house.GateX,house.GateZ)!="") throw new Exception("Walk to the cottage");
+                for(int n=0;n<600 && !town.AtDoor(house);n++) town.Tick(.05f);
+                EnterRoom(house);
+                if(panel!=Panel.Room || visit.Count!=house.HomeBeds+1 || !RoomVisit.Valid(house))
+                    throw new Exception("Furnished home and usable entrance");
+            }
+            if(step==16 || step==19) Shot(step==16 ? "TurfRoom" : "FamilyRoom");
+            if(step==20) Back();
+            return ProofAction.Hold;
         }
 
         ProofAction CheckRackTransfers(int step)
@@ -410,7 +412,7 @@ namespace Hills
                 if(pixel.x<0 || pixel.x>=Screen.width || pixel.y<0 || pixel.y>=Screen.height ||
                     world.FloorCell(pixel)!=cell) throw new Exception($"Interior projection {index} {turn} {cell}");
             }
-            if(index==(int)Kind.Cottage)
+            if(visit.House.IsHome && visit.Ruin==null && !visit.Merchant)
             {
                 int start=visit.Feet;
                 int next=start-visit.Width;

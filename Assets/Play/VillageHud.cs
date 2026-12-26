@@ -80,22 +80,22 @@ namespace Hills
         void BuildingPreview(float x,float y,bool ok,bool blockedAccess)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
-            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage or Kind.Fishery;
+            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage or Kind.FamilyCottage or Kind.Fishery;
             bool beside=x>=280;
-            int extra=(advice ? 29 : 0)+(blueprint==Kind.Cottage && !beside ? 52 : 0);
+            int extra=(advice ? 29 : 0)+(Site.CapacityOf(blueprint)>0 && !beside ? 52 : 0);
             bool compare=blueprint==Kind.Fishery && (ok || pinnedBank.HasValue);
             if(compare) extra+=50;
             Card(x,y-86-extra,370,142+extra);
             if(compare && CompareBanks(x,y-82-extra,ok)) return;
-            if(blueprint==Kind.Cottage)
+            if(Site.CapacityOf(blueprint)>0)
             {
-                var plan=town.CottagePlan();
+                var plan=town.CottagePlan(blueprint);
                 string balance=plan.Margin switch {
                     <0=>$"{-plan.Margin} short", 0=>"No spare places", _=>$"Room for {plan.Margin}" };
                 string queue=plan.Queued>0 ? $" + {plan.Queued} planned" : "";
                 string gap=plan.Missing switch {
                     0=>"Covered", 1=>"1 loaf short", _=>$"{plan.Missing} loaves short" };
-                string beds=$"Beds {plan.Ready}{queue} + 2 = {plan.Total}";
+                string beds=$"Beds {plan.Ready}{queue} + {Site.CapacityOf(blueprint)} = {plan.Total}";
                 string meals=$"2 suppers for {plan.Diners}";
                 if(beside)
                 {
@@ -152,7 +152,7 @@ namespace Hills
                         string cut=cuts>0 ? $"2 stone · {cuts} cuts left" : "1 stone per cut";
                         detail=$"{cut}   ·   Round trip ~{walk:0.#}s";
                     }
-                    else if(blueprint==Kind.Cottage)
+                    else if(Site.CapacityOf(blueprint)>0)
                         detail=(town.HeatingTrial ? "Winter" : "If heating") + " · "+HeatShare(cell.x,cell.y,false)+" per occupied night";
                     else if(blueprint==Kind.Windmill)
                         detail="Grid steps  ·  "+Near(Kind.Farm,"Farm")+"  ·  "+Near(Kind.Bakery,"Bakery");
@@ -176,7 +176,7 @@ namespace Hills
                 hint=town.SeamAt(cell.x,cell.y) switch {
                     var seam when seam!=StoneSeam.Plain && town.CutsLeft(seam)==0=>"Seam spent",
                     StoneSeam.FarBank=>"Far bank seam", StoneSeam.Highland=>"Highland seam", _=>"Ordinary rock" };
-            if(blueprint==Kind.Cottage && ok)
+            if(Site.CapacityOf(blueprint)>0 && ok)
                 hint=town.Sheltered(cell.x,cell.y) ? "Sheltered" : "Exposed";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";

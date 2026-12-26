@@ -31,11 +31,10 @@ namespace Hills
         }
 
         // Use the same finished geometry as placement. The catalogue has no
-        // selected site yet, so show the inland mill and first cottage style.
+        // selected site yet, so show the inland mill.
         internal RenderTexture BuildPortrait(Kind? project,int x=0,int z=0,int facing=0)
         {
-            int style=project==Kind.Cottage ? CottageStyle(x,z) :
-                project==Kind.Sawmill ? town.MillBank(x,z) : 0;
+            int style=project==Kind.Sawmill ? town.MillBank(x,z) : 0;
             var key=(project,style,facing);
             if(buildPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
 

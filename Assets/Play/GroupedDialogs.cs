@@ -239,7 +239,7 @@ namespace Hills
                 (w.Face>=0 && (w.Face==s.HutFace || w.Face==s.HarvestFace))).Count;
             string action=s.Complete ? "Dismantle" : "Cancel";
             return $"{action} {SiteName(s)}?\nBeds in use {residents} · Staff released {workers}\n"+
-                $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished && s.Bunks ? " · 2 furniture sets" : s.Furnished || s.Bunks ? " · 1 furniture set" : "")+
+                $"Planks {planks} · Stone {s.Stones}\nStored items {goods}"+(s.Furnished ? " · 1 furniture set" : "")+
                 "\nWorkers haul from the gate."+
                 (town.Planning ? "\nThe mayor may replace it later." : "");
         }

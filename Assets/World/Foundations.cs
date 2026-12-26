@@ -16,11 +16,11 @@ namespace Hills
         Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z);
-            int style=kind==Kind.Cottage ? CottageStyle(x,z) : kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
+            int style=kind==Kind.Sawmill ? town.MillBank(x,z) : 0;
             var key=(kind,stage,style);
             if(!structures.TryGetValue(key,out var model))
             {
-                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage,style));
+                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage));
                 structures.Add(key,model);
             }
             var root=Root(kind.ToString(),x,z);

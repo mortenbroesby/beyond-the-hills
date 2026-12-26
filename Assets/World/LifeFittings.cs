@@ -244,6 +244,7 @@ namespace Hills
                             Disc(x+j*.15f,.964f+Roll()*.066f,-.31f,.111f,Spruce,feature?wine:moss);
                     }
                     break;
+                case Kind.FamilyCottage:
                 case Kind.Cottage:
                     if(feature)
                     {

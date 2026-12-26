@@ -25,7 +25,7 @@ namespace Hills
             new[]{"Rune","Kaj","Harald","Olav","Hakon"}
         };
 
-        static Town TrialHomes(int west=7)
+        static Town TrialHomes(int west=7,bool family=false)
         {
             var t=NewValley(7,mode:Difficulty.Easy);
             t.ReleaseControl();
@@ -35,12 +35,14 @@ namespace Hills
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             {
-                if(!t.Place(Kind.Cottage,x,z)) throw new InvalidOperationException("Missing family cottage");
+                if(!t.Place(family && t.Sites.Count==1 ? Kind.FamilyCottage : Kind.Cottage,x,z)) throw new InvalidOperationException("Missing family cottage");
                 var home=t.Sites[t.Sites.Count-1];
                 home.Complete=true;
                 home.Furnish();
             }
-            t.FillHomes();
+            if(family)
+                for(int i=0;i<8;i++) t.Sites[1+i/2].ResidentFaces|=1L<<t.Workers[i].Face;
+            else t.FillHomes();
             return t;
         }
 
@@ -55,13 +57,7 @@ namespace Hills
 
         public static Town GuestValley()
         {
-            var t=SpaceValley();
-            foreach(var home in t.Sites)
-            {
-                if(home.Kind!=Kind.Cottage) continue;
-                home.Bunks=true;
-                if(t.Beds>=28) break;
-            }
+            var t=SpaceValley(4);
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SpaceWorkers(true);
             t.SetStock(Good.Bread,20);
@@ -72,7 +68,7 @@ namespace Hills
             return t;
         }
 
-        public static Town SpaceValley()
+        public static Town SpaceValley(int familyHomes=0)
         {
             // Starting-bank layout from the seed 7 Crown growth comparison.
             var t=NewValley(7,Valley.Crown,Difficulty.Easy);
@@ -94,10 +90,15 @@ namespace Hills
             t.TrialWorkshop(Kind.Windmill,2,3);
             t.TrialWorkshop(Kind.Bakery,-2,5);
             foreach(var (x,z) in new[]{(1,6),(-4,9),(-4,-9),(-8,-9),(-8,9),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
-                t.TrialWorkshop(Kind.Cottage,x,z);
+                t.TrialWorkshop(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SpaceWorkers(true);
+            // The smaller turf plan can fit the former side gardens. Keep this
+            // bridge exercise full by retaining firs in the unused strips.
+            foreach(var (x,z) in new[]{(-6,-9),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9)})
+                if(!t.Sites.Exists(site=>Yard(site.X,site.Z,site.Kind).Overlaps(StepArea(x,z))))
+                    t.Trees.Add(Fir(x,z,true));
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,32);
             t.SetBedGoal(32);
@@ -227,8 +228,7 @@ namespace Hills
 
         public static Town HouseholdValley()
         {
-            var t=TrialHomes();
-            t.Sites[1].Bunks=true;
+            var t=TrialHomes(family:true);
             t.SetStock(Good.Bread,20);
             t.SetFamilyTrial(true);
             t.OpenDay();

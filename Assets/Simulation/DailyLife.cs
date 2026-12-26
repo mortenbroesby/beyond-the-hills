@@ -23,7 +23,7 @@ namespace Hills
         public int Cells => Width*Rows;
         public int Door => Cells-Width/2-1;
         public int Feet { get; private set; }
-        public bool HasStation => House.Kind!=Kind.Cottage;
+        public bool HasStation => !House.IsHome;
         public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
         public readonly Town Ruin;
@@ -73,7 +73,7 @@ namespace Hills
                 if(!House.Enterable || ++Count>Limit || i%Width==Width-1 || i/Width+Height(item)>Rows) return false;
                 if(item==Furnishing.Bed)
                 {
-                    if(House.Kind!=Kind.Cottage || ++beds>2) return false;
+                    if(++beds>House.HomeBeds) return false;
                 }
                 else if(item!=Furnishing.Chest && item!=Furnishing.Store) return false;
                 for(int row=0;row<Height(item);row++)
@@ -296,7 +296,7 @@ namespace Hills
 
         public bool SleepUntilMorning(RoomVisit room,int cell)
         {
-            if(room==null || !AtDoor(room.House) || room.House.Kind!=Kind.Cottage ||
+            if(room==null || !AtDoor(room.House) || !room.House.IsHome ||
                 cell<0 || cell>=room.Cells || room.House.Floor[cell]!=Furnishing.Bed) return false;
             RestUntilMorning();
             return true;
@@ -388,8 +388,7 @@ namespace Hills
         {
             int beds=0;
             foreach(var s in Sites)
-                if(s.Kind==Kind.Cottage && !s.Complete && !s.Suspended) beds+=2;
-            foreach(var w in Workers) if(w.DeliverBunks && FurnitureTrip(w)) beds+=2;
+                if(!s.Complete && !s.Suspended) beds+=Site.CapacityOf(s.Kind);
             return beds;
         }
 
@@ -534,7 +533,7 @@ namespace Hills
             {
                 long mask=s.ResidentFaces;
                 if(mask==0) continue;
-                if(s.Kind!=Kind.Cottage || !s.Complete || (mask & ~eligible)!=0) return false;
+                if(!s.IsHome || !s.Complete || (mask & ~eligible)!=0) return false;
                 eligible &= ~mask;
                 int count=s.Occupants;
                 if(count>s.HomeBeds) return false;
