@@ -231,6 +231,7 @@ namespace Hills
                     toast="";
                     if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
                     Open(Panel.Construct);
+                    buildGroup=AllProjects;
                     buildOffset=BuildLimit;
                     Shot("BridgeMenu");
                     return ProofAction.Hold;

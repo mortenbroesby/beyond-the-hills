@@ -298,11 +298,23 @@ namespace Hills
             else VillageHud();
         }
 
+        bool ShowProofStick
+        {
+            get
+            {
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+                return proof && (scenario is "dock" or "danger" or "energy") && Screen.width<=900 && Screen.height<=900;
+#else
+                return false;
+#endif
+            }
+        }
+
         void WalkControls()
         {
             void Disc(Vector2 p,float radius,Color colour) =>
                 Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),colour,radius);
-            if(!Input.touchSupported) return;
+            if(!Input.touchSupported && !ShowProofStick) return;
             var c=StickCentre;
             var knob=steering?c+thumb:c;
             Disc(c,57,new Color(.1f,.06f,.025f,.52f));
@@ -383,7 +395,7 @@ namespace Hills
                 y+=210;
                 var fisher=town.Workers[town.Controlled];
                 bool casting=fisher.Task==Work.Fishing;
-                if(Button(x+168,y,156,"Trading post",true,size:16)) { ShowPost(); return; }
+                if(Button(x+168,y,156,"Trading post",size:16)) { ShowPost(); return; }
                 if(Button(x+4,y,156,casting ? "Cancel fishing" : $"Fish  ·  Skill {fisher.FishingSkill}/3",size:16))
                 {
                     if(casting) town.StopFishing();
@@ -412,7 +424,7 @@ namespace Hills
                 if(Command(x+246,y,2,"Daily life")) Open(Panel.Daily);
                 y+=70;
                 if(Button(x+4,y,156,"Adventure map",size:16)) { OpenAtlas(); return; }
-                if(Button(x+168,y,156,"Trading post",true,size:16)) { ShowPost(); return; }
+                if(Button(x+168,y,156,"Trading post",size:16)) { ShowPost(); return; }
                 y+=50;
             }
             if(Personal && town.FoundedVillage && town.GuidingHero)

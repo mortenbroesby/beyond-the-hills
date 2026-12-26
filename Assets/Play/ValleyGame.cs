@@ -157,12 +157,13 @@ namespace Hills
             skyMenu=false;
             requested=default;
             benefitWorker=null;
+            nearbyIndex=0;
             choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
-            if(p==Panel.Construct) buildOffset=0;
+            if(p==Panel.Construct) { buildOffset=0; buildGroup=BuildHome; }
             if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
@@ -208,6 +209,16 @@ namespace Hills
             if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
+            if(panel==Panel.Construct && buildGroup!=BuildHome) { buildGroup=BuildHome; buildOffset=0; return; }
+            if(panel==Panel.Knowledge && researchFromBuild)
+            {
+                int group=buildGroup;
+                float offset=buildOffset;
+                Open(Panel.Construct);
+                buildGroup=group;
+                buildOffset=offset;
+                return;
+            }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
@@ -587,7 +598,7 @@ namespace Hills
             {
                 var place=Town.Places[route];
                 if(changes.ScoutReturned && changes.BroughtFind && town.RiverSource==route && !town.Learned(Study.Rivercraft))
-                    Notice(place.Reward+" · River notes in Knowledge → Trades");
+                    Notice(place.Reward+" · River notes in Knowledge → River crafts");
                 else if(changes.ScoutReturned) Notice(changes.BroughtFind ? "At the hall · "+place.Reward : "Scout returned to the hall");
                 else Notice(place.Name+" found · Heading home");
             }
@@ -638,7 +649,8 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : town.SoloJourney ? 219 : narrow ? 142 : 88));
+        Vector2 StickCentre => new Vector2(76,panel==Panel.Room ? H-167 :
+            town.OpenMeadow && town.GuidingHero ? MeterBounds.y-67 : H-(narrow ? 142 : 88));
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||

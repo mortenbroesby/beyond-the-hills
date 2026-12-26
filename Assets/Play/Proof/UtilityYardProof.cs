@@ -27,6 +27,7 @@ namespace Hills
         void PlacePad(Machine k)
         {
             OpenPower();
+            if(k is Machine.Workshop or Machine.Factory) PressPower("Machines");
             PressPower(MachineName(k));
             var pole=town.Poles[0];
             for(int r=1;r<=6;r++)

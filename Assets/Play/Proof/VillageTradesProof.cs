@@ -518,6 +518,7 @@ namespace Hills
             {
                 case 510:
                     Open(Panel.Construct);
+                    buildGroup=AllProjects;
                     buildOffset=Mathf.Min(BuildLimit,Array.IndexOf(Projects,(Kind?)Kind.Carpenter)/BuildColumns*(CardHeight+CardGap));
                     Shot("TradeBuild");
                     return ProofAction.Hold;

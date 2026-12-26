@@ -2,6 +2,8 @@
 
 A gameplay interface review of Beyond the Hills, 26 December 2026
 
+**Planning and proximity revision.** Compare [the door](captures/HybridFjord/Planning/Door.png) and [the neighbour](captures/HybridFjord/Planning/Meet.png) at one spot. [Build](captures/HybridFjord/Planning/Build.png) offers six groups. [Personal skills](captures/HybridFjord/Planning/Skills.png) show practice. [School research](captures/HybridFjord/Planning/Path.png) traces prerequisites. [Power](captures/HybridFjord/Planning/Electricity.png) separates connections, machines and network status. The phone-sized Mac player proofs can draw the touch stick. They cannot establish comfort on a device.
+
 **First revision.** [Arrival](captures/HybridFjord/Actions/MeadowArrival.png) · [Actions](captures/HybridFjord/Actions/Actions.png) · [Journal](captures/HybridFjord/Actions/Journal.png) · [Read a request](captures/HybridFjord/Actions/Request.png) · [After founding](captures/HybridFjord/Actions/NewVillage.png)
 
 **Opening diagnosis before the revision.** Give Runa two recognisable ways into the game. The world answers “What can I do here?” The journal answers “What could I take on, and what did I promise?” Let the player ignore the second question indefinitely. An invitation is an opportunity, never the main objective.

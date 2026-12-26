@@ -81,6 +81,14 @@ namespace Hills
             if(world.BuildPortrait(Kind.Cottage)==world.BuildPortrait(Kind.FamilyCottage) ||
                world.BuildPortrait(Kind.Sawmill)==world.BuildPortrait(Kind.Sawmill,4,4) ||
                town.Sites.Count!=count) throw new Exception("Build model variants");
+            PressPower("All projects");
+            foreach(var project in Projects)
+            {
+                int hits=0;
+                foreach(var family in BuildFamilies)
+                    if(Array.IndexOf(family.items,project)>=0) hits++;
+                if(hits!=1) throw new Exception("Build category for "+project);
+            }
             var area=new Rect(0,0,narrow?320:602,BuildHeight);
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)
@@ -108,9 +116,11 @@ namespace Hills
             Send(GestureType.MouseUp,last.center);
             if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
                 throw new Exception("Locked warehouse must explain its prerequisite");
-            Map();
-            Open(Panel.Construct);
-            if(buildOffset!=0) throw new Exception("Reopen Build");
+            Back();
+            if(panel!=Panel.Construct || buildGroup!=AllProjects || buildOffset!=BuildLimit)
+                throw new Exception("Return from locked Warehouse");
+            Back();
+            if(buildGroup!=BuildHome || buildOffset!=0) throw new Exception("Reopen Build");
         }
 
         void VerifyMix()
@@ -1382,7 +1392,7 @@ namespace Hills
                     Shot("NoWork");
                     break;
                 case 6:
-                    GuestAction("Back to trades");
+                    GuestAction("Back to research");
                     Map();
                     town.Trees.Clear();
                     town.SetStock(Good.Stone,0);
@@ -1392,7 +1402,7 @@ namespace Hills
                         throw new Exception("Place workshops");
                     Advance(60);
                     OpenKnowledge();
-                    GuestAction("Trades");
+                    GuestAction("River crafts");
                     GuestAction("Compare crafts");
                     if(town.CraftShift(RegionalCraft.Millwrights,false).Other!=SiteActivity.Logs ||
                         town.CraftShift(RegionalCraft.Stonecutters,false).Made==0) throw new Exception("Workshop differences");
@@ -1410,7 +1420,7 @@ namespace Hills
                     town.SetStock(Good.Log,12);
                     Advance(48);
                     OpenKnowledge();
-                    GuestAction("Trades");
+                    GuestAction("River crafts");
                     GuestAction("Compare crafts");
                     Shot("Supplied");
                     break;
@@ -1531,8 +1541,9 @@ namespace Hills
                 case 1:
                     BeginRiverSchool();
                     OpenKnowledge();
-                    GuestAction("Trades");
-                    GuestAction("Millwrights");
+                    GuestAction("River crafts");
+                    GuestAction("Compare crafts");
+                    GuestAction("Millwrights  ›");
                     Shot("Discovery");
                     break;
                 case 2:
@@ -1548,8 +1559,9 @@ namespace Hills
                     if(town.RiverSource!=1) throw new Exception("Bring river notes");
                     SeedStudy(Study.Handcarts);
                     OpenKnowledge();
-                    GuestAction("Trades");
-                    GuestAction("Stonecutters");
+                    GuestAction("River crafts");
+                    GuestAction("Compare crafts");
+                    GuestAction("Stonecutters  ›");
                     GuestAction("Assign a villager");
                     Advance(10);
                     if(!town.ScholarPresent || !Save()) throw new Exception("Occupied school");
@@ -1565,7 +1577,8 @@ namespace Hills
                     break;
                 case 5:
                     GuestAction("Choose Stonecutters");
-                    GuestAction("Millwrights");
+                    GuestAction("Compare crafts");
+                    GuestAction("Millwrights  ›");
                     if(town.RiverCraft!=RegionalCraft.Stonecutters || !Save()) throw new Exception("Explicit trade");
                     Shot("Active");
                     break;
@@ -2285,6 +2298,8 @@ namespace Hills
                 "population" => (0,22),
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
+                "planning" => (0,18),
+                "dock" => (0,19),
                 "friends" => (0,24),
                 "lantern" => (0,15),
                 "millstory" => (0,26),
@@ -2454,6 +2469,8 @@ namespace Hills
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
                     "lanternday" => CheckLanternDay(frame),
+                    "planning" => CheckPlanning(frame),
+                    "dock" => CheckNearby(frame),
                     "friends" => CheckFriends(frame),
                     "lantern" => CheckInn(frame),
                     "millstory" => CheckMillStory(frame),

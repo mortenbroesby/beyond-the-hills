@@ -150,7 +150,7 @@ namespace Hills
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero)
             {
-                PersonalMeters(WalkingRow-223);
+                PersonalMeters();
                 JournalKey(H>=650 ? W-68 : W-132,76);
                 string hint=CareHint;
                 if(!string.IsNullOrEmpty(hint))
