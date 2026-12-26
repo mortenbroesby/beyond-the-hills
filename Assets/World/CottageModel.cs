@@ -12,6 +12,8 @@ namespace Hills
             if(room.Ruin!=null) return (Ash,Dye(0x405046),Dye(0x956244));
             return room.House.Kind switch {
                 Kind.Hall => (Dye(0xc89359),Dye(0x274b62),Red),
+                Kind.Longhouse => (Dye(0xc1894f),Dye(0x93531f),Spruce),
+                Kind.LoftHouse => (Dye(0xc6a06b),Dye(0x305b60),Ochre),
                 Kind.Cottage or Kind.FamilyCottage => (Dye(0xc98950),Spruce,Red),
                 Kind.Bakery => (Dye(0xe4b878),Dye(0x9b4833),Ochre),
                 Kind.Tavern => (Dye(0xa56643),Dye(0x6e2930),Dye(0x973b3c)),
@@ -100,21 +102,27 @@ namespace Hills
                 for(int i=0;i<room.Rows;i++)
                     Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
             }
-            float entry=.29f-z;
-            Block(0,.01f,entry,1.18f,.022f,.56f,colours.trim);
+            int sideDoors=room.House.Kind==Kind.Longhouse ? 1 : 0;
+            for(int door=-sideDoors;door<=sideDoors;door++)
+                EntryRug(door*RoomVisit.DoorSpacing*.5f,.29f-z,colours.trim);
+            return Join("Room floor");
+        }
+
+        void EntryRug(float x,float entry,Color trim)
+        {
+            Block(x,.01f,entry,1.18f,.022f,.56f,trim);
             for(int i=-1;i<=1;i+=2)
             {
-                Block(.51f*i,.026f,entry,.041f,.014f,.56f,Heart);
-                Block(0,.025f,entry+i*.20f,1.18f,.012f,.03f,Heart);
+                Block(x+.51f*i,.026f,entry,.041f,.014f,.56f,Heart);
+                Block(x,.025f,entry+i*.20f,1.18f,.012f,.03f,Heart);
             }
             for(int i=-2;i<=2;i++)
-                Board(new Vector3(i*.18f,.027f,entry),new Vector3(.105f,.014f,.105f),Trim,Quaternion.Euler(0,45,0));
-            return Join("Room floor");
+                Board(new Vector3(x+i*.18f,.027f,entry),new Vector3(.105f,.014f,.105f),Trim,Quaternion.Euler(0,45,0));
         }
 
         internal Mesh RoomWall(RoomVisit room,int side)
         {
-            bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern || room.Merchant;
+            bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern or Kind.LoftHouse or Kind.Longhouse || room.Merchant;
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;
             var colours=RoomColours(room);
             Kind kind=room.House.Kind;
@@ -138,10 +146,15 @@ namespace Hills
             }
             else if(doorway)
             {
-                Block(0,.92f,-.11f,1.37f,1.84f,.14f,Tar);
-                for(int i=-3;i<=3;i++) Block(i*.16f,.86f,-.2f,.151f,1.72f,.06f,Weather(colours.trim));
-                Block(.41f,.84f,-.27f,.10f,.12f,.1f,Gold);
-                for(int i=-1;i<=1;i+=2) Block(-.4f,.91f+i*.6f,-.24f,.32f,.06f,.05f,Iron);
+                int sideDoors=kind==Kind.Longhouse ? 1 : 0;
+                for(int door=-sideDoors;door<=sideDoors;door++)
+                {
+                    float x=door*RoomVisit.DoorSpacing*.5f;
+                    Block(x,.92f,-.11f,1.37f,1.84f,.14f,Tar);
+                    for(int i=-3;i<=3;i++) Block(x+i*.16f,.86f,-.2f,.151f,1.72f,.06f,Weather(colours.trim));
+                    Block(x+.41f,.84f,-.27f,.10f,.12f,.1f,Gold);
+                    for(int i=-1;i<=1;i+=2) Block(x-.4f,.91f+i*.6f,-.24f,.32f,.06f,.05f,Iron);
+                }
             }
             else
             {

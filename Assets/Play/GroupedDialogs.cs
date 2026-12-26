@@ -266,7 +266,11 @@ namespace Hills
                     if(!GuideForRecovery()) return;
                     SelectSite(town.Sites.IndexOf(building),false);
                     if(town.AtDoor(building)) EnterRoom(building);
-                    else Notice(town.MoveTo(building.GateX,building.GateZ));
+                    else
+                    {
+                        var gate=town.VisitorGate(building);
+                        Notice(town.MoveTo(gate.X,gate.Z));
+                    }
                 });
             else DialogAction(footer,"Go back",Back);
             DialogAction(footer,"Confirm",()=>

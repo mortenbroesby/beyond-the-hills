@@ -55,7 +55,7 @@ namespace Hills
             float closest=float.PositiveInfinity;
             for(int cell=0;cell<layout.Cells;cell++)
             {
-                var item=room.House.Floor[cell];
+                var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
                 var bounds=(item==Furnishing.Bed ? bedMesh : chestMesh).bounds;
                 float scale=PieceScale(item);
@@ -150,7 +150,12 @@ namespace Hills
             roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
             roomWalker.localScale=Vector3.one*1.23f;
-            roomWalker.localPosition=RoomPoint(room.Feet);
+            ArriveOnLevel();
+        }
+
+        public void ArriveOnLevel()
+        {
+            roomWalker.localPosition=RoomPoint(layout.Feet);
             stride=roomWeight=0;
         }
 
@@ -195,7 +200,7 @@ namespace Hills
             int used=0;
             for(int cell=0;cell<layout.Cells;cell++)
             {
-                var item=room.House.Floor[cell];
+                var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
                 var piece=furniture[used];
                 var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;

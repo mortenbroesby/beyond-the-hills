@@ -66,16 +66,13 @@ jobs:
           done
           echo "Pages artifact $ARTIFACT_ID was not listed" >&2
           exit 1
-      - name: Check main before automatic deployment
-        id: tip
+      - name: Confirm main ancestry and release order before automatic deployment
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          current=$(bash Tools/release-head.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA")
-          echo "current=$current" >> "$GITHUB_OUTPUT"
+          TAG: ${{ inputs.tag }}
+        run: bash Tools/check-cloud-release.sh "$TAG"
       - id: deployment
-        if: github.event_name == 'workflow_dispatch' || steps.tip.outputs.current == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ env.SITE_ARTIFACT }}

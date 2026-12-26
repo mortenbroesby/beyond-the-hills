@@ -28,12 +28,31 @@ jobs:
         env:
           READY: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
         run: test "$READY" = true
-      - name: Prepare disposable editor
-        id: prepare
+      - name: Prepare clean project and start pulling the pinned editor
+        id: project
         run: |
           grep -Fx 'm_EditorVersion: 6000.3.31f1' ProjectSettings/ProjectVersion.txt
           mkdir game
           git archive HEAD Assets Packages ProjectSettings | tar xf - -C game
+          echo "prefix=webgl-linux-x64-${IMAGE##*@sha256:}-${{ hashFiles('Packages/**', 'ProjectSettings/**') }}-" >> "$GITHUB_OUTPUT"
+          # Overlap the image download with restoring Library. Docker run can
+          # fetch a missing image if the background pull fails.
+          (docker pull "$IMAGE" || echo "Retrying pull at editor startup"; touch "$RUNNER_TEMP/editor-ready") >"$RUNNER_TEMP/pull.log" 2>&1 &
+      - name: Restore compatible Unity imports and incremental WebGL files
+        if: github.event_name == 'push'
+        id: library
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: game/Library
+          key: ${{ steps.project.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.project.outputs.prefix }}
+      - name: Prepare disposable editor
+        id: prepare
+        run: |
+          for attempt in {1..180}; do
+            if [[ -e "$RUNNER_TEMP/editor-ready" ]]; then break; fi
+            sleep 1
+          done
           docker run -d --name editor -v "$PWD/game:/game" --entrypoint sleep "$IMAGE" infinity
           docker exec editor "$CLIENT" --help > "$RUNNER_TEMP/client-options"
           grep -F -- --include-personal "$RUNNER_TEMP/client-options"
@@ -91,3 +110,10 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 1
+      - name: Save project Library after successful packaging and seat return
+        if: github.event_name == 'push' && steps.library.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: game/Library
+          key: ${{ steps.project.outputs.prefix }}${{ github.sha }}

@@ -29,6 +29,23 @@ static class TradeChecks
             t.Place(Kind.HaulingPost,0,-5) && t.Place(Kind.Cottage,-5,5),"Place trades "+t.Sites.Count);
         Wait(t,()=>t.Sites.TrueForAll(s=>s.Complete),"Raise trades");
         Check(!t.Place(Kind.HaulingPost,5,5) && !t.Invite(2),"Single post and no bare tavern");
+        foreach(var (kind,width,planks,stone) in new[]{(Kind.Longhouse,5,3,1),(Kind.LoftHouse,3,4,2)})
+        {
+            var village=BreadRouteChecks.Copy(t);
+            village.SetStock(Good.Plank,12);
+            village.SetStock(Good.Stone,6);
+            Check(Town.Dimensions(kind)==(width,3) && village.CottagePlan(kind).Total==8 &&
+                village.Place(kind,-5,-5) && village.PlannedBeds()==6,"Order "+kind);
+            Wait(village,()=>village.Sites[5].Complete,"Complete "+kind);
+            var house=village.Sites[5];
+            Check(house.Occupants==6 && house.Planks==planks && house.Stones==stone &&
+                village.OrderFurniture(1,5),"Deliver materials and order furniture for "+kind);
+            Wait(village,()=>house.Furnished,"Furnish "+kind);
+            var saved=BreadRouteChecks.Copy(village);
+            Check(saved.Beds==8 && saved.Sites[5].ResidentFaces==house.ResidentFaces &&
+                saved.Sites[5].Furnished && saved.ValidTrades() && saved.ValidHomes() &&
+                RoomVisit.Valid(saved.Sites[5]),"Restore household in "+kind);
+        }
         var family=BreadRouteChecks.Copy(t);
         family.SetStock(Good.Plank,9);
         Check(family.Place(Kind.FamilyCottage,-5,-5),"Build a separate family cottage");

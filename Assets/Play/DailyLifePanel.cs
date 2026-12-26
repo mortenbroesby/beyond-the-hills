@@ -218,7 +218,7 @@ namespace Hills
                 "No standing farm crop",15);
             string gap=SupplyGap(plan);
             Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
-                town.Beds<town.Villagers ? "Build a turf or family cottage." : "Current needs covered.",16,true,Gold);
+                town.Beds<town.Villagers ? "Build a home with enough beds." : "Current needs covered.",16,true,Gold);
             float third=(width-8)/3;
             if(Personal)
             {

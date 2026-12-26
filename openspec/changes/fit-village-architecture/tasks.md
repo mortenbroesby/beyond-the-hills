@@ -7,9 +7,10 @@
 - [x] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
 - [x] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
 - [x] 2.2a Verify both live cottage meshes against each construction stage in the Mac player.
-- [ ] 2.3 STOP until explicit visual approval.
+- [x] 2.3 Owner explicitly approved both cottage visuals after reviewing milestone 2.
 ## 3. Larger homes
-- [ ] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
+- [x] 3.0 Verify rotated access, six residents per plan, scaled interiors, both bills, furniture and restore.
+- [x] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
 ## 4. Industry
 - [ ] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
 ## 5. Village
@@ -36,3 +37,7 @@ Release Tests and `--family-growth` passed, including occupied homes, delivery o
 After integrating #222, the Mac player passed `homes`, `access`, `joinery`, `families`, `orientation` and `interiors` at 390×844 and 844×390. Reviewed [all 28 gameplay, close and room captures](../../../captures/Architecture/README.md). The larger home has one navigable 13×9 room under its dormers. Physical phones remain untested. Stop here for the owner’s visual decision.
 
 PR #227 review caught a mismatch with VerifyStage. The homes scenario now checks the live mesh of each cottage at all four building stages against the same contract as the long player proof. Both layouts passed with sufficient spare timber and all 28 gallery files matched byte for byte. The full campaign proof was not run.
+
+### 3.0–3.1 evidence
+
+Release Tests passed including all four rotations, delivery of both bills, six residents per plan, a table delivered to each occupied home and independent chest inventories on all three levels after restore. The loft stairs cycle through two beds per floor. The longhouse uses the closest veranda mat for Runa and keeps the centre for deliveries. Liv keeps planning turf cottages. SimulationProperties passed 680 checks, Village Lab five and catalog tests four. Mac player large-homes, interiors and orientation passed in 390×844 and 844×390. Reviewed [the pair, exterior stairs, veranda and rooms](../../../captures/Architecture/README.md#six-person-homes). These are Mac windows. Physical phones remain untested. Next verify industrial sites.
