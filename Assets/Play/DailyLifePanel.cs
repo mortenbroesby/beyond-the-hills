@@ -33,7 +33,7 @@ namespace Hills
                 next.Missing==1 ? "Need 1 more loaf" : $"Need {next.Missing} more loaves";
             Label(x,y+206,width,26,food+(town.DayTick<Town.SupperTick ? " · including tonight" : " · after supper"),15);
             Rule(x,y+239,width);
-            string state=!town.FamilyTrial ? "Family trial off" : next.Birth ? "Child expected at dawn" :
+            string state=!town.FamilyTrial ? "Births paused" : next.Birth ? "Child expected at dawn" :
                 town.SecureDawns==1 && next.Issue!="" ? "Secure dawns would reset" :
                 $"Secure dawns · {town.SecureDawns}/2";
             Label(x,y+245,width,32,state,18,true,Gold);
@@ -41,10 +41,10 @@ namespace Hills
                 "One child after two secure dawns.",15,true);
             Label(x,y+319,width,42,Personal ? "Village manages family growth." :
                 $"Children grow up after {Town.GrowingNights} fed nights at home.\n"+
-                (town.FamilyTrial ? "Stopping only prevents new births." : "Growth is automatic once enabled."),14);
+                (town.FamilyTrial ? "Pausing resets the count. Children still grow." : "Allow births to start counting secure dawns."),14);
             if(Button(x,y+371,64,"Back",size:15)) { Back(); return; }
             if(Button(x+70,y+371,82,"Growth",false,!Personal && town.SquareOpen,15)) { Open(Panel.Growth); return; }
-            if(Button(x+158,y+371,width-158,town.FamilyTrial ? "Stop family trial" : "Start family trial",
+            if(Button(x+158,y+371,width-158,town.FamilyTrial ? "Pause births" : "Allow births",
                 true,!Personal && town.SquareOpen,16)) town.SetFamilyTrial(!town.FamilyTrial);
         }
 
@@ -209,8 +209,8 @@ namespace Hills
             }
             Meter(0,plan.Suppers==0 ? "Last supper served" : $"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
                 plan.Fed,plan.Suppers);
-            string fires=!town.HeatingTrial ? "Heat · Trial off" : plan.Nights==0 && town.CurrentSeason!=Season.Winter ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
-                town.HeatDemand==0 ? "Heat · No occupied cottages" :
+            string fires=!town.HeatingTrial ? "Winter heating off" : plan.Nights==0 && town.CurrentSeason!=Season.Winter ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
+                town.HeatDemand==0 ? "Heat · No occupied homes" :
                 $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
             Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
             Meter(2,$"Shelter · {town.Beds} beds for {town.Villagers}",town.Beds,town.Villagers);
@@ -247,8 +247,8 @@ namespace Hills
         {
             int need=town.HeatDemand, logs=town.Available(Good.Log), goal=town.HeatTarget;
             bool on=town.HeatingTrial;
-            Label(x,y,width,32,on ? "Winter fires · trial on" : "Winter fires · trial off",20,true,Gold);
-            Label(x,y+36,width,34,need==0 ? "No occupied cottages yet" :
+            Label(x,y,width,32,on ? "Winter heating on" : "Winter heating off",20,true,Gold);
+            Label(x,y+36,width,34,need==0 ? "No occupied homes yet" :
                 goal>0 ? $"{need} per night · Reserve {Min(logs,goal)} / {goal} logs" :
                 $"{need} {(need==1 ? "log" : "logs")} per winter supper",17,true);
             Label(x,y+73,width,48,"Each occupied home uses half a log. Shelter and furniture each halve its share.",15);
@@ -257,7 +257,8 @@ namespace Hills
             Label(x,y+134,width,34,goal>0 ? $"{logs} logs · {plan.Warm} of {plan.Nights} nights warm" :
                 $"{logs} logs in shared stores",18,true,Gold);
             var status=town.FirewoodStatus;
-            if(status==Firewood.PlanCrew && !Personal)
+            if(!on) Label(x,y+171,width,49,"No logs are reserved for winter fires.",15);
+            else if(status==Firewood.PlanCrew && !Personal)
             {
                 if(Button(x,y+173,width,"Plan 1 shared hauler",true,size:16)) town.RestoreFirewoodCrew();
             }
@@ -279,14 +280,16 @@ namespace Hills
             },15);
             Rule(x,y+227,width);
             Label(x,y+234,width,31,town.LastHeatNeed>0 ?
-                $"Last supper · {town.LastHeatUsed} / {town.LastHeatNeed} logs burned" : "Fires are lit at winter supper",16,true,Gold);
-            Label(x,y+268,width,50,town.Mode==Difficulty.Easy ? "Easy · Cold nights carry no penalty." :
+                $"Last supper · {town.LastHeatUsed} / {town.LastHeatNeed} logs burned" : on ? "Winter fires burn at supper" : "No logs will burn at supper",16,true,Gold);
+            Label(x,y+268,width,50,!on ? "With heating off, cold nights carry no penalty." :
+                town.Mode==Difficulty.Easy ? "Easy · Cold nights carry no penalty." :
                 town.ColdWork ? "Cold night · Heat the next supper to restore the work bonus." :
                 "A cold night pauses the happy work bonus until homes are warm.",15);
             Label(x,y+322,width,34,Personal ? "Village manages the reserve." : !town.HallReady ? "Finish the village hall first." :
-                on ? "Stop to release the logs for workshops." : "Starting will reserve shared logs.",14);
+                on ? (goal>0 ? "Stop to release logs for workshops." : "Stop to cancel future reserves.") :
+                "Reserve up to 3 nights of logs from autumn.",14);
             if(Button(x,y+366,96,"Seasons",size:15)) { Back(); return; }
-            if(Button(x+102,y+366,width-102,on ? "Stop heating trial" : "Start heating trial",
+            if(Button(x+102,y+366,width-102,on ? "Stop heating" : "Start heating",
                 true,!Personal && town.HallReady,16)) town.HeatingTrial=!on;
         }
 

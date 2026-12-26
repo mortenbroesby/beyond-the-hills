@@ -27,7 +27,7 @@ namespace Hills
                     if(!Personal || town.Adventurer<0 || town.Controlled!=town.Adventurer) throw new Exception("Runa");
                     StartValley(saved);
                     if(town.Coins!=1 || town.Adventurer<0 || town.Controlled!=town.Adventurer ||
-                        !world.HeroPortrait || town.Workers.Count!=9 || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
+                        !HasPortrait(Worker.HeroFace) || town.Workers.Count!=9 || town.MoveTo(0,1)!="") throw new Exception("Guest restore");
                     Advance(28);
                     if(!town.AtHall) throw new Exception("Guest walk");
                     toast="";

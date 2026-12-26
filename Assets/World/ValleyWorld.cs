@@ -158,6 +158,7 @@ namespace Hills
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);
+            if(layout==null) ShowChildren();
             EndResidentSample();
         }
 

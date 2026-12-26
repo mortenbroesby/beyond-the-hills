@@ -49,7 +49,7 @@ namespace Hills
                 SelectSite(0,true);
                 PressOrder(MapCommand.ReviewGuest);
                 GuestAction("Welcome "+town.VisitorName);
-                if(town.Villagers!=8+step || !world.ResidentPortrait(face) || !town.ValidHomes())
+                if(town.Villagers!=8+step || !HasPortrait(face) || !town.ValidHomes())
                     throw new Exception("Welcome "+step);
                 Deselect();
             }
@@ -109,6 +109,72 @@ namespace Hills
             }
         }
 
+        ProofAction CheckVillageChoices(int step)
+        {
+            switch(step)
+            {
+                case 1: return CheckPacing(1);
+                case 2:
+                    GuestAction("Start in Village");
+                    if(town.SeasonLength!=7 || temporary || !Save()) throw new Exception("Short first year");
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    Shot("BeforeSquare");
+                    break;
+                case 3:
+                    FourCottages(true);
+                    town.SetStock(Good.Bread,20);
+                    Open(Panel.Daily);
+                    GuestAction("Families");
+                    if(town.FamilyTrial) throw new Exception("Unexpected automatic births");
+                    Shot("BirthsOff");
+                    break;
+                case 4:
+                    GuestAction("Allow births");
+                    if(!town.FamilyTrial) throw new Exception("Births not enabled");
+                    Shot("BirthsOn");
+                    break;
+                case 5:
+                    GuestAction("Pause births");
+                    if(town.FamilyTrial) throw new Exception("Births not paused");
+                    GuestAction("Back");
+                    GuestAction("Seasons");
+                    GuestAction("Readiness");
+                    Shot("Readiness");
+                    break;
+                case 6:
+                    GuestAction("Winter fires");
+                    if(town.HeatingTrial) throw new Exception("Unexpected automatic heating");
+                    Shot("HeatingOff");
+                    break;
+                case 7:
+                    GuestAction("Start heating");
+                    if(!town.HeatingTrial) throw new Exception("Heating not enabled");
+                    Shot("HeatingOn");
+                    break;
+                case 8:
+                    GuestAction("Stop heating");
+                    if(town.HeatingTrial) throw new Exception("Heating not stopped");
+                    Map();
+                    OpenRoadmap();
+                    RefreshScreen();
+                    JumpToChapter(chapters.FindIndex(c=>c.title=="Choosing a home"));
+                    Shot("Guide");
+                    break;
+                case 9:
+                case 10:
+                case 11:
+                    string title=step==9 ? "Choosing a home for your neighbours" :
+                        step==10 ? "Growing families" : "Keeping warm";
+                    int line=paragraphs.FindIndex(p=>p.text==title);
+                    if(line<0) throw new Exception("Missing guide section "+title);
+                    readOffset=paragraphs[line].rect.y;
+                    Shot(step==9 ? "HomesGuide" : step==10 ? "FamilyGuide" : "HeatingGuide");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPacing(int step)
         {
             switch(step)
@@ -118,7 +184,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     Open(Panel.Setup);
                     GuestAction("I’ll build");
-                    GuestAction("7 · Short trial");
+                    GuestAction("7 · Short");
                     Shot("ShortYear");
                     break;
                 case 2:
@@ -551,7 +617,7 @@ namespace Hills
                     Back();
                     if(panel!=Panel.Daily || page!=ReadinessPage) throw new Exception("Back to readiness");
                     GuestAction("Winter fires");
-                    GuestAction("Start heating trial");
+                    GuestAction("Start heating");
                     if(!town.HeatingTrial || town.HeatTarget!=6) throw new Exception("Reserve");
                     Shot("Reserve");
                     break;
@@ -571,7 +637,7 @@ namespace Hills
                     Shot("Cold");
                     break;
                 case 4:
-                    GuestAction("Stop heating trial");
+                    GuestAction("Stop heating");
                     GuestAction("Seasons");
                     Back();
                     if(town.HeatingTrial || panel!=Panel.Daily || page!=0) throw new Exception("Stop reserve");
@@ -1056,7 +1122,7 @@ namespace Hills
                     Shot("Dawn");
                     break;
                 case 3:
-                    GuestAction("Stop family trial");
+                    GuestAction("Pause births");
                     Map();
                     Advance(16);
                     if(town.Children.Count!=0 || !town.VisitorWaiting) throw new Exception("Stopped growth");
@@ -1088,6 +1154,91 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        bool HasPortrait(int slot)
+        {
+            var w=town.Workers.Find(person=>person.Face==slot);
+            return w!=null && FaceArt(w.Name,w.Face).sheet;
+        }
+
+        void CheckFaceArt()
+        {
+            var valley=Town.CrowdedValley();
+            var unique=new System.Collections.Generic.HashSet<(Texture2D,Rect)>();
+            void Check(string who,int slot=-1)
+            {
+                var art=FaceArt(who,slot);
+                if(!art.sheet || art.uv.xMin<0 || art.uv.xMax>1 || art.uv.yMin<0 || art.uv.yMax>1 ||
+                    !unique.Add(art)) throw new Exception("Missing or repeated portrait "+who);
+            }
+            foreach(var w in valley.Workers) Check(w.Name,w.Face);
+            foreach(string host in new[]{"Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
+            if(unique.Count!=38) throw new Exception("Expected 32 residents, Runa and five hosts");
+            foreach(var w in valley.Workers)
+            {
+                if(w.Adventurer || !Town.ResidentFace(w.Face)) continue;
+                var original=Town.Appearance(w.Name).template;
+                var design=FaceArt(ResidentRig.Cast[original].asset,original);
+                if(FaceArt(w.Name,w.Face)!=design) throw new Exception("Portrait follows roster order");
+            }
+        }
+
+        ProofAction CheckChildhood(int step)
+        {
+            if(step<=3) return CheckFamilies(step);
+            var child=town.Children[0];
+            var home=town.ChildHome(child);
+            switch(step)
+            {
+                case 4:
+                    CheckFaceArt();
+                    Map();
+                    Deselect();
+                    town.DayTick=Town.DaySeconds*20/4;
+                    world.Refresh(0);
+                    var figure=world.ChildFigure(child.Face);
+                    if(!figure || !figure.gameObject.activeInHierarchy) throw new Exception("Missing child after restore");
+                    var wheel=figure.Find("Pinwheel");
+                    var before=wheel.localRotation;
+                    world.Refresh(.1f,true);
+                    if(wheel.localRotation!=before) throw new Exception("Reduced toy movement");
+                    world.Refresh(.1f);
+                    if(wheel.localRotation==before) throw new Exception("Toy stuck");
+                    world.Focus(home.GateX,home.GateZ);
+                    zoom=world.Size=2.1f;
+                    toast="";
+                    break;
+                case 5: Shot("AtPlay"); break;
+                case 6:
+                    home.ResidentFaces&=~(1L<<child.Face);
+                    world.Refresh(0);
+                    if(world.ChildFigure(child.Face)) throw new Exception("Child at former home");
+                    home.ResidentFaces|=1L<<child.Face;
+                    world.Refresh(0);
+                    if(!world.ChildFigure(child.Face)) throw new Exception("Missing after rehousing");
+                    town.DayTick=Town.NightTick;
+                    world.Refresh(0);
+                    if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
+                    GuideRuna();
+                    OpenRoom(new RoomVisit(home));
+                    if(!world.ChildFigure(child.Face)) throw new Exception("Missing in home");
+                    break;
+                case 7: Shot("InsideHome"); break;
+                case 8:
+                    Back();
+                    OpenRoom(RoomVisit.PreviewRoom(town,Enum.GetValues(typeof(Kind)).Length));
+                    if(world.ChildFigure(child.Face)) throw new Exception("Child followed visitor");
+                    break;
+                case 9: Shot("MerchantRoom"); break;
+                case 10:
+                    Back();
+                    town.Survey=SurveyState.Searching;
+                    OpenRoom(RoomVisit.PreviewRoom(town,Enum.GetValues(typeof(Kind)).Length+1));
+                    break;
+                case 11: Shot("SurveyorRoom"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFamilies(int step)
         {
             switch(step)
@@ -1098,7 +1249,7 @@ namespace Hills
                     SelectSite(0,true);
                     PressOrder(MapCommand.Daily);
                     GuestAction("Families");
-                    GuestAction("Start family trial");
+                    GuestAction("Allow births");
                     if(!town.FamilyTrial || Personal || town.Tutorial!=Lesson.Off) throw new Exception("Start household trial");
                     Shot("FamilyRules");
                     break;
@@ -1132,7 +1283,7 @@ namespace Hills
                     GuideRuna();
                     Open(Panel.Daily);
                     GuestAction("Families");
-                    if(!Personal || !town.FamilyTrial || hitLayer.Q<ScreenAction>("Stop family trial")!=null)
+                    if(!Personal || !town.FamilyTrial || hitLayer.Q<ScreenAction>("Pause births")!=null)
                         throw new Exception("Runa cannot change household rules");
                     Shot("PersonalFamily");
                     break;
@@ -1163,8 +1314,8 @@ namespace Hills
                     int face=town.Children[0].Face;
                     town.SetStock(Good.Bread,20);
                     Advance(Town.DaySeconds);
-                    if(!Personal || !town.GuidingHero || town.Workers[8].Face!=face || town.Villagers!=9 ||
-                        town.Children.Count!=0 || !town.VisitorWaiting || !world.ResidentPortrait(face) || !Save())
+                    if(world.ChildFigure(face) || !Personal || !town.GuidingHero || town.Workers[8].Face!=face || town.Villagers!=9 ||
+                        town.Children.Count!=0 || !town.VisitorWaiting || !HasPortrait(face) || !Save())
                         throw new Exception("One adult at dawn");
                     StartValley(saved);
                     Open(Panel.Daily);
@@ -1256,7 +1407,7 @@ namespace Hills
                     break;
                 case 8:
                     GuestAction("Welcome Astrid");
-                    if(!town.GuidingHero || town.Villagers!=9 || !world.ResidentPortrait(Worker.AstridFace) || !Save())
+                    if(!town.GuidingHero || town.Villagers!=9 || !HasPortrait(Worker.AstridFace) || !Save())
                         throw new Exception("Welcome at hall");
                     StartValley(saved);
                     if(!town.ValidHomes() || town.VisitorWaiting || town.Workers[8].Name!="Astrid") throw new Exception("Lost household");

@@ -58,7 +58,7 @@ namespace Hills
                     string key=ValleySave.Prefix+"crowd.";
                     PlayerPrefs.SetString(key+PlayerPrefs.GetInt(key+"head"),"broken");
                     LoadCrowd(false);
-                    if(saved?.Sequence!=3 || town.Day!=2 || town.Villagers!=32 || !world.ResidentPortrait(Town.FaceSlots-1))
+                    if(saved?.Sequence!=3 || town.Day!=2 || town.Villagers!=32 || !HasPortrait(Town.FaceSlots-1))
                         throw new Exception("Test reload");
                     break;
                 case 116: Shot("CrowdReload"); break;
@@ -1112,6 +1112,8 @@ namespace Hills
             {
                 case 18:
                     Press("Back");
+                    if(scenario=="mill-yard" && !town.Transfer(Good.Log,false,true))
+                        throw new Exception("Deposit reclaimed shelter timber at the hall");
                     Journal();
                     Press("Walk to Signe");
                     Advance(18);
@@ -1133,6 +1135,10 @@ namespace Hills
                     StartValley(saved);
                     Journal();
                     Press("Give Nils the letter");
+                    var nils=FaceArt("Nils");
+                    if(!artLayer.Query<Medallion>().ToList().Exists(m=>
+                        m.Q<Image>().image==nils.sheet && m.Q<Image>().uv==nils.uv))
+                        throw new Exception("Missing miller portrait");
                     Press("Follow the river");
                     Advance(10);
                     if(!town.AtHub) throw new Exception("Follow the bank");
@@ -1142,17 +1148,24 @@ namespace Hills
                 case 21:
                     Journal();
                     Press("Lift the hub");
-                    Press("Walk to woodcutter");
-                    Advance(35);
-                    Journal();
-                    int logs=town.Sites[1].Logs;
-                    Press("Take 1 yard log");
-                    if(town.Workers[town.Player].Count(Good.Log)!=1 || town.Sites[1].Logs!=logs-1)
-                        throw new Exception("Take exactly one repair log");
+                    if(scenario=="mill-yard")
+                    {
+                        Press("Walk to woodcutter");
+                        Advance(35);
+                        Journal();
+                        int logs=town.Sites[1].Logs;
+                        Press("Take 1 yard log");
+                        if(town.Workers[town.Player].Count(Good.Log)!=1 || town.Sites[1].Logs!=logs-1)
+                            throw new Exception("Take exactly one repair log");
+                    }
+                    int timber=town.Workers[town.Player].Count(Good.Log);
+                    if(timber<1) throw new Exception("Missing repair timber");
                     Press("Walk to the mill");
                     Advance(35);
                     Journal();
                     Press("Fit the wheel · 1 log");
+                    if(town.Workers[town.Player].Count(Good.Log)!=timber-1)
+                        throw new Exception("Spend exactly one repair log");
                     Press("Take the first sack");
                     Press("Agree to mill grain");
                     Press("Back");
@@ -1896,7 +1909,7 @@ namespace Hills
                     break;
                 case 12:
                     BeginRunaProof(true);
-                    if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !world.HeroPortrait ||
+                    if(!Personal || !town.GuidingHero || town.Player!=town.Adventurer || !HasPortrait(Worker.HeroFace) ||
                        !town.AtHall) throw new Exception("Hero opening");
                     int previousSite=site;
                     site=0;

@@ -213,7 +213,7 @@ namespace Hills
                 {
                     var worker=g.town.Workers[resident];
                     var portrait=g.narrow ? new Rect(switchX-43,18,38,38) : new Rect(150,14,44,44);
-                    g.BindFace(Add<Medallion>(header,portrait),portrait.width,worker.Name,g.world.ResidentPortrait(worker.Face));
+                    g.BindFace(Add<Medallion>(header,portrait),portrait.width,worker.Name,worker.Face);
                     right=portrait.x-2;
                 }
                 day=Text(header,new Rect(left,9,right-left,17),"",14);

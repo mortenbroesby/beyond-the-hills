@@ -125,7 +125,7 @@ namespace Hills
             },15);
             Label(x,y+307,width,30,"First year · days per season",17,true,Gold);
             if(Button(x+12,y+340,half,"14 · Standard",!shortFirstYear,size:16)) shortFirstYear=false;
-            if(Button(x+20+half,y+340,half,"7 · Short trial",shortFirstYear,size:16)) shortFirstYear=true;
+            if(Button(x+20+half,y+340,half,"7 · Short",shortFirstYear,size:16)) shortFirstYear=true;
             if(Button(x+12,y+396,90,"Maps",size:16)) Back();
             if(Button(x+110,y+396,width-122,"Start in Village",true,appointMayor.HasValue))
             {

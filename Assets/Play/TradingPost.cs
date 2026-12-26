@@ -269,7 +269,8 @@ namespace Hills
             float height=noticeDay==0 && !surveyPage ? Mathf.Min(H,526) : 482;
             float x=(W-336)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,336,height));
-            Label(x+8,y+5,200,43,"Trading post",22,true,Gold);
+            Face(x+9,y+6,40,surveyPage ? "Surveyor" : "Merchant");
+            Label(x+49,y+5,150,43,"Trading post",22,true,Gold);
             Label(x+199,y+6,87,42,Purse,16,true,Cream);
             if(Dismiss(new Rect(x+287,y+4,44,44))) { Back(); return; }
             bool here=town.AtPost;

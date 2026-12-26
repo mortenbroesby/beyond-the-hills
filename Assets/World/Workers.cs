@@ -257,51 +257,6 @@ namespace Hills
             }
             HarvestReach=SmoothStep(0,1,workTime/.22f)*SmoothStep(1,0,(workTime-.22f)/.34f);
         }
-        public RenderTexture HeroPortrait => portraits[Worker.HeroFace];
-
-        readonly RenderTexture[] portraits=new RenderTexture[Town.FaceSlots];
-        public RenderTexture ResidentPortrait(int face) => portraits[face];
-
-        // Capture the same head and coat once, before the rig starts walking.
-        void MakePortrait(Walker actor)
-        {
-            actor.Model.Pose(0,0,Good.None,0);
-            portraits[actor.Resident.Face]=CapturePortrait(actor.Body.gameObject,actor.Model);
-        }
-
-        // Hosts share village clothing but never occupy a worker's portrait slot.
-        readonly Dictionary<string,RenderTexture> hosts=new Dictionary<string,RenderTexture>();
-        public Texture Speaker(string name) => name=="Runa" ? HeroPortrait : hosts[name];
-
-        RenderTexture CapturePortrait(GameObject body,ResidentRig model)
-        {
-            int layer=body.layer;
-            var camera=new GameObject("Resident portrait").AddComponent<Camera>();
-            camera.enabled=false;
-            try
-            {
-                body.layer=30;
-                camera.cullingMask=1<<body.layer;
-                camera.clearFlags=CameraClearFlags.SolidColor;
-                camera.backgroundColor=Color.clear;
-                camera.orthographic=true;
-                camera.orthographicSize=.195f*model.Stature;
-                camera.nearClipPlane=.1f;
-                camera.farClipPlane=2;
-                camera.transform.rotation=Quaternion.Euler(4,158,0);
-                camera.transform.position=body.transform.position+Vector3.up*(.91f*model.Stature)-camera.transform.forward;
-                var portrait=Keep(new RenderTexture(160,160,16));
-                camera.targetTexture=portrait;
-                camera.Render();
-                return portrait;
-            }
-            finally
-            {
-                body.layer=layer;
-                camera.targetTexture=null;
-                Destroy(camera.gameObject);
-            }
-        }
 
         Material figureWood,figureKnit;
         void Figures()
@@ -362,7 +317,7 @@ namespace Hills
                     Model=model, Body=Draw("Walk",model.Skin,knit,root),
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
-                if(!portraits[w.Face]) MakePortrait(walkers[i]);
+                model.Pose(0,0,Good.None,0);
             }
         }
 

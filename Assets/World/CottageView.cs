@@ -197,6 +197,7 @@ namespace Hills
             }
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
             roomRig.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
+            ShowChildren(room,arranging);
             int used=0;
             for(int cell=0;cell<layout.Cells;cell++)
             {
