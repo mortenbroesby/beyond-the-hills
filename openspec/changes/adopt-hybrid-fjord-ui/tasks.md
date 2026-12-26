@@ -1,0 +1,8 @@
+- [ ] 1. Apply shared Hybrid Fjord surfaces to controls, navigation, Settings and dialogs. Check focus, selection and warnings.
+- [ ] 2. Carry the living clock and portrait into the solo trail and refine Village and personal HUDs. Check pause, day, night and rollover.
+- [ ] 3. Bring the selected portraits and framed dialogue into real choices. Check the inn, mill and neighbour paths.
+- [ ] 4. Share Mac player captures, run regression checks and validate scope.
+- [ ] 5. Review and refine loading, title, settings and recovery in both orientations including version visibility.
+- [ ] 6. Review specialised planning, inventories, inspectors, work, atlas and knowledge screens for density and touch.
+- [ ] 7. Review interiors, travel, cave, mail and new gameplay surfaces with active owners.
+- [ ] 8. Verify WebGL and physical phone readability and obtain owner acceptance before archive.
