@@ -39,8 +39,31 @@ namespace Hills
             return mesh;
         }
 
+        Mesh rail,gatePost;
+
+        void Fence(Transform house,Site farm)
+        {
+            if(!rail) rail=Keep(new BuildingModel().FieldRail(false));
+            if(!gatePost) gatePost=Keep(new BuildingModel().FieldRail(true));
+            int left=farm.FieldX,right=left+farm.FieldWidth,back=farm.FieldZ,front=back+farm.FieldDepth;
+            int gateX=Mathf.Clamp(farm.GateX,left,right-1),gateZ=Mathf.Clamp(farm.GateZ,back,front-1);
+            void Edge(int x,int z,int dx,int dz)
+            {
+                bool opening=x==gateX && z==gateZ &&
+                    (dx!=0 ? farm.GateX==gateX && Mathf.Sign(z-farm.GateZ)==dx : Mathf.Sign(farm.GateX-x)==dz);
+                var a=Ground(x+(dz-dx)*.49f,z-(dx+dz)*.49f);
+                var b=Ground(x+(dz+dx)*.49f,z+(dz-dx)*.49f);
+                var part=Draw("Rail",opening ? gatePost : rail,solidSurface,house).transform;
+                part.position=(a+b)*.5f;
+                part.rotation=Quaternion.LookRotation(Vector3.Cross(b-a,Vector3.up),Vector3.Cross(Vector3.Cross(b-a,Vector3.up),b-a));
+            }
+            for(int i=left;i<right;i++) { Edge(i,back,1,0); Edge(i,front-1,-1,0); }
+            for(int j=back;j<front;j++) { Edge(left,j,0,-1); Edge(right-1,j,0,1); }
+        }
+
         void FieldRows(Transform house,Site site)
         {
+            if(site.Extended) Fence(house,site);
             for(int i=0;i<site.Beds.Length;i++)
             {
                 var (x,z)=site.BedAt(i);

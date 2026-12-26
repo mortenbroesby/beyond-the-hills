@@ -694,7 +694,7 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     BeginVillageProof();
                     town.GrainSeeds=0;
-                    if(!town.Place(Kind.Farm,3,0)) throw new Exception("Farm placement");
+                    if(!town.Place(Kind.Farm,0,-5)) throw new Exception("Farm placement");
                     Advance(40);
                     if(!town.AssignHut(1,2) || !town.AssignHut(1,3,true) || town.TakeControl(2))
                         throw new Exception("Farm crew");
@@ -954,20 +954,19 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.GrainSeeds=0;
-                    if(!town.Place(Kind.Farm,3,0)) throw new Exception("Field farm yard");
-                    Advance(40);
-                    SelectSite(1,true);
-                    tool=Tool.Field;
-                    world.Focus(4,2);
-                    world.Size=zoom=narrow ? 11 : 7;
-                    Pick(world.View.WorldToScreenPoint(world.Ground(3,3)));
-                    Pick(world.View.WorldToScreenPoint(world.Ground(5,4)));
-                    if(fieldIssue!=null || town.Sites[1].Extended) throw new Exception("Field preview "+fieldIssue);
+                    PlaceMode(Kind.Farm);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-5)));
+                    ConfirmTool();
+                    if(!defaultStrip || fieldIssue!=null || town.Sites.Count!=1) throw new Exception("Default farm plan "+fieldIssue);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(3,-6)));
+                    Pick(world.View.WorldToScreenPoint(world.Ground(5,-5)));
+                    if(fieldIssue!=null || town.Sites.Count!=1) throw new Exception("Field preview "+fieldIssue);
                     toast="";
                     Shot("FieldPlan");
                     return ProofAction.Hold;
                 case 551:
                     ConfirmTool();
+                    Advance(40);
                     if(town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
                         !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
                     town.Sites[1].SowBarley=true;

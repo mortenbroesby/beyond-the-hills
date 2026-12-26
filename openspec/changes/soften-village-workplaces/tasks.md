@@ -16,4 +16,4 @@ The same build passed `grove`, `trade-shift` and `haul-staff` in both orientatio
 - [x] 7. Restore the selected school and bakery, lengthen the bakery sides, and check study and bread gameplay alongside the retained windmill.
 
 Mac player passed workplaces, rivercraft and bread-shift in portrait and landscape. The bakery now measures 2.10 by 1.72 with its original oven and the school has its stepped tower again.
-- [ ] 8. Restore all non-farm models to 54a21ef and keep earlier studies as historical comparisons.
+- [x] 8. Restore all non-farm models to 54a21ef and keep earlier studies as historical comparisons.

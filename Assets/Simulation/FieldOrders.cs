@@ -47,14 +47,20 @@ namespace Hills
         {
             if(width<1 || width>6 || depth<1 || depth>6 || width*depth>6) return "Choose up to six tiles";
             if(!Inside(x,z) || !Inside(x+width-1,z+depth-1)) return "Choose land inside the valley";
+            var yard=Yard(farm.X,farm.Z,Kind.Farm,farm.Facing);
+            int left=Parent(yard.GX),right=Parent(yard.MaxGX),back=Parent(yard.GZ),front=Parent(yard.MaxGZ);
+            bool alongX=x<=right && x+width>left, alongZ=z<=front && z+depth>back;
+            if(!(alongX && ((z+depth==back && farm.Facing!=2) || (z==front+1 && farm.Facing!=0)) ||
+                 alongZ && ((x+width==left && farm.Facing!=1) || (x==right+1 && farm.Facing!=3))))
+                return "Touch the back or side of the barn";
             for(int i=x;i<x+width;i++)
             for(int j=z;j<z+depth;j++)
             {
-                if(Math.Max(Math.Abs(farm.X-i),Math.Abs(farm.Z-j))>6) return "Stay within six tiles of the farm";
+
                 if(!Known(i,j)) return "Explore the ground first";
                 if(Occupied(StepArea(i,j),farm) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
                 foreach(var s in Sites) if(InGrove(s,i,j)) return "Keep groves clear";
-                if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return "No path from farm";
+                if(!(navigation ??= new RouteSearch()).Connected(this,Cell(farm.GateX,farm.GateZ),Cell(i,j),Body(farm.X,farm.Z,farm.Facing,Kind.Farm))) return "No path from farm";
             }
             return null;
         }
@@ -73,12 +79,43 @@ namespace Hills
         {
             if(FieldIssue(index,x,z,endX,endZ)!=null) return false;
             var farm=Sites[index];
+            ReserveField(farm,x,z,endX,endZ);
+            MapRevision++;
+            return true;
+        }
+
+        static void ReserveField(Site farm,int x,int z,int endX,int endZ)
+        {
             farm.FieldX=Math.Min(x,endX);
             farm.FieldZ=Math.Min(z,endZ);
             farm.FieldWidth=Math.Abs(x-endX)+1;
             farm.FieldDepth=Math.Abs(z-endZ)+1;
             Array.Resize(ref farm.Beds,2+farm.FieldWidth*farm.FieldDepth);
             farm.NextBed=2;
+        }
+
+        public static (int x,int z,int endX,int endZ) DefaultField(int x,int z,int facing) => facing switch
+        {
+            1 => (x+2,z-2,x+2,z+2),
+            2 => (x-2,z+2,x+2,z+2),
+            3 => (x-2,z-2,x-2,z+2),
+            _ => (x-2,z-2,x+2,z-2)
+        };
+
+        public string FarmIssue(int x,int z,int facing,int a,int b,int c,int d)
+        {
+            if(!CanPlace(Kind.Farm,x,z,facing)) return "Choose a clear barn site";
+            if(!Inside(a,b) || !Inside(c,d)) return "Choose land inside the valley";
+            var farm=new Site { Kind=Kind.Farm,X=x,Z=z,Facing=facing };
+            return CheckField(farm,Math.Min(a,c),Math.Min(b,d),Math.Abs(c-a)+1,Math.Abs(d-b)+1,false);
+        }
+
+        public bool PlaceFarm(int x,int z,int facing,int a,int b,int c,int d)
+        {
+            if(FarmIssue(x,z,facing,a,b,c,d)!=null) return false;
+            var farm=new Site { Kind=Kind.Farm,X=x,Z=z,Facing=facing };
+            ReserveField(farm,a,b,c,d);
+            RegisterSite(farm);
             MapRevision++;
             return true;
         }
@@ -119,7 +156,7 @@ namespace Hills
                     (s.Policy!=Planting.Once && s.SpentBeds!=0) || ((s.BarleyBeds|s.SpentBeds)>>s.Beds.Length)!=0) return false;
                 if(s.Extended)
                 {
-                    if(s.Kind!=Kind.Farm || !s.Complete || CheckField(s,s.FieldX,s.FieldZ,s.FieldWidth,s.FieldDepth,true)!=null ||
+                    if(s.Kind!=Kind.Farm || CheckField(s,s.FieldX,s.FieldZ,s.FieldWidth,s.FieldDepth,true)!=null ||
                         s.Beds.Length!=2+s.FieldWidth*s.FieldDepth) return false;
                 }
                 else if(s.FieldWidth!=0 || s.FieldDepth!=0 || s.Beds.Length!=2 || s.FieldX!=0 || s.FieldZ!=0) return false;

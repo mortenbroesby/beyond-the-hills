@@ -14,7 +14,7 @@ static class FieldOrderChecks
     {
         var t=new Town {GrainSeeds=4};
         t.Trees.Clear();
-        t.Sites.Add(new Site {Kind=Kind.Farm,X=5,Complete=true});
+        t.Sites.Add(new Site {Kind=Kind.Farm,X=5,Z=6,Complete=true});
         return t;
     }
 
@@ -26,6 +26,23 @@ static class FieldOrderChecks
 
     public static void Run()
     {
+        for(int facing=0;facing<4;facing++)
+        {
+            var village=new Town();
+            village.Trees.Clear();
+            var strip=Town.DefaultField(-6,0,facing);
+            Check(village.Place(Kind.Farm,-6,0,facing) && village.ValidFields(),"Reserve before completion "+facing);
+            var barn=village.Sites[1];
+            Check(barn.FieldX==strip.x && barn.FieldZ==strip.z && barn.FieldWidth*barn.FieldDepth==5 &&
+                !village.CanRoad(strip.x,strip.z) && !village.CanPlace(Kind.Cottage,strip.x,strip.z),
+                "Protect all four rotated plans");
+        }
+        var plan=new Town();
+        plan.Trees.Clear();
+        Check(!plan.PlaceFarm(-6,0,0,-8,2,-4,2) && !plan.PlaceFarm(-6,0,0,-6,-3,-6,-3) &&
+            !plan.PlaceFarm(-6,0,0,-9,0,-9,6) && plan.Sites.Count==1,"Reject front, detached and oversized plans atomically");
+        Check(plan.PlaceFarm(-6,0,0,-9,1,-10,-1) && plan.ValidFields() && plan.Sites[1].Beds.Length==8,
+            "Reserve six side plots in reverse before delivery");
         var t=Farm();
         var farm=t.Sites[1];
         Check(!t.MarkField(1,0,0,1,1) && !t.MarkField(1,2,-5,5,-4) && !t.MarkField(1,-5,0,-5,0),"Reject hall, oversized and distant fields");

@@ -19,6 +19,7 @@ namespace Hills
                 foreach(var (kind,x,z) in new[]{(Kind.Bakery,-5,0),(Kind.School,0,-5),
                     (Kind.Farm,-5,-5),(Kind.Windmill,0,5)})
                     town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
+                if(!town.MarkField(3,-7,-7,-3,-7)) throw new Exception("Farm study field");
                 Advance(.5f);
                 toast="";
             }
@@ -34,7 +35,7 @@ namespace Hills
                 }
                 else
                 {
-                    zoom=world.Size=Mathf.Max(site.Kind==Kind.School ? 3.1f : 2.7f,2.25f/Aspect);
+                    zoom=world.Size=site.Kind==Kind.Farm ? Mathf.Max(3.65f,3.54f/Aspect) : Mathf.Max(site.Kind==Kind.School ? 3.1f : 2.7f,2.25f/Aspect);
                     world.Focus(site.X,site.Z-.35f);
                     world.View.transform.position+=Vector3.up*(site.Kind==Kind.School ? 1.87f : 1.33f);
                 }

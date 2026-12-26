@@ -234,7 +234,7 @@ namespace Hills
             }
         }
 
-        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,Kind? trade=null)
+        void Cladding(float w,float d,float eave,float rise,Color paint,bool open)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -283,15 +283,6 @@ namespace Hills
             Block(.18f,.72f,front-.103f,.051f,.08f,.052f,Gold);
             Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
             Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
-            if(trade is Kind.Farm or Kind.Windmill)
-            {
-                for(int i=-1;i<=1;i++)
-                {
-                    Block(i*.256f,.134f,front-.12f,.25f,.122f,.296f,Weather(Stone));
-                    Block(i*.29f,.043f,front-.22f,.285f,.081f,.44f,Weather(Ash));
-                }
-                return;
-            }
             Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
         }
     }

@@ -28,7 +28,8 @@ namespace Hills
         }
 
         bool editingField;
-        Vector2Int? fieldStart;
+        Vector2Int? fieldStart,barnPlan;
+        bool defaultStrip;
         string fieldIssue;
 
         void FrameField(Site farm)
@@ -72,7 +73,10 @@ namespace Hills
         {
             fieldStart=start;
             target=end;
-            fieldIssue=town.FieldIssue(site,start.x,start.y,end.x,end.y);
+            defaultStrip=false;
+            fieldIssue=barnPlan is Vector2Int barn
+                ? town.FarmIssue(barn.x,barn.y,planFacing,start.x,start.y,end.x,end.y)
+                : town.FieldIssue(site,start.x,start.y,end.x,end.y);
             world.FieldGuide(Mathf.Min(start.x,end.x),Mathf.Min(start.y,end.y),
                 Mathf.Abs(end.x-start.x)+1,Mathf.Abs(end.y-start.y)+1,fieldIssue==null);
         }
@@ -85,7 +89,7 @@ namespace Hills
             if(ready)
             {
                 var d=target.Value-fieldStart.Value;
-                title=$"{Mathf.Abs(d.x)+1} × {Mathf.Abs(d.y)+1} · "+(town.Sites[site].SowBarley?"Barley":"Wheat");
+                title=$"{Mathf.Abs(d.x)+1} × {Mathf.Abs(d.y)+1} · "+(!barnPlan.HasValue && town.Sites[site].SowBarley?"Barley":"Wheat");
                 if(fieldIssue==null)
                 {
                     int fertile=0;
@@ -97,10 +101,14 @@ namespace Hills
                 }
             }
             Label(x,y-62,370,28,title,18,true,Gold);
-            Label(x,y-34,370,31,ready ? fieldIssue ?? "One grain seed per bed when sown" :
-                "Up to 6 tiles within 6 steps of the farm",16);
-            if(Button(x+6,y+4,148,"Confirm",true,ready && fieldIssue==null)) ConfirmTool();
-            if(Button(x+160,y+4,98,"Reset",false,ready,16)) { fieldStart=target=null; world.HidePreview(); }
+            Label(x,y-34,370,31,ready ? fieldIssue ?? (defaultStrip ? "Drag beside or behind to change the field" : "One grain seed per plot when sown") :
+                "Up to 6 tiles touching a side or the back",16);
+            if(Button(x+6,y+4,148,barnPlan.HasValue ? "Build farm" : "Confirm",true,ready && fieldIssue==null)) ConfirmTool();
+            if(Button(x+160,y+4,98,"Reset",false,ready,16)) {
+                fieldStart=target=null;
+                world.HidePreview();
+                if(barnPlan is Vector2Int barn) PreviewPlan(barn);
+            }
             if(Button(x+264,y+4,100,"Cancel",size:16)) Map();
         }
 

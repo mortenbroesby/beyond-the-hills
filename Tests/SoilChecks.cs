@@ -90,7 +90,7 @@ static class SoilChecks
         Check(wetDelivery>dryDelivery && dryDelivery>inland,"Longer walks can outweigh faster growth");
         var t=Meadow();
         Check(t.RiverBeds(5,4,0)==1 && t.RiverBeds(5,4,1)==0 && t.RiverBeds(5,4,3)==2,"Rotate the actual beds");
-        var farm=new Site{Kind=Kind.Farm,X=3,Complete=true};
+        var farm=new Site{Kind=Kind.Farm,X=3,Z=1,Facing=2,Complete=true};
         t.Sites.Add(farm);
         Check(t.MarkField(1,5,4,3,3),"Reverse field corners");
         farm.Suspended=true;

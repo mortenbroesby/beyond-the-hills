@@ -67,7 +67,7 @@ namespace Hills
         Mesh CottageShell(bool turf,int stage,string label)
         {
             float w=turf ? .79f : 1.26f, d=.74f;
-            float eave=turf ? 1.49f : 1.81f, rise=turf ? .55f : 1.26f;
+            float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
             if(stage==0) Stakes(w,d);
             if(stage>=1) Sill(w,d);
             if(stage>=2) Frame(w,d,eave,rise,stage==2 ? Pine : Trim);
@@ -81,7 +81,7 @@ namespace Hills
                         {
                             float x=i*.101f, h=eave+rise*(1-Abs(x)/w)-.22f;
                             Block(x,.22f+h/2,Centre+side*d,.098f,h,.064f,Weather(Red));
-                            Block(side*w,(eave+.22f)/2,Centre+i*.096f,.069f,eave-.22f,.093f,Weather(Red));
+                            Block(side*w,.74f,Centre+i*.096f,.069f,1.04f,.093f,Weather(Red));
                         }
                         Window(new Vector3(side*(w+.048f),.77f,Centre),-90*side,.71f);
                     }
@@ -121,7 +121,7 @@ namespace Hills
                     Board(new Vector3(0,1.4f,-.47f),new Vector3(.94f,.073f,.57f),Slate,Quaternion.Euler(-14,0,0));
                     Block(0,.058f,-.64f,.92f,.108f,.25f,Stone);
                 }
-                float flueX=turf ? -.16f : -.39f, height=turf ? 2.61f : 3.24f;
+                float flueX=turf ? -.16f : -.39f, height=turf ? 2.22f : 2.9f;
                 for(int i=0;i<9;i++)
                     Block(flueX,height-.14f-i*.099f,.96f,.265f+.028f*Roll(),.096f,.28f+.026f*Roll(),Weather(Stone));
                 Block(flueX,height-.042f,.96f,.34f,.09f,.35f,Ash);
@@ -164,21 +164,21 @@ namespace Hills
             for(int i=-4;i<=4;i++)
             {
                 float h=.74f-.062f*Abs(i);
-                Block(side*.79f,2.245f+h/2,Centre+i*.065f,.55f,h,.065f,Weather(Red));
+                Block(side*.79f,1.955f+h/2,Centre+i*.065f,.55f,h,.065f,Weather(Red));
             }
-            Window(new Vector3(side*1.08f,2.504f,Centre),-90*side,.62f);
+            Window(new Vector3(side*1.08f,2.214f,Centre),-90*side,.62f);
             foreach(int end in new[]{-1,1})
             {
                 var slope=Quaternion.Euler(end*38,0,0);
-                Board(new Vector3(side*.79f,2.86f,Centre+end*.185f),new Vector3(.79f,.071f,.48f),Slate,slope);
+                Board(new Vector3(side*.79f,2.57f,Centre+end*.185f),new Vector3(.79f,.071f,.48f),Slate,slope);
                 for(int row=0;row<4;row++)
                 for(int col=0;col<6;col++)
                 {
                     float offset=(row+.5f)*.12f-.24f;
-                    var centre=new Vector3(side*(.466f+.13f*col),2.86f,Centre+end*.185f);
+                    var centre=new Vector3(side*(.466f+.13f*col),2.57f,Centre+end*.185f);
                     Board(centre+slope*new Vector3(0,.046f,end*offset),new Vector3(.126f,.029f,.115f),Weather(Slate),slope);
                 }
-                Board(new Vector3(side*1.18f,2.833f,Centre+end*.185f),new Vector3(.06f,.076f,.49f),Trim,slope);
+                Board(new Vector3(side*1.18f,2.543f,Centre+end*.185f),new Vector3(.06f,.076f,.49f),Trim,slope);
             }
         }
 
@@ -215,8 +215,7 @@ namespace Hills
 
         void Longhouse(float w,float d,int stage)
         {
-            const float eave=1.58f,rise=.91f,front=.078f;
-            const float wall=eave-.23f, mid=.23f+wall/2;
+            const float eave=1.31f,rise=.72f,front=.078f;
             var wood=stage==2 ? Pine : Trim;
             // Run the roof ridge along the long axis. Keep the porch under the same slope.
             int roofStart=vertices.Count;
@@ -229,18 +228,18 @@ namespace Hills
             }
             foreach(int side in new[]{-1,1})
             {
-                Block(side*w,mid,front,.086f,wall,.091f,wood);
-                Block(side*w,mid,Centre+d,.1f,wall,.1f,wood);
+                Block(side*w,.78f,front,.086f,1.1f,.091f,wood);
+                Block(side*w,.78f,Centre+d,.1f,1.1f,.1f,wood);
                 Block(side*w,eave,Centre,.09f,.084f,2*d,wood);
                 foreach(float span in new[]{.41f,1.12f,w})
                 {
                     float x=span*side,z=Centre-d;
-                    Block(x,mid,z,.087f,wall,.094f,wood);
+                    Block(x,.78f,z,.087f,1.1f,.094f,wood);
                     for(int dir=-1;dir<=1;dir+=2)
                     {
                         if(span==w && dir==side) continue;
-                        Beam(new Vector3(x,eave-.29f,z),new Vector3(x+.2f*dir,eave,z),.053f,wood);
-                        Block(x+.066f*dir,eave-.07f,z,.067f,.08f,.062f,wood);
+                        Beam(new Vector3(x,1.074f,z),new Vector3(x+.2f*dir,eave,z),.053f,wood);
+                        Block(x+.066f*dir,1.24f,z,.067f,.08f,.062f,wood);
                     }
                 }
             }
@@ -251,8 +250,8 @@ namespace Hills
             for(int i=-18;i<=18;i++)
             {
                 float x=i*.12f;
-                Block(x,mid,front,.118f,wall,.059f,Weather(timber));
-                Block(x,mid,Centre+d,.118f,wall,.059f,Weather(timber));
+                Block(x,.775f,front,.118f,1.07f,.059f,Weather(timber));
+                Block(x,.775f,Centre+d,.118f,1.07f,.059f,Weather(timber));
             }
             foreach(int side in new[]{-1,1})
             {
@@ -269,27 +268,6 @@ namespace Hills
             }
             for(int i=-2;i<=2;i++) Window(new Vector3(i*.87f,.804f,Centre+d+.05f),180,.72f);
             if(stage<4) return;
-            // A cross gable over the central entrance breaks up the long ridge.
-            const float peak=eave+.85f;
-            for(int i=-6;i<=6;i++)
-            {
-                float x=i*.101f, h=peak-eave-.086f-Abs(x);
-                Block(x,eave+h/2,-.05f,.098f,h,.91f,Weather(timber));
-            }
-            Window(new Vector3(0,eave+.30f,-.532f),0,.56f);
-            for(int side=-1;side<=1;side+=2)
-            {
-                var pitch=Quaternion.Euler(0,0,-side*45);
-                for(int row=0;row<8;row++)
-                {
-                    float run=(row+.5f)*.129f;
-                    var point=new Vector3(0,peak,-.112f)+pitch*new Vector3(side*run,0,0);
-                    Board(point,new Vector3(.132f,.058f,1.058f),Weather(Slate),pitch);
-                }
-                Beam(new Vector3(0,peak,-.65f),new Vector3(side*.73f,eave+.12f,-.65f),.081f,Trim);
-                Beam(new Vector3(side*.41f,eave,-.305f),new Vector3(side*.41f,eave+.39f,-.53f),.069f,Trim);
-            }
-            Block(0,eave,-.522f,1.32f,.082f,.08f,Trim);
             for(int i=-1;i<=1;i++)
             {
                 float x=i*1.5f;
@@ -426,7 +404,7 @@ namespace Hills
         // The narrow roof shelters the drive and leaves the feed rollers visible.
         void MillShed(float w,float d,int stage)
         {
-            const float roofDepth=.401f,eave=1.86f,rise=.66f;
+            const float roofDepth=.401f,eave=1.48f,rise=.455f;
             int roof=vertices.Count;
             Frame(roofDepth,w,eave,rise,Pine);
             if(stage==4) Shingles(roofDepth,w,eave,rise,Dye(0x714431),Heart);
@@ -438,9 +416,9 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
             {
                 float x=side*1.14f;
-                Block(x,(eave+.23f)/2,Centre+d,.114f,eave-.23f,.104f,Bark);
+                Block(x,.849f,Centre+d,.114f,1.235f,.104f,Bark);
                 for(int end=-1;end<=1;end+=2)
-                    Beam(new Vector3(x,eave-.4f,Centre+d),new Vector3(x+end*.36f,eave,Centre+d),.084f,Heart);
+                    Beam(new Vector3(x,1.12f,Centre+d),new Vector3(x+end*.36f,eave,Centre+d),.084f,Heart);
                 if(stage<3) continue;
                 // Idle timber and planks sit on the two open front decks.
                 for(int i=-4;i<=4;i++)
@@ -471,7 +449,7 @@ namespace Hills
             }
             if(stage<4) return;
             Block(0,1.557f,.04f,.105f,.084f,.755f,Heart);
-            Block(0,eave-.14f,Centre+d,2*w,.122f,.095f,Bark);
+            Block(0,1.338f,Centre+d,2*w,.122f,.095f,Bark);
             for(int i=-1;i<=1;i++)
             {
                 float x=i*1.45f;
@@ -482,7 +460,7 @@ namespace Hills
 
         void Storehouse(float w,float d,int stage)
         {
-            const float eave=2.24f,rise=1.22f;
+            const float eave=1.938f,rise=.892f;
             float front=Centre-d;
             Frame(w,d,eave,rise,stage==2 ? Pine : Trim);
             if(stage<3) return;
@@ -495,7 +473,7 @@ namespace Hills
                     float bottom=side<0 && Abs(i)<=5 ? 1.633f : .223f;
                     float height=eave+rise*(1-Abs(x)/w)-bottom;
                     Block(x,bottom+height/2,Centre+side*d,w/10.5f-.003f,height,.063f,Weather(paint));
-                    Block(side*w,(eave+.23f)/2,Centre+i*d/10.5f,.062f,eave-.23f,d/10.5f-.003f,Weather(paint));
+                    Block(side*w,1.085f,Centre+i*d/10.5f,.062f,1.705f,d/10.5f-.003f,Weather(paint));
                 }
                 // Deep stone base with separate ashlar courses and capstones.
                 for(int i=-4;i<=4;i++)
@@ -504,7 +482,7 @@ namespace Hills
                     Block(side*w,.29f,Centre+i*d/4.5f,.159f,.159f,d/4.5f-.011f,Weather(Stone));
                 }
                 Block(side*w,.407f,Centre,.158f,.084f,2*d+.151f,Ash);
-                Block(side*w,(eave+.39f)/2,Centre,.105f,eave-.39f,.112f,Trim);
+                Block(side*w,1.15f,Centre,.105f,1.525f,.112f,Trim);
                 for(int end=-1;end<=1;end+=2)
                 {
                     Window(new Vector3(side*(w+.044f),1.344f,Centre+end*.652f),-90*side,.803f);
@@ -538,15 +516,99 @@ namespace Hills
                 Block(.069f*side,.947f,front-.169f,.083f,.137f,.061f,Iron);
                 Block(.069f*side,.973f,front-.208f,.051f,.048f,.035f,Gold);
             }
-            Block(0,eave+.31f,front-.043f,.708f,.369f,.073f,Tar);
+            Block(0,2.224f,front-.043f,.708f,.369f,.073f,Tar);
             for(int i=-2;i<=2;i++)
-                Block(0,eave+.31f+i*.069f,front-.102f,.688f,.041f,.111f,Heart);
+                Block(0,2.225f+i*.069f,front-.102f,.688f,.041f,.111f,Heart);
             Block(0,.093f,front-.529f,1.28f,.193f,.211f,Ash);
+        }
+
+        Mesh Barn(int stage,string label)
+        {
+            const float w=2.24f,d=.77f,eave=2.43f,rise=.94f,front=Centre-d;
+            if(stage==0) Stakes(w,d);
+            else Sill(w,d);
+            if(stage<2) return Join(label);
+
+            // The ridge follows the long axis. Build the end trusses in roof coordinates.
+            int first=vertices.Count;
+            Frame(d,w,eave,rise,stage==2 ? Pine : Trim);
+            if(stage>=3)
+                for(int side=-1;side<=1;side+=2)
+                for(int i=-7;i<=7;i++)
+                {
+                    float top=eave+rise*(1-Abs(i)/7.5f);
+                    Block(i*d/7.5f,(top+.22f)/2,Centre+side*w,d/7.5f-.003f,top-.22f,.054f,Weather(Red));
+                }
+            if(stage==4) Shingles(d,w,eave,rise,Slate,Trim);
+            for(int i=first;i<vertices.Count;i++)
+            {
+                var v=vertices[i];
+                vertices[i]=new Vector3(v.z-Centre,v.y,Centre-v.x);
+            }
+            if(stage<3) return Join(label);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float z=Centre+side*d;
+                for(int i=-20;i<=20;i++)
+                {
+                    float x=i*w/20.5f;
+                    Block(x,1.33f,z,w/20.5f-.003f,2.2f,.052f,Weather(Red));
+                    Block(x+.052f,1.33f,z+side*.031f,.014f,2.2f,.024f,Weather(Red));
+                }
+                if(stage<4) continue;
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float x=end*1.53f;
+                    Window(new Vector3(x,1.23f,z+side*.048f),side<0 ? 0 : 180,.85f);
+                    Block(end*.79f,1.32f,z+side*.05f,.09f,2.22f,.07f,Trim);
+                    Beam(new Vector3(end*2.23f,1.82f,z+side*.054f),
+                        new Vector3(end*1.66f,2.4f,z+side*.054f),.076f,Trim);
+                }
+                Window(new Vector3(side*(w+.04f),1.23f,Centre),-90*side,.94f);
+                Block(side*w,eave,Centre,.125f,.1f,2*d,Trim);
+                for(int i=-2;i<=2;i++)
+                    Block(side*(w+.037f),2.72f,Centre+i*.085f,.029f,.31f,.049f,Bark);
+            }
+            if(stage<4) return Join(label);
+            // Paired sliding leaves under a working-height loft hatch.
+            Block(0,.12f,front-.14f,1.45f,.21f,.31f,Stone);
+            Block(0,1.59f,front-.091f,1.73f,.11f,.13f,Trim);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=.37f*side;
+                for(int i=-3;i<=3;i++)
+                    Block(x+i*.101f,.89f,front-.069f,.098f,1.31f,.05f,Weather(Dye(0x922e20)));
+                Block(x-.33f*side,.89f,front-.11f,.06f,1.31f,.049f,Trim);
+                for(int j=-1;j<=1;j+=2)
+                {
+                    Block(x,.89f+j*.61f,front-.108f,.72f,.069f,.048f,Trim);
+                    Beam(new Vector3(x+j*.31f,.3f,front-.114f),new Vector3(x-j*.31f,1.48f,front-.114f),.057f,Trim);
+                    Block(x+.235f*side,.9f+j*.43f,front-.152f,.224f,.04f,.025f,Iron);
+                }
+                Block(side*.105f,.9f,front-.16f,.046f,.16f,.038f,Iron);
+            }
+            Block(0,1.97f,front-.05f,.91f,.6f,.062f,Trim);
+            Block(0,1.97f,front-.094f,.8f,.51f,.044f,Tar);
+            for(int i=-4;i<=4;i++) Block(i*.083f,1.85f,front-.13f,.08f,.22f+.08f*Roll(),.092f,Weather(Heart));
+            Block(0,2.32f,front-.27f,.096f,.104f,.73f,Bark);
+            Log(new Vector3(-.055f,2.22f,-.87f),new Vector3(.055f,2.22f,-.87f),.083f,Iron,Heart);
+            Block(0,1.93f,-.94f,.023f,.6f,.023f,Heart);
+            return Join(label);
+        }
+
+        internal Mesh FieldRail(bool opening)
+        {
+            Block(-.5f,.195f,0,.071f,.44f,.071f,Bark);
+            Block(-.5f,.414f,0,.08f,.027f,.08f,Heart);
+            if(!opening)
+                foreach(float h in new[]{.15f,.31f}) Block(0,h,0,1,.054f,.039f,Weather(Pine));
+            return Join("Field rail");
         }
 
         internal Mesh SiteModel(Kind kind,int stage,bool flourMill)
         {
             string label=kind+" stage "+stage;
+            if(kind==Kind.Farm) return Barn(stage,label);
             if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
             if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
             if(kind==Kind.Warehouse || (kind==Kind.Sawmill && !flourMill))
@@ -564,31 +626,21 @@ namespace Hills
                 return Join(label);
             }
             bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
-            bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;
+            bool saw=kind==Kind.Sawmill, lodge=kind==Kind.Woodcutter;
             bool open=saw || lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
-            float w=wind ? .77f : barn ? 1.31f : 1.17f;
+            float w=wind ? .77f : 1.17f;
             float d=.76f;
-            float eave=wind ? 1.97f : barn ? 2.13f : pit ? 1.18f : 1.59f;
-            float rise=wind ? .64f : pit ? .45f : barn ? 1.33f : .81f;
+            float eave=wind ? 1.97f : pit ? 1.18f : 1.59f;
+            float rise=wind ? .64f : pit ? .45f : .81f;
             Color paint=lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
-            Color roof=wind || barn ? Slate : Dye(0x755745);
-            if(kind==Kind.Woodcutter) { eave=1.87f; rise=1.14f; }
-            if(kind==Kind.Bakery) { w=1.05f; d=.86f; }
+            Color roof=wind ? Slate : Dye(0x755745);
             if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
             if(kind==Kind.School) { eave=SchoolEave; rise=SchoolRise; roof=Dye(0x405e72); }
-            if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; eave=1.86f; rise=1.04f; }
-            if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.72f; rise=.93f; }
+            if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; rise=.72f; }
+            if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.28f; rise=.51f; }
             if(kind==Kind.Tavern) { paint=Dye(0x992d21); roof=Dye(0x74332d); eave=1.78f; rise=1.03f; w=1.27f; }
             if(kind==Kind.Forager) { open=true; paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
-            if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.81f; rise=1.17f; w=1.02f; }
-            // Extend the bakery behind the doorway. Keep the hearth, loading
-            // shelves and chimney smoke anchored to their original positions.
-            Mesh FinishShell(int? shellCount=null)
-            {
-                if(kind==Kind.Bakery)
-                    for(int i=0;i<(shellCount ?? vertices.Count);i++) vertices[i]+=Vector3.forward*(d-.76f);
-                return Join(label);
-            }
+            if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
             if(stage==0)
             {
                 for(int i=-1;i<=1;i+=2)
@@ -598,10 +650,10 @@ namespace Hills
                     Block(i*w,.29f,Centre+j*d,.067f,.05f,.067f,Red);
                     Beam(new Vector3(i*w,.14f,Centre+j*d),new Vector3(j*w,.14f,Centre-i*d),.014f,Heart);
                 }
-                return FinishShell();
+                return Join(label);
             }
             Sill(w,d);
-            if(stage==1) return FinishShell();
+            if(stage==1) return Join(label);
             // Leave an open lifting bay to the left of the quarry shelter.
             int firstPost=vertices.Count;
             if(pit) w=.52f;
@@ -617,15 +669,15 @@ namespace Hills
                 }
             }
             Frame(w,d,eave,rise,stage==2 ? Pine : open ? Weather(Pine) : Trim);
-            if(stage==2) { ShapeFrame(); return FinishShell(); }
-            if(!pit) Cladding(w,d,eave,rise,paint,open,kind);
+            if(stage==2) { ShapeFrame(); return Join(label); }
+            if(!pit) Cladding(w,d,eave,rise,paint,open);
             if(stage==3)
             {
                 for(int side=-1;side<=1;side+=2)
                 for(int i=1;i<=3;i++)
                     Block(w*side*i/4,eave+rise*(1-i*.25f)+.05f,Centre,.079f,.052f,d*2+.18f,Pine);
                 ShapeFrame();
-                return FinishShell();
+                return Join(label);
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim,kind==Kind.Tavern);
             RearElevation(kind,w,Centre+d);
@@ -655,31 +707,8 @@ namespace Hills
             if(kind==Kind.School) SchoolTower(eave+rise,roof);
             if(lodge) ChoppingBlock();
             if(pit) { ShapeFrame(); Derrick(); }
-            if(barn)
-            {
-                // Barn loft and hay hoist.
-                float loft=eave+rise*.35f;
-                Block(0,loft,-.35f,.64f,.65f,.085f,Bark);
-                for(int i=-2;i<=2;i++) Block(i*.11f,loft,-.402f,.103f,.61f,.024f,Weather(Pine));
-                Block(0,loft+.41f,-.4f,.095f,.095f,.54f,Bark);
-                Log(new Vector3(-.073f,loft+.34f,-.63f),new Vector3(.073f,loft+.34f,-.63f),.078f,Tar,Heart);
-                Block(0,loft-.08f,-.69f,.018f,.84f,.018f,Heart);
-                Log(new Vector3(0,loft-.5f,-.69f),new Vector3(0,loft-.5f,-.73f),.044f,Iron,Gold);
-                // A spare wagon wheel hung below the left gable window.
-                var hub=new Vector3(-.875f,.36f,-.39f);
-                Vector3 Rim(int i) => hub+new Vector3(Cos(i*PI/8),Sin(i*PI/8),0)*.296f;
-                for(int i=0;i<16;i++)
-                {
-                    Beam(Rim(i),Rim(i+1),.048f,Weather(Bark));
-                    if(i%2==0) Beam(hub,Rim(i),.027f,Heart);
-                }
-                Log(hub+Vector3.forward*.05f,hub-Vector3.forward*.09f,.074f,Iron,Heart);
-                for(int i=-1;i<=1;i+=2)
-                    Beam(new Vector3(i*.26f,loft-.26f,-.433f),new Vector3(-i*.26f,loft+.26f,-.433f),.034f,Trim);
-            }
             if(kind==Kind.Bakery)
             {
-                int firstFitting=vertices.Count;
                 float height=OvenFlue.y;
                 float x=OvenFlue.x;
                 for(int i=0;i<10;i++)
@@ -689,35 +718,27 @@ namespace Hills
                 for(int side=-1;side<=1;side+=2)
                 {
                     if(side>0) continue; // Bakery pickup shelf below this window.
-                    Block(w*.67f*side,.56f,Centre-.76f-.15f,.46f,.106f,.16f,Bark);
+                    Block(w*.67f*side,.56f,Centre-d-.15f,.46f,.106f,.16f,Bark);
                     for(int i=-2;i<=2;i++)
-                        Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-.76f-.16f,.076f,.115f,.086f,Weather(Spruce));
+                        Block(w*.67f*side+i*.083f,.64f+.06f*Roll(),Centre-d-.16f,.076f,.115f,.086f,Weather(Spruce));
                 }
                 Oven();
-                return FinishShell(firstFitting);
             }
             if(wind)
             {
                 ShapeFrame();
                 Block(0,1.96f,-.36f,.43f,.48f,.23f,Bark);
                 for(int i=0;i<3;i++) Block(0,2.73f+.12f*i,.5f,.19f,.13f,.19f,Bark);
-                Log(new Vector3(0,3.03f,.5f),new Vector3(0,3.26f,.5f),.021f,Iron,Gold);
-                Block(0,3.17f,.5f,.61f,.026f,.032f,Iron);
+                Block(0,3.08f,.5f,.4f,.052f,.05f,Iron);
+                Block(.18f,3.08f,.5f,.15f,.127f,.048f,Gold);
                 for(int side=-1;side<=1;side+=2)
                 {
-                    Beam(new Vector3(-.32f,3.17f,.5f),new Vector3(-.205f,3.17f+.065f*side,.5f),.027f,Gold);
-                    Beam(new Vector3(.14f,3.17f,.5f),new Vector3(.30f,3.17f+.075f*side,.5f),.04f,Gold);
-                }
-                for(int side=-1;side<=1;side+=2)
-                {
-                    for(int i=-1;i<=1;i++)
-                        Beam(new Vector3(side*.819f,1.21f,Centre+i*.72f),new Vector3(side*1.022f,1.44f,Centre+i*.72f),.047f,Heart);
                     Block(side*.89f,1.47f,Centre,.33f,.097f,1.87f,Bark);
                     Block(side*1.013f,1.79f,Centre,.056f,.062f,1.86f,Trim);
                     for(int i=-3;i<=3;i++) Block(side*1.013f,1.63f,Centre+i*.29f,.038f,.34f,.038f,Trim);
                 }
             }
-            return FinishShell();
+            return Join(label);
         }
 
         // A square roof lantern above the ridge is visible at every bearing.
@@ -891,8 +912,6 @@ namespace Hills
                 for(int i=0;i<8;i++) Part(.16f,.48f+.147f*i,-.023f,.36f,.029f,.034f,Weather(Pine));
             }
             Log(Vector3.back*.12f,Vector3.forward*.28f,.14f,Iron,Heart);
-            Log(Vector3.back*.149f,Vector3.back*.116f,.165f,Bark,Ochre);
-            Log(Vector3.back*.18f,Vector3.back*.147f,.069f,Iron,Gold);
             return Join("Linen sails");
         }
 

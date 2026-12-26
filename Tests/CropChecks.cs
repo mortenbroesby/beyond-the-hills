@@ -53,7 +53,7 @@ static class CropChecks
         Check(t.MixedSeeds==5,"Gather mixed seed");
         t=new Town();
         t.Trees.Clear();
-        t.Sites.Add(new Site {Kind=Kind.Farm,X=5,Complete=true});
+        t.Sites.Add(new Site {Kind=Kind.Farm,X=5,Z=6,Complete=true});
         Check(t.MarkField(1,4,4,5,4) && t.SpotIssue(Town.Fine(4),Town.Fine(4),PlotKind.Hoe)!=null,"Reserved farm");
         foreach(var crop in Enum.GetValues<Crop>())
         {
