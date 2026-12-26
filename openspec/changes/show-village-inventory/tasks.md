@@ -1,0 +1,5 @@
+- [x] 1. Check ownership through transfer, private storage and consumption.
+- [x] 2. Remove the strip, tap zones and automatic shortage notices. Keep Overview, housing and building context.
+- [x] 3. Verify totals, availability, grouped supplies, daily comparisons and report navigation in both Mac phone layouts.
+
+Release Tests passed including cargo, private ownership, staged construction, metal batches, tools and recovery. All 680 generated cases and five Village Lab checks passed. Mac player goods passed at 390×844 and 844×390 including toolbar navigation, each tab, Bread report and return. Reviewed [map](../../../captures/Architecture/Inventory/Village.png), [shortage](../../../captures/Architecture/Inventory/Overview.png), [stock](../../../captures/Architecture/Inventory/Stock.png) and [parts](../../../captures/Architecture/Inventory/Parts.png). The fixture removes the packed meal to show a shortage and supplies four copper ore, seven wire and three gears. Physical devices remain untested.
