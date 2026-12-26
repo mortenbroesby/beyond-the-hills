@@ -35,6 +35,11 @@
 .map-hud .hud-key { background-color: #1f374a; border-color: #758996; border-width: 1px; border-radius: 20px; }
 .map-hud .hud-key:hover, .map-hud Button:focus, .map-hud #Speed:hover { background-color: #39576d; border-color: #ffdea1; border-width: 1px; border-radius: 20px; }
 .map-hud .hud-key:hover > Label { color: #ffdea1; }
+/* The four Village actions share the brass frame. Keep the role switch separate. */
+.map-hud #Toolbar > .hud-key { border-width: 0; background-color: transparent; }
+.map-hud #Toolbar > .hud-key:hover, .map-hud #Toolbar > .hud-key:focus { background-color: #39576d; }
+.map-hud #Toolbar > .hud-key:active { background-color: #50728a; }
+.map-hud #Toolbar > .hud-key:focus > Label { color: #ffdea1; }
 .hud-border { border-radius: 18px; border-width: 1px; border-color: #dab06b; background-color: rgba(13,30,46,0.95); }
 .site-action { color: #fff8e7; -unity-text-align: middle-center; }
 .site-action:disabled { background-color: #0a1826; color: #a3adbd; border-color: #758996; }

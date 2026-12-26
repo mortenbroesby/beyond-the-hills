@@ -128,8 +128,8 @@ async function journey(browser,phone) {
       await wait()
       assert.ok(await matches(village),'Escape restores the village')
     }
-    const slot=(Math.min(500,w-16)-18)/5
-    await click(w/2-2*slot,h-46)
+    const slot=(Math.min(500,w-16)-18)/4
+    await click(w/2-1.5*slot,h-46)
     await snap('build')
     assert.ok(!await matches(village),'open catalog')
     const catalog=await title(), cards=await reading()
@@ -142,13 +142,13 @@ async function journey(browser,phone) {
     assert.ok(!cards.equals(await reading()),'catalog scroll')
     await snap('scrolled')
     await click(w/2+(phone?141:282),h/2-220)
-    await click(w/2-2*slot,h-46)
+    await click(w/2-1.5*slot,h-46)
     await click(w/2-(phone?0:145),h/2-140)
     await snap('preview')
     assert.ok(await matches(village),'return to map for placement')
     assert.ok(!catalog.equals(await title()),'project preview')
     await click(w/2+105,h-37)
-    await click(w/2+2*slot,h-46)
+    await click(w/2+1.5*slot,h-46)
     await snap('services')
     const services=await region(w/2-145,h-134,122,34)
     await click(w/2-80,h-113)
