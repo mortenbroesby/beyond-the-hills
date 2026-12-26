@@ -770,6 +770,8 @@ An order waits for supplies and a worker. Cancel while waiting. A hauler can bri
 
 ### Power poles
 
+During placement, check [pole span and device reach](captures/HybridFjord/Power/390x844SpanPreview.png). A [device preview](captures/HybridFjord/Power/844x390Shortage.png) highlights its nearest pole in gold. The reading describes that grid before placement. **Unmet** counts requested power the grid cannot deliver.
+
 Open [Build → Power grid](captures/HybridFjord/Planning/Electricity.png). **Connect** offers wind, poles, a log generator and batteries. [Machines](captures/HybridFjord/Planning/Machines.png) leads to the hall workbench for hand-made components, the engineering workshop, the plank factory and sawmill motors. **Networks** shows one connected line at a time. Compare [a supplied line](captures/HybridFjord/Planning/Grid.png) with [a separate line](captures/HybridFjord/Planning/SecondGrid.png).
 
 In Village, open **Build → Power grid → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.

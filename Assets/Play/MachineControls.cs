@@ -69,12 +69,13 @@ namespace Hills
             if(!ground && model!=null && town.Known(model.X,model.Z))
                 world.ShowMachineBounds(planning,model.X,model.Z);
             int size=Town.MachineSize(planning);
+            PowerReach(x,y-124,ground ? new Pole(model.X,model.Z) : (Pole?)null,false);
             Card(x,y-124,370,180);
             Label(x+8,y-121,354,32,MachineName(planning)+$" · {size}×{size}",20,true,Gold);
             Label(x+6,y-89,358,25,MachinePurpose(planning),16);
             Label(x+6,y-63,358,26,(remove ? "Return " : "")+town.MachineCost(planning),16,true);
             string hint=remove ? "Recover equipment and unburnt logs" : model==null ? "Tap clear ground within 6 tiles of a pole" :
-                town.PowerGrid().Nearest(model.X,model.Z).HasValue ? "Connected · "+Flow(model.X,model.Z) : "Off grid · Add a pole within 6 tiles";
+                town.PowerGrid().Nearest(model.X,model.Z).HasValue ? "Preview connects to the highlighted pole" : "Off grid · Add a pole within 6 tiles";
             Label(x+6,y-36,358,30,issue ?? hint,15,false,Gold);
             if(Button(x+9,y+3,221,remove ? "Recover equipment" : "Build",true,ground && issue==null,16))
             {
