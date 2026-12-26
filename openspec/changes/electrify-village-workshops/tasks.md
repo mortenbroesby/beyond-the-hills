@@ -44,3 +44,10 @@ The Mac `village-copper` proof submitted the ore and production rows at 390×844
 - [x] 2.2c Inspect turbine, moving drive and power readout in the player in both orientations and four bearings.
 
 [Wind installation](../../../captures/Wind/WindPreview.png) · [tower](../../../captures/Wind/Turbine.png) · [drive](../../../captures/Wind/Motor4.png) · [powered](../../../captures/Wind/PoweredCut.png) · [fallback](../../../captures/Wind/Fallback.png). Release simulation and focused `--wind` compare 80 inland / 60 river ticks against 40 powered and 40 / 30 Millwrights. The Mac `wind-power` trial at 390×844 and 844×390 builds from one real smelt, checks local supply, save recovery during cutting, four camera angles and mid-cut turbine removal. Owner art review and physical phone acceptance remain open.
+
+## Utility yard evidence
+- [ ] 3.1a Check workshop travel, staffing, matching costs and yields, interruption and powered versus hand processing.
+- [ ] 4.1a Check bank charge, split, reconnect, six-hour deficit, rate caps, accelerated time, pause, recovery and local inspector.
+- [ ] 5.1a Check explicit reservations, hauler assignment, cancellation, delivery, storage, backup consumption and safe removal.
+- [ ] 6.1a Check larger automated footprint, brass cost, operator-free cuts, no-power hold and delivery backpressure.
+- [ ] 6.1b Inspect all models at four bearings and test the full player controls in both orientations. Record acceptance gaps separately.
