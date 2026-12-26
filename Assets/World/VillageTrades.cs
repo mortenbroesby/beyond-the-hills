@@ -54,23 +54,47 @@ namespace Hills
 
         void InnFront()
         {
-            for(int i=0;i<12;i++)
-                Block(.66f,1.59f+i*.13f,.72f,.345f,.126f,.385f,Weather(Stone));
+            // Stagger the joints of the flue around a dark mortar core.
+            Block(.66f,2.52f,.72f,.33f,1.08f,.37f,Dye(0x4c3b39));
+            for(int row=0;row<10;row++)
+            {
+                bool across=row%2==0;
+                for(int side=-1;side<=1;side+=2)
+                    Block(.66f+(across ? .09f*side : 0),2.035f+.108f*row,.72f+(across ? 0 : .10f*side),
+                        across ? .169f : .35f,.098f,across ? .39f : .19f,Weather(Dye(0x94766b)));
+            }
             Block(.66f,3.09f,.72f,.435f,.108f,.475f,Iron);
-            // Stripe the fabric shade above the entrance.
+            for(int i=-1;i<=1;i++) Block(.66f+.14f*i,3.15f,.72f,.134f,.03f,.468f,Weather(Iron));
+
             for(int i=-5;i<=5;i++)
+            {
+                Color cloth=i%2==0 ? Dye(0xb53a29) : Trim;
                 Board(new Vector3(i*.107f,1.46f,-.485f),new Vector3(.107f,.06f,.472f),
-                    i%2==0 ? Red : Trim,Quaternion.Euler(-17,0,0));
-            Block(0,1.368f,-.7f,1.178f,.105f,.045f,Bark);
-            // Hanging tankard sign and an iron-bound cask.
-            Block(.87f,1.67f,-.55f,.071f,.077f,.566f,Iron);
-            Block(.87f,1.51f,-.752f,.036f,.27f,.036f,Iron);
-            Block(.87f,1.23f,-.752f,.5f,.49f,.07f,Bark);
-            Block(.87f,1.23f,-.793f,.44f,.43f,.023f,Spruce);
-            Block(.84f,1.22f,-.825f,.174f,.236f,.039f,Gold);
-            Block(.84f,1.35f,-.825f,.194f,.057f,.042f,Trim);
-            for(int side=-1;side<=1;side+=2) Block(.965f,1.22f+side*.064f,-.825f,.109f,.032f,.037f,Gold);
-            Block(1.006f,1.22f,-.825f,.034f,.156f,.037f,Gold);
+                    cloth,Quaternion.Euler(-17,0,0));
+                Block(i*.107f,1.353f,-.714f,.106f,.092f,.035f,cloth*.93f);
+            }
+
+            // A copper lantern with a glazed core and four iron uprights.
+            const float hook=1.13f;
+            Block(hook,1.62f,-.55f,.054f,.055f,.59f,Iron);
+            Beam(new Vector3(hook,1.42f,-.31f),new Vector3(hook,1.61f,-.59f),.034f,Iron);
+            Block(hook,1.515f,-.79f,.024f,.19f,.024f,Iron);
+            Block(hook,1.29f,-.79f,.143f,.196f,.143f,Glass);
+            for(int i=-1;i<=1;i+=2)
+            {
+                Block(hook,1.29f+i*.105f,-.79f,.205f,.03f,.205f,Iron);
+                Block(hook,1.29f+i*.083f,-.79f,.17f,.015f,.17f,Gold);
+                for(int j=-1;j<=1;j+=2) Block(hook+.073f*i,1.29f,-.79f+.073f*j,.018f,.2f,.018f,Iron);
+            }
+            Block(hook,1.43f,-.79f,.13f,.043f,.13f,Bark);
+            for(int side=-1;side<=1;side+=2)
+                Block(hook+side*.073f,1.29f,-.87f,.019f,.225f,.021f,Iron);
+            Block(hook,1.46f,-.79f,.067f,.028f,.067f,Gold);
+
+            // A low landing, confined to the threshold.
+            for(int row=0;row<2;row++)
+            for(int i=-1;i<=1;i++)
+                Block(i*.293f,.052f-row*.033f,-.683f-.157f*row,.282f,.091f,.147f,Weather(Stone));
             for(int i=0;i<7;i++)
             {
                 var a=new Vector3(.89f,.08f*i,-.583f);

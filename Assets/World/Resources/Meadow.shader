@@ -8,7 +8,7 @@ Shader "Valley/Meadow" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float4 _Routes_TexelSize;
+ float4 _Routes_TexelSize, _InnGate;
  sampler2D _MainTex, _Routes, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; float sea:TEXCOORD5; };
  v2f vert(appdata_full v){
@@ -43,6 +43,40 @@ Shader "Valley/Meadow" {
     float sun=valleyNoise(p*.33+float2(12,7));
     land=lerp(land,land*float3(.65,.82,1.25),smoothstep(.48,.97,sun)*.78);
     land+=float3(.09,.062,.015)*smoothstep(.54,.91,valleyNoise(p*1.18));
+    // Cool hollows and pools of sunlight. Use the existing mipmapped
+    // clover at walking scale so leaves stay anchored as the camera turns.
+    float closeGrass=1-smoothstep(.012,.045,length(fwidth(p)));
+    float3 leaves=palette(tex2D(_Clover,p.yx/3.2).rgb);
+    float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
+    land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
+    land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
+    // Small groups of buttercups and star flowers among pointed leaf pairs.
+    float2 bed=p*6.2+leaves.rg*.44;
+    float seed=hash2(floor(bed));
+    float2 flowerUV=frac(bed)-.5+.32*(frac(seed*float2(13,71))-.5);
+    float2 petal=abs(float2(flowerUV.x+flowerUV.y,flowerUV.x-flowerUV.y))*.707;
+    float bloom=1-smoothstep(.11,.20,max(petal.x,petal.y)+.38*min(petal.x,petal.y));
+    float leaf=1-smoothstep(.12,.22,abs(petal.x-.135)*1.8+petal.y*.42);
+    float tuft=smoothstep(.49,.74,valleyNoise(p*2.35))*closeGrass;
+    land=lerp(land,float3(.48,.62,.135)*light,leaf*tuft*.74);
+    float3 blossom=seed>.84 ? float3(1,.95,.8) : float3(1,.68,.09);
+    land=lerp(land,blossom,tuft*bloom*smoothstep(.53,.61,seed));
+    // A small apron of worn stones at the discovered inn. Paint it before
+    // weather and roads so snow and placed paving always take precedence.
+    float2 gate=p-_InnGate.xy;
+    float amber=0;
+    if(_InnGate.z>.5 && dot(gate,gate)<2.25) {
+        float2 flag=(gate+.05*(leaves.rg-.5)+.095*(float2(valleyNoise(p*4),valleyNoise(p*5+9))-.5))*float2(3.1,4.3);
+        flag.x+=hash2(float2(4,floor(flag.y)));
+        float tint=hash2(floor(flag));
+        float2 edge=abs(frac(flag)-.5);
+        float bevel=max(edge.x,edge.y)+.34*max(0,edge.x+edge.y-.54);
+        float apron=1-smoothstep(.67,1.14,length(gate*float2(.85,1.26))+.23*(tint-.5));
+        float3 rockTint=lerp(float3(.41,.34,.32),float3(.75,.63,.53),tint);
+        rockTint*=.86+.15*grit+.14*smoothstep(.31,.44,bevel);
+        amber=apron*(.18+_Daylight.x+.5*_Daylight.z);
+        land=lerp(land,lerp(float3(.31,.25,.16),rockTint,1-smoothstep(.45,.525,bevel)),apron);
+    }
     land*=1+_Seasons.x*float3(-.09,.06,.14)+_Seasons.y*float3(.06,.03,-.07);
     float3 stubble=land*float3(1.27,.74,.58)+float3(.15,.034,.012)*patches;
     land=lerp(land,stubble,_Seasons.z);
@@ -112,7 +146,7 @@ Shader "Valley/Meadow" {
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }
-    return float4(displayColor(daylight(land)),1);
+    return float4(displayColor(saturate(daylight(land)+amber*float3(.22,.094,.015))),1);
  }
  ENDCG
  }

@@ -9,11 +9,22 @@ namespace Hills
         {
             foreach(float x in new[]{-.31f,.31f})
                 Block(x,.18f,0,.09f,.36f,.25f,Tar);
-            Block(0,.39f,0,.91f,.08f,.48f,Pine);
+            for(int plank=-2;plank<=2;plank++)
+                Block(0,.39f,plank*.096f,.91f,.08f,.094f,Weather(Pine));
+            Block(0,.434f,0,.92f,.01f,.195f,Trim);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(0,.441f,side*.074f,.92f,.006f,.015f,Red);
+                Block(side*.458f,.319f,0,.012f,.233f,.195f,Trim);
+                for(int stripe=-1;stripe<=1;stripe+=2)
+                    Block(side*.465f,.319f,stripe*.074f,.005f,.233f,.015f,Red);
+            }
             for(int i=-1;i<=1;i+=2)
             {
                 Block(i*.23f,.456f,0,.28f,.045f,.24f,Trim);
-                Block(i*.23f,.51f,0,.19f,.065f,.12f,Ochre);
+                Log(new Vector3(i*.23f-.095f,.521f,0),new Vector3(i*.23f+.095f,.521f,0),.061f,Ochre,Gold);
+                for(int slash=-1;slash<=1;slash++)
+                    Board(new Vector3(i*.23f+slash*.048f,.58f,0),new Vector3(.012f,.008f,.061f),Gold,Quaternion.Euler(0,20,0));
             }
             return Join("Supper for travellers");
         }
@@ -150,6 +161,7 @@ namespace Hills
                 if(!town.Known(town.InnX,town.InnZ)) return;
                 lanternInn=FinishedBuilding(Kind.Tavern,town.InnX,town.InnZ);
                 lanternInn.name="Lantern Inn";
+                terrain.SetVector("_InnGate",new Vector4(town.InnX,town.InnZ+1,1,0));
                 // Borrow a kerchief and coat without adding Edda to the village roster.
                 PlaceKeeper(lanternInn,17,"Edda","Dagny");
                 var table=Draw("Inn table",Keep(new BuildingModel().TravellersTable()),solidSurface,lanternInn).transform;
@@ -169,9 +181,6 @@ namespace Hills
                 near.localRotation=Quaternion.LookRotation(far.localPosition-near.localPosition);
                 far.localRotation=Quaternion.LookRotation(near.localPosition-far.localPosition);
                 if(!lanternMesh) lanternMesh=Keep(new BuildingModel().StudyLantern());
-                var porch=Draw("Porch lamp",lanternMesh,solidSurface,innEvening).transform;
-                porch.localPosition=new Vector3(-.47f,1.22f,-.7f);
-                porch.localScale=new Vector3(.36f,.51f,.36f);
                 var candle=Draw("Table light",lanternMesh,solidSurface,innEvening).transform;
                 candle.localPosition=new Vector3(.935f,.51f,-1.16f);
                 candle.localScale=new Vector3(.22f,.36f,.22f);

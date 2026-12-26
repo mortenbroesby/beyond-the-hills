@@ -84,7 +84,7 @@ namespace Hills
             Block(0,eave+rise,Centre,.085f,.09f,2*d+.19f,wood);
         }
 
-        void Shingles(float w,float d,float eave,float rise,Color roof,Color edging)
+        void Shingles(float w,float d,float eave,float rise,Color roof,Color edging,bool splitShakes=false)
         {
             float length=Sqrt(w*w+rise*rise)+.14f;
             int rows=CeilToInt(length/.135f);
@@ -103,7 +103,14 @@ namespace Hills
                         float span=Min(Centre+d+.12f-z,.108f+Roll()*.067f);
                         float moss=PerlinNoise(row*.28f+side*7,12+z*2);
                         Color c=Color.Lerp(roof,Dye(0x798042),SmoothStep(0,.63f,InverseLerp(.46f,.81f,moss+.06f*Roll())));
-                        Tile((row+.5f)*step,.077f+.021f*Roll(),z+span*.5f,step+.004f,.056f,span-.006f,Weather(c));
+                        float lift=.077f+.021f*Roll();
+                        if(splitShakes)
+                        {
+                            // Expose the tar backing at the joints and catch light on each cut end.
+                            Tile((row+.5f)*step,lift,z+span*.5f,step-.006f,.056f,span-.009f,Weather(c));
+                            Tile((row+.91f)*step,lift+.028f,z+span*.5f,.011f,.008f,span-.015f,c*1.14f);
+                        }
+                        else Tile((row+.5f)*step,lift,z+span*.5f,step+.004f,.056f,span-.006f,Weather(c));
                         z+=span;
                     }
                 }

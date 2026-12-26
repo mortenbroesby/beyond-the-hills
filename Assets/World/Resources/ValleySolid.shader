@@ -12,7 +12,7 @@ Shader "Valley/Solid" {
  float4 _Origin;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Lamps, _Hall;
+ float _Lamps, _Hall, _Inn;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -36,7 +36,11 @@ Shader "Valley/Solid" {
     return o;
  }
  float4 frag(Output i):SV_Target {
-    openView(i.position.xy,i.offset,i.bed,_Hall);
+    // Keep the doorway shade solid above the traveller's head while
+    // retaining the shared cutaway around the body and feet.
+    float3 sight=i.offset;
+    sight.y+=_Inn*.30*smoothstep(.35,.68,sight.y);
+    openView(i.position.xy,sight,i.bed,_Hall);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
     float2 grain=float2(p.x+p.z,p.y);
@@ -52,12 +56,30 @@ Shader "Valley/Solid" {
     float detail=1-smoothstep(.35,2,length(fwidth(uv)));
     float3 c=i.dye.rgb*light*(1+(weather-.175)*detail);
     c*=.81+.19*smoothstep(0,.35,p.y);
+    if(_Inn>.5) {
+        float fibre=valleyNoise(grain*float2(94,8))-.5;
+        bool stone=p.y<.205 || (p.y>2.42 && abs(p.x-.66)<.22 && abs(p.z-.72)<.25);
+        if(stone) c*=.77+.39*valleyNoise(grain*36);
+        else c*=.94+detail*(.16*fibre+.31*(weather-.175));
+        // Cast a little ochre light back onto the boards below the hook.
+        float3 lamp=p-float3(1.13,1.29,-.79);
+        c+=float3(.37,.15,.025)*saturate(1-dot(lamp,lamp)*3)*(.5+_Lamps);
+    }
     if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(-.05,.72,n.y));
     c=daylight(c);
+    if(_Inn>.5) {
+        float3 doorLight=p-float3(.47,.68,-.58);
+        c+=float3(.27,.115,.028)*_Lamps*saturate(1-dot(doorLight,doorLight)*.82);
+    }
     if(i.dye.a<.1) {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
         c=lerp(daylight(pane),float3(1,.77,.37),.24+.76*_Lamps);
+        if(_Inn>.5) {
+            float3 honey=lerp(float3(1,.50,.08),float3(1,.95,.58),reflection);
+            c=lerp(c,honey,.88+.12*_Lamps);
+            if(p.x>1 && p.z<-.6) c=float3(1,.86,.37);
+        }
     }
     else if(i.dye.a<.3) c=i.dye.rgb;
     float survey=tex2D(_Survey,i.root).r;
