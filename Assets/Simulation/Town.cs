@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard }
 
     [Serializable]
     public class Recovery
@@ -272,7 +272,14 @@ namespace Hills
         HallSupply Supply => new HallSupply(Loose, Sites, Workers, Recoveries);
         public int Available(Good g) => g==Good.None ? 0 : Supply.Available(g);
         public int Carried(Good g) => Supply.Carried(g);
-        public int Reserved(Good g) => Supply.Reserved(g);
+        public int Reserved(Good g)
+        {
+            int amount=Supply.Reserved(g);
+            foreach(var m in Machines)
+                if(g==Good.Log) amount+=m.Logs;
+                else if(g==Good.Plank) amount+=m.Boards;
+            return amount;
+        }
         public int PublicSlots => Supply.PublicSlots;
         public int SpaceFor(Good g) => Supply.SpaceFor(g);
         public void SetStock(Good g,int amount)
@@ -354,7 +361,7 @@ namespace Hills
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true) || PoleIn(yard) || PlotIn(yard)) return false;
+            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;
@@ -380,6 +387,8 @@ namespace Hills
             blockedAccess=!routes.Connected(this,Cell(GateX(x,facing,kind),GateZ(z,facing,kind)),anchor,body);
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
+            foreach(var m in Machines)
+                if(!blockedAccess) blockedAccess=!routes.Connected(this,Cell(m.X,m.GateZ),anchor,body);
             if(OpenMeadow && !blockedAccess)
                 blockedAccess=!routes.Connected(this,Cell(InnX,InnZ+1),anchor,body) ||
                     !routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
@@ -526,7 +535,8 @@ namespace Hills
                 GrowFields();
                 GrowBerries();
                 PlanConstruction(ref changes);
-                if(Turbines.Count!=0) AllocatePower();
+                if(Turbines.Count!=0 || Machines.Count!=0) AllocatePower(true);
+                if(Machines.Count!=0) RunFactories();
                 foreach (Worker w in Workers)
                 {
                     w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
@@ -601,7 +611,7 @@ namespace Hills
 
         public bool TakeLog(Site s)
         {
-            if(!AtGate(s) || s.Kind!=Kind.Woodcutter || s.Logs<=0 || !Workers[Controlled].Add(Good.Log)) return false;
+            if(!AtGate(s) || s.Kind!=Kind.Woodcutter || FreeLogs(s)<=0 || !Workers[Controlled].Add(Good.Log)) return false;
             s.Stores[(int)Good.Log]--;
             Today.Transfer(Good.Log,-1);
             return true;
@@ -695,6 +705,7 @@ namespace Hills
             if (w.Task==Work.Garden) { SharedGarden(w); return; }
             if (w.Task==Work.Joinery || w.Task==Work.DeliverFurniture) { Joinery(w); return; }
             if (w.Task==Work.Gather) { Gather(w); return; }
+            if (w.YardJob) { StepYard(w); return; }
             if (w.Task==Work.FetchHall) { FetchHall(w); return; }
             if (w.Task == Work.Bench) { WorkBench(w); return; }
             if (w.Task == Work.Fire) { FireBatch(w); return; }
@@ -896,7 +907,7 @@ namespace Hills
                 }
                 return;
             }
-            if (s.Kind==Kind.Sawmill && Turbines.Count!=0 && driven.Contains(w))
+            if (s.Kind==Kind.Sawmill && (Turbines.Count!=0 || Machines.Count!=0) && driven.Contains(w))
             {
                 w.SawRemainder+=w.SawBoost;
                 w.Timer-=w.SawRemainder/2;

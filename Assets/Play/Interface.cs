@@ -239,6 +239,7 @@ namespace Hills
             if(tool==Tool.Decorate) { GardenBar(); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
             if(tool==Tool.Poles) { PolePanel(x,y); return; }
+            if(tool==Tool.Machinery) { MachinePanel(x,y); return; }
             if(tool==Tool.Wind) { TurbinePanel(x,y); return; }
             if(tool==Tool.Bridge)
             {

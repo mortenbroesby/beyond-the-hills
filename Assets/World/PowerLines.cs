@@ -95,6 +95,7 @@ namespace Hills
 
         public void ShowPoles(Pole? change,bool valid)
         {
+            ClearMachinePlan();
             if(towerChange.HasValue || poleAllowed!=valid || !System.Nullable.Equals(poleChange,change)) drawnGrid=null;
             towerChange=null;
             poleChange=change;
@@ -104,6 +105,7 @@ namespace Hills
 
         public void ShowTurbine(Pole? change,bool valid)
         {
+            ClearMachinePlan();
             if(poleChange.HasValue || poleAllowed!=valid || !System.Nullable.Equals(towerChange,change)) drawnGrid=null;
             poleChange=null;
             towerChange=change;
@@ -142,9 +144,11 @@ namespace Hills
         void RefreshPoles()
         {
             if(!poleChange.HasValue && town.Poles.Count==0 && posts.Count==0 &&
-                !towerChange.HasValue && town.Turbines.Count==0 && towers.Count==0) return;
+                !towerChange.HasValue && town.Turbines.Count==0 && towers.Count==0 &&
+                town.Machines.Count==0 && machinery.Count==0 && !machinePlan.HasValue && VisibleMachines==0) return;
             var grid=town.PowerGrid(poleChange);
-            if(grid==drawnGrid && TowersMatch()) return;
+            if(grid==drawnGrid && TowersMatch() && MachinesMatch()) return;
+            SyncMachines();
             builtTowers.Clear();
             builtTowers.AddRange(town.Turbines);
             drawnGrid=grid;
@@ -165,7 +169,7 @@ namespace Hills
             for(int i=used;i<posts.Count;i++) posts[i].enabled=false;
 
             VisiblePoleSpans=0;
-            void Span(Pole a,Vector3 end,bool mill,bool proposed,bool turbine=false)
+            void Span(Pole a,Vector3 end,bool mill,bool proposed,bool device=false)
             {
                 if(VisiblePoleSpans==cables.Count)
                     cables.Add(Draw("Copper span",Keep(new Mesh {name="Copper span"}),solidSurface));
@@ -176,7 +180,7 @@ namespace Hills
                 cable.transform.position=origin;
                 float side=end.x>=origin.x ? 1 : -1;
                 var pin=new Vector3(side*BuildingModel.PinX,BuildingModel.PinY,0);
-                if(!mill && !turbine) end+=new Vector3(end.x==origin.x ? pin.x : -pin.x,pin.y,0);
+                if(!mill && !device) end+=new Vector3(end.x==origin.x ? pin.x : -pin.x,pin.y,0);
                 wireBuilder.Cable(cable.GetComponent<MeshFilter>().sharedMesh,pin,end-origin,mill,proposed);
             }
             foreach(var (a,b) in grid.Spans)
@@ -200,6 +204,18 @@ namespace Hills
             }
             if(towerChange is Pole plan && !builtTowers.Contains(plan)) Tower(plan,poleAllowed ? 1 : 2);
             for(int i=VisibleTurbines;i<towers.Count;i++) towers[i].Stand.gameObject.SetActive(false);
+            void Device(Machine kind,int x,int z,bool preview)
+            {
+                if(grid.Nearest(x,z) is not Pole supply) return;
+                var terminal=YardCentre(kind,x,z)+BuildingModel.YardSocket(kind);
+                Span(supply,terminal,false,preview || Selected(supply),true);
+            }
+            foreach(var m in connectedMachines)
+            {
+                if(reclaimMachine && machinePlan is { } gone && gone.X==m.X && gone.Z==m.Z) continue;
+                Device(m.Kind,m.X,m.Z,false);
+            }
+            if(!reclaimMachine && machinePlan is { } added) Device(added.Kind,added.X,added.Z,true);
             for(int i=VisiblePoleSpans;i<cables.Count;i++) cables[i].enabled=false;
         }
     }

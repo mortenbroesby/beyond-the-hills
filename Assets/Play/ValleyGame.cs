@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power }
-        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles, Wind }
+        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -847,6 +847,11 @@ namespace Hills
                 return;
             }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
+            if(tool==Tool.Machinery || (tool==Tool.Inspect && !Personal && town.MachineAt(cell.x,cell.y)!=null))
+            {
+                PickMachine(cell);
+                return;
+            }
             if(tool is Tool.Poles or Tool.Wind) { PickPole(point,cell); return; }
             if(tool==Tool.Bridge)
             {

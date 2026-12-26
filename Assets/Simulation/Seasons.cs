@@ -64,7 +64,7 @@ namespace Hills
             }
         }
 
-        int WorkshopLogs => Math.Max(0,Available(Good.Log)-HeatTarget);
+        int WorkshopLogs => Math.Max(0,Available(Good.Log)-HeatTarget-(Machines.Count==0 ? 0 : PublicFuelClaims()));
 
         void HeatHomes()
         {

@@ -11,12 +11,11 @@ namespace Hills
 
         void PowerMenu(float x,float y,float width)
         {
-            Label(x,y,width,32,WindReport+" · "+town.WindPower+" power per turbine",18,true,Gold);
-            Label(x,y+34,width,26,PartsStock,16);
-            Rule(x+9,y+68,width-18);
-            if(Button(x+6,y+82,width-12,"Power poles",true)) { PoleMode(); return; }
-            Label(x,y+130,width,32,"1 plank + 1 wire · Reach 8 tiles",16);
-            if(Button(x+6,y+170,width-12,"Wind turbine",true))
+            Label(x,y,width,29,WindReport+" · "+town.WindPower+" power per turbine",17,true,Gold);
+            Label(x,y+30,width,25,PartsStock,16);
+            float half=(width-12)/2;
+            if(Button(x+3,y+62,half,"Power poles",size:17)) { PoleMode(); return; }
+            if(Button(x+9+half,y+62,half,"Wind turbine",size:17))
             {
                 Map();
                 Deselect();
@@ -24,11 +23,22 @@ namespace Hills
                 toast="";
                 return;
             }
-            Label(x,y+217,width,32,"3 planks + 1 gear + 2 wire",16);
-            Rule(x+9,y+257,width-18);
-            Label(x,y+268,width,34,"Sawmill motor",20,true,Gold);
-            Label(x,y+303,width,80,"Select a finished sawmill → Fit motor.\n1 gear + 1 wire · Uses 10 power\nKeep both machines within 6 tiles of a pole.",15);
-            Label(x,y+390,width,29,$"Grids {town.PowerGrid().Groups}   ·   Turbines {town.Turbines.Count}",16,true,Gold);
+            for(int i=0;i<4;i++)
+            {
+                var kind=(Machine)i;
+                float top=y+114+66*i;
+                var row=new Rect(x+3,top,width-6,65);
+                Rule(row.x,top,row.width);
+                Picture(new Rect(x+5,top+3,59,59),world.MachinePicture(kind));
+                string name=MachineName(kind);
+                var old=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+71,top+5,width-80,28,name,20,true,Gold);
+                Label(x+71,top+32,width-76,26,town.MachineCost(kind),15);
+                alignment=old;
+                if(ActionAt(row,name)) { StartMachine(kind); return; }
+            }
+            Label(x,y+382,width,37,"Select a sawmill to fit a motor · 10 power",15);
         }
 
         string Flow(int x,int z)
