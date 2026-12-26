@@ -324,7 +324,7 @@ namespace Hills
                     GuestAction("Guide Runa");
                     if(!town.GuidingHero || town.Workers[town.Adventurer].Task!=Work.Manual) throw new Exception("Explicit control");
                     ExecuteMap(MapCommand.More,0);
-                    GuestAction("Fish  ·  Skill 0/3");
+                    GuestAction("Fish once  ·  Skill 0/3");
                     for(int i=0;i<80 && !town.Workers[town.Adventurer].Catch;i++) Advance(.25f);
                     if(!town.Workers[town.Adventurer].Catch || town.CoveredAtNextSupper()!=0) throw new Exception("Exclude catch");
                     ExecuteMap(MapCommand.Role,0);
