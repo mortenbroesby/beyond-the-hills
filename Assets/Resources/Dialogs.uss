@@ -45,3 +45,13 @@
 .face.primary:focus { border-width: 3px; border-color: #795225; }
 .face.primary > .caption, .face.primary:focus > .caption, .face.primary:hover > .caption { color: #0a1826; }
 .map-hud #Role { color: #ffdea1; border-color: #dab06b; }
+
+/* The art layer draws the two lines of each recipe. Keep the native button as its hit target. */
+.site-action.bench-row, .site-action.bench-row:disabled {
+    color: transparent;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+}
+.site-action.bench-row:hover, .site-action.bench-row:focus { background-color: rgba(149, 202, 230, 0.10); }
+.site-action.bench-row:active { background-color: rgba(255, 222, 161, 0.18); }
