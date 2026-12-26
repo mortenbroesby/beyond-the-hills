@@ -30,6 +30,10 @@ Every implementation requires OpenSpec **before coding**, including fixes, refac
 
 State the requested outcome, relevant decision IDs and what the player should see or be able to change. Trace the existing behaviour and identify an observable check. A missing future feature is a scope gap. If two rules genuinely conflict, explain the conflict and preserve the agreed intent until the owner resolves it. Follow the assigned task only.
 
+## UI changes
+
+For every UI change, use the [game-ui-review skill](.agents/skills/game-ui-review/SKILL.md#check-for-floating-ui-on-every-ui-change). Check the whole affected screen for floating UI, including the mobile joystick. Do not accept a layout with floating controls.
+
 ## Playing a resident
 
 Follow [decision 27](game-design.md#decision-27) for personal controls. Keep the resident free of floating jewels, arrows and persistent selection marks. The portrait identifies the resident. Indicate the object of an action only while it matters.
