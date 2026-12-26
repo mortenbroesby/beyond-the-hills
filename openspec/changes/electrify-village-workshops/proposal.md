@@ -27,3 +27,6 @@ The original roadmap in #218 covered design only. Future slices affect productio
 ## First playable slice · Village parts
 
 The owner selected the complete Village supply chain before wind testing on 26 December. Implement tasks 1.1 and 1.2a in production, transport, worker scheduling, controls, saves and tests. No loan kit, electricity or factory yet. Preserve the personal route.
+
+## Bench readability
+Simplify the hall order list after the owner found the nested recipe controls visually heavy. Keep consumption and confirmation behaviour intact.
