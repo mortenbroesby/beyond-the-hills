@@ -227,10 +227,15 @@ namespace Hills
             ("Food","Fields, fish and bread",MarkArt.Wheat,new Kind?[]{Kind.Farm,Kind.Forager,Kind.Fishery,Kind.Windmill,Kind.Bakery}),
             ("Materials","Timber and stone",MarkArt.Logs,new Kind?[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Forester}),
             ("Workshops","Tools and furniture",MarkArt.Anvil,new Kind?[]{Kind.Kiln,Kind.Blacksmith,Kind.Carpenter}),
-            ("Village","School and tavern",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
+            ("Village","Square, school, tavern",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
             ("Transport","Bridge and stores",MarkArt.Bridge,new Kind?[]{null,Kind.Warehouse,Kind.HaulingPost})
         };
         Kind?[] DisplayedProjects => buildGroup<0 ? Projects : BuildFamilies[buildGroup].items;
+        // The square is walkable public space and has no production catalogue entry.
+        int SquareCard => buildGroup==AllProjects ? Projects.Length :
+            System.Array.IndexOf(DisplayedProjects,(Kind?)Kind.Tavern)>=0 && buildGroup>=0 ? 0 : -1;
+        int BuildCount => DisplayedProjects.Length+(SquareCard>=0 ? 1 : 0);
+        Kind? ProjectAt(int i) => DisplayedProjects[SquareCard==0 ? i-1 : i];
         Rect BuildTray
         {
             get
@@ -287,7 +292,7 @@ namespace Hills
         const float CardHeight=100, CardGap=6, BuildHeight=3*CardHeight+2*CardGap;
         float buildOffset;
         int BuildColumns => narrow ? 1 : 2;
-        float BuildLimit => Max(0,CeilToInt((float)DisplayedProjects.Length/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
+        float BuildLimit => Max(0,CeilToInt((float)BuildCount/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
 
         Rect BuildCard(int index,float width)
         {
@@ -300,11 +305,12 @@ namespace Hills
         {
             var point=e.mousePosition-area.position;
             if(!ScrollInput(area,BuildLimit,ref buildOffset,e)) return;
-            for(int i=0;i<DisplayedProjects.Length;i++)
+            for(int i=0;i<BuildCount;i++)
             {
                 var card=BuildCard(i,area.width);
                 if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(DisplayedProjects[i] is Kind kind)
+                if(i==SquareCard) { SquareMode(); return; }
+                if(ProjectAt(i) is Kind kind)
                 {
                     if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
                     else if(kind==Kind.HaulingPost && town.PostIndex>=0) SelectSite(town.PostIndex,true);
@@ -338,12 +344,21 @@ namespace Hills
             BeginList(area,BuildLimit);
             void Caption(float left,float top,float w,float h,string text,int size,Color color) =>
                 Label(left,top,w,h,text,size,true,color);
-            for(int i=0;i<DisplayedProjects.Length;i++)
+            for(int i=0;i<BuildCount;i++)
             {
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(pointer-area.position);
-                var project=DisplayedProjects[i];
+                if(i==SquareCard)
+                {
+                    Inset(row,hot?Moss:Walnut);
+                    ActionIcon(row.x+15,row.y+15,70,MarkArt.Bell);
+                    Caption(row.x+90,row.y+8,row.width-96,26,"Village square",18,Gold);
+                    Caption(row.x+90,row.y+35,row.width-96,22,"Visitors and gatherings",15,Cream);
+                    Caption(row.x+90,row.y+60,row.width-96,34,town.SquareOpen ? "View square" : "3×3 · 1 spare plank",15,Gold);
+                    continue;
+                }
+                var project=ProjectAt(i);
                 bool locked=project.HasValue && !town.Unlocked(project.Value);
                 if(locked) LockedPanel(row,hot);
                 else Inset(row,hot?Moss:Walnut);

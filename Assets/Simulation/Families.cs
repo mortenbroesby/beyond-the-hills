@@ -48,7 +48,7 @@ namespace Hills
 
         string FamilyIssue(int diners,Site home,bool fed,int missing)
         {
-            if(!SquareOpen) return "Build a square at the hall.";
+            if(!SquareOpen) return "Build a village square.";
             if(diners>Capacity) return "No spare place in the village.";
             if(Beds<diners) return diners>Villagers+1 ? "Keep a bed for the guest too." : "Prepare a spare bed.";
             if(home==null) return "A home needs two adults and a spare bed.";

@@ -50,13 +50,13 @@ static class TimberChecks
         for(int facing=0;facing<4;facing++)
         {
             int bank=(facing&1)==0 ? 4 : 5;
-            Check(valley.CanPlace(Kind.Sawmill,bank,-5,facing) &&
-                valley.SawTicks(bank,-5,facing)==60 && valley.SawTicks(bank-1,-5,facing)==80,
+            Check(valley.CanPlace(Kind.Sawmill,bank,-7,facing) &&
+                valley.SawTicks(bank,-7,facing)==60 && valley.SawTicks(bank-1,-7,facing)==80,
                 "Wheel follows the rotated bank setback "+facing);
         }
         Check(new Site{Kind=Kind.Sawmill} is {RoomWidth:19,RoomRows:9} &&
             new Site{Kind=Kind.Warehouse} is {RoomWidth:15,RoomRows:13},"Workshop interiors");
-        int inland=Delivery(-4,-5,false), water=Delivery(4,-5,true), near=Delivery(-5,0,false);
+        int inland=Delivery(-4,-7,false), water=Delivery(4,-7,true), near=Delivery(-7,0,false);
         Check(water==inland-20 && near<water,"Equal routes favour water but a short trip can win");
         var t=Valley();
         Check(t.LogDistance(5,4,0)==(Kind.Hall,9) && t.LogDistance(5,4,1)==(Kind.Hall,7),"Rotate toward hall");

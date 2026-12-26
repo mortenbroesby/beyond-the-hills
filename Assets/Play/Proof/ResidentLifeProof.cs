@@ -27,7 +27,7 @@ namespace Hills
                 town.Trees.Clear();
                 town.SetStock(Good.Plank,14);
                 SelectSite(0,true);
-                ExecuteMap(MapCommand.BuildSquare,0);
+                PlaceSquareProof();
                 Deselect();
                 for(int z=-10;z<=5 && town.Sites.Count<9;z+=5)
                     for(int x=-10;x<=5 && town.Sites.Count<9;x+=5)
@@ -96,7 +96,7 @@ namespace Hills
             town.Trees.Clear();
             town.SetStock(Good.Plank,10);
             SelectSite(0,true);
-            PressOrder(MapCommand.BuildSquare);
+            PlaceSquareProof();
             Deselect();
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
                 if(!town.Place(family && town.Sites.Count==1 ? Kind.FamilyCottage : Kind.Cottage,x,z)) throw new Exception("Family cottage");
@@ -726,7 +726,7 @@ namespace Hills
                 {
                     if(town.HallReady)
                     {
-                        if(!town.SquareOpen && town.BuildSquare()) town.SetBedGoal(32);
+                        if(!town.SquareOpen && TrySquareProof()) town.SetBedGoal(32);
                         town.HeatingTrial=true;
                         if(town.DayTick<Town.SupperTick) town.WelcomeVisitor(false);
                     }
@@ -952,7 +952,7 @@ namespace Hills
                 valley.ReleaseControl();
                 StartValley(null,valley);
                 SelectSite(0,true);
-                PressOrder(MapCommand.BuildSquare);
+                PlaceSquareProof();
                 PressOrder(MapCommand.Daily);
                 GuestAction("Families");
                 GuestAction("Growth");
@@ -1338,6 +1338,76 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckSquarePlacement(int step)
+        {
+            if(step==1)
+            {
+                StartValley(null,Town.NewVillage(9,Difficulty.Easy));
+                town.SetStock(Good.Plank,5);
+                Open(Panel.Construct);
+                buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
+                Shot("SquareCard");
+            }
+            if(step==2 || step==3)
+            {
+                if(step==3)
+                {
+                    Map();
+                    if(town.SquareOpen || town.SparePlanks!=1) throw new Exception("Square cancellation");
+                }
+                SquareMode();
+                world.Focus(3,1);
+                world.Size=zoom=narrow ? 4.8f : 3.25f;
+                Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
+                if(!town.CanBuildSquare(3,1)) throw new Exception("New village square site");
+                if(step==2) Shot("SquarePlan");
+                else ConfirmTool();
+            }
+            if(step==4)
+            {
+                if(!town.SquareOpen || town.SparePlanks!=0 || !Save()) throw new Exception("Square checkpoint");
+                StartValley(saved);
+                world.Focus(3,1);
+                world.Size=zoom=narrow ? 4 : 2.3f;
+                toast="";
+                Shot("SquareDay");
+            }
+            if(step==5)
+            {
+                Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
+                if(panel!=Panel.Square) throw new Exception("Select restored square");
+            }
+            return ProofAction.Hold;
+        }
+
+        bool TrySquareProof()
+        {
+            if(town.SparePlanks<1) return false;
+            for(int z=-7;z<=7;z++)
+                for(int x=-7;x<=7;x++)
+                    if(town.BuildSquare(x,z)) return true;
+            return false;
+        }
+
+        void PlaceSquareProof()
+        {
+            Open(Panel.Construct);
+            buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
+            var area=new Rect(0,0,narrow?320:602,BuildHeight);
+            var point=BuildCard(0,area.width).center;
+            BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
+            BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+            if(tool!=Tool.Square) throw new Exception("Choose square");
+            int planks=town.Available(Good.Plank);
+            Pick(world.View.WorldToScreenPoint(world.Ground(0,0)));
+            ConfirmTool();
+            if(town.SquareOpen || town.Available(Good.Plank)!=planks) throw new Exception("Blocked square");
+            Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
+            ConfirmTool();
+            if(!town.InSquare(3,1) || town.Available(Good.Plank)!=planks-1) throw new Exception("Place square");
+            SelectSite(0,true);
+        }
+
         ProofAction CheckSquare(int step)
         {
             switch(step)
@@ -1350,7 +1420,7 @@ namespace Hills
                     town.Trees.Clear();
                     town.SetStock(Good.Plank,10);
                     SelectSite(0,true);
-                    ExecuteMap(MapCommand.BuildSquare,0);
+                    PlaceSquareProof();
                     if(!town.SquareOpen) throw new Exception("Open square");
                     Deselect();
                     for(int z=-5;z<=5 && town.Sites.Count<6;z+=5)
@@ -1375,7 +1445,7 @@ namespace Hills
                     Advance(26);
                     if(town.Workers.FindAll(w=>w.Task==Work.Square).Count!=2) throw new Exception("No neighbours");
                     Centre();
-                    world.Focus(0,1);
+                    world.Focus(town.SquareX,town.SquareZ);
                     world.Size=zoom=narrow ? 5 : 3.8f;
                     toast="";
                     break;
@@ -1391,16 +1461,20 @@ namespace Hills
                     if(!town.VisitorWaiting || town.Villagers!=8) throw new Exception("Decline without dismissal");
                     town.SetStock(Good.Bread,5);
                     Deselect();
-                    if(!world.transform.Find("Hall/Astrid waiting")) throw new Exception("Missing visitor");
+                    if(!world.transform.Find("Square/Astrid waiting")) throw new Exception("Missing visitor");
+                    world.Focus(town.SquareX,town.SquareZ);
+                    world.Size=zoom=narrow ? 3.8f : 2.45f;
                     Shot("VillageSquare");
                     break;
                 case 5:
                     GuideRuna();
-                    SelectSite(0,true);
+                    if(town.MoveTo(town.SquareX,town.SquareZ)!="") throw new Exception("Walk to square");
+                    Advance(7);
+                    world.Focus(town.SquareX,town.SquareZ);
                     break;
                 case 6: Shot("Welcome"); break;
                 case 7:
-                    PressOrder(MapCommand.ReviewGuest);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(town.SquareX,town.SquareZ)));
                     if(panel!=Panel.Square || !Personal || town.Household(true).BedMargin!=1)
                         throw new Exception("Meet at the square");
                     Shot("GuestPreview");
@@ -1408,7 +1482,7 @@ namespace Hills
                 case 8:
                     GuestAction("Welcome Astrid");
                     if(!town.GuidingHero || town.Villagers!=9 || !HasPortrait(Worker.AstridFace) || !Save())
-                        throw new Exception("Welcome at hall");
+                        throw new Exception("Welcome at square");
                     StartValley(saved);
                     if(!town.ValidHomes() || town.VisitorWaiting || town.Workers[8].Name!="Astrid") throw new Exception("Lost household");
                     Advance(144);

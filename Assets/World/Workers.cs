@@ -201,6 +201,26 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
+#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+        internal void VerifyStrike(Worker worker)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            if(!actor.Trestle || !actor.Trestle.enabled || !actor.Hammer.enabled)
+                throw new System.Exception("Missing workpiece");
+            var tool=actor.Hammer.transform;
+            var grip=tool.position;
+            var face=tool.TransformPoint(new Vector3(0,.172f,.063f));
+            var peg=actor.Trestle.transform.TransformPoint(new Vector3(.138f,.438f,.442f));
+            Refresh(0);
+            if(Vector3.Distance(grip,tool.position)>.0001f) throw new System.Exception("Paused swing moved");
+            Refresh(0,true);
+            if(Vector3.Distance(peg,tool.TransformPoint(new Vector3(0,.172f,.063f)))>.001f)
+                throw new System.Exception("Resting hammer misses the peg");
+            Refresh(0);
+            if(Vector3.Distance(face,tool.TransformPoint(new Vector3(0,.172f,.063f)))>.001f)
+                throw new System.Exception("Changed swing phase");
+        }
+#endif
         sealed class Walker
         {
             public Worker Resident;
@@ -212,7 +232,7 @@ namespace Hills
             public bool Positioned;
             public ResidentRig Model;
             public Vector3 Heading=Vector3.back;
-            public float Cycle, Weight, Run;
+            public float Cycle, Weight, Run, Setup;
         }
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,freightCrate;
@@ -405,6 +425,13 @@ namespace Hills
                 bool smith=firing && workplace.Kind==Kind.Blacksmith;
                 bool quarry=w.Task==Work.Processing && workplace.Complete && workplace.Kind==Kind.Quarry;
                 bool building=w.Task==Work.Processing && !workplace.Complete;
+                bool feeding=w.Task==Work.Processing && workplace.Complete && !workplace.Suspended &&
+                    workplace.Kind==Kind.Sawmill && w.Product==Good.Plank;
+                if(feeding)
+                {
+                    var stand=FacingRotation(workplace.Facing)*new Vector3(BuildingModel.FeedPivot.x,0,-.806f);
+                    pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
+                }
                 if(smith || quarry)
                 {
                     // Line the striking hand up with the anvil or the suspended block.
@@ -478,7 +505,7 @@ namespace Hills
                     var across=new Vector3(neighbour.FootX-w.FootX,0,w.FootZ-neighbour.FootZ);
                     if(across.sqrMagnitude>.001f) actor.Heading=across.normalized;
                 }
-                if(w.Task==Work.Square) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
+                if(w.Task==Work.Square && w.X==town.SquareX && w.Z==town.SquareZ) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? rod : w.Catch ? trout : fitting ? null : CarriedMesh(w);
@@ -517,9 +544,10 @@ namespace Hills
                 if(building || dismantling)
                 {
                     var shell=dismantling ? town.DismantlingGate(w.PickupX,w.PickupZ) : null;
-                    var toward=dismantling ? new Vector3(shell.X-pos.x,0,pos.y-shell.Z) :
-                        new Vector3(town.Sites[w.SiteIndex].X-pos.x,0,pos.y-town.Sites[w.SiteIndex].Z);
-                    if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
+                    // Face across the workpiece, keeping adjacent builders parallel.
+                    int side=dismantling ? shell.Facing : workplace.Facing;
+                    actor.Heading=Quaternion.Euler(0,90*side-32,0)*Vector3.forward;
+                    actor.Setup=reduced ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     // Time flows forward even though the work timer counts down.
                     // Lift slowly, accelerate into the peg, bounce and settle before lifting again.
                     float phase=Repeat((w.Face*5-w.Timer+(float)town.Fraction)/18f,1);
@@ -535,13 +563,15 @@ namespace Hills
                             actor.Trestle=Draw("Workpiece",trestle,figureWood,actor.Root);
                             actor.Trestle.transform.localScale=Vector3.one*actor.Model.Stature;
                         }
-                        lift=1;
+                        lift=SmoothStep(0,1,actor.Setup);
+                        strike*=lift;
                     }
                     else toolReach=reduced ? .46f : .25f+strike*.55f;
-                    weight=0;
+                    weight*=1-actor.Setup;
                 }
+                else actor.Setup=0;
                 bool hammering=(building || dismantling) && w.HasHammer;
-                if(actor.Trestle) actor.Trestle.enabled=hammering;
+                if(actor.Trestle) actor.Trestle.enabled=hammering && actor.Setup>=.85f;
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(town.BuildingStop && i==town.Player)
                 {
@@ -557,6 +587,21 @@ namespace Hills
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
                 }
+                Vector3 feed=default;
+                if(feeding)
+                {
+                    var house=houses[w.SiteIndex];
+                    actor.Heading=house.forward;
+                    var handle=house.Find("Feed lever").TransformPoint(BuildingModel.FeedHandle);
+                    feed=Quaternion.Inverse(house.rotation)*(handle-actor.Root.position);
+                    // Walk into reach before taking the bar in both hands.
+                    feeding=Abs(feed.x)<.09f && feed.z>.1f && feed.z<.47f;
+                    if(feeding)
+                    {
+                        weight=0;
+                        strike=InverseLerp(.2f,.41f,feed.z);
+                    }
+                }
                 bool bothHands=casting || w.Catch || w.Basket || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
@@ -566,15 +611,15 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
-                        load==trout ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
-                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold);
+                    var hold=feeding ? ResidentRig.Hold.Feed : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                        w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
+                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed);
                 }
-                var facing=actor.Positioned ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
+                var facing=actor.Positioned && !feeding ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                if(hammering) actor.Trestle.transform.localRotation=facing;
+                if(hammering) actor.Trestle.transform.localRotation=Quaternion.LookRotation(actor.Heading);
                 actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
@@ -583,7 +628,7 @@ namespace Hills
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;
                     float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
-                    if(hammering) pitch=Lerp(-30,90,strike*strike);
+                    if(hammering) pitch=Lerp(150,Lerp(-30,90,strike*strike),lift);
                     if(packed && tool==hammer)
                     {
                         // Hang the head from the moving belt, handle down behind the thigh.

@@ -448,6 +448,9 @@ namespace Hills
                 Block(0,1.44f,guide,.116f,.098f,.088f,Iron);
             }
             if(stage<4) return;
+            // The operator works the ratchet from the open apron, beside the blade.
+            Beam(new Vector3(.48f,.29f,-.15f),FeedPivot,.087f,Iron);
+            Block(.48f,.128f,-.5f,.14f,.256f,.123f,Bark);
             Block(0,1.557f,.04f,.105f,.084f,.755f,Heart);
             Block(0,1.338f,Centre+d,2*w,.122f,.095f,Bark);
             for(int i=-1;i<=1;i++)
@@ -936,6 +939,18 @@ namespace Hills
             for(int i=-5;i<=5;i++)
                 Board(new Vector3(.032f,i*.052f,0),new Vector3(.047f,.047f,.092f),Iron,Quaternion.Euler(0,0,45));
             return Join("Saw teeth");
+        }
+
+        internal static readonly Vector3 FeedPivot=new(.48f,.25f,-.5f);
+        internal static readonly Vector3 FeedHandle=Vector3.up*.39f;
+        internal Mesh FeedLever()
+        {
+            Log(Vector3.zero,FeedHandle,.027f,Iron,Slate);
+            Log(Vector3.left*.084f,Vector3.right*.084f,.052f,Slate,Ochre);
+            Log(FeedHandle+Vector3.left*.195f,FeedHandle+Vector3.right*.195f,.028f,Heart,Pine);
+            for(int side=-1;side<=1;side+=2)
+                Log(FeedHandle+Vector3.right*(.064f*side),FeedHandle+Vector3.right*(.161f*side),.032f,Bark,Ochre);
+            return Join("Log feed lever");
         }
 
         internal Mesh Treadle()

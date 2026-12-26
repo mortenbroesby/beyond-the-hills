@@ -7,7 +7,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         readonly Dictionary<(Kind,int,bool),Mesh> structures=new();
-        Mesh wheelMesh,bladeMesh,sailMesh,treadleMesh;
+        Mesh wheelMesh,feedMesh,bladeMesh,sailMesh,treadleMesh;
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
@@ -44,6 +44,8 @@ namespace Hills
                 int style=flourMill ? town.FrontierBank : town.MillBank(x,z,facing);
                 if(!flourMill)
                 {
+                    if(!feedMesh) feedMesh=Keep(new BuildingModel().FeedLever());
+                    Machine("Feed lever",feedMesh,BuildingModel.FeedPivot);
                     if(!bladeMesh) bladeMesh=Keep(new BuildingModel().Blade());
                     Machine("Blade",bladeMesh,new Vector3(0,.965f,.04f));
                 }
@@ -74,14 +76,16 @@ namespace Hills
             var key=(kind,stage,flourMill);
             if(!structures.TryGetValue(key,out var model))
             {
-                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage,flourMill));
+                var builder=new BuildingModel();
+                if(stage==2) builder.installation=new List<Vector2>();
+                model=Keep(kind==Kind.Fishery ? builder.FisherHut(stage) : builder.SiteModel(kind,stage,flourMill));
                 structures.Add(key,model);
             }
             return model;
         }
 
         // Two complementary planes keep the existing frame behind the new boards.
-        // Only unfinished, staffed sites need a second renderer. Use the same meshes
+        // Only sites with construction progress need a second renderer. Use the same meshes
         // as a completed stage so suspension and restore require no animation state.
         readonly List<(MeshRenderer current,MeshRenderer next,Bounds bounds)> assembly=new();
         static readonly int buildPlane=Shader.PropertyToID("_BuildPlane");
@@ -107,9 +111,11 @@ namespace Hills
             // Raise posts, fit siding across the frame, then shingle up to the ridge.
             bool across=site.Stage==2;
             float edge=across ? Lerp(bounds.min.x,bounds.max.x,fraction) :
-                Lerp(site.Stage==1 ? .24f : 0,bounds.max.y,fraction);
+                Lerp(site.Stage==1 ? .25f : 0,bounds.max.y+(site.Stage==1 ? .24f : 0),fraction);
             var plane=across ? new Vector4(1,0,0,-edge) : new Vector4(0,1,0,-edge);
             current.GetPropertyBlock(props);
+            // The frame already contains its own foundation.
+            current.enabled=site.Stage!=1;
             props.SetVector(buildPlane,plane);
             current.SetPropertyBlock(props);
             props.SetVector(buildPlane,-plane);

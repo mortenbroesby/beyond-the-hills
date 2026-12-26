@@ -140,19 +140,35 @@ namespace Hills
         internal Mesh Square()
         {
             // Stagger the paving and leave a clear path between the benches.
-            for(int row=0;row<4;row++)
-                for(int x=-3;x<=3;x++)
-                    Block(x*.46f+(row%2==0 ? .08f : -.08f),.012f,-.89f-row*.28f,
-                        .448f,.036f,.27f,Weather(Dye(0xa19784)));
+            for(int row=0;row<10;row++)
+                for(int x=-2;x<=2;x++)
+                    Block(x*.54f+(row%2==0 ? .08f : -.08f),.012f,1.26f-row*.28f,
+                        .528f,.036f,.27f,Weather(Dye(0xa19784)));
             for(int side=-1;side<=1;side+=2)
             {
-                float x=side*1.48f;
+                float x=side*1.17f;
                 for(int end=-1;end<=1;end+=2)
-                    Block(x,.13f,-1.34f+end*.28f,.22f,.24f,.09f,Bark);
-                Block(x,.27f,-1.34f,.29f,.07f,.88f,Pine);
+                    Block(x,.13f,end*.28f,.22f,.24f,.09f,Bark);
+                Block(x,.27f,0,.29f,.07f,.88f,Pine);
                 for(int end=-1;end<=1;end+=2)
-                    Block(x+side*.12f,.4f,-1.34f+end*.35f,.051f,.34f,.066f,Bark);
-                Block(x+side*.12f,.54f,-1.34f,.055f,.13f,.87f,Red);
+                    Block(x+side*.12f,.4f,end*.35f,.051f,.34f,.066f,Bark);
+                Block(x+side*.12f,.54f,0,.055f,.13f,.87f,Red);
+            }
+            // The common notice board faces the benches. Keep the centre walkable.
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(.43f*side,.49f,1.14f,.079f,.98f,.078f,Bark);
+                Board(new Vector3(0,1.02f,1.14f+side*.093f),new Vector3(1.15f,.05f,.24f),
+                    Red,Quaternion.Euler(side*24,0,0));
+            }
+            for(int row=0;row<4;row++) Block(0,.49f+.126f*row,1.14f,.83f,.121f,.045f,Weather(Pine));
+            for(int i=-1;i<=1;i++)
+            {
+                float y=i==0 ? .73f : .65f;
+                Board(new Vector3(i*.22f,y,1.107f),new Vector3(.171f,.22f,.01f),Trim,Quaternion.Euler(0,0,7*i));
+                Block(i*.22f,y+.077f,1.095f,.035f,.035f,.016f,Red);
+                for(int line=0;line<3;line++)
+                    Block(i*.22f,y-.03f*line,1.097f,.1f-.015f*line,.009f,.009f,Bark);
             }
             return Join("Village square");
         }

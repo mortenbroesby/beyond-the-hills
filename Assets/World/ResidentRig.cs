@@ -17,9 +17,9 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber }
+        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -27,6 +27,7 @@ namespace Hills
         const int Head=(int)Bone.Head;
         readonly Traveller traveller;
         readonly float stature, waist, shoulders;
+        internal float Stature => stature;
         readonly Vector3 headScale;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
@@ -77,10 +78,10 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -132,6 +133,7 @@ namespace Hills
                         : new Vector3(s*.174f,cargo==Good.Plank ? -.056f : -.098f,0);
                     hand=handle+LoadRotation*support/stature;
                 }
+                if(hold==Hold.Feed) hand=(feed+Vector3.right*(s*.114f))/stature;
                 if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
@@ -153,7 +155,7 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(cradle || building || hold==Hold.Cart)
+                if(cradle || building || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;

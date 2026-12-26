@@ -45,7 +45,7 @@ namespace Hills
                 return;
             }
             var order = NextOrder();
-            if (order.Ready && Place(order.Project,order.X,order.Z))
+            if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {
                 PlanningRound++;
                 if(order.Project==Kind.Farm) Sites[Sites.Count-1].MayorField=true;
@@ -101,8 +101,20 @@ namespace Hills
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
         }
 
-        bool ClearForSteward(Kind kind, int x, int z) =>
-            (!HasTarget || !Yard(x,z,kind).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z);
+        // The wider mill setback makes the entrance matter. Turn the mill
+        // towards the hall to shorten the plank delivery route.
+        int StewardFacing(Kind kind,int x,int z)
+        {
+            if(kind!=Kind.Sawmill) return 0;
+            int dx=x-HallX, dz=z-HallZ;
+            return Math.Abs(dx)>Math.Abs(dz) ? (dx>0 ? 1 : 3) : (dz>0 ? 2 : 0);
+        }
+
+        bool ClearForSteward(Kind kind,int x,int z)
+        {
+            int facing=StewardFacing(kind,x,z);
+            return (!HasTarget || !Yard(x,z,kind,facing).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z,facing);
+        }
     }
 
     // Home reviews and construction use the same deterministic tie breaker.
@@ -278,6 +290,8 @@ namespace Hills
                             shortfall=Math.Max(shortfall,preferred-distance);
                         }
                         int cost=ring+gapCost*shortfall;
+                        // Prefer a straight delivery run over a corner of the same ring.
+                        if(kind==Kind.Sawmill) cost+=Math.Min(Math.Abs(dx),Math.Abs(dz));
                         if(cost>bestCost) continue;
                         // A cottage four tiles from the hall costs 4 + 2×3.
                         // Let it beat an exposed site at six, keeping a tile of garden.

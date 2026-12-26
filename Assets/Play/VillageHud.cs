@@ -179,7 +179,8 @@ namespace Hills
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&
                 !town.LevelYard(target.Value.x,target.Value.y,blueprint,planFacing);
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y,blueprint,planFacing);
-            Label(x+66,y-80,294,29,blockedAccess ? "Keep a path to the hall" : bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
+            bool closeMill=blueprint==Kind.Sawmill && target.HasValue && town.TooCloseToHall(target.Value.x,target.Value.y,planFacing);
+            Label(x+66,y-80,294,29,closeMill ? "Leave 3 tiles from the hall" : blockedAccess ? "Keep a path to the hall" : bridge ? "Leave one tile by the bridge" : slope ? "Slope · Choose level ground" :
                 BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm ? 15 : 17,true,Gold);
             var budget=town.Projects(blueprint);
             string cost=budget.Proposal.ToString();

@@ -1255,7 +1255,7 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        int workFinish;
+        int workFinish,verifiedSwings;
         bool sawLoad,sawStrike;
         ProofAction CheckWorkerMotion(int step)
         {
@@ -1273,18 +1273,24 @@ namespace Hills
                     if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
                     if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
                     x=w.FootX; z=w.FootZ;
-                    if(step%24==0) Debug.Log($"WORK {step} {x} {z} {w.Task} {w.Cargo} {site.Progress}");
+                    if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
+                    {
+                        if(Screen.width!=640) world.Turn(1);
+                        world.VerifyStrike(w);
+                        verifiedSwings++;
+                    }
                     break;
                 }
             if(site.Complete && workFinish==0) workFinish=step;
             if(step==719 || workFinish>0 && step>workFinish+12)
             {
-                if(!site.Complete || !sawLoad || !sawStrike) throw new Exception("Incomplete work replay");
+                if(!site.Complete || !sawLoad || !sawStrike || verifiedSwings<4) throw new Exception("Incomplete work replay");
                 return ProofAction.Finish;
             }
             world.Focus(x,z);
-            world.Size=1.38f;
-            Shot($"Work{step:000}");
+            bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
+            world.Size=movie ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
+            if(movie || step%15==0) Shot($"Work{step:000}");
             return ProofAction.Hold;
         }
 
@@ -1669,7 +1675,7 @@ namespace Hills
                     Advance(18);
                     if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
-                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,1,0))
+                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,3,0))
                         throw new Exception("Order timber workshops");
                     Advance(230);
                     if(town.Available(Good.Plank)<1 || !Save()) throw new Exception("Timber delivery");
@@ -1988,7 +1994,7 @@ namespace Hills
                         if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                         if(kind==Kind.Farm) town.Sites[site].MayorField=true;
                     }
-                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,4);
+                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,7);
                     Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
                     Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                     Advance(.5f);

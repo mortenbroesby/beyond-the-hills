@@ -537,6 +537,9 @@ namespace Hills
                 }
                 cranks[i]=phase;
                 float stroke=Sin(phase*2*PI);
+                // One controlled feed stroke per second, independent of blade gearing.
+                var lever=house.Find("Feed lever");
+                if(lever) lever.localRotation=Quaternion.Euler(14*Sin(clock*2*PI),0,0);
                 blade.localPosition=new Vector3(0,.965f+.123f*stroke,.04f);
                 if(!wheel && speed<=1) house.Find("Treadle").localRotation=Quaternion.Euler(12*stroke,0,0);
             }
@@ -546,6 +549,7 @@ namespace Hills
         {
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
+            ShowSquare();
             VisibleMotors=0;
             while (houses.Count>town.Sites.Count)
             {
@@ -570,8 +574,6 @@ namespace Hills
                     key|=1<<5;
                     VisibleMotors++;
                 }
-                if(i==0 && town.SquareOpen) key|=1<<25;
-                if(i==0 && town.VisitorWaiting) key|=(town.WaitingFace+1)<<26;
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;

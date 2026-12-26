@@ -38,7 +38,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     BeginVillageProof();
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1) ||
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1) ||
                         !town.Place(Kind.Quarry,3,1)) throw new Exception("Copper workshop plots");
                     for(int i=0;i<2000 && !town.Sites[3].Complete;i++) Advance(.05f);
                     SelectSite(3,true);
@@ -344,7 +344,7 @@ namespace Hills
                 case 4:
                     BeginVillageProof();
                     SeedStudy(Study.Handcarts);
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
                         throw new Exception("Timber yards");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
                     town.Sites[1].Forester=false;

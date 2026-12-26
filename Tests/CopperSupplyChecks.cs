@@ -72,7 +72,7 @@ static class CopperSupplyChecks
         Check(founded.SettleHere(false),"Found the first village");
         founded.ReleaseControl();
         Wait(founded,()=>founded.HallReady);
-        Check(founded.Place(Kind.Woodcutter,-17,0) && founded.Place(Kind.Sawmill,-7,0),"Timber near the new hall");
+        Check(founded.Place(Kind.Woodcutter,-17,0) && founded.Place(Kind.Sawmill,-5,0),"Timber near the new hall");
         Wait(founded,()=>founded.SparePlanks>=2 && founded.Sites[2].Complete);
         Check(founded.Place(Kind.Quarry,-12,-5),"Founders place quarry");
         founded.Prioritize(3);

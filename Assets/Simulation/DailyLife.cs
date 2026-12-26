@@ -393,6 +393,10 @@ namespace Hills
         public string Phase => DayTick < 80*20 ? "Morning" : DayTick < 120*20 ? "Midday" :
             DayTick < NightTick ? "Evening" : "Night";
         public bool SquareOpen;
+        public int SquareX, SquareZ;
+        public bool InSquare(int x,int z) => SquareOpen && InParcel(x,z,SquareX,SquareZ);
+        public bool AtSquare => SquareOpen && GuidingHero && CanArrangePack &&
+            BuildingDistanceSquared(SquareX,SquareZ)<=BuildingReachSquared;
         public int WaitingFace=-1;
         public bool VisitorWaiting => WaitingFace>=0;
 
@@ -414,11 +418,29 @@ namespace Hills
             return -1;
         }
 
-        public bool BuildSquare()
+        bool SquareGround(int x,int z,bool restoring)
         {
-            if(SquareOpen || !HallReady || SparePlanks<1 || !Take(Good.Plank,1)) return false;
+            if(!HallReady || !YardInBounds(x,z) || AcrossRiver(x,z) || NearBridge(x,z) || !LevelYard(x,z)) return false;
+            var yard=Yard(x,z);
+            if(Occupied(yard,null,ignoreSquare:restoring)) return false;
+            foreach(var place in Places)
+                if(yard.Overlaps(StepArea(place.X,place.Z))) return false;
+            for(int j=z-1;j<=z+1;j++)
+                for(int i=x-1;i<=x+1;i++)
+                    if(!Known(i,j) || !restoring && Claimed(i,j)) return false;
+            return TravelTime(HomeX,HomeZ,x,z)>=0;
+        }
+
+        public bool CanBuildSquare(int x,int z) => !SquareOpen && SparePlanks>0 && SquareGround(x,z,false);
+
+        public bool BuildSquare(int x,int z)
+        {
+            if(!CanBuildSquare(x,z) || !Take(Good.Plank,1)) return false;
             Today.Consume(Good.Plank);
+            SquareX=x;
+            SquareZ=z;
             SquareOpen=true;
+            MapRevision++;
             return true;
         }
 
@@ -496,27 +518,28 @@ namespace Hills
         {
             if(!SquareOpen || !InRoster(WaitingFace) || Villagers>=Capacity ||
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
-                (inPerson && (!GuidingHero || !AtDoor(Sites[0])))) return false;
-            JoinVillage(WaitingFace);
+                (inPerson && !AtSquare)) return false;
+            JoinVillage(WaitingFace,atSquare:true);
             WaitingFace=-1;
             return true;
         }
 
-        void JoinVillage(int face,MealRecord meals=default)
+        void JoinVillage(int face,MealRecord meals=default,bool atSquare=false)
         {
             int index=Adults;
-            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=HomeX, Z=HomeZ };
+            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=atSquare ? SquareX : HomeX, Z=atSquare ? SquareZ : HomeZ };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
             FillHomes();
             int home=Sites.IndexOf(HomeOf(guest));
             if(home>=0 && DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
+            else if(atSquare) guest.GoHome();
         }
 
         public bool ValidSquare()
         {
-            if(SquareOpen && !HallReady) return false;
+            if(SquareOpen ? !SquareGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
             if(!ValidFamilies(ref claimed)) return false;
@@ -706,18 +729,26 @@ namespace Hills
                 idle++;
                 if (guest==null) guest=w;
             }
-            // First break at 24 seconds, before the first house visit can occupy the pair.
-            if(SquareOpen && idle>=4 && visiting==0 && DayTick%(4*interval)==2*interval && DayTick+FullRest<SupperTick)
+            // Leave enough time for both walks and a complete visit before supper.
+            bool TimeForSquare()
             {
-                // Idle neighbours are already at the hall. Rotate the invitation.
+                int walk=Route(Cell(HomeX,HomeZ),Cell(SquareX,SquareZ),null);
+                return walk>=0 && DayTick+FullRest+2*walk<SupperTick;
+            }
+            // First break at 24 seconds, before the first house visit can occupy the pair.
+            if(SquareOpen && idle>=4 && visiting==0 && DayTick%(4*interval)==2*interval &&
+                TimeForSquare())
+            {
+                // Rotate the invitation and walk from the hall to the chosen gathering place.
                 int seats=2;
                 for(int i=0;i<Workers.Count;i++)
                 {
                     var w=Workers[(i+turn)%Workers.Count];
                     if(!AvailableForVisit(w)) continue;
                     w.Task=Work.Square;
+                    w.Revision=-1;
                     w.Timer=FullRest;
-                    w.Status=VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                    w.Status="Walking to the square";
                     if(--seats==0) break;
                 }
                 return;

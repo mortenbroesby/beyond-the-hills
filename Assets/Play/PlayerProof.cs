@@ -111,7 +111,7 @@ namespace Hills
             if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
             Send(GestureType.ScrollWheel,first.center,100);
             var last=BuildCard(Projects.Length-1,area.width);
-            if(last.yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
+            if(BuildCard(BuildCount-1,area.width).yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
             Send(GestureType.MouseDown,last.center);
             Send(GestureType.MouseUp,last.center);
             if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
@@ -1426,7 +1426,7 @@ namespace Hills
                     town.SetStock(Good.Stone,0);
                     town.SetStock(Good.Plank,10);
                     town.SetStock(Good.Log,0);
-                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-5))
+                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-6))
                         throw new Exception("Place workshops");
                     Advance(60);
                     OpenKnowledge();
@@ -2098,17 +2098,17 @@ namespace Hills
                     break;
                 case 2:
                     town.SetStock(Good.Log,1);
-                    ProofPlot(Kind.Sawmill,4,4);
-                    if(town.SawTicks(4,4)!=60) throw new Exception("Wrong machine");
+                    ProofPlot(Kind.Sawmill,4,-7);
+                    if(town.SawTicks(4,-7)!=60) throw new Exception("Wrong machine");
                     Shot("Wheel");
                     break;
                 case 3:
                     ExecuteMap(MapCommand.RotatePlan,0);
-                    if(town.LogDistance(4,4,planFacing).distance!=6) throw new Exception("Turn toward hall");
+                    if(town.LogDistance(4,-7,planFacing).distance!=11) throw new Exception("Turn toward hall");
                     Shot("Turn");
                     break;
                 case 4:
-                    ProofPlot(Kind.Sawmill,-5,0);
+                    ProofPlot(Kind.Sawmill,-7,0);
                     Shot("Treadle");
                     break;
                 case 5:
@@ -2329,6 +2329,7 @@ namespace Hills
                 "household" => (0,12),
                 "families" => (0,12),
                 "childhood" => (0,11),
+                "place-square" => (0,6),
                 "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
@@ -2342,6 +2343,7 @@ namespace Hills
                 "runa-pace" => (0,6),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),
+                "saw-feed" => (0,66),
                 "trout" => (0,400),
                 "worker-motion" => (0,720),
                 "quick-village" => (0,4),
@@ -2509,6 +2511,7 @@ namespace Hills
                     "household" => CheckHousehold(frame),
                     "families" => CheckFamilies(frame),
                     "childhood" => CheckChildhood(frame),
+                    "place-square" => CheckSquarePlacement(frame),
                     "square" => CheckSquare(frame),
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
@@ -2522,6 +2525,7 @@ namespace Hills
                     "runa-pace" => CheckRunaPace(frame),
                     "camp-flames" => CheckCampFlames(frame),
                     "runa-stride" => CheckRunaStride(frame),
+                    "saw-feed" => CheckSawFeed(frame),
                     "trout" => CheckTrout(frame),
                     "worker-motion" => CheckWorkerMotion(frame),
                     "quick-village" => CheckVillageStart(frame,true),

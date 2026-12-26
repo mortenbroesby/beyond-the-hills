@@ -18,7 +18,7 @@ static class FamilyChecks
             {
                 if(t.HallReady)
                 {
-                    if(!t.SquareOpen) t.BuildSquare();
+                    if(!t.SquareOpen) GrowthChecks.PlaceSquare(t);
                     t.WelcomeVisitor(false);
                     if(t.Villagers<12) GrowthChecks.Build(t,12);
                     else if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
@@ -137,7 +137,7 @@ static class FamilyChecks
         t.SetPlanning(false);
         t.Trees.Clear();
         t.PackedSupper=false;
-        Check(t.BuildSquare(),"Family square");
+        Check(GrowthChecks.PlaceSquare(t),"Family square");
         foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             t.RegisterSite(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();

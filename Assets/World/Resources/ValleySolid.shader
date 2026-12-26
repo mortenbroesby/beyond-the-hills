@@ -21,11 +21,14 @@ Shader "Valley/Solid" {
     float2 root:TEXCOORD2;
     float3 offset:TEXCOORD3;
     float3 bed:TEXCOORD4;
+    float visible:TEXCOORD5;
  };
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     o.localPos=v.vertex.xyz;
+    o.visible=dot(_BuildPlane,v.vertex);
+    if(_BuildPlane.y<0 && v.texcoord1.x>0) o.visible=_BuildPlane.w-v.texcoord1.x;
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.offset=mul((float3x3)UNITY_MATRIX_V,world-_Resident.xyz);
     o.bed=mul((float3x3)UNITY_MATRIX_V,world-_FieldSpot.xyz);
@@ -42,7 +45,7 @@ Shader "Valley/Solid" {
     sight.y+=_Inn*.30*smoothstep(.35,.68,sight.y);
     openView(i.position.xy,sight,i.bed,_Hall);
     // Screen-door transparency keeps the preview depth-tested against the terrain.
-    clip(dot(_BuildPlane,float4(i.localPos,1)));
+    clip(i.visible);
     if(_HallPlan>.5) clip(frac(dot(floor(i.position.xy),float2(.5,.25)))-.2);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
@@ -118,8 +121,9 @@ Shader "Valley/Solid" {
  float4 _Origin, _BuildPlane;
  float4 _Sun;
  float _PivotHeight;
- float4 project(appdata_base v,out float visible:TEXCOORD0):SV_POSITION {
+ float4 project(appdata_full v,out float visible:TEXCOORD0):SV_POSITION {
     visible=dot(_BuildPlane,v.vertex);
+    if(_BuildPlane.y<0 && v.texcoord1.x>0) visible=_BuildPlane.w-v.texcoord1.x;
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
     float ground=unity_ObjectToWorld._m13-_PivotHeight;
     world.xz+=float2(.72,.28)*(world.y-ground)*_Sun.y*1.65;
