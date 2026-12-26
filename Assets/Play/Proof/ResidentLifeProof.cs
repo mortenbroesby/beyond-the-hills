@@ -759,6 +759,7 @@ namespace Hills
                     if(!valley.BuildBridge(valley.SuggestBridge())) throw new Exception("Bridge");
                     for(int i=0;i<240 && valley.Beds==20;i++) valley.Tick(1);
                     valley.SetStock(Good.Bread,20);
+                    valley.SetStock(Good.Flour,1); // Supply the ordered batch independently of the mill shift.
                     StartValley(null,valley);
                     SelectSite(0,true);
                     PressOrder(MapCommand.ReviewGuest);
