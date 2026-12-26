@@ -5,6 +5,112 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        // Project the same horizontal distances used by PoleGrid onto the terrain.
+        sealed class ReachGuide : UnityEngine.UIElements.VisualElement
+        {
+            readonly Vector2[] rim=new Vector2[48];
+            Color stroke;
+            public ReachGuide()
+            {
+                generateVisualContent+=context=>
+                {
+                    var p=context.painter2D;
+                    p.BeginPath();
+                    p.MoveTo(rim[0]);
+                    for(int i=1;i<rim.Length;i++) p.LineTo(rim[i]);
+                    p.ClosePath();
+                    p.fillColor=new Color(stroke.r,stroke.g,stroke.b,.045f);
+                    p.Fill();
+                    p.strokeColor=stroke;
+                    p.lineWidth=2;
+                    p.Stroke();
+                };
+                style.overflow=UnityEngine.UIElements.Overflow.Hidden;
+            }
+
+            public void Project(ValleyGame game,Pole post,int radius,Color colour)
+            {
+                stroke=colour;
+                for(int i=0;i<rim.Length;i++)
+                {
+                    float angle=2*PI*i/rim.Length;
+                    var point=game.world.Ground(post.X+radius*Cos(angle),post.Z+radius*Sin(angle));
+                    rim[i]=game.HudPoint(game.world.View.WorldToScreenPoint(point))-new Vector2(0,68);
+                }
+                MarkDirtyRepaint();
+            }
+        }
+
+        string GridReading(PoleGrid grid,Pole p)
+        {
+            int root=grid.GroupAt(p.X,p.Z),number=0;
+            if(root<0) return "Off grid";
+            for(int i=0;i<=root;i++)
+            {
+                var post=grid.Poles[i];
+                if(grid.GroupAt(post.X,post.Z)==i) number++;
+            }
+            var flow=town.PowerAt(p.X,p.Z);
+            return $"Grid {number} now · Supply {flow.Generation} · Demand {flow.Demand} · Unmet {flow.Demand-flow.Used}";
+        }
+
+        void PowerReach(float x,float top,Pole? proposal,bool posts)
+        {
+            var grid=town.PowerGrid();
+            Color teal=new Color32(102,226,217,208);
+            void Ring(Pole p,int radius,Color colour)
+            {
+                var centre=world.Centre;
+                if(Abs(centre.x-p.X)>radius+world.Size*(Aspect+2)+8 ||
+                    Abs(centre.y-p.Z)>radius+world.Size*(Aspect+2)+8) return;
+                Visual<ReachGuide>(new Rect(0,68,W,H-68)).Project(this,p,radius,colour);
+            }
+            Pole? source=null;
+            bool joining=false;
+            int group=-1;
+            if(proposal is Pole cell)
+            {
+                if(!posts) source=grid.Nearest(cell.X,cell.Z);
+                else if(town.HasPole(cell.X,cell.Z)) source=cell;
+                else
+                {
+                    foreach(var p in grid.Poles)
+                    {
+                        int dx=p.X-cell.X,dz=p.Z-cell.Z;
+                        if(dx*dx+dz*dz>Town.PoleRange*Town.PoleRange) continue;
+                        int next=grid.GroupAt(p.X,p.Z);
+                        if(group>=0 && next!=group) { joining=true; break; }
+                        group=next;
+                        source=p;
+                    }
+                }
+            }
+            foreach(var p in grid.Poles)
+            {
+                bool linked=source is Pole near && p.X==near.X && p.Z==near.Z;
+                if(posts && proposal.HasValue) continue;
+                Ring(p,posts ? Town.PoleRange : Town.LeadRange,linked ? Gold : teal);
+            }
+            if(posts && proposal is Pole selected)
+            {
+                Ring(selected,Town.PoleRange,Gold);
+                Ring(selected,Town.LeadRange,teal);
+            }
+            string reading=joining ? "Would join grids · See Networks for live totals" :
+                source is Pole lead ? GridReading(grid,lead) :
+                proposal.HasValue ? posts ? "New grid · No other poles in reach" : "Off grid · No pole in reach" :
+                posts ? $"Pole span {Town.PoleRange} tiles · Device reach {Town.LeadRange} tiles" :
+                $"Device reach {Town.LeadRange} tiles · Select a location";
+            bool legend=posts && proposal.HasValue;
+            HudPanel(x,top-(legend ? 62 : 39),370,legend ? 59 : 36);
+            if(legend)
+            {
+                Label(x+5,top-61,180,25,$"Pole span · {Town.PoleRange} tiles",14,true,Gold);
+                Label(x+185,top-61,180,25,$"Device · {Town.LeadRange} tiles",14,true,teal);
+            }
+            Label(x+3,top-39,364,36,reading,15,true,Cream);
+        }
+
         void PoleMode()
         {
             Map();
@@ -55,6 +161,7 @@ namespace Hills
             }
             else world.HideGarden();
             world.ShowPoles(change,issue==null);
+            PowerReach(x,y-101,change,true);
             Card(x,y-101,370,158);
             string stock=$"Spare planks {town.SparePlanks}   ·   Wire {town.Wire}";
             string summary=$"Poles {after.Poles.Count}   ·   Grids {after.Groups}   ·   Mills linked {after.Leads.Count}";

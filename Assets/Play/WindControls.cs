@@ -146,7 +146,7 @@ namespace Hills
                 LineItem(1,"Demand",power.Demand.ToString());
                 LineItem(2,"In use",power.Used.ToString());
                 LineItem(3,"Power-hours",$"{(float)store.Stored/Town.PowerHour:0.#}");
-                Label(x,y+261,width,46,power.Used<power.Demand ? "Demand exceeds delivered power" :
+                Label(x,y+261,width,46,power.Used<power.Demand ? $"Unmet demand · {power.Demand-power.Used}" :
                     power.Demand==0 ? "No active demand" : "Demand met",16,true);
                 if(grid.Groups>1 && Button(x+6,y+315,width-12,"Next network")) gridIndex=(gridIndex+1)%grid.Groups;
                 return;
@@ -181,6 +181,7 @@ namespace Hills
             }
             else world.HideGarden();
             world.ShowTurbine(change,issue==null);
+            PowerReach(x,y-101,change,false);
             Card(x,y-101,370,158);
             Label(x+6,y-97,358,30,(remove ? "Recover" : "Wind")+" · 3 planks + 1 gear + 2 wire",18,true,Gold);
             Label(x+6,y-68,358,28,issue ?? hint,16,true);

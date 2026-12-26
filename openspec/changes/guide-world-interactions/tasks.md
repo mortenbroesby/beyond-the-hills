@@ -4,7 +4,7 @@
 - [x] 3a. Check the anchored stick at rest, drag and release before and after founding with the horizontal meter under the clock.
 - [x] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
 - [x] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
-- [ ] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
+- [x] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
 - [ ] 7. Check the integrated public start through independent living and early founding. Verify first harvest with hints off, phone portrait and landscape, compact and desktop, mouse and touch layouts, saved and foreign builds, and review actual captures. Record usability limits.
 - [ ] 8. Verify simulation, strict specs, coverage, current-head CI and review per increment. Record merged PRs and evidence, confirm remote main and clean worktrees, and present the integrated result for review.
 
@@ -86,6 +86,24 @@ The tray sits on the bottom edge in portrait and bottom right on wider maps. Bro
 
 Build with ValleyBuild.Mac and run planning at the four sizes, then toolbar, studies, fields, population, orientation, rivercraft and housing in both phone orientations. The catalogue test drags without selecting, follows a locked Warehouse to Sawing and returns at the same offset. Run strict OpenSpec and cumulative coverage. These are scripted windows. No hardware phone, browser, player recognition or colour-vision acceptance is implied.
 
-- [ ] 6a. Check pole and device reach, two distinct live networks, local shortage, disconnected ground, preview cancellation and removal of guides before returning to the map.
+- [x] 6a. Check pole and device reach, two distinct live networks, local shortage, disconnected ground, preview cancellation and removal of guides before returning to the map.
 
-- [ ] 7a. Replay the opening recovery sequence as its own scenario, then verify the four-bearing resident harvest with hints off and the integrated map tools.
+- [x] 7a. Replay the opening recovery sequence as its own scenario, then verify the four-bearing resident harvest with hints off and the integrated map tools.
+
+
+### Power planning
+
+The Build tray and illustrated study paths merged at [bf65298](https://github.com/mortenbroesby/beyond-the-hills/pull/258). The overlay projects the existing grid distances onto the map. A pole preview distinguishes the eight-tile span and six-tile device radius. For devices, gold highlights the chosen pole, teal shows other reach and the existing 3D cables preview actual connections. The attached reading uses the current grid before placement. A proposed join does not combine live totals.
+
+| Mac window | Live supply | Unserved load | No connection |
+| --- | --- | --- | --- |
+| 390x844 | [Supply](../../../captures/HybridFjord/Power/390x844Supply.png) | [Shortage](../../../captures/HybridFjord/Power/390x844Shortage.png) | [OffGrid](../../../captures/HybridFjord/Power/390x844OffGrid.png) |
+| 844x390 | [Supply](../../../captures/HybridFjord/Power/844x390Supply.png) | [Shortage](../../../captures/HybridFjord/Power/844x390Shortage.png) | [OffGrid](../../../captures/HybridFjord/Power/844x390OffGrid.png) |
+| 360x640 | [Supply](../../../captures/HybridFjord/Power/360x640Supply.png) | [Shortage](../../../captures/HybridFjord/Power/360x640Shortage.png) | [OffGrid](../../../captures/HybridFjord/Power/360x640OffGrid.png) |
+| 1440x900 | [Supply](../../../captures/HybridFjord/Power/1440x900Supply.png) | [Shortage](../../../captures/HybridFjord/Power/1440x900Shortage.png) | [OffGrid](../../../captures/HybridFjord/Power/1440x900OffGrid.png) |
+
+Compare the post [SpanPreview](../../../captures/HybridFjord/Power/390x844SpanPreview.png) with the map after cancelling a device [Clear](../../../captures/HybridFjord/Power/390x844Clear.png).
+
+The power-view fixture puts a log in a factory on the second line. One line produces 20 and the other has zero supply and 10 unmet. Moving a battery preview changes the local reading. Cancelling leaves the original machines, poles and planks and removes the guide layer. Run power-view in the four windows plus power-poles, wind-power and utility-yards in both orientations. No power rules, scheduling or simulation edits. Physical touch, browser rendering and large-network performance remain unverified.
+
+The recovery scenario rejected the foreign build and recovered the current checkpoint and backup at 390×844 and 844×390. In the residents scenario all four bearings passed direct gathering, steering interruption without seed loss, planting and first harvest with lessons off in both windows. These use the existing settlement fixtures. The separate meadow and targets proofs exercise the public Runa journey. Tests, SimulationProperties and all five VillageLab checks passed.
