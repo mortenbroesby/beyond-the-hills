@@ -46,7 +46,8 @@ namespace Hills
                 case 7:
                     Press("Power poles");
                     if(tool!=Tool.Poles) throw new Exception("Pole tool");
-                    FrameWorkshop((nearPost.X+farPost.X)*.5f,(nearPost.Z+farPost.Z)*.5f,4.7f);
+                    var mill=town.Sites[2];
+                    FrameWorkshop((mill.X+farPost.X)*.5f,(mill.Z+farPost.Z)*.5f,narrow ? 5.2f : 4.7f);
                     Select(nearPost);
                     if(world.VisiblePoleSpans!=1 || town.Wire!=4) throw new Exception("Mill preview");
                     Press("Cancel");
@@ -91,7 +92,7 @@ namespace Hills
                 case 13:
                 case 14:
                     world.Turn(1,true);
-                    FrameWorkshop(nearPost.X,nearPost.Z,3.3f);
+                    FrameWorkshop(nearPost.X,nearPost.Z,4.4f);
                     Check(2,2);
                     Shot("PoleView"+(step-10));
                     break;
@@ -103,6 +104,7 @@ namespace Hills
 
         void ChoosePolePair(Site mill)
         {
+            int best=int.MaxValue;
             for(int z=-3;z<=3;z++)
             for(int x=-3;x<=3;x++)
             {
@@ -112,12 +114,14 @@ namespace Hills
                 for(int dx=-4;dx<=4;dx++)
                 {
                     if((x+dx)*(x+dx)+(z+dz)*(z+dz)<=36 || !town.PoleGround(px+dx,pz+dz)) continue;
+                    int score=(px+dx)*(px+dx)+(pz+dz)*(pz+dz)+dx*dx+dz*dz;
+                    if(score>=best) continue;
+                    best=score;
                     nearPost=new Pole(px,pz);
                     farPost=new Pole(px+dx,pz+dz);
-                    return;
                 }
             }
-            throw new Exception("No clear mill leads");
+            if(best==int.MaxValue) throw new Exception("No clear mill leads");
         }
     }
 }
