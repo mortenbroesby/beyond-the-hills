@@ -12,6 +12,8 @@ static class MillGroundChecks
     {
         var t=Town.NewJourney(17);
         int x=t.MillX,z=t.MillZ,px=t.PartX,pz=t.PartZ;
+        Check(Math.Abs(z)>=13 && t.LevelYard(x,z) && t.Known(x,z+1) && Math.Abs(pz-z)>=5,
+            "Give the mill a separate reach of bank away from arrival and the hub");
         Check(t.FrontierBank==1 && t.Known(x,z) && t.Known(px,pz) && t.Bank(px+1,pz) &&
             t.ValidMillGround() && t.Sites.Count==0,"A real west-bank mill and a visible shore, independent of Runa");
         Check(t.MoveTo(x,z)!="" && t.TravelTime(0,1,x,z)<0 && t.MoveTo(x,z+1)=="","Walk to the mill door only");
@@ -48,6 +50,8 @@ static class MillGroundChecks
             "Recovering the part releases only its bank");
 
         var ordinary=Town.NewValley(17,Valley.Meadow,Difficulty.Easy);
+        // Beyond the ordinary start’s 13-tile sight line, check the bank after discovery.
+        Array.Fill(ordinary.Discovered,-1);
         Check(ordinary.ValidMillGround() && ordinary.TravelTime(0,1,x,z)>0 &&
             ordinary.CanPlace(Kind.Farm,x,z) && ordinary.BridgeSiteIssue(z)==null,
             "The same bank remains available for an ordinary village");

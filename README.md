@@ -94,11 +94,13 @@ Open **Journal → Runa’s day** to check health and coins, eat voluntarily or 
 
 ### The miller’s return
 
-[The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [Upstream](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)
+[The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [The lost hub](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)
+
+Tap a building on the map to inspect it. In River Meadow, [Nils’s turf cottage](captures/MillStory/Cottage.png) stands farther north along the west bank. Tap its [roof or millstone](captures/MillStory/InspectMill.png) before repair, or the wheel afterwards. Choosing **Walk to the mill** starts the trip. Tapping the [trading post](captures/MillStory/WidePost.png) as a solo traveller lets you visit Signe. The cabin and ruins can be inspected before founding. Their exploration actions are available in resident play after founding.
 
 As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Journal → Mill story** on the trail or in the village. You can leave the story at any point to build your own home.
 
-1. Deliver the letter to Nils. Follow the river and lift the wheel hub from the bank. Walking there leaves it untouched.
+1. Deliver the letter to Nils. Follow the bank south and lift the wheel hub from the bank. Walking there leaves it untouched.
 2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
 3. Pick up Nils’s first sack of flour and visit Signe to tell her the news. Either can wait.
 4. With a completed hall, agree to mill grain at Nils’s door. At the hall, store your flour and pack one grain. Bring it to the mill and choose **Grind 1 grain**. After eight simulation seconds the sack is ready. It stays there until you have room for it. Bring it to the hall for your bakers.

@@ -60,6 +60,7 @@ namespace Hills
             if(panel==Panel.PersonalMeals) { TrailCard((W-370)/2); return; }
             if(panel==Panel.Knowledge) { KnowledgeMap(); return; }
             if(panel==Panel.Smoking) { SmokingPanel(); return; }
+            if(panel==Panel.Landmark) { LandmarkCard(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Chest) { PersonalChest(); return; }

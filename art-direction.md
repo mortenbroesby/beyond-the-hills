@@ -216,6 +216,8 @@ The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. 
 
 The [riverside sheet](Assets/Resources/Riverside.png) supplies riverbank details. The playable bridge, cottages and mill are solid models.
 
+Give [Nils’s cottage](captures/MillStory/Cottage.png) a turf roof, a closed front door and a millstone beside the step. The [repaired wheel](captures/MillStory/RunningMill.jpg) connects to the same cottage. Keep the open saw shed for village work.
+
 The [sawmill wheel](captures/Waterwheel.gif) turns between orders. The blade and inland treadle move only during plank processing. Check for an unobstructed view of the cross-braced axle supports from the river.
 
 The [windmill](captures/Nordic-Milling.jpg) has separate sails on a fixed hub. Turn the sails during flour production and hold them still with reduced motion. The work cart and construction supplies use the same material as the workshops.

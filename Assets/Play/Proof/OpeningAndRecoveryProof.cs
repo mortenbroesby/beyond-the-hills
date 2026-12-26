@@ -1087,6 +1087,126 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckBuildingTaps(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void Frame(int x,int z)
+            {
+                framingResident=false;
+                world.Focus(x,z);
+                world.Size=zoom=Mathf.Max(3,2/Aspect);
+                world.Refresh(0,true);
+            }
+            Vector2 Pixel(int x,int z,float h) =>
+                world.View.WorldToScreenPoint(world.Ground(x,z)+new Vector3(0,h,.45f));
+            void Expect(bool ok,string name)
+            {
+                if(!ok || town.HasTarget) throw new Exception($"Building tap {name}, bearing {world.Bearing}, {panel}, {trailPage}, site {site}");
+            }
+            switch(step)
+            {
+                case 3:
+                    Frame(town.MillX,town.MillZ);
+                    Shot("Cottage");
+                    break;
+                case 4:
+                    for(int i=0;i<4;i++)
+                    {
+                        world.Turn(1,true);
+                        Frame(town.InnX,town.InnZ);
+                        Pick(world.InnPixel);
+                        Expect(panel==Panel.Lantern && innPage==InnPage.Door,"Inn");
+                        Back();
+                        Frame(town.PostX,Town.PostZ);
+                        Pick(world.PostPixel);
+                        Expect(panel==Panel.Landmark && selectedPlace==ValleyWorld.MapPlace.Post,"Post");
+                        Back();
+                        Frame(town.MillX,town.MillZ);
+                        Pick(Pixel(town.MillX,town.MillZ,1.35f));
+                        Expect(trailPage==TrailPage.Mill && town.Mill==MillStage.Quiet,"Mill");
+                        if(i<3) Back();
+                    }
+                    Shot("InspectMill");
+                    break;
+                case 5:
+                    GuestAction("Walk to the mill");
+                    Advance(18);
+                    Expect(town.AtMill && town.Timber==1,"Visit without spending");
+                    Frame(town.PostX,Town.PostZ);
+                    Pick(world.PostPixel);
+                    Shot("InspectPost");
+                    break;
+                case 6:
+                    GuestAction("Walk to Signe");
+                    Advance(26);
+                    Frame(town.PostX,Town.PostZ);
+                    Pick(world.PostPixel);
+                    Expect(town.AtPost && trailPage==TrailPage.Neighbour,"Signe");
+                    Back();
+                    break;
+                case 7:
+                    Array.Fill(town.Discovered,-1);
+                    town.DiscoveryRevision++;
+                    foreach(var kind in new[]{Secret.Cabin,Secret.Ruins})
+                    {
+                        var clue=town.SecretAt(kind);
+                        Frame(clue.X,clue.Z);
+                        Pick(Pixel(clue.X,clue.Z,kind==Secret.Ruins ? 1.75f : 1));
+                        Expect(panel==Panel.Landmark && selectedPlace==ValleyWorld.MapPlace.Discovery && CurrentClue.Kind==kind,kind.ToString());
+                        Back();
+                    }
+                    break;
+                case 8:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginRunaProof(false);
+                    town.Trees.Clear();
+                    foreach(Kind kind in Enum.GetValues(typeof(Kind)))
+                    {
+                        if(kind==Kind.Hall) continue;
+                        int index=town.Sites.Count;
+                        town.RegisterSite(new Site { Kind=kind,Complete=true,X=-7-(index%5)*7,Z=index/5*7 });
+                    }
+                    Array.Fill(town.Discovered,-1);
+                    town.DiscoveryRevision++;
+                    world.Refresh(0,true);
+                    break;
+                case 9:
+                case 10:
+                    if(step==10) RequestVillage();
+                    for(int turn=0;turn<4;turn++)
+                    {
+                        world.Turn(1,true);
+                        for(int i=0;i<town.Sites.Count;i++)
+                        {
+                            var home=town.Sites[i];
+                            world.Focus(home.X,home.Z);
+                            var pixel=Pixel(home.X,home.Z,1.15f);
+                            Expect(world.BuildingAt(pixel)==(ValleyWorld.MapPlace.Site,i),home.Kind+" surface");
+                            Pick(pixel);
+                            Expect(site==i,home.Kind+" inspector");
+                            Deselect();
+                        }
+                    }
+                    var work=new Site { Kind=Kind.Cottage,X=-10,Z=-8 };
+                    town.RegisterSite(work);
+                    Frame(work.X,work.Z);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(work.X,work.Z)));
+                    Expect(site==town.Sites.Count-1,"Stakes");
+                    Deselect();
+                    town.Sites.Remove(work);
+                    town.Dismantling.Add(new DismantleSite { Kind=work.Kind,X=work.X,Z=work.Z });
+                    Frame(work.X,work.Z);
+                    Pick(Pixel(work.X,work.Z,.95f));
+                    Expect(panel==Panel.Landmark && selectedPlace==ValleyWorld.MapPlace.Clearance,"Clearance");
+                    Back();
+                    town.Dismantling.Clear();
+                    world.Refresh(0,true);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMillStory(int step)
         {
             if(step<18) return CheckMeadow(step);
@@ -1176,6 +1296,9 @@ namespace Hills
                     var wheel=world.transform.Find("Nils's mill/Waterwheel");
                     if(!town.MillRepaired || !wheel.gameObject.activeSelf ||
                         world.transform.Find("Lost wheel hub").gameObject.activeSelf) throw new Exception("Show the repair");
+                    Pick(world.View.WorldToScreenPoint(wheel.position));
+                    if(panel!=Panel.PersonalMeals || trailPage!=TrailPage.Mill) throw new Exception("Select the repaired wheel");
+                    GuestAction("Back");
                     Journal();
                     Press("Walk to hall");
                     Advance(18);

@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power }
+        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -849,33 +849,86 @@ namespace Hills
         static Vector2Int Anchor(Vector2 at) =>
             new Vector2Int(Town.Parent(Town.Fine(at.x)),Town.Parent(Town.Fine(at.y)));
 
+        ValleyWorld.MapPlace selectedPlace;
+        Kind clearanceKind;
+
+        bool InspectBuilding(Vector2 point)
+        {
+            var (place,index)=world.BuildingAt(point);
+            if(place==ValleyWorld.MapPlace.None) return false;
+            Deselect();
+            bool visiting=Personal && town.GuidingHero && town.CanArrangePack && !paused;
+            switch(place)
+            {
+                case ValleyWorld.MapPlace.Site:
+                    SelectSite(index,false);
+                    break;
+                case ValleyWorld.MapPlace.Camp:
+                    trailPage=TrailPage.Camp;
+                    break;
+                case ValleyWorld.MapPlace.Discovery when !town.SoloJourney && Personal:
+                    ReadRumour(index);
+                    break;
+                case ValleyWorld.MapPlace.Post when !town.SoloJourney:
+                    ShowPost();
+                    break;
+                case ValleyWorld.MapPlace.Post when visiting && town.AtPost:
+                    trailPage=TrailPage.Neighbour;
+                    break;
+                case ValleyWorld.MapPlace.Inn when visiting:
+                    ShowInnPage(InnPage.Door);
+                    break;
+                case ValleyWorld.MapPlace.Mill when visiting:
+                    trailPage=TrailPage.Mill;
+                    if(!town.SoloJourney) Open(Panel.PersonalMeals);
+                    break;
+                default:
+                    if(place==ValleyWorld.MapPlace.Clearance) clearanceKind=town.Dismantling[index].Kind;
+                    if(place==ValleyWorld.MapPlace.Discovery) rumour=index;
+                    selectedPlace=place;
+                    Open(Panel.Landmark);
+                    break;
+            }
+            return true;
+        }
+
+        void LandmarkCard()
+        {
+            float x=(W-330)/2,y=(H-218)/2;
+            PanelSurface(new Rect(x,y,330,218));
+            var (name,story)=selectedPlace switch {
+                ValleyWorld.MapPlace.Clearance=>(BuildingName(clearanceKind),"This building is being taken down. Salvaged goods will be left at the gate."),
+                ValleyWorld.MapPlace.Discovery=>(Mystery(CurrentClue.Kind),CurrentClue.Kind==Secret.Cabin ?
+                    "The shutters are boarded up. The door is still standing." : "A stone arch marks the entrance to the ruins."),
+                ValleyWorld.MapPlace.Inn=>("Lantern Inn","Edda offers a bed and an evening meal."),
+                ValleyWorld.MapPlace.Mill=>("Nils’s mill",town.MillRepaired ?
+                    "Nils is milling grain by the river." : "The flood took the wheel from Nils’s mill."),
+                _=>("Trading post","Signe keeps the trading post. She may have a favour to ask.")
+            };
+            Label(x+10,y+10,310,36,name,21,true,Gold);
+            Label(x+16,y+48,298,66,story,17);
+            bool visit=Personal && town.GuidingHero;
+            bool walk=visit && !paused && town.CanArrangePack && selectedPlace==ValleyWorld.MapPlace.Post;
+            Label(x+10,y+115,310,38,selectedPlace==ValleyWorld.MapPlace.Clearance ? "Dismantling" :
+                selectedPlace==ValleyWorld.MapPlace.Discovery && town.SoloJourney ? "Explore after founding a village" :
+                !visit ? "Visit as Runa" : paused ? "Resume to visit" :
+                walk ? "Meet Signe at the door" : "Finish your current action first",15,true,Gold);
+            if(Button(x+12,y+160,walk ? 98 : 306,"Back",size:16)) { Back(); return; }
+            if(walk && Button(x+116,y+160,202,"Walk to Signe",true,size:16))
+                WalkFromLetter(town.PostX,Town.PostZ+1);
+        }
+
         void Pick(Vector2 point)
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
             ClearWorldChoice();
-            if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
-                tool==Tool.Inspect && town.Known(town.InnX,town.InnZ) &&
-                Vector2.Distance(point,world.InnPixel)<Max(20*scale,Screen.height/(2*world.Size)))
-            {
-                ShowInnPage(InnPage.Door);
-                return;
-            }
-            if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
-                tool==Tool.Inspect && (Town.Body(town.MillX,town.MillZ).Contains(Town.Fine(at.x),Town.Fine(at.y)) ||
-                    town.Known(town.MillX,town.MillZ) && town.FishingSpot(cell.x,cell.y) &&
-                    Vector2.Distance(point,ScreenPoint(town.MillX,town.MillZ,1.35f))<Screen.height/(2*world.Size)))
-            {
-                trailPage=TrailPage.Mill;
-                if(!town.SoloJourney) Open(Panel.PersonalMeals);
-                return;
-            }
             if(town.SoloJourney)
             {
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -916,9 +969,7 @@ namespace Hills
                 target=new Vector2Int(town.RiverX(cell.y),cell.y);
                 return;
             }
-            if(tool==Tool.Inspect && (!Personal || gardenTool==PlotKind.Walk) && town.Known(town.PostX,Town.PostZ) &&
-                Vector2.Distance(point,world.PostPixel)<Max(20*scale,Screen.height/(2*world.Size)))
-            { ShowPost(); return; }
+            if(!Personal && tool==Tool.Inspect && !town.Known(cell.x,cell.y) && InspectBuilding(point)) return;
             if(!town.Known(cell.x,cell.y) && !(Personal && gardenTool==PlotKind.Walk))
             {
                 Notice("Walk here as a villager to lift the mist.");
@@ -930,18 +981,14 @@ namespace Hills
                 {
                     Deselect();
                     if(SelectHarvest(cell,at,point) || PickNeighbour(point)) return;
-                    if(PickSecret(point)) return;
-                    // Only intercept taps on the building itself. Keep open ground walkable.
-                    float reach=Screen.height/(2*world.Size);
-                    int building=-1;
+                    if(InspectBuilding(point) || PickSecret(point)) return;
+                    // Stake outlines and early foundations have open centres.
                     for(int i=0;i<town.Sites.Count;i++)
                     {
-                        var house=town.Sites[i];
-                        if(!house.Enterable) continue;
-                        float distance=Vector2.Distance(ScreenPoint(house.X,house.Z,1.15f),point);
-                        if(distance<reach) { building=i; reach=distance; }
+                        var s=town.Sites[i];
+                        if(!s.Complete && Town.Body(s.X,s.Z,s.Facing,s.Kind).Contains(Town.Fine(at.x),Town.Fine(at.y)))
+                        { SelectSite(i,false); return; }
                     }
-                    if(building>=0) { SelectSite(building,false); return; }
                     if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
@@ -965,6 +1012,7 @@ namespace Hills
                 if(d<best) { best=d; found=i; }
             }
             if(found>=0) { SelectWorker(found); return; }
+            if(InspectBuilding(point)) return;
             best=1.65f*px;
             for(int i=0;i<town.Sites.Count;i++)
             {
