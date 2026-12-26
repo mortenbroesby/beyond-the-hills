@@ -46,6 +46,17 @@ Runa starts alone with an axe, one log and three grain. The two choices in [the 
 
 Tap Runa’s portrait to find her on the trail. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
 
+### An evening at the Lantern Inn
+
+[Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Lantern/ReturnToEdda.jpg)
+
+In **Explore as Runa · Alpha**, open **Inbox** under the clock. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
+
+- **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
+- The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
+- Choose **Join the table**. Take one to three stones per turn against Edda. Whoever takes the last one wins. You can leave and resume that evening. Edda remembers wins across visits.
+- **Tell a story** once each evening. Runa can talk about the road, Signe’s guest, the repaired wheel or the completed hall as she reaches those milestones. The inn remains independent even if you build next door.
+
 ### The miller’s return
 
 [The letter](captures/MillStory/LetterForNils.jpg) · [The broken mill](captures/MillStory/BrokenMill.jpg) · [Upstream](captures/MillStory/Hub.jpg) · [The repaired wheel](captures/MillStory/RunningMill.jpg) · [Collecting flour](captures/MillStory/MilledGrain.jpg)

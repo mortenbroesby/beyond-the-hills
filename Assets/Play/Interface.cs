@@ -282,7 +282,7 @@ namespace Hills
 
         void Orders()
         {
-            float x=(W-328)/2,height=Personal ? (town.FoundedVillage && town.GuidingHero ? 454 : 404) : 266,y=H-height-38;
+            float x=(W-328)/2,height=Personal ? (town.FoundedVillage && town.GuidingHero ? 504 : 404) : 266,y=H-height-38;
             HudPanel(x-8,y-5,344,height+12,49);
             if(Personal) Portrait(town.Controlled,x+8,y,44);
             else Emblem(x+8,y,44,7);
@@ -345,6 +345,9 @@ namespace Hills
                         else { trailPage=TrailPage.Neighbour; Open(Panel.PersonalMeals); }
                         return;
                     }
+                    y+=50;
+                    if(MailKey(x+4,y,156)) return;
+                    if(Button(x+168,y,156,"Lantern Inn",size:16)) { ShowInnPage(InnPage.Door); return; }
                     y+=50;
                 }
             }

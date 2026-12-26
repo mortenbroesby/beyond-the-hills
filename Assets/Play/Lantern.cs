@@ -1,0 +1,234 @@
+using UnityEngine;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        enum InnPage { Inbox, Read, Door, Bed, Table, Stones, Stories }
+        InnPage innPage;
+        Letter reading;
+        string MailLabel => town.UnreadLetters==0 ? "Inbox" : "Inbox · "+town.UnreadLetters;
+
+        bool MailKey(float x,float y,float width)
+        {
+            if(!Button(x,y,width,MailLabel,town.UnreadLetters>0,true,16)) return false;
+            ShowInnPage(InnPage.Inbox);
+            return true;
+        }
+
+        void ShowInnPage(InnPage next)
+        {
+            innPage=next;
+            Open(Panel.Lantern);
+        }
+
+        void LeaveInnPage()
+        {
+            if(innPage==InnPage.Read) innPage=InnPage.Inbox;
+            else if(innPage==InnPage.Bed) innPage=InnPage.Door;
+            else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
+            else CloseTrail();
+        }
+
+        void WalkFromLetter(int x,int z)
+        {
+            CloseTrail();
+            framingResident=true;
+            Notice(town.MoveTo(x,z));
+        }
+
+        void InnPanel()
+        {
+            float x=(W-370)/2,y=H-338;
+            HudPanel(x,y,370,330);
+            void Heading(string text) => Label(x+4,y+6,362,31,text,21,true,Gold);
+            void Body(string text) => Label(x+12,y+40,346,107,text,16,true,Cream);
+            bool Key(int row,string text,bool ready=true) =>
+                Button(x+10,y+148+row*49,350,text,row==0,ready,16);
+            if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
+            Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
+            bool ready=town.CanArrangePack;
+            switch(innPage)
+            {
+                case InnPage.Inbox:
+                    Heading("Runa’s inbox");
+                    int row=0;
+                    for(var from=Letter.Edda;from<=Letter.Marta;from++)
+                    {
+                        if(!town.HasLetter(from)) continue;
+                        string subject=from switch
+                        {
+                            Letter.Edda => "Tonight at the Lantern",
+                            Letter.Signe => "A place at supper",
+                            Letter.Nils => "The first flour",
+                            _ => "The cart is ready"
+                        };
+                        float top=y+45+row++*55;
+                        bool unread=town.Unread(from);
+                        if(Button(x+10,top,350,from+" · "+subject,unread,true,16,49) && town.ReadLetter(from))
+                        {
+                            reading=from;
+                            innPage=InnPage.Read;
+                            return;
+                        }
+                        if(unread) Box(new Rect(x+21,top+21,7,7),Gold,4);
+                    }
+                    if(row<4) Label(x+8,y+220,354,42,"A gold dot marks an unread letter.",15);
+                    break;
+                case InnPage.Read:
+                    Heading("From "+reading);
+                    if(reading==Letter.Edda)
+                    {
+                        Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
+                        if(town.DayTick>=Town.NightTick) Label(x,y+148,370,44,"Closed tonight · Try again tomorrow",16);
+                        else if(town.InvitedDay!=town.Day)
+                        {
+                            if(Key(0,"Accept tonight")) town.AcceptEvening();
+                        }
+                        else Label(x,y+148,370,44,town.VisitDay==town.Day ? "You joined tonight" : "Your seat is saved",17,true,Gold);
+                        if(Key(1,town.AtInn ? "Lantern Inn" : "Walk to inn",ready))
+                        {
+                            if(town.AtInn) innPage=InnPage.Door;
+                            else WalkFromLetter(town.InnX,town.InnZ+1);
+                        }
+                    }
+                    else if(reading==Letter.Marta)
+                    {
+                        Body("Erik and I have packed the cart.\nWhen you’ve built a shelter, write back\nfrom your fire. We’ll wait for your word.");
+                        if(town.InvitationSent) Label(x,y+148,370,44,"Sent · The cart has been called",16);
+                        else if(town.SeekingHome) Label(x,y+148,370,44,"Build a shelter to reply",16);
+                        else if(Key(0,town.AtFire ? "Review invitation" : "Walk to camp",ready))
+                        {
+                            if(town.AtFire) { Map(); trailPage=TrailPage.Letter; }
+                            else WalkFromLetter(town.StopX,town.StopZ+1);
+                        }
+                    }
+                    else
+                    {
+                        Body(reading==Letter.Nils ?
+                            "The wheel’s song woke me this morning.\nI’ve put aside the first sack for you.\nCome by the river when you can." :
+                            "A traveller came in hungry. Could you\nspare a grilled fish? You’ll find me\nat the trading post west of the river.");
+                        if(reading==Letter.Nils || town.SupperShared)
+                        {
+                            if(Key(0,"Mill story",ready))
+                            {
+                                if(town.SoloJourney) Map(); else Open(Panel.PersonalMeals);
+                                trailPage=TrailPage.Mill;
+                            }
+                        }
+                        else if(Key(0,town.AtPost ? "Talk to Signe" : "Walk to Signe",ready))
+                        {
+                            if(!town.AtPost) WalkFromLetter(town.PostX,Town.PostZ+1);
+                            else
+                            {
+                                if(town.SoloJourney) Map(); else Open(Panel.PersonalMeals);
+                                trailPage=TrailPage.Neighbour;
+                            }
+                        }
+                    }
+                    break;
+                case InnPage.Door:
+                    Heading("The Lantern Inn");
+                    Body((town.Visits==0 ? "“A traveller! Come warm your hands.”" :
+                        town.Wins>0 ? "“Our Last Stone champion is back!”" :
+                        town.LastTale==Tale.Mill ? "“I can hear that wheel from here, Runa.”" :
+                        "“Welcome back, Runa. The usual seat?”")+
+                        "\nEdda keeps a free bed for travellers.\n\nEvenings from 18:00 until 22:00.");
+                    if(!town.AtInn)
+                    {
+                        if(Key(0,"Walk to inn",ready)) WalkFromLetter(town.InnX,town.InnZ+1);
+                        break;
+                    }
+                    if(town.DayTick>=Town.NightTick) Label(x,y+146,370,44,"The table is quiet until tomorrow.",16);
+                    else if(town.InvitedDay!=town.Day)
+                    {
+                        if(Key(0,"Read tonight’s invitation") && town.ReadLetter(Letter.Edda))
+                        {
+                            reading=Letter.Edda;
+                            innPage=InnPage.Read;
+                        }
+                    }
+                    else if(!town.InnEvening)
+                    {
+                        if(Key(0,"Wait until 18:00 · Time passes") && town.WaitForInn())
+                        {
+                            world.Refresh(0,true);
+                            Save();
+                        }
+                    }
+                    else if(Key(0,town.AtTable ? "Return to table" : "Join the table") &&
+                        (town.AtTable || town.JoinEvening())) innPage=InnPage.Table;
+                    if(Key(1,"Ask for a bed")) innPage=InnPage.Bed;
+                    break;
+                case InnPage.Bed:
+                    Heading("A bed upstairs");
+                    Body("Stay until morning for free.\nTime will pass for the whole valley.\nYour belongings stay with you.");
+                    if(Key(0,$"Sleep until {town.WakeHour:00}:00") && town.SleepAtInn())
+                    {
+                        CloseTrail();
+                        if(Save()) Notice("Morning at the Lantern Inn");
+                    }
+                    break;
+                case InnPage.Table:
+                    Heading("By the lantern");
+                    Body($"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}\n\n"+
+                        (town.TaleDay==0 ? "“What have you seen on the road?”" : TaleReply(town.LastTale)));
+                    if(Key(0,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone")) innPage=InnPage.Stones;
+                    if(Key(1,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story")) innPage=InnPage.Stories;
+                    break;
+                case InnPage.Stories:
+                    Heading("A tale for the table");
+                    if(town.TaleDay==town.Day)
+                    {
+                        Body(TaleReply(town.LastTale)+"\n\nAnother tale tomorrow.");
+                        break;
+                    }
+                    for(var tale=Tale.Road;tale<=Tale.Home;tale++)
+                    {
+                        string topic=tale switch
+                        {
+                            Tale.Road => "My first morning on the road",
+                            Tale.Supper => "A hot supper for Signe’s guest",
+                            Tale.Mill => "How the mill got its wheel back",
+                            _ => "The day we raised a village"
+                        };
+                        bool known=town.KnowsTale(tale);
+                        if(Button(x+10,y+46+((int)tale-1)*55,350,known ? topic : "Still to discover",false,known,16))
+                            town.ShareTale(tale);
+                    }
+                    break;
+                case InnPage.Stones:
+                    Heading("Last Stone");
+                    int left=town.StonesLeft;
+                    if(left==0)
+                    {
+                        Body(town.EddaTook==0 ? "You took the last stone.\n“Remind me never to play you for money!”" :
+                            $"Edda took the last {town.EddaTook}.\n“Close! Come back tomorrow, Runa.”");
+                        Label(x,y+169,370,44,$"Wins {town.Wins}    ·    Rounds {town.Games}",17,true,Gold);
+                        break;
+                    }
+                    Body("Take one, two or three. Edda takes a turn.\nWhoever takes the last stone wins.\n\n"+
+                        (town.EddaTook==0 ? "You go first." : $"Edda took {town.EddaTook}. Your turn."));
+                    for(int i=0;i<left;i++)
+                    {
+                        float sx=x+185+(i-(left-1)*.5f)*28;
+                        Box(new Rect(sx-11,y+155,22,18),Brass,9);
+                        Box(new Rect(sx-9,y+154,18,14),Cream,7);
+                    }
+                    Label(x,y+179,370,30,left==1 ? "1 stone left" : left+" stones left",16,true,Gold);
+                    for(int n=1;n<=3;n++)
+                        if(Button(x+10+(n-1)*118,y+218,114,"Take "+n,true,left>=n,16))
+                            town.PlayStones(n);
+                    break;
+            }
+        }
+
+        static string TaleReply(Tale tale) => tale switch
+        {
+            Tale.Mill => "“Nils brought flour for our first loaf.\nI saved you the heel, Runa.”",
+            Tale.Supper => "“That traveller came by here next.\nHe still talks about your grilled fish.”",
+            Tale.Home => "“I saw the roof go up. You can see it\nfrom the bend in the road.”",
+            _ => "“I came here on foot too. One bag,\ntwo wet boots and no idea I’d stay.”"
+        };
+    }
+}

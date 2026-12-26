@@ -137,7 +137,7 @@ namespace Hills
 
         public bool ValidOpening()
         {
-            if(!ValidInvitation() || !ValidMill()) return false;
+            if(!ValidInvitation() || !ValidMill() || !ValidInn()) return false;
             if(!SoloJourney)
             {
                 if(TemporaryFire || Adults<1 || Sites.Count==0 || Sites[0].Kind!=Kind.Hall) return false;

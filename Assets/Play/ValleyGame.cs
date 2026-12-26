@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals }
+        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -205,6 +205,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
@@ -791,6 +792,13 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
+                tool==Tool.Inspect && town.Known(town.InnX,town.InnZ) &&
+                Vector2.Distance(point,world.InnPixel)<Max(20*scale,Screen.height/(2*world.Size)))
+            {
+                ShowInnPage(InnPage.Door);
+                return;
+            }
             if(town.OpenMeadow && WalkingMode && town.GuidingHero && town.CanArrangePack &&
                 tool==Tool.Inspect && Town.Body(town.MillX,town.MillZ).Contains(Town.Fine(at.x),Town.Fine(at.y)))
             {

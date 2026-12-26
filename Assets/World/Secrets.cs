@@ -127,13 +127,54 @@ namespace Hills
         Transform post,travellersTable;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
 
-        void PlaceKeeper(Transform house,int face,string name)
+        Transform PlaceKeeper(Transform house,int face,string name,string appearance=null)
         {
-            var keeper=new ResidentRig(face,name);
+            var keeper=new ResidentRig(face,appearance ?? name);
             keeper.Pose(0,0,Good.None,0);
             var host=Draw(name,Keep(keeper.Skin),figureKnit,house).transform;
             host.localPosition=new Vector3(-.72f,0,-1.23f);
             host.localRotation=Quaternion.Euler(0,150,0);
+            return host;
+        }
+
+        Transform lanternInn,innEvening;
+        public Vector2 InnPixel => View.WorldToScreenPoint(Ground(town.InnX,town.InnZ)+Vector3.up*1.1f);
+
+        void ShowLanternInn()
+        {
+            if(!lanternInn)
+            {
+                if(!town.Known(town.InnX,town.InnZ)) return;
+                lanternInn=FinishedBuilding(Kind.Tavern,town.InnX,town.InnZ);
+                lanternInn.name="Lantern Inn";
+                // Borrow a kerchief and coat without adding Edda to the village roster.
+                PlaceKeeper(lanternInn,17,"Edda","Dagny");
+                var table=Draw("Inn table",Keep(new BuildingModel().TravellersTable()),solidSurface,lanternInn).transform;
+                table.localPosition=new Vector3(.935f,0,-1.16f);
+                table.localRotation=Quaternion.Euler(0,-22,0);
+            }
+            if(town.InnEvening && !innEvening)
+            {
+                innEvening=new GameObject("Evening gathering").transform;
+                innEvening.SetParent(lanternInn,false);
+                // The two visiting traders face each other across the table.
+                // Leave the central approach free for Runa.
+                var near=PlaceKeeper(innEvening,10,"Travelling surveyor");
+                var far=PlaceKeeper(innEvening,11,"Travelling merchant");
+                near.localPosition=new Vector3(.39f,0,-1.39f);
+                far.localPosition=new Vector3(1.48f,0,-.93f);
+                near.localRotation=Quaternion.LookRotation(far.localPosition-near.localPosition);
+                far.localRotation=Quaternion.LookRotation(near.localPosition-far.localPosition);
+                if(!lanternMesh) lanternMesh=Keep(new BuildingModel().StudyLantern());
+                var porch=Draw("Porch lamp",lanternMesh,solidSurface,innEvening).transform;
+                porch.localPosition=new Vector3(-.47f,1.22f,-.7f);
+                porch.localScale=new Vector3(.36f,.51f,.36f);
+                var candle=Draw("Table light",lanternMesh,solidSurface,innEvening).transform;
+                candle.localPosition=new Vector3(.935f,.51f,-1.16f);
+                candle.localScale=new Vector3(.22f,.36f,.22f);
+            }
+            if(innEvening && innEvening.gameObject.activeSelf!=town.InnEvening)
+                innEvening.gameObject.SetActive(town.InnEvening);
         }
 
         Transform meadowMill,meadowWheel,meadowAxle,lostHub;
@@ -169,7 +210,11 @@ namespace Hills
 
         void ShowSecrets()
         {
-            if(town.OpenMeadow) ShowMeadowMill();
+            if(town.OpenMeadow)
+            {
+                ShowMeadowMill();
+                ShowLanternInn();
+            }
             if(!post && town.Known(town.PostX,Town.PostZ))
             {
                 int x=town.PostX,z=Town.PostZ;

@@ -69,3 +69,7 @@ Passed `dotnet run --project Tests -c Release` including [supper](../../../Tests
 ## P2.1–2.2 · Neighbours and a lasting story
 
 [The miller’s return](../restore-the-meadow-mill/tasks.md) adds an independent property, a personal story, an agreement and grain milling. See [the controls](../../../README.md#the-millers-return). The miller remains independent. Community membership and distance-based trade are still open.
+
+## P3 · Social evenings
+
+[Gather at the Lantern Inn](../gather-at-the-lantern-inn/tasks.md) covers the inbox, Edda’s independent property, a repeatable pastime, stories and lodging. [Player controls](../../../README.md#an-evening-at-the-lantern-inn). Household participation, a festival calendar and the wider relationship system remain open.

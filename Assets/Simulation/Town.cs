@@ -343,7 +343,8 @@ namespace Hills
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
             if(OpenMeadow && !blockedAccess)
-                blockedAccess=!routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
+                blockedAccess=!routes.Connected(this,Cell(InnX,InnZ+1),anchor,body) ||
+                    !routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
                     !PartRecovered && !routes.Connected(this,Cell(PartX,PartZ),anchor,body);
             return !blockedAccess;
         }

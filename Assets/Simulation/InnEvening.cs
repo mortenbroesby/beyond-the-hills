@@ -1,0 +1,166 @@
+namespace Hills
+{
+    public enum Letter { Edda, Signe, Nils, Marta }
+    public enum Tale { None, Road, Supper, Mill, Home }
+
+    public partial class Town
+    {
+        public int LettersRead, EddaReadDay, InvitedDay, VisitDay, Visits;
+        public int TaleDay, RoundDay, StoneMoves, Games, Wins;
+        public Tale LastTale;
+
+        public bool AtInn => OnFoot && BuildingDistanceSquared(InnX,InnZ)<=BuildingReachSquared;
+        const int DoorsOpen=15*DaySeconds*20/24;
+        public bool InnEvening => DayTick>=DoorsOpen && DayTick<NightTick;
+        public bool AtTable => AtInn && InnEvening && VisitDay==Day;
+
+        // Mail follows the journey, including a packed shelter. Reading is separate from the reply.
+        public bool HasLetter(Letter from) => OpenMeadow && (from switch
+        {
+            Letter.Edda or Letter.Signe => true,
+            Letter.Nils => MillRepaired,
+            Letter.Marta => LastSiteNumber>0,
+            _ => false
+        });
+
+        public bool Unread(Letter from) => HasLetter(from) &&
+            (from==Letter.Edda ? EddaReadDay!=Day : (LettersRead & (1<<(int)from))==0);
+        public int UnreadLetters
+        {
+            get
+            {
+                int count=0;
+                for(var from=Letter.Edda;from<=Letter.Marta;from++) if(Unread(from)) count++;
+                return count;
+            }
+        }
+
+        public bool ReadLetter(Letter from)
+        {
+            if(!GuidingHero || !HasLetter(from)) return false;
+            if(from==Letter.Edda) EddaReadDay=Day;
+            else LettersRead|=1<<(int)from;
+            return true;
+        }
+
+        public bool AcceptEvening()
+        {
+            if(DayTick>=NightTick || InvitedDay==Day || !ReadLetter(Letter.Edda)) return false;
+            InvitedDay=Day;
+            return true;
+        }
+
+        public bool WaitForInn()
+        {
+            if(!AtInn || InvitedDay!=Day || DayTick>=DoorsOpen) return false;
+            while(DayTick<DoorsOpen) Tick(.05f);
+            return true;
+        }
+
+        public bool SleepAtInn()
+        {
+            if(!AtInn) return false;
+            RestUntilMorning();
+            return true;
+        }
+
+        public bool JoinEvening()
+        {
+            if(!AtInn || !InnEvening || InvitedDay!=Day || VisitDay==Day) return false;
+            VisitDay=Day;
+            Visits++;
+            return true;
+        }
+
+        public bool KnowsTale(Tale tale) => tale switch
+        {
+            Tale.Road => true,
+            Tale.Supper => SupperShared,
+            Tale.Mill => MillRepaired,
+            Tale.Home => FoundedVillage && HallReady,
+            _ => false
+        };
+
+        public bool ShareTale(Tale tale)
+        {
+            if(!AtTable || TaleDay==Day || !KnowsTale(tale)) return false;
+            TaleDay=Day;
+            LastTale=tale;
+            return true;
+        }
+
+        // Each pair of bits records Runa's move, oldest first. Replaying a short
+        // round also checks the receipt and reconstructs Edda's last move.
+        public int OpeningStones => 9+Day%3;
+        static bool ReplayStones(int day,int moves,out int left,out int reply)
+        {
+            left=9+day%3;
+            reply=0;
+            if(moves<=0 || moves>=1<<12) return false;
+            int shift=10;
+            while((moves>>shift)==0) shift-=2;
+            for(;shift>=0;shift-=2)
+            {
+                int take=(moves>>shift)&3;
+                if(take==0 || take>left) return false;
+                left-=take;
+                // Edda takes a winning pile, otherwise alternates her opening.
+                reply=left<=3 ? left : 1+((day%3+left+take)%3);
+                left-=reply;
+            }
+            return true;
+        }
+
+        public int StonesLeft
+        {
+            get
+            {
+                if(RoundDay!=Day) return OpeningStones;
+                ReplayStones(Day,StoneMoves,out int left,out _);
+                return left;
+            }
+        }
+
+        public int EddaTook
+        {
+            get
+            {
+                if(RoundDay!=Day) return 0;
+                ReplayStones(Day,StoneMoves,out _,out int reply);
+                return reply;
+            }
+        }
+
+        public bool PlayStones(int count)
+        {
+            if(!AtTable || count<1 || count>3 || count>StonesLeft) return false;
+            int moves=((RoundDay==Day ? StoneMoves : 0)<<2)|count;
+            if(!ReplayStones(Day,moves,out int left,out int reply)) return false;
+            RoundDay=Day;
+            StoneMoves=moves;
+            if(left==0)
+            {
+                Games++;
+                if(reply==0) Wins++;
+            }
+            return true;
+        }
+
+        bool ValidInn()
+        {
+            if((LettersRead & ~14)!=0 || EddaReadDay<0 || EddaReadDay>Day ||
+                InvitedDay<0 || InvitedDay>EddaReadDay || VisitDay<0 || VisitDay>InvitedDay ||
+                Visits<0 || Visits>VisitDay || (Visits==0)!=(VisitDay==0) ||
+                TaleDay<0 || TaleDay>VisitDay || (TaleDay==0 ? LastTale!=Tale.None : !KnowsTale(LastTale)) ||
+                RoundDay<0 || RoundDay>VisitDay || Wins<0 || Wins>Games || Games>Visits ||
+                VisitDay==Day && DayTick<DoorsOpen) return false;
+            if(!OpenMeadow && (EddaReadDay!=0 || LettersRead!=0)) return false;
+            for(var from=Letter.Signe;from<=Letter.Marta;from++)
+                if((LettersRead & (1<<(int)from))!=0 && !HasLetter(from)) return false;
+            if(RoundDay==0) return StoneMoves==0 && Games==0;
+            if(!ReplayStones(RoundDay,StoneMoves,out int left,out int reply)) return false;
+            if(left>0) return Games<Visits;
+            return reply==0 ? Wins>0 : Games>Wins;
+        }
+    }
+}
