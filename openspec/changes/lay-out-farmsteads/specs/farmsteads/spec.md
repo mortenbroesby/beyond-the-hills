@@ -19,3 +19,15 @@ Active nearby farmhouses SHALL be able to lend available workers for painted cro
 #### Scenario: Shared harvest
 - **WHEN** the assigned harvester is busy and a nearby farm can supply labour
 - **THEN** a helper can harvest and physically deliver the grain once without changing appointments
+
+### Requirement: Designation precedes field work
+A new farmhouse SHALL begin with no starter crops and show its twelve-tile reach while painting, with no separate plot quota.
+#### Scenario: Large meadow
+- **WHEN** more than eight suitable squares are confirmed
+- **THEN** grass and markers remain until workers till the individual squares, and unreachable or out-of-range land remains excluded
+#### Scenario: Field labour
+- **WHEN** two workers prepare different plots
+- **THEN** each becomes furrowed and fenced through work without spending seed, only planting spends seed, and harvest leaves prepared soil ready to replant
+#### Scenario: Crew and recovery
+- **WHEN** the player changes the two-worker default or resumes interrupted jobs
+- **THEN** new work respects staffing, prepared soil persists and no plot, harvest or seed is duplicated

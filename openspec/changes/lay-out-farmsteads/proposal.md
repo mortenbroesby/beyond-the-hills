@@ -10,3 +10,6 @@ Replace the unshipped 5×4 trial with a 3×2 red barn. Select a completed farm, 
 
 ## Impact
 Village building controls, occupancy, farming, same-build checkpoints, procedural models and proofs. Keep existing construction and seed costs.
+
+## Owner follow-up
+Painting reserves grass for future work. Remove starter planting and the six-square quota. Let the village spend labour preparing any reachable square within a visible twelve-tile range. Keep prices and seed consumption unchanged.

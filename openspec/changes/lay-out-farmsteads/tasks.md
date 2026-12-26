@@ -11,3 +11,9 @@ The owner superseded the 5×4 trial with this 3×2 barn. Decisions 17, 19, 20 an
 - Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac`. Mac player scenarios `workplaces`, `fields`, `farm-staff`, `soil` and `bread-shift` passed at 390×844 and 844×390. The fields replay paints an L, undoes a tap, confirms, recovers and completes eight deliveries.
 - [Barn](../../../captures/Farmstead/Farm0.png) · [Painting](../../../captures/Farmstead/FieldPlan.png) · [Orders](../../../captures/Farmstead/FieldOrders.png) · [Harvest](../../../captures/Farmstead/FieldHarvest.png).
 - Physical phone gestures, WebGL and owner visual acceptance remain open. No manual deployment.
+
+## Work the land
+- [ ] 5. Replace starter plots and fixed masks with designated squares and independent preparation, growth and repeat state.
+- [ ] 6. Dispatch two workers by default, support changing staffing and shared jobs, and replay the delegated village economy.
+- [ ] 7. Show reach, markers, tilled rows, progressive fences, work tools and field status.
+- [ ] 8. Verify large fields, release, interruption and recovery, both player orientations and regression checks.
