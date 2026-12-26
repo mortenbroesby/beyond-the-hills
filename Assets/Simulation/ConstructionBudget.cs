@@ -78,7 +78,7 @@ namespace Hills
                 wood|=s.Kind==Kind.Woodcutter;
                 mill|=s.Kind==Kind.Sawmill;
             }
-            report.Timber=new BuildingCost(Supply.ProtectedPlanks(wood,mill),0);
+            report.Timber=Supply.TimberReserve(wood,mill);
             return report;
         }
     }

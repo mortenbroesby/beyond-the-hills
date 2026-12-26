@@ -143,31 +143,53 @@ namespace Hills
 
         // A supplier can consume its own reserve, never the other supplier's.
         // Founding can use a plank before the hall opens for personal transfers.
-        int ProtectedPlanks(Kind project) => ProtectedPlanks(project==Kind.Woodcutter,project==Kind.Sawmill);
+        internal BuildingCost TimberReserve(bool woodAccounted,bool millAccounted) =>
+            (woodAccounted ? default(BuildingCost) : Outstanding(Kind.Woodcutter)) +
+            (millAccounted ? default(BuildingCost) : Outstanding(Kind.Sawmill));
 
-        internal int ProtectedPlanks(bool woodAccounted,bool millAccounted)
+        public bool CanSpendPlank(Kind project,int count=1) => Available(Good.Plank) >= count+
+            TimberReserve(project==Kind.Woodcutter,project==Kind.Sawmill).Planks;
+        public int SparePlanks => !sites[0].Complete ? 0 :
+            Math.Max(0,Available(Good.Plank)-TimberReserve(false,false).Planks);
+        public int SpareStone => Math.Max(0,Available(Good.Stone)-Outstanding(Kind.Sawmill).Stone);
+
+        public bool CanDispatchPlank(int index)
         {
-            int floor = 0;
-            if (!woodAccounted && !Secured(Kind.Woodcutter)) floor++;
-            if (!millAccounted && !Secured(Kind.Sawmill)) floor++;
-            return floor;
+            var site=sites[index];
+            if(!CanSpendPlank(site.Kind)) return false;
+            if(site.Kind!=Kind.Sawmill || SparePlanks>0) return true;
+            // Another mill may already hold part of the only affordable order.
+            return Remaining(index).Planks<=Outstanding(site.Kind).Planks;
         }
 
-        public bool CanSpendPlank(Kind project,int count=1) => Available(Good.Plank) >= count+ProtectedPlanks(project);
-        public int SparePlanks => !sites[0].Complete ? 0 :
-            Math.Max(0, Available(Good.Plank) - ProtectedPlanks(Kind.Hall));
-
-        bool Secured(Kind kind)
+        BuildingCost Remaining(int i)
         {
-            for (int i = 1; i < sites.Count; i++)
+            var s=sites[i];
+            var cost=new BuildingCost(s.Kind);
+            int planks=cost.Planks-s.Planks,stone=cost.Stone-s.Stones;
+            foreach(var w in workers)
+                if(w.SiteIndex==i && w.Task==Work.Out)
+                {
+                    if(w.Cargo==Good.Plank) planks--;
+                    if(w.Cargo==Good.Stone) stone--;
+                }
+            return new BuildingCost(Math.Max(0,planks),Math.Max(0,stone));
+        }
+
+        BuildingCost Outstanding(Kind kind)
+        {
+            var remaining=new BuildingCost(kind);
+            for(int i=1;i<sites.Count;i++)
             {
-                Site s = sites[i];
-                if (s.Kind != kind) continue;
-                if (s.Complete || (!s.Suspended && s.Planks > 0)) return true;
-                foreach (Worker w in workers)
-                    if (w.SiteIndex == i && w.Cargo == Good.Plank) return true;
+                var s=sites[i];
+                if(s.Kind!=kind) continue;
+                if(s.Complete) return default;
+                if(s.Suspended) continue;
+                var bill=Remaining(i);
+                // Fund a single yard. Never combine partial deliveries to different sites.
+                if(bill.Planks+bill.Stone<remaining.Planks+remaining.Stone) remaining=bill;
             }
-            return false;
+            return remaining;
         }
     }
 }

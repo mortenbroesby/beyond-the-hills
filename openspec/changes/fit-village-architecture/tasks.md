@@ -1,7 +1,7 @@
 ## 1. Foundations
 - [x] 1.1 Verify multi-load dispatch, staging, labour, costs and Liv affordability using the warehouse.
 - [x] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
-- [ ] 1.3 Verify partial timber and stone reserves, competing spending, supplier reserves, construction stages and Liv opening under approved costs.
+- [x] 1.3 Verify partial timber and stone reserves, competing spending, supplier reserves, construction stages and Liv opening under approved costs.
 ## 2. Cottages
 - [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
 - [ ] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
@@ -22,3 +22,7 @@ Unity 6000.3.31f1 ValleyBuild.Mac and `-valleyScenario crew` passed at 390×844 
 ### 1.2 evidence
 
 The old yard accepted an overlapping road. Release Tests now cover four turns of a 4×4 warehouse, a slope and a worker in the fourth row, road clearance and neighbour collision. All 680 generated checks passed. Unity Mac `orientation` and `crew` passed at 390×844 and 844×390. Reviewed WarehousePlan captures for the rim, gate, costs and controls. A tap on the rotated far corner resolves to the saved entrance. The warehouse still uses its earlier model pending milestone 4. Next check the timber opening before increasing the supplier bill.
+
+### 1.3 evidence
+
+Release Tests passed including delayed and delegated founding, a distant hall, two competing mills, protected stock, cancellation, stage timing, handoffs and second supper. The first reserve test exposed a disagreement about outbound loads. Both mill selection and dispatch now credit them. SimulationProperties passed 680 checks, Village Lab five and test_production four. Unity Mac meadow, crew and mayor passed at 390×844 and 844×390. Reviewed the cart offer in both layouts. The sawmill shape is deferred to milestone 4. Next deliver both cottages and stop for visual review.

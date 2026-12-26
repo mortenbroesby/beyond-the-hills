@@ -797,7 +797,7 @@ namespace Hills
                     StartValley(saved);
                     if(!town.SetPlanning(false)) throw new Exception("Reclaim planning");
                     Advance(18);
-                    if(!town.HallReady || town.Available(Good.Plank)!=2 || !town.GuidingHero)
+                    if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
                     if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,1,0))
                         throw new Exception("Order timber workshops");

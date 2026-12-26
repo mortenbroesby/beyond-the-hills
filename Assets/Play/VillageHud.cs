@@ -236,7 +236,7 @@ namespace Hills
                 if(Button(x+2,y+205,width-4,"Great Stave Hall",true,size:16))
                 { projectPage=page; Open(Panel.StaveHall); return; }
             }
-            else Label(x,y+210,width,35,report.Timber.Planks>0 ? "Reserve protects the woodcutter and sawmill." :
+            else Label(x,y+210,width,35,report.Timber.Planks+report.Timber.Stone>0 ? "Reserve protects the woodcutter and sawmill." :
                 "Delivered and travelling loads already paid for.",14);
             Rule(x,y+247,width);
             float action=width*.56f;

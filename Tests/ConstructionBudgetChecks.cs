@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Text.Json;
 using Hills;
@@ -58,12 +59,27 @@ static class ConstructionBudgetChecks
         t.Sites.Add(new Site {Kind=Kind.Sawmill,X=-5});
         t.Sites.Add(new Site {Kind=Kind.Sawmill,X=5});
         var both=t.Projects(Kind.Woodcutter);
-        Check(both.Timber.Planks==0 && both.ToSend.Planks==2 && both.Left.Planks==0 &&
-            t.Projects(Kind.Cottage).Left.Planks==-1,"Each safeguard covers only one supplier");
+        Check(both.Timber.Planks==0 && both.ToSend.Planks==6 && both.Left.Planks==-2 &&
+            t.Projects(Kind.Cottage).Left.Planks==-3,"Each safeguard covers only one supplier");
         t.Suspend(1);
         Check(t.Projects().Active==1 && t.Projects().Count==2 && t.Projects().Left.Planks==1,"Paused demand excluded");
         t.Suspend(1);
-        Check(t.Projects().Left.Planks==0,"Resumed demand restored");
+        Check(t.Projects().Left.Planks==-2,"Resumed demand restored");
+
+        // Two orders must not split the only three mill planks between them.
+        t.Sites[0]=new Site { Kind=Kind.Hall,Complete=true };
+        var stock=new int[8];
+        stock[(int)Good.Plank]=2;
+        stock[(int)Good.Stone]=1;
+        var crew=new List<Worker>{new Worker { SiteIndex=1,Task=Work.Out,Cargo=Good.Plank }};
+        t.Sites[1].Planks=1;
+        var supply=new HallSupply(stock,t.Sites,crew,new List<Recovery>());
+        Check(supply.SparePlanks==0 && supply.SpareStone==0 && supply.CanDispatchPlank(1) &&
+            !supply.CanDispatchPlank(2),"Finish the part-paid mill before diverting its last plank");
+        crew[0].Task=Work.Idle;
+        Check(supply.TimberReserve(false,false).Planks==3,"Only outbound cargo funds the order");
+        t.Sites[1].Suspended=true;
+        Check(supply.TimberReserve(false,false).Planks==4,"Paused mill grants no credit");
 
         t=new Town();
         t.Trees.Clear();
@@ -83,14 +99,14 @@ static class ConstructionBudgetChecks
         string before=JsonSerializer.Serialize(t,options);
         var report=t.Projects();
         Check(report.SiteDelivered.Planks==1 && report.SiteTravelling.Stone==1 &&
-            report.Stock.Stone==1 && report.ToSend.Stone==1 && report.Left.Stone==0,"No double deduction");
+            report.Stock.Stone==2 && report.ToSend.Stone==1 && report.Left.Stone==0,"No double deduction");
         Check(JsonSerializer.Serialize(t,options)==before,"Forecast must not order work");
         var copy=JsonSerializer.Deserialize<Town>(before,options);
         Check(copy.Projects().SiteToSend.Stone==1,"Rebuild from saved cargo");
         copy.Suspend(1);
         Check(copy.Projects().Travelling.Stone==0 && copy.Projects().Left.Stone==1,"Returning stone still unavailable");
         copy.Cancel(1);
-        Check(copy.Projects().Count==0 && copy.Projects().Stock.Planks==2 && copy.Reserved(Good.Plank)==1,
+        Check(copy.Projects().Count==0 && copy.Projects().Stock.Planks==4 && copy.Reserved(Good.Plank)==1,
             "Cancellation leaves a recovery, not free stock");
         Wait(()=>mill.Stones==1);
         Check(t.Projects().Delivered.Stone==1 && t.Projects().Left.Stone==0,"Arrival preserves balance");

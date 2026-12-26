@@ -78,7 +78,7 @@ namespace Hills
         public bool AtHall => Sites.Count>0 && Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
             Parent(Fine(Workers[Controlled].X)) == HomeX && Parent(Fine(Workers[Controlled].Z)) == HomeZ && !HasTarget && Workers[Controlled].Steps==0;
 
-        int Transferable(Good good) => good==Good.Plank ? SparePlanks : Available(good);
+        public int Transferable(Good good) => good==Good.Plank ? SparePlanks : good==Good.Stone ? Supply.SpareStone : Available(good);
 
         public bool CanTransfer(Good good,bool toPack)
         {
@@ -179,10 +179,10 @@ namespace Hills
                 PackPlanks=Math.Min(planks,packedPlanks);
                 PackStone=Math.Min(stone,packedStone);
                 HallPlanks=Math.Min(planks-PackPlanks,t.SparePlanks);
-                HallStone=Math.Min(stone-PackStone,storedStone);
+                HallStone=Math.Min(stone-PackStone,t.Supply.SpareStone);
                 MissingPlanks=planks-PackPlanks-HallPlanks;
                 MissingStone=stone-PackStone-HallStone;
-                Reserved=MissingPlanks>0 && storedPlanks>HallPlanks;
+                Reserved=MissingPlanks>0 && storedPlanks>HallPlanks || MissingStone>0 && storedStone>HallStone;
                 HasRoom=owner.Packed<PackSize || Clears(owner,Good.Plank,PackPlanks) ||
                     Clears(owner,Good.Stone,PackStone);
             }

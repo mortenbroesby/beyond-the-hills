@@ -24,7 +24,7 @@ namespace Hills
         {
             Kind.Hall => ("Hall", "Village stores", 1, 0, Good.None),
             Kind.Woodcutter => ("Woodcutter", "Cut logs", 1, 0, Good.Log),
-            Kind.Sawmill => ("Sawmill", "Saw logs into planks", 1, 0, Good.Plank),
+            Kind.Sawmill => ("Sawmill", "Saw logs into planks", 3, 1, Good.Plank),
             Kind.Quarry => ("Quarry", "Gather stone", 1, 0, Good.Stone),
             Kind.Farm => ("Farm", "Grow grain", 1, 0, Good.Grain),
             Kind.Windmill => ("Windmill", "Mill grain into flour", 1, 2, Good.Flour),

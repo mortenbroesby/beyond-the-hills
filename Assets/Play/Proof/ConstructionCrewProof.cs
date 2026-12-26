@@ -9,8 +9,8 @@ namespace Hills
         void OrderWarehouse()
         {
             Advance(4);
-            town.SetStock(Good.Plank,6);
-            town.SetStock(Good.Stone,2);
+            town.SetStock(Good.Plank,8);
+            town.SetStock(Good.Stone,3);
             SeedStudy(Study.Sawing);
             if(!town.HallReady || town.FreeHammers!=2 || !town.Place(Kind.Warehouse,-5,0))
                 throw new Exception("Return loans and order warehouse");

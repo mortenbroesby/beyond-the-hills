@@ -302,7 +302,7 @@ namespace Hills
                     if(panel!=Panel.Chain || chainKind!=Kind.Bakery) throw new Exception("Chain return");
                     GuestAction("Food options");
                     GuestAction("View camp");
-                    if(site!=0 || !town.Sites[0].Suspended || town.Available(Good.Plank)!=3) throw new Exception("Camp preview");
+                    if(site!=0 || !town.Sites[0].Suspended || town.Available(Good.Plank)!=5) throw new Exception("Camp preview");
                     Shot("Camp");
                     break;
                 case 3:
@@ -339,7 +339,7 @@ namespace Hills
                     Advance(35);
                     Help();
                     GuestAction("Plan Woodcutter");
-                    if(tool!=Tool.Place || blueprint!=Kind.Woodcutter || town.Sites.Count!=1 || town.Available(Good.Plank)!=2)
+                    if(tool!=Tool.Place || blueprint!=Kind.Woodcutter || town.Sites.Count!=1 || town.Available(Good.Plank)!=4)
                         throw new Exception("Unconfirmed plan");
                     break;
             }
@@ -873,7 +873,7 @@ namespace Hills
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
-                town.SetStock(Good.Stone,1);
+                town.SetStock(Good.Stone,2);
                 PlaceMode(Kind.Windmill);
                 target=new Vector2Int(-5,0);
                 PreviewPlan(target.Value);
@@ -894,7 +894,7 @@ namespace Hills
                 Press("Projects");
                 Press("Back to plan");
                 if(panel!=Panel.Map || tool!=Tool.Place || target!=new Vector2Int(-5,0) || planFacing!=1 ||
-                    town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Preserve plan");
+                    town.Sites.Count!=1 || town.Available(Good.Plank)!=5) throw new Exception("Preserve plan");
                 Press("Build here");
                 if(town.Sites.Count!=2 || town.Sites[1].Facing!=1) throw new Exception("Place despite shortage");
                 Deselect();
@@ -1190,7 +1190,7 @@ namespace Hills
                     GuestAction("Projects");
                     GuestAction("Great Stave Hall");
                     GuestAction("Open the hall");
-                    if(town.HallStage!=3 || town.Available(Good.Plank)!=4) throw new Exception("Local opening");
+                    if(town.HallStage!=3 || town.Available(Good.Plank)!=6) throw new Exception("Local opening");
                     Shot("Local");
                     break;
                 case 3:
@@ -1213,7 +1213,7 @@ namespace Hills
                     break;
                 case 5:
                     GuestAction("Open the hall");
-                    if(town.HallBonus!=5 || town.Available(Good.Plank)!=2 || !Save()) throw new Exception("Trade opening");
+                    if(town.HallBonus!=5 || town.Available(Good.Plank)!=4 || !Save()) throw new Exception("Trade opening");
                     Shot("Celebration");
                     break;
                 case 6: case 7: case 8:
@@ -1283,8 +1283,8 @@ namespace Hills
             {
                 case 6:
                     Map();
-                    town.SetStock(Good.Plank,10);
-                    town.SetStock(Good.Stone,17);
+                    town.SetStock(Good.Plank,12);
+                    town.SetStock(Good.Stone,18);
                     town.SetStock(Good.Bread,12);
                     Open(Panel.Overview);
                     GuestAction("Projects");
