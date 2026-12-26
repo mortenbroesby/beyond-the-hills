@@ -111,7 +111,7 @@ The sky clock follows you from [the trail](captures/HybridFjord/TrailInn.png) to
 
 Tap the clock as Runa or in Village, then **Seasons**. The [outlook](captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
 
-A season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57.
+By default a season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. When starting in Village, [**7 · Short**](captures/VillageChoices/FirstYear.jpg) gives you seven days per season for the first year only.
 
  Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
@@ -119,11 +119,11 @@ In autumn and winter, **Village overview** shows [what is short](captures/Econom
 
 **Developer scenario.** Try winter opens a temporary Normal meadow on the last autumn morning with heating on. The village has four suppers in store but lacks four logs for [the first two fires](captures/Economy/FirstFires.png). Open **Readiness → Winter fires → Assign 1 shared hauler**. Tap × three times to resume, then check Overview again after delivery. Use **Settings → Exit trial** to compare without a hauler. Your regular valley stays separate.
 
-Open **Seasons → Readiness**. In spring and summer, **Next 3 suppers** gives you a near-term target. Eight villagers with just the packed first supper need eight more loaves for the next two meals. Tap **Until spring** to see the full forecast. Autumn and winter open on the full forecast. Switch to **Next 3 suppers** while more than three remain. On the [last autumn morning](captures/Economy/AutumnMeals.png) the next three meals include two winter fires. After supper they include three. The heat bar counts winter nights with the heating trial on. The forecast assumes the current population and furnishings stay the same. A loaf can feed two people at one supper. The gap shows the extra loaves and logs you would need if nothing else arrived. The farm estimate assumes each planted bed is tended and harvested once. It adds nothing to stored food.
+Open **Seasons → Readiness**. In spring and summer, **Next 3 suppers** gives you a near-term target. Eight villagers with just the packed first supper need eight more loaves for the next two meals. Tap **Until spring** to see the full forecast. Autumn and winter open on the full forecast. Switch to **Next 3 suppers** while more than three remain. On the [last autumn morning](captures/Economy/AutumnMeals.png) the next three meals include two winter fires. After supper they include three. The heat bar counts winter nights with heating on. The forecast assumes the current population and furnishings stay the same. A loaf can feed two people at one supper. The gap shows the extra loaves and logs you would need if nothing else arrived. The farm estimate assumes each planted bed is tended and harvested once. It adds nothing to stored food.
 
 In Village, open the bread report, review winter fires or plan a cottage. As Runa, bring bread or logs in your pack. Use **Walk to the hall**, then reopen Readiness at the entrance. Tap **Give 1 loaf** or **Give 1 log** to donate one item and see the bars change. Walking alone keeps your pack intact.
 
-With a completed hall, open **Seasons → Winter fires → Start heating trial** in Village. From autumn, haulers bring logs from woodcutters for up to three nights before sawmills and kilns take their share. No hauling post is needed. If deliveries stop, check **Winter fires**. When the crew is empty and a reachable woodcutter has spare logs that fit in shared stores, [assign one shared hauler](captures/Economy/WinterCrew.png). Close the panel to resume work. The stock count rises on delivery. With three logs in the reserve you can stop the trial to release them for planks. Personal withdrawals and crafting can still draw on the reserve.
+With a completed hall, open [**Seasons → Winter fires → Start heating**](captures/VillageChoices/HeatingOff.png) in Village. From autumn, haulers bring logs from woodcutters for up to three nights before sawmills and kilns take their share. No hauling post is needed. If deliveries stop, check **Winter fires**. When the crew is empty and a reachable woodcutter has spare logs that fit in shared stores, [assign one shared hauler](captures/Economy/WinterCrew.png). Close the panel to resume work. The stock count rises on delivery. With three logs in the reserve you can choose **Stop heating** to release them for planks. Personal withdrawals and crafting can still draw on the reserve.
 
 A full reserve can still run out. [Winter fires](captures/Economy/LaterFires.png) shows how many remaining winter nights your logs would cover at today's demand. Six logs at two per night will keep you warm for three nights. If hauling stopped, choose **Plan 1 shared hauler** while the reserve is full and a reachable woodcutter has spare logs. This staffs the crew immediately. Deliveries wait for space and demand. Only the reserve is protected from workshop use.
 
@@ -133,7 +133,7 @@ For shelter, place a home three or four tiles from a completed hall or cottage a
 
 With **Winter fires** on and [eight or more beds built](captures/Economy/WinterHomes.png), the mayor favours nearby sheltered cottage plots with a gap between buildings. Exposed plots remain available when space is tight. You can still place cottages yourself. Compare the projected fuel cost in the preview and check **Winter fires** after residents move in.
 
-A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or the end of the trial. Easy reports the shortage without a penalty. Runa can read the report. The trial starts off in every new valley.
+A shortage pauses the happy work bonus and supper bonuses on Normal and Hard until a warm supper, spring or until you stop heating. Easy reports the shortage without a penalty. Runa can read the report. Heating starts off in every new valley.
 
 | Spring | Summer | Autumn | Winter |
 | --- | --- | --- | --- |
@@ -513,21 +513,21 @@ Compare two runs. First leave Auto alone. Then restart the trial and use **View 
 
 A [crossing](captures/Economy/CottageBridge.png) lets the mayor look for homes across the river. Each cottage still needs discovered, level ground and clear access. If the far bank is already open or there is no suitable crossing, explore for more ground.
 
-Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. The family trial is optional and separate.
+Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. Births are a separate choice.
 
 Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.
 
-### Family growth trial
+### Family growth
 
 Look for [a child playing with a pinwheel](captures/HybridFjord/Families/AtPlay.png) beside their own door from 07:00 until 20:00. Visit the [ground floor](captures/HybridFjord/Families/InsideHome.png) to see them indoors. Rearranging furniture temporarily hides the children. They grow a little after each fed night at home.
 
 **Developer scenario.** Try a household just before dawn. Choose **Try families**. Read the [forecast](captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 18 seconds at normal speed. [Erik joins](captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
 
-In Village, open the square at the hall. Choose **Meals and homes → Families → Start family trial**. This switches on automatic growth for the valley. Build a family cottage, longhouse or loft house for at least two adults and leave a bed free. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
+In Village, open the square at the hall. Choose [**Meals and homes → Families → Allow births**](captures/VillageChoices/BirthsOn.png). This switches on automatic growth for the valley. Build a family cottage, longhouse or loft house for at least two adults and leave a bed free. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
 
 Compare **Now** with **Dawn**. The forecast holds homes and supplies fixed, serves tonight first and protects a place for a guest who could arrive at the square. A waiting adult joins only when you welcome them. In [this eight-person village](captures/Economy/FamilyShortfall.png), ten loaves look like enough for two suppers for ten. Tonight uses four, leaving only six. Supply four more before dawn to keep the count going. A new child adds a diner immediately. Only growing up adds an adult. Deliveries, departures and changes at home can change the forecast.
 
-At most one child joins every two dawns. A [child at home](captures/Economy/FamilyCottage.png) takes a bed and a share of supper straight away. Children eat first. A night without food or a bed delays growth. See [progress](captures/Economy/GrowingUp.png) in **Meals and homes**. After four fed nights with a bed, the [new adult](captures/Economy/NewAdult.png) can take a job. Adult guests still wait for your invitation. Stopping the trial prevents further births and keeps existing children growing.
+At most one child joins every two dawns. A [child at home](captures/Economy/FamilyCottage.png) takes a bed and a share of supper straight away. Children eat first. A night without food or a bed delays growth. See [progress](captures/Economy/GrowingUp.png) in **Meals and homes**. After four fed nights with a bed, the [new adult](captures/Economy/NewAdult.png) can take a job. Adult guests still wait for your invitation. **Pause births** resets the dawn count. Existing children keep growing.
 
 Look at the top of **Families** for the [next child who could start work](captures/Economy/NextWorker.png). Tor has slept three fed nights at home. If he eats tonight, the village will have nine adults at dawn and still only nine diners. Astrid keeps her place at the square until invited. The plan below the forecast budgets for another child and the guest.
 
