@@ -40,6 +40,11 @@ static class FieldOrderChecks
             Check(!barn.Extended && yard.Width*yard.Height==24 && yard.Overlaps(gate) &&
                 !Town.Body(-6,0,facing,Kind.Farm).Overlaps(gate),"Three by two with open gate");
         }
+        var radius=Farm();
+        Check(radius.MarkField(1,new CropSquare(-3,-1)) && radius.ValidFields(),"Eight by eight inside radius");
+        Check(!radius.MarkField(1,new CropSquare(-4,-2)),"Nine by nine outside radius");
+        radius.Sites[1].Field[0]=new CropSquare(-4,-2);
+        Check(!radius.ValidFields(),"Reject saved corner outside radius");
         var large=Farm();
         var wide=large.Sites[1];
         large.GrainSeeds=0;
@@ -87,10 +92,12 @@ static class FieldOrderChecks
         shared.Workers[2].Task=Work.Rest;
         shared.Workers[2].SiteIndex=0;
         shared.GrainSeeds=0;
-        shared.Sites[2].X=-10;
+        shared.Sites[2].X=-5;
+        shared.Sites[2].Z=-6; // Door nine tiles away on both axes.
         shared.Tick(.05f);
         Check(shared.Workers[3].Task!=Work.Harvest,"Distant barn cannot cover a resting harvester");
         shared.Sites[2].X=0;
+        shared.Sites[2].Z=5;
         shared.Tick(.05f);
         Check(shared.Workers[3].Task==Work.Harvest && shared.Workers[3].SiteIndex==1 &&
             shared.ValidFields(),"Neighbour helps the resting harvester");

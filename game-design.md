@@ -695,7 +695,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
 
-[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat or barley and paint reachable squares up to twelve tiles from the door on each axis. Farmers till the marked grass before sowing. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. Harvest leaves the ground ready to sow again.
+[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat or barley and paint reachable squares within a twelve-tile radius of the door. Farmers till the marked grass before sowing. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. Harvest leaves the ground ready to sow again.
 
 [One loaf](openspec/changes/grow-living-village/tasks.md) connects decisions 17, 19, 20 and 27. Producers and post carriers can move grain and flour directly between gates. A harvest or finished batch waits at its source until pickup. Ingredients in transit or held at a workshop are counted once and cannot be spent from the hall. Only delivered loaves can feed the village. Compare the same trip over grass and a marked road at equal walking speed.
 

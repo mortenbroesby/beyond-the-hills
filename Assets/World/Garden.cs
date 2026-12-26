@@ -271,11 +271,12 @@ namespace Hills
             int width=Mathf.Min(town.MapMaxCoord,farm.GateX+Town.FieldRange)-left+1;
             int height=Mathf.Min(town.MapMaxCoord,farm.GateZ+Town.FieldRange)-bottom+1;
             const int scale=Town.Subdivisions;
-            GuideArea(new GridFootprint(left*scale,bottom*scale,width*scale,height*scale),true,true,range:true);
+            GuideArea(new GridFootprint(left*scale,bottom*scale,width*scale,height*scale),true,true,farm:farm);
         }
 
-        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1,bool range=false)
+        void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1,Site farm=null)
         {
+            bool range=farm!=null;
             int cells=range ? 2*(Town.FieldRange*2+1) : Town.GardenSide;
             int stride=cells+1;
             if (!gardenGrid || nodes.Length!=stride*stride)
@@ -323,7 +324,13 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Invalid",valid || growing ? 0 : 1);
             props.SetFloat("_Growing",growing ? 1 : 0);
-            if(range) props.SetVector("_Range",new Vector4(area.Width/Town.Subdivisions,area.Height/Town.Subdivisions,0,0));
+            if(range)
+            {
+                // Keep the door at the origin even if the map boundary clips the guide.
+                props.SetVector("_Range",new Vector4(area.Width*Width,area.Height*Width,
+                    farm.GateX-area.GX*Width+.5f,farm.GateZ-area.GZ*Width+.5f));
+                props.SetFloat("_Radius",Town.FieldRange);
+            }
             int frontCells=((facing&1)==0 ? area.Width : area.Height)/Town.Subdivisions;
             // Even frontages put the door half a cell to the right of centre.
             props.SetVector("_Gate",facing<0 ? Vector4.zero :
