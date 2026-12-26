@@ -13,6 +13,8 @@ namespace Hills
         MapHud mapHud;
         bool showVillage;
 
+        Rect MapControlBar => narrow ? new Rect(8,8,W-16,58) : new Rect(W-248,8,240,58);
+
         void BindHud()
         {
             if(panel!=Panel.Map || !playing || town.SoloJourney)
@@ -200,8 +202,8 @@ namespace Hills
 
                 bool compact=g.narrow && resident>=0;
                 float end=width-8, switchX=end-(compact ? 207 : 232);
-                dayArea=new Rect(8,8,g.narrow ? width-16 : 198,58);
-                controlArea=new Rect(end-240,8,240,58);
+                dayArea=g.narrow ? g.MapControlBar : new Rect(8,8,198,58);
+                controlArea=g.MapControlBar;
                 Bar(header,dayArea);
                 if(!g.narrow) Bar(header,controlArea);
                 float right=g.narrow ? switchX-2 : 194;

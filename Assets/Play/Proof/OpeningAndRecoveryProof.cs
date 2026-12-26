@@ -766,6 +766,14 @@ namespace Hills
         {
             RefreshScreen();
             var meter=MeterBounds;
+            var journal=hitLayer.Q<ScreenAction>("Journal") ?? throw new Exception("Missing journal");
+            var book=journal.key.Item1;
+            var bar=MapControlBar;
+            bool aligned=town.SoloJourney ? book.xMax==W-58-6 && book.center.y==36 :
+                narrow ? book.xMax==bar.xMax && book.y==bar.yMax+6 :
+                book.xMax==bar.x-6 && book.center.y==bar.center.y;
+            if(!aligned || book.Overlaps(meter) || !town.SoloJourney && book.Overlaps(bar))
+                throw new Exception("Keep the journal separate and aligned with its neighbour");
             if(meter.x>12 || meter.y<66 || meter.y>80 || meter.width<=meter.height ||
                 meter.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)) ||
                 hitLayer.Q<ScreenAction>("Runa’s day")==null)
@@ -775,6 +783,26 @@ namespace Hills
         ProofAction CheckNearby(int step)
         {
             if(step<=2) return CheckMeadow(step);
+            if(step==20 || step==21)
+            {
+                RefreshScreen();
+                SubmitButton(screen.Q<Button>("Role"));
+                ConsumeMapCommand();
+                RefreshScreen();
+                if(step==20)
+                {
+                    if(Personal || hitLayer.Q<ScreenAction>("Journal")!=null)
+                        throw new Exception("Journal must leave with Runa");
+                    Shot("VillageRole");
+                }
+                else
+                {
+                    CheckDock();
+                    Shot("Returned");
+                }
+                return ProofAction.Hold;
+            }
+            if(step>21) step-=2;
             if(step is >=3 and <=5 or >=20 and <=22)
             {
                 int phase=step<6 ? step-3 : step-20;
@@ -793,6 +821,13 @@ namespace Hills
             RefreshScreen();
             if(step==17)
             {
+                int letters=town.UnreadLetters,rate=speed;
+                bool stopped=paused;
+                GuestAction("Journal");
+                if(panel!=Panel.Lantern || innPage!=InnPage.Journal || town.UnreadLetters!=letters ||
+                    paused!=stopped || speed!=rate || !town.GuidingHero) throw new Exception("Open journal only");
+                Back();
+                CheckDock();
                 var door=hitLayer.Q<ScreenAction>("Enter Village hall");
                 var person=hitLayer.Q<ScreenAction>("Meet Erik");
                 if(door==null || person==null || door.key.Item1.Overlaps(person.key.Item1) ||
