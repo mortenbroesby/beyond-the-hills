@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game UI Review"
+  short_description: "Review gameplay controls, HUD and menu journeys"
+  default_prompt: "Use $game-ui-review to audit the first five minutes and test whether players can predict the effect of each control."
