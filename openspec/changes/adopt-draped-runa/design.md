@@ -13,3 +13,7 @@ Retain the authored source and working GLB outside Unity. Convert offline to com
 ## Risks / Trade-offs
 
 Retargeting may change the silhouette or grip. Compare posed captures and test cloth clearance and settling. Keep the final physical phone review open for the owner.
+
+## Running arms under decision 27
+
+The owner flagged a long, mechanical reach. The full run replaces the traveller’s sampled arms with the generic shoulder and longer procedural segments, holding each elbow at a fixed right angle. Keep the existing traveller, use the sampled arm swing and bend around each moving elbow. Keep work grips separate. Compare the same close player pose, opposite swing, walk and stop. No HUD, input or speed changes.
