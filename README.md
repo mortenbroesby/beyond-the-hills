@@ -26,25 +26,25 @@ Zoom out to see the [woodland and riverbanks](captures/Habitats.png).
 
 ## First valley
 
-While walking as Runa, the [two curved arrows](captures/RunaWalkingPhone.png) sit immediately left of the sickle above the quick slots. Tap the arrows or press **Q / E** with the map open and tools closed. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
+Tap the brass cog and choose **Rotate left** or **Rotate right** to turn the camera and return to play. Use **Q / E** on a keyboard. The same controls turn an interior without changing the outside view. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](captures/VillageTurn0.png), [side](captures/VillageTurn1.png), [rear](captures/VillageTurn2.png) and [opposite side](captures/VillageTurn3.png). The hall, firs, residents and [bridge](captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start in Village** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
 ### Find a home in River Meadow
 
-[Arrival](captures/Trail/MeadowArrival.jpg) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
+[Arrival](captures/HybridFjord/Arrival.png) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
 Choose **Play → River Meadow → Easy or Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
 Runa starts alone with an axe, one log and three grain. The two choices in [the founding journey](finding-a-home.md) lead to different evenings.
 
-- **Campfire → Light fire** spends a log on a temporary stop. **Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Cut fir** to walk to a mature fir and replace your log.
-- **Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
+- **Tools → Campfire → Light fire** spends a log on a temporary stop. **Tools → Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Cut fir** to walk to a mature fir and replace your log.
+- **Tools → Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
 
 - At the shelter after unloading, **Raise hall** shows [the offer](captures/Community/HallChoice.jpg). **Back** keeps life at camp. **I’ll plan** or **Appoint Marta** starts [construction](captures/Community/HallWork.jpg) and puts the cart’s three planks, two stone and two loaves into village use. Marta and Erik need one plank for the hall. Use the other two for [a woodcutter and sawmill](captures/Community/NewVillage.jpg) so they can make more.
 - You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Tools → Signe** lets you finish her favour.
 
-Tap Runa’s portrait to find her on the trail. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
+On the solo trail, use **Tools → Find Runa** to centre the camera. Tap the sky dial to pause, resume or choose **Show time**. The choice is remembered on this device. The season and daylight phase are visible by default. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
 
 ### Meet your neighbours
 
@@ -61,7 +61,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-In **Explore as Runa · Alpha**, open **Inbox** under the clock. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
+In **Explore as Runa · Alpha**, tap the envelope beside the brass cog to open **Inbox**. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -72,7 +72,7 @@ In **Explore as Runa · Alpha**, open **Inbox** under the clock. After founding,
 
 [On foot](captures/LanternDay/MeadowArrival.jpg) · [Needs and supplies](captures/LanternDay/Care.jpg) · [Hot supper](captures/LanternDay/Kitchen.jpg)
 
-Tap the three bars below the clock to open **Runa’s day**. Full health and energy are good. A full hunger bar means it’s time to eat. Try an oatcake, cook by your fire or ask Edda for stew. Two oatcakes come with the pack. Rest anywhere for five valley seconds to regain energy. Treat injuries beside a fire, shelter, hall or the inn. A bed restores energy as time passes.
+Tap the meters to open **Runa’s day** and see named values. The drop means health, the loaf means hunger and the lightning bolt means energy. On the solo trail they sit together in the lower dock. Full health and energy are good. A full hunger bar means it’s time to eat. Try an oatcake, cook by your fire or ask Edda for stew. Two oatcakes come with the pack. Rest anywhere for five valley seconds to regain energy. Treat injuries beside a fire, shelter, hall or the inn. A bed restores energy as time passes.
 
 - **Easy** slows heavy work when energy is low or hunger is high. Neither causes injury or stops work.
 - **Normal** needs 15 energy to start chopping, building a shelter or fire, or working a kitchen shift. Walking and fishing remain possible. Prolonged hunger, exhaustion and unsheltered nights can cost health after a warning. Below 40 health chopping and kitchen work slow down. Recovery remains possible at one health.
@@ -100,7 +100,7 @@ In **Explore as Runa · Alpha**, share grilled fish with Signe at the trading po
 
 ### Reading the sky clock
 
-The sky clock follows you from [the trail](captures/HybridFjord/LanternDay.png) to [personal play](captures/HybridFjord/SkyRuna.png) and the village at [noon](captures/HybridFjord/SkyNoon.png) and [night](captures/HybridFjord/SkyMoon.png). Read the season and day beside the dial. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
+The sky clock follows you from [the trail](captures/HybridFjord/TrailInn.png) to [personal play](captures/HybridFjord/SkyRuna.png) and the village at [noon](captures/HybridFjord/SkyNoon.png) and [night](captures/HybridFjord/SkyMoon.png). Read the season and day beside the dial. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
 
 ### Seasons and winter stores
 

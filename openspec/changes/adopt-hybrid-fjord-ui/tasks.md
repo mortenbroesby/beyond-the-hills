@@ -16,3 +16,16 @@
 - Run `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, the valley and production generator checks and `python3 -B Tools/test_production.py` for scope and regression coverage.
 
 Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/issues/214) is how much of the world to leave visible when the needs meters, inventory and work actions compete for space. Keep the cycle and time controls available.
+
+## Solo HUD follow-up
+- [x] 9. Verify the quiet arrival, optional time, pause, mail, stacked needs and full tool access on the solo journey.
+- [x] 10. Review player captures in both orientations and repeat the inn, founding and regression checks.
+- [x] 11. Check needs symbols, named details and settlement only through Tools.
+
+[Arrival](../../../captures/HybridFjord/Arrival.png) · [Wide](../../../captures/HybridFjord/ArrivalWide.png) · [Inn](../../../captures/HybridFjord/TrailInn.png)
+
+Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tools check. Replayed `-valleyScenario meadow` at 390×844 and 844×390 and `-valleyScenario lantern` after the change. Checked the sky menu, pause and resume, icon access to named values, mail, camp, work and confirmation. Cancelling leaves the log and site intact. The saved trail clock preference is separate from the valley save. The settlement HUD retains its existing time controls. Building-based settlement remains a later design question.
+- [x] 12. Verify settings turns, no floating arrows, work and room state, and care while fishing.
+- [x] 13. Check the brass cog, focusable Settings action and camera access from the trail and rooms.
+
+[Camera controls in Settings](../../../captures/HybridFjord/Camera.png). The old build failed the new floating-arrow and fishing checks. Tested both directions from the Settings cog with the work picker open and closed in the Mac player. The Meadow run opens the same controls and checks the needs action while fishing. The room path checks return from a turn and the unchanged exterior camera. Use `-valleyScenario work-menu`, `meadow`, `dialogs` and the full `-valleyProof` run. Physical phone comfort remains an owner check.
