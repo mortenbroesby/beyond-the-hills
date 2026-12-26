@@ -112,27 +112,29 @@ namespace Hills
                     return label;
                 }
 
-                float end=width-8, switchX=end-232;
+                bool compact=g.narrow && resident>=0;
+                float end=width-8, switchX=end-(compact ? 207 : 232);
                 dayArea=new Rect(8,8,g.narrow ? width-16 : 198,58);
                 controlArea=new Rect(end-240,8,240,58);
                 Bar(header,dayArea);
                 if(!g.narrow) Bar(header,controlArea);
                 float right=g.narrow ? switchX-2 : 194;
-                dial=Add<Image>(header,new Rect(10,9,56,56));
-                float left=66;
+                dial=Add<Image>(header,compact ? new Rect(10,14,46,46) : new Rect(10,9,56,56));
+                float left=compact ? 56 : 66;
                 if(resident>=0)
                 {
                     var worker=g.town.Workers[resident];
-                    var portrait=g.narrow ? new Rect(left,8,21,21) : new Rect(150,14,44,44);
-                    Add<Image>(header,portrait).image=g.world.ResidentPortrait(worker.Face);
-                    if(!g.narrow) right=150;
+                    var portrait=g.narrow ? new Rect(switchX-43,18,38,38) : new Rect(150,14,44,44);
+                    g.BindFace(Add<Medallion>(header,portrait),portrait.width,worker.Name,g.world.ResidentPortrait(worker.Face));
+                    right=portrait.x-2;
                 }
-                float dayLeft=g.narrow && resident>=0 ? left+19 : left;
-                day=Text(header,new Rect(dayLeft,9,right-dayLeft,17),"",g.narrow && resident>=0 ? 12 : 14);
+                day=Text(header,new Rect(left,9,right-left,17),"",14);
                 time=Text(header,new Rect(left,24,right-left,24),"",20,true);
+                time.style.unityFont=g.titleFont;
                 phase=Text(header,new Rect(left,47,right-left,17),"",14);
                 Key("Daily",new Rect(12,13,(g.narrow ? switchX-2 : 194)-13,46),MapCommand.Daily);
-                role=Key("Role",new Rect(switchX,15,92,44),MapCommand.Role);
+                role=Key("Role",new Rect(switchX,15,end-140-switchX,44),MapCommand.Role);
+                if(compact) role.style.fontSize=14;
                 pause=Key("Pause",new Rect(end-139,15,44,44),MapCommand.Pause);
                 pause.style.color=Gold;
                 pauseBars=Add<VisualElement>(pause,new Rect(15,11,14,22));
@@ -156,7 +158,7 @@ namespace Hills
                     float slot=(span-18)/5;
                     var key=Key(name,new Rect(x+10+slot*index,height-78,slot-2,64),command);
                     Icon(key,new Rect((slot-2)/2-20,2,38,38),icon);
-                    Text(key,new Rect(-1,39,slot-2,21),name,15);
+                    Text(key,new Rect(-1,39,slot-2,21),name,slot<80 ? 13 : 15);
                 }
                 Tile(0,0,"Build",MapCommand.Build);
                 Tile(1,1,"Road",MapCommand.Road);

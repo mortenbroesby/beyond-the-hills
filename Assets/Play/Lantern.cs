@@ -45,6 +45,7 @@ namespace Hills
         {
             float x=(W-370)/2,y=H-338;
             HudPanel(x,y,370,330);
+            Outline(new Rect(x+5,y+5,360,320),Color.clear,new Color32(206,168,103,74),14);
             void Heading(string text) => Label(x+4,y+6,362,31,text,21,true,Gold);
             void Body(string text) => Label(x+12,y+40,346,107,text,16,true,Cream);
             bool Key(int row,string text,bool ready=true) =>
@@ -78,13 +79,13 @@ namespace Hills
                         };
                         float top=y+41+row++*46;
                         bool unread=town.Unread(from);
-                        if(Button(x+10,top,350,from+" · "+subject,unread,true,16,44) && town.ReadLetter(from))
+                        if(Button(x+10,top,350,from+" · "+subject,false,true,16,44) && town.ReadLetter(from))
                         {
                             reading=from;
                             innPage=InnPage.Read;
                             return;
                         }
-                        if(unread) Box(new Rect(x+21,top+19,7,7),Gold,4);
+                        if(unread) Box(new Rect(x+338,top+18,9,9),Gold,4);
                     }
                     if(row<4) Label(x+8,y+220,354,42,"A gold dot marks an unread letter.",15);
                     break;
@@ -146,7 +147,7 @@ namespace Hills
                     }
                     break;
                 case InnPage.Door:
-                    Speech(x,y+8,"Edda",town.Visits==0 ? "Cold hands? Come in, traveller. There’s always a free bed upstairs." :
+                    Conversation(x,y,town.Visits==0 ? "Cold hands? Come in, traveller. There’s always a free bed upstairs." :
                         town.Wins>0 ? "Our Last Stone champion! I’ve been practising, you know." :
                         town.LastTale==Tale.Mill ? "I can hear that wheel from here, Runa." :
                         "Welcome back, Runa. The usual seat?");
@@ -188,7 +189,7 @@ namespace Hills
                     }
                     break;
                 case InnPage.Table:
-                    Speech(x,y+8,"Edda",town.TaleDay==0 ? "What have you seen on the road, Runa?" : TaleReply(town.LastTale));
+                    Conversation(x,y,town.TaleDay==0 ? "What have you seen on the road, Runa?" : TaleReply(town.LastTale));
                     Label(x+10,y+113,350,31,$"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}",15,true,Gold);
                     if(Button(x+10,y+147,171,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone",size:15)) innPage=InnPage.Stones;
                     if(Button(x+188,y+147,172,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story",size:15)) innPage=InnPage.Stories;
@@ -233,7 +234,7 @@ namespace Hills
                     int left=town.StonesLeft;
                     if(left==0)
                     {
-                        Speech(x,y+8,"Edda",town.EddaTook==0 ? "You took the last stone! Remind me never to play you for money." :
+                        Conversation(x,y,town.EddaTook==0 ? "You took the last stone! Remind me never to play you for money." :
                             $"I took the last {town.EddaTook}. Close! Come back tomorrow, Runa.");
                         Label(x,y+169,370,44,$"Wins {town.Wins}    ·    Rounds {town.Games}",17,true,Gold);
                         break;

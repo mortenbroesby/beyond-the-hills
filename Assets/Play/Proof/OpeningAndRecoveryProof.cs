@@ -402,12 +402,21 @@ namespace Hills
                     Press("Walk to inn");
                     Advance(15);
                     if(!town.AtInn || town.Visits!=0) throw new Exception("Arrive without joining");
+                    RefreshScreen();
+                    var sky=world.SkyClock();
+                    if(!sky || !artLayer.Query<Image>().ToList().Exists(i=>i.image==sky))
+                        throw new Exception("Show the live sky on the trail");
                     FrameInn();
                     Shot("LanternDay");
                     break;
                 case 4:
                     RefreshScreen();
                     Press("Lantern Inn");
+                    RefreshScreen();
+                    var faces=artLayer.Query<Medallion>().ToList();
+                    if(!innFaces || !faces.Exists(f=>f.Q<Image>().image==innFaces && f.Q<Image>().uv.x==0) ||
+                        !faces.Exists(f=>f.Q<Image>().image==innFaces && f.Q<Image>().uv.x==.5f))
+                        throw new Exception("Show both Runa and Edda at the inn");
                     Press("Wait until 18:00 · Time passes");
                     if(!world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
                         throw new Exception("Light the lanterns while the invitation is open");

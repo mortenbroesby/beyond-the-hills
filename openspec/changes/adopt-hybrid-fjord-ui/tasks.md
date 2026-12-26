@@ -1,0 +1,18 @@
+- [x] 1. Apply shared Hybrid Fjord surfaces to controls, navigation, Settings and dialogs. Check focus, selection and warnings.
+- [x] 2. Carry the living clock and portrait into the solo trail and refine Village and personal HUDs. Check pause, day, night and rollover.
+- [x] 3. Bring the selected portraits and framed dialogue into real choices. Check the inn, mill and neighbour paths.
+- [x] 4. Share Mac player captures, run regression checks and validate scope.
+- [x] 5. Review and refine loading, title, settings and recovery in both orientations including version visibility.
+- [ ] 6. Review specialised planning, inventories, inspectors, work, atlas and knowledge screens for density and touch.
+- [ ] 7. Review interiors, travel, cave, mail and new gameplay surfaces with active owners.
+- [ ] 8. Verify WebGL and physical phone readability and obtain owner acceptance before archive.
+
+## First review · 26 December
+
+[Trail](../../../captures/HybridFjord/LanternDay.png) · [Runa](../../../captures/HybridFjord/SkyRuna.png) · [Moon](../../../captures/HybridFjord/SkyMoon.png) · [Inn](../../../captures/HybridFjord/ReturnToEdda.png) · [Wide story](../../../captures/HybridFjord/Wide.png) · [Edda’s choice](../../../captures/HybridFjord/Advice.png) · [Settings](../../../captures/HybridFjord/TitleSettings.png)
+
+- Built with Unity 6000.3.31f1 and `-executeMethod ValleyBuild.Mac`. Tested the player with `-valleyProof` and targeted `-valleyScenario` runs for daylight, lantern, lanternday, dialogs, opening, millstory and friends. Reviewed phone-shaped 390×844 and 844×390 captures. Checked role and pause controls, save and recovery, navigation submit, warning and active styles. The inn proof checks the trail’s live dial and both portrait regions.
+- Checked the WebGL loading template in Chrome at both sizes using the local project version and simulated progress. The loader, menu and Settings showed v1.0. This does not verify a packaged WebGL build or physical touch and keyboard use.
+- Run `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, the valley and production generator checks and `python3 -B Tools/test_production.py` for scope and regression coverage.
+
+Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/issues/214) is how much of the world to leave visible when the needs meters, inventory and work actions compete for space. Keep the cycle and time controls available.

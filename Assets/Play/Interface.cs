@@ -6,8 +6,8 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Pine=new Color32(31,55,59,255), Cream=new Color32(239,237,221,255),
-            Moss=new Color32(52,79,79,255), Gold=new Color32(225,199,142,255);
+        static readonly Color Pine=new Color32(31,55,74,255), Cream=new Color32(255,248,231,255),
+            Moss=new Color32(57,87,109,255), Gold=new Color32(255,222,161,255);
         Texture2D morning,morningWide,harvest,nordic;
         Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
         float scale,W,H;
@@ -24,45 +24,87 @@ namespace Hills
             nordic=Resources.Load<Texture2D>("Nordic");
         }
 
-        // Keep speech separate from the controls. The facing portrait alternates
-        // across the page when two people share the same scene.
+        // A separate element keeps portrait clipping out of the pooled icon renderer.
+        sealed class Medallion : UnityEngine.UIElements.VisualElement
+        {
+            readonly UnityEngine.UIElements.Image image=new UnityEngine.UIElements.Image();
+
+            public Medallion()
+            {
+                pickingMode=image.pickingMode=UnityEngine.UIElements.PickingMode.Ignore;
+                style.overflow=UnityEngine.UIElements.Overflow.Hidden;
+                style.backgroundColor=Pine;
+                image.scaleMode=ScaleMode.StretchToFill;
+                Add(image);
+            }
+
+            internal void Bind(float size,Texture art,Rect region)
+            {
+                style.borderTopLeftRadius=style.borderTopRightRadius=size/2;
+                style.borderBottomLeftRadius=style.borderBottomRightRadius=size/2;
+                PositionAt(image,new Rect(0,0,size,size));
+                image.image=art;
+                SetRegion(image,region);
+            }
+        }
+
+        Texture2D innFaces,neighbourFaces;
+
+        void BindFace(Medallion circle,float size,string name,Texture model)
+        {
+            bool inn=name=="Runa" || name=="Edda";
+            if(inn || name=="Marta" || name=="Signe")
+            {
+                if(inn && !innFaces) innFaces=Resources.Load<Texture2D>("FjordInn");
+                if(!inn && !neighbourFaces) neighbourFaces=Resources.Load<Texture2D>("FjordNeighbours");
+                circle.Bind(size,inn ? innFaces : neighbourFaces,
+                    new Rect(name=="Runa" || name=="Marta" ? 0 : .5f,0,.5f,1));
+            }
+            else circle.Bind(size,model ? model : world.Speaker(name),new Rect(.035f,.035f,.93f,.93f));
+        }
+
+        void Face(float x,float y,float size,string name,Texture model=null,bool speaking=true)
+        {
+            Box(new Rect(x,y,size,size),speaking ? Brass : Line,size/2);
+            var circle=Visual<Medallion>(new Rect(x+2,y+2,size-4,size-4));
+            BindFace(circle,size-4,name,model);
+        }
+
+        void SpeakerName(float centre,float y,string name)
+        {
+            Label(centre-62,y,124,30,name,22,true,Gold);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float dot=centre+side*64;
+                Rule(side<0 ? dot-30 : dot,y+15,30);
+                Box(new Rect(dot-3,y+12,6,6),Brass,3);
+            }
+        }
+
+        // At the inn both participants can share the space above the choices.
+        void Conversation(float x,float y,string words)
+        {
+            Face(x+14,y-78,86,"Runa",speaking:false);
+            Face(x+244,y-104,112,"Edda");
+            SpeakerName(x+185,y+7,"Edda");
+            Label(x+20,y+38,330,74,words.Trim('“','”').Replace("\n"," "),18,true,Cream,titleFont);
+        }
+
         void Speech(float x,float y,string name,string words,Texture face=null,bool reply=false,float height=104)
         {
-            float size=Min(106,height-6);
-            float left=reply ? x+351-size : x+19;
-            float top=y+(height-size)*.5f;
-            float text=reply ? x+19 : left+size+13;
-            float width=319-size;
-            Box(new Rect(x+10,y,350,height),new Color32(22,43,48,255),12);
-            // The arched frame closes under the shoulders. Crop the extra
-            // headroom in the traveller's portrait and turn both speakers inward.
-            void Arch(float inset,Color colour)
-            {
-                float w=size-2*inset;
-                Box(new Rect(left+inset,top+inset,w,w),colour,w*.5f);
-                Box(new Rect(left+inset,top+size*.5f,w,w*.5f),colour,0);
-            }
-            Arch(0,Brass);
-            Arch(2,new Color32(107,52,40,255));
-            Arch(7,new Color32(210,152,86,255));
-            var portrait=face ? face : world.Speaker(name);
-            float crop=portrait.width*(name=="Runa" ? .105f : .035f);
-            float span=portrait.width-2*crop;
-            Sprite(new Rect(left+2,top+2,size-4,size-4),portrait,
-                new Rect(reply ? crop : crop+span,crop,reply ? span : -span,span));
-            var previous=alignment;
-            alignment=TextAnchor.MiddleLeft;
-            Label(text,y+4,width,27,name,22,true,Gold);
-            Box(new Rect(text,y+33,width-15,1),Brass,0);
-            Box(new Rect(text+width-12,y+31,5,5),Gold,3);
-            Box(new Rect(text+width-4,y+32,3,3),Brass,2);
-            Label(text,y+35,width,height-39,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
-            alignment=previous;
+            float size=Min(100,height-10);
+            float left=reply ? x+355-size : x+15;
+            float text=reply ? x+15 : left+size+10;
+            float width=330-size;
+            Face(left,y+(height-size)*.5f,size,name,face);
+            SpeakerName(text+width/2,y,name);
+            Label(text,y+30,width,height-31,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
         }
 
         void Portrait(int index,float x,float y,float size)
         {
-            Picture(new Rect(x,y,size,size),world.ResidentPortrait(town.Workers[index].Face));
+            var worker=town.Workers[index];
+            Face(x,y,size,worker.Name,world.ResidentPortrait(worker.Face));
         }
         void Icon(float x,float y,float size,int tile) =>
             Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(tile));
@@ -121,10 +163,12 @@ namespace Hills
             var r=new Rect(x,y,w,h);
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
-            if(enabled) Outline(r,destructive ? Warning : hot ? Moss : active ? Selected : Pine,
-                hot ? Gold : destructive ? new Color32(186,120,105,255) : active ? Brass : Line);
-            else Inset(r,Walnut);
-            Label(x,y,w,h,s,size,true,!enabled ? new Color32(163,173,189,255) : hot ? new Color32(255,230,167,255) : Cream);
+            bool primary=active && enabled && !destructive;
+            Color fill=!enabled ? Ink : destructive ? Warning : primary ? Gold : hot ? Moss : Pine;
+            Color border=!enabled ? Line : destructive ? new Color32(222,143,122,255) : primary || hot ? Gold : Line;
+            Outline(r,fill,border,Min(24,h/2));
+            Color text=!enabled ? new Color32(163,173,189,255) : primary ? Ink : hot ? Gold : Cream;
+            Label(x,y,w,h,s,size,true,text);
             return clicked;
         }
         void ComposeScreen()

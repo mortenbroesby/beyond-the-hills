@@ -57,7 +57,7 @@ In **Explore as Runa · Alpha**, finish the hall and open **Tools → Inbox → 
 
 ### An evening at the Lantern Inn
 
-Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](captures/Dialogue/VillageTale.png) or [landscape](captures/Dialogue/Wide.png). The same character models appear in [Signe’s letter](captures/Dialogue/LetterForNils.png) and [a neighbour’s greeting](captures/Dialogue/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
+Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](captures/HybridFjord/VillageTale.png) or [landscape](captures/HybridFjord/Wide.png). Look for the illustrated faces in [Signe’s letter](captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
 
 [Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
@@ -100,7 +100,7 @@ In **Explore as Runa · Alpha**, share grilled fish with Signe at the trading po
 
 ### Reading the sky clock
 
-The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
+The sky clock follows you from [the trail](captures/HybridFjord/LanternDay.png) to [personal play](captures/HybridFjord/SkyRuna.png) and the village at [noon](captures/HybridFjord/SkyNoon.png) and [night](captures/HybridFjord/SkyMoon.png). Read the season and day beside the dial. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
 
 ### Seasons and winter stores
 
