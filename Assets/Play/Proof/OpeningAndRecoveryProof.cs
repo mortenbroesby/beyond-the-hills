@@ -1205,6 +1205,25 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckCampFlames(int step)
+        {
+            if(step<=3) return CheckMeadow(step);
+            if(step==4)
+            {
+                zoom=world.Size=1.35f;
+                world.Focus(town.StopX,town.StopZ);
+            }
+            if(step==5)
+            {
+                town.DayTick=Town.NightTick;
+                world.UpdateAtmosphere(2,false,true);
+            }
+            if(step>=45 && step<=47) world.Turn(1,true);
+            world.Refresh(step is 48 or 49 ? 0 : .05f,step>=50);
+            Shot(step==4 ? "Day" : step<45 ? $"Fire{step-5:00}" : $"Still{step}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRunaStride(int step)
         {
             if(step<=2) return CheckMeadow(step);

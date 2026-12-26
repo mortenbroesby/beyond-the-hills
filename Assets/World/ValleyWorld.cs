@@ -58,7 +58,11 @@ namespace Hills
             foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Clover","Riverside"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
-            materials = new[] {terrain,paint,shade,lowPaint};
+            var fireShader=Resources.Load<Shader>("LivingFire");
+            openFire=Keep(new Material(fireShader));
+            openFire.SetFloat("_Open",1);
+            enclosedFire=Keep(new Material(fireShader));
+            materials = new[] {terrain,paint,shade,lowPaint,openFire,enclosedFire};
             Figures();
             outdoors=new[]{terrain,paint,shade,lowPaint,solidSurface,fog,figureWood,figureKnit};
             Refresh(0);
@@ -144,7 +148,7 @@ namespace Hills
             RefreshPoles();
             if(town.SoloJourney)
             {
-                ShowTrailStop(reduced);
+                ShowTrailStop();
                 ShowInvitedParty();
             }
             StackLogs(delta,reduced);

@@ -803,13 +803,6 @@ namespace Hills
             Block(-.8f,.43f,-.6f,.68f,.077f,.215f,Heart);
         }
 
-        internal Mesh OvenFire()
-        {
-            for(int i=-2;i<=2;i++)
-                Block(-.8f+.074f*i,.54f,-.61f,.07f,.13f+.09f*Roll(),.042f,new Color(1,.38f,.04f,.25f));
-            return Join("Oven fire");
-        }
-
         internal Mesh BreadShelf()
         {
             for(int side=-1;side<=1;side+=2)
