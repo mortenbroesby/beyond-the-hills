@@ -183,7 +183,7 @@ namespace Hills
         bool ValidFamilies(ref long claimed)
         {
             if(!ValidGoal(BedGoal) || (BedGoal!=0 && !SquareOpen)) return false;
-            if(Children==null || Adults<1 || Villagers+(VisitorWaiting ? 1 : 0)>Capacity ||
+            if(Children==null || (!SoloJourney && Adults<1) || Villagers+(VisitorWaiting ? 1 : 0)>Capacity ||
                 (!SquareOpen && (FamilyTrial || Children.Count>0)) || SecureDawns<0 || SecureDawns>1 ||
                 (!FamilyTrial && SecureDawns!=0) || FamilyDay<0 || FamilyDay>Day) return false;
             foreach(var c in Children)

@@ -12,7 +12,7 @@ namespace Hills
         public bool AcrossRiver(int x,int z) => Bridges.Count==0 && FarBank(x,z);
         public bool Narrow(int z)
         {
-            if(z<=-Radius || z>=MaxCoord || !Known(RiverX(z),z)) return false;
+            if(z<=-MapRadius || z>=MapMaxCoord || !Known(RiverX(z),z)) return false;
             for(int j=z-1;j<=z+1;j++)
                 if(HalfWidth(j)!=0 || RiverX(j)!=RiverX(z) || SeaDistance(RiverX(j),j)<3) return false;
             return true;

@@ -30,6 +30,14 @@ While walking as Runa, the [two curved arrows](captures/RunaWalkingPhone.png) si
 
 Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the difficulty](captures/ValleySetup.png). Choose **I’ll build** to decide what to build and when, or [**Appoint mayor**](captures/MayorChoice.png) to have Liv order homes and workshops. Choose **Start in Village** once you’ve decided. [**Next** reveals Willow Inlet](captures/MoreValleys.png). **Maps** returns to the same page. **Continue** restores your view, resident and planning choice. Starting a new valley replaces the old save.
 
+### Find a home in River Meadow
+
+Choose **Play → River Meadow → Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
+
+Stop near a spot you like and select **Choose a site**. Tap nearby ground to adjust the preview. **Cancel** leaves the ground untouched. **Pitch camp** puts down supplies at the chosen site. Walk away and use **Walk home** to return, or **Pack up** nearby to try another clearing. Use **Settings** to save and return to the title.
+
+This first [founding trial](finding-a-home.md) covers walking and moving camp. The horse, cart, campfire and invitations are planned. Choose **Start in Village** for existing production, tools and mayor controls.
+
 ### Reading the sky clock
 
 The top-left dial shows the season and day. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
@@ -68,7 +76,7 @@ A shortage pauses the happy work bonus and supper bonuses on Normal and Hard unt
 
 ### Free play and tutorials
 
-Every new valley opens in [Village](captures/VillageMorning.png) at 09:00 on Spring 1, even with a mayor. [Portrait view](captures/VillageMorningPhone.png). Tap **Runa** at the top to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
+Every **Start in Village** game opens in [Village](captures/VillageMorning.png) at 09:00 on Spring 1, even with a mayor. [Portrait view](captures/VillageMorningPhone.png). Tap **Runa** at the top to walk with the stick or tap a destination. Tap **Village** to return. Select villagers to inspect their work. Runa waits for orders when you leave her.
 
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
@@ -182,7 +190,7 @@ After the bonus runs out, ordinary cutting continues. Rebuilding keeps the same 
 
 To [author a valley](Maps/README.md), start with one of these four presets.
 
-A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. Each valley spans 690 × 690 tiles. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
+A workshop or home needs [nine level squares](captures/SlopePreview.png) including its gate. Everyone can walk up a slope. The [road estimate](captures/UphillRoad.png) includes the climb from the first point to the second. River Meadow spans 770 × 770 tiles. The other three valleys span 690 × 690 each. The first suggested crossing lies east of the meadow hall, west of the pine settlement and southeast of the high hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](captures/DistantRidge.png) to uncover land beyond the chart.
 
 - **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Walk with the stick or tap a path. When she is idle, tap [the sickle](captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
 - Tap **Village** at the top for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap stocks for details, **Build** to preview a workshop or a site on the map to inspect it. **More → Buildings** lists sites, including paused work.
@@ -742,6 +750,8 @@ Open `Builds/Mac/Beyond the Hills.app`. For an automated player run with separat
 ```sh
 "Builds/Mac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
+
+For the solo start, append `-valleyScenario meadow` to test arrival, cancel, placement, restore, packing up and a return to the ordinary builder start.
 
 For a focused check, append `-valleyScenario population` (eight arrivals, full supper, recovery and both roster pages), `-valleyScenario square` (five cottages, invitation, personal welcome, restore and supper for nine), `-valleyScenario orders` (workshop preferences, targets and restore), `-valleyScenario trade-shift` (fishing, timber, quarry, building and forge handoffs), `-valleyScenario bread-shift` (five minutes of production without menus), `-valleyScenario troll-cave` (combat, treasure and return), `-valleyScenario warden-pass` (no-kill approach and saved challenge), `-valleyScenario mayor` (setup choices, both mayor handoffs, restore and supper comparison), `-valleyScenario dialogs` (retained title controls, guide navigation, Settings, confirmation guards and opening), `-valleyScenario residents` (resident controls and crops), `-valleyScenario crops` (Runa’s short row and basket restore), `-valleyScenario crew` (construction and warehouse capacity) or `-valleyScenario studies` (school and production). Use a separate capture directory for each run. Expect `VALLEY SCENARIO PASS` followed by the name. An unknown name fails. Keep the full proof for integration, including shared setup across [scenario chapters](Assets/Play/Proof).
 

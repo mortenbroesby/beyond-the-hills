@@ -81,7 +81,7 @@ namespace Hills
         {
             if(Today?.Valid(Capacity)!=true || History==null || History.Count>7 ||
                 History.Count>=Day || History.Exists(day=>day?.Valid(Capacity)!=true) ||
-                HaulPriority<0 || HaulPriority>=Sites.Count || HaulPriority!=0 && !Sites[HaulPriority].SharedRoute) return false;
+                HaulPriority!=0 && (HaulPriority<0 || HaulPriority>=Sites.Count || !Sites[HaulPriority].SharedRoute)) return false;
             foreach(var s in Sites)
                 if(s.Shift?.Valid()!=true || s.PreviousShift?.Valid()!=true || s.EarlierShift?.Valid()!=true ||
                     s.StockTarget<0 || s.StockTarget>s.MaxTarget || s.MadeToday<0 || s.MadeToday>DaySeconds*20 ||

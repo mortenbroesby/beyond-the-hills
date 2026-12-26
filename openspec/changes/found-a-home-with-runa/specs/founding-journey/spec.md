@@ -96,3 +96,23 @@ Runa SHALL be able to prepare supper at a temporary fire and complete a favour f
 - **WHEN** Runa declines the neighbour's request, returns later, completes it and reloads
 - **THEN** the neighbour remembers and a visible change remains at the property
 - **AND** camping nearby preserves access and leaves the property independent
+
+### Requirement: First playable terrain trial
+
+River Meadow SHALL provide a larger playable boundary and an explicit Normal solo entry without removing ordinary village starts.
+
+#### Scenario: Beyond the previous edge
+
+- **WHEN** a player travels into the additional belt of River Meadow
+- **THEN** terrain, paths, discovery and camera bounds agree on the expanded extent and the other presets keep their previous limits
+
+#### Scenario: Confirming a first home on foot
+
+- **WHEN** the player chooses the solo trial and walks away from the arrival point
+- **THEN** Runa is the only resident and there is no camp, delivery gate or mayor order at the origin
+- **AND** only a confirmed legal site creates the camp there, with no active village orders
+
+#### Scenario: Existing village starts
+
+- **WHEN** a player chooses the usual builder or mayor flow
+- **THEN** the selected difficulty retains its original crew, starting camp or hall and planning rules

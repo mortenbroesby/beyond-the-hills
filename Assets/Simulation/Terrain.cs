@@ -9,6 +9,7 @@ namespace Hills
         public static int Count => catalog.Length;
         public static ValleyDefinition For(Valley map) => catalog[(int)map];
 
+        internal int Extent => this==For(Valley.Meadow) ? ValleyTerrain.Radius : ValleyTerrain.StandardRadius;
         public readonly Relief Shape;
         public readonly string Name, Benefit, Cost;
         public readonly int? Coast;
@@ -45,11 +46,19 @@ namespace Hills
     // Bridges, roads and discovery belong to the settlement. Only this ground is shared.
     internal sealed class ValleyTerrain
     {
-        internal const int Radius = 345, Width = 2*Radius, Cells = Width*Width;
+        // The route and terrain buffers use the same stride even on the smaller maps.
+        internal const int Radius = 385, StandardRadius = 345, Width = 2*Radius, Cells = Width*Width;
+        readonly int first,last;
+
+        internal static readonly System.Lazy<ValleyTerrain> Journey =
+            new(() => new ValleyTerrain(ValleyDefinition.For(Valley.Meadow), true));
+
+        // Distance from the edge of the west-bank pasture, shared with the woodland blend.
+        internal static double PastureEdge(int x,int z) => Sqrt((x+17)*(x+17)+1.5*z*z)-21;
         readonly int[] coast=new int[Width], stream=new int[Width], widths=new int[Width];
         readonly byte[] heights=new byte[Cells];
 
-        static int Row(int n) => Max(0,Min(Width-1,n+Radius));
+        int Row(int n) => Max(first,Min(last,n+Radius));
         public int RiverX(int z) => stream[Row(z)];
         public int HalfWidth(int z) => widths[Row(z)];
         public int ShoreZ(int x) => coast[Row(x)]+1;
@@ -73,21 +82,23 @@ namespace Hills
         internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
 
         // Two sweeps propagate low points from water and cap cardinal grades.
-        internal ValleyTerrain(ValleyDefinition t)
+        internal ValleyTerrain(ValleyDefinition t, bool journey=false)
         {
+            first=Radius-t.Extent;
+            last=Radius+t.Extent-1;
             bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
-            for(int i=0;i<Width;i++)
+            for(int i=first;i<=last;i++)
             {
                 int x=i-Radius;
-                coast[i]=t.Coast.HasValue ? t.Coast.Value+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -Width;
+                coast[i]=t.Coast.HasValue ? t.Coast.Value+(int)Round(4*Sin(x*.12)+2*Sin(x*.23)) : -2*t.Extent;
             }
-            for(int j=0;j<Width;j++)
+            for(int j=first;j<=last;j++)
             {
                 int z=j-Radius, d=z-t.CrossingZ;
                 int u=Sign(d)*Max(0,Abs(d)-t.Straight);
                 stream[j]=t.CrossingX+t.Bend(u);
                 widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
-                for(int i=0;i<Width;i++)
+                for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius, r=Max(Abs(x),Abs(z));
                     int bank=Max(0,Min(z-coast[i],Abs(x-stream[j])-widths[j])-1);
@@ -97,20 +108,23 @@ namespace Hills
                     int h=pine ? Min(3,Max(0,Abs(z)-3))+Max(0,r-12)
                         : crown ? 6+Max(0,-x-9)+Max(0,Abs(z)-10) : Max(0,r-22);
                     if(!pine && !crown) h=Min(h,4+Max(0,r-35));
+                    if(journey) h=Min(h,Max(0,(int)PastureEdge(x,z)));
                     h=Min(h,outer+(crown ? 6 : 4));
                     if(crown && x>stream[j]) h=Min(h,Max(0,r-14));
                     int k=j*Width+i;
                     h=Min(bank,Min(48,h));
-                    if(i>0) h=Min(h,heights[k-1]+1);
-                    if(j>0) h=Min(h,heights[k-Width]+1);
+                    if(i>first) h=Min(h,heights[k-1]+1);
+                    if(j>first) h=Min(h,heights[k-Width]+1);
                     heights[k]=(byte)h;
                 }
             }
-            for(int k=Cells-1;k>=0;k--)
+            for(int j=last;j>=first;j--)
+            for(int i=last;i>=first;i--)
             {
+                int k=j*Width+i;
                 int h=heights[k];
-                if(k%Width<Width-1) h=Min(h,heights[k+1]+1);
-                if(k+Width<Cells) h=Min(h,heights[k+Width]+1);
+                if(i<last) h=Min(h,heights[k+1]+1);
+                if(j<last) h=Min(h,heights[k+Width]+1);
                 heights[k]=(byte)h;
             }
         }
@@ -123,7 +137,11 @@ namespace Hills
         public ValleyDefinition Definition => ValleyDefinition.For(Map);
         public int CrossingX => Definition.CrossingX;
         public int CrossingZ => Definition.CrossingZ;
-        ValleyTerrain Land => Definition.Terrain;
+        public int MapRadius => Definition.Extent;
+        public int MapMaxCoord => MapRadius-1;
+        public bool OpenMeadow => SoloJourney && Map==Valley.Meadow;
+        public static float PastureEdge(int x,int z) => (float)ValleyTerrain.PastureEdge(x,z);
+        ValleyTerrain Land => OpenMeadow ? ValleyTerrain.Journey.Value : Definition.Terrain;
         public int RiverX(int z) => Land.RiverX(z);
         public int HalfWidth(int z) => Land.HalfWidth(z);
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);

@@ -204,6 +204,7 @@ namespace Hills
         void Settings() { returnPanel=panel; Open(Panel.Settings); }
         void Back()
         {
+            if(panel==Panel.Map && town.SoloJourney && target.HasValue) { Map(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
@@ -345,7 +346,7 @@ namespace Hills
             framingResident=!initial;
             if(initial)
             {
-                zoom=PersonalZoom;
+                zoom=town.SoloJourney ? 6.5f : PersonalZoom;
                 var point=world.Feet(town.Workers[town.Controlled])+Headroom;
                 world.Focus(point.x,point.y);
             }
@@ -446,6 +447,12 @@ namespace Hills
 
         void ReadShortcut()
         {
+            if(town.SoloJourney)
+            {
+                if(Input.GetKeyDown(KeyCode.Space)) paused=!paused;
+                if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
+                return;
+            }
             if(Personal && !orders && site<0 && follow<0)
             {
                 if(Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
@@ -623,8 +630,8 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : narrow ? 142 : 88));
-        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk;
+        Vector2 StickCentre => new Vector2(76,H-(panel==Panel.Room ? 167 : town.SoloJourney ? 178 : narrow ? 142 : 88));
+        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && target.HasValue);
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
              gardenCell.HasValue && SeedBar);
@@ -783,6 +790,12 @@ namespace Hills
         {
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
+            if(town.SoloJourney)
+            {
+                if(target.HasValue) PreviewCamp(cell);
+                else Notice(town.MoveTo(cell.x,cell.y));
+                return;
+            }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
                 foreach(var pile in town.SalvagePiles)
                     if(pile.X==cell.x && pile.Z==cell.y)

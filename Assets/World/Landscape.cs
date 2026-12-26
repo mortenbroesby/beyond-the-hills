@@ -217,10 +217,10 @@ namespace Hills
             var habitat=Habitat(x,z);
             density=Lerp(density,.93f,habitat.r*.68f);
             density*=1-.4f*habitat.b;
-            // Keep the centre open, then blend into the existing forest.
-            // Harvestable firs are separate plots and remain at the camp.
-            density*=SmoothStep(0,1,InverseLerp(7,15,Sqrt(x*x+z*z)));
-            if(Roll()>.48f*density || town.Rise(col,row)>30)
+            // Only decorative woodland recedes at the edge of the solo pasture.
+            float edge=town.OpenMeadow ? Town.PastureEdge(col,row) : Sqrt(x*x+z*z)-7;
+            density*=SmoothStep(0,1,InverseLerp(0,8,edge));
+            if(Roll()>=.48f*density || town.Rise(col,row)>30)
             {
                 if(Roll()<.21f)
                 {
@@ -265,8 +265,8 @@ namespace Hills
             if(lastRevision==town.MapRevision) return;
             lastRevision=town.MapRevision;
             bool dirty=false;
-            for (int z=-Town.Radius;z<=Town.MaxCoord;z++)
-                for (int x=-Town.Radius;x<=Town.MaxCoord;x++)
+            for (int z=-town.MapRadius;z<=town.MapMaxCoord;z++)
+                for (int x=-town.MapRadius;x<=town.MapMaxCoord;x++)
                 {
                     int k=x+MapSide/2+(z+MapSide/2)*MapSide;
                     byte built=(byte)town.RoadEdges(x,z);

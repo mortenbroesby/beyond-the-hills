@@ -40,3 +40,13 @@ All boxes are open. This PR records a plan. P0 is the alpha release boundary. Ea
 
 - [ ] Confirm the qualifying structure and cart interpretation with the owner. Build the shelter and leave the letter unanswered across several days and a reload. Pack it up and verify no invitation can be sent from a vacant site.
 - [ ] Send once, repeat the input, move camp during travel and restore mid-route. Observe one arrival by cart at the current shelter, one unloading and useful work without an automatic hall order. Repeat the simulation, recovery and mouse and phone checks above before acceptance.
+
+## First slice evidence · subset of P0.1, P0.2 and P0.4
+
+- [x] Enlarge River Meadow and prove its additional land and open clearing while retaining the other presets' limits.
+- [x] Verify on-foot solo entry, no preassigned camp, explicit placement and same-build recovery. Compare village starts.
+- [x] Exercise the playable controls and record tested platforms and remaining gaps before owner review.
+
+**26 December · first slice.** [Arrival](../../../captures/Founding/MeadowArrival.jpg) · [Site preview](../../../captures/Founding/MeadowPreview.jpg) · [Restored camp](../../../captures/Founding/MeadowHome.jpg). River Meadow now spans 770 × 770. The other three remain 690 × 690. A headless walk reached three sites with neighbouring space and recovered at the western limit. The trial uses existing supply crates, without a tent or cart.
+
+Passed `dotnet run --project Tests -c Release`, locked SimulationProperties and Village Lab checks, generated map and production checks, cumulative OpenSpec coverage and strict validation. Unity 6000.3.31f1 Mac build passed the scripted `meadow` scenario at 1280 × 720 and 390 × 844 including cancel, pitch, same-build recovery, wrong-build rejection and packing up. The `mayor` scenario passed at 1280 × 720. The first portrait run showed the site off centre. Choosing a site now centres the preview. Mac support only on this machine. WebGL, physical touch, owner acceptance and the wider P0 stories remain open. Next question for the owner is whether the clearing offers enough distinct places to stay.

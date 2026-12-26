@@ -173,6 +173,71 @@ namespace Hills
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
 
+        ProofAction CheckMeadow(int step)
+        {
+            void Press(string caption)
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing button: "+caption));
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 1:
+                    saved=null;
+                    RefreshScreen();
+                    Press("Play");
+                    Press("River Meadow");
+                    Shot("MeadowChoice");
+                    break;
+                case 2:
+                    Press("Explore as Runa · Alpha");
+                    if(!Personal || !town.SeekingHome || town.Workers.Count!=1 || !Save())
+                        throw new Exception("Expected a saveable, unclaimed meadow");
+                    string current=saved.Build;
+                    saved.Build="foreign";
+                    if(ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Foreign journey accepted");
+                    saved.Build=current;
+                    Shot("MeadowArrival");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    if(!town.SeekingHome || town.MoveTo(-4,1)!="") throw new Exception("Walk after restore");
+                    Advance(8);
+                    toast="";
+                    RefreshScreen();
+                    Press("Choose a site");
+                    Shot("MeadowPreview");
+                    break;
+                case 4:
+                    Press("Cancel");
+                    if(!town.SeekingHome || target.HasValue) throw new Exception("Cancelled camp");
+                    Press("Choose a site");
+                    Press("Pitch camp");
+                    if(town.SeekingHome || town.Sites[0].X!=-4 || !Save()) throw new Exception("Save chosen home");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    if(town.SeekingHome || town.Sites[0].X!=-4 || !Personal) throw new Exception("Restore chosen home");
+                    toast="";
+                    Shot("MeadowHome");
+                    break;
+                case 6:
+                    RefreshScreen();
+                    Press("Pack up");
+                    if(!town.SeekingHome || !Save()) throw new Exception("Leave home");
+                    break;
+                case 7:
+                    ClearScene();
+                    Open(Panel.Setup);
+                    RefreshScreen();
+                    Press("I’ll build");
+                    Press("Start in Village");
+                    CheckVillageOpening(false);
+                    break;
+            }
+            return ProofAction.Advance;
+        }
+
         ProofAction CheckMayor(int step)
         {
             void Press(string caption)
