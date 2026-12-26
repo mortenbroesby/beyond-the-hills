@@ -54,6 +54,7 @@ namespace Hills
         void Dialog()
         {
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.PersonalMeals) { TrailCard((W-370)/2); return; }
             if(panel==Panel.Knowledge) { KnowledgeMap(); return; }
             if(panel==Panel.Smoking) { SmokingPanel(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }

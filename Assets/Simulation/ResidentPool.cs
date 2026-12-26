@@ -332,7 +332,9 @@ namespace Hills
                 if(!ResidentFace(i)) continue;
                 var choices=Residents[i];
                 roster[i]=choices[LayoutSeed==0 ? 0 : random.Next(choices.Length)];
-                if(i!=MayorSlot) slots[count++]=i;
+                // The two named founders must still occupy their own slots
+                // when a relocated village is restored with a nonzero seed.
+                if(i!=MayorSlot && !(FoundedVillage && (i==0 || i==2))) slots[count++]=i;
             }
             if(LayoutSeed!=0)
             {

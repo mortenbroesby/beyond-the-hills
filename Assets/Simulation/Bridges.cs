@@ -83,7 +83,7 @@ namespace Hills
         int HallTrip(int door,int? deck)
         {
             var routes=navigation ??= new RouteSearch();
-            int hall=Cell(0,1);
+            int hall=Cell(HomeX,HomeZ);
             int outward=routes.Find(this,hall,door,null,false,bridgeRow:deck);
             if(outward<0) return -1;
             int back=routes.Find(this,door,hall,null,false,bridgeRow:deck);
@@ -116,7 +116,7 @@ namespace Hills
             return best;
         }
 
-        bool ReadyBuilder(Worker w) => !w.Adventurer && Eligible(w) && w.X==0 && w.Z==1;
+        bool ReadyBuilder(Worker w) => !w.Adventurer && Eligible(w) && w.X==HomeX && w.Z==HomeZ;
 
         public bool BuildBridge(int z)
         {

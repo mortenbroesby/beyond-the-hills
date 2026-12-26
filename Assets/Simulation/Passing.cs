@@ -18,7 +18,8 @@ namespace Hills
             {
                 Worker w = Workers[i];
                 if(!opening && w.Task!=Work.Square && Planted(w)) continue;
-                float gate = Math.Max(0, 1 - MathF.Sqrt(w.X * w.X + (w.Z - 1) * (w.Z - 1)) / 1.35f);
+                float gateX=w.X-HomeX, gateZ=w.Z-HomeZ;
+                float gate = Sites.Count==0 ? 0 : Math.Max(0,1-MathF.Sqrt(gateX*gateX+gateZ*gateZ)/1.35f);
                 gate = i == Controlled ? 0 : gate * gate * (3 - 2 * gate);
                 // Face the camera in two staggered groups when gathering outside the hall.
                 float across = (i % 4 - 1.5f) * 1.08f + (i / 4) * .43f - .71f;

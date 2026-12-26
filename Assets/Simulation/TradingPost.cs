@@ -33,12 +33,20 @@ namespace Hills
             return true;
         }
 
+        public int SurveyChartOffset => Math.Sign(SecretAt(Secret.Cabin).X)*18;
+        public string CabinFromHall => Math.Sign(SecretAt(Secret.Cabin).X-HallX) switch
+        {
+            -1 => "west of the hall",
+            1 => "east of the hall",
+            _ => "in line with the hall"
+        };
+
         public bool HelpSurveyor(RoomVisit room)
         {
             if(Survey!=SurveyState.Searching || !TrustedCourier || !GuidingHero ||
                 room?.Ruin!=this || !AtSecret(Secret.Cabin)) return false;
             var cabin=SecretAt(Secret.Cabin);
-            Reveal(cabin.X+Math.Sign(cabin.X)*18,cabin.Z,10);
+            Reveal(cabin.X+SurveyChartOffset,cabin.Z,10);
             Survey=SurveyState.Charted;
             return true;
         }

@@ -32,7 +32,7 @@ Choose **Play**, [choose a valley](captures/ChooseValley.png), then [set the dif
 
 ### Find a home in River Meadow
 
-[Arrival](captures/Trail/MeadowArrival.jpg) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Trail/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Trail/Together.jpg)
+[Arrival](captures/Trail/MeadowArrival.jpg) · [Temporary fire](captures/Trail/CookingStop.jpg) · [Shelter](captures/Trail/MeadowHome.jpg) · [Letter](captures/Community/Invitation.jpg) · [Horse and cart](captures/Trail/ComingHome.jpg) · [First neighbours](captures/Community/Together.jpg)
 
 Choose **Play → River Meadow → Normal → Explore as Runa · Alpha**. This starts a new valley in the usual save slot. Walk with the stick, keyboard or a tap. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
@@ -41,7 +41,10 @@ Runa starts alone with an axe, one log and three grain. The two choices in [the 
 - **Campfire → Light fire** spends a log on a temporary stop. **Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Cut fir** to walk to a mature fir and replace your log.
 - **Settle here → Build shelter** uses a log to make a home. Tap nearby ground to adjust the preview. Runa builds by hand. Cancel during construction to keep the log. You can cook, rest and move the shelter. **Letter** opens Marta’s invitation. **Back** leaves it unanswered. **Send for them** commits the site. Marta and Erik arrive with a horse and cart, unload two grain and tend camp.
 
-Tap Runa’s portrait to find her again. **Settings** saves your progress. The guests’ chores are visual. Choose **Start in Village** for production, workforce management and the mayor.
+- At the shelter after unloading, **Raise hall** shows [the offer](captures/Community/HallChoice.jpg). **Back** keeps life at camp. **I’ll plan** or **Appoint Marta** starts [construction](captures/Community/HallWork.jpg) and puts the cart’s three planks, two stone and two loaves into village use. Marta and Erik need one plank for the hall. Use the other two for [a woodcutter and sawmill](captures/Community/NewVillage.jpg) so they can make more.
+- You still control Runa. **Village** switches to planning. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Tools → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Tools → Signe** lets you finish her favour.
+
+Tap Runa’s portrait to find her on the trail. **Settings** saves your progress. Choose **Start in Village** to start with the regular crew instead.
 
 ### Reading the sky clock
 

@@ -217,7 +217,7 @@ namespace Hills
         {
             if(LastSiteNumber==int.MaxValue || LastSiteNumber<0) return false;
             if(Sites.Count==0) return SeekingHome;
-            if(Sites[0].Number!=1 && !SoloJourney) return false;
+            if(Sites[0].Number!=1 && !SoloJourney && !FoundedVillage) return false;
             if(Sites[0].Number<1) return false;
             for(int i=1;i<Sites.Count;i++)
                 if(Sites[i].Number<=Sites[i-1].Number) return false;
@@ -692,7 +692,7 @@ namespace Hills
             if(w.Task==Work.Explore) { ExploreValley(w); return; }
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
-                if (!Walk(w, 0, 1)) return;
+                if (Sites.Count==0 || !Walk(w,HomeX,HomeZ)) return;
                 w.HaulTrip=0;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();

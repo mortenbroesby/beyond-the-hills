@@ -46,7 +46,7 @@ Begin with a sparsely inhabited frontier. Prove one independent property first. 
 >
 > **Send for them** · **I'll write back later**
 
-A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. In this trial, Marta and Erik bring two sacks of grain and tend camp. Their chores are visual. The full village workforce comes later. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
+A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. In this trial, Marta and Erik bring two sacks of grain and tend camp. The player can stay at the shelter as long as they like. [Raise hall](README.md#find-a-home-in-river-meadow) turns the shelter into a building site. Marta and Erik take up work, using the supplies they brought. Let Runa plan the next workshops herself or leave that to Marta while she explores. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
 
 Later the same inbox could carry a neighbour's request, a merchant's travel plans, a report from an expedition or an invitation to a festival. Handwriting, seals and signatures are ideas for recognising the sender. The first test is simply whether you can defer the decision, find the letter again and send for one party exactly once.
 

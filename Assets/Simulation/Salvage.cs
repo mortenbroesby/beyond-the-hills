@@ -83,7 +83,7 @@ namespace Hills
             if(w.Freight.IsOre) Supply.Deposit(Good.None,w.Freight.Count);
             // Storage can disappear on the return trip. Leave tools intact at the hall.
             if(w.Freight.Tool!=Gear.None && !ToolSpace(w.Freight,true))
-                Recoveries.Add(new Recovery {X=0,Z=1,Salvage=true,Freight=w.Freight});
+                Recoveries.Add(new Recovery {X=HomeX,Z=HomeZ,Salvage=true,Freight=w.Freight});
             w.Freight=default;
             w.Salvaging=w.SalvagedSet=false;
         }

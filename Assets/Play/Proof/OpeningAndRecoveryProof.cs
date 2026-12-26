@@ -295,6 +295,51 @@ namespace Hills
                 case 13:
                     StartValley(saved);
                     if(!town.PartyArrived || town.CampGrain!=4) throw new Exception("Remember guests");
+                    RefreshScreen();
+                    Press("Raise hall");
+                    Press("Back");
+                    if(!town.CanFoundVillage || town.Available(Good.Plank)!=0) throw new Exception("Preview spent stock");
+                    Press("Raise hall");
+                    toast="";
+                    Shot("HallChoice");
+                    break;
+                case 14:
+                    Press("Appoint Marta");
+                    Advance(1);
+                    if(!town.FoundedVillage || town.HallX!=-4 || town.Steward!=0 || !town.GuidingHero ||
+                        town.Workers.Count!=3 || town.HallReady || !Save()) throw new Exception("Crew and hall work");
+                    toast="";
+                    Shot("HallWork");
+                    break;
+                case 15:
+                    StartValley(saved);
+                    if(!town.SetPlanning(false)) throw new Exception("Reclaim planning");
+                    Advance(18);
+                    if(!town.HallReady || town.Available(Good.Plank)!=2 || !town.GuidingHero)
+                        throw new Exception("Hall completion");
+                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,1,0))
+                        throw new Exception("Order timber workshops");
+                    Advance(230);
+                    if(town.Available(Good.Plank)<1 || !Save()) throw new Exception("Timber delivery");
+                    break;
+                case 16:
+                    StartValley(saved);
+                    if(!town.HallReady || !town.SupperShared || town.Available(Good.Plank)<1 ||
+                        town.HallX!=-4 || !town.GuidingHero) throw new Exception("Remember village");
+                    world.Focus(town.HallX,town.HallZ);
+                    zoom=world.Size=UnityEngine.Mathf.Max(7,5/Aspect);
+                    toast="";
+                    Shot("NewVillage");
+                    break;
+                case 17:
+                    orders=true;
+                    RefreshScreen();
+                    Press("My supper");
+                    if(panel!=Panel.PersonalMeals) throw new Exception("Remember personal meals");
+                    Shot("VillageSupper");
+                    break;
+                case 18:
+                    Press("Back");
                     ClearScene();
                     Open(Panel.Setup);
                     RefreshScreen();

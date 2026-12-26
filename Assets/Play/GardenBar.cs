@@ -286,7 +286,7 @@ namespace Hills
         void BringGrainHome()
         {
             if(!Personal || town.Workers[town.Controlled].FreshGrain==0 || town.AtHall) return;
-            Notice(town.MoveTo(0,1));
+            Notice(town.MoveTo(town.HomeX,town.HomeZ));
         }
 
         void GiveGrain()

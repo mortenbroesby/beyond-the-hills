@@ -51,10 +51,10 @@ namespace Hills
         // A fisher walks straight to the bank and takes the catch to the hall.
         public (int X,int Z,bool Sea,int WalkTicks) FishingTrip(int x,int z,int facing)
         {
-            if(!Shore(x,z,HutRange,out int sx,out int sz)) return (0,0,false,-1);
+            if(Sites.Count==0 || !Shore(x,z,HutRange,out int sx,out int sz)) return (0,0,false,-1);
             var routes=navigation ??= new RouteSearch();
             var walls=Body(x,z,facing);
-            int hall=Cell(0,1),bank=Cell(sx,sz);
+            int hall=Cell(HomeX,HomeZ),bank=Cell(sx,sz);
             int there=routes.Find(this,hall,bank,null,false,walls);
             int back=there<0 ? -1 : routes.Find(this,bank,hall,null,false,walls);
             return (sx,sz,SeaDistance(sx,sz)==1,back<0 ? -1 : there+back);

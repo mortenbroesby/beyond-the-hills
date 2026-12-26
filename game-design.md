@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. The village walkthrough below follows the ordinary start.
+[Explore as Runa](README.md#find-a-home-in-river-meadow) is a separate Normal trial. Start alone in River Meadow. Cut timber, cook over a fire or build a shelter by hand. Send for Marta and Erik only when ready. After they unload, choose whether to raise a hall here and who plans the next workshops. The village walkthrough below follows the ordinary start.
 
 [Free play](README.md#free-play-and-tutorials) begins in Village at 09:00 on Spring 1. The following example is one route through the valley. You can fish, walk or start building without taking a lesson.
 
@@ -113,6 +113,8 @@ The first path tells you where people have already decided to go. The first expe
 ### 01 · What can I do in the first minute?
 
 **Hybrid opening (D)**
+
+**From shelter to village · 26 December 2026.** The owner wants Runa to do the work herself until she chooses to invite others. In the first invitation trial the guests only tended camp. To make their help useful without fixing the pace, try a separate [hall order](openspec/changes/raise-a-meadow-village/design.md) after they arrive. Spend one plank and put these two people to work at the chosen site. Keep [planning](README.md#leave-someone-in-charge) reversible and [personal control](#decision-27) available. The cart load and timing of the handover are trial choices.
 
 **Building by hand · 26 December 2026.** The owner clarified the [solo opening](finding-a-home.md) after the crate trial. Runa arrives alone and does the work herself. Give her enough supplies to start, let her cut more timber, and separate a temporary cooking stop from a conscious choice to settle. Offer invitations only after she has built her home. The cart comes with the invited party. A permanent hall and mayor still belong to a later step.
 
@@ -689,7 +691,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 
 | Decision | Current implementation and limits |
 | --- | --- |
-| [01 · Opening](#decision-01) | [Solo Meadow trial](README.md#find-a-home-in-river-meadow) starts without a camp. [Founding](Assets/Simulation/Founding.cs) · [Hand work](Assets/Simulation/FoundingWork.cs) · [Invitation](Assets/Simulation/InvitedParty.cs) · Ordinary starts offer [three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
+| [01 · Opening](#decision-01) | [Solo Meadow trial](README.md#find-a-home-in-river-meadow) starts without a camp and can grow into a [working village](captures/Community/NewVillage.jpg). [Founding](Assets/Simulation/Founding.cs) · [Hand work](Assets/Simulation/FoundingWork.cs) · [Invitation](Assets/Simulation/InvitedParty.cs) · Ordinary starts offer [three difficulties](README.md#difficulty), eight villagers, [Village at 09:00](captures/VillageMorning.png) and optional [direct control of Runa](Assets/Play/RoleHud.cs). [Opening](Assets/Simulation/Equipment.cs) |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
 | [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a [direct warden route](openspec/changes/open-warden-pass/tasks.md), [monster warnings and recovery windows](openspec/changes/deepen-cave-counterplay/tasks.md), guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |

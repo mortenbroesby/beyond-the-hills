@@ -96,8 +96,11 @@ namespace Hills
                 Box(new Rect(roof.x-4,roof.y-3,8,6),Ink,1);
                 Box(new Rect(roof.x-3,roof.y-2,6,4),site.Complete ? Cream : Brass,1);
             }
-            var hall=Point(0,0);
-            Emblem(hall.x-16,hall.y-16,32,7);
+            if(Abs(town.HallX)<=ChartRadius && Abs(town.HallZ)<=ChartRadius)
+            {
+                var hall=Point(town.HallX,town.HallZ);
+                Emblem(hall.x-16,hall.y-16,32,7);
+            }
             var hero=town.Hero;
             for(int i=0;i<Town.Places.Length;i++)
             {
@@ -112,7 +115,7 @@ namespace Hills
                 if(!town.Known(p.X,p.Z)) Label(pt.x+10,pt.y-26,21,24,"?",20,true,Gold);
                 if(ActionAt(hit) && hero==null) journey=i;
             }
-            if(hero!=null)
+            if(hero!=null && Abs(hero.X)<=ChartRadius && Abs(hero.Z)<=ChartRadius)
             {
                 var pos=Point(hero.X,hero.Z);
                 Box(new Rect(pos.x-14,pos.y-14,28,28),Gold,14);

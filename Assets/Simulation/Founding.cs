@@ -111,7 +111,7 @@ namespace Hills
 
         bool EatServing(ref int servings)
         {
-            if(!SoloJourney || !CanArrangePack || servings<=0) return false;
+            if(!(SoloJourney || FoundedVillage) || !GuidingHero || !CanArrangePack || servings<=0) return false;
             servings--;
             MealsEaten++;
             return true;
@@ -138,8 +138,17 @@ namespace Hills
         public bool ValidOpening()
         {
             if(!ValidInvitation()) return false;
-            if(!SoloJourney) return !TemporaryFire && Adults>0 && Sites.Count>0 && Sites[0].Kind==Kind.Hall &&
-                Sites[0].X==0 && Sites[0].Z==0;
+            if(!SoloJourney)
+            {
+                if(TemporaryFire || Adults<1 || Sites.Count==0 || Sites[0].Kind!=Kind.Hall) return false;
+                var hall=Sites[0];
+                if(!FoundedVillage) return hall.X==0 && hall.Z==0;
+                return Map==Valley.Meadow && Mode==Difficulty.Normal && !PackedSupper && Adults>=2 &&
+                    Adventurer==Player && !hall.Suspended && YardInBounds(hall.X,hall.Z) &&
+                    Known(hall.X,hall.Z) && !RiverStrip(hall.X,hall.Z) && LevelYard(hall.X,hall.Z) &&
+                    CarriedGrain==0 && CampGrain==0 && PersonalFish==0 && GrilledFish>=0 &&
+                    Porridge>=0 && Porridge<=StartingGrain+PartyGrain && MealsEaten>=0 && Wakes>=0 && Wakes<Day && ValidFoundingWork() && ValidFavour();
+            }
             if(Map!=Valley.Meadow || Mode!=Difficulty.Normal || Workers.Count!=1 || !GuidingHero ||
                 Villagers!=0 || Steward!=-1 || Priority!=0 || HaulPriority!=0 || HallReady || PackedSupper ||
                 Workers[0].Task is not (Work.Manual or Work.Fishing) || Workers[0].SiteIndex!=-1 || Independent ||

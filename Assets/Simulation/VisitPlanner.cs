@@ -47,7 +47,7 @@ namespace Hills
                     for (int i=1; i<Sites.Count; i++)
                     {
                         Site s = Sites[i];
-                        if (!s.Complete || s.Suspended || Math.Abs(s.X)+Math.Abs(s.Z) > 14 ||
+                        if (!s.Complete || s.Suspended || Math.Abs(s.X-HallX)+Math.Abs(s.Z-HallZ) > 14 ||
                             (sharedHome!=0 ? i!=sharedHome :
                                 Workers.Exists(w => w != guest && w.Task == Work.Visit && w.SiteIndex == i))) continue;
                         int walk = Route(start,Cell(s.GateX,s.GateZ),null,stroll:true);
@@ -74,6 +74,6 @@ namespace Hills
             return default;
         }
 
-        int ReturnTicks(Site s) => Route(Cell(s.GateX,s.GateZ),Cell(0,1),null,stroll:true);
+        int ReturnTicks(Site s) => Route(Cell(s.GateX,s.GateZ),Cell(HomeX,HomeZ),null,stroll:true);
     }
 }

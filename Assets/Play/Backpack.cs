@@ -146,7 +146,7 @@ namespace Hills
         void WalkToStores(float x,float y,float width)
         {
             if(!Button(x,y,width,"Walk to the hall",true,true,16)) return;
-            Map(); Choose(PlotKind.Walk); Notice(town.MoveTo(0,1));
+            Map(); Choose(PlotKind.Walk); Notice(town.MoveTo(town.HomeX,town.HomeZ));
         }
 
         void Stores(Worker w,float x,float y,float width)

@@ -41,14 +41,13 @@ namespace Hills
         void SurveyCard(float x,float y)
         {
             bool found=town.Survey==SurveyState.Charted, active=town.Survey==SurveyState.Searching;
-            var cabin=town.SecretAt(Secret.Cabin);
-            string side=cabin.X<0 ? "west" : "east";
+            string chartSide=town.SurveyChartOffset<0 ? "west" : "east";
             Label(x,y+98,336,29,"Trusted courier  ·  "+(found ? "Complete" : active ? "Searching" : "New lead"),16,true,Gold);
             Label(x,y+128,336,38,found ? "The surveyor’s chart" : "The missing surveyor",21,true);
             Inset(new Rect(x+15,y+173,306,105),Walnut);
             Label(x+27,y+175,282,100,found ?
-                "With Runa’s directions the surveyor found the way home. Their chart shows the land "+side+" of the cabin." :
-                "Our surveyor went "+side+" of the hall before the storm. Look for shelter in the lost cabin. Show them the way home.",16);
+                "With Runa’s directions the surveyor found the way home. Their chart shows the land "+chartSide+" of the cabin." :
+                "Our surveyor went "+town.CabinFromHall+" before the storm. Look for shelter in the lost cabin. Show them the way home.",16);
             Label(x+10,y+285,316,35,found ? "Chart recorded on the map" : "Reward · A chart of distant land",17,true,Gold);
             Label(x+10,y+320,316,30,found ? "One rescue in this valley" : "Free to accept  ·  No deadline",16);
             bool near=active && town.AtSecret(Secret.Cabin);
@@ -109,7 +108,7 @@ namespace Hills
             Deselect();
             Choose(PlotKind.Walk);
             town.Hold();
-            string issue=town.MoveTo(0,1);
+            string issue=town.MoveTo(town.HomeX,town.HomeZ);
             Notice(issue=="" ? "Walking to the village hall" : issue);
         }
 
