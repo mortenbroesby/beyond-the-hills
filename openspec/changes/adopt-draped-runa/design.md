@@ -17,3 +17,5 @@ Retargeting may change the silhouette or grip. Compare posed captures and test c
 ## Running arms under decision 27
 
 The owner flagged a long, mechanical reach. The full run replaces the traveller’s sampled arms with the generic shoulder and longer procedural segments, holding each elbow at a fixed right angle. Keep the existing traveller, use the sampled arm swing and bend around each moving elbow. Keep work grips separate. Compare the same close player pose, opposite swing, walk and stop. No HUD, input or speed changes.
+
+Owner adjustment. Shorten both of Runa’s forearms by 10% between elbow and wrist. Preserve hand size and upper arms during ordinary poses. During work keep contact at the hand and adjust the elbow instead. Do not change other residents.

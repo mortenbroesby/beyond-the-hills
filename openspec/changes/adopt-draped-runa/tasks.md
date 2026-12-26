@@ -17,3 +17,5 @@
 Decision 27. The previous run replaced the baked swing with generic arm lengths. The first failing sample measured 1.337 times the walking upper arm span. The new pose flexes around each sampled elbow, easing the fingers toward the palm. Compare [before](../../../captures/Stride/Run.png), [after](../../../captures/Stride/Relaxed.png) and the [half-speed transition](../../../captures/Stride/Swing.mp4).
 
 Unity 6000.3.31f1, ValleyBuild.Mac. The population scenario at 844 × 390 passed both arms at eight phases with less than 5% change in upper arm span and at least 20 degrees more elbow bend than walking. Cargo, tools, tending, cloak and return to idle passed. At 390 × 844, runa-pace passed and runa-stride captured 32 consecutive samples at 20 per simulation second. Encoded at 10 fps and checked all frames decode. Physical phone and WebGL remain unverified.
+
+- [ ] 7. Check the owner’s 10% forearm adjustment, hand size and grip alignment. Refresh player evidence.

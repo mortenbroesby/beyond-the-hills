@@ -16,3 +16,8 @@ The game SHALL use the approved draped traveller across resident views and provi
 - **WHEN** Runa accelerates from walking to running and comes to rest
 - **THEN** her upper arms retain their original length and her elbows flex with the stride without rigidly extended hands
 - **AND** her rest pose, cargo and tool grips remain available
+
+#### Scenario: Shorter forearms
+- **WHEN** Runa stands, walks or runs
+- **THEN** each elbow-to-wrist span measures 90% of the corresponding source span and the hand retains its size
+- **AND** during work her hand still meets the tool or load
