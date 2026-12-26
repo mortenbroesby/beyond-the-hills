@@ -48,7 +48,7 @@ static class RunaCareChecks
             Check(t.Purse==3 && !t.StartKitchen(),"One wage per day");
         }
         var v=CommunityChecks.Arrived();
-        Check(v.FoundVillage(false) && v.MoveTo(-3,1)=="","Leave home");
+        Check(v.SettleHere(false) && v.MoveTo(-3,1)=="","Leave home");
         v.Tick(15);
         v.GrilledFish=1;
         int meals=v.MealsEaten, snacks=v.Snacks;

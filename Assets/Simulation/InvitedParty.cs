@@ -6,22 +6,61 @@ namespace Hills
     {
         public const int PartyGrain=2, PartyPlanks=5, PartyStone=3, PartyLoaves=2;
         public bool FoundedVillage => !SoloJourney && PartyArrived;
-        public bool CanFoundVillage => SoloJourney && PartyArrived && AtFire && !TemporaryFire &&
-            Sites.Count==1 && Sites[0].Suspended && !HallReady && !BuildingStop && Workers.Count==1;
+        public bool MartaOnArrival;
+        public bool SettlersComing => SoloJourney && InvitationSent;
 
-        public bool FoundVillage(bool delegatePlanning)
+        public static Town NewVillage(int seed,Difficulty mode)
         {
-            if(!CanFoundVillage) return false;
-            // Keep the grant and the hall order together. The normal builder still
-            // has to pick up the first plank and complete the job.
+            var t=NewJourney(seed,mode);
+            t.RegisterSite(new Site {Kind=Kind.Hall,Complete=true,Progress=1,Status="Headquarters"});
+            t.Sites[0].Furnish();
+            t.UnpackStop();
+            t.InvitationTick=1+RoadTicks+UnloadTicks;
+            t.ReceiveSettlers();
+            return t;
+        }
+
+        public string HallIssue(int x,int z,int facing)
+        {
+            if(!SoloJourney || InvitationSent || BuildingStop || !CanArrangePack || (uint)facing>3)
+                return "Stop walking to choose a site";
+            if(Sites.Count>0 && Workers[Player].Room(Good.Log)==0) return "Make room for the shelter log";
+            if(!YardInBounds(x,z) || !Known(x,z)) return "Choose explored ground";
+            if(!LevelYard(x,z) || RiverStrip(x,z)) return "Choose level land away from water";
+            var runa=Workers[Player];
+            if(!ClearYard(x,z,facing,Cell(Parent(Fine(runa.X)),Parent(Fine(runa.Z))),out bool blocked,replaceStop:true))
+                return blocked ? "Leave a path to the entrance" : "Choose clear ground away from Runa";
+            return "";
+        }
+
+        public bool OrderVillage(int x,int z,int facing,bool delegatePlanning)
+        {
+            if(HallIssue(x,z,facing)!="") return false;
+            if(Sites.Count>0 && !Workers[Player].Add(Good.Log)) return false;
+            if(!HasStop) UnpackStop();
+            TemporaryFire=false;
+            FireX=FireZ=0;
+            if(Sites.Count==0) RegisterSite(new Site {Kind=Kind.Hall});
+            var hall=Sites[0];
+            hall.X=x;
+            hall.Z=z;
+            hall.Facing=facing;
+            hall.Suspended=true;
+            hall.Status="Waiting for the cart";
+            MapRevision++;
+            MartaOnArrival=delegatePlanning;
+            int west=ClearApproach(-1),east=ClearApproach(1);
+            ApproachCells=west>=east ? -west : east;
+            InvitationTick=1;
+            return true;
+        }
+
+        void ReceiveSettlers()
+        {
             SoloJourney=false;
-            Supply.Deposit(Good.Plank,PartyPlanks);
-            if(!FoundHall())
-            {
-                Supply.Withdraw(Good.Plank,PartyPlanks);
-                SoloJourney=true;
-                return false;
-            }
+            Supply.Deposit(Good.Plank,PartyPlanks-(HallReady ? 1 : 0));
+            if(!HallReady) FoundHall();
+            CampGrain+=PartyGrain;
             Supply.Deposit(Good.Stone,PartyStone);
             Supply.Deposit(Good.Bread,PartyLoaves);
             Supply.Deposit(Good.Grain,CampGrain);
@@ -34,22 +73,21 @@ namespace Hills
             roster=null;
             JoinVillage(0);
             JoinVillage(2);
-            if(delegatePlanning) Appoint(0);
+            if(MartaOnArrival) Appoint(0);
+            else TakeCharge();
+            MartaOnArrival=false;
             SpaceWorkers(true);
             MapRevision++;
-            return true;
         }
 
-        const int RoadTicks=12*20, UnloadTicks=4*20, ApproachLimit=7;
+        const int RoadTicks=3*20, UnloadTicks=20, ApproachLimit=7;
 
         // Zero means no letter sent. The final tick is retained after delivery.
         public int InvitationTick, ApproachCells;
         public bool InvitationSent => InvitationTick>0;
         public bool PartyArrived => InvitationTick==1+RoadTicks+UnloadTicks;
         public bool UnloadingCart => InvitationTick>RoadTicks && !PartyArrived;
-        public string InvitationStatus => !InvitationSent ? "A letter from Marta" :
-            PartyArrived ? "Marta and Erik · Tending camp" :
-            UnloadingCart ? "Unloading two sacks of grain" : "Marta and Erik are on their way";
+        public float ArrivalProgress => (InvitationTick-1f)/(RoadTicks+UnloadTicks);
 
         // The cart parks along the clear back edge of the shelter. Show the last
         // unobstructed stretch of its approach, even at the boundary of the map.
@@ -66,29 +104,20 @@ namespace Hills
             return length;
         }
 
-        public bool InviteSettlers()
-        {
-            if(!SoloJourney || SeekingHome || InvitationSent || !AtFire) return false;
-            int west=ClearApproach(-1),east=ClearApproach(1);
-            ApproachCells=west>=east ? -west : east;
-            InvitationTick=1;
-            return true;
-        }
-
         void StepInvitation()
         {
             if(!InvitationSent || PartyArrived) return;
             InvitationTick++;
-            if(PartyArrived) CampGrain+=PartyGrain;
+            if(PartyArrived) ReceiveSettlers();
         }
 
         public float RemainingApproach => ApproachCells*Math.Max(0,1-(InvitationTick-1+(float)Fraction)/RoadTicks);
 
         public bool ValidInvitation()
         {
-            if(InvitationTick==0) return ApproachCells==0;
+            if(InvitationTick==0) return ApproachCells==0 && !MartaOnArrival;
             return InvitationTick>0 && InvitationTick<=1+RoadTicks+UnloadTicks &&
-                (SoloJourney ? Sites.Count==1 : PartyArrived && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
+                (SoloJourney ? !PartyArrived && Sites.Count==1 : PartyArrived && !MartaOnArrival && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
         }
     }
 }

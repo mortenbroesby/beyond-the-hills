@@ -355,7 +355,7 @@ namespace Hills
                 Parent(yard.GZ)>=-MapRadius && Parent(yard.MaxGZ)<=MapMaxCoord;
         }
 
-        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall)
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false)
         {
             blockedAccess=false;
             var yard = Yard(x,z,kind,facing);
@@ -363,7 +363,7 @@ namespace Hills
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard)) return false;
+            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;
@@ -386,15 +386,16 @@ namespace Hills
                 }
             }
             var routes=navigation ??= new RouteSearch();
-            blockedAccess=!routes.Connected(this,Cell(GateX(x,facing,kind),GateZ(z,facing,kind)),anchor,body);
+            bool Accessible(int cell) => routes.Connected(this,cell,anchor,body,replaceStop);
+            blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
-                blockedAccess=!routes.Connected(this,Cell(Sites[i].GateX,Sites[i].GateZ),anchor,body);
+                blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
             foreach(var m in Machines)
-                if(!blockedAccess) blockedAccess=!routes.Connected(this,Cell(m.X,m.GateZ),anchor,body);
+                if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
-                blockedAccess=!routes.Connected(this,Cell(InnX,InnZ+1),anchor,body) ||
-                    !routes.Connected(this,Cell(MillX,MillZ+1),anchor,body) ||
-                    !PartRecovered && !routes.Connected(this,Cell(PartX,PartZ),anchor,body);
+                blockedAccess=!Accessible(Cell(InnX,InnZ+1)) ||
+                    !Accessible(Cell(MillX,MillZ+1)) ||
+                    !PartRecovered && !Accessible(Cell(PartX,PartZ));
             return !blockedAccess;
         }
 
@@ -548,13 +549,14 @@ namespace Hills
                     w.DeltaZ = w.Z - z;
                 }
                 if(OpenMeadow) { StepKitchen(); StepRunaCare(); }
-                if(SoloJourney) { HandWork(); StepInvitation(); }
+                if(SoloJourney) HandWork();
                 if(GrindingTicks>1) GrindingTicks--;
                 EndShift();
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
                 if(!SoloJourney) ScheduleWork();
                 if(FoundedVillage) MeetNeighbours();
+                else if(SettlersComing) StepInvitation();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.
             if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;

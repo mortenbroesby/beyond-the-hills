@@ -24,7 +24,7 @@ static class MillGroundChecks
             "Walking leaves the part and its inland approach intact");
 
         var v=CommunityChecks.Arrived();
-        Check(v.FoundVillage(false),"Found nearby");
+        Check(v.SettleHere(false),"Found nearby");
         v.Tick(15);
         Check(v.HallReady && !v.CanPlace(Kind.Farm,x,z) && v.BridgeSiteIssue(z)!=null &&
             v.BridgeSiteIssue(pz)!=null && v.TravelTime(v.HomeX,v.HomeZ,x,z+1)>0 &&

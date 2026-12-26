@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-You start alone as Runa in River Meadow. Walk with the stick or tap a destination. You can spend your whole time living independently or start a village early. After you raise the hall, tap Village to plan and Runa to return to personal play.
+Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. Once you have a village, tap Runa or Village to switch roles.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -11,13 +11,13 @@ This guide starts with the valley you can play today. The last chapters describe
 
 ## Choosing a home
 ### River Meadow
-Runa brings an axe, one log and three grain. Find level ground near water and trees. A temporary fire lets you cook and move on. To stay, open Tools, choose Settle here and build a shelter.
+Runa brings an axe, one log and three grain. Find level ground near water and trees. Actions → Camp lets you light a fire or build a shelter. Both are optional.
 
 ### What difficulty changes
-Tap the drop and bolt on the right to see health and energy. Food restores energy right away. Rest or sleep to recover over time. Easy keeps Runa safe. On Normal, exhaustion and cold nights can hurt her. You arrive with the same supplies on either setting.
+In winter, crops grow at 75% speed on Easy and half speed on Normal. You arrive with the same supplies on either setting.
 
 ### Invite your first neighbours
-Open Letter at your shelter and choose Send for them when you are ready. Once Marta and Erik finish unloading, choose Raise hall at the shelter. Back lets you stay at camp. Choose I’ll plan or Appoint Marta to begin construction.
+Open Actions → Found village. Tap clear ground to move the hall. Rotate it to face the entrance where you want it, then choose Confirm site. Manage the village yourself or Continue as Runa and let Marta plan. Marta and Erik unload the cart and start building automatically.
 
 ## Two ways to spend a day
 ### Living here

@@ -15,7 +15,7 @@ namespace Hills
 
         Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
         {
-            if(kind==Kind.Hall && stage==4) return Hall(x,z);
+            if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
             var key=(kind,stage,flourMill);
             if(!structures.TryGetValue(key,out var model))
             {

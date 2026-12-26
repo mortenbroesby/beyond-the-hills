@@ -161,14 +161,9 @@ namespace Hills
                     }
                     else if(reading==Letter.Marta)
                     {
-                        Body("Erik and I have packed the cart.\nWhen you’ve built a shelter, write back\nfrom your fire. We’ll wait for your word.");
-                        if(town.InvitationSent) Label(x,y+148,370,44,"Sent · The cart has been called",16);
-                        else if(town.SeekingHome) Label(x,y+148,370,44,"Build a shelter to reply",16);
-                        else if(Key(0,town.AtFire ? "Review invitation" : "Walk to camp",ready))
-                        {
-                            if(town.AtFire) { Map(); trailPage=TrailPage.Letter; }
-                            else WalkFromLetter(town.StopX,town.StopZ+1);
-                        }
+                        Body("Erik and I have packed the cart.\nChoose a site and we’ll bring supplies\nto build your village hall.");
+                        if(town.InvitationSent) Label(x,y+148,370,44,"The cart has arrived",16);
+                        else if(Key(0,"Found village",ready)) ChooseHall();
                     }
                     else
                     {

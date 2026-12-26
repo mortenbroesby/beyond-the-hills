@@ -12,7 +12,7 @@ namespace Hills
             readonly int[] distances = new int[Cells], previous = new int[Cells], stamp = new int[Cells];
             int search;
 
-            void Begin(Town town,GridFootprint? proposed=null)
+            void Begin(Town town,GridFootprint? proposed=null,bool replaceStop=false)
             {
                 if(++search==0) { Array.Clear(stamp,0,Cells); search=1; }
                 void Block(GridFootprint body)
@@ -22,7 +22,7 @@ namespace Hills
                             { stamp[Cell(x,z)]=search; distances[Cell(x,z)]=-1; }
                 }
                 if(proposed.HasValue) Block(proposed.Value);
-                for(int n=0;n<town.SolidCount;n++) Block(town.SolidArea(n));
+                for(int n=town.FirstSolid(replaceStop);n<town.SolidCount;n++) Block(town.SolidArea(n));
                 Block(Body(town.PostX,PostZ));
                 for(int i=0;i<LeadCount;i++) Block(town.Lead(i).Body);
             }
@@ -30,9 +30,9 @@ namespace Hills
             // Walking forbids cutting corners, so cardinal steps suffice for connectivity.
             // Search from both doors so an enclosure on either side ends the check early.
             // The two queues share the path scratch array. Each cell enters at most once.
-            public bool Connected(Town town,int start,int end,GridFootprint proposed)
+            public bool Connected(Town town,int start,int end,GridFootprint proposed,bool replaceStop)
             {
-                Begin(town,proposed);
+                Begin(town,proposed,replaceStop);
                 if(stamp[start]==search || stamp[end]==search ||
                     !town.Inside(CellX(start),CellZ(start)) || !town.Inside(CellX(end),CellZ(end))) return false;
                 if(start==end) return true;

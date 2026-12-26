@@ -52,7 +52,7 @@ The Settlers I–III inspire the pleasure of tracing a product through many hand
 
 ## Play today
 
-Every new game starts [as Runa](README.md#find-a-home-in-river-meadow) in River Meadow on Easy or Normal. Cut timber, cook over a fire or build a shelter by hand. Live independently as long as you like. You can also invite Marta and Erik as soon as the shelter is ready.
+[River Meadow](README.md#find-a-home-in-river-meadow) offers a completed village or independent life as Runa on Easy or Normal. Explore as long as you like. A fire and a shelter are optional.
 
 The [free play](README.md#free-play-and-tutorials) example below follows the early village route. Lessons are optional.
 
@@ -60,7 +60,7 @@ The [free play](README.md#free-play-and-tutorials) example below follows the ear
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Build a shelter, open **Letter** and choose **Send for them**. After unloading, choose **Raise hall** and either **I’ll plan** or **Appoint Marta**. Switch to Village to plan construction or continue walking as Runa.
+1. Start with a village to open Build immediately, or as Runa choose **Actions → Found village**, position the entrance and confirm the site. Manage the village yourself or continue as Runa with Marta planning.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. After the sawmill, two stone remain towards the four needed for the windmill and bakery.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -120,7 +120,7 @@ The first path tells you where people have already decided to go. The first expe
 
 **Building by hand · 26 December 2026.** The owner clarified the [solo opening](finding-a-home.md) after the crate trial. Runa arrives alone and does the work herself. Give her enough supplies to start, let her cut more timber, and separate a temporary cooking stop from a conscious choice to settle. Offer invitations only after she has built her home. The cart comes with the invited party. A permanent hall and mayor still belong to a later step.
 
-**Unsettled arrival trial · 26 December 2026.** The daylight village opening gives immediate access to workers but fixes home before the player sees the land. The owner prioritised a larger River Meadow and choosing where to settle in the discussion following [the founding plan](https://github.com/mortenbroesby/beyond-the-hills/pull/204). Offer a separate Normal trial with Runa on foot, no workers and no camp until the player chooses a site. Choosing the site alone never summons workers. Preserve ordinary village starts. See [trial boundaries](openspec/changes/found-a-home-with-runa/design.md#first-implementation-slice--26-december-2026).
+**Owner amendment · 26 December 2026 · Decisions 01, 11, 12 and 27.** Preserve both immediate construction and the freedom to choose a site. Offer a finished hall at 09:00 for the first route. On the second, previewing a hall costs nothing. Confirming who plans calls the settlers and starts construction after unloading. This supersedes mandatory shelter, letter and separate hall orders. [Founding rules](openspec/changes/found-a-home-with-runa/specs/founding-invitations/spec.md).
 
 **Difficulty amendment · 20 December 2026.** The owner chose [three starts](README.md#difficulty). Easy keeps the original headquarters and a finished crossing. Normal opens with a marked supply camp, no completed buildings and no bridges. The first order raises the village hall for one plank. In resident play the steward orders the hall on the first daytime simulation tick. The crew must still carry the plank and build it. Scouting and fishing are available from camp. No tutorial completion is required.
 
@@ -639,7 +639,7 @@ Select and inspect goods and destinations, pan, zoom, place and cancel, draw a r
 
 | Item | [Current implementation](Assets/Simulation/Town.cs) | Proposed demo experiment |
 | --- | --- | --- |
-| Opening | Runa alone with an axe, one log and three grain. Confirming Raise hall releases five planks, three stone and two loaves. Protect four planks and one stone for timber. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
+| Opening | A completed hall or Runa alone. Both routes leave four planks, three stone and two loaves after funding the hall. Protect four planks and one stone for timber. | Headquarters houses the crew and stores goods. Start with 12 workers, three planks and two stone. Protect two planks for the woodcutter and sawmill. |
 | Construction | One plank for a basic workshop or two-bed turf cottage. The four-bed family cottage takes two planks and one stone. Sawmill costs three planks and one stone. Warehouse costs four planks and two stone. Windmill and bakery each require two additional stone. | Six workshops. Each costs one plank. Windmill and bakery each need two stone as well. The starting stone covers only one of them. The quarry supplies the shortfall. |
 | Timber | One log yields two planks. | A woodcutter stores up to 18 logs. One hauler by default supplies sawmills on demand. A sawmill yields two planks per log. |
 | Food | One grain yields one flour, then two loaves. | Farm supplies grain. Windmill converts one grain into one flour. Bakery turns one flour into two loaves. |

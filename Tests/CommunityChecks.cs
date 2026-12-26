@@ -11,25 +11,27 @@ static class CommunityChecks
     internal static Town Arrived(int x=-12,int z=0,int seed=17)
     {
         var t=Town.NewJourney(seed);
-        Check(!t.FoundVillage(false) && t.PitchCamp(0,0),"Start with a shelter, not a village");
-        t.Tick(6);
-        Check(!t.FoundVillage(false) && t.PackCamp() && t.MoveTo(x,z+1)=="","Relocate before inviting");
+        Check(t.MoveTo(x,z+1)=="","Walk to the site");
         t.Tick(Math.Abs(x)+Math.Abs(z)+8);
         Check(t.PitchCamp(x,z),$"Pitch at {x},{z}: {t.CampIssue(x,z)}");
         t.Tick(6);
-        Check(t.InviteSettlers() && !t.FoundVillage(false),"A letter alone never starts construction");
-        t.Tick(14);
-        Check(!t.FoundVillage(true),"Wait for unloading");
-        t.Tick(3);
-        Check(t.CanFoundVillage && t.Sites[0].Suspended && t.Workers.Count==1,"Wait for explicit consent");
+        Check(t.AtFire && !t.InvitationSent,"A shelter never orders a hall");
         return t;
+    }
+
+    // Downstream resident scenarios resume as Runa after the village handoff.
+    internal static bool SettleHere(this Town t,bool delegated)
+    {
+        if(!t.OrderVillage(t.StopX,t.StopZ,0,delegated)) return false;
+        t.Tick(4);
+        return t.FoundedVillage && t.TakeControl(t.Player);
     }
 
     static Town Restore(Town valley)
     {
         var t=BreadRouteChecks.Copy(valley);
         Check(t.ValidOpening() && t.ValidSiteNumbers() && t.ValidSquare() && t.ValidEconomy() &&
-            t.ValidHomes() && t.ValidInvitation() && t.ValidBuilders() && !t.FoundVillage(false),
+            t.ValidHomes() && t.ValidInvitation() && t.ValidBuilders() && !t.SettleHere(false),
             "Reload without repeating the invitation or material grant");
         return t;
     }
@@ -39,7 +41,7 @@ static class CommunityChecks
         var camp=Arrived();
         camp.Tick(Town.DaySeconds*3);
         camp=BreadRouteChecks.Copy(camp);
-        Check(camp.SoloJourney && camp.ValidOpening() && camp.ValidInvitation() && camp.CanFoundVillage &&
+        Check(camp.SoloJourney && camp.ValidOpening() && camp.ValidInvitation() && !camp.InvitationSent &&
             camp.Workers.Count==1 && camp.Available(Good.Plank)==0,"Camp remains personal across days and reload");
 
         var t=Arrived();
@@ -48,7 +50,7 @@ static class CommunityChecks
         Check(t.AcceptFavour() && t.MoveTo(-12,1)=="","Promise a meal");
         t.Tick(12);
         t.PersonalFish=1;
-        Check(t.FoundVillage(false) && !t.GrillHallFish() && t.MoveTo(t.PostX,Town.PostZ+1)=="",
+        Check(t.SettleHere(false) && !t.GrillHallFish() && t.MoveTo(t.PostX,Town.PostZ+1)=="",
             "No meal before the hearth is ready");
         t.Tick(18);
         Check(t.HallReady && !t.GrillHallFish() && !t.ShareSupper() && t.Fish==1 &&
@@ -64,7 +66,7 @@ static class CommunityChecks
         Check(t.CookPorridge() && t.CookPorridge() && t.EatPorridge() && t.MoveTo(0,1)=="",
             "Prepare food and explore before deciding");
         t.Tick(10);
-        Check(!t.FoundVillage(false) && t.Available(Good.Plank)==0,"Confirm at home only");
+        Check(!t.InvitationSent && t.Available(Good.Plank)==0,"No order while exploring");
         for(int i=0;i<3;i++)
         {
             Check(t.FishFromShore(),"Fish before founding");
@@ -78,8 +80,8 @@ static class CommunityChecks
         t.Tick(10);
         Check(t.SleepByFire() && t.SleepByFire(),"Wait until day three");
         var runa=t.Workers[t.Player];
-        int day=t.Day, tick=t.DayTick, grain=t.CampGrain, number=t.Sites[0].Number;
-        Check(t.FoundVillage(false),"Raise the hall explicitly");
+        int day=t.Day, tick=t.DayTick+80, grain=t.CampGrain+Town.PartyGrain, number=t.Sites[0].Number;
+        Check(t.SettleHere(false),"Raise the hall explicitly");
         Check(!t.SoloJourney && t.FoundedVillage && t.OpenMeadow && !t.Planning &&
             t.Day==day && t.DayTick==tick && t.Workers.Count==3 && t.GuidingHero &&
             t.Workers[t.Player]==runa && runa.Gear==Gear.Axe && t.Sites[0].Number==number &&
@@ -89,7 +91,7 @@ static class CommunityChecks
         Check(t.Available(Good.Plank)==5 && t.Available(Good.Stone)==3 && t.Available(Good.Bread)==2 &&
             t.Available(Good.Grain)==grain && t.CampGrain==0 && t.Fish==1 && t.PersonalFish==0 &&
             t.MealsEaten==1 && t.Wakes==2 && t.SupperShared && !t.PackedSupper &&
-            !t.FoundVillage(true),"Receive supplies once");
+            !t.SettleHere(true),"Receive supplies once");
         t.Tick(.5f);
         t=Restore(t);
         Check(!t.HallReady && t.Available(Good.Plank)==4 && t.EatPorridge() && t.EatFish() &&
@@ -110,7 +112,7 @@ static class CommunityChecks
         t.InvitationTick--;
         Check(!t.ValidOpening(),"Reject an active village with an unfinished delivery");
         t=Arrived(-8,0,49);
-        Check(t.FoundVillage(true) && t.Steward==0 && t.GuidingHero && t.MoveTo(-2,1)=="","Entrust Marta");
+        Check(t.SettleHere(true) && t.Steward==0 && t.GuidingHero && t.MoveTo(-2,1)=="","Entrust Marta");
         t.Tick(15);
         Check(t.HallReady && t.SetPlanning(false) && !t.Planning && t.GuidingHero,"Reclaim planning after a walk");
         Console.WriteLine("Passed relocated village, real workers, meal and stock handoff, delegation and recovery.");

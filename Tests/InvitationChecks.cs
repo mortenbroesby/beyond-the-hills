@@ -10,31 +10,50 @@ static class InvitationChecks
 
     public static void Run()
     {
-        var t=Town.NewJourney(9);
-        Check(!t.InviteSettlers() && t.PitchCamp(0,0) && !t.InviteSettlers(),"Wait for a finished shelter");
-        t.Tick(Town.DaySeconds*2);
-        t=BreadRouteChecks.Copy(t);
-        Check(t.ValidOpening() && !t.InvitationSent && t.PackCamp(),"Wait indefinitely or move");
-        Check(t.MoveTo(-4,1)=="","Walk to the second site");
-        t.Tick(8);
-        Check(t.PitchCamp(-4,0),"Build again after moving");
-        t.Tick(6);
-        Check(t.InviteSettlers() && t.RemainingApproach!=0,"Invite at the new shelter");
-        int packed=t.CampGrain;
-        Check(!t.PackCamp() && !t.InviteSettlers() && t.MoveTo(-8,1)=="","Fix the destination but let Runa travel");
-        t.Tick(6);
-        t=BreadRouteChecks.Copy(t);
-        Check(t.ValidOpening() && t.InvitationSent && !t.PartyArrived && t.CampGrain==packed,"Resume on the road");
-        t.Tick(9);
-        Check(!t.PartyArrived && t.CampGrain==packed,"Unload before crediting supplies");
-        t.Tick(2);
-        t=BreadRouteChecks.Copy(t);
-        Check(t.ValidOpening() && !t.InviteSettlers() && t.PartyArrived && t.CampGrain==packed+Town.PartyGrain,"Only one delivery");
-        t.Tick(Town.DaySeconds);
-        Check(t.Sites.Count==1 && t.Sites[0].X==-4 && t.CampGrain==packed+Town.PartyGrain &&
-            t.Workers.Count==1 && !t.HallReady && !t.FoundHall(),"One camp and no automatic hall or second delivery");
-        var ordinary=Town.NewValley();
-        Check(!ordinary.InviteSettlers() && ordinary.ValidInvitation(),"Village starts do not invite this party");
-        Console.WriteLine("Passed deferred invitation, committed site, travel, unload and recovery");
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var village=Town.NewVillage(9,mode);
+            Check(village.ValidOpening() && RoomVisit.Valid(village.Sites[0]) && village.HallReady && village.Hour==9 && village.Controlled<0 &&
+                !village.Planning && village.Workers.Count==3 && village.Available(Good.Plank)==4 &&
+                village.Available(Good.Grain)==5 && village.Place(Kind.Woodcutter,-5,0),"Build immediately");
+        }
+        for(int facing=0;facing<4;facing++)
+        {
+            var t=Town.NewJourney(9);
+            Check(!t.OrderVillage(t.RiverX(0),0,0,false) && !t.OrderVillage(0,0,4,true) &&
+                !t.HasStop && !t.InvitationSent,"Invalid ground or rotation");
+            bool delegatePlanning=facing%2==1;
+            Check(t.OrderVillage(-5,0,facing,delegatePlanning) && !t.OrderVillage(4,0,0,true) &&
+                t.Workers.Count==1 && t.Available(Good.Plank)==0,"Confirm once without shelter");
+            t.Tick(1);
+            t=BreadRouteChecks.Copy(t);
+            Check(t.ValidOpening() && t.InvitationSent && !t.PartyArrived && !t.PackCamp(),"Recover reserved site");
+            t.Tick(2);
+            Check(t.UnloadingCart && t.CampGrain==3,"Unload before crediting supplies");
+            t.Tick(1);
+            Check(t.FoundedVillage && t.Workers.Count==3 && t.Available(Good.Grain)==5 &&
+                t.GuidingHero==delegatePlanning && t.Planning==delegatePlanning && t.Sites[0].Facing==facing &&
+                !t.OrderVillage(-5,0,0,false),"Automatic handoff");
+            t.Tick(20);
+            Check(t.HallReady && t.ValidOpening() && t.Available(Good.Plank)==4,"Build at rotated gate "+facing);
+        }
+        var shelter=CommunityChecks.Arrived();
+        Check(shelter.Timber==0 && shelter.OrderVillage(-7,0,1,false) &&
+            shelter.Timber==1 && shelter.StopX==-7 && shelter.ValidOpening(),
+            "Relocating the hall returns the shelter log exactly once");
+        var camp=Town.NewJourney();
+        Check(camp.LightFire(0,0),"Optional fire");
+        camp.Tick(6);
+        foreach(var stop in new[]{camp,CommunityChecks.Arrived(0,0)})
+        {
+            Check(stop.MoveTo(0,4)=="","Step clear of the future walls");
+            stop.Tick(8);
+            for(int facing=0;facing<4;facing++)
+                Check(stop.HallIssue(0,0,facing)=="" && stop.HasStop,
+                    $"Replace stop at facing {facing}: {stop.HallIssue(0,0,facing)}");
+        }
+        Check(camp.Timber==0 && camp.OrderVillage(-5,0,0,false) && !camp.TemporaryFire && camp.Timber==0,
+            "No replacement log needed, no refund for burnt fuel");
+        Console.WriteLine("Passed immediate Village, direct hall orders, rotation, cart recovery and automatic handoff.");
     }
 }
