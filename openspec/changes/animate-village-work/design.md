@@ -1,1 +1,3 @@
 Use a repeatable camera and real orders to compare the original and revised player. Sample the fractional work clock for a planted stance, anticipation, quick hammer contact and rebound. Coordinate shoulder, elbow, palm and tool. Share one load frame between cargo and hands, separating cart handles from handheld loads. Reveal successive sections of existing construction meshes from paid progress without changing collision or final geometry. Keep paused and reduced poses stable and avoid allocating meshes each frame.
+
+Keep one trout mesh for the fisher and the hall. Support the body behind the head and at the tail root. Retain the existing hall tray spacing. Show the real fishing trip, preserving all catches and stock rules.

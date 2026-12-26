@@ -13,3 +13,6 @@ Village workers SHALL visibly handle goods and assemble buildings in step with t
 #### Scenario: Camera and accessibility
 - **WHEN** the camera turns or reduced motion is enabled
 - **THEN** all bearings preserve attachments and reduced motion suppresses decorative motion
+#### Scenario: Fresh trout
+- **WHEN** a fisher returns with a catch
+- **THEN** two hands cradle a tapered trout with visible fins, eyes and markings until delivery and the same model appears at the hall
