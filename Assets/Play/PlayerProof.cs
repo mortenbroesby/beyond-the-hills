@@ -2303,7 +2303,7 @@ namespace Hills
                 "lanternday" => (0,24),
                 "drawers" => (0,26),
                 "planning" => (0,18),
-                "dock" => (0,19),
+                "dock" => (0,26),
                 "friends" => (0,24),
                 "lantern" => (0,15),
                 "millstory" => (0,26),

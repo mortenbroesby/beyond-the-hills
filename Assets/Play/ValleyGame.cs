@@ -157,7 +157,7 @@ namespace Hills
             skyMenu=false;
             requested=default;
             benefitWorker=null;
-            nearbyIndex=0;
+            neighbourPage=-1;
             choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
@@ -260,6 +260,7 @@ namespace Hills
             if(panel==Panel.Forge && narrow && recipeDetail) { recipeDetail=false; return; }
             if(panel==Panel.Chest || panel==Panel.Forge || panel==Panel.Trades) { Open(Panel.Pack); return; }
             if(orders) { drawer=drawer==Drawer.Root ? Drawer.Closed : Drawer.Root; return; }
+            if(neighbourPage>=0) { neighbourPage=-1; return; }
             if(choosingWork) { choosingWork=false; return; }
             if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
             else if(!playing) Open(Panel.Title);
@@ -499,7 +500,7 @@ namespace Hills
         {
             float seconds=paused ? 0 : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) choosingWork=false;
+            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
@@ -662,8 +663,16 @@ namespace Hills
         bool dragging, pinching, steering;
         float pinchSpan;
         Vector2 thumb;
-        Vector2 StickCentre => new Vector2(76,panel==Panel.Room ? H-167 :
-            town.OpenMeadow && town.GuidingHero ? H-(town.SoloJourney || !narrow ? 175 : 247) : H-(narrow ? 142 : 88));
+        Vector2 StickCentre
+        {
+            get
+            {
+                if(panel==Panel.Room) return new Vector2(76,H-167);
+                if(panel==Panel.Cave) return new Vector2(76,H-(narrow ? 142 : 88));
+                bool aboveSlots=Personal && !town.SoloJourney && QuickStart()-5<136;
+                return new Vector2(70,H-(aboveSlots ? 145 : 70));
+            }
+        }
         bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||

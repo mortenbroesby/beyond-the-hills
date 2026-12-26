@@ -200,8 +200,11 @@ namespace Hills
                 var measured=Measure(toast,16,Min(W-62,482));
                 float width=Min(W-24,Max(192,measured.x+38));
                 float height=Max(44,measured.y+18);
-                float y=72;
                 float x=(W-width)/2;
+                float y=72;
+                if(Personal && town.OpenMeadow && town.GuidingHero && WalkingMode &&
+                    (x<MeterBounds.xMax+6 || x+width>W-138))
+                    y=Max(130,MeterBounds.yMax+6)+(!town.SoloJourney && !string.IsNullOrEmpty(CareHint) ? 47 : 0);
                 HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
             }

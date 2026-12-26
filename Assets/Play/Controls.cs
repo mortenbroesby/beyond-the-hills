@@ -5,7 +5,23 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D tools;
+        Texture2D tools,fjordActions;
+        enum MarkArt { Pack, Journal, Axe, Fish, Cook, Seed, Door, Work, Home, Wheat, Logs, Anvil, Bell, Bridge, Road, Power }
+
+        void ActionIcon(float x,float y,float side,MarkArt mark)
+        {
+            // The hand-painted cutouts follow slightly different column edges on each row.
+            int tile=(int)mark;
+            float pitch=fjordActions.width/4f;
+            float u=pitch/313.5f;
+            float left=tile%4*pitch,top=tile/4*pitch;
+            if(mark==MarkArt.Bridge) left-=12*u;
+            if(mark==MarkArt.Fish || mark==MarkArt.Work || mark==MarkArt.Anvil) left-=3*u;
+            if(tile>=(int)MarkArt.Bell) top-=16*u;
+            if(tile>=(int)MarkArt.Home && tile<(int)MarkArt.Bell) top-=9*u;
+            var region=new Rect(left+2*u,top+2*u,pitch-4*u,pitch-4*u);
+            Sprite(new Rect(x,y,side,side),fjordActions,region);
+        }
         Font lettering, titleFont;
         static readonly Color Ink=new Color32(10,24,38,255), Brass=new Color32(218,176,107,255),
             Surface=new Color32(13,30,46,242), Line=new Color32(117,137,150,255),
@@ -14,6 +30,7 @@ namespace Hills
         void LoadControls()
         {
             tools=Resources.Load<Texture2D>("Toolbar");
+            fjordActions=Resources.Load<Texture2D>("FjordActions");
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
             lettering=Resources.Load<Font>("Lato-Medium");
         }

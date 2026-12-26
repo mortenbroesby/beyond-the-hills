@@ -32,6 +32,7 @@ namespace Hills
                 Bar(3,5,14,2,Brass);
                 Bar(3,16,14,2,Brass);
             }
+            else if(item.Tool==Gear.Axe) ActionIcon(x,y,side,MarkArt.Axe);
             else if(item.Good>=Good.Copper)
             {
                 if(item.Good!=Good.Copper)
@@ -90,7 +91,7 @@ namespace Hills
                 Box(new Rect(r.xMax-25,r.yMax-22,23,19),Ink,4);
                 Label(r.xMax-25,r.yMax-23,23,20,SlotNumber(item.Count),15,true,Cream);
             }
-            return ActionAt(r);
+            return ActionAt(r,quick ? "Slot "+SlotNumber(index+1) : null);
         }
 
         void QuickSelect(int index)
@@ -103,18 +104,29 @@ namespace Hills
                 item.Tool!=Gear.None ? ItemName(item)+" equipped" : $"{ItemName(item)}  ·  {item.Count} in this stack");
         }
 
+        float QuickPitch => narrow ? 45 : 52;
+        float PackLeft => W-(narrow ? 109 : 127);
+        float QuickStart()
+        {
+            var w=town.Workers[town.Controlled];
+
+            int occupied=0;
+            for(int i=0;i<QuickCount;i++) if(!w.Slots[i].Empty) occupied++;
+            return PackLeft-occupied*QuickPitch-4;
+        }
+
         void QuickBar()
         {
             var w=town.Workers[town.Controlled];
-            float pitch=narrow ? 45 : 52;
-            float x=narrow ? W/2-184 : Min(W/2-156,W-572);
-            float y=H-70;
-            Card(x-5,y-5,narrow ? 378 : 322,68);
+            float left=PackLeft,top=H-74,pitch=QuickPitch,start=QuickStart();
+            Card(start-5,top-5,W-start-3,72);
+            float next=start;
             for(int i=0;i<QuickCount;i++)
-                if(ItemSlot(w,i,new Rect(x+i*pitch,y+2,pitch-1,54))) QuickSelect(i);
-
-            if(!narrow) Card(W-132,H-78,124,72);
-            float left=narrow ? x+271 : W-127, top=narrow ? y : H-74;
+            {
+                if(w.Slots[i].Empty) continue;
+                if(ItemSlot(w,i,new Rect(next,top+4,pitch-1,54))) QuickSelect(i);
+                next+=pitch;
+            }
             if(CommandSlot(left,top,15,"Pack")) Open(Panel.Pack);
             if(CommandSlot(left+(narrow ? 49 : 58),top,7,"Tools")) orders=true;
         }
@@ -123,7 +135,9 @@ namespace Hills
         {
             float width=narrow ? 48 : 56;
             var hit=new Rect(x,y,width,narrow ? 58 : 64);
-            Icon(x+width/2-17,y+1,34,icon);
+            if(hit.Contains(pointer)) Box(hit,Moss,9);
+            if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
+            else Icon(x+width/2-17,y+1,34,icon);
             Label(x,y+34,width,22,title,14,true,Cream);
             return ActionAt(hit,title);
         }

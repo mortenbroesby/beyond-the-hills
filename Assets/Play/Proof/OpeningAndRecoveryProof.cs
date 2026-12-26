@@ -681,19 +681,53 @@ namespace Hills
 
         ProofAction CheckNearby(int step)
         {
-            if(step<=16) return CheckMeadow(step);
+            if(step<=2) return CheckMeadow(step);
+            if(step is >=3 and <=5 or >=20 and <=22)
+            {
+                int phase=step<6 ? step-3 : step-20;
+                steering=phase==1;
+                if(steering) Steer(Vector2.right*36);
+                else stickInput=Vector2.zero;
+                RefreshScreen();
+                CheckDock();
+                if(StickCentre!=new Vector2(70,H-70) || steering && thumb.x!=36)
+                    throw new Exception("Anchor the base beside the dock");
+                Shot((step<6 ? "Solo" : "Founded")+(phase==0 ? "Rest" : steering ? "Drag" : "Release"));
+                return ProofAction.Hold;
+            }
+            if(step<=19) return CheckMeadow(step-3);
+            step-=6;
             RefreshScreen();
             if(step==17)
             {
-                SubmitButton(hitLayer.Q<ScreenAction>("Next nearby"));
+                var door=hitLayer.Q<ScreenAction>("Enter Village hall");
+                var person=hitLayer.Q<ScreenAction>("Meet Erik");
+                if(door==null || person==null || door.key.Item1.Overlaps(person.key.Item1) ||
+                    hitLayer.Q<ScreenAction>("Next nearby")!=null) throw new Exception("Separate door and conversation");
+                var owner=town.Workers[town.Controlled];
+                for(int i=0;i<QuickCount;i++)
+                    if((hitLayer.Q<ScreenAction>("Slot "+(i+1))!=null)==owner.Slots[i].Empty)
+                        throw new Exception("Show only occupied slots");
+                if(!town.MoveSlot(0,4)) throw new Exception("Move tool to fifth slot");
                 RefreshScreen();
-                if(panel!=Panel.Map || visit!=null) throw new Exception("Browsing entered the hall");
+                GuestAction("Slot 5");
+                if(owner.Selected!=4 || owner.Equipped!=4 || hitLayer.Q<ScreenAction>("Slot 1")!=null)
+                    throw new Exception("Keep the original slot number");
                 Shot("Meet");
             }
             if(step==18)
             {
-                SubmitButton(hitLayer.Q<ScreenAction>("Next nearby"));
+                var owner=town.Workers[town.Controlled];
+                for(int i=0;i<QuickCount;i++)
+                    if(owner.Slots[i].Empty) owner.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
                 RefreshScreen();
+                var first=hitLayer.Q<ScreenAction>("Slot 1").key.Item1;
+                if(first.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)))
+                    throw new Exception("Full bar obscures movement");
+                Shot("FullBar");
+            }
+            if(step==19)
+            {
                 SubmitButton(hitLayer.Q<ScreenAction>("Enter Village hall"));
                 RefreshScreen();
                 if(panel!=Panel.Room) throw new Exception("Door failed");
@@ -727,7 +761,7 @@ namespace Hills
                     Advance(Town.DaySeconds-town.DayTick/20f+70);
                     if(!town.Sites[3].Complete) throw new Exception("Finish the cottage");
                     RefreshScreen();
-                    if(hitLayer.Q<ScreenAction>("Enter Village hall")!=null) Press("Next nearby");
+                    if(hitLayer.Q<ScreenAction>("Neighbours")!=null) Press("Neighbours");
                     Press("Meet "+town.Workers[0].Name);
                     if(panel!=Panel.Friends || bookIndex!=0) throw new Exception("Choose a neighbour");
                     if(town.Workers[0].Talks!=0) throw new Exception("No automatic greeting");

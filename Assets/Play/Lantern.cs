@@ -23,7 +23,7 @@ namespace Hills
             var bounds=new Rect(x,y,50,48);
             bool hot=bounds.Contains(pointer);
             Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
-            Emblem(x+6,y+5,38,11);
+            ActionIcon(x+4,y+3,42,MarkArt.Journal);
             if(town.UnreadLetters>0)
             {
                 Box(new Rect(x+32,y-3,22,22),Gold,11);
