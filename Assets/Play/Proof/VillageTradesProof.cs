@@ -89,10 +89,12 @@ namespace Hills
                     SelectSite(0,true);
                     PressOrder(MapCommand.Bench);
                     PressOrder(MapCommand.HandOrder,"4 wire · 1 ingot");
-                    Advance(12);
+                    for(int i=0;i<2000 && town.Wire<4;i++) Advance(.05f);
                     PressOrder(MapCommand.HandOrder,"1 gear · 1 plank");
-                    Advance(12);
-                    if(town.Wire!=4 || town.Gears!=1 || Personal) throw new Exception("Village parts");
+                    // The founding grant funds construction. Wait for the first renewable plank.
+                    for(int i=0;i<5000 && town.Gears==0;i++) Advance(.05f);
+                    if(town.Wire!=4 || town.Gears!=1 || Personal)
+                        throw new Exception($"Village parts {town.Wire} wire, {town.Gears} gears, {town.BenchStatus}, {town.Sites[2].Status}");
                     Shot("Parts");
                     break;
                 case 6:
