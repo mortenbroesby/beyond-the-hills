@@ -75,14 +75,26 @@ namespace Hills
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Construct or Panel.Forge=>0,Panel.People or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Overview or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
+                Panel.Forge=>0,Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
                 _=>7
             };
-            Emblem(x+6,y+5,42,emblem);
-            if(panel==Panel.Construct && town.HallReady)
+            if(panel is Panel.Construct or Panel.People or Panel.Overview)
+                Visual<VillageIcon>(new Rect(x+8,y+7,38,38)).Show(panel switch {
+                    Panel.Construct=>MapCommand.Build, Panel.People=>MapCommand.People, _=>MapCommand.Overview });
+            else Emblem(x+6,y+5,42,emblem);
+            if(panel==Panel.Construct)
             {
-                Label(x+48,y,width-244,52,title,narrow?22:27,true,Gold);
-                if(Button(x+width-189,y+4,134,"Power grid",size:16)) { Open(Panel.Power); return; }
+                float right=x+width-52;
+                if(town.HallReady)
+                {
+                    float grid=narrow ? 98 : 134;
+                    right-=grid;
+                    if(Button(right,y+4,grid,"Power grid",size:16)) { Open(Panel.Power); return; }
+                    right-=6;
+                }
+                float road=narrow ? 64 : 94;
+                Label(x+48,y,right-road-x-52,52,title,narrow?20:27,true,Gold);
+                if(Button(right-road,y+4,road,"Road",size:16)) { RoadMode(); return; }
             }
             else Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }

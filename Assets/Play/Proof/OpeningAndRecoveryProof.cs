@@ -128,6 +128,97 @@ namespace Hills
             Debug.Log("VALLEY role zoom and Runa focus passed");
         }
 
+        ProofAction CheckToolbar(int step)
+        {
+            void Choose(string name)
+            {
+                RefreshScreen();
+                SubmitButton(screen.Q<Button>(name));
+                ConsumeMapCommand();
+                RefreshScreen();
+            }
+            void StartRoad()
+            {
+                SubmitButton(hitLayer.Q<ScreenAction>("Road"));
+                RefreshScreen();
+                if(panel!=Panel.Map || tool!=Tool.Road || roadStart.HasValue)
+                    throw new Exception("Enter road planning without laying a road");
+            }
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    toast="";
+                    break;
+                case 3:
+                    CheckVillageMap();
+                    foreach(var name in new[]{"Build","People","Overview","More"})
+                    {
+                        var style=screen.Q<Button>(name).resolvedStyle;
+                        if(style.borderLeftWidth+style.borderRightWidth+style.borderTopWidth+style.borderBottomWidth!=0)
+                            throw new Exception("Unexpected outline on "+name);
+                    }
+                    Shot("Village");
+                    break;
+                case 4:
+                    Choose("Build");
+                    if(panel!=Panel.Construct || hitLayer.Q<ScreenAction>("Power grid")==null)
+                        throw new Exception("Build and grid access");
+                    break;
+                case 5: Shot("Build"); break;
+                case 6:
+                    BrowseBuildMenu();
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Power grid"));
+                    RefreshScreen();
+                    if(panel!=Panel.Power) throw new Exception("Open Power grid from Build");
+                    Map();
+                    Choose("Build");
+                    SubmitButton(hitLayer.Q<ScreenAction>("×"));
+                    RefreshScreen();
+                    if(panel!=Panel.Map) throw new Exception("Close Build");
+                    Choose("Build");
+                    StartRoad();
+                    break;
+                case 7: Shot("Road"); break;
+                case 8:
+                    Back();
+                    ExecuteMap(MapCommand.Road,0);
+                    if(tool!=Tool.Road) throw new Exception("Road shortcut");
+                    Back();
+                    break;
+                case 9:
+                    Choose("People");
+                    if(panel!=Panel.People) throw new Exception("People destination");
+                    break;
+                case 10: Shot("People"); break;
+                case 11:
+                    Back();
+                    Choose("Overview");
+                    if(panel!=Panel.Overview) throw new Exception("Overview destination");
+                    break;
+                case 12: Back(); break;
+                case 13:
+                    Choose("More");
+                    if(!orders) throw new Exception("More destination");
+                    break;
+                case 14: Back(); break;
+                case 15:
+                    difficulty=Difficulty.Normal;
+                    BeginVillageProof();
+                    break;
+                case 16:
+                    Choose("Build");
+                    if(town.HallReady || hitLayer.Q<ScreenAction>("Power grid")!=null)
+                        throw new Exception("Keep the grid gated during founding");
+                    break;
+                case 17: StartRoad(); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckGoods(int step)
         {
             void Press(string title)
@@ -188,9 +279,9 @@ namespace Hills
         {
             RefreshScreen();
             var build=screen.Q<Button>("Build");
-            if(build==null || screen.Q<Button>("Overview")==null || screen.Q("Stocks")!=null ||
+            if(build==null || screen.Q<Button>("Road")!=null || screen.Q<Button>("Overview")==null || screen.Q("Stocks")!=null ||
                 screen.Q<Button>("Planks")!=null || screen.Q<Button>("Beds")!=null)
-                throw new Exception("Expected navigation without a stock strip");
+                throw new Exception("Expected four Village actions without Road or a stock strip");
             RefreshScreen();
             if(screen.Q<Button>("Build")!=build) throw new Exception("Rebuilt unchanged toolbar");
             bool wasPaused=paused;
