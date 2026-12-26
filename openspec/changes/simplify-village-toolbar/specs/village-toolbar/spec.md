@@ -10,3 +10,7 @@ Village navigation SHALL show four labelled Hybrid Fjord actions and keep road p
 #### Scenario: Plan a road
 - **WHEN** the player opens Build before or after hall completion
 - **THEN** Road is visible without scrolling and enters the existing road tool without placing anything, while the R shortcut, Power grid availability, project scrolling and close control retain their behaviour
+
+#### Scenario: Inspect the main Village toolbar
+- **WHEN** the Village toolbar is visible
+- **THEN** the four actions share one brass-framed surface without individual outlines, with a visible response to hover, focus and press
