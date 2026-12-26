@@ -14,3 +14,7 @@ Adopt slim midnight controls, warm accents, illustrated speech and a persistent 
 ## Impact
 
 Player interface, dialogue art, proof captures and art direction. No simulation, economy, camera, narrative or save format changes.
+
+## Owner feedback · quiet trail
+
+The solo opening presents six actions before the player has explored. Simplify the on-foot HUD first. Keep the sky cycle, all existing actions and the separate settlement controls.

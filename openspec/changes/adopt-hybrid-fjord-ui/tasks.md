@@ -16,3 +16,7 @@
 - Run `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, the valley and production generator checks and `python3 -B Tools/test_production.py` for scope and regression coverage.
 
 Next question for [epic #214](https://github.com/mortenbroesby/beyond-the-hills/issues/214) is how much of the world to leave visible when the needs meters, inventory and work actions compete for space. Keep the cycle and time controls available.
+
+## Solo HUD follow-up
+- [ ] 9. Verify the quiet arrival, optional time, pause, mail, stacked needs and full tool access on the solo journey.
+- [ ] 10. Review player captures in both orientations and repeat the inn, founding and regression checks.

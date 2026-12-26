@@ -18,3 +18,19 @@ The game SHALL present coherent, readable controls across the player experience.
 #### Scenario: Begin and return
 - **WHEN** the player loads, starts, saves or returns to the game
 - **THEN** the fjord painting, ivory title, aurora, version in loading, title and Settings, and recovery behaviour are preserved
+
+### Requirement: Quiet trail
+The solo trail SHALL keep common actions reachable without showing the entire work menu.
+
+#### Scenario: Arrive alone
+- **WHEN** Runa enters the Meadow alone
+- **THEN** the header shows the living sky and mail without a portrait or a dedicated pause key, with numeric time hidden by default
+- **AND** the lower dock groups health, hunger and energy beside a contextual action and Tools
+
+#### Scenario: Control the day
+- **WHEN** the player opens the dial
+- **THEN** they can pause or resume and choose whether to keep exact time visible, without changing the daylight rules
+
+#### Scenario: Find more actions
+- **WHEN** the player opens Tools
+- **THEN** other work and Find Runa remain accessible, and dismissing the drawer does not spend resources
