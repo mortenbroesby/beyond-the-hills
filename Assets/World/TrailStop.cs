@@ -49,8 +49,8 @@ namespace Hills
             standingPoles.localPosition=TentSpot;
             standingPoles.localScale=new Vector3(1,1,.92f);
             blaze=DrawFire(kindling,true).transform;
-            blaze.localPosition=Vector3.up*.121f;
-            blaze.localScale=new Vector3(.56f,.44f,.56f);
+            blaze.localPosition=Vector3.up*.145f;
+            blaze.localScale=new Vector3(.41f,.224f,.41f);
             var bag=Keep(new BuildingModel().GrainBag());
             rations=new Transform[Town.StartingGrain+Town.PartyGrain];
             for(int i=0;i<rations.Length;i++)
@@ -87,9 +87,10 @@ namespace Hills
             kindling.localScale=Vector3.one*(working ? Lerp(.46f,1,Clamp01(town.StopProgress*2)) : 1);
             blaze.gameObject.SetActive(lit);
             var source=kindling.position;
-            float warmth=lit ? 1+.09f*Sin(12*clock)+.055f*Sin(19*clock) : 0;
+            float warmth=lit ? .76f+.06f*Sin(3*clock)+.029f*Sin(8*clock) : 0;
             props.Clear();
             props.SetFloat("_Firelight",warmth);
+            props.SetFloat("_Clock",clock);
             fireCircle.SetPropertyBlock(props);
             terrain.SetVector("_CampLight",new Vector4(source.x,-source.z,warmth,0));
             for(int i=0;i<rations.Length;i++)

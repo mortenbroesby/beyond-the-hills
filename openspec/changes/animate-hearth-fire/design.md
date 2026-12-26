@@ -13,3 +13,7 @@ Share a small procedural transparent surface and the world animation clock. Face
 ## Risks / Trade-offs
 
 Transparency needs depth testing against stone and people. Check rotation, daylight and night. Keep fragment work local to hearths and check stopped motion.
+
+## Ember bed
+
+Keep the bright coals fixed to the wood in world space. Lower and slow the outdoor tongues, dim their white core, soften the light pool and let only a few flecks drift above the ring. Reuse the stopped clock and lit gate. Compare at personal zoom and across four close bearings.

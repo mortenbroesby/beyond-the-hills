@@ -69,6 +69,13 @@ namespace Hills
                 float z=.084f*j;
                 Log(new Vector3(-.195f,.083f,z),new Vector3(.195f,.083f,z),.047f,Bark,Heart);
             }
+            // Charcoal caught between the logs. The fire circle material heats it only when lit.
+            for(int side=-1;side<=1;side+=2)
+            for(int i=-3;i<=3;i++)
+            {
+                var point=new Vector3(i*.046f+.012f*Roll(),.121f,side*(.033f+.028f*Roll()));
+                Nodule(point,new Vector3(.018f+.013f*Roll(),.017f+.014f*Roll(),.028f),Dye(0x342321),true);
+            }
             return Join("Hearth stones and kindling");
         }
     }

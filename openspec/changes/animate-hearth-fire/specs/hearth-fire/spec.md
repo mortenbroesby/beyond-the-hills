@@ -15,3 +15,8 @@ The world SHALL show a warm, animated fire only at completed stops and during ho
 #### Scenario: Still frame
 - **WHEN** the world pauses or reduced motion is enabled
 - **THEN** fire remains readable without advancing flame or spark animation
+
+#### Scenario: Cook over embers
+- **WHEN** a cooking stop or shelter is lit
+- **THEN** distinct red and amber coals remain visible around low, gently moving flames with sparse drifting sparks
+- **AND** the surrounding stone ring remains clear at normal play scale

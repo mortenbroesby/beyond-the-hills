@@ -24,7 +24,7 @@ Shader "Valley/LivingFire" {
 
  // A tapered ribbon. Travel the bends upward as each tip stretches and folds.
  float tongue(float2 p,float offset,float width,float height,float phase) {
-    float t=_Clock*5+phase;
+    float t=_Clock*lerp(5,3,_Open)+phase;
     float h=p.y/(height*(1+.14*sin(t)+.09*sin(1.7*t)));
     float x=p.x-offset*(1-.46*h)-h*(.085*sin(t-h*5)+.047*sin(1.61*t-h*10));
     float radius=width*(1-h)*(.98+.19*sin(2*t-h*13));
@@ -47,14 +47,18 @@ Shader "Valley/LivingFire" {
     float glow=saturate(1-dot(halo,halo)*1.7);
     float3 light=float3(1,.33,.045)*glow*glow*(.48+.06*sin(12*t));
     if(_Open>.5) {
+        // Leave the coal bed visible through the foot of the flame.
+        body*=.88*smoothstep(-.07,.22,p.y);
+        c*=float3(1,.84,.59);
+        light*=.66;
         // Stagger the sparks and let them cool before each cycle repeats.
-        for(int k=0;k<5;k++) {
-            float age=frac(t*(.67+.071*k)+.39*k);
-            float2 s=float2(.29*sin(4.2*k)+age*.14*sin(6*age+2*k),.26+age*1.35);
+        for(int k=0;k<3;k++) {
+            float age=frac(t*(.39+.051*k)+.39*k);
+            float2 s=float2(.29*sin(4.2*k)+age*.14*sin(6*age+2*k),.28+age*1.27);
             float r=length((p-s)*float2(1,.56));
-            float size=.021*(1-age*.74);
+            float size=.024*(1-age*.74);
             float spark=1-smoothstep(size*.32,size+aa*.65,r);
-            light+=float3(1,.59,.13)*spark*4*age*(1-age);
+            light+=float3(1,.49,.085)*spark*4*age*(1-age);
         }
     }
     return float4(displayColor(c)*body+displayColor(light)*(1-body),body);

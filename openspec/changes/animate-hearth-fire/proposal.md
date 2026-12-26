@@ -14,3 +14,7 @@ Replace the blocks at both stops and active hearths with original animated flame
 ## Impact
 
 World rendering and Mac player evidence only. No economy, controls, save format, cave markers or external assets change.
+
+## Camp tuning
+
+The owner wants a gentle cooking fire with visible embers at both Runa stops. Keep workshop heat unchanged.
