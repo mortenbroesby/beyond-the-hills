@@ -40,7 +40,7 @@ namespace Hills
 
             var model=project.HasValue ? Structure(project.Value,x,z,4,facing) : Span("Bridge portrait",0,3);
             return buildPictures[key]=RenderStudy(model,new Vector3(
-                project==Kind.Sawmill && style>0 ? -1 : 1,-1,1),PortraitPixels,picture);
+                project==Kind.LoftHouse || (project==Kind.Sawmill && style>0) ? -1 : 1,-1,1),PortraitPixels,picture);
         }
 
         readonly Mesh[] benchMeshes=new Mesh[4];

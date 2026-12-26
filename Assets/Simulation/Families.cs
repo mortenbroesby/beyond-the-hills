@@ -51,7 +51,7 @@ namespace Hills
             if(!SquareOpen) return "Build a square at the hall.";
             if(diners>Capacity) return "No spare place in the village.";
             if(Beds<diners) return diners>Villagers+1 ? "Keep a bed for the guest too." : "Prepare a spare bed.";
-            if(home==null) return "A family cottage needs two adults and a spare bed.";
+            if(home==null) return "A home needs two adults and a spare bed.";
             if(!fed) return "Feed everyone at supper.";
             return missing>0 ? $"Store two suppers for {diners}." : "";
         }

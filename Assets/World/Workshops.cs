@@ -180,9 +180,238 @@ namespace Hills
             }
         }
 
+        // The veranda and both landings share the same boarded door and iron latch.
+        void PanelDoor(Vector3 foot,float yaw)
+        {
+            var turn=Quaternion.Euler(0,yaw,0);
+            void Part(float x,float y,float z,float w,float h,float d,Color c) =>
+                Board(foot+turn*new Vector3(x,y,z),new Vector3(w,h,d),c,turn);
+            Part(0,.428f,0,.49f,.86f,.046f,Tar);
+            for(int i=-2;i<=2;i++)
+                Part(.089f*i,.419f,-.03f,.085f,.834f,.039f,Weather(Dye(0x626335)));
+            foreach(int side in new[]{-1,1})
+                Part(side*.253f,.428f,-.04f,.059f,.86f,.073f,Heart);
+            Part(0,.878f,-.043f,.62f,.074f,.1f,Trim);
+            Part(.144f,.421f,-.064f,.055f,.104f,.035f,Iron);
+            Part(.144f,.435f,-.09f,.033f,.037f,.031f,Ochre);
+        }
+
+        Mesh LargeHome(bool loft,int stage,string label)
+        {
+            float w=loft ? .86f : 2.22f, d=loft ? .74f : .805f;
+            if(stage==0)
+            {
+                for(int x=-1;x<=1;x+=2)
+                for(int z=-1;z<=1;z+=2)
+                {
+                    Block(x*w,.16f,Centre+z*d,.065f,.34f,.065f,Pine);
+                    Block(x*w,.31f,Centre+z*d,.075f,.058f,.075f,Red);
+                    Beam(new Vector3(x*w,.14f,Centre+z*d),new Vector3(z*w,.14f,Centre-x*d),.014f,Heart);
+                }
+            }
+            else Sill(w,d);
+            if(stage>=2)
+            {
+                if(loft) Loft(w,d,stage);
+                else Longhouse(w,d,stage);
+            }
+            // Leave room inside the east side of the plot for the stairs.
+            if(loft) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.35f;
+            return Join(label);
+        }
+
+        void Longhouse(float w,float d,int stage)
+        {
+            const float eave=1.31f,rise=.72f,front=.078f;
+            var wood=stage==2 ? Pine : Trim;
+            // Run the roof ridge along the long axis. Keep the porch under the same slope.
+            int roofStart=vertices.Count;
+            if(stage==4) Shingles(d,w,eave,rise,Dye(0x654736),wood);
+            else Frame(d,w,eave,rise,wood);
+            for(int i=roofStart;i<vertices.Count;i++)
+            {
+                var v=vertices[i];
+                vertices[i]=new Vector3(v.z-Centre,v.y,Centre-v.x);
+            }
+            foreach(int side in new[]{-1,1})
+            {
+                Block(side*w,.78f,front,.086f,1.1f,.091f,wood);
+                Block(side*w,.78f,Centre+d,.1f,1.1f,.1f,wood);
+                Block(side*w,eave,Centre,.09f,.084f,2*d,wood);
+                foreach(float span in new[]{.41f,1.12f,w})
+                {
+                    float x=span*side,z=Centre-d;
+                    Block(x,.78f,z,.087f,1.1f,.094f,wood);
+                    for(int dir=-1;dir<=1;dir+=2)
+                    {
+                        if(span==w && dir==side) continue;
+                        Beam(new Vector3(x,1.074f,z),new Vector3(x+.2f*dir,eave,z),.053f,wood);
+                        Block(x+.066f*dir,1.24f,z,.067f,.08f,.062f,wood);
+                    }
+                }
+            }
+            Block(0,eave,Centre-d,2*w,.102f,.094f,wood);
+            Block(0,eave,Centre+d,2*w,.106f,.1f,wood);
+            if(stage<3) return;
+            var timber=Dye(0xb87535);
+            for(int i=-18;i<=18;i++)
+            {
+                float x=i*.12f;
+                Block(x,.775f,front,.118f,1.07f,.059f,Weather(timber));
+                Block(x,.775f,Centre+d,.118f,1.07f,.059f,Weather(timber));
+            }
+            foreach(int side in new[]{-1,1})
+            {
+                for(int i=-6;i<=6;i++)
+                {
+                    float z=Centre+i*.12f;
+                    float bottom=z<front ? eave : .24f;
+                    float h=eave+rise*(1-Abs(z-Centre)/d)-bottom;
+                    Block(side*w,bottom+h/2,z,.06f,h,.118f,Weather(timber));
+                }
+                Window(new Vector3(side*(w+.049f),.796f,.67f),-90*side,.78f);
+                foreach(float span in new[]{.75f,1.939f})
+                    Window(new Vector3(side*span,.815f,front-.05f),0,.64f);
+            }
+            for(int i=-2;i<=2;i++) Window(new Vector3(i*.87f,.804f,Centre+d+.05f),180,.72f);
+            if(stage<4) return;
+            for(int i=-1;i<=1;i++)
+            {
+                float x=i*1.5f;
+                PanelDoor(new Vector3(x,.247f,front-.053f),0);
+                Block(x,.092f,-.427f,.647f,.18f,.209f,Stone);
+                Block(x,.046f,-.594f,.698f,.09f,.164f,Ash);
+            }
+        }
+
+        void Loft(float w,float d,int stage)
+        {
+            const float floor=.246f,storey=1.075f;
+            var wood=stage==2 ? Pine : Trim;
+            var blue=Dye(0x386467);
+            for(int level=0;level<3;level++)
+            {
+                float sill=floor+level*storey,y=sill+storey/2;
+                float a=w+(level==2 ? .085f : 0), b=d+(level==2 ? .067f : 0);
+                foreach(int side in new[]{-1,1})
+                {
+                    Block(0,sill,Centre+side*b,2*a,.093f,.092f,wood);
+                    Block(side*a,sill,Centre,.094f,.093f,2*b,wood);
+                    for(int end=-1;end<=1;end+=2)
+                    {
+                        Block(side*a,y,Centre+end*b,.1f,storey,.102f,wood);
+                        if(level==2) Beam(new Vector3(side*w,sill-.233f,Centre+end*d),
+                            new Vector3(side*a,sill,Centre+end*b),.084f,wood);
+                    }
+                    if(stage<3) continue;
+                    for(int i=-7;i<=7;i++)
+                    {
+                        Block(i*a/7.5f,y,Centre+side*b,a/7.5f-.003f,storey,.058f,Weather(blue));
+                        Block(side*a,y,Centre+i*b/7.5f,.06f,storey,b/7.5f-.003f,Weather(blue));
+                    }
+                    if(side<0 || level==2)
+                        Window(new Vector3(side*(a+.046f),y,Centre),-90*side,.78f);
+                    Window(new Vector3(side*.44f,y,Centre+b+.046f),180,.72f);
+                }
+                if(stage<3) continue;
+                float front=Centre-b-.047f;
+                if(level==0) Window(new Vector3(-.394f,y,front),0,.742f);
+                else for(int i=0;i<=level;i++)
+                    Window(new Vector3((i-level*.5f)*(level==2 ? .586f : .805f),y,front),0,.715f);
+            }
+            float eave=floor+3*storey;
+            Block(0,eave,Centre,2*w+.272f,.096f,2*d+.227f,wood);
+            if(stage==4)
+            {
+                PanelDoor(new Vector3(.35f,floor,Centre-d-.052f),0);
+                Block(.35f,.105f,-.41f,.68f,.18f,.31f,Stone);
+                Block(.35f,.052f,-.627f,.73f,.102f,.172f,Ash);
+                LoftStair(w,floor+storey);
+                HipRoof(eave);
+            }
+        }
+
+        void LoftStair(float wall,float deck)
+        {
+            const float start=-.483f, landing=.563f;
+            float x=wall+.384f;
+            PanelDoor(new Vector3(wall+.049f,deck,.89f),-90);
+            Block(x,deck-.064f,.895f,.777f,.117f,.674f,Bark);
+            for(int i=0;i<6;i++) Block(x,deck-.015f,.62f+.11f*i,.75f,.036f,.105f,Weather(Pine));
+            for(int i=0;i<10;i++)
+                Block(x,deck*(i+1)/10-.046f,Mathf.Lerp(start,landing,(i+.5f)/10),.654f,.093f,.129f,Weather(Pine));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float edge=x+side*.324f;
+                Beam(new Vector3(edge,.042f,start),new Vector3(edge,deck,landing),.083f,Bark);
+                Beam(new Vector3(edge,.474f,start),new Vector3(edge,deck+.433f,landing),.062f,Heart);
+                for(int post=0;post<=4;post++)
+                {
+                    float t=post/4f;
+                    Block(edge,.245f+t*deck,Lerp(start,landing,t),.045f,.482f,.046f,Bark);
+                }
+                float z=side<0 ? landing : 1.205f;
+                Block(x+.324f,deck+.42f,z,.078f,.967f,.081f,Bark);
+                Beam(new Vector3(wall,.57f,z),new Vector3(x+.314f,deck-.091f,z),.086f,Bark);
+            }
+            Block(x+.324f,deck+.434f,.884f,.077f,.065f,.68f,Heart);
+            Block(x,deck+.434f,1.205f,.684f,.065f,.073f,Heart);
+            for(int i=1;i<5;i++)
+            {
+                Block(x+.324f,deck+.208f,landing+i*.128f,.042f,.411f,.038f,Bark);
+                Block(wall+i*.142f,deck+.208f,1.205f,.039f,.411f,.042f,Bark);
+            }
+            var slope=Quaternion.Euler(0,0,-16);
+            var pivot=new Vector3(x,deck+1.01f,.874f);
+            Board(pivot,new Vector3(.916f,.078f,.857f),Bark,slope);
+            for(int i=-2;i<=2;i++)
+            for(int j=-2;j<=2;j++)
+                Board(pivot+slope*new Vector3(.18f*i,.051f,.166f*j),
+                    new Vector3(.176f,.041f,.163f),Weather(Tar),slope);
+        }
+
+        void HipRoof(float eave)
+        {
+            var basePoint=new Vector3(0,eave,Centre);
+            var slate=Dye(0x55413b);
+            // Taper each course to the hip so no tile projects past a corner.
+            for(int face=0;face<4;face++)
+            {
+                float length=face%2==0 ? 1.085f : .943f, depth=face%2==0 ? .943f : 1.085f;
+                var orientation=Quaternion.Euler(0,face*90,0);
+                Vector3 Point(float x,float t,float lift) => basePoint+orientation*
+                    new Vector3(x*Lerp(length,.078f,t),t*.736f+lift,-Lerp(depth,.078f,t));
+                void Tile(float left,float right,float lo,float hi,float lift,Color shade)
+                {
+                    int n=vertices.Count;
+                    vertices.Add(Point(left,lo,lift));
+                    vertices.Add(Point(left,hi,lift));
+                    vertices.Add(Point(right,hi,lift));
+                    vertices.Add(Point(right,lo,lift));
+                    for(int i=0;i<4;i++) colours.Add(shade);
+                    triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
+                    triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
+                }
+                Tile(-1,1,0,1,0,Iron);
+                for(int row=0;row<8;row++)
+                {
+                    int count=13-row;
+                    for(int tile=0;tile<count;tile++)
+                    {
+                        float x=2f*tile/count-1;
+                        Tile(x+.005f,x+2f/count-.005f,row/8f,(row+.958f)/8f,.018f+.011f*Roll(),Weather(slate));
+                    }
+                }
+                Beam(Point(-1,0,.026f),Point(-1,1,.026f),.066f,Tar);
+                Beam(Point(-1,0,0),Point(1,0,0),.074f,Bark);
+            }
+            Block(0,eave+.757f,Centre,.226f,.076f,.226f,Tar);
+        }
+
         internal Mesh SiteModel(Kind kind,int stage)
         {
             string label=kind+" stage "+stage;
+            if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
             if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
             bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
             bool saw=kind==Kind.Sawmill, barn=kind==Kind.Farm, lodge=kind==Kind.Woodcutter;

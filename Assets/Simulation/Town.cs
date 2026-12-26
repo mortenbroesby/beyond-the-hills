@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Forager }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench }
 
     [Serializable]
@@ -35,7 +35,7 @@ namespace Hills
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
         public static int CapacityOf(Kind kind) => kind switch {
-            Kind.Cottage => 2, Kind.FamilyCottage => 4, _ => 0 };
+            Kind.Cottage => 2, Kind.FamilyCottage => 4, Kind.Longhouse or Kind.LoftHouse => 6, _ => 0 };
         public bool IsHome => CapacityOf(Kind)>0;
         public int HomeBeds => Complete ? CapacityOf(Kind) : 0;
         public int Occupants
@@ -49,7 +49,9 @@ namespace Hills
         }
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
+        public int Levels => Kind==Kind.LoftHouse ? 3 : 1;
         public int RoomWidth => Kind switch {
+            Kind.Longhouse => 19,
             Kind.Hall or Kind.Farm or Kind.Tavern or Kind.FamilyCottage => 13,
             Kind.Forager or Kind.Fishery or Kind.Windmill => 7,
             Kind.Cottage or Kind.Forester or Kind.Kiln => 9,
@@ -77,6 +79,26 @@ namespace Hills
                 {
                     Floor[StoreCell+row*2*RoomWidth]=Furnishing.Store;
                     Floor[SecondStore+row*2*RoomWidth]=Furnishing.Store;
+                }
+            }
+            else if(Kind==Kind.Longhouse)
+            {
+                // Three pairs face the length of the common room.
+                for(int pair=0;pair<3;pair++)
+                {
+                    Floor[1+pair*6]=Floor[4+pair*6]=Furnishing.Bed;
+                }
+                Floor[4*RoomWidth+RoomWidth/2]=Furnishing.Store;
+            }
+            else if(Kind==Kind.LoftHouse)
+            {
+                int cells=RoomWidth*RoomRows;
+                Array.Resize(ref Floor,Levels*cells);
+                for(int level=0;level<Levels;level++)
+                {
+                    int start=level*cells;
+                    Floor[start+1]=Floor[start+RoomWidth-3]=Furnishing.Bed;
+                    Floor[start+5*RoomWidth+level*4]=Furnishing.Store;
                 }
             }
             else if(Kind==Kind.FamilyCottage)

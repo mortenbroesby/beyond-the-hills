@@ -140,6 +140,8 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 | 11×9 | [Warehouse](captures/Interiors/Warehouse.png) · [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Winch, stone cart, hearth and anvil |
 | 13×9 | [Family cottage](captures/Architecture/Landscape/FamilyRoom.png) | Four beds beside a central aisle |
 | 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
+| 11×9 | [Loft house](captures/Architecture/Portrait/Level1.png) | Three floors with their own chests and two beds each |
+| 19×9 | [Longhouse](captures/Architecture/Landscape/VerandaRoom.png) | Six beds and three veranda mats |
 | 13×11 | [Hall](captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
 
 Leave room on the plinth for [incoming logs](captures/Interiors/MillLog.png) beside the saw. Use the same meshes as the carriers. A high board with red trim holds inputs. A lower board with slate trim holds [finished planks](captures/Interiors/MillBoards.png). Both stay on the station when the walls cut away.

@@ -468,6 +468,7 @@ BuilderChecks.Run();
     Console.WriteLine("Passed miller and baker staffing, handoff, load custody and recovery.");
 }
 TradeChecks.Run();
+LargeRoomChecks.Run();
 ForestChecks.Run();
 ForagerChecks.Run();
 ProductionChecks.Verify();
@@ -1222,6 +1223,17 @@ foreach(var type in Enum.GetValues<Kind>())
     for(int facing=0;facing<4;facing++)
     {
         building.Facing=facing;
+        if(type==Kind.Longhouse)
+        {
+            var end=Town.HouseEntrance(building,1);
+            doorVisitor.X=end.X+2.5f*building.GateX;
+            doorVisitor.Z=end.Z+2.5f*building.GateZ;
+            Check(rooms.AtDoor(building),"End entrance "+facing);
+            doorVisitor.X+=.01f*building.GateX;
+            doorVisitor.Z+=.01f*building.GateZ;
+            Check(!rooms.AtDoor(building),"Beyond veranda "+facing);
+            continue;
+        }
         doorVisitor.X=1.5f;
         doorVisitor.Z=-2;
         Check(rooms.AtDoor(building),"Side entrance "+type);
@@ -1273,7 +1285,7 @@ foreach(var type in Enum.GetValues<Kind>())
                 Check(hops<inside.Cells && inside.Step(inside.NextStep(cell)),"Route around equipment "+kind);
         }
         Check(!inside.Open(inside.Cells) && !inside.Place(inside.Width-1,Furnishing.Chest),"Floor boundary");
-        if(kind!=Kind.Cottage)
+        if(inside.HasStation)
         {
             int before=inside.Width+inside.Width/2-2;
             Check(!inside.Place(before,Furnishing.Chest),"Second square hits workstation");
@@ -1283,7 +1295,7 @@ foreach(var type in Enum.GetValues<Kind>())
         }
     }
     Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]>sizes[Kind.Farm] &&
-        sizes[Kind.Farm]>81,"Building scale");
+        sizes[Kind.Farm]>81 && sizes[Kind.Longhouse]>sizes[Kind.Hall] && sizes[Kind.LoftHouse]==99,"Building scale");
     var hut=new Site { Kind=Kind.Fishery,Complete=true };
     hut.Floor[80]=Furnishing.Store;
     hut.Chests.Add(new RoomChest {Cell=80});

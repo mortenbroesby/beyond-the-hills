@@ -7,6 +7,62 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckLargerHomes(int step)
+        {
+            if(step==1)
+            {
+                difficulty=Difficulty.Easy;
+                chosenValley=Valley.Meadow;
+                BeginVillageProof();
+                town.Trees.Clear();
+                Array.Fill(town.Discovered,-1);
+                town.SetStock(Good.Plank,12);
+                town.SetStock(Good.Stone,6);
+                town.DayTick=0;
+                if(!town.Place(Kind.Longhouse,-10,0) || !town.Place(Kind.LoftHouse,-5,0))
+                    throw new Exception("Place six-person homes");
+                Advance(100);
+                if(town.Beds!=12 || !town.ValidHomes() || !Save()) throw new Exception("Complete large homes");
+                StartValley(saved);
+                if(town.Beds!=12 || !town.ValidHomes()) throw new Exception("Restore large homes");
+                toast="";
+            }
+            if(step>=2 && step<=13)
+            {
+                int shot=step-2, turn=shot%4, group=shot/4;
+                world.Turn(turn-world.Bearing,true);
+                zoom=world.Size=group==0 ? Mathf.Max(7.5f,4.4f/Aspect) :
+                    group==1 ? Mathf.Max(3.4f,2.95f/Aspect) : Mathf.Max(3.9f,2.2f/Aspect);
+                world.Focus(group==0 ? -7.9f : group==1 ? -10 : -5,-.5f);
+                world.View.transform.position+=Vector3.up*(group==2 ? 1.95f : 1.1f);
+                world.Refresh(0,true);
+                Shot((group==0 ? "Pair" : group==1 ? "Longhouse" : "Loft")+turn);
+            }
+            if(step>=14 && step<=23 && (step-14)%3==0)
+            {
+                if(step==14 && !town.TakeControl(town.Player)) throw new Exception("Guide Runa");
+                if(step!=14) Back();
+                int index=step==23 ? 0 : (step-14)/3-1;
+                var house=town.Sites[step==23 ? 2 : 1];
+                var door=Town.HouseEntrance(house,index);
+                if(town.MoveTo(door.X,door.Z)!="") throw new Exception("Walk to "+house.Kind);
+                for(int n=0;n<800 && town.HasTarget;n++) town.Tick(.05f);
+                EnterRoom(house);
+                if(panel!=Panel.Room || visit.Feet!=visit.Door+index*RoomVisit.DoorSpacing ||
+                    visit.Count!=(house.Kind==Kind.Longhouse ? 7 : 3) || !RoomVisit.Valid(house))
+                    throw new Exception("Wrong landing "+house.Kind+" "+index);
+            }
+            if(step==19) Shot("VerandaRoom");
+            if(step==26 || step==29) SwitchRoomLevel((step-23)/3);
+            if(step==25 || step==28 || step==31)
+            {
+                if(visit.Level!=(step-25)/3 || visit.Beds!=2) throw new Exception("Loft floor");
+                Shot("Level"+visit.Level);
+            }
+            if(step==32) Back();
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckCottages(int step)
         {
             if(step==1)

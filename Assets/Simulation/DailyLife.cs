@@ -16,13 +16,31 @@ namespace Hills
     // Only the furnishing persists. The walker remains at the approach point in world space.
     public sealed class RoomVisit
     {
-        public const int MaxCells=13*11, Limit=9;
+        public const int MaxCells=19*9, Limit=9;
         public readonly Site House;
         public int Width => House.RoomWidth;
         public int Rows => House.RoomRows;
         public int Cells => Width*Rows;
         public int Door => Cells-Width/2-1;
+        public const int DoorSpacing=6;
+        public bool IsDoor(int cell) => cell==Door ||
+            (House.Kind==Kind.Longhouse && Math.Abs(cell-Door)==DoorSpacing);
         public int Feet { get; private set; }
+        // Movement and picking use local cells. Persistent chests use the whole building.
+        public int Level { get; private set; }
+        public int Beds { get; private set; }
+        public int BedLimit => House.HomeBeds/House.Levels;
+        internal int StorageCell(int cell) => Level*Cells+cell;
+        public Furnishing ItemAt(int cell) => House.Floor[StorageCell(cell)];
+
+        public bool ChangeLevel(int level)
+        {
+            if(!House.Enterable || level<0 || level>=House.Levels || (level+1)*Cells>House.Floor.Length) return false;
+            Level=level;
+            Feet=Door;
+            selectedChest=-1;
+            return IndexFloor();
+        }
         public bool HasStation => !House.IsHome;
         public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
@@ -52,7 +70,13 @@ namespace Hills
         public int Count { get; private set; }
         // Floor saves only the first square. Each covered cell points back to its piece.
         readonly int[] anchors=new int[MaxCells], queue=new int[MaxCells], parent=new int[MaxCells];
-        public RoomVisit(Site house) { House=house; Feet=Door; IndexFloor(); }
+        public RoomVisit(Site house,int entrance=0)
+        {
+            House=house;
+            Feet=Door;
+            if(house.Kind==Kind.Longhouse && entrance is -1 or 1) Feet+=entrance*DoorSpacing;
+            IndexFloor();
+        }
         public static int Height(Furnishing item) => item==Furnishing.Bed ? 3 : 1;
         public int Anchor(int cell) => cell>=0 && cell<Cells ? anchors[cell] : -1;
         public const int SurveyorCell=42;
@@ -64,23 +88,22 @@ namespace Hills
         bool IndexFloor()
         {
             Array.Fill(anchors,-1);
-            Count=0;
-            int beds=0;
+            Count=Beds=0;
             for(int i=0;i<Cells;i++)
             {
-                var item=House.Floor[i];
+                var item=ItemAt(i);
                 if(item==Furnishing.None) continue;
                 if(!House.Enterable || ++Count>Limit || i%Width==Width-1 || i/Width+Height(item)>Rows) return false;
                 if(item==Furnishing.Bed)
                 {
-                    if(++beds>House.HomeBeds) return false;
+                    if(++Beds>BedLimit) return false;
                 }
                 else if(item!=Furnishing.Chest && item!=Furnishing.Store) return false;
                 for(int row=0;row<Height(item);row++)
                 for(int col=0;col<2;col++)
                 {
                     int cell=i+row*Width+col;
-                    if(cell==Door || WorkArea(cell) || anchors[cell]>=0) return false;
+                    if(IsDoor(cell) || WorkArea(cell) || anchors[cell]>=0) return false;
                     anchors[cell]=i;
                 }
             }
@@ -140,16 +163,18 @@ namespace Hills
         public static bool Valid(Site house)
         {
             int cells=house.RoomWidth*house.RoomRows;
-            if(house.Floor?.Length!=MaxCells || house.Chests==null || house.Chests.Count>Limit) return false;
+            int levels=house.Complete ? house.Levels : 1;
+            int capacity=Math.Max(MaxCells,cells*levels);
+            if(house.Floor?.Length!=capacity || house.Chests==null || house.Chests.Count>Limit*levels) return false;
             if(house.Complete && house.Kind==Kind.Hall &&
                 (house.Floor[house.StoreCell]!=Furnishing.Store || house.Floor[house.SecondStore]!=Furnishing.Store)) return false;
-            for(int i=cells;i<MaxCells;i++) if(house.Floor[i]!=Furnishing.None) return false;
+            for(int i=cells*levels;i<capacity;i++) if(house.Floor[i]!=Furnishing.None) return false;
             int chestCount=0;
             foreach(var item in house.Floor) if(item==Furnishing.Chest || item==Furnishing.Store) chestCount++;
             if(chestCount!=house.Chests.Count) return false;
             foreach(var chest in house.Chests)
             {
-                if(chest==null || chest.Cell<0 || chest.Cell>=cells || chest.Slots?.Length!=Town.PackSize ||
+                if(chest==null || chest.Cell<0 || chest.Cell>=cells*levels || chest.Slots?.Length!=Town.PackSize ||
                     house.Chests.Find(c=>c.Cell==chest.Cell)!=chest) return false;
                 var kind=house.Floor[chest.Cell];
                 if(kind!=Furnishing.Chest && kind!=Furnishing.Store) return false;
@@ -158,7 +183,9 @@ namespace Hills
             }
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
             var room=new RoomVisit(house);
-            return room.IndexFloor() && room.Accessible();
+            for(int i=0;i<levels;i++)
+                if(!room.ChangeLevel(i) || !room.Accessible()) return false;
+            return true;
         }
         public bool CanStep(int cell) => Open(cell) &&
             Math.Abs(cell%Width-Feet%Width)+Math.Abs(cell/Width-Feet/Width)==1;
@@ -177,33 +204,37 @@ namespace Hills
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
             if(Merchant || Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
-            House.Floor[cell]=item;
+            House.Floor[StorageCell(cell)]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
             if(preview || !allowed)
             {
-                House.Floor[cell]=Furnishing.None;
+                House.Floor[StorageCell(cell)]=Furnishing.None;
                 IndexFloor();
             }
-            else if(item!=Furnishing.Bed) House.Chests.Add(new RoomChest {Cell=cell});
+            else if(item!=Furnishing.Bed) House.Chests.Add(new RoomChest {Cell=StorageCell(cell)});
             return allowed;
         }
 
         int selectedChest=-1;
-        public void SelectChest(int cell) => selectedChest=Anchor(cell);
+        public void SelectChest(int cell)
+        {
+            int anchor=Anchor(cell);
+            selectedChest=anchor<0 ? -1 : StorageCell(anchor);
+        }
         public bool Shared => selectedChest>=0 && House.Floor[selectedChest]==Furnishing.Store;
         public PackSlot[] ChestSlots => House.Chests.Find(c=>c.Cell==selectedChest)?.Slots;
 
         public bool CanEdit(int cell)
         {
             int anchor=Anchor(cell);
-            return !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(anchor) &&
-                !House.Chests.Exists(c=>c.Cell==anchor && !c.Empty);
+            return !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(StorageCell(anchor)) &&
+                !House.Chests.Exists(c=>c.Cell==StorageCell(anchor) && !c.Empty);
         }
 
         public bool Toggle(int cell)
         {
             if(!CanEdit(cell)) return false;
-            int anchor=Anchor(cell);
+            int anchor=StorageCell(Anchor(cell));
             if(House.Floor[anchor]==Furnishing.Store)
             {
                 House.Floor[anchor]=Furnishing.Chest;
@@ -220,6 +251,7 @@ namespace Hills
         {
             int anchor=Anchor(cell);
             if(!CanEdit(anchor)) return;
+            anchor=StorageCell(anchor);
             House.Chests.RemoveAll(c=>c.Cell==anchor);
             House.Floor[anchor]=Furnishing.None;
             IndexFloor();
@@ -256,7 +288,7 @@ namespace Hills
         public bool BuildChest(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || SparePlanks<1 || !room.Place(cell,Furnishing.Store)) return false;
-            room.House.Chests.Find(c=>c.Cell==cell).Built=true;
+            room.House.Chests.Find(c=>c.Cell==room.StorageCell(cell)).Built=true;
             Take(Good.Plank,1);
             Today.Consume(Good.Plank);
             Supply.Shelve();
@@ -272,6 +304,30 @@ namespace Hills
             return dx*dx+dz*dz;
         }
 
+        // Delivery crews always use the centre. Visitors approach either end of the veranda too.
+        public static (int X,int Z) HouseEntrance(Site house,int index)
+        {
+            int offset=house.Kind==Kind.Longhouse ? 2*index : 0;
+            return (house.GateX+offset*(house.GateZ-house.Z),house.GateZ-offset*(house.GateX-house.X));
+        }
+
+        public int EntranceIndex(Site house)
+        {
+            if(house.Kind!=Kind.Longhouse || Controlled<0) return 0;
+            var w=Workers[Controlled];
+            float along=(w.X-house.X)*(house.GateZ-house.Z)-(w.Z-house.Z)*(house.GateX-house.X);
+            return along>1 ? 1 : along< -1 ? -1 : 0;
+        }
+
+        public (int X,int Z) VisitorGate(Site house) => HouseEntrance(house,EntranceIndex(house));
+
+        float EntryDistanceSquared(Site house)
+        {
+            if(house.Kind!=Kind.Longhouse) return BuildingDistanceSquared(house.X,house.Z);
+            var door=VisitorGate(house);
+            return BuildingDistanceSquared(door.X,door.Z);
+        }
+
         public Site NearbyBuilding()
         {
             if(!CanArrangePack) return null;
@@ -280,7 +336,7 @@ namespace Hills
             foreach(var s in Sites)
             {
                 if(!s.Enterable) continue;
-                float distance=BuildingDistanceSquared(s.X,s.Z);
+                float distance=EntryDistanceSquared(s);
                 if(distance>best || (closest!=null && distance==best)) continue;
                 closest=s;
                 best=distance;
@@ -297,7 +353,7 @@ namespace Hills
         public bool SleepUntilMorning(RoomVisit room,int cell)
         {
             if(room==null || !AtDoor(room.House) || !room.House.IsHome ||
-                cell<0 || cell>=room.Cells || room.House.Floor[cell]!=Furnishing.Bed) return false;
+                cell<0 || cell>=room.Cells || room.ItemAt(cell)!=Furnishing.Bed) return false;
             RestUntilMorning();
             return true;
         }
@@ -314,7 +370,7 @@ namespace Hills
         public bool AtGate(Site house)
         {
             return CanArrangePack && house!=null && house.Enterable && Sites.Contains(house) &&
-                BuildingDistanceSquared(house.X,house.Z)<=BuildingReachSquared;
+                EntryDistanceSquared(house)<=BuildingReachSquared;
         }
 
         public const int DaySeconds = 240, SupperTick = 170*20, NightTick = 190*20;

@@ -80,7 +80,7 @@ namespace Hills
         void BuildingPreview(float x,float y,bool ok,bool blockedAccess)
         {
             var cell=ok ? target.Value : Vector2Int.zero;
-            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage or Kind.FamilyCottage or Kind.Fishery;
+            bool advice=ok && blueprint is Kind.Sawmill or Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Quarry or Kind.Cottage or Kind.FamilyCottage or Kind.Longhouse or Kind.LoftHouse or Kind.Fishery;
             bool beside=x>=280;
             int extra=(advice ? 29 : 0)+(Site.CapacityOf(blueprint)>0 && !beside ? 52 : 0);
             bool compare=blueprint==Kind.Fishery && (ok || pinnedBank.HasValue);
