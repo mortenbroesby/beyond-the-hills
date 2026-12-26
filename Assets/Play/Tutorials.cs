@@ -44,7 +44,7 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,7,"Run the village","Found the hall, make planks and plan a crossing.");
-                Label(x+14,y+170,width-28,82,"For walking, fishing and harvest lessons, guide Runa and open Tools → Tutorials.",17);
+                Label(x+14,y+170,width-28,82,"Guide Runa, then choose Tools → View and help → Tutorials for personal lessons.",17);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
@@ -89,7 +89,7 @@ namespace Hills
                         return (12,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
                     if(w.Task==Work.Fishing)
                         return (12,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
-                    return (12,"Fish from shore","Use Tools → Fish to cast once. You can fish before the hall is built.",false);
+                    return (12,"Fish from shore","Choose Tools → Fish once. Before founding, use Actions → Gather → Fish.",false);
                 case 2:
                     return (5,"Wild seeds",town.FoundSeeds ? "You found seeds. Choose Sow in Tools to preview a planting spot." :
                         "Use Tools → Gather, then confirm. Walking past a patch leaves it alone.",town.FoundSeeds);

@@ -2,6 +2,8 @@
 
 A gameplay interface review of Beyond the Hills, 26 December 2026
 
+**Drawer revision.** After founding, [Tools](captures/HybridFjord/Drawers/Tools.png) keeps single actions and [More](captures/HybridFjord/Drawers/More.png) keeps research and the mayor. The other destinations take one additional press. Test whether a first-time player can find the inn under Village life or the trading post under Explore and trade without prompting.
+
 **Planning and proximity revision.** Compare [the door](captures/HybridFjord/Planning/Door.png) and [the neighbour](captures/HybridFjord/Planning/Meet.png) at one spot. [Build](captures/HybridFjord/Planning/Build.png) offers six groups. [Personal skills](captures/HybridFjord/Planning/Skills.png) show practice. [School research](captures/HybridFjord/Planning/Path.png) traces prerequisites. [Power](captures/HybridFjord/Planning/Electricity.png) separates connections, machines and network status. The phone-sized Mac player proofs can draw the touch stick. They cannot establish comfort on a device.
 
 **First revision.** [Arrival](captures/HybridFjord/Actions/MeadowArrival.png) · [Actions](captures/HybridFjord/Actions/Actions.png) · [Journal](captures/HybridFjord/Actions/Journal.png) · [Read a request](captures/HybridFjord/Actions/Request.png) · [After founding](captures/HybridFjord/Actions/NewVillage.png)
