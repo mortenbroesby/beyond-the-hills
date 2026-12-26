@@ -1,0 +1,47 @@
+## ADDED Requirements
+
+### Requirement: Learnable world actions
+The personal interface SHALL keep selectable targets identifiable and preserve explicit consent.
+
+#### Scenario: Choose between a door and a neighbour
+- **WHEN** a resident stands beside a usable building and an available neighbour
+- **THEN** the player can recognise and select either destination without cycling through unnamed numbers
+- **AND** browsing never enters or greets automatically
+
+#### Scenario: Approach a resource
+- **WHEN** the player selects a tree, shore, camp, workshop or clear ground
+- **THEN** applicable actions identify the target and distinguish moving, inspecting and committing
+- **AND** walking alone cannot cut, spend, clear, fight or accept a mission
+
+#### Scenario: Read a symbol on a phone
+- **WHEN** a navigation icon appears without a persistent text label
+- **THEN** it has a programmatic name, feedback and an identifiable reversible destination without hover
+
+### Requirement: Compact equipment
+The resident HUD SHALL keep tools and supplies accessible without requiring permanent empty slots.
+
+#### Scenario: Carry a single tool
+- **WHEN** the pack has one occupied quick slot
+- **THEN** the tool and pack remain reachable and unused slots can collapse without renumbering keyboard shortcuts
+- **AND** the stick, journal, cancel and vertical energy remain usable with health visible only in danger
+
+### Requirement: Map-visible construction
+The build tools SHALL support browsing categories and projects while retaining a view of the site.
+
+#### Scenario: Compare a home and a road
+- **WHEN** the player browses construction choices or returns from a prerequisite
+- **THEN** Road and the original catalogue remain reachable, costs and placement feedback remain clear and no materials are spent before confirmation
+
+### Requirement: Distinct learning paths
+The interface SHALL distinguish resident practice from school discovery.
+
+#### Scenario: Inspect a locked reward
+- **WHEN** the player selects an illustrated school discovery
+- **THEN** the required path, actual benefit, time and next possible action are visible without assigning staff, changing a queue or adopting a craft
+
+### Requirement: Local electrical information
+Power planning SHALL reveal connection state without altering simulation rules.
+
+#### Scenario: Preview near separate grids
+- **WHEN** a player moves a pole or machine preview between networks
+- **THEN** reach, connections and unmet demand reflect the relevant network and leaving planning removes the temporary overlays

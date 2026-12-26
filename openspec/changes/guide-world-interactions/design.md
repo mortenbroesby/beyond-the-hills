@@ -1,0 +1,19 @@
+## Context
+
+Decisions 08, 11–13, 15, 17, 19, 20, 26 and 27 apply. Keep [world drawers](../group-resident-tools/design.md), [planning](../organise-village-tools/design.md), [journal](../clarify-player-actions/design.md), [farm orders](../lay-out-farmsteads/design.md) and [electricity](../electrify-village-workshops/design.md) reachable. The current [role controls](../../../art-direction.md) establish the palette and silhouette language.
+
+## Goals / Non-Goals
+
+A player should recognise the target, predict the action and understand what it costs before committing. Keep world actions local and challenges optional. Preserve four bearings, role switching, active work and explicit placement. No new simulation actions, automatic harvesting or automatic combat.
+
+## Decisions
+
+1. Show an original comparison sheet in the owner thread. Treat it as a proposal. Require owner approval before implementation. Use stable silhouettes for familiar reversible controls. Include visible names for learning, separate programmatic names, pressed feedback and reversible navigation without hover.
+2. Keep the lower edge clear of the stick. Show actual available targets with portraits or object marks and explicit verbs. Tapping the ground remains safe. Inspect alternatives without initiating travel or work. Keep costs and cancellation visible.
+3. Keep occupied equipment and a route to the whole pack. Preserve slot identities when collapsing empty space and restore full slot context while rearranging.
+4. Explore a category strip and project tray with the map still visible. Preserve Road under Build, prerequisites, project costs, terrain feedback, rotated entrances and actual farm reach. Use the same visual vocabulary for buildings and their research rewards.
+5. Read existing network data in power mode. Preview range, connectivity and deficits on the map. A disconnected group cannot borrow another group's production. Keep the map quiet after exit.
+
+## Risks / Trade-offs
+
+A narrow display cannot show every target at once. Test a crowded doorway, a single neighbour and an empty area. Keep excess choices named and accessible. Compare taps from identical starting states. Check icon-only choices at actual size, without colour or hover. Preserve the ability to reach every existing command. Record device and usability evidence separately from scripted proof.
