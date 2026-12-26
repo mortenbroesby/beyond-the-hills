@@ -13,4 +13,4 @@ Use the outdoor damage condition and the existing dungeon. Keep personal care av
 
 ## Impact
 
-Decisions 04, 18 and 27. Personal HUD, existing score mixer, one original track, player proof and guide. No new hazards, damage rules or deployment.
+Decisions 04, 18 and 27. Personal HUD, existing score mixer, one original track, player proof and guide. Owner amendment before revising the prototype removes nighttime exposure as a hazard. Zero energy still risks injury on Normal. Only nearby cave threats count. No deployment.

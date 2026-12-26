@@ -1,3 +1,3 @@
-- [ ] 1. Check safe and dangerous travel, shelter, care access and unchanged damage timing.
+- [ ] 1. Check safe and dangerous travel, safe nights, cave encounters, care access and unchanged damage timing.
 - [ ] 2. Integrate and verify the original cue, transitions, Music setting and independent cave state.
 - [ ] 3. Check simulation and Mac player on desktop and phone layouts, update evidence and validate coverage.
