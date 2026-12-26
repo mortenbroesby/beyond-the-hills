@@ -8,7 +8,7 @@ namespace Hills
     {
         enum MapCommand
         {
-            None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Bread, Build, Road, RotatePlan, People, More,
+            None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
             Orders, DoneOrders, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Grain, Planting, Land, DoneFields, Sow, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
@@ -59,7 +59,6 @@ namespace Hills
                 case MapCommand.Settings: Settings(); break;
                 case MapCommand.Overview: Open(Panel.Overview); break;
                 case MapCommand.Goods: Open(Panel.Goods); break;
-                case MapCommand.Bread: OpenBread(); break;
                 case MapCommand.Build: RequestVillage(()=>Open(Panel.Construct)); break;
                 case MapCommand.Road: RequestVillage(RoadMode); break;
                 case MapCommand.RotatePlan: RotatePlan(); break;

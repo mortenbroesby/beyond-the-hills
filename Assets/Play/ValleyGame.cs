@@ -163,6 +163,7 @@ namespace Hills
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
             if(p==Panel.Construct) buildOffset=0;
+            if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
@@ -566,7 +567,6 @@ namespace Hills
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
                 else if(town.FamilyDay==town.Day) Notice(town.FamilyNews);
                 else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");
-                else if(town.Workers.Exists(w=>w.Warnings>0)) Notice("Unhappy villagers · Check warnings in the day report.");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
             if(changes.FirstProject is Kind project && town.Steward>=0)
@@ -581,8 +581,6 @@ namespace Hills
                     FieldResult(GrainReceipt);
             }
             if(changes.NeedsSeed) Notice("The farm needs seed. Deliver ripe grain or gather wild seeds.");
-            if(changes.SupperServed && !town.SoloJourney)
-                Notice($"Supper · {town.LastSupper} of {town.LastDiners} fed. Open the day menu for details.");
             if(changes.JourneyDestination is int route && !Personal)
             {
                 var place=Town.Places[route];

@@ -265,32 +265,104 @@ namespace Hills
                 "Includes cargo, workshops and staged supplies",14);
         }
 
+        int goodsGroup;
+        static readonly string[] GoodsTabs={"Stock","Garden","Metals","Parts","Tools"};
+
         void GoodsReport(float x,float y,float width)
         {
-            float col=(width-104)/4;
-            Label(x,y,104,40,$"{town.FreeHammers}/2 hammers\n{town.Overflow} overflow",13,true,Gold);
-            for(int i=0;i<4;i++)
-                Label(x+104+i*col,y,col,40,i switch {0=>"Stock",1=>"Carried",2=>"Held",_=>page==0?"Today":"Y'day"},14,true,Gold);
-            for(int i=1;i<=7;i++)
+            float tab=(width+4)/GoodsTabs.Length;
+            for(int i=0;i<GoodsTabs.Length;i++)
+                if(Button(x+i*tab,y,tab-4,GoodsTabs[i],goodsGroup==i,size:14)) goodsGroup=i;
+
+            bool daily=goodsGroup==0;
+            float names=daily ? 94 : width*.48f;
+            float col=(width-names)/(daily ? 5 : 2);
+            void Value(int index,float top,string text,bool main=false) =>
+                Label(x+names+index*col,top,col,34,text,main ? 16 : 14,true,main ? Gold : Cream);
+            Value(0,y+48,"Total",true);
+            Value(1,y+48,daily ? "Free" : "Available");
+            if(daily)
             {
-                Good good=(Good)i;
-                float row=y+40+(i-1)*43;
-                if(i%2==1) Box(new Rect(x,row,width,43),Walnut,4);
-                Icon(x+2,row+5,32,i-1);
-                Label(x+34,row,70,43,good.ToString(),15,true);
-                Label(x+104,row,col,43,town.Available(good).ToString(),15,true,Gold);
-                Label(x+104+col,row,col,43,town.Carried(good).ToString(),15,true);
-                Label(x+104+2*col,row,col,43,town.Reserved(good).ToString(),15,true);
-                Label(x+104+3*col,row,col,43,Signed(town.Balance(good,page==1)),16,true,Gold);
-                if(good==Good.Bread && ActionAt(new Rect(x,row,width,43)))
-                { OpenBread(page); return; }
+                Value(2,y+48,"Road");
+                Value(3,y+48,"Held");
+                Value(4,y+48,page==0 ? "Today" : "Y’day");
             }
-            Label(x,y+341,width,35,$"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir\n"+
-                $"{town.Roots} roots · {town.Blankets} blankets · {town.Remedies} remedies",14,true,Gold);
+            int line=0;
+            float Row(string title,int total,int free,Good icon=Good.None)
+            {
+                float top=y+82+line*35;
+                if(line++%2==0) Box(new Rect(x,top,width,34),Walnut,4);
+                if(icon!=Good.None) Icon(x+3,top+4,26,(int)icon-1);
+                Label(x+(icon!=Good.None ? 30 : 4),top,names-(icon!=Good.None ? 30 : 4),34,title,14,true);
+                Value(0,top,total.ToString(),true);
+                Value(1,top,free.ToString());
+                return top;
+            }
+
+            var loads=town.Loads();
+            void Supply(string title,int stock,int moving=0) => Row(title,stock+moving,stock);
+            void Ore(string name,Good good) => Row(name,town.Inventory(good),town.Available(good));
+            string note;
+            switch(goodsGroup)
+            {
+                case 0:
+                    for(Good good=Good.Log;good<=Good.Biscuit;good++)
+                    {
+                        int free=town.Transferable(good);
+                        float row=Row(good.ToString(),town.Inventory(good),free,good);
+                        Value(2,row,town.Carried(good).ToString());
+                        Value(3,row,(town.Reserved(good)+town.Available(good)-free).ToString());
+                        Value(4,row,Signed(town.Balance(good,page==1)));
+                        if(good==Good.Bread && ActionAt(new Rect(x,row,width,34))) { OpenBread(page); return; }
+                    }
+                    note="Road = carried · Held includes protected supplies";
+                    break;
+                case 1:
+                    Supply("Fish",town.Fish,loads.Fish);
+                    Supply("Smoked fish",town.SmokedFish);
+                    Supply("Berries",town.Berries,loads.Berries);
+                    Supply("Roots",town.Roots,loads.Roots);
+                    Supply("Grain seeds",town.GrainSeeds);
+                    Supply("Mixed seeds",town.MixedSeeds);
+                    Supply("Fir seeds",town.FirSeeds);
+                    note=town.PackedSupper ? "First supper packed separately" : "Fresh food counts once delivered for supper";
+                    break;
+                case 2:
+                    Supply("Iron ore",town.Ore,loads.Ore);
+                    Ore("Copper ore",Good.Copper);
+                    Ore("Zinc ore",Good.Zinc);
+                    Ore("Gold ore",Good.Gold);
+                    Supply("Charcoal",town.Charcoal,loads.Charcoal);
+                    note="See Parts for ingots, wire and gears";
+                    break;
+                case 3:
+                    Supply("Iron ingots",town.Iron,loads.Iron);
+                    Supply("Copper ingots",town.CopperIngots);
+                    Supply("Gold ingots",town.GoldIngots);
+                    Supply("Brass ingots",town.BrassIngots);
+                    Supply("Copper wire",town.Wire);
+                    Supply("Wooden gears",town.Gears);
+                    Supply("Furniture sets",town.SpareFurniture,loads.Furniture);
+                    note="Installed parts and furniture are in use";
+                    break;
+                default:
+                    var tools=town.StoredTools();
+                    Supply("Axes",tools.Axes,loads.Axes);
+                    Supply("Hammers",tools.Hammers+town.FreeHammers,loads.Hammers+2-town.FreeHammers);
+                    Supply("Pickaxes",tools.Picks,loads.Picks);
+                    Supply("Lanterns",tools.Lanterns,loads.Lanterns);
+                    Supply("Blankets",town.Blankets,loads.Blankets);
+                    Supply("Remedies",town.Remedies,loads.Remedies);
+                    Supply("Coins",town.Coins);
+                    note="Village supplies only · Personal packs stay separate";
+                    break;
+            }
+            Label(x,y+329,width,35,note,14,true,Gold);
             float third=(width-8)/3;
-            if(Button(x,y+377,third,page==0?"Yesterday":"Today",false,town.History.Count>0,15)) page=1-page;
-            if(Button(x+third+4,y+377,third,"Bread report",true,size:15)) OpenBread(page);
-            if(Button(x+2*third+8,y+377,third,"Trading post",size:15)) ShowPost();
+            if(daily && Button(x,y+373,third,page==0?"Yesterday":"Today",false,town.History.Count>0,15)) page=1-page;
+            if(!daily) Label(x,y+373,third,44,$"{town.Overflow} overflow",14);
+            if(Button(x+third+4,y+373,third,"Bread report",true,size:15)) OpenBread(page);
+            if(Button(x+2*third+8,y+373,third,"Trading post",size:15)) ShowPost();
         }
 
         void OpenBread(int day=0)

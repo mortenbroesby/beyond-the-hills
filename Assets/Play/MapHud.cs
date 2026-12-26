@@ -30,21 +30,18 @@ namespace Hills
         }
 
         // Layout is fixed for the lifetime of a role and logical viewport.
-        // Live values are polled from their owners without a second stock ledger.
         sealed class MapHud
         {
             readonly float width,height;
             readonly int resident;
-            readonly VisualElement stocks,toolbar,pauseBars;
+            readonly VisualElement toolbar,pauseBars;
             readonly Control role,pause,speedKey;
             readonly TextLabel day,time,phase;
             readonly Image dial;
-            readonly TextLabel[] amounts=new TextLabel[4];
-            readonly int[] last={-1,-1,-1,-1};
-            readonly Rect dayArea,controlArea,stockArea,toolArea;
-            int lastMark=-1,lastDay=-1,lastPeople=-1;
+            readonly Rect dayArea,controlArea,toolArea;
+            int lastMark=-1,lastDay=-1;
             string focusName;
-            bool? paused,visible,showCounts;
+            bool? paused,visible;
             int rate;
 
             public bool Fits(ValleyGame g) => width==g.W && height==g.H &&
@@ -89,7 +86,6 @@ namespace Hills
                     return section;
                 }
                 var header=Section("Header");
-                stocks=Section("Stocks");
                 toolbar=Section("Toolbar");
                 Control Key(string name,Rect r,MapCommand command)
                 {
@@ -149,10 +145,8 @@ namespace Hills
                 Icon(header,new Rect(end-45,20,33,33),14);
                 float span=Min(500,width-16),x=(width-span)/2;
                 toolArea=new Rect(x,height-86,span,80);
-                stockArea=width>=874 ? new Rect(212,8,Min(500,width-466),62) : new Rect(x,72,span,62);
                 if(resident>=0) return;
                 Bar(toolbar,toolArea);
-                Bar(stocks,stockArea);
                 void Tile(int index,int icon,string name,MapCommand command)
                 {
                     float slot=(span-18)/5;
@@ -165,29 +159,6 @@ namespace Hills
                 Tile(2,2,"People",MapCommand.People);
                 Tile(3,12,"Overview",MapCommand.Overview);
                 Tile(4,7,"More",MapCommand.More);
-                void Stock(int index,Good good,string title,MapCommand command)
-                {
-                    float slot=(stockArea.width-20)/4;
-                    var key=Key(title,new Rect(stockArea.x+10+slot*index,stockArea.y+8,slot,46),command);
-                    if(index>0) Add<VisualElement>(key,new Rect(0,6,1,34)).style.backgroundColor=Brass;
-                    var art=new Rect(4,7,32,32);
-                    if(good==Good.None) Add<Image>(key,art).image=g.world.BuildPortrait(Kind.Cottage);
-                    else Crop(key,art,g.harvest,ValleyWorld.HarvestCell((int)good-1));
-                    Text(key,new Rect(34,2,slot-34,18),title,14);
-                    amounts[index]=Text(key,new Rect(34,19,slot-34,24),"",18,true);
-                    amounts[index].name=good+"Count";
-                }
-                Stock(0,Good.Plank,"Planks",MapCommand.Goods);
-                Stock(1,Good.Stone,"Stone",MapCommand.Goods);
-                Stock(2,Good.Bread,"Bread",MapCommand.Bread);
-                Stock(3,Good.None,"Beds",MapCommand.Daily);
-            }
-
-            void Count(int i,int amount)
-            {
-                if(last[i]==amount) return;
-                last[i]=amount;
-                amounts[i].text=amount.ToString();
             }
 
             public void Bind(ValleyGame g,bool village)
@@ -223,25 +194,7 @@ namespace Hills
                     visible=village;
                     toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
                 }
-                bool counts=village && (width>=874 || !g.ShowingNotice);
-                if(showCounts!=counts)
-                {
-                    showCounts=counts;
-                    stocks.style.display=counts ? DisplayStyle.Flex : DisplayStyle.None;
-                }
                 if(village) g.zones.Add(toolArea);
-                if(!counts) return;
-                g.zones.Add(stockArea);
-                Count(0,t.Available(Good.Plank));
-                Count(1,t.Available(Good.Stone));
-                Count(2,t.Available(Good.Bread));
-                int beds=t.Beds, people=t.Villagers;
-                if(last[3]!=beds || lastPeople!=people)
-                {
-                    last[3]=beds;
-                    lastPeople=people;
-                    amounts[3].text=$"{beds}/{people}";
-                }
             }
         }
     }
