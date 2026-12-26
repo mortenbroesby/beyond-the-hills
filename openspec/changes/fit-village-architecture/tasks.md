@@ -12,6 +12,7 @@
 - [x] 3.0 Verify rotated access, six residents per plan, scaled interiors, both bills, furniture and restore.
 - [x] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
 ## 4. Industry
+- [ ] 4.0 Verify rotated setbacks, player access, job routing and production with the wider sawmill and both resized rooms.
 - [ ] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
 ## 5. Village
 - [ ] 5.1 Review integrated village, phone controls, checkpoints and acceptance with owner.

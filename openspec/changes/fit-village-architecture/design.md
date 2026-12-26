@@ -30,3 +30,7 @@ Use one original mesh per house across preview, portraits, gameplay and close vi
 ## Six-person homes
 
 The owner approved the milestone 2 captures in this session. Keep the centre delivery gate and provide two additional entrances across the timber veranda. Rotate all three with the plot. Give the longhouse a wide shared room. Give the blue-green loft an external stair and three selectable floors with two beds apiece. Keep one household per building and distinct storage locations. Keep the affordable turf plan for Liv. Use the same staged models in the world and building cards.
+
+## Industry and village review
+
+Keep the independent frontier mill on its original parcel. For a buildable sawmill derive the river setback from the rotated width. Keep the existing water bonus and dry treadle, site crew, actual input and output, construction reserve and ordinary deliveries. Fit the open long machinery floor and a wider interior to the 5×3 plot. Fit the warehouse to the 4×4 plan with clear loading doors and a square stone plinth. Expose actual stock from this warehouse’s shared chests only, including removals and changes in place. Keep private storage out of public stock. Check the six plans together in the same River Meadow village.
