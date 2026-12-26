@@ -1,6 +1,7 @@
 - [x] 1. Check the current main, active owners and existing interaction journeys. Commit strict OpenSpec before implementation.
 - [x] 2. Present original Hybrid Fjord icons and record explicit owner approval in the session. Hold visual implementation pending approval.
 - [ ] 3. Prove and implement Runa’s anchored target choices, safe walking, resource and neighbour actions, and compact equipment. Compare a crowded doorway with a single target.
+- [ ] 3a. Check the anchored stick at rest, drag and release before and after founding with the horizontal meter under the clock.
 - [ ] 4. Prove and implement illustrated construction over the map, including costs, locked projects, Road, rotation, blocked land, farm controls and cancel.
 - [ ] 5. Prove and implement illustrated study paths and distinct personal mastery, preserving staffing, queue and craft choices.
 - [ ] 6. Coordinate with the power owner. Prove and implement planning overlays for reach, connections, local deficits and exit without changing power rules.
