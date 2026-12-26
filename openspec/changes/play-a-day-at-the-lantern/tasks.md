@@ -1,0 +1,5 @@
+- [ ] 1. Check real visits, blocked and busy residents, return, identity and repeat conversation.
+- [ ] 2. Check both solo difficulty choices, effort, shelter, food, recovery, pending actions and autonomous care.
+- [ ] 3. Check shift, purchase, barter, deferred errand, reward and both friendship outcomes.
+- [ ] 4. Integrate controls and save validation. Prove a return visit, recovery, ownership and consequences in the player.
+- [ ] 5. Verify simulation, ordinary starts, maps, OpenSpec and evidence. Record gaps.

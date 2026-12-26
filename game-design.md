@@ -318,6 +318,8 @@ A find gives you a question worth pursuing. Suppose two manuscripts come back an
 
 **Mixed economy (B)**
 
+**River Meadow trial · 26 December 2026.** Shared trading alone gave Runa no independent earnings. Give her a separate purse for inn work, purchases and voluntary barter. Existing village trades keep their owner. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
+
 Manage essential resources and infrastructure collectively. Inhabitants earn and spend personal money on services, possessions and luxuries. The first demo can exercise the shared economy alone.
 
 Pooling essential supplies lets you plan a bridge without negotiating with every resident. Personal spending gives the baker a reason to care about her life after work. Compare a communal beam committed to the bridge with a coat bought by a household. You should be able to tell which stock or purse changed. [Custody](#who-can-use-a-load) alone does not grant ownership. The boundary between public provision and private purchase needs tuning.
@@ -337,6 +339,8 @@ Try a sawmill beside a working building site, then fill the site’s receiving s
 ### 18 · What do households need to thrive?
 
 **Layered needs (C)**
+
+**River Meadow trial · 26 December 2026.** Village supper alone left personal meals without consequences. Track Runa’s hunger, health and energy. When the player manages the village she seeks food and rest without taking on missions or spending money. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
@@ -534,6 +538,8 @@ Sketch a road from the quay toward the market. Pull the endpoint back and watch 
 ### 30 · What should the first half hour feel like?
 
 **An interconnected sandbox (D with C guidance)**
+
+**River Meadow trial · 26 December 2026.** The Normal-only journey gave no gentle way to learn survival. Also offer Easy on foot with the same solo supplies. Easy softens fatigue without harm. Normal makes food, effort and shelter consequential. Ordinary starts remain available. See the [owner choices](openspec/changes/deepen-runas-life-at-the-inn/proposal.md) approved for P0 and P1 after #213.
 
 Offer a handcrafted valley with optional guidance. Let players explore early, ignore objectives and keep playing after the first discovery transforms production. Aim for a satisfying complete loop in roughly 30 minutes. Start in the overview with free play. Both lessons remain optional in the valley.
 
