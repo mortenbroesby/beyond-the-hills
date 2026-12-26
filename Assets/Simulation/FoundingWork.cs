@@ -16,7 +16,7 @@ namespace Hills
 
         bool BeginStop(int x,int z,bool home)
         {
-            if(BuildingStop || !CanExert || CampIssue(x,z)!="" || Timber==0) return false;
+            if(BuildingStop || CampIssue(x,z)!="" || Timber==0) return false;
             BuildX=x;
             BuildZ=z;
             BuildingHome=home;
@@ -67,7 +67,6 @@ namespace Hills
         public string ChopNearestFir()
         {
             if(!OnFoot) return "Finish your current task first";
-            if(!CanExert) return "Rest before cutting timber";
             var w=Workers[Player];
             var tree=NearbyFir(Parent(Fine(w.X)),Parent(Fine(w.Z)));
             return tree==null ? "No mature fir in sight. Young firs need time." :

@@ -8,7 +8,7 @@ namespace Hills
         void VillageHud()
         {
             showVillage=true;
-            if(town.FoundedVillage && (town.CareTicks>0 || town.Care is CareAction.Home or CareAction.NoFood))
+            if(town.FoundedVillage && (town.CareTicks>0 || town.Care==CareAction.Home))
             {
                 float y=W>=874 ? 76 : 140;
                 HudPanel(8,y,310,39);
