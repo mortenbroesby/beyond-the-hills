@@ -640,6 +640,26 @@ namespace Hills
                         throw new Exception("Remember the traveller after founding");
                     Shot("VillageTale");
                     break;
+                case 9:
+                    Press("Back");
+                    Press("Back");
+                    Advance(20);
+                    FrameInn();
+                    break;
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                    world.Turn(1,true);
+                    FrameInn();
+                    world.Refresh(0);
+                    Shot("Fjord"+(step-9));
+                    break;
+                case 14:
+                    zoom=world.Size=9;
+                    world.Refresh(0);
+                    Shot("FjordWide");
+                    break;
             }
             return ProofAction.Advance;
         }

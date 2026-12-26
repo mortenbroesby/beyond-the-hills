@@ -2286,7 +2286,7 @@ namespace Hills
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
                 "friends" => (0,24),
-                "lantern" => (0,10),
+                "lantern" => (0,15),
                 "millstory" => (0,26),
                 "runa-pace" => (0,6),
                 "meadow" => (0,20),

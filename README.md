@@ -59,7 +59,7 @@ As Runa, finish the hall and open **Tools → Inbox → Village · Meet your nei
 
 Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](captures/HybridFjord/VillageTale.png) or [landscape](captures/HybridFjord/Wide.png). Look for the illustrated faces in [Signe’s letter](captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
 
-[Daylight](captures/Lantern/LanternDay.jpg) · [Evening visitors](captures/Lantern/LanternNight.jpg) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
+[Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Runa’s inbox](captures/Lantern/Letters.jpg) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
 As Runa, tap the envelope beside the brass cog to open **Inbox**. After founding, use **Tools → Inbox** as Runa. A gold dot marks unread mail. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave. Only **Send for them** at your shelter calls the cart.
 

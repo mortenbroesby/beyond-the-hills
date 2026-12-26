@@ -27,6 +27,7 @@ namespace Hills
             var body=Draw("Structure",model,solidSurface,root);
             props.Clear();
             props.SetFloat("_Hall",1);
+            if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
             body.SetPropertyBlock(props);
             if(stage!=4) return root;
 
