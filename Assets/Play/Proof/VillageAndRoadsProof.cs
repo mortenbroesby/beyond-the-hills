@@ -24,15 +24,12 @@ namespace Hills
                     ClearScene();
                     saved=null;
                     EnterValley();
-                    if(panel!=Panel.Maps || playing) throw new Exception("Fresh terrain choice");
-                    Open(Panel.Setup);
+                    if(panel!=Panel.Journey || playing) throw new Exception("Fresh journey");
                     if(appointMayor.HasValue || difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
                     Shot("ValleySetup");
                     return ProofAction.Hold;
                 case 335:
                     difficulty=Difficulty.Easy;
-                    Back();
-                    if(panel!=Panel.Maps || playing) throw new Exception("Back to maps");
                     Back();
                     if(panel!=Panel.Title || playing) throw new Exception("Setup back");
                     BeginVillageProof();

@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-        enum Panel { Map, Title, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends }
+        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends }
         enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
@@ -35,25 +35,6 @@ namespace Hills
         enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space, Guest }
         Trial trial;
         bool temporary;
-        static Trial TrialLink(string url)
-        {
-            if(!Uri.TryCreate(url,UriKind.Absolute,out var launch)) return Trial.None;
-            return launch.Query switch {
-                "?playtest=family"=>Trial.Family,
-                "?playtest=winter"=>Trial.Winter,
-                "?playtest=hall"=>Trial.Hall,
-                "?playtest=crossing"=>Trial.Crossing,
-                "?playtest=guest"=>Trial.Guest,
-                "?playtest=space"=>Trial.Space,
-                "?playtest=river"=>Trial.River,
-                "?playtest=coast"=>Trial.Coast,
-                "?playtest=joinery"=>Trial.Joinery,
-                "?playtest=bread-a"=>Trial.BreadA,
-                "?playtest=bread-b"=>Trial.BreadB,
-                _=>Trial.None
-            };
-        }
-
         void Awake()
         {
             Application.targetFrameRate=60;
@@ -69,9 +50,6 @@ namespace Hills
             showTrailTime=PlayerPrefs.GetInt("trail-time",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
-#if UNITY_WEBGL && !UNITY_EDITOR
-            trial=TrialLink(Application.absoluteURL);
-#endif
             saved=ValleySave.Load();
         }
 
@@ -182,6 +160,7 @@ namespace Hills
             choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
+            if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
             if(p==Panel.Construct) buildOffset=0;
             if(p==Panel.Pack) ResetPack();

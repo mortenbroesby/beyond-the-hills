@@ -41,7 +41,7 @@ namespace Hills
                 else Open(report);
                 return;
             }
-            if(saved==null) Open(Panel.Maps);
+            if(saved==null) Open(Panel.Journey);
             else StartValley(saved);
         }
 
@@ -49,6 +49,28 @@ namespace Hills
         bool? appointMayor;
         bool shortFirstYear;
 
+        void JourneySetup()
+        {
+            float width=narrow ? 326 : 420;
+            float x=(W-width)/2,y=(H-306)/2,half=(width-32)/2;
+            PanelSurface(new Rect(x,y,width,306));
+            Label(x,y+8,width,40,ValleyName(Valley.Meadow),25,true,Gold);
+            Label(x+6,y+50,width-12,54,"Live on your own as Runa or build a\nshelter and invite friends to settle.",17);
+            if(Button(x+12,y+120,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
+            if(Button(x+20+half,y+120,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
+            Label(x+6,y+173,width-12,52,difficulty==Difficulty.Easy
+                ? "Runa tires slowly and stays safe."
+                : "Food, rest and shelter matter\nto Runa’s health.",16,true,Cream);
+            if(Button(x+12,y+244,90,"Back",size:16)) Back();
+            if(Button(x+110,y+244,width-122,"Start as Runa",true))
+            {
+                var journey=Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty);
+                StartValley(null,journey);
+                if(saved!=null) Save();
+            }
+        }
+
+        // Direct village setups are fixtures for the Mac player proofs.
         void BeginValley(bool mayor)
         {
             bool replace=saved!=null;
@@ -64,8 +86,7 @@ namespace Hills
 
         void ValleySetup()
         {
-            bool meadow=chosenValley==Valley.Meadow && difficulty!=Difficulty.Hard;
-            float width=narrow ? 326 : 452, height=meadow ? 512 : 456;
+            float width=narrow ? 326 : 452, height=456;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x,y+5,width,40,ValleyName(chosenValley),25,true,Gold);
@@ -103,13 +124,6 @@ namespace Hills
             {
                 BeginValley(appointMayor.Value);
                 return;
-            }
-            if(meadow && Button(x+12,y+452,width-24,"Explore as Runa · Alpha"))
-            {
-                var journey=Town.NewJourney(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),difficulty);
-                journey.ShortFirstYear=shortFirstYear;
-                StartValley(null,journey);
-                if(saved!=null) Save();
             }
         }
 
