@@ -1,0 +1,98 @@
+## ADDED Requirements
+
+### Requirement: Runa chooses when to settle
+
+The alpha SHALL let Runa travel alone in daylight without an assigned home, idle crew, active mayor or preplaced hall. Elapsed time SHALL never settle her.
+
+#### Scenario: An immediate choice
+
+- **WHEN** Runa reaches suitable ground on the first morning
+- **THEN** she can preview a founding camp without a lesson, an overnight stay or a village order
+
+#### Scenario: A long search
+
+- **WHEN** Runa travels and rests through several mornings
+- **THEN** she remains free to move on with no automatic settlement, invitation, worker consumption or construction
+
+### Requirement: A night away from home
+
+Runa SHALL be able to stop at a temporary fire, rest overnight and recover the travelling load. A stop SHALL confer no permanent claim.
+
+#### Scenario: Move on at dawn
+
+- **WHEN** Runa packs after a night beside the river and camps again elsewhere
+- **THEN** the former stop is clear and the remaining supplies have exactly one location with any actual consumption accounted for
+
+### Requirement: Informed placement
+
+The player SHALL be able to choose any physically suitable, reachable site in the alpha landscape. Guidance on water, timber, stone, soil and room to expand SHALL be advisory and grounded in the local terrain.
+
+#### Scenario: An inconvenient home
+
+- **WHEN** the player previews a clear, accessible site far from timber
+- **THEN** the preview explains the long timber trip and still allows confirmation
+
+#### Scenario: No implied consent
+
+- **WHEN** Runa walks over a prospective site, cancels a preview or attempts to confirm a footprint that has become obstructed
+- **THEN** no cargo moves, nothing is cleared or spent and no camp is founded
+- **AND** an invalid confirmation explains the obstruction and allows another choice
+
+### Requirement: A persistent founding camp
+
+Confirming a site SHALL unpack the cart into one visible camp at that site. The camp SHALL remain movable before hall construction and SHALL persist when Runa walks away.
+
+#### Scenario: Come back home
+
+- **WHEN** Runa confirms a site, leaves to fish and returns
+- **THEN** she finds her pitched shelter and supplies where she left them, with no hall or workforce
+
+#### Scenario: Choose again
+
+- **WHEN** Runa explicitly repacks and settles at a second valid site
+- **THEN** only the second camp remains and supplies are neither lost nor duplicated
+
+### Requirement: Recover the journey
+
+A checkpoint SHALL recover travel, overnight stops and founding camps within the same build only.
+
+#### Scenario: Resume at each stage
+
+- **WHEN** the player reloads a same-build checkpoint taken at each of the three stages
+- **THEN** Runa, horse, cart, camp state, locations, time and cargo agree with that checkpoint and the player can continue the journey
+
+#### Scenario: Reject another build
+
+- **WHEN** the player attempts to load a different build's checkpoint
+- **THEN** it is rejected without changing the current journey
+
+### Requirement: Travel through open country
+
+River Meadow SHALL provide a continuous open field with multiple usable home sites. The horse and loaded cart SHALL accompany Runa while travelling and stop with her at camp.
+
+#### Scenario: Room to choose
+
+- **WHEN** the player surveys the field
+- **THEN** at least three distinct sites can each accommodate the camp and space for a future hall and neighbouring workshops without first clearing trees
+- **AND** other suitable ground remains available outside those examples
+
+#### Scenario: An obstacle on the way
+
+- **WHEN** Runa turns around a tree and approaches an impassable bank
+- **THEN** the horse and cart remain on accessible ground with their load and the party can turn back together
+
+### Requirement: Optional life on the road
+
+Runa SHALL be able to prepare supper at a temporary fire and complete a favour for one named, independent neighbour before settling. Neither activity SHALL gate founding.
+
+#### Scenario: Supper for one
+
+- **WHEN** Runa cooks one suitable fish or gathered ingredient from her pack at the fire
+- **THEN** one input becomes one personal serving without a village kitchen or delivery
+- **AND** attempting to cook without an ingredient leaves the pack unchanged
+
+#### Scenario: A remembered favour
+
+- **WHEN** Runa declines the neighbour's request, returns later, completes it and reloads
+- **THEN** the neighbour remembers and a visible change remains at the property
+- **AND** camping nearby preserves access and leaves the property independent
