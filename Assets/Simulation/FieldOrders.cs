@@ -4,23 +4,34 @@ namespace Hills
 {
     public enum Planting { Repeat, Once, Finish }
 
+    [Serializable]
+    public struct CropSquare
+    {
+        public int X,Z;
+        public bool Barley;
+        public CropSquare(int x,int z,bool barley=false) { X=x; Z=z; Barley=barley; }
+    }
+
     public partial class Site
     {
-        public int FieldX,FieldZ,FieldWidth,FieldDepth;
+        public CropSquare[] Field=Array.Empty<CropSquare>();
         public int BarleyBeds,SpentBeds,NextBed,SowDelay;
         public bool SowBarley;
         public Planting Policy;
         public bool IsBarley(int i) => (BarleyBeds & (1<<i))!=0;
-        public bool Extended => FieldWidth>0;
-        public GridFootprint FieldArea() => new GridFootprint(FieldX*Town.Subdivisions,FieldZ*Town.Subdivisions,
-            FieldWidth*Town.Subdivisions,FieldDepth*Town.Subdivisions);
+        public bool Extended => Field.Length>0;
+        public bool HasSquare(int x,int z)
+        {
+            foreach(var p in Field) if(p.X==x && p.Z==z) return true;
+            return false;
+        }
         public static (int x,int z) FrontBed(int x,int z,int facing,int i)
         {
             int gx=Town.GateX(x,facing),gz=Town.GateZ(z,facing),side=i==0 ? -1 : 1;
             return (gx+side*(gz-z),gz-side*(gx-x));
         }
         public (int x,int z) BedAt(int i) => i<2 ? FrontBed(X,Z,Facing,i) :
-            (FieldX+(i-2)%FieldWidth,FieldZ+(i-2)/FieldWidth);
+            (Field[i-2].X,Field[i-2].Z);
 
         public int NextEmpty()
         {
@@ -39,46 +50,50 @@ namespace Hills
         bool FieldIn(GridFootprint area,Site except=null)
         {
             foreach(var farm in Sites)
-                if(farm!=except && farm.Extended && farm.FieldArea().Overlaps(area)) return true;
+                if(farm!=except && farm.Extended)
+                    foreach(var p in farm.Field)
+                        if(StepArea(p.X,p.Z).Overlaps(area)) return true;
             return false;
         }
 
-        string CheckField(Site farm,int x,int z,int width,int depth,bool restore)
+        public const int FieldLimit=6;
+        static bool WithinFarm(Site farm,int x,int z) =>
+            Math.Max(Math.Abs(farm.GateX-x),Math.Abs(farm.GateZ-z))<=6;
+
+        string CheckField(Site farm,CropSquare[] squares,bool restore)
         {
-            if(width<1 || width>6 || depth<1 || depth>6 || width*depth>6) return "Choose up to six tiles";
-            if(!Inside(x,z) || !Inside(x+width-1,z+depth-1)) return "Choose land inside the valley";
-            for(int i=x;i<x+width;i++)
-            for(int j=z;j<z+depth;j++)
+            if(squares==null || squares.Length==0 || squares.Length+(restore ? 0 : farm.Field.Length)>FieldLimit)
+                return "Choose up to six squares per farm";
+            for(int n=0;n<squares.Length;n++)
             {
-                if(Math.Max(Math.Abs(farm.X-i),Math.Abs(farm.Z-j))>6) return "Stay within six tiles of the farm";
+                int i=squares[n].X,j=squares[n].Z;
+                if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within six tiles of the farm";
+                for(int k=0;k<n;k++) if(squares[k].X==i && squares[k].Z==j) return "Already painted";
                 if(!Known(i,j)) return "Explore the ground first";
-                if(Occupied(StepArea(i,j),farm) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
+                if(Occupied(StepArea(i,j),restore ? farm : null) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
                 foreach(var s in Sites) if(InGrove(s,i,j)) return "Keep groves clear";
                 if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return "No path from farm";
             }
             return null;
         }
 
-        public string FieldIssue(int index,int x,int z,int endX,int endZ)
+        public string FieldIssue(int index,CropSquare[] squares)
         {
             if(index<=0 || index>=Sites.Count) return "Choose a farm";
             var farm=Sites[index];
             if(farm.Kind!=Kind.Farm || !farm.Complete || farm.Suspended) return "Choose an active farm";
-            if(farm.Extended) return "Release the old field first";
-            if(!Inside(x,z) || !Inside(endX,endZ)) return "Choose land inside the valley";
-            return CheckField(farm,Math.Min(x,endX),Math.Min(z,endZ),Math.Abs(x-endX)+1,Math.Abs(z-endZ)+1,false);
+            return CheckField(farm,squares,false);
         }
 
-        public bool MarkField(int index,int x,int z,int endX,int endZ)
+        public bool MarkField(int index,params CropSquare[] squares)
         {
-            if(FieldIssue(index,x,z,endX,endZ)!=null) return false;
+            if(FieldIssue(index,squares)!=null) return false;
             var farm=Sites[index];
-            farm.FieldX=Math.Min(x,endX);
-            farm.FieldZ=Math.Min(z,endZ);
-            farm.FieldWidth=Math.Abs(x-endX)+1;
-            farm.FieldDepth=Math.Abs(z-endZ)+1;
-            Array.Resize(ref farm.Beds,2+farm.FieldWidth*farm.FieldDepth);
-            farm.NextBed=2;
+            int old=farm.Field.Length;
+            Array.Resize(ref farm.Field,old+squares.Length);
+            squares.CopyTo(farm.Field,old);
+            Array.Resize(ref farm.Beds,2+farm.Field.Length);
+            farm.NextBed=2+old;
             MapRevision++;
             return true;
         }
@@ -91,7 +106,8 @@ namespace Hills
             foreach(var w in Workers)
                 if(w.SiteIndex==index && w.Field>=2 && w.Task is Work.Sow or Work.Harvest or Work.TendField or Work.CarrySheaf) return false;
             Array.Resize(ref farm.Beds,2);
-            farm.FieldX=farm.FieldZ=farm.FieldWidth=farm.FieldDepth=farm.NextBed=farm.SowDelay=0;
+            farm.Field=Array.Empty<CropSquare>();
+            farm.NextBed=farm.SowDelay=0;
             farm.SpentBeds&=3;
             MapRevision++;
             return true;
@@ -110,19 +126,14 @@ namespace Hills
         public bool ValidFields()
         {
             foreach(var s in Sites)
-                if(s.FieldWidth<0 || s.FieldWidth>6 || s.FieldDepth<0 || s.FieldDepth>6 ||
-                    (s.FieldWidth==0)!=(s.FieldDepth==0)) return false;
+                if(s.Field==null || s.Field.Length>FieldLimit) return false;
             foreach(var s in Sites)
             {
                 if(s.Beds==null || s.Beds.Length<2 || s.Beds.Length>8 || s.NextBed<0 || s.NextBed>=s.Beds.Length ||
                     s.SowDelay<0 || s.SowDelay>60 || s.Policy<Planting.Repeat || s.Policy>Planting.Finish ||
                     (s.Policy!=Planting.Once && s.SpentBeds!=0) || ((s.BarleyBeds|s.SpentBeds)>>s.Beds.Length)!=0) return false;
-                if(s.Extended)
-                {
-                    if(s.Kind!=Kind.Farm || !s.Complete || CheckField(s,s.FieldX,s.FieldZ,s.FieldWidth,s.FieldDepth,true)!=null ||
-                        s.Beds.Length!=2+s.FieldWidth*s.FieldDepth) return false;
-                }
-                else if(s.FieldWidth!=0 || s.FieldDepth!=0 || s.Beds.Length!=2 || s.FieldX!=0 || s.FieldZ!=0) return false;
+                if(s.Beds.Length!=2+s.Field.Length || (s.Extended && (s.Kind!=Kind.Farm || !s.Complete ||
+                    CheckField(s,s.Field,true)!=null))) return false;
                 for(int i=0;i<s.Beds.Length;i++)
                 {
                     int n=s.Beds[i];

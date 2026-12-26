@@ -1915,7 +1915,7 @@ foreach(var land in Enum.GetValues<Valley>())
     {
         bool pine=t.Definition.Shape==Relief.Terraces;
         int x=pine ? 0 : 5, z=pine ? -5 : 0;
-        Check(!t.LevelYard(x,z) && !t.Place(Kind.Farm,x,z) && t.Available(Good.Plank)==4,"Reject unlevel yard before spending");
+        Check(!t.LevelYard(x,z) && !t.Place(Kind.Woodcutter,x,z) && t.Available(Good.Plank)==4,"Reject unlevel yard before spending");
         int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
         var roadPlan=t.PlanRoad(a,b,c,d);
         Check(roadPlan.Issue==null && roadPlan.TripSeconds>5*.45f &&
@@ -3102,7 +3102,7 @@ Check(yard.CentreX == -4 && yard.CentreZ == 3 && yard.MaxGX == -5 && yard.MaxGZ 
 Check(!yard.Overlaps(Town.Yard(-1, 3)) && yard.Overlaps(Town.Yard(-2, 3)), "Touch vs overlap");
 Check(!grid.BuildRoad(-3, -1, 1, -1) && !grid.Road(-3, -1), "Hall body blocks road atomically");
 Check(grid.BuildRoad(-3, 1, 3, 1), "Front strip provides access");
-Check(!grid.Place(Kind.Farm, -4, 1) && grid.Place(Kind.Farm, -4, 0), "Road can only overlap frontage");
+Check(!grid.Place(Kind.Woodcutter, -4, 1) && grid.Place(Kind.Woodcutter, -4, 0), "Road can only overlap frontage");
 Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-3, 0), "Building body blocks walking and roads");
 Check(grid.Occupied(Town.StepArea(-5, 1)) && !grid.Occupied(Town.StepArea(-6, 1)), "Yard occupancy");
 Check(grid.Occupied(new GridFootprint(-12, 0, 3, 1)), "Partial tree collision");
@@ -3116,12 +3116,12 @@ Console.WriteLine("Passed footprint boundaries, road frontage, bridges and manua
 
 
 var blocking = new Town();
-Check(!blocking.Place(Kind.Farm, 6, 0), "Yard cannot cover bridge approach");
+Check(!blocking.Place(Kind.Woodcutter, 6, 0), "Yard cannot cover bridge approach");
 blocking.TakeControl(0);
 blocking.MoveTo(6, 1);
 blocking.Tick(.95f);
-Check(!blocking.CanPlace(Kind.Farm, 3, 1) && !blocking.CanPlace(Kind.Farm, 4, 1), "Keep current and next step open");
-Check(blocking.Place(Kind.Farm, 5, 1), "Construction may invalidate a distant target");
+Check(!blocking.CanPlace(Kind.Woodcutter, 3, 1) && !blocking.CanPlace(Kind.Woodcutter, 4, 1), "Keep current and next step open");
+Check(blocking.Place(Kind.Woodcutter, 5, 1), "Construction may invalidate a distant target");
 blocking.Tick(4);
 Check(!blocking.HasTarget && blocking.Workers[0].Cursor <= blocking.Workers[0].Path.Count, "Blocked path is safe to save");
 blocking.ReleaseControl();

@@ -249,10 +249,12 @@ namespace Hills
         MeshRenderer roadGuide;
         Mesh roadMesh;
 
-        public void ShowRoad(Town.RoadPlan plan)
+        public void ShowRoad(Town.RoadPlan plan) => ShowSquares(plan.Cells,plan.Issue==null,true);
+
+        public void ShowSquares(List<(int X,int Z)> cells,bool valid,bool road)
         {
             HidePreview();
-            int count=plan.Cells.Count;
+            int count=cells.Count;
             if(count==0) return;
             if(!roadGuide)
             {
@@ -266,8 +268,8 @@ namespace Hills
             var triangles=new int[6*count];
             for(int i=0;i<count;i++)
             {
-                var cell=plan.Cells[i];
-                float r=i==0 || i==count-1 ? .48f : .385f;
+                var cell=cells[i];
+                float r=!road || i==0 || i==count-1 ? .48f : .385f;
                 int v=4*i,t=6*i;
                 for(int j=0;j<4;j++)
                 {
@@ -283,7 +285,7 @@ namespace Hills
             roadMesh.uv=uv;
             roadMesh.triangles=triangles;
             props.Clear();
-            props.SetFloat("_Invalid",plan.Issue==null ? 0 : 1);
+            props.SetFloat("_Invalid",valid ? 0 : 1);
             roadGuide.SetPropertyBlock(props);
             roadGuide.enabled=true;
         }
