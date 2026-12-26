@@ -1,0 +1,3 @@
+- [ ] 1. Compare outdoor steering, personal routes, precision, collisions, saved progress and worker timing.
+- [ ] 2. Integrate outdoor running, walking input and quicker strides. Preserve existing controls.
+- [ ] 3. Check simulation and player behaviour, update controls and record evidence and limitations.
