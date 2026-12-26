@@ -1,0 +1,20 @@
+## 1. Foundations
+- [x] 1.1 Verify multi-load dispatch, staging, labour, costs and Liv affordability using the warehouse.
+- [ ] 1.2 Verify rotated dimensions, terrain, roads, workers, access, preview and restore.
+- [ ] 1.3 Verify supplier reserves, construction stages and Liv opening under approved costs.
+## 2. Cottages
+- [ ] 2.1 Deliver low grass roof, red timber and stone chimney plus pitched family roof, dormers and entrance. Retire bunks and verify households, furnishings, storage and interiors.
+- [ ] 2.2 Verify simulation and Mac player, both phone layouts, four bearings and two scales. Present captures.
+- [ ] 2.3 STOP until explicit visual approval.
+## 3. Larger homes
+- [ ] 3.1 Verify long veranda and multiple entrances, blue-green loft and exterior stair.
+## 4. Industry
+- [ ] 4.1 Verify open saw, delivered stock, wheel and treadle, square stone-based store with loading doors and actual inventory.
+## 5. Village
+- [ ] 5.1 Review integrated village, phone controls, checkpoints and acceptance with owner.
+
+### 1.1 evidence
+
+The new warehouse price assertion failed before implementation. `dotnet run --project Tests -c Release` passed including Liv redirecting a short warehouse to timber, six deliveries, tool loans and crew handoff. Locked restore and `dotnet run --project Tools/SimulationProperties -c Release --no-restore` passed 680 checks. Production generation check and four catalog tests passed.
+
+Unity 6000.3.31f1 ValleyBuild.Mac and `-valleyScenario crew` passed at 390×844 and 844×390. BuildOrder shows 0/4 and 0/2. The scenario saves and restores a job longer than 360 ticks and finishes with 288 slots. The editor reported an existing TagManager parse warning. Full player integration and physical phone tests remain open. Next verify actual ground and clearance.

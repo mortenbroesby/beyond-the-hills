@@ -801,8 +801,8 @@ namespace Hills
                     if (w.Cargo == Good.Plank) s.Planks++;
                     if (w.Cargo == Good.Stone) s.Stones++;
                     w.Cargo = Good.None;
-                    if (s.Stones < StoneCost(s.Kind)) { w.GoHome(); return; }
-                    w.Timer = w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360);
+                    if (!ConstructionWork.Staged(s)) { w.GoHome(); return; }
+                    w.Timer = new BuildingCost(s.Kind).Planks * w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360);
                 }
                 else
                 {

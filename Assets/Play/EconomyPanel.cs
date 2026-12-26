@@ -103,7 +103,7 @@ namespace Hills
                 _=>"Bake flour into loaves for the hall."
             };
             Label(x,y+287,width,29,purpose,15,true);
-            string cost=Town.StoneCost(kind)==0 ? "1 plank" : $"1 plank · {Town.StoneCost(kind)} stone";
+            string cost=new BuildingCost(kind).ToString();
             string detail=site==null ? "Preview only · "+cost :
                 kind==Kind.Hall && site.Suspended ? "Build at camp · 1 plank" :
                 site.Suspended ? "Paused · Check the site" :

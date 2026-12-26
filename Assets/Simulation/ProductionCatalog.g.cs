@@ -20,26 +20,26 @@ namespace Hills
             _ => default
         };
 
-        public static (string Name, string Job, int Stone, Good Product) Building(Kind kind) => kind switch
+        public static (string Name, string Job, int Planks, int Stone, Good Product) Building(Kind kind) => kind switch
         {
-            Kind.Hall => ("Hall", "Village stores", 0, Good.None),
-            Kind.Woodcutter => ("Woodcutter", "Cut logs", 0, Good.Log),
-            Kind.Sawmill => ("Sawmill", "Saw logs into planks", 0, Good.Plank),
-            Kind.Quarry => ("Quarry", "Gather stone", 0, Good.Stone),
-            Kind.Farm => ("Farm", "Grow grain", 0, Good.Grain),
-            Kind.Windmill => ("Windmill", "Mill grain into flour", 2, Good.Flour),
-            Kind.Bakery => ("Bakery", "Bake flour into bread", 2, Good.Bread),
-            Kind.Cottage => ("Cottage", "House two villagers", 0, Good.None),
-            Kind.Fishery => ("Fisher hut", "Catch fish by the river", 0, Good.None),
-            Kind.Warehouse => ("Warehouse", "Store extra supplies", 0, Good.None),
-            Kind.School => ("House of Learning", "Study with one villager", 0, Good.None),
-            Kind.Kiln => ("Charcoal kiln", "Burn logs into charcoal", 1, Good.None),
-            Kind.Blacksmith => ("Blacksmith", "Smelt ore with charcoal", 1, Good.None),
-            Kind.Carpenter => ("Carpenter", "Furnish homes and inns", 0, Good.None),
-            Kind.HaulingPost => ("Hauling post", "Direct log deliveries", 0, Good.None),
-            Kind.Tavern => ("Tavern", "Share a spare loaf", 1, Good.None),
-            Kind.Forester => ("Forester’s lodge", "Plant fir or birch", 0, Good.None),
-            Kind.Forager => ("Forager’s hut", "Grow berries for supper", 0, Good.None),
+            Kind.Hall => ("Hall", "Village stores", 1, 0, Good.None),
+            Kind.Woodcutter => ("Woodcutter", "Cut logs", 1, 0, Good.Log),
+            Kind.Sawmill => ("Sawmill", "Saw logs into planks", 1, 0, Good.Plank),
+            Kind.Quarry => ("Quarry", "Gather stone", 1, 0, Good.Stone),
+            Kind.Farm => ("Farm", "Grow grain", 1, 0, Good.Grain),
+            Kind.Windmill => ("Windmill", "Mill grain into flour", 1, 2, Good.Flour),
+            Kind.Bakery => ("Bakery", "Bake flour into bread", 1, 2, Good.Bread),
+            Kind.Cottage => ("Cottage", "House two villagers", 1, 0, Good.None),
+            Kind.Fishery => ("Fisher hut", "Catch fish by the river", 1, 0, Good.None),
+            Kind.Warehouse => ("Warehouse", "Store extra supplies", 4, 2, Good.None),
+            Kind.School => ("House of Learning", "Study with one villager", 1, 0, Good.None),
+            Kind.Kiln => ("Charcoal kiln", "Burn logs into charcoal", 1, 1, Good.None),
+            Kind.Blacksmith => ("Blacksmith", "Smelt ore with charcoal", 1, 1, Good.None),
+            Kind.Carpenter => ("Carpenter", "Furnish homes and inns", 1, 0, Good.None),
+            Kind.HaulingPost => ("Hauling post", "Direct log deliveries", 1, 0, Good.None),
+            Kind.Tavern => ("Tavern", "Share a spare loaf", 1, 1, Good.None),
+            Kind.Forester => ("Forester’s lodge", "Plant fir or birch", 1, 0, Good.None),
+            Kind.Forager => ("Forager’s hut", "Grow berries for supper", 1, 0, Good.None),
             _ => default
         };
 

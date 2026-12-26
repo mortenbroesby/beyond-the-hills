@@ -133,6 +133,7 @@ namespace Hills
                 }
                 if(!s.Complete)
                 {
+                    if(Visible(plank)!=(s.Stage<2 ? s.Planks : 0)) throw new System.Exception("Staged planks");
                     if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
                     continue;
                 }
@@ -193,8 +194,9 @@ namespace Hills
         {
             if(!site.Complete)
             {
-                if(site.Stage<2 && site.Planks>0) Draw("Delivered plank",plank,solidSurface,house)
-                    .transform.localPosition=new Vector3(-.86f,.055f,-.48f);
+                if(site.Stage<2)
+                    for(int i=0;i<site.Planks;i++) Draw("Delivered plank",plank,solidSurface,house)
+                        .transform.localPosition=new Vector3(-.86f,.055f+.12f*i,-.48f);
                 if(site.Stage==0)
                     for(int i=0;i<site.Stones;i++) Draw("Delivered stone",quarryStone,solidSurface,house)
                         .transform.localPosition=new Vector3(.88f,.1f+.22f*i,-.48f);

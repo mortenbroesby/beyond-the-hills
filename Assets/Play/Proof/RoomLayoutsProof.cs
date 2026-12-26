@@ -612,8 +612,10 @@ namespace Hills
                 case 436:
                     Back();
                     SeedStudy(Study.Sawing);
+                    town.SetStock(Good.Plank,6);
+                    town.SetStock(Good.Stone,2);
                     if(!town.Place(Kind.Warehouse,3,0)) throw new Exception("Room warehouse site");
-                    Advance(40);
+                    Advance(120);
                     foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
                     {
                         FrameWorkshop(door.X,door.Z,3.25f);

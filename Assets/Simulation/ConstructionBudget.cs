@@ -4,7 +4,9 @@ namespace Hills
     {
         public readonly int Planks, Stone;
         public BuildingCost(int planks,int stone) { Planks=planks; Stone=stone; }
-        public BuildingCost(Kind kind) : this(1,Town.StoneCost(kind)) {}
+        public BuildingCost(Kind kind) : this(ProductionCatalog.Building(kind).Planks,Town.StoneCost(kind)) {}
+        public override string ToString() => (Planks==1 ? "1 plank" : $"{Planks} planks") +
+            (Stone==0 ? "" : $" · {Stone} stone");
         public static BuildingCost operator +(BuildingCost a,BuildingCost b) => new BuildingCost(a.Planks+b.Planks,a.Stone+b.Stone);
         public static BuildingCost operator -(BuildingCost a,BuildingCost b) => new BuildingCost(a.Planks-b.Planks,a.Stone-b.Stone);
     }

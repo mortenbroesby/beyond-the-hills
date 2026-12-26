@@ -107,7 +107,7 @@ namespace Hills
                         !(construction && (w.Task==Work.Out || w.Task==Work.Processing))))) return null;
                     if(construction && w.Task==Work.Processing)
                     {
-                        if(w.BuildTicks<1 || w.BuildTicks>360) return null;
+                        if(w.BuildTicks<1 || w.BuildTicks>360*new BuildingCost(t.Sites[w.SiteIndex].Kind).Planks) return null;
                     }
                     else if(w.BuildTicks!=0) return null;
                     faces|=1L<<w.Face;
