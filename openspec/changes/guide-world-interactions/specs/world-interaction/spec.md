@@ -86,3 +86,10 @@ Power planning SHALL reveal connection state without altering simulation rules.
 - **WHEN** a player previews a new pole, cancels and leaves the tool
 - **THEN** the map distinguishes post and device reach, shows proposed spans and removes all temporary guides on exit
 - **AND** stock, generation and active connections stay unchanged until an explicit order
+
+### Requirement: Integrated recovery
+The game SHALL retain current-build recovery across interface changes and reject other builds.
+
+#### Scenario: Recover from an interrupted session
+- **WHEN** a player restores a valid checkpoint or the newest slot is invalid
+- **THEN** the current state or valid backup remains playable and a checkpoint stamped with a different build is rejected

@@ -31,3 +31,5 @@ The owner clarified that the journal remains its own control. Keep the circular 
 Use a compact construction tray with illustrated families, Road and Power grid. Keep project portraits, scroll behaviour and Back. Show the village behind the tray with map commands inactive during selection. Use topic artwork and a visible path for school study. Preserve personal tools and their practice bars in the pack.
 
 Use camera-projected reach guides in the planning layer. Match the established simulation ranges, connection tie breaks and network numbering. Show current local balance separately from proposals. Keep the existing 3D cable previews and clear temporary art on exit. No simulation edits.
+
+Reuse the existing opening and recovery proof through a bounded standalone scenario for the integrated review, alongside the resident harvest, River Meadow and power scenarios.
