@@ -18,7 +18,7 @@ static class FriendshipChecks
     internal static void Run()
     {
         var t=CommunityChecks.Arrived();
-        Check(!t.HasLetter(Letter.Village) && t.FoundVillage(false) && !t.HasLetter(Letter.Village),"Build the hall first");
+        Check(!t.HasLetter(Letter.Village) && t.SettleHere(false) && !t.HasLetter(Letter.Village),"Build the hall first");
         t.Tick(18);
         var m=t.Workers[0];
         var e=t.Workers[1];

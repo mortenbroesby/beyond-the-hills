@@ -11,7 +11,7 @@ static class InnGuestChecks
     static Town Evening()
     {
         var t=CommunityChecks.Arrived(-4);
-        Check(t.FoundVillage(false) && t.MoveTo(t.InnX,t.InnZ+1)=="","Walk to Edda as the hall rises");
+        Check(t.SettleHere(false) && t.MoveTo(t.InnX,t.InnZ+1)=="","Walk to Edda as the hall rises");
         t.Tick(19);
         Check(t.AcceptEvening() && t.WaitForInn() && t.JoinEvening() && t.InnGuest==null,
             "Joining Edda never creates another resident");
@@ -109,7 +109,7 @@ static class InnGuestChecks
         Check(!t.InviteToInn(m),"Decline a trip too late for the return");
 
         t=CommunityChecks.Arrived(-4);
-        Check(t.FoundVillage(false),"Start a village");
+        Check(t.SettleHere(false),"Start a village");
         t.Tick(18);
         t.Workers.Insert(t.Adults,new Worker { Face=1,Name="Liv",X=t.HomeX,Z=t.HomeZ });
         t.Controlled++;

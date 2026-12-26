@@ -298,13 +298,13 @@ namespace Hills
             HideGarden();
         }
 
-        // The hall is never a build option. A missing workshop means a road node.
+        // Village road previews use the hall sentinel. Solo founding previews the full hall.
         public void GroveGuide(int x,int z,bool valid) => GuideArea(Town.Yard(x,z),valid);
 
         int shownFacing;
         public void Preview(int x,int z,Kind kind,bool valid,int facing=0)
         {
-            bool building=kind!=Kind.Hall;
+            bool building=kind!=Kind.Hall || town.SoloJourney;
             var bounds=building ? Town.Yard(x,z,kind,facing) : Town.StepArea(x,z);
             GuideArea(bounds,valid,facing:building ? facing : -1);
             if(!building || !valid)

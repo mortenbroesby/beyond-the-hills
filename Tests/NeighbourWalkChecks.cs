@@ -11,7 +11,7 @@ static class NeighbourWalkChecks
     static Town Village(int adults=2)
     {
         var t=CommunityChecks.Arrived(-4);
-        Check(t.FoundVillage(false),"Confirm the village");
+        Check(t.SettleHere(false),"Confirm the village");
         t.Tick(18);
         for(int face=3;t.Adults<adults;face++)
         {

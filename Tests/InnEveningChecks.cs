@@ -51,7 +51,7 @@ static class InnEveningChecks
         bad.StoneMoves=4;
         Check(!bad.ValidOpening(),"Impossible move");
         t=CommunityChecks.Arrived();
-        Check(t.FoundVillage(false) && t.MoveTo(t.InnX,t.InnZ+1)=="","Go while the hall rises");
+        Check(t.SettleHere(false) && t.MoveTo(t.InnX,t.InnZ+1)=="","Go while the hall rises");
         t.Tick(10);
         Check(t.AtInn && t.AcceptEvening() && t.WaitForInn() && t.HallReady &&
             t.JoinEvening() && t.ShareTale(Tale.Home) && t.GuidingHero && t.Workers.Count==3,"Work continues");
@@ -67,7 +67,7 @@ static class InnEveningChecks
         Check(t.PitchCamp(0,0),"Choose a site");
         t.Tick(6);
         Check(t.ReadLetter(Letter.Marta) && t.PackCamp() && Restore(t).HasLetter(Letter.Marta) &&
-            !t.InviteSettlers(),"Keep the letter when moving, never invite from a vacant site");
+            !t.InvitationSent,"Keep the letter when moving, never invite from a vacant site");
         var ordinary=Town.NewValley(17,Valley.Meadow);
         Check(!ordinary.AcceptEvening() && ordinary.UnreadLetters==0 && ordinary.ValidOpening(),"Ordinary valley");
         Console.WriteLine("Passed independent lodging, mail, visits, stories, stone games and village time.");

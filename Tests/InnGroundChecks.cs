@@ -22,7 +22,7 @@ static class InnGroundChecks
             !t.CanRoad(x,z) && t.CanRoad(x,z+1),"Keep the inn and doorway clear for visitors");
 
         var v=CommunityChecks.Arrived();
-        Check(v.FoundVillage(false),"Found nearby");
+        Check(v.SettleHere(false),"Found nearby");
         v.Tick(15);
         Check(v.HallReady && v.ValidInnGround() && v.Sites.Count==1 && !v.CanPlace(Kind.Farm,x,z+1) &&
             v.CanPlace(Kind.Farm,x,z+2),"Protect the last yard row but allow the next parcel");

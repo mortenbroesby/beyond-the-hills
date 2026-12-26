@@ -1031,7 +1031,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Actions");
                     Press("Camp");
-                    Press("Settle here");
+                    Press("Shelter");
                     Press("Build shelter");
                     Advance(6);
                     RefreshScreen();
@@ -1041,13 +1041,12 @@ namespace Hills
                     break;
                 case 7:
                     Press("Marta · The cart is ready");
-                    Press("Review invitation");
+                    Press("Found village");
                     if(town.InvitationSent) throw new Exception("Reading mail called the cart");
-                    Press("Send for them");
-                    Advance(18);
-                    RefreshScreen();
-                    Press("Raise hall");
-                    Press("I’ll plan");
+                    Press("Confirm site");
+                    Press("Continue as Runa");
+                    Advance(4);
+                    town.SetPlanning(false);
                     Advance(18);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
@@ -1284,6 +1283,96 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckVillageStart(int step,bool quick)
+        {
+            void Press(string caption)
+            {
+                RefreshScreen();
+                SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing "+caption));
+                RefreshScreen();
+            }
+            if(step==1) return CheckMeadow(1);
+            if(quick)
+            {
+                switch(step)
+                {
+                    case 2:
+                        Press("Start with a village");
+                        if(!overview || town.Planning || !town.HallReady || town.Hour!=9 ||
+                            town.Available(Good.Plank)!=4 || !Save()) throw new Exception("Immediate Village");
+                        Shot("VillageStart");
+                        break;
+                    case 3:
+                        StartValley(saved);
+                        if(!overview || !town.HallReady || !town.CanPlace(Kind.Woodcutter,-5,0))
+                            throw new Exception("Build on restored start");
+                        ExecuteMap(MapCommand.Role,0);
+                        if(!Personal || !town.GuidingHero) throw new Exception("Switch to Runa");
+                        toast="";
+                        break;
+                    case 4: Shot("QuickRuna"); break;
+                }
+                return ProofAction.Hold;
+            }
+            if(step==2) return CheckMeadow(2);
+            switch(step)
+            {
+                case 3: Press("Actions"); Shot("Actions"); break;
+                case 4:
+                    Press("Found village");
+                    PreviewHall(new Vector2Int(town.RiverX(0),0));
+                    RefreshScreen();
+                    if(siteNotes=="" || town.HasStop) throw new Exception("Water preview");
+                    Press("Cancel");
+                    Press("Actions");
+                    Press("Found village");
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-4,0)));
+                    Press("Rotate");
+                    if(target!=new Vector2Int(-4,0) || planFacing!=1 || siteNotes!="") throw new Exception("Moved hall "+siteNotes);
+                    Shot("PlaceHall");
+                    break;
+                case 5:
+                    Press("Confirm site");
+                    Press("Back");
+                    if(town.HasStop || !placingHall) throw new Exception("Reconsider hall");
+                    Press("Confirm site");
+                    Shot("ChooseRole");
+                    break;
+                case 6:
+                    Press("Manage the village");
+                    Advance(1);
+                    if(!town.SettlersComing || !Save()) throw new Exception("Save incoming cart");
+                    Shot("Cart");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    Advance(2.3f);
+                    toast="";
+                    if(!town.UnloadingCart) throw new Exception("Unload");
+                    Shot("Unloading");
+                    break;
+                case 8:
+                    Advance(1);
+                    if(!overview || town.Planning || town.HallX!=-4 || town.Sites[0].Facing!=1 ||
+                        !town.FoundedVillage || !Save()) throw new Exception("Handoff at chosen hall");
+                    Shot("Work");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    Advance(20);
+                    if(!town.HallReady || !Save()) throw new Exception("Rotated hall");
+                    toast="";
+                    Shot("Ready");
+                    break;
+                case 10:
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!Personal) throw new Exception("Visit as Runa");
+                    break;
+                case 11: Shot("RunaAfter"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMeadow(int step)
         {
             void Press(string caption)
@@ -1298,7 +1387,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Play");
                     if(hitLayer.Q<ScreenAction>("Start as Runa")==null || hitLayer.Q<ScreenAction>("Hard")!=null ||
-                        hitLayer.Q<ScreenAction>("Start in Village")!=null) throw new Exception("Single journey opening");
+                        hitLayer.Q<ScreenAction>("Start with a village")==null) throw new Exception("Two starts");
                     Press("Easy");
                     Press("Normal");
                     Shot("MeadowChoice");
@@ -1315,7 +1404,7 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
                         hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()!=null)
                         throw new Exception("Expected a quiet trail header and folded actions");
-                    if(hitLayer.Q<ScreenAction>("Settle here")!=null)
+                    if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");
                     Press("Runa’s day");
                     if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Read the names behind the meters");
@@ -1329,7 +1418,7 @@ namespace Hills
                     if(paused) throw new Exception("Resume from sky clock");
                     Press("Sky clock");
                     Press("Actions");
-                    if(hitLayer.Q<ScreenAction>("Find Runa")==null || hitLayer.Q<ScreenAction>("Settle here")!=null ||
+                    if(hitLayer.Q<ScreenAction>("Find Runa")==null || hitLayer.Q<ScreenAction>("Shelter")!=null ||
                         hitLayer.Q<ScreenAction>("Signe")!=null || hitLayer.Q<ScreenAction>("Mill story")!=null)
                         throw new Exception("World actions only");
                     Press("Camp");
@@ -1354,7 +1443,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Actions");
                     Press("Camp");
-                    Press("Settle here");
+                    Press("Shelter");
                     Press("Cancel");
                     if(!town.SeekingHome || town.Timber!=1) throw new Exception("Preview must leave the meadow unclaimed");
                     Press("Actions");
@@ -1427,7 +1516,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Actions");
                     Press("Camp");
-                    Press("Settle here");
+                    Press("Shelter");
                     Press("Build shelter");
                     Advance(2);
                     if(!town.BuildingHome || !Save()) throw new Exception("Save hand construction");
@@ -1442,38 +1531,35 @@ namespace Hills
                     break;
                 case 10:
                     RefreshScreen();
-                    Press("Marta’s letter");
-                    Shot("Invitation");
+                    Press("Actions");
+                    Press("Found village");
+                    Press("Confirm site");
+                    Shot("HallChoice");
                     break;
                 case 11:
                     Press("Back");
-                    if(town.InvitationSent) throw new Exception("Reading a letter invited people");
-                    Press("Marta’s letter");
-                    Press("Send for them");
-                    Advance(6);
+                    if(town.InvitationSent || !town.AtFire) throw new Exception("Preview committed camp");
+                    Press("Confirm site");
+                    Press("Continue as Runa");
+                    Advance(1);
                     if(!town.InvitationSent || !Save()) throw new Exception("Resume arrival");
                     Shot("ComingHome");
                     break;
                 case 12:
                     StartValley(saved);
-                    Advance(12);
-                    if(!town.PartyArrived || town.CampGrain!=4 || !Save()) throw new Exception("Unload exactly once");
+                    Advance(2.4f);
+                    if(!town.UnloadingCart || town.CampGrain!=2 || !Save()) throw new Exception("Unload exactly once");
                     toast="";
-                    Shot("Together");
+                    Shot("Unloading");
                     break;
                 case 13:
                     StartValley(saved);
-                    if(!town.PartyArrived || town.CampGrain!=4) throw new Exception("Remember guests");
-                    RefreshScreen();
-                    Press("Raise hall");
-                    Press("Back");
-                    if(!town.CanFoundVillage || town.Available(Good.Plank)!=0) throw new Exception("Preview spent stock");
-                    Press("Raise hall");
+                    Advance(.7f);
+                    if(!town.FoundedVillage || town.Available(Good.Grain)!=4 || !Save()) throw new Exception("Automatic founding");
                     toast="";
-                    Shot("HallChoice");
+                    Shot("Together");
                     break;
                 case 14:
-                    Press("Appoint Marta");
                     Advance(1);
                     if(!town.FoundedVillage || town.HallX!=-4 || town.Steward!=0 || !town.GuidingHero ||
                         town.Workers.Count!=3 || town.HallReady || !Save()) throw new Exception("Crew and hall work");

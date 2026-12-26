@@ -51,26 +51,33 @@ namespace Hills
 
         void JourneySetup()
         {
-            float width=narrow ? 326 : 420;
-            float x=(W-width)/2,y=(H-306)/2,half=(width-32)/2;
-            PanelSurface(new Rect(x,y,width,306));
-            Label(x,y+8,width,40,ValleyName(Valley.Meadow),25,true,Gold);
-            Label(x+6,y+50,width-12,54,"Live on your own as Runa or build a\nshelter and invite friends to settle.",17);
-            if(Button(x+12,y+120,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
-            if(Button(x+20+half,y+120,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
-            Label(x+6,y+173,width-12,52,difficulty==Difficulty.Easy
-                ? "Low energy slows work.\nExhaustion causes no injury."
-                : "At zero energy Runa loses health.\nEat or rest to recover energy.",16,true,Cream);
-            if(Button(x+12,y+244,90,"Back",size:16)) Back();
-            if(Button(x+110,y+244,width-122,"Start as Runa",true))
+            float width=narrow ? 350 : 440;
+            float x=(W-width)/2,y=(H-370)/2,half=(width-32)/2;
+            PanelSurface(new Rect(x,y,width,370));
+            Label(x,y+7,width,40,ValleyName(Valley.Meadow),25,true,Gold);
+            if(Button(x+12,y+54,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
+            if(Button(x+20+half,y+54,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
+            Label(x+6,y+100,width-12,44,difficulty==Difficulty.Easy
+                ? "Low energy slows work. No injury."
+                : "Eat or rest to avoid exhaustion.",16,true,Cream);
+            if(Button(x+12,y+146,width-24,"Start with a village",true,h:50))
             {
-                var journey=Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty);
-                StartValley(null,journey);
+                StartValley(null,Town.NewVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
                 if(saved!=null) Save();
+                return;
             }
+            Label(x+6,y+196,width-12,32,"Hall built · Plan construction now",16,true,Cream);
+            if(Button(x+12,y+233,width-24,"Start as Runa",h:50))
+            {
+                StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
+                if(saved!=null) Save();
+                return;
+            }
+            Label(x+6,y+283,width-12,32,"Explore alone · Place your own hall later",16,true,Cream);
+            if(Button(x+12,y+316,width-24,"Back",size:16)) Back();
         }
 
-        // Direct village setups are fixtures for the Mac player proofs.
+        // Other maps and legacy setups are fixtures for the Mac player proofs.
         void BeginValley(bool mayor)
         {
             bool replace=saved!=null;

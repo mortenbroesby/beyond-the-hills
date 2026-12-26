@@ -13,7 +13,7 @@ static class MeadowEconomyChecks
     static void FirstPlank(bool delegated)
     {
         var t=CommunityChecks.Arrived(-35,2);
-        Check(t.FoundVillage(delegated) && t.HallX==-35 && t.HallZ==2 &&
+        Check(t.SettleHere(delegated) && t.HallX==-35 && t.HallZ==2 &&
             t.HomeX==-35 && t.HomeZ==3 && t.AtHall,"Start at the chosen gate");
         if(delegated)
         {

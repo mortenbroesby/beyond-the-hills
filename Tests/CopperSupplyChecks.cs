@@ -69,7 +69,7 @@ static class CopperSupplyChecks
         mine.Tick(10);
         Check(mine.Available(Good.Copper)==2 && mine.Veins[0]==0,"No copper regenerated");
         var founded=CommunityChecks.Arrived();
-        Check(founded.FoundVillage(false),"Found the first village");
+        Check(founded.SettleHere(false),"Found the first village");
         founded.ReleaseControl();
         Wait(founded,()=>founded.HallReady);
         Check(founded.Place(Kind.Woodcutter,-17,0) && founded.Place(Kind.Sawmill,-7,0),"Timber near the new hall");

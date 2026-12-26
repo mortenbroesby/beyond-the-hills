@@ -180,6 +180,7 @@ namespace Hills
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
             painted.Clear();
+            placingHall=false;
             roadStart=target=null;
             pinnedBank=null;
             currentWalk=otherWalk=default;
@@ -209,6 +210,7 @@ namespace Hills
             if(skyMenu) { skyMenu=false; return; }
             if(resourceCell.HasValue) { ClearResource(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
+            if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
             if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
@@ -507,9 +509,15 @@ namespace Hills
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
+            bool arriving=town.SettlersComing;
             BeginTickSample();
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
             EndTickSample();
+            if(arriving && town.FoundedVillage)
+            {
+                EnterFoundedVillage();
+                return;
+            }
             PresentChanges(changes,input);
             AdvanceSession(seconds);
             // Preserve the bakery unlock's priority over a save notice.
@@ -676,7 +684,7 @@ namespace Hills
                 return new Vector2(70,H-(aboveSlots ? 145 : 70));
             }
         }
-        bool WalkingMode => Personal && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
+        bool WalkingMode => Personal && !town.SettlersComing && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
              gardenCell.HasValue && SeedBar);
@@ -864,7 +872,8 @@ namespace Hills
             }
             if(town.SoloJourney)
             {
-                if(town.BuildingStop || trailPage!=TrailPage.Walk) return;
+                if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
+                if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
                 else if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
                 return;

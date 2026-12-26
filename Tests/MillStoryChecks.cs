@@ -46,9 +46,7 @@ static class MillStoryChecks
         Walk(t,-4,1);
         Check(t.PitchCamp(-4,0),"Make a home");
         t.Tick(6);
-        Check(t.InviteSettlers(),"Send for help");
-        t.Tick(18);
-        Check(t.FoundVillage(false),"Start the hall");
+        Check(t.SettleHere(false),"Start the hall");
         t.Tick(18);
         t=Restore(t);
         Check(t.MillNews && t.Transfer(Good.Flour,false) && t.Transfer(Good.Grain,true),"Stock and pack");

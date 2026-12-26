@@ -76,7 +76,7 @@ static class RunaCareChecks
         Check(!b.ValidOpening(),"Reject invalid needs");
 
         var v=CommunityChecks.Arrived();
-        Check(v.FoundVillage(false) && v.MoveTo(-3,1)=="","Leave home");
+        Check(v.SettleHere(false) && v.MoveTo(-3,1)=="","Leave home");
         v.Tick(15);
         v.Energy=10;
         v.GrilledFish=1;
