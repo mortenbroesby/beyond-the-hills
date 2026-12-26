@@ -6,6 +6,36 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        // Low, overlapping sprays. One shared mesh per colour, without the
+        // berries that identify the forager’s working patches.
+        internal Mesh MeadowShrub(bool hazel)
+        {
+            var shade=Dye(hazel ? 0x42612b : 0x204f40);
+            var sun=Dye(hazel ? 0xb9c955 : 0x80b455);
+            for(int i=0;i<8;i++)
+            {
+                float a=i*2.4f,r=.12f*Sqrt(i);
+                var crown=new Vector3(Cos(a)*r,.37f-r*.54f+.08f*Roll(),Sin(a)*r);
+                Nodule(crown,new Vector3(.23f,.186f,.22f),Color.Lerp(shade,sun,.18f),true);
+                for(int j=0;j<14;j++)
+                {
+                    float angle=j*2.4f+a, up=Roll();
+                    var outward=new Vector3(Cos(angle),0,Sin(angle));
+                    var basePoint=crown+outward*(.175f-.11f*up)+Vector3.up*(up*.17f-.035f);
+                    var tip=basePoint+outward*.135f+Vector3.up*(.05f+.055f*Roll());
+                    var side=Vector3.Cross(outward,Vector3.up)*.061f;
+                    var fold=(basePoint+tip)*.5f-Vector3.up*.015f;
+                    int first=vertices.Count;
+                    vertices.Add(basePoint); vertices.Add(fold+side); vertices.Add(tip); vertices.Add(fold-side);
+                    var leaf=Weather(Color.Lerp(shade,sun,.16f+.79f*up));
+                    colours.Add(leaf*.72f); colours.Add(leaf); colours.Add(leaf*1.12f); colours.Add(leaf);
+                    triangles.Add(first); triangles.Add(first+1); triangles.Add(first+2);
+                    triangles.Add(first); triangles.Add(first+2); triangles.Add(first+3);
+                }
+            }
+            return Join(hazel ? "Hazel" : "Willow");
+        }
+
         internal Mesh DockOre(bool gold)
         {
             for(int i=-1;i<=1;i++)
@@ -44,6 +74,24 @@ namespace Hills
             Frame(Draw("Detail",quad,parent ? paint : lowPaint,root),"Harvest",HarvestCell(tile),width,
                 new Vector2(.5f,.14f),sway:tile==8 || tile==9 || tile==11 ? .033f : 0);
             if(width>.52f) Shadow(root,width*.38f);
+            return root;
+        }
+
+        readonly Mesh[] shrubLeaves=new Mesh[2];
+
+        Transform Shrub(float x,float z,System.Random random)
+        {
+            int variant=random.Next(2);
+            if(!shrubLeaves[variant]) shrubLeaves[variant]=Keep(new BuildingModel().MeadowShrub(variant==1));
+            var root=Root("Meadow shrub",x,z);
+            var leaves=Draw("Leaves",shrubLeaves[variant],solidSurface,root);
+            props.Clear();
+            props.SetFloat("_Canopy",variant+1);
+            leaves.SetPropertyBlock(props);
+            root.localRotation=Quaternion.Euler(0,random.Next(360),0);
+            float width=.82f+.32f*(float)random.NextDouble();
+            root.localScale=new Vector3(width,.6f+.42f*(float)random.NextDouble(),width*.84f);
+            Shadow(root,.53f);
             return root;
         }
 
