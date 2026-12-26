@@ -1,8 +1,9 @@
 ## Roadmap
 
 - [x] 0.1 Record the owner's 26 December choices and trace the existing quarry, refining and sawmill paths at 1b7f8a8 in [design](design.md).
-- [ ] 1.1 Village copper. Add quarry product choice and hall smelting. Test shared depletion, storage, switching mid-load, saved orders and simultaneous personal use.
-- [ ] 1.2 Hand production. Approve recipes and prove a new Village can supply the first circuit on each map without Runa, electricity or advanced metals.
+- [x] 1.1 Village copper. Add quarry product choice and hall smelting. Test shared depletion, storage, switching mid-load, saved orders and simultaneous personal use.
+- [x] 1.2a Produce wire and wooden gears by hand on every starting map in Easy Village without Runa, electricity or advanced metals.
+- [ ] 1.2b Review trial yields and verify the eventual first circuit costs against available copper.
 - [ ] 2.1 Pole placement. Preview cost and automatic links. Exercise equal distances, isolated grids, removal, reconnection and save recovery.
 - [ ] 2.2 First working circuit. Connect wind to a visible staffed sawmill motor. Compare calm, wind, treadle and river operation with and without Millwrights. Capture the phone inspector.
 - [ ] 3.1 Engineering workshop. Compare identical batches at hall and workshop, including labour, delivery time and blocked output.

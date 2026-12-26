@@ -747,6 +747,20 @@ If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and 
 
 Each order runs once. Cancel a waiting order or suspend a working shop to send its worker home with the unspent materials.
 
+### Village copper and parts
+
+Stay in Village. Finish a woodcutter, a sawmill and a quarry. Select the **quarry → Mine copper**. A worker finishes any current stone trip, then brings copper home one piece at a time. **Orders** starts with a target of two copper in public stock. It refills after spending. Choose **Cut stone** after the first pair to save the remaining ore for later. All quarries and Runa share the six units on the first mine level.
+
+Select the **village hall → Bench**. Choose one batch at a time.
+
+| Order | Public supplies | Result |
+| --- | --- | --- |
+| Smelt | 2 copper ore and 1 log | 1 copper ingot |
+| Draw | 1 copper ingot | 4 wire |
+| Carve | 1 spare plank | 1 wooden gear |
+
+An order waits for supplies and a worker. Cancel while waiting. A hauler can bring a log from a stocked woodcutter once ore is ready. Heating logs and planks protected for the timber chain stay reserved. Check the bench for progress and finished parts. Wire and gears have no consumer yet. [Wind and wiring](openspec/changes/electrify-village-workshops/tasks.md) come later.
+
 ### Mine and refine
 
 For a guided trip, choose **Tools → Tutorials → [Iron tools](captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
