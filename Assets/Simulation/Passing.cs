@@ -27,7 +27,7 @@ namespace Hills
                 // Ease into a standing place instead of snapping sideways at the gate.
                 float ease = opening ? 1 : .12f;
                 float targetX=(across-down)*.7071f*gate, targetZ=(across+down)*.7071f*gate;
-                if(w.Task==Work.Square)
+                if(w.Task==Work.Square && w.X==SquareX && w.Z==SquareZ)
                 {
                     targetX=.26f;
                     for(int j=0;j<i;j++) if(Workers[j].Task==Work.Square) targetX=-.68f;

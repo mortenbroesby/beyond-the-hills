@@ -6,6 +6,48 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckSawFeed(int step)
+        {
+            if(step==1)
+            {
+                StartSettlementProof();
+                TakeCharge(false);
+                reduced=false;
+                if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
+                    throw new Exception("Dry saw placement");
+                for(int i=0;i<2000 && !town.Workers.Exists(w=>w.SiteIndex==2 && w.Task==Work.Processing && w.Product==Good.Plank);i++)
+                    town.Tick(.05f);
+                world.Refresh(.4f);
+                toast="";
+            }
+            AdvanceFrame(1f/24);
+            var lever=world.transform.Find("Sawmill/Feed lever");
+            if(!lever) throw new Exception("Missing feed");
+            var before=lever.localRotation;
+            if(step==65)
+            {
+                town.Suspend(2);
+                world.Refresh(.13f);
+                if(before!=lever.localRotation) throw new Exception("Unstaffed feed");
+                return ProofAction.Finish;
+            }
+            if(step%16==0)
+            {
+                var sawyer=town.Workers.Find(w=>w.SiteIndex==2 && w.Task==Work.Processing && w.Product==Good.Plank);
+                if(sawyer==null || Vector3.Distance(world.transform.Find(sawyer.Name).position,lever.position)>.6f)
+                    throw new Exception("Operator away from lever");
+                world.Refresh(0,true);
+                if(before!=lever.localRotation) throw new Exception("Reduced feed");
+                world.Refresh(.08f);
+                if(before==lever.localRotation) throw new Exception("Stalled feed");
+                world.Turn(1);
+            }
+            world.Focus(-7,-.64f);
+            world.Size=narrow ? 3.45f : 1.94f;
+            if(step%8==0) Shot($"Feed{step:00}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckEquipment()
         {
             switch(frame)
@@ -14,7 +56,7 @@ namespace Hills
                     StartSettlementProof();
                     TakeCharge(false);
                     reduced=false;
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
                         throw new Exception("Dry saw shed placement");
                     for(int i=0;i<1200 && !town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Plank);i++)
                         Advance(.05f);
@@ -27,7 +69,7 @@ namespace Hills
                     if(rest!=lever.localRotation || stroke!=blade.localPosition) throw new Exception("Moving reduced treadle");
                     world.Refresh(.12f);
                     if(rest==lever.localRotation || stroke==blade.localPosition) throw new Exception("Idle treadle");
-                    FrameWorkshop(-4,-1.5f,3.25f);
+                    FrameWorkshop(-7,-1.5f,3.25f);
                     toast="";
                     Shot("TreadleMill");
                     return ProofAction.Hold;

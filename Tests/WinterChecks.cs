@@ -18,7 +18,7 @@ static class WinterChecks
         {
             if(t.HallReady)
             {
-                if(!t.SquareOpen && t.BuildSquare()) Check(t.SetBedGoal(32),"Target 32");
+                if(!t.SquareOpen && GrowthChecks.PlaceSquare(t)) Check(t.SetBedGoal(32),"Target 32");
                 t.HeatingTrial=true;
                 if(t.DayTick<Town.SupperTick) t.WelcomeVisitor(false);
                 if(!mayor) GrowthChecks.Build(t);
@@ -250,7 +250,7 @@ static class WinterChecks
             {
                 if(t.HallReady)
                 {
-                    if(!t.SquareOpen) t.BuildSquare();
+                    if(!t.SquareOpen) GrowthChecks.PlaceSquare(t);
                     t.HeatingTrial=true;
                     t.WelcomeVisitor(false);
                     GrowthChecks.Build(t,16);
@@ -338,7 +338,7 @@ static class WinterChecks
         t.Sites[0].Complete=true;
         t.Sites[0].Suspended=false;
         t.Sites[0].Furnish();
-        Check(t.BuildSquare(),"Finished hall");
+        Check(GrowthChecks.PlaceSquare(t),"Finished hall");
         foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             t.Sites.Add(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();

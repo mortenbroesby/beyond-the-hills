@@ -7,8 +7,8 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
+        enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark }
-        enum Tool { Inspect, Place, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -395,6 +395,14 @@ namespace Hills
             gardenCell=null;
             world.HideGarden();
             toast="";
+        }
+
+        void SquareMode()
+        {
+            Map();
+            Deselect();
+            if(town.SquareOpen) world.Focus(town.SquareX,town.SquareZ);
+            else tool=Tool.Square;
         }
 
         void PlaceMode(Kind kind)
@@ -832,6 +840,8 @@ namespace Hills
                     world.Preview(hovered.x,hovered.y,Kind.Hall,town.CanRoad(hovered.x,hovered.y));
                 }
             }
+            if(tool==Tool.Square && target is Vector2Int square)
+                world.PreviewSquare(square.x,square.y,town.CanBuildSquare(square.x,square.y));
             if(tool==Tool.Bridge && target.HasValue)
                 world.PreviewBridge(target.Value.y,town.BridgeIssue(target.Value.y)==null);
             if(tool==Tool.Place)
@@ -950,6 +960,19 @@ namespace Hills
                 world.GroveGuide(cell.x,cell.y,GroveAllowed());
                 return;
             }
+            if(tool==Tool.Square)
+            {
+                target=cell;
+                world.PreviewSquare(cell.x,cell.y,town.CanBuildSquare(cell.x,cell.y));
+                return;
+            }
+            if(tool==Tool.Inspect && town.InSquare(cell.x,cell.y) && (!Personal || gardenTool==PlotKind.Walk))
+            {
+                Deselect();
+                if(!Personal || town.AtSquare && town.VisitorWaiting) Open(Panel.Square);
+                else Notice(town.MoveTo(cell.x,cell.y));
+                return;
+            }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(tool==Tool.Machinery || (tool==Tool.Inspect && !Personal && town.MachineAt(cell.x,cell.y)!=null))
             {
@@ -998,7 +1021,7 @@ namespace Hills
             {
                 target=cell;
                 if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess))
-                    Notice(blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
+                    Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
             float px=Screen.height/(2*world.Size);
@@ -1038,6 +1061,13 @@ namespace Hills
             }
             if(!target.HasValue) return;
             var p=target.Value;
+            if(tool==Tool.Square && town.BuildSquare(p.x,p.y))
+            {
+                Map();
+                world.Focus(p.x,p.y);
+                Notice("Square open · Prepare a bed and supper");
+                return;
+            }
             if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
             {
                 SelectSite(site,false);

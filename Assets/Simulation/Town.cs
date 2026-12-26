@@ -334,6 +334,17 @@ namespace Hills
 
         public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
 
+        // Keep three complete tiles between the two yards, including their entrance rows.
+        // Roads and other buildings can still use the gap.
+        public bool TooCloseToHall(int x,int z,int facing)
+        {
+            if(Sites.Count==0) return false;
+            var hall=Yard(HallX,HallZ,Kind.Hall,Sites[0].Facing);
+            const int gap=3*Subdivisions;
+            var buffer=new GridFootprint(hall.GX-gap,hall.GZ-gap,hall.Width+2*gap,hall.Height+2*gap);
+            return buffer.Overlaps(Yard(x,z,Kind.Sawmill,facing));
+        }
+
         public bool CanPlace(Kind kind, int x, int z, int facing=0) => CanPlace(kind,x,z,facing,out _);
 
         public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess)
@@ -341,6 +352,7 @@ namespace Hills
             blockedAccess=false;
             if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z,kind,facing)) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
+            if(kind==Kind.Sawmill && TooCloseToHall(x,z,facing)) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z,kind,facing)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
@@ -390,6 +402,7 @@ namespace Hills
             blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
             for(int i=1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
+            if(SquareOpen && !blockedAccess) blockedAccess=!Accessible(Cell(SquareX,SquareZ));
             foreach(var m in Machines)
                 if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
@@ -729,7 +742,10 @@ namespace Hills
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
             if(w.Task==Work.Square)
             {
-                if(--w.Timer<=0 || DayTick>=SupperTick) w.GoHome();
+                if(DayTick>=SupperTick) { w.GoHome(); return; }
+                if(!Walk(w,SquareX,SquareZ)) return;
+                if(w.Timer==FullRest) w.Status=VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                if(--w.Timer<=0) w.GoHome();
                 return;
             }
             if (w.Task == Work.Visit) { Visit(w); return; }

@@ -7,7 +7,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         readonly Dictionary<(Kind,int,bool),Mesh> structures=new();
-        Mesh wheelMesh,bladeMesh,sailMesh,treadleMesh;
+        Mesh wheelMesh,feedMesh,bladeMesh,sailMesh,treadleMesh;
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
@@ -84,12 +84,7 @@ namespace Hills
         Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
-            var key=(kind,stage,flourMill);
-            if(!structures.TryGetValue(key,out var model))
-            {
-                model=Keep(kind==Kind.Fishery ? FisherHutModel.Build(stage) : new BuildingModel().SiteModel(kind,stage,flourMill));
-                structures.Add(key,model);
-            }
+            var model=StructureMesh(kind,stage,flourMill);
             var root=Root(kind.ToString(),x,z);
             root.localRotation=FacingRotation(facing);
             var body=Draw("Structure",model,solidSurface,root);
@@ -117,6 +112,8 @@ namespace Hills
                 int style=flourMill ? town.FrontierBank : town.MillBank(x,z,facing);
                 if(!flourMill)
                 {
+                    if(!feedMesh) feedMesh=Keep(new BuildingModel().FeedLever());
+                    Machine("Feed lever",feedMesh,BuildingModel.FeedPivot);
                     if(!bladeMesh) bladeMesh=Keep(new BuildingModel().Blade());
                     Machine("Blade",bladeMesh,new Vector3(0,.965f,.04f));
                 }
@@ -139,6 +136,58 @@ namespace Hills
                 }
             }
             return root;
+        }
+
+        Mesh StructureMesh(Kind kind,int stage,bool flourMill=false)
+        {
+            if(kind==Kind.Hall && stage==4) return hall;
+            var key=(kind,stage,flourMill);
+            if(!structures.TryGetValue(key,out var model))
+            {
+                var builder=new BuildingModel();
+                if(stage==2) builder.installation=new List<Vector2>();
+                model=Keep(kind==Kind.Fishery ? builder.FisherHut(stage) : builder.SiteModel(kind,stage,flourMill));
+                structures.Add(key,model);
+            }
+            return model;
+        }
+
+        // Two complementary planes keep the existing frame behind the new boards.
+        // Only sites with construction progress need a second renderer. Use the same meshes
+        // as a completed stage so suspension and restore require no animation state.
+        readonly List<(MeshRenderer current,MeshRenderer next,Bounds bounds)> assembly=new();
+        static readonly int buildPlane=Shader.PropertyToID("_BuildPlane");
+
+        void BeginAssembly(int i,Site site)
+        {
+            assembly[i]=default;
+            if(town.SoloJourney || site.Stage is 0 or 4) return;
+            var model=StructureMesh(site.Kind,site.Stage+1);
+            var current=houses[i].Find("Structure").GetComponent<MeshRenderer>();
+            var next=Draw("Incoming construction",model,solidSurface,houses[i]);
+            current.GetPropertyBlock(props);
+            next.SetPropertyBlock(props);
+            assembly[i]=(current,next,model.bounds);
+            Assemble(i,site);
+        }
+
+        void Assemble(int i,Site site)
+        {
+            var (current,next,bounds)=assembly[i];
+            if(!next) return;
+            float fraction=Clamp01(site.Progress*3-(site.Stage-1));
+            // Raise posts, fit siding across the frame, then shingle up to the ridge.
+            bool across=site.Stage==2;
+            float edge=across ? Lerp(bounds.min.x,bounds.max.x,fraction) :
+                Lerp(site.Stage==1 ? .25f : 0,bounds.max.y+(site.Stage==1 ? .24f : 0),fraction);
+            var plane=across ? new Vector4(1,0,0,-edge) : new Vector4(0,1,0,-edge);
+            current.GetPropertyBlock(props);
+            // The frame already contains its own foundation.
+            current.enabled=site.Stage!=1;
+            props.SetVector(buildPlane,plane);
+            current.SetPropertyBlock(props);
+            props.SetVector(buildPlane,-plane);
+            next.SetPropertyBlock(props);
         }
 
         internal void VerifyMillStyles()

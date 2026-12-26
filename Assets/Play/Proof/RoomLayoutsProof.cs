@@ -60,7 +60,7 @@ namespace Hills
                 town.SetStock(Good.Plank,28);
                 town.SetStock(Good.Stone,16);
                 town.DayTick=0;
-                foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,4),(Kind.Warehouse,-5,0),
+                foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-7),(Kind.Warehouse,-5,0),
                     (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-5),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
                     if(!town.Place(kind,x,z)) throw new Exception("Place "+kind);
                 Advance(145);
@@ -784,7 +784,7 @@ namespace Hills
                     CheckRack(Site.LogCapacity,"RackFull");
                     return ProofAction.Hold;
                 case 432:
-                    if(!town.Place(Kind.Sawmill,-4,-1)) throw new Exception("Rack mill placement");
+                    if(!town.Place(Kind.Sawmill,-7,-1)) throw new Exception("Rack mill placement");
                     for(int tick=0;tick<2000 && town.Sites[1].Logs==Site.LogCapacity;tick++) town.Tick(.05f);
                     world.Refresh(0);
                     if(!town.Workers.Exists(w=>w.Task==Work.HaulLog && w.Cargo==Good.Log) || !Save() || saved==null)

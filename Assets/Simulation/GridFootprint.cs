@@ -143,9 +143,11 @@ namespace Hills
             return yard ? Yard(InnX,InnZ) : Body(InnX,InnZ);
         }
 
-        bool SiteIn(GridFootprint area, bool includeFront,bool replaceStop=false)
+        bool SiteIn(GridFootprint area, bool includeFront,bool replaceStop=false,bool ignoreSquare=false)
         {
-            if(includeFront && PartApproach(area)) return true;
+            // Reserve the square for placement only. It never becomes a wall for walkers.
+            if(includeFront && (PartApproach(area) ||
+                !ignoreSquare && SquareOpen && area.Overlaps(Yard(SquareX,SquareZ)))) return true;
             if(area.Overlaps(includeFront ? Yard(PostX,PostZ) : Body(PostX,PostZ))) return true;
             for(int i=0;i<Town.LeadCount;i++)
             {
@@ -166,9 +168,11 @@ namespace Hills
             return false;
         }
 
-        public bool Occupied(GridFootprint area,Site except=null)
+        public bool Occupied(GridFootprint area,Site except=null) => Occupied(area,except,false);
+
+        bool Occupied(GridFootprint area,Site except,bool ignoreSquare)
         {
-            if (MachineIn(area) || PoleIn(area) || SiteIn(area, true) || PlotIn(area,except) || PatchIn(area)) return true;
+            if (MachineIn(area) || PoleIn(area) || SiteIn(area,true,ignoreSquare:ignoreSquare) || PlotIn(area,except) || PatchIn(area)) return true;
             for (int z = Parent(area.GZ); z <= Parent(area.MaxGZ); z++)
                 for (int x = Parent(area.GX); x <= Parent(area.MaxGX); x++)
                     if (RiverStrip(x,z) || Road(x, z)) return true;
@@ -176,7 +180,7 @@ namespace Hills
         }
 
         public bool CanRoad(int x, int z) => Known(x,z) && !AcrossRiver(x,z) && Inside(x, z) && !Bank(x, z) &&
-            !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
+            !InSquare(x,z) && !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !SiteIn(StepArea(x, z), false) && !PartApproach(StepArea(x,z)) && !PlotIn(StepArea(x, z));
 
         public bool GardenGround(int x, int z) =>
             Inside(x, z) && !RiverStrip(x,z) && !Road(x, z) && !HasPole(x,z) && !HasTurbine(x,z) && MachineAt(x,z)==null && !FieldIn(StepArea(x,z)) && !SiteIn(StepArea(x, z), true);

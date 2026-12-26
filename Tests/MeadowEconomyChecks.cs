@@ -23,6 +23,8 @@ static class MeadowEconomyChecks
         }
         t.Tick(15);
         Check(t.HallReady && t.Available(Good.Plank)==4,"Keep the four timber planks");
+        Check(t.TooCloseToHall(-29,-3,0) && !t.TooCloseToHall(-28,-3,0) &&
+            !t.TooCloseToHall(-29,-4,0),"Three-tile clearance follows the chosen hall at the corners");
         if(delegated)
         {
             var next=t.NextOrder();
@@ -32,9 +34,9 @@ static class MeadowEconomyChecks
         }
         else
         {
-            Check(t.Place(Kind.Woodcutter,-35,-2) && t.Place(Kind.Sawmill,-30,2),"Place the timber chain");
-            var road=t.PlanRoad(t.HomeX,t.HomeZ,-30,3);
-            Check(road.Issue==null && road.Cells[0]==(-35,3) && t.BuildRoad(-35,3,-30,3),
+            Check(t.Place(Kind.Woodcutter,-35,-2) && t.Place(Kind.Sawmill,-28,2),"Place the timber chain");
+            var road=t.PlanRoad(t.HomeX,t.HomeZ,-28,3);
+            Check(road.Issue==null && road.Cells[0]==(-35,3) && t.BuildRoad(-35,3,-28,3),
                 "Connect the actual gate to the sawmill");
         }
 
@@ -47,7 +49,8 @@ static class MeadowEconomyChecks
             if(porter==null || porter.Cargo==Good.Plank) continue;
             Check(porter.X==-35 && porter.Z==3 && t.Available(Good.Plank)>0 &&
                 t.Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete) &&
-                t.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete),"Deliver a new plank at home");
+                t.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete && !t.TooCloseToHall(s.X,s.Z,s.Facing)),
+                "Both personal and delegated plans deliver planks from outside the hall buffer");
             if(delegated) Check(t.SetPlanning(false) && !t.Planning,"Reclaim a working village");
             t=BreadRouteChecks.Copy(t);
             Check(t.ValidOpening() && t.HomeX==-35 && t.HomeZ==3 && !t.Road(0,1) &&

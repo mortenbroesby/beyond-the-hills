@@ -135,7 +135,7 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-4,-1))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
                         throw new Exception("Cart placement");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
                     town.Sites[1].Forester=false;

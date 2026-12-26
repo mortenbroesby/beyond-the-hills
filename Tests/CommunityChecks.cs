@@ -98,7 +98,7 @@ static class CommunityChecks
             !t.EatFish() && t.MealsEaten==3,"Resume the real order and keep personal servings");
         t.Tick(16);
         Check(t.HallReady && t.Available(Good.Plank)==4 && t.Place(Kind.Woodcutter,-17,0) &&
-            t.Place(Kind.Sawmill,-7,0),"Build both timber workshops near home");
+            t.Place(Kind.Sawmill,-5,0),"Build both timber workshops near home");
         t.Tick(180);
         Check(t.Sites[1].Complete && t.Sites[2].Complete && t.Available(Good.Plank)>0,
             "Bring a new plank back to the chosen hall");

@@ -48,17 +48,32 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Mesh squareMesh;
-        void SquareFittings(Transform house)
+        Transform squarePreview,squareRoot;
+        int shownVisitor=-1;
+        public void PreviewSquare(int x,int z,bool valid)
         {
+            GuideArea(Town.Yard(x,z),valid);
+            if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
+            if(!squarePreview) squarePreview=Draw("Square preview",squareMesh,solidSurface).transform;
+            squarePreview.position=Ground(x,z);
+            squarePreview.gameObject.SetActive(valid);
+        }
+
+        void ShowSquare()
+        {
+            if(!town.SquareOpen || squareRoot && shownVisitor==town.WaitingFace) return;
+            if(squareRoot) Destroy(squareRoot.gameObject);
+            shownVisitor=town.WaitingFace;
+            var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             Draw("Village square",squareMesh,solidSurface,house);
             if(!town.VisitorWaiting) return;
             var guest=new ResidentRig(town.WaitingFace,town.VisitorName);
             guest.Pose(0,0,Good.None,0);
             var figure=Draw(town.VisitorName+" waiting",Keep(guest.Skin),figureKnit,house).transform;
-            figure.localPosition=new Vector3(1,.03f,-1.28f);
+            figure.localPosition=new Vector3(.69f,.03f,.14f);
             figure.localRotation=Quaternion.Euler(0,-120,0);
-            Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(1,.15f,-1.75f);
+            Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(.72f,.15f,-.27f);
         }
 
         public static Rect HarvestCell(int tile)
@@ -214,7 +229,7 @@ namespace Hills
                 if(kind==Kind.Hall)
                 {
                     mesh=trout;
-                    at=new Vector3((n%2-.5f)*.42f,.504f,.19f*(n/2)-.09f);
+                    at=new Vector3((n%2-.5f)*.42f,.402f,.19f*(n/2)-.09f);
                 }
                 else if(kind==Kind.Sawmill)
                 {
@@ -228,6 +243,7 @@ namespace Hills
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
+                if(kind==Kind.Hall) item.localRotation=Quaternion.Euler(90,0,0);
                 if(kind==Kind.Sawmill)
                     item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.59f,1,1);
                 item.localPosition=at;
@@ -381,7 +397,6 @@ namespace Hills
                     break;
                 case Kind.Farm: AddShelf(house,site,false); break;
                 case Kind.Hall:
-                    if(town.SquareOpen) SquareFittings(house);
                     if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
                     var tray=Draw("Fresh catch",breadShelf,solidSurface,house).transform;
                     tray.localPosition=new Vector3(-1.50f,0,.32f);

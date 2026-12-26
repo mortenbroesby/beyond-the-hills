@@ -1345,6 +1345,83 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        Worker returningFisher;
+        int previousFish;
+        ProofAction CheckTrout(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                SeedStudy(Study.Practice);
+                if(!town.Place(Kind.Fishery,5,4)) throw new Exception("Fishing yard");
+                for(int n=0;n<2000;n++)
+                {
+                    town.Tick(.05f);
+                    returningFisher=town.HutWorker(town.Sites[1]);
+                    if(returningFisher!=null && returningFisher.Catch) break;
+                }
+                if(returningFisher==null || !returningFisher.Catch) throw new Exception("No catch");
+                previousFish=town.Fish;
+            }
+            AdvanceFrame(1f/24);
+            if(!returningFisher.Catch)
+            {
+                if(town.Fish!=previousFish+1) throw new Exception("Missing delivered trout");
+                world.VerifyTrades();
+                world.Focus(-1.5f,-.32f);
+                world.Size=1.05f;
+                Shot("Delivered");
+                return ProofAction.Finish;
+            }
+            if(step==399) throw new Exception("Trout never arrived");
+            if(step%24==0) world.Turn(1,true);
+            world.Focus(returningFisher.FootX,returningFisher.FootZ);
+            world.Size=1.15f;
+            if(step%6==0) Shot($"Work{step:000}");
+            return ProofAction.Hold;
+        }
+
+        int workFinish,verifiedSwings;
+        bool sawLoad,sawStrike;
+        ProofAction CheckWorkerMotion(int step)
+        {
+            if(step==1)
+            {
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
+            }
+            AdvanceFrame(1f/24);
+            var site=town.Sites[1];
+            float x=-5,z=1;
+            foreach(var w in town.Workers)
+                if(w.SiteIndex==1 && !site.Complete)
+                {
+                    if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
+                    if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
+                    x=w.FootX; z=w.FootZ;
+                    if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
+                    {
+                        if(Screen.width!=640) world.Turn(1);
+                        world.VerifyStrike(w);
+                        verifiedSwings++;
+                    }
+                    break;
+                }
+            if(site.Complete && workFinish==0) workFinish=step;
+            if(step==719 || workFinish>0 && step>workFinish+12)
+            {
+                if(!site.Complete || !sawLoad || !sawStrike || verifiedSwings<4) throw new Exception("Incomplete work replay");
+                return ProofAction.Finish;
+            }
+            world.Focus(x,z);
+            bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
+            world.Size=movie ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
+            if(movie || step%15==0) Shot($"Work{step:000}");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckCampFlames(int step)
         {
             if(step<=3) return CheckMeadow(step);
@@ -1726,7 +1803,7 @@ namespace Hills
                     Advance(18);
                     if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
-                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,1,0))
+                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,3,0))
                         throw new Exception("Order timber workshops");
                     Advance(230);
                     if(town.Available(Good.Plank)<1 || !Save()) throw new Exception("Timber delivery");
@@ -2045,7 +2122,7 @@ namespace Hills
                         if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                         if(kind==Kind.Farm) town.Sites[site].MayorField=true;
                     }
-                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,4);
+                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,7);
                     Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
                     Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                     Advance(.5f);

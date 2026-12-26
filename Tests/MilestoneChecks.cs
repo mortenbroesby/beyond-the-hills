@@ -10,7 +10,7 @@ static class MilestoneChecks
     public static void Costs()
     {
         var t=Town.NewValley(7,mode:Difficulty.Easy);
-        if(!t.BuildSquare()) throw new Exception("Found square");
+        if(!GrowthChecks.PlaceSquare(t)) throw new Exception("Found square");
         foreach(var (beds,skill,seconds) in new[]{(12,Study.Milling,72),(16,Study.Joinery,120),
             (24,Study.Handcarts,72),(32,Study.Hospitality,168)})
         {
@@ -46,7 +46,7 @@ static class MilestoneChecks
             {
                 if(t.HallReady)
                 {
-                    if(!t.SquareOpen) t.BuildSquare();
+                    if(!t.SquareOpen) GrowthChecks.PlaceSquare(t);
                     t.WelcomeVisitor(false);
                     GrowthChecks.Build(t,size);
                 }

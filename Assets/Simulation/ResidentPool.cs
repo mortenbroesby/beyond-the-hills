@@ -31,6 +31,8 @@ namespace Hills
             t.ReleaseControl();
             t.SetPlanning(false);
             t.SquareOpen=true;
+            t.SquareX=3;
+            t.SquareZ=1;
             t.Recipe=true;
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
@@ -81,10 +83,12 @@ namespace Hills
             foreach(var w in t.Workers) w.OffsetX=w.OffsetZ=0;
             t.DayTick=1200;
             t.SquareOpen=true;
+            t.SquareX=-5;
+            t.SquareZ=-2;
             t.Recipe=true;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
             t.TrialWorkshop(Kind.Woodcutter,-5,5);
-            t.TrialWorkshop(Kind.Sawmill,-5,-5);
+            t.TrialWorkshop(Kind.Sawmill,-5,-6);
             t.TrialWorkshop(Kind.Farm,-5,0);
             t.TrialWorkshop(Kind.Quarry,0,-4);
             t.TrialWorkshop(Kind.Windmill,2,3);
@@ -96,8 +100,8 @@ namespace Hills
             t.SpaceWorkers(true);
             // The smaller turf plan can fit the former side gardens. Keep this
             // bridge exercise full by retaining firs in the unused strips.
-            foreach(var (x,z) in new[]{(-6,-1),(-5,-1),(-4,-1),(-6,-9),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9)})
-                if(!t.Sites.Exists(site=>Yard(site.X,site.Z,site.Kind).Overlaps(StepArea(x,z))))
+            foreach(var (x,z) in new[]{(-6,-1),(-5,-1),(-4,-1),(-6,-9),(-6,-4),(-4,-4),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9)})
+                if(!t.InSquare(x,z) && !t.Sites.Exists(site=>Yard(site.X,site.Z,site.Kind).Overlaps(StepArea(x,z))))
                     t.Trees.Add(Fir(x,z,true));
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,32);
@@ -249,6 +253,8 @@ namespace Hills
             t.ReleaseControl();
             t.DayTick=DaySeconds*20/4;
             t.SquareOpen=true;
+            t.SquareX=3;
+            t.SquareZ=1;
             t.Reveal(0,0,30);
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})

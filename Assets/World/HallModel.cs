@@ -26,8 +26,18 @@ namespace Hills
         float Roll() => (float)random.NextDouble();
         Color Weather(Color c) => Color.Lerp(c*.81f,c*1.12f,Roll());
 
+        // Only a construction frame needs per-member installation heights.
+        internal List<Vector2> installation;
+
         void Board(Vector3 centre,Vector3 size,Color tint,Quaternion rotation)
         {
+            if(installation!=null && centre.y>.25f)
+            {
+                // Place complete posts before braces and rafters. Stagger matching pairs.
+                float height=centre.y+Clamp(.13f*centre.x+.065f*centre.z,-.24f,.24f);
+                while(installation.Count<vertices.Count) installation.Add(Vector2.zero);
+                for(int i=0;i<24;i++) installation.Add(new Vector2(Max(.26f,height),0));
+            }
             var x=rotation*Vector3.right*(size.x*.5f);
             var y=rotation*Vector3.up*(size.y*.5f);
             var z=rotation*Vector3.forward*(size.z*.5f);
@@ -244,6 +254,11 @@ namespace Hills
         {
             var mesh=new Mesh {name=name};
             mesh.SetVertices(vertices);
+            if(installation!=null)
+            {
+                while(installation.Count<vertices.Count) installation.Add(Vector2.zero);
+                mesh.SetUVs(1,installation);
+            }
             mesh.SetColors(colours);
             mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();

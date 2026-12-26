@@ -10,13 +10,23 @@ static class GrowthChecks
         if(!ok) throw new Exception(reason);
     }
 
+    internal static bool PlaceSquare(Town t)
+    {
+        if(!t.HallReady || t.SquareOpen || t.SparePlanks<1) return false;
+        if(t.BuildSquare(3,1)) return true;
+        for(int z=-10;z<=10;z++)
+            for(int x=-10;x<=5;x++)
+                if(t.BuildSquare(x,z)) return true;
+        return false;
+    }
+
     static Town Start(bool delegated)
     {
         var t=Town.NewValley(7,mode:Difficulty.Easy);
         t.DayTick=Town.DaySeconds*20/4;
         t.SetPlanning(delegated);
         t.ReleaseControl();
-        Check(!t.SetBedGoal(32) && t.BuildSquare(),"Square required");
+        Check(!t.SetBedGoal(32) && GrowthChecks.PlaceSquare(t),"Square required");
         int sites=t.Sites.Count,stock=t.Available(Good.Plank);
         Check(!t.SetBedGoal(15) && t.SetBedGoal(32) && t.BedGoal==32 &&
             t.Available(Good.Plank)==stock && t.Sites.Count==sites,"Choosing a target spends nothing");

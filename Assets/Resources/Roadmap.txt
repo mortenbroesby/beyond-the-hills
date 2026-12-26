@@ -42,7 +42,7 @@ The woodcutter stacks up to 18 logs under the roof. Tap the shed in Village to s
 
 As Runa, tap the woodcutter and walk to its gate to take a log. Bring it to a sawmill for planks, a warehouse for shared storage or the hall for forge fuel. Keep it in your pack for a mine brace.
 
-The sawmill turns one log into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
+Leave three clear tiles between the hall and sawmill plots. The sawmill turns one log into two planks. A site can be waiting for one of those planks even while the log is on its way. The interesting question is often where the load is, or who else has a claim on it.
 
 The hall holds the supplies for construction. A worker has to fetch the material and carry it to the site. Watch the floor go down, the frame rise and the roof take shape. If nobody is there to do the work, the building waits.
 
@@ -118,11 +118,11 @@ A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loa
 Once the hall has held four loaves, the bakery can make biscuits. Each batch uses two loaves for one biscuit. The recipe stays available when the bread runs low. Spending half of tonight’s bread on a trip for ore is a choice the village will feel.
 
 ### Welcome a neighbour to the village
-Build the square at the hall so guests have somewhere to meet you. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
+Choose Build → Village → Village square. Place a 3×3 square for one spare plank so guests have somewhere to meet you. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
 
 Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, a guest visits the square if there’s a spare bed and enough for supper.
 
-Select the hall in Village or walk there as Runa. Choose Meet to review the invitation, then Welcome to invite the guest. If supplies run short, you can replenish them before you invite anyone. Your new neighbour takes a vacant bed, joins the workforce and eats at the next supper. Look for their address in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you, up to 32 residents plus Runa. After a departure, a former neighbour can return.
+Tap the square in Village or walk there as Runa and tap again. Review the invitation and choose Welcome to invite the guest. If supplies run short, you can replenish them before you invite anyone. Your new neighbour takes a vacant bed, joins the workforce and eats at the next supper. Look for their address in Meals and homes. Keep a bed free and check the square each morning. One guest at a time will wait for you, up to 32 residents plus Runa. After a departure, a former neighbour can return.
 
 Eight cottages and eight loaves make room and supper for sixteen villagers. Runa keeps her own lodging. Use Next in Meals and homes or Skills and tools to find later arrivals.
 
@@ -137,7 +137,7 @@ A turf cottage houses two on a 2×3 plot for one plank. A family cottage houses 
 For six beds, choose between a timber longhouse on a 5×3 plot for three planks and one stone, or a loft house on a 3×3 plot for four planks and two stones. The longhouse keeps everyone on one floor. The loft house has three floors.
 
 ### Growing families
-Open the square at the hall. In Village, choose Meals and homes → Families → Allow births. Two adults need a spare bed in their home. Feed everyone and keep two suppers in store for the larger village. Include a bed and food for an expected guest. After two secure dawns, a child arrives.
+Place the square under Build → Village. In Village, choose Meals and homes → Families → Allow births. Two adults need a spare bed in their home. Feed everyone and keep two suppers in store for the larger village. Include a bed and food for an expected guest. After two secure dawns, a child arrives.
 
 If you pause births, the dawn count resets. Children already here still grow up after four nights with a bed and supper.
 

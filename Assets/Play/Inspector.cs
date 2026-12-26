@@ -216,8 +216,7 @@ namespace Hills
                 Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);
-                if(site==0 && town.VisitorWaiting && gate) WelcomeButton();
-                else if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
+                if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
                 else if(gate && timber)
                 {
                     SiteButton(MapCommand.DeliverLog,x,y+150,rack?154:316,rack?"Stack log":"Deliver log",false,town.CanDeliverLog(s));
@@ -254,7 +253,7 @@ namespace Hills
                     }
                 }
                 else if(!town.SquareOpen)
-                    SiteButton(MapCommand.BuildSquare,x,y+95,316,"Village square · 1 spare plank",true,town.SparePlanks>0,16);
+                    Label(x,y+95,316,44,"Build → Village → Village square",16);
                 else if(town.VisitorWaiting || town.Villagers<town.Capacity) WelcomeButton();
                 else Detail(15,"Village square");
                 SiteButton(MapCommand.Goods,x,y+150,96,"Inventory",size:15);

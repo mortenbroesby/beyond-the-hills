@@ -307,6 +307,17 @@ namespace Hills
             }
             if(tool==Tool.Field) { FieldControls(x,y); return; }
             if(tool==Tool.Grove) { GroveControls(x,y); return; }
+            if(tool==Tool.Square)
+            {
+                bool allowed=target is Vector2Int at && town.CanBuildSquare(at.x,at.y);
+                Card(x,y-78,370,134);
+                Label(x,y-73,370,30,"Village square · 3×3 · 1 spare plank",17,true,Gold);
+                Label(x,y-41,370,36,town.SparePlanks<1 ? "Reserve timber for the first sawmill" :
+                    !target.HasValue ? "Tap open land to preview" : allowed ? "Neighbours will gather here" : "Choose clear, level, accessible ground",15);
+                if(Button(x+6,y+4,226,"Build square",true,allowed)) ConfirmTool();
+                if(Button(x+238,y+4,126,"Cancel")) Map();
+                return;
+            }
             if(tool==Tool.Place)
             {
                 bool blockedAccess=false;

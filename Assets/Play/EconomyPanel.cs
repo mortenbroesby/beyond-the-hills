@@ -53,8 +53,8 @@ namespace Hills
                 return;
             }
             if(Button(x+106,y+371,width-106,waiting ? "Welcome "+visitor : "No visitor yet",true,
-                waiting && issue=="" && (!Personal || town.AtDoor(town.Sites[0])),16) &&
-                site==0 && town.WelcomeVisitor(Personal))
+                waiting && issue=="" && (!Personal || town.AtSquare),16) &&
+                town.WelcomeVisitor(Personal))
             {
                 world.AddFigures();
                 Map();
