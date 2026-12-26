@@ -1,0 +1,3 @@
+- [ ] 1. Exercise grouped navigation, return and cancellation on the map.
+- [ ] 2. Implement illustrated drawers for Tools and More, with common work and role-specific destinations.
+- [ ] 3. Check actual player captures, prior work and founding journeys, update player guidance and record limitations.
