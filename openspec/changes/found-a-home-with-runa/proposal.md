@@ -1,5 +1,7 @@
 # Finding a home with Runa
 
+[Read the full plan](../../../finding-a-home.md) for both player journeys, the reasons behind the milestones and the questions still open after the alpha.
+
 ## Why
 
 Today the player chooses who builds, but the valley already decides where home is. Even the unfinished supply camp occupies the future hall site. A field full of waiting workers makes the settlement feel established before the player has taken a step.

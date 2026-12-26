@@ -1,0 +1,87 @@
+# Finding a home beyond the hills
+
+*Design direction from the owner discussion of 26 December 2026. [Play today](game-design.md#play-today) describes the current game. The [OpenSpec epic](openspec/changes/found-a-home-with-runa/proposal.md) sets the first delivery boundaries.*
+
+**You should be able to build a civilisation and live a life within it.** Long after the first houses go up, you should be able to point to a bend in the river and remember why you chose it.
+
+Today, even when the hall is unfinished, its place is already chosen. People are waiting there before you have given them a reason to come. We want the first meaningful decision to belong to the player. Where would I like to live?
+
+## Two journeys through the same meadow
+
+*These are examples of the intended experience. The people, letters, timings and events are illustrative.*
+
+**The builder.** On the first morning you spot a stretch of level ground between the river and a stand of firs. You can already picture the road to the sawmill. You walk Runa over, check where the entrance would face and unpack. You skip the campfire. Once there is a shelter, you send for help. When the cart comes into view, someone jumps down to unload timber. Another person tends the horse. Soon you can follow a plank from the pile to the frame of the hall.
+
+**The wanderer.** You pass that same spot. At dusk you catch a fish and cook it beside a small fire. In the morning you pack up and follow the water. A nearby innkeeper has lost something on the riverbank. You find it a few days later. The next time you visit, it is hanging above the bar. Eventually you choose the ground just uphill from the inn. You pitch a shelter, put away your things and leave the invitation unanswered. For now you like the quiet.
+
+The builder should never have to complete the wanderer's errands. The wanderer should never have to summon workers to make another morning worth playing. Both can change their minds.
+
+## What makes a place home
+
+| Choice | What changes | What remains open |
+| --- | --- | --- |
+| Travel with Runa, a horse and a supply cart | You can look for water, trees, stone, good soil and space to expand. | Pass any suggested spot. Keep moving for days or weeks. |
+| Light a temporary fire | You can eat, sleep and wake beside the cart. | Pack without claiming land. Skip this step entirely. |
+| Establish a founding camp | Unpack, pitch a shelter and leave belongings somewhere you can return to. | Stay alone, walk away for the day or deliberately pack and relocate. |
+| Invite people | A letter gives you control over when others set out. People arrive by cart with supplies and work to do. | Leave the letter unanswered indefinitely. An invitation alone never orders a hall. |
+| Raise the village hall | Construction makes the chosen home permanent. You can watch the work happen. | Decide how much of village life to manage personally. |
+
+A place can be inconvenient and still be yours. If the woods are distant, Runa might say, “We'll have quite a walk for timber.” A clear preview should distinguish that advice from an actual obstruction. Walking onto a spot never spends goods, cuts trees or commits to building. A home can move before the hall goes up. The river, neighbouring properties and discoveries stay where they were.
+
+## A landscape with room to imagine a town
+
+Start with **River Meadow alone**. Stand in one continuous field and see several plausible futures. Build by the water for fishing, at the woodland edge for timber, or well out in the grass with room for streets and fields. These are examples anyone can find on foot. They are never a menu of approved plots.
+
+The test is whether you can picture a town here before cutting a tree. Keep the centre open, with character at the edges. A path leading to smoke beyond the meadow gives you somewhere to go without filling every clearing with an attraction.
+
+Begin with a sparsely inhabited frontier. Prove one independent property first. Later, different valleys might range from near wilderness to settled country. Pine Steps could favour woodland clearings and terraces, Stone Crown a sheltered mountain settlement, and Willow Inlet a fishing community. Leave all three alone until River Meadow works. Larger maps and procedural generation need a separate discussion. Neither is required to make the meadow feel wide.
+
+## The letter that starts a village
+
+> **A letter from Marta**
+>
+> We heard you've found a place beyond the hills. We have tools and a cart ready. If there's room for us, send word and we'll set out.
+>
+> **Send for them** · **I'll write back later**
+
+A built place to receive people and an explicit invitation are both necessary. Waiting should cost nothing and the offer should still be there when you get back. You can read it without accepting it. When people arrive, their first actions should explain why they came. See the load come off the cart and where it goes.
+
+Later the same inbox could carry a neighbour's request, a merchant's travel plans, a report from an expedition or an invitation to a festival. Handwriting, seals and signatures are ideas for recognising the sender. The first test is simply whether you can defer the decision, find the letter again and send for one party exactly once.
+
+## Neighbours with lives of their own
+
+Keep one establishment independent forever. A roadside inn is the leading example. You might rent a bed there before you have a home. Years later, the same keeper could be serving supper on your busiest square and still own the place. Choosing neighbours becomes part of choosing a site.
+
+Other households can take part gradually. A smith might serve villagers as soon as the walk is short enough. Becoming part of the community could take friendship, a favour and an agreement. A boundary should keep the door and approach clear while allowing a street to grow around the property. The useful distance needs a playtest.
+
+**A story worth coming back to.** At the inn, a young woman asks you to take a parcel to her father. He turns out to be the miller whose wheel washed away in a flood. Finding the missing machinery takes you upstream. Later you bring timber for repairs. When you return, the wheel is turning, father and daughter are working together and you have somewhere to take grain. A choice made while travelling has changed how the village can feed itself.
+
+That is the longer ambition. Give personal stories and visible changes to the world the most weight. Mix in occasional everyday favours, exploration and adventure, and recurring activities. The solo alpha needs only one small favour with a remembered result. The mill is an example for later.
+
+## A life after founding
+
+You can plan a district in the morning, fish in the afternoon and spend the evening at the inn. Your home, belongings, friendships and interests still matter when the village thrives. Take charge of building, hand off individual responsibilities as those controls become available, or appoint a mayor and leave for an expedition. Return to see what happened and take responsibility back.
+
+Imagine a first midsummer supper around the campfire. Years later you receive an invitation to a celebration in the square on that very spot. There might be music, games and people dancing whether you take part or simply watch. Try a small number of pastimes before committing to a calendar of festivals, tavern games, competitions, relationships, gardening, cooking or animal care.
+
+Three influences explain how the pieces fit together. *The Settlers* gives the pleasure of choosing ground and following goods through many hands. *Stardew Valley* suggests reasons to care about an ordinary evening and the people you meet. *Heroes of Might and Magic* suggests a landscape full of reasons to take a detour. The miller's story connects all three.
+
+## What to build first
+
+| Milestone | What to put in a player's hands | What to learn |
+| --- | --- | --- |
+| P0.1–4 · First playable | River Meadow, travel, site observations, an optional night out and a persistent, movable camp. | Can someone tell stopping from settling and explain why they chose this site? Test this before waiting for quests. |
+| P0.5–6 · Solo alpha | Add a simple supper made from a catch or gathered food, one independent neighbour and an optional favour. | Is a day spent wandering worthwhile? Can someone still settle on the first morning? |
+| P1 · First community | Start with the invitation and visible arrival. Follow with hall construction, then delegation and return. | Does the player decide when village life begins and recognise what happened while away? |
+| P2–3 · A living frontier | Try gradual integration, an earned agreement, a lasting story and a repeatable pastime. | Does returning reveal a change the player helped bring about? |
+
+The [ordered tasks](openspec/changes/found-a-home-with-runa/tasks.md) own implementation evidence. [A life in the valley](valley-epic.md) covers the continuing relationship between personal play and village management. This plan adds no implementation authority to either.
+
+## Decisions still to make
+
+- **Arrival.** Start the trial with Runa alone. Companions remain possible later. The trial assumes Runa unpacks a travel cart and settlers bring another. Confirm the cart arrangement before the invitation story.
+- **Commitment.** The trial proposes the pitched shelter as the building required for an invitation. Confirm whether a more substantial building is needed and when hall construction makes the site permanent. P1 proposes that travellers wait and follow a relocated camp.
+- **The independent place.** Decide whether it is an inn, who lives there and how much space it needs. Names, dialogue and the repaired mill are examples.
+- **The default opening.** Compare both journeys with the existing village start before replacing it or changing difficulty and mayor choices.
+
+The [manual](game-design.md#contents) remains the authority. Revisit [01](game-design.md#decision-01) and [30](game-design.md#decision-30) for the opening, [09](game-design.md#decision-09) and [11](game-design.md#decision-11) for land, [12](game-design.md#decision-12) and [13](game-design.md#decision-13) for building and arrivals, and [19](game-design.md#decision-19) and [27](game-design.md#decision-27) for delegation and personal control. Follow the [amendment process](game-design.md#amending-a-decision) as choices are adopted.

@@ -569,6 +569,8 @@ The Unity camera looks along (1, −1, 1). Repeat the [ground-axis check](art-di
 
 Follow the [village economy and expansion roadmap](openspec/village-economy-roadmap.md) for milestones, acceptance checks and current progress.
 
+Read [Finding a home beyond the hills](finding-a-home.md) for the proposed journey from a night on the road to a village you can leave in trusted hands.
+
 Track the current combination of personal play and settlement work in [A life in the valley](valley-epic.md).
 
 The order below explains the design dependencies. It assigns no tasks.

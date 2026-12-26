@@ -2,6 +2,8 @@
 
 A player should be able to spend a week as one villager, come home to a settlement that has changed, and recognise how their own discoveries, tools and decisions helped. Starting as a builder should lead to the same opportunities. Neither route requires following a tutorial.
 
+[Finding a home beyond the hills](finding-a-home.md) describes how Runa could choose where this village begins and when to welcome its first settlers.
+
 [The Living Village](openspec/changes/grow-living-village/tasks.md) follows one seed to supper and keeps people in their professions through personal play.
 
 This is the delivery checklist for the [game manual](game-design.md). The numbered decisions remain the design authority. Values such as training thresholds and patch frequency are tuning for this playable slice. Combat, migration and winter remain outside this epic.
