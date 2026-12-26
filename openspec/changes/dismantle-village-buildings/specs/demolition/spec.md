@@ -32,3 +32,7 @@ Recoverable materials SHALL remain accounted for through return trips.
 #### Scenario: Restore in progress
 - **WHEN** the player reloads in the same build
 - **THEN** preserve dismantling, pending and carried goods without duplication. Reject other builds.
+
+#### Scenario: Rebuild from deliveries
+- **WHEN** workers dismantle a completed family cottage and return the salvaged materials to public stores
+- **THEN** two planks and one stone become spendable exactly once and can fund another family cottage without new supply

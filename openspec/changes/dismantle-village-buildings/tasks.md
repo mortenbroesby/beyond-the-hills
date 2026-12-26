@@ -13,3 +13,5 @@ Built with Unity 6000.3.31f1 and `ValleyBuild.Mac`. The full `-valleyProof` run 
 Checked `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, `python3 Tools/production.py --check`, `python3 -B Tools/test_production.py` and whitespace. No previous-build readers.
 
 Open for player acceptance. Is the window to claim an item before the haulers leave long enough on a real phone? Desktop portrait covers layout only. WebGL and physical touch remain untested. Moving a house intact is outside this change.
+
+- [ ] 5. Verify the build, demolition, recovery and rebuild cycle with no new supply.
