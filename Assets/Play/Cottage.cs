@@ -47,7 +47,7 @@ namespace Hills
 
         void OpenRoom(RoomVisit room)
         {
-            if(room==null) return;
+            if(room==null || !room.House.Enterable) return;
             town.Hold();
             visit=room;
             usingRack=false;
@@ -377,7 +377,6 @@ namespace Hills
                 world.RoomStock!=null ? world.RoomStock :
                 house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · "+
                     (house.Suspended ? "Suspended" : house.Logs==Site.LogCapacity ? "Full" : house.Status) :
-                house.Kind==Kind.Sawmill ? $"Mill input {house.Logs}/{town.MillCapacity} · {house.Status}" :
                 house.HasStore ? "Blue · Public     Red · Private" :
                 "Tap the floor to walk or furniture to use it";
             Label(x,y-34,364,29,hint,16,true,Cream);
