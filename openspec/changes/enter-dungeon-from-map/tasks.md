@@ -1,3 +1,11 @@
+## Walk to the dungeon
+
+- [ ] 4. Check travel, blocked remote entry, busy states, restore and retreat.
+- [ ] 5. Replace the shortcut with a marker on both maps and ordinary travel to the arch.
+- [ ] 6. Exercise player routes and update the guide and decision record.
+
+## Superseded direct-entry trial
+
 - [x] 1. Check direct entry across starts, persistent progress, guarded walking entry and active scout custody.
 - [x] 2. Add the chart action, availability feedback and return flow.
 - [x] 3. Check portrait and landscape, restoration and existing encounters. Update player guidance.

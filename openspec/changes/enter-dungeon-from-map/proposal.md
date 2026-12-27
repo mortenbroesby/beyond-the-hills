@@ -1,12 +1,11 @@
 ## Why
-A player planning the village wants to start exploring the dungeon immediately from the map.
+
+Immediate entry skips the journey. The owner wants Runa to find the dungeon on foot while a map marker points the way from day one.
 
 ## What Changes
-Add an explicit Enter dungeon action to the Adventure map. Keep scouting and the walking entrance intact.
 
-## Capabilities
-### Modified Capabilities
-- cave-expeditions
+Show a distinct entrance on the local and adventure charts. Route available Runa to the ruined arch, then require a separate entry decision there. Remove remote entry.
 
 ## Impact
-Adventure map, cave entry and restore, player proof and guide.
+
+Outdoor travel, map presentation, cave validation, tests and guide. No change to combat, treasure or scouting costs.

@@ -1,1 +1,5 @@
-Decisions 04 and 27. The chart currently dispatches workers and the cave only admits Runa standing at the ancient arch. The owner wants direct map entry. Start the same encounter for available Runa from the chart, without moving her outdoor position, scouting land, consuming supplies or automatically claiming the vault. Remember the entrance in the same-build checkpoint. Return map visitors to village play, and walkers to the arch. Preserve active trips and surface an unavailable state.
+## Owner amendment · decisions 04 and 27
+
+I can see the dungeon marker on the first day and select it to send Runa there. Show the real seeded arch even in fog without exposing nearby terrain. Fit the outer ruins into the chart, preserve orientation and keep scouting targets accessible. Use normal movement and let the player interrupt it. Do not recall a scout or interrupt busy Runa. Entry requires the same discovered doorstep as walking there manually. Keep the optional vault separate.
+
+Use one cave entrance and validate it on restore. Retreat at the arch under personal control, defeat at base and pause on restore. New builds start fresh.
