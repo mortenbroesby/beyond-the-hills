@@ -1,0 +1,3 @@
+- [ ] 1. Check that the two actions meet at the divider.
+- [ ] 2. Render the selected inset and preserve the two live actions.
+- [ ] 3. Verify both starts, Back and responsive layouts.
