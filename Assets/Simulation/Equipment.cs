@@ -78,7 +78,7 @@ namespace Hills
         public bool AtHall => Sites.Count>0 && Depth == 0 && Controlled >= 0 && Workers[Controlled].Task == Work.Manual &&
             Parent(Fine(Workers[Controlled].X)) == HomeX && Parent(Fine(Workers[Controlled].Z)) == HomeZ && !HasTarget && Workers[Controlled].Steps==0;
 
-        public int Transferable(Good good) => good==Good.Plank ? SparePlanks : good==Good.Stone ? Supply.SpareStone : Available(good);
+        public int Transferable(Good good) => Supply.Transferable(good,Available(good));
 
         public bool CanTransfer(Good good,bool toPack)
         {

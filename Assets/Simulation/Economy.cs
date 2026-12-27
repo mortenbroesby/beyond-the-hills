@@ -107,7 +107,17 @@ namespace Hills
         }
 
         // A load moving between a rack, a carrier and a workshop stays in the village.
-        public int Inventory(Good g) => g==Good.None ? Ore+Loads().Ore : Available(g)+Carried(g)+Reserved(g);
+        public int Inventory(Good g) => g==Good.None ? Ore+Loads().Ore : Supply.Count(g,Machines).Total;
+
+        public (int Total,int Free,int Carried,int Held,int Change) GoodsReport(Good good,bool yesterday)
+        {
+            if(good<=Good.None || good>Good.Gold) throw new ArgumentOutOfRangeException(nameof(good));
+            var supply=Supply;
+            var stock=supply.Count(good,Machines);
+            int free=supply.Transferable(good,stock.Stored);
+            return (stock.Total,free,stock.Carried,stock.Total-free-stock.Carried,
+                yesterday ? PreviousBalance(good) : stock.Total-Today.Opening[(int)good]);
+        }
 
         // Non-catalogue supplies can travel as a basket, a tool or a furnace batch.
         // Count only public property, including recoveries awaiting collection.
@@ -189,8 +199,9 @@ namespace Hills
             for(int i=1;i<Today.Opening.Length;i++) Today.Opening[i]=Inventory((Good)i);
         }
 
-        public int Balance(Good g,bool yesterday=false) => yesterday
-            ? Yesterday==null ? 0 : Today.Opening[(int)g]-Yesterday.Opening[(int)g]
-            : Inventory(g)-Today.Opening[(int)g];
+        int PreviousBalance(Good g) => Yesterday==null ? 0 : Today.Opening[(int)g]-Yesterday.Opening[(int)g];
+
+        public int Balance(Good g,bool yesterday=false) =>
+            yesterday ? PreviousBalance(g) : Inventory(g)-Today.Opening[(int)g];
     }
 }

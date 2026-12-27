@@ -265,14 +265,7 @@ namespace Hills
         HallSupply Supply => new HallSupply(Loose, Sites, Workers, Recoveries);
         public int Available(Good g) => g==Good.None ? 0 : Supply.Available(g);
         public int Carried(Good g) => Supply.Carried(g);
-        public int Reserved(Good g)
-        {
-            int amount=Supply.Reserved(g);
-            foreach(var m in Machines)
-                if(g==Good.Log) amount+=m.Logs;
-                else if(g==Good.Plank) amount+=m.Boards;
-            return amount;
-        }
+        public int Reserved(Good g) => Supply.Reserved(g,Machines);
         public int PublicSlots => Supply.PublicSlots;
         public int SpaceFor(Good g) => Supply.SpaceFor(g);
         public void SetStock(Good g,int amount)

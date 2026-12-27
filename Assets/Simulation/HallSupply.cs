@@ -3,6 +3,19 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    internal readonly struct GoodsStock
+    {
+        public readonly int Stored,Carried,Reserved;
+        public int Total => Stored+Carried+Reserved;
+
+        public GoodsStock(int stored,int carried,int reserved)
+        {
+            Stored=stored;
+            Carried=carried;
+            Reserved=reserved;
+        }
+    }
+
     // A live view of existing custody records. Never keep a second stock balance.
     internal readonly struct HallSupply
     {
@@ -122,7 +135,10 @@ namespace Hills
             return count;
         }
 
-        public int Reserved(Good g)
+        public GoodsStock Count(Good good,List<YardMachine> machines) =>
+            new GoodsStock(Available(good),Carried(good),Reserved(good,machines));
+
+        public int Reserved(Good g,List<YardMachine> machines)
         {
             int count = 0;
             foreach (Site site in sites)
@@ -138,6 +154,8 @@ namespace Hills
             }
             foreach (Recovery r in recoveries) if (r.Good == g) count+=r.Units;
             foreach (Worker w in workers) if (w.Task == Work.Recover && w.Product == g) count+=w.Freight.Empty ? 1 : w.Freight.Count;
+            if(g==Good.Log || g==Good.Plank)
+                foreach(var machine in machines) count+=g==Good.Log ? machine.Logs : machine.Boards;
             return count;
         }
 
@@ -149,9 +167,15 @@ namespace Hills
 
         public bool CanSpendPlank(Kind project,int count=1) => Available(Good.Plank) >= count+
             TimberReserve(project==Kind.Woodcutter,project==Kind.Sawmill).Planks;
-        public int SparePlanks => !sites[0].Complete ? 0 :
-            Math.Max(0,Available(Good.Plank)-TimberReserve(false,false).Planks);
-        public int SpareStone => Math.Max(0,Available(Good.Stone)-Outstanding(Kind.Sawmill).Stone);
+        public int Transferable(Good good,int stored) => good switch
+        {
+            Good.Plank => !sites[0].Complete ? 0 : Math.Max(0,stored-TimberReserve(false,false).Planks),
+            Good.Stone => Math.Max(0,stored-Outstanding(Kind.Sawmill).Stone),
+            _ => stored
+        };
+
+        public int SparePlanks => Transferable(Good.Plank,Available(Good.Plank));
+        public int SpareStone => Transferable(Good.Stone,Available(Good.Stone));
 
         public bool CanDispatchPlank(int index)
         {
