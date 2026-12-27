@@ -1,0 +1,12 @@
+## ADDED Requirements
+
+### Requirement: Compare an animated worker at constant scale
+The study SHALL run Unity Animation Rigging on one existing worker and compare the current worker motion and Runa without changing ordinary play.
+
+#### Scenario: Contact and attention
+- **WHEN** Marta walks, supports timber and looks to either side
+- **THEN** measure palm alignment, support foot contact and head direction on evaluated transforms and inspect matched player captures
+
+#### Scenario: Cost and adoption
+- **WHEN** the current and constrained paths submit the same sequence
+- **THEN** report setup and warmed pose costs with measurement boundaries and record the next decision before expanding to the cast

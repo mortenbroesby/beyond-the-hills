@@ -1,0 +1,11 @@
+## Context
+
+Runa uses Traveller and a baked GLB. Other outdoor adults use ResidentSkin and WalkingRig. Their scaled sibling transforms are unsuitable as hierarchical IK chains.
+
+## Decisions
+
+Keep the existing gait and grip targets. Use a separate Animator hierarchy to test two-bone constraints and head aim, then map solved positions to existing skin segments. Keep scale and clothing fixed. Render the same actions at the same camera, lighting and scale. Compare warmed wall time for identical pose submissions with and without graph evaluation, plus setup and object costs. Report limits separately from whole-frame performance.
+
+## Risks / Trade-offs
+
+Test reach, planted feet and gaze numerically and visually. Reject broken contacts or uncompensated per-person overhead. Preserve reusable proof inputs outside the game if the candidate is not ready. Compare Animancer only for an observed clip blending constraint. No new identity or broad rendering change without owner review. Keep temporary hooks out of normal players.

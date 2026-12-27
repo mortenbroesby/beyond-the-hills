@@ -1,0 +1,4 @@
+- [ ] 1. Trace the model paths, confirm package support and preserve the baseline.
+- [ ] 2. Test the one-worker rig with matched motion, contact, gaze and timing checks.
+- [ ] 3. Inspect captures and record the model recipe, evidence, limitations and recommendation.
+- [ ] 4. Check normal player recovery, strict specs and coverage. Keep the candidate isolated pending visual review.
