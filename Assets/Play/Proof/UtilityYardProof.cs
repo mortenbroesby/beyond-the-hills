@@ -56,6 +56,91 @@ namespace Hills
             if(!test(pad)) throw new Exception(k+" stalled: "+town.MachineStatus(pad)+" logs "+town.Available(Good.Log)+" haulers "+town.Haulers);
         }
 
+        ProofAction CheckDistrict(int step)
+        {
+            void Capture(string name)
+            {
+                world.Refresh(0,true);
+                RefreshScreen();
+                world.VerifyDistrict();
+                Shot(name);
+            }
+            void Menu()
+            {
+                OpenPower();
+                PressPower("District");
+            }
+            void Look(Site s,string name)
+            {
+                FrameWorkshop(s.X,s.Z,3.8f);
+                Capture(name);
+            }
+            switch(step)
+            {
+                case 1:
+                    temporary=true;
+                    StartValley(null,Town.ElectricVillage());
+                    Advance(.25f);
+                    if(!town.HydroRunning || !town.ColdRunning || town.LightsOn!=0) throw new Exception("Day service");
+                    Look(town.HydroSite,"River");
+                    break;
+                case 2:
+                    Menu();
+                    PressPower("Stop wheel");
+                    if(town.HydroRunning) throw new Exception("River control");
+                    PressPower("Start wheel");
+                    PressPower("Cold store");
+                    Capture("Cold");
+                    break;
+                case 3:
+                case 4:
+                    var site=step==3 ? town.GrainDrive : town.OvenDrive;
+                    for(int i=0;i<1400 && !town.DriveRunning(site);i++) Advance(.05f);
+                    if(!town.DriveRunning(site)) throw new Exception("Idle "+site.Kind);
+                    Look(site,site.Kind.ToString());
+                    break;
+                case 5:
+                    Advance((Town.NightTick-town.DayTick)/20f+6);
+                    if(!town.MoonUp || town.LightsOn==0 || !Save() || ValleySave.Parse(JsonUtility.ToJson(saved))!=null)
+                        throw new Exception("Night checkpoint isolation");
+                    FrameWorkshop(-6,0,6);
+                    Capture("Lit");
+                    break;
+                case 6:
+                    Menu();
+                    Shot("District");
+                    break;
+                case 7:
+                    PressPower("Test blackout");
+                    Map();
+                    Advance(5);
+                    if(town.LightsOn!=0 || town.ColdRunning || town.ChillTicks>=Town.ChillLimit)
+                        throw new Exception("Breaker");
+                    Capture("Dark");
+                    break;
+                case 8:
+                    Menu();
+                    Shot("Warming");
+                    break;
+                case 9:
+                    PressPower("Restore power");
+                    Map();
+                    Advance(2);
+                    if(!town.ColdRunning || town.LightsOn==0) throw new Exception("Recovery");
+                    Capture("Recovery");
+                    break;
+                case 10:
+                    Menu();
+                    int fish=town.Fish;
+                    PressPower("Send fish to village");
+                    if(town.Fish!=fish+4 || town.ColdRunning || town.ReleaseCatch() || !Save())
+                        throw new Exception("Release once");
+                    Shot("Catch");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         int yardPlanks;
         ProofAction CheckElectricWorks(int step)
         {

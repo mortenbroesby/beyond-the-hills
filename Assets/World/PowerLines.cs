@@ -21,7 +21,7 @@ namespace Hills
             Ring(.035f,.052f,.055f,Burnished);
         }
 
-        internal Mesh PowerPost(bool proposed,bool warning)
+        internal Mesh PowerPost(bool proposed,bool warning,bool lantern)
         {
             Color timber=warning ? Red : proposed ? Gold : Pine;
             Color band=warning ? Dye(0xff673a) : proposed ? Porcelain : Copper;
@@ -41,6 +41,7 @@ namespace Hills
                 Log(new Vector3(0,2.2f,side*.1f),new Vector3(0,2.2f,side*.128f),.038f,Gold,Gold);
                 Insulator(new Vector3(side*PinX,PinY,0));
             }
+            if(lantern) StreetLantern();
             return Join("Timber power post");
         }
 
@@ -77,8 +78,8 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        readonly List<MeshRenderer> posts=new(), cables=new();
-        readonly Mesh[] postModels=new Mesh[3];
+        readonly List<MeshRenderer> posts=new(), cables=new(), pools=new();
+        readonly Mesh[] postModels=new Mesh[4];
         readonly BuildingModel wireBuilder=new();
         PoleGrid drawnGrid;
         readonly List<Pole> builtTowers=new();
@@ -152,13 +153,16 @@ namespace Hills
             builtTowers.Clear();
             builtTowers.AddRange(town.Turbines);
             drawnGrid=grid;
+            foreach(var pool in pools) pool.enabled=false;
             int used=0;
             bool Selected(Pole p) => poleChange is Pole chosen && chosen.X==p.X && chosen.Z==p.Z;
             void Post(Pole p,int style)
             {
-                if(!postModels[style]) postModels[style]=Keep(new BuildingModel().PowerPost(style==1,style==2));
+                if(style==0 && town.District) style=3;
+                if(!postModels[style]) postModels[style]=Keep(new BuildingModel().PowerPost(style==1,style==2,style==3));
                 if(used==posts.Count) posts.Add(Draw("Power post",postModels[style],solidSurface));
                 var post=posts[used++];
+                if(town.District && pools.Count<used) pools.Add(LanternPool(post.transform));
                 post.enabled=true;
                 post.GetComponent<MeshFilter>().sharedMesh=postModels[style];
                 post.transform.position=Ground(p.X,p.Z);
@@ -187,7 +191,15 @@ namespace Hills
                 Span(a,Ground(b.X,b.Z),false,Selected(a) || Selected(b));
             foreach(var (p,mill) in grid.Leads)
             {
-                var socket=Ground(mill.X,mill.Z)+FacingRotation(mill.Facing)*new Vector3(0,2.79f,.5f);
+                var tap=mill.Kind switch
+                {
+                    Kind.Warehouse=>new Vector3(-.4f,3.24f,.96f),
+                    Kind.FamilyCottage=>new Vector3(0,3.14f,.5f),
+                    Kind.Windmill=>new Vector3(0,3.02f,.95f),
+                    Kind.Sawmill when mill.DistrictKit=>new Vector3(0,2.35f,.84f),
+                    _=>new Vector3(0,2.79f,.5f)
+                };
+                var socket=Ground(mill.X,mill.Z)+FacingRotation(mill.Facing)*tap;
                 Span(p,socket,true,Selected(p));
             }
             VisibleTurbines=0;

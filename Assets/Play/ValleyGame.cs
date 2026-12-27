@@ -78,7 +78,7 @@ namespace Hills
             town=restore?.Town ?? fresh;
             heardMarket=town.MarketOpen ? town.Day : 0;
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
-            if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore)) : ValleySave.Load();
+            if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore),true) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Init(town);
             world.BeginAtmosphere();

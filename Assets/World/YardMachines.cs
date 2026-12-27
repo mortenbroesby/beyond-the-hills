@@ -295,8 +295,9 @@ namespace Hills
 
         void RunMachines(float dt)
         {
-            if(machinery.Count==0) return;
+            if(machinery.Count==0 && !town.District) return;
             town.ReadPowerState();
+            if(town.District) RunDistrict(dt);
             for(int i=0;i<machinery.Count;i++)
             {
                 var rig=machinery[i];

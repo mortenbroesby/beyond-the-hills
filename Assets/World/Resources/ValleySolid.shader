@@ -12,7 +12,7 @@ Shader "Valley/Solid" {
  float4 _Origin, _BuildPlane;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Lamps, _Hall, _Inn, _HallPlan, _Firelight;
+ float _GridLight, _Lamps, _Hall, _Inn, _HallPlan, _Firelight;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -80,7 +80,9 @@ Shader "Valley/Solid" {
     if(i.dye.a<.1) {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
-        c=lerp(daylight(pane),float3(1,.77,.37),.24+.76*_Lamps);
+        // An unwired building keeps the ambient dusk curve. Grid glass follows its own circuit.
+        float lightLevel=_GridLight==0 ? .24+.76*_Lamps : saturate(_GridLight);
+        c=lerp(daylight(pane),float3(1,.77,.37),lightLevel);
         if(_Inn>.5) {
             float3 honey=lerp(float3(1,.50,.08),float3(1,.95,.58),reflection);
             c=lerp(c,honey,.88+.12*_Lamps);

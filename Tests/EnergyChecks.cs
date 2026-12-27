@@ -78,8 +78,71 @@ static class EnergyChecks
         Check(t.LinkedCells(bank,-1,0)==0,"Never bridge split grids");
     }
 
+    static void RiverOnly()
+    {
+        var t=Town.ElectricVillage();
+        t.Turbines.Clear();
+        t.Machines.Clear();
+        var feeder=t.Sites.Find(s=>s.Feeder);
+        Check(t.MotorRunning(feeder),"River-only feeder drive");
+        var mill=t.Sites.Find(s=>s.Motor && !s.Feeder);
+        int index=t.Sites.IndexOf(mill);
+        for(int tick=0;tick<1200;tick++)
+        {
+            t.Tick(.05f);
+            var worker=t.Workers.Find(w=>w.SiteIndex==index && w.Task==Work.Processing && w.Timer>6);
+            if(worker==null) continue;
+            int before=worker.Timer;
+            t.Tick(.1f);
+            Check(t.MotorRunning(mill) && worker.Timer==before-2-worker.SawBoost,"River-only staffed speed");
+            return;
+        }
+        throw new Exception("No staffed cutting under river power");
+    }
+
+    static void DistrictChecks()
+    {
+        var t=new Town();
+        Check(!t.District,"No trial in ordinary play");
+        Site Add(Kind k,int x)
+        {
+            var s=new Site { Kind=k,X=x,Z=1,Complete=true };
+            t.RegisterSite(s);
+            return s;
+        }
+        var wheel=Add(Kind.Sawmill,0);
+        wheel.Suspended=true;
+        var home=Add(Kind.FamilyCottage,1);
+        t.Poles.Add(new Pole(0,0));
+        t.StartDistrict(wheel,Add(Kind.Windmill,2),Add(Kind.Bakery,3),Add(Kind.Warehouse,4));
+        t.DayTick=0;
+        var flow=t.PowerAt(0,0);
+        Check(flow.Generation==20 && t.ColdRunning && t.LampLit(0,0) && t.LampLit(1,1),"River supplies a calm night");
+        t.Poles.Clear();
+        for(int i=0;i<Town.PowerHour;i++) t.AllocatePower(true);
+        Check(!t.ColdRunning && !t.LampLit(0,0) && t.ChillTicks==Town.PowerHour,"Insulated hold during outage");
+        t.Poles.Add(new Pole(0,0));
+        for(int i=0;i<20;i++) t.ReadPowerState();
+        Check(t.ChillTicks==Town.PowerHour,"Read-only meters");
+        t.AllocatePower(true);
+        Check(t.ChillTicks>Town.PowerHour,"Refrigerate on reconnection");
+        var bank=new YardMachine { Kind=Machine.Battery,X=-1,Z=1,Charge=200 };
+        t.Machines.Add(bank);
+        t.SetBlackout(true);
+        t.AllocatePower(true);
+        Check(!t.HydroRunning && !t.ColdRunning && bank.Charge==200 && t.LightsOn==0 && t.StorageAt(0,0).Hours==0,"Open breaker isolates storage");
+        t.SetBlackout(false);
+        Check(t.ColdRunning && t.LightsOn==2,"Reclose breaker");
+        t.Machines.Clear();
+        t.SetRiver(false);
+        for(int i=0;i<3*Town.PowerHour;i++) t.AllocatePower(true);
+        Check(t.ChillTicks==0 && !t.ReleaseCatch(),"Expired fish unavailable");
+    }
+
     public static void Run()
     {
+        RiverOnly();
+        DistrictChecks();
         Blocks();
         Protect();
         var night=new Town { DayTick=0 };
