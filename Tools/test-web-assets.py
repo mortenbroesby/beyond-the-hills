@@ -11,6 +11,7 @@ with tempfile.TemporaryDirectory() as tmp:
     art.mkdir(parents=True)
     for name in ['manifest.webmanifest','troll.png','Build/Dusk.jpg','Build/DuskWide.jpg']:
         (web / name).write_bytes(b'preview')
+    (web/'Build/FjordLights.ogg').write_bytes(Path('Assets/Resources/FjordLights.ogg').read_bytes())
     for key, ext in [('DATA','data'),('CODE','wasm'),('LOADER','loader.js'),('FRAMEWORK','framework.js')]:
         (web / ('Build/Web.'+ext)).write_bytes(b'window.createUnityInstance=async()=>{}')
         template = template.replace('{{{ '+key+'_FILENAME }}}','Web.'+ext)
@@ -42,6 +43,10 @@ with tempfile.TemporaryDirectory() as tmp:
     (aa/'WebGL'/bundle).unlink()
     assert pack().returncode, 'Accepted a missing bundle'
     (aa/'WebGL'/bundle).write_bytes(b'resident')
+    song = web/'Build/FjordLights.ogg'
+    song.rename(song.with_suffix('.missing'))
+    assert pack().returncode, 'Accepted a missing opening score'
+    song.with_suffix('.missing').rename(song)
     (web/'Build/Web.data').write_bytes(os.urandom(55_000_001))
     oversized = pack()
     assert oversized.returncode and 'budget' in oversized.stderr, oversized.stderr
@@ -50,6 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode == 0, result.stderr
     with zipfile.ZipFile(root/'valley.zip') as archive:
         assert sheet in archive.namelist() and 'Build/Art/stale.png' not in archive.namelist()
+        assert any(p.endswith('/FjordLights.ogg') for p in archive.namelist())
         worker = archive.read('valley-cache.js')
         assert bundle.encode() in worker and b'stale.bundle' not in worker
         assert any(path.endswith('/aa/WebGL/'+bundle) for path in archive.namelist())

@@ -55,8 +55,10 @@ def package(number, sha, output):
 
     files = {}
     sizes = {}
-    for name in ['Web.data','Web.wasm','Web.loader.js','Web.framework.js','Dusk.jpg','DuskWide.jpg']:
+    for name in ['Web.data','Web.wasm','Web.loader.js','Web.framework.js','Dusk.jpg','DuskWide.jpg','FjordLights.ogg']:
         path = Path('Build') / name
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            sys.exit('Missing web input: '+name)
         raw = path.read_bytes()
         dest = 'Build/' + hashlib.sha256(raw).hexdigest() + '/' + name
         if str(path) + '"' not in html:

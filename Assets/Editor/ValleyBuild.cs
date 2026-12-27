@@ -89,6 +89,7 @@ public static class ValleyBuild
 
     static void AddWebArtwork(string path)
     {
+        File.Copy("Assets/Resources/FjordLights.ogg",Path.Combine(path,"Build","FjordLights.ogg"),true);
         foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
             File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
         // Keep artwork URLs stable across game versions. Only the small WebGL

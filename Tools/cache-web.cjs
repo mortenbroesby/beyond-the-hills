@@ -35,9 +35,55 @@ const server=http.createServer((req,res)=>{
   res.end(fs.readFileSync(site+'/'+path))
 })
 
+async function checkMusic(base,policy){
+  const allowed=policy==='no-user-gesture-required'
+  const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy='+policy]})
+  try{
+    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true})
+    page.setDefaultTimeout(30000)
+    // Keep Unity out of the picture until the HTML opening has proved it can play.
+    await page.route('**/Web.loader.js*',route=>route.fulfill({contentType:'application/javascript',body:'window.createUnityInstance=()=>new Promise(()=>{})'}))
+    await page.goto(base,{waitUntil:'domcontentloaded'})
+    const control=page.locator('#music')
+    if(!allowed){
+      await page.waitForTimeout(500)
+      assert(await page.locator('audio').evaluate(a=>a.paused))
+      await control.tap()
+    }
+    await page.waitForFunction(()=>document.querySelector('audio').currentTime>.15)
+    assert(await page.locator('#welcome').isVisible())
+    assert.equal(await control.innerText(),'Mute music')
+    await page.locator('#welcome [data-view="guide"]').click()
+    await page.locator('#guide [data-view="welcome"]').click()
+    assert(await page.locator('audio').evaluate(a=>!a.paused))
+    for(const [width,height] of [[390,844],[844,390],[1280,720]]){
+      await page.setViewportSize({width,height})
+      assert(await control.evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight))
+      if(process.env.MUSIC_CAPTURES) await page.screenshot({path:process.env.MUSIC_CAPTURES+'/'+width+'.png'})
+    }
+    await control.click()
+    assert(await page.locator('audio').evaluate(a=>a.paused))
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.waitForTimeout(250)
+    assert(await page.locator('audio').evaluate(a=>a.paused))
+    assert.equal(await page.evaluate(()=>document.querySelector('canvas').valleyTakeMusic(true)),-1)
+    await page.reload({waitUntil:'domcontentloaded'})
+    await control.click()
+    await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
+    assert.equal(await page.evaluate(()=>document.querySelector('canvas').valleyTakeMusic(false)),1)
+    await page.evaluate(()=>document.querySelector('canvas').valleyFadeMusic(.5))
+    assert.equal(await page.locator('audio').evaluate(a=>a.volume),.5)
+    await page.evaluate(()=>document.querySelector('canvas').valleyFadeMusic(0))
+    assert(await page.locator('audio').evaluate(a=>a.paused))
+    console.log('Opening music passed',policy)
+  }finally{await browser.close()}
+}
+
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   const base='http://127.0.0.1:'+server.address().port+'/game/'
+  await checkMusic(base,'no-user-gesture-required')
+  await checkMusic(base,'document-user-activation-required')
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage()

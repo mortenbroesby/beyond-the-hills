@@ -322,6 +322,9 @@ namespace Hills
         {
             value=!value;
             PlayerPrefs.SetInt(key,value?1:0);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(key==MusicKey) ValleyRememberMusic(value ? 1 : 0);
+#endif
             PlayerPrefs.Save();
         }
 
