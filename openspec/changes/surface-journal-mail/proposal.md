@@ -24,3 +24,5 @@ Owner follow-up: swap the role and Map slots while keeping the book in place.
 Adopt the owner's selected single-page Hybrid Fjord concept. Bring live correspondence to the first page with portraits and sealed unread mail, and make the tab strip usable for actual activities.
 
 Refine the approved journal to remove visible panel seams and scenery showing through the bound tabs.
+
+Shorten the illustrated tabs slightly while preserving their full targets.

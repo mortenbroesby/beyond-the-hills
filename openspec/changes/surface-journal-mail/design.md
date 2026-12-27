@@ -19,3 +19,5 @@ Size the parchment to the available safe area. Reuse the game's list gestures fo
 Use continuous opaque backing for the cover, sheet and side tabs under the illustrations. Avoid stretching sliced borders over the title and page. Preserve decision 27 controls and all existing navigation.
 
 Keep the journal opaque from its first frame. Retain the short translation and reduced motion preference without changing other panels.
+
+Inset the visual leaves vertically by about six percent at each end. Keep the existing centres, width and interaction geometry.
