@@ -135,12 +135,14 @@ namespace Hills
             else
             {
                 int ripe=hut.Patches.FindAll(p=>p.Ripe).Count;
-                Label(x,y+94,316,46,$"{hut.Patches.Count}/{Town.PatchLimit} bushes · {ripe} ripe · Range 4\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
+                int pending=hut.Patches.FindAll(p=>p.Pending).Count;
+                Label(x,y+94,316,46,$"{hut.Patches.Count-pending} bushes · {pending} planned · {ripe} ripe\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
+                SiteButton(MapCommand.Bushes,x,y+200,110,"Paint bushes",false,!hut.Suspended,15);
             }
             if(!hut.Suspended) StaffPicker(x,y,fishing?"Change fisherman":"Change forager");
             if(fishing) SiteButton(MapCommand.Priority,x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
-            SiteButton(MapCommand.Suspend,x+(fishing?114:0),y+200,fishing?98:155,hut.Suspended?"Resume":"Suspend",size:16);
-            SiteButton(MapCommand.Remove,x+(fishing?216:161),y+200,fishing?100:155,"Demolish",size:16);
+            SiteButton(MapCommand.Suspend,x+114,y+200,98,hut.Suspended?"Resume":"Suspend",size:16);
+            SiteButton(MapCommand.Remove,x+216,y+200,100,"Demolish",size:16);
         }
 
         int furnitureTarget;

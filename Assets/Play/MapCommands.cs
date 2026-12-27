@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
             Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -99,6 +99,7 @@ namespace Hills
                     editingField=true;
                     if(s.Extended) FrameField(s);
                     break;
+                case MapCommand.Bushes:
                 case MapCommand.Wheat: BeginPaint(s,false); break;
                 case MapCommand.Barley: BeginPaint(s,true); break;
                 case MapCommand.Planting:

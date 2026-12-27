@@ -82,16 +82,18 @@ namespace Hills
                     var cell=new Vector2Int(p.X,p.Z);
                     occupied.Add(cell);
                     int stage=p.Ripe ? 2 : p.Age<BerryPatch.Ripen/2 ? 0 : 1;
-                    if(!berryStages[stage]) berryStages[stage]=Keep(new BuildingModel().BerryBush(stage));
+                    if(p.Pending && !stake) stake=Keep(new BuildingModel().FieldStake());
+                    if(!p.Pending && !berryStages[stage]) berryStages[stage]=Keep(new BuildingModel().BerryBush(stage));
+                    var mesh=p.Pending ? stake : berryStages[stage];
                     if(!bushes.TryGetValue(cell,out var plant))
                     {
                         var root=Root("Berry patch",p.X,p.Z);
-                        plant=Draw("Lingonberries",berryStages[stage],solidSurface,root).GetComponent<MeshFilter>();
+                        plant=Draw("Lingonberries",mesh,solidSurface,root).GetComponent<MeshFilter>();
                         bushes.Add(cell,plant);
                         roadChanged=true;
                     }
-                    if(plant.sharedMesh!=berryStages[stage]) plant.sharedMesh=berryStages[stage];
-                    plant.transform.localScale=Vector3.one*(stage==0 ? Lerp(.36f,.98f,p.Age*2f/BerryPatch.Ripen) : 1);
+                    if(plant.sharedMesh!=mesh) plant.sharedMesh=mesh;
+                    plant.transform.localScale=Vector3.one*(!p.Pending && stage==0 ? Lerp(.36f,.98f,p.Age*2f/BerryPatch.Ripen) : 1);
                 }
             }
             if(occupied.Count==bushes.Count) return;
