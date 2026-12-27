@@ -1074,6 +1074,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 556:
                     for(int n=0;n<5000 && town.Available(Good.Grain)<8;n++) town.Tick(.05f);
+                    world.CheckFurrows(1);
                     if(town.Available(Good.Grain)!=8 || town.GrainSeeds!=8 || !town.ClearField(1))
                         throw new Exception("Finish field round and release");
                     Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");

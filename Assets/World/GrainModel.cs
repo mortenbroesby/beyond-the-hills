@@ -40,7 +40,7 @@ namespace Hills
                 (basePoint+.8f*d,.021f,Silk), (tip,.001f,Silk));
         }
 
-        internal static Mesh Crop(int stage)
+        internal static Mesh Crop(int stage,bool raised=false)
         {
             var m=new GrainModel();
             var up=Vector3.up;
@@ -54,7 +54,9 @@ namespace Hills
                 var top=root+up*height+outward*.026f;
                 var middle=Vector3.Lerp(root,top,.54f);
                 Color stalk=ripe ? Straw : Leaf;
-                m.Stem(4,(root,.014f,stalk*.57f),(middle,.012f,stalk),(top,young ? .001f : .009f,ripe ? Honey : Lime));
+                // Outer stalks in a clump reach down the shoulder of a raised bed.
+                var basePoint=raised ? root-up*.24f : root;
+                m.Stem(4,(basePoint,.014f,stalk*.57f),(middle,.012f,stalk),(top,young ? .001f : .009f,ripe ? Honey : Lime));
                 for(int side=-1;side<=1;side+=2)
                 {
                     var start=Vector3.Lerp(root,top,young ? .13f : .38f+side*.14f);
