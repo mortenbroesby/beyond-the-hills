@@ -1,3 +1,4 @@
 - [ ] 1. Test and replace research progress, catalog, validation and mayor decisions.
 - [ ] 2. Connect Book, building and improvement routes, staffing and purchase feedback.
 - [ ] 3. Update decision 15, player guidance, balance tools and proofs. Verify simulation, mobile and desktop.
+- [ ] 4. Verify three staffed positions, independent travel, release and restore.

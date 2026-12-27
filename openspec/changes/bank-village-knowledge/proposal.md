@@ -14,3 +14,5 @@ Replace topic progress with banked Knowledge Points. Offer explicit purchases fr
 ## Impact
 
 Simulation, planning, same-build checkpoints, catalog, interface, guidance, player proofs and balance checks. No migration or new resource drops.
+
+Allow up to three scholars at the House of Learning. Each attended shift contributes independently.

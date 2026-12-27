@@ -18,3 +18,7 @@ The village SHALL retain scholar work as fungible points and only spend it on au
 #### Scenario: Delegation
 - **WHEN** the mayor directs village growth
 - **THEN** the village can earn and spend for practical needs without player input while optional baking, framing and regional choices remain manual
+
+#### Scenario: Three scholars
+- **WHEN** up to three villagers reach school
+- **THEN** each contributes per tick, a fourth is refused and releasing one retains the other workers and all earnings

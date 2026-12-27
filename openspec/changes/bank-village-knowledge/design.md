@@ -7,3 +7,5 @@ Keep the existing Book entry points and hybrid controls. Replace tree, queue and
 ## Risks
 
 Guard against accidental spending during browsing, stale actions, and a mayor overriding player control. Exercise interruptions, depleted balances, production, travel and recovery. Update obsolete fixtures and generated data at source.
+
+Derive staff from worker tasks and count each arrival separately. Allow a player to staff or release one person without resetting other shifts. Pause automatic staffing on manual intervention. Limit automatic assignments to preserve other jobs.
