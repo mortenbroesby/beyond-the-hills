@@ -1509,6 +1509,76 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckLongCast(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            switch(step)
+            {
+                case 3:
+                    GuestAction("Actions");
+                    GuestAction("Gather");
+                    GuestAction("Fish");
+                    for(int i=0;i<600 && !town.ReelReady;i++) Advance(.05f);
+                    Shot("Cast");
+                    break;
+                case 4:
+                    GuestAction("Long cast");
+                    Advance(1);
+                    if(!town.FightingFish || !Save()) throw new Exception("Fish on");
+                    Shot("Fight");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    if(!town.FightingFish) throw new Exception("Restore fish");
+                    for(int i=0;i<80 && !town.RunningFish;i++) Advance(.05f);
+                    GuestAction("Ease");
+                    toast="";
+                    Shot("Run");
+                    break;
+                case 6:
+                    for(int i=0;i<480 && town.FightingFish;i++)
+                    {
+                        if(town.Pulling && (town.RunningFish || town.Tension>78)) GuestAction("Ease");
+                        else if(!town.Pulling && !town.RunningFish && town.Tension<45) GuestAction("Pull");
+                        Advance(.05f);
+                    }
+                    if(town.LastLength==0 || !Save()) throw new Exception("Land the fish");
+                    Shot("Landed");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    GuestAction("Journal");
+                    Shot("Journal");
+                    break;
+                case 8:
+                    GuestAction("Fish log");
+                    Shot("Records");
+                    break;
+                case 9:
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    CheckDock();
+                    break;
+                case 10:
+                    var village=Town.InhabitedVillage(9,Difficulty.Easy,false);
+                    if(!village.TakeControl(village.Player)) throw new Exception("Fish as Runa");
+                    StartValley(null,village);
+                    if(!town.FishFromShore()) throw new Exception("Find village shore");
+                    for(int i=0;i<600 && !town.ReelReady;i++) Advance(.05f);
+                    GuestAction("Long cast");
+                    Advance(.6f);
+                    Shot("VillageLine");
+                    break;
+                case 11:
+                    Advance(6);
+                    if(town.FightingFish || town.LastLength!=0 || town.Workers[town.Player].Catch)
+                        throw new Exception("No reward for a broken line");
+                    Shot("Lost");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckReeling(int step)
         {
             if(step<=2) return CheckMeadow(step);

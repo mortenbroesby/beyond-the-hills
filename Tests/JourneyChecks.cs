@@ -16,6 +16,58 @@ static class JourneyChecks
         return t;
     }
 
+    static void Angling()
+    {
+        Town Cast(int hour,bool fly,bool rain,bool village=false,bool accurate=true)
+        {
+            var t=village ? Town.InhabitedVillage(9,Difficulty.Normal,true) : Town.NewJourney(9);
+            if(village) Check(t.TakeControl(t.Player),"play fisher");
+            if(rain) t.Tick(Town.DaySeconds);
+            t.DayTick=(hour-3)*200;
+            if(fly)
+            {
+                var falls=t.SecretAt(Secret.Falls);
+                Check(t.MoveTo(falls.X,falls.Z+1)=="","visit falls for the fly");
+                t.Tick(18);
+                Check(t.Discover(Secret.Falls) && t.MoveTo(0,1)=="","tie fly");
+                t.Tick(18);
+            }
+            Check(t.FishFromShore(),"walk to long cast");
+            for(int i=0;i<500 && (!t.Reeling || accurate && t.FloatPosition!=t.ReelTarget);i++) t.Tick(.05f);
+            Check(t.LongCast() && !t.LongCast() && !t.Reel(),"hook once");
+            return t;
+        }
+        foreach(var t in new[]{Cast(6,false,false),Cast(18,false,false),Cast(12,true,true),Cast(9,false,false,true)})
+        {
+            var hook=t.Hook;
+            Check(hook==(t.FoundedVillage ? FishKind.Perch : t.SilverFly ? FishKind.SilverTrout :
+                t.Hour<8 ? FishKind.Trout : FishKind.Pike),"seasonal fish "+hook);
+            var held=Restore(t);
+            Check(SettlementCheckpoint.Accepts(held,false) && held.Hook==hook,"restore line");
+            held.Tension=100;
+            Check(!SettlementCheckpoint.Accepts(held,false),"invalid line");
+            held=Restore(t);
+            held.Tick(5);
+            Check(!held.FightingFish && held.PersonalFish==0 && held.Workers[held.Player].FishingSkill==0,"line snapped");
+            held=Restore(t);
+            held.Pulling=false;
+            held.Tick(5);
+            Check(!held.Reeling && held.LastLength==0 && !held.Workers[held.Player].Catch,"slack");
+            for(int i=0;i<480 && t.FightingFish;i++)
+            {
+                if(t.RunningFish || t.Tension>78) t.Pulling=false;
+                else if(t.Tension<45) t.Pulling=true;
+                t.Tick(.05f);
+            }
+            Check(t.LastFish==hook && t.LastLength>0 && t.Workers[t.Player].FishingSkill==1 &&
+                (t.SoloJourney ? t.PersonalFish==1 : t.Workers[t.Player].Catch),"land "+hook);
+            var saved=Restore(t);
+            Check(saved.FishRecords[(int)hook-1]==t.LastLength && SettlementCheckpoint.Accepts(saved,false),"personal record");
+        }
+        var stop=Cast(18,true,false,accurate:false);
+        Check(stop.Hook==FishKind.Perch && stop.StopFishing() && stop.ValidReel() && stop.LastLength==0,"short cast and cancel");
+    }
+
     static void Market()
     {
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
@@ -364,6 +416,7 @@ static class JourneyChecks
     internal static void Run()
     {
         SoloTrails();
+        Angling();
         Market();
         SevenPlaces();
         SmithOrders();

@@ -226,6 +226,17 @@ namespace Hills
             return Join("Rod and float");
         }
 
+        internal Mesh FishingWake()
+        {
+            Vector3 Point(float a) => new Vector3(Cos(a),0,Sin(a));
+            for(int i=0;i<32;i++)
+            {
+                if(i%8==0) continue;
+                Beam(Point(i*PI/16),Point((i+1)*PI/16),.034f,Dye(0xc0ebe1));
+            }
+            return Join("Broken fishing ripple");
+        }
+
         internal Mesh Trout()
         {
             // Cross sections run from the snout to the narrow root of the tail.
@@ -546,8 +557,40 @@ namespace Hills
 
         partial void CountResidentPose();
 
+        Transform swimmingFish,castWake;
+        void ShowFishing(bool reduced)
+        {
+            bool visible=town.Reeling && layout==null;
+            if(swimmingFish)
+            {
+                swimmingFish.gameObject.SetActive(visible);
+                castWake.gameObject.SetActive(visible);
+            }
+            if(!visible) return;
+            if(!swimmingFish)
+            {
+                swimmingFish=Draw("Rising fish",trout,solidSurface).transform;
+                castWake=Draw("Cast",Keep(new BuildingModel().FishingWake()),solidSurface).transform;
+            }
+            var w=town.Workers[town.Controlled];
+            bool ocean=town.SeaDistance(w.PickupX,w.PickupZ)==1;
+            var outward=ocean ? Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+            var across=Vector3.Cross(outward,Vector3.up);
+            float seconds=reduced ? 0 : (town.LineTicks+town.ReelTicks)/20f;
+            float phase=seconds*(town.RunningFish ? 5 : 2.4f);
+            float distance=town.FightingFish ? .9f+town.LineOut*.012f : 1.14f;
+            if(!ocean) distance=Min(distance,Abs(town.RiverX(w.PickupZ)-w.X));
+            var water=Ground(w.X,w.Z)+outward*distance+across*(Sin(phase)*.31f);
+            water.y=Height(water.x,-water.z)+.018f;
+            swimmingFish.position=water;
+            swimmingFish.rotation=Quaternion.LookRotation(outward)*Quaternion.Euler(0,Cos(phase)<0 ? 0 : 180,0);
+            castWake.position=water;
+            castWake.localScale=Vector3.one*(.19f+.24f*Repeat(seconds,1));
+        }
+
         void Animate(float delta,bool reduced)
         {
+            ShowFishing(reduced);
             FieldGesture(delta,reduced);
             if(walkers.Count!=town.Workers.Count) AddFigures();
             // Project the feet once per walker. Pad both edges for height, stride and tools.

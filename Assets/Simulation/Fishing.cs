@@ -72,7 +72,7 @@ namespace Hills
 
         public bool Reel()
         {
-            if(!Reeling || ReelAttempt!=0) return false;
+            if(FightingFish || !Reeling || ReelAttempt!=0) return false;
             if(!ReelReady) { ReelAttempt=-1; return false; }
             ReelAttempt=1;
             var w=Workers[Controlled];
@@ -81,9 +81,9 @@ namespace Hills
             return true;
         }
 
-        public bool ValidReel() => ReelTicks==0 ? ReelAttempt==0 :
+        public bool ValidReel() => ValidLine() && (ReelTicks==0 ? ReelAttempt==0 :
             ReelTicks>0 && ReelTicks<160 && ReelAttempt>=-1 && ReelAttempt<=1 &&
-            (GuidingHero || HelpingVillage) && ShoreCast && Workers[Adventurer].Timer<=160-ReelTicks;
+            (GuidingHero || HelpingVillage) && ShoreCast && Workers[Adventurer].Timer<=160-ReelTicks);
 
         public bool FishFromShore()
         {
@@ -106,6 +106,7 @@ namespace Hills
             var w=Workers[Controlled];
             Independent=false;
             ReelTicks=ReelAttempt=0;
+            ClearLine();
             HelpingVillage=false;
             w.Timer=0;
             BeginManual(w);
@@ -145,7 +146,11 @@ namespace Hills
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
             // Keep the pass clock across view changes. Only the player guiding Runa can pull.
             bool personal=w.SiteIndex==-1 && w.Adventurer;
-            if(personal && ++ReelTicks%ReelPass==0) ReelAttempt=0;
+            if(personal && FightingFish)
+            {
+                if(!FightTick(w)) return;
+            }
+            else if(personal && ++ReelTicks%ReelPass==0) ReelAttempt=0;
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
             if(personal) ReelTicks=ReelAttempt=0;
