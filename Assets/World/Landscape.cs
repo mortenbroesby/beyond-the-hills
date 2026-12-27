@@ -99,6 +99,7 @@ namespace Hills
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
             fog.SetVector("_Origin",centre);
+            weatherSurface.SetVector("_Origin",centre);
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
             seenRevision=-1;
@@ -144,6 +145,7 @@ namespace Hills
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             weatherSurface=Keep(new Material(Resources.Load<Shader>("Weather")) {renderQueue=3990});
+            weatherSurface.mainTexture=knowledge;
             precipitation=Draw("Precipitation",mesh,weatherSurface);
         }
 
@@ -339,6 +341,55 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        public void CheckRainCoverage()
+        {
+            CheckPrecipitation(true);
+            var previous=View.targetTexture;
+            var active=RenderTexture.active;
+            int w=View.pixelWidth,h=View.pixelHeight;
+            var target=RenderTexture.GetTemporary(w,h,24);
+            var pixels=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            Color32[] Capture(bool rain)
+            {
+                precipitation.enabled=rain;
+                View.Render();
+                RenderTexture.active=target;
+                pixels.ReadPixels(new Rect(0,0,w,h),0,0);
+                return pixels.GetPixels32();
+            }
+            try
+            {
+                View.targetTexture=target;
+                var dry=Capture(false);
+                var wet=Capture(true);
+                // Reapply the original discovery cutoff to isolate drops in the mist.
+                weatherSurface.SetInt("_DiscoveryMask",2);
+                var clipped=Capture(true);
+                int land=0,mist=0,distance=0;
+                for(int i=0;i<dry.Length;i++)
+                {
+                    if(dry[i].r==0 && dry[i].g==0 && dry[i].b==0)
+                    {
+                        distance++;
+                        if(wet[i].b>4) throw new System.Exception("Rain over black distance");
+                    }
+                    if(clipped[i].b>dry[i].b+4) land++;
+                    if(wet[i].b>clipped[i].b+4) mist++;
+                }
+                if(land<5 || mist<5 || distance<100)
+                    throw new System.Exception($"Rain coverage: {land} land, {mist} mist, {distance} black");
+            }
+            finally
+            {
+                weatherSurface.SetInt("_DiscoveryMask",0);
+                precipitation.enabled=true;
+                View.targetTexture=previous;
+                RenderTexture.active=active;
+                RenderTexture.ReleaseTemporary(target);
+                Destroy(pixels);
+            }
+        }
+
         public void CheckPrecipitation(bool expected)
         {
             if(precipitation.enabled!=expected) throw new System.Exception("Precipitation motion");
@@ -372,7 +423,9 @@ namespace Hills
             precipitation.enabled=wet && !reduced;
             if(precipitation.enabled)
             {
-                weatherSurface.SetFloat("_Snow",town.WeatherToday==Weather.Snow ? 1 : 0);
+                bool snow=town.WeatherToday==Weather.Snow;
+                weatherSurface.SetInt("_DiscoveryMask",snow ? 2 : 0);
+                weatherSurface.SetFloat("_Snow",snow ? 1 : 0);
                 weatherSurface.SetFloat("_Clock",clock);
             }
             solidSurface.SetFloat("_Lamps",Clamp01(night*1.6f+.42f*sunset));

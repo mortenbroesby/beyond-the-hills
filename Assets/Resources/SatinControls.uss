@@ -1,6 +1,6 @@
 /* Opt a dialog into the menu finish with satin. Art is at 2x.
    Slice the edges so narrow footer actions and full rows share the same corners. */
-.dialog.satin, .mail-frame {
+.dialog.satin, .mail-frame, .game-frame {
     background-image: url("SatinFrame.png");
     background-color: transparent;
     border-width: 0;
@@ -13,7 +13,8 @@
 }
 .satin .heading { color: #ffedc5; text-shadow: 0 2px 2px #071320; }
 .satin .group .caption { color: #f5ce8b; }
-.satin .face.secondary, .satin .face.primary, .mail-plate {
+.satin .face.secondary, .satin .face.primary, .mail-plate,
+.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
     background-color: transparent;
     background-image: url("SatinMidnight.png");
     border-radius: 0;
@@ -26,7 +27,7 @@
     padding-bottom: 4px;
 }
 .satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
-.satin .face.primary, .mail-plate.honey { background-image: url("SatinHoney.png"); }
+.satin .face.primary, .mail-plate.honey, .game-plate.honey, .site-action.primary { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }
@@ -71,3 +72,23 @@
     background-color: #28465b;
 }
 .satin .face.close:active { background-color: #081b2a; }
+
+/* Compact HUD art keeps the corners outside the icon and caption. */
+.game-frame.compact { -unity-slice-scale: 0.32px; }
+.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
+    -unity-slice-scale: 0.39px;
+    padding-bottom: 0;
+}
+.game-plate.quiet { background-image: url("SatinQuiet.png"); }
+.site-action.primary { color: #3e2d17; }
+.site-action.secondary:disabled, .site-action.primary:disabled { opacity: 0.55; }
+.site-action.secondary:hover { color: #ffdea1; }
+.map-hud .hud-key:hover > Label, .map-hud .hud-key:focus > Label { color: #ffdea1; }
+.map-hud .hud-key:focus, .site-action:focus {
+    border-width: 2px;
+    border-radius: 14px;
+    border-color: #ffe3a2;
+}
+.game-plate.held, .map-hud .hud-key:active, .site-action:active {
+    -unity-background-image-tint-color: #dbdbdb;
+}

@@ -193,7 +193,7 @@ namespace Hills
             if(!playing) PaintOpening(new Rect(0,0,Screen.width/unit,Screen.height/unit),dialogRoot);
             Part(dialogRoot,"shade").StretchToParentSize();
             var body=Part(dialogRoot,"dialog");
-            if(settings) body.AddToClassList("satin");
+            if(settings || playing) body.AddToClassList("satin");
             body.style.width=width;
             body.style.height=height;
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
@@ -208,7 +208,7 @@ namespace Hills
             else title.style.top=17;
             var close=Face(body,"Close",Back);
             close.AddToClassList("close");
-            if(settings)
+            if(settings || playing)
             {
                 close.generateVisualContent+=context=>
                 {

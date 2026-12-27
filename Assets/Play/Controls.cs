@@ -67,7 +67,7 @@ namespace Hills
         {
             var hit=new Rect(x,y,48,48);
             bool hot=hit.Contains(pointer);
-            Outline(hit,hot ? Moss : Pine,hot ? Gold : Line,24);
+            Outline(hit,hot ? Moss : Surface,hot ? Gold : Brass,24,2);
             Emblem(x+7,y+7,34,14);
             if(!ActionAt(hit,"Settings")) return false;
             Settings();
@@ -87,7 +87,7 @@ namespace Hills
         }
 
         void ToolFace(Rect r,bool hot,bool selected=false) =>
-            Outline(r,selected ? Selected : hot ? Moss : Pine,selected || hot ? Gold : Line);
+            ActionPlate(r,hot,quiet:!selected);
 
         bool Command(float x,float y,int tile,string title,PlotKind? work=null)
         {
