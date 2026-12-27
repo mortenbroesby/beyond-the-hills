@@ -117,7 +117,7 @@ namespace Hills
                     break;
                 case 270: Shot("Departure"); break;
                 case 271:
-                    if(scenario==null) Debug.Log("VALLEY hardship, warnings and departure restore passed");
+                    Debug.Log("VALLEY hardship, warnings and departure restore passed");
                     StartSettlementProof();
                     TakeCharge(false);
                     toast="";

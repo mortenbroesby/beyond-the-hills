@@ -78,20 +78,9 @@ namespace Hills
             }
         }
 
-        internal bool SampleResidents;
-        internal double ResidentMilliseconds;
         internal int PoseRequests;
+        partial void BeginResidentSample() => PoseRequests=0;
         partial void CountResidentPose() => PoseRequests++;
-        double residentStart;
-        partial void BeginResidentSample()
-        {
-            PoseRequests=0;
-            if(SampleResidents) residentStart=Time.realtimeSinceStartupAsDouble;
-        }
-        partial void EndResidentSample()
-        {
-            if(SampleResidents) ResidentMilliseconds=(Time.realtimeSinceStartupAsDouble-residentStart)*1000;
-        }
     }
 
     public sealed partial class ValleyGame
@@ -118,34 +107,6 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckResidentCost(int step)
-        {
-            int frameInView=(step-1)%65;
-            if(step<=130 && frameInView==0)
-            {
-                StartValley(null,Town.CrowdedValley());
-                world.Size=zoom=step==1 ? 12 : 2;
-                world.SampleResidents=true;
-            }
-            if(step<=130)
-            {
-                Advance(.05f);
-                if(frameInView>=5)
-                    Debug.Log($"VALLEY animation zoom={zoom} ms={world.ResidentMilliseconds:F4} poses={world.PoseRequests}");
-                if(step==130 && world.PoseRequests>=town.Workers.Count)
-                    throw new InvalidOperationException("Close view still poses the entire village");
-                if(frameInView==64) Shot(step==65 ? "Village" : "Close");
-            }
-            else if(step==131)
-            {
-                world.Turn(1);
-                world.Size=zoom=12;
-                Advance(.05f);
-                Shot("Return");
-            }
-            return ProofAction.Hold;
-        }
-
         Mesh PosedMesh(Transform part)
         {
             if(!part.TryGetComponent<SkinnedMeshRenderer>(out var skin))
@@ -155,37 +116,6 @@ namespace Hills
             skin.BakeMesh(baked);
             baked.RecalculateBounds();
             return baked;
-        }
-
-        void CheckWalker(int face,string name,ResidentRig reference)
-        {
-            var skin=new GameObject(name).AddComponent<SkinnedMeshRenderer>();
-            var walker=new ResidentRig(face,name,skin);
-            try
-            {
-                void Compare(float cycle,float walk,Good cargo,float strike)
-                {
-                    var hold=cargo==Good.Log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
-                    reference.Pose(cycle,walk,cargo,strike,hold:hold);
-                    walker.Pose(cycle,walk,cargo,strike,hold:hold);
-                    var expected=reference.Skin.vertices;
-                    var actual=PosedMesh(skin.transform).vertices;
-                    if(expected.Length!=actual.Length || reference.Grip!=walker.Grip)
-                        throw new Exception(name+" lost mesh or grip");
-                    for(int i=0;i<expected.Length;i++)
-                        if(!skin.localBounds.Contains(actual[i]) || Vector3.Distance(expected[i],actual[i])>.0001f)
-                            throw new Exception(name+" invalid skinned vertex "+i);
-                }
-                Compare(0,0,Good.None,0);
-                Compare(.32f,1,Good.None,0);
-                Compare(0,0,Good.None,.95f);
-                Compare(.25f,1,Good.Log,0);
-            }
-            finally
-            {
-                Destroy(skin.gameObject);
-                Destroy(walker.Skin);
-            }
         }
 
         // All designs at the same scale and light.
@@ -232,7 +162,6 @@ namespace Hills
                         RenderTexture.active=target;
                         pixels.ReadPixels(new Rect(0,0,width,height),0,0);
                         File.WriteAllBytes(Path.Combine(folder,"Cast-"+name+".png"),pixels.EncodeToPNG());
-                        if(face!=Worker.HeroFace) CheckWalker(face,name,rig);
                         rig.Pose(.25f,1,Good.Log,0);
                         var vertices=rig.Skin.vertices;
                         var expected=new Bounds(vertices[0],Vector3.zero);

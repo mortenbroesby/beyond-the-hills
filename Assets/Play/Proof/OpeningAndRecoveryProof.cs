@@ -142,6 +142,15 @@ namespace Hills
                     if(saved==null || town.Villagers!=32 || !town.ValidHomes()) throw new Exception("Missing test save");
                     break;
                 case 5: Shot("CrowdMorning"); break;
+                case 6:
+                    float previousSize=world.Size;
+                    world.Size=2;
+                    world.Refresh(0);
+                    if(world.PoseRequests>=town.Workers.Count)
+                        throw new Exception("Close view still poses the entire village");
+                    world.Size=previousSize;
+                    world.Refresh(0);
+                    break;
                 case 45: Open(Panel.People); break;
                 case 47: Shot("CrowdPeople"); break;
                 case 49: Map(); break;
