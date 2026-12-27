@@ -17,3 +17,5 @@ Follow decisions 04 and 27. Use original artwork from the selected concept for t
 Size the parchment to the available safe area. Reuse the game's list gestures for touch and wheel scrolling when needed. Preserve the tab strip, count and return controls while scrolling and make drags distinct from taps. Keep the book, parchment and portraits legible in portrait and short landscape.
 
 Use continuous opaque backing for the cover, sheet and side tabs under the illustrations. Avoid stretching sliced borders over the title and page. Preserve decision 27 controls and all existing navigation.
+
+Keep the journal opaque from its first frame. Retain the short translation and reduced motion preference without changing other panels.

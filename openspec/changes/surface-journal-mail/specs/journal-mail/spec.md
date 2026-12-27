@@ -46,3 +46,4 @@ River Meadow SHALL present new letters without requiring an activity or interrup
 - **WHEN** the player opens Letters and switches tabs over contrasting scenery at phone and desktop sizes
 - **THEN** the title has a quiet midnight ground and the parchment has no internal slice seams
 - **AND** the world cannot show through selected or unselected tabs and each stays visually connected to the book
+- **AND** the journal is opaque even while opening with motion enabled
