@@ -78,6 +78,28 @@ static class EnergyChecks
         Check(t.LinkedCells(bank,-1,0)==0,"Never bridge split grids");
     }
 
+    static void RiverOnly()
+    {
+        var t=Town.ElectricVillage();
+        t.Turbines.Clear();
+        t.Machines.Clear();
+        var feeder=t.Sites.Find(s=>s.Feeder);
+        Check(t.MotorRunning(feeder),"River-only feeder drive");
+        var mill=t.Sites.Find(s=>s.Motor && !s.Feeder);
+        int index=t.Sites.IndexOf(mill);
+        for(int tick=0;tick<1200;tick++)
+        {
+            t.Tick(.05f);
+            var worker=t.Workers.Find(w=>w.SiteIndex==index && w.Task==Work.Processing && w.Timer>6);
+            if(worker==null) continue;
+            int before=worker.Timer;
+            t.Tick(.1f);
+            Check(t.MotorRunning(mill) && worker.Timer==before-2-worker.SawBoost,"River-only staffed speed");
+            return;
+        }
+        throw new Exception("No staffed cutting under river power");
+    }
+
     static void DistrictChecks()
     {
         var t=new Town();
@@ -119,6 +141,7 @@ static class EnergyChecks
 
     public static void Run()
     {
+        RiverOnly();
         DistrictChecks();
         Blocks();
         Protect();

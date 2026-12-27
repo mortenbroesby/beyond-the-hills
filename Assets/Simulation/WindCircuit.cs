@@ -144,6 +144,7 @@ namespace Hills
         [NonSerialized] HashSet<YardMachine> powered;
         [NonSerialized] Dictionary<int,GridFlow> balance;
 
+        bool HasPowerEquipment => District || Turbines.Count!=0 || Machines.Count!=0;
         // Meter a single snapshot before workers move. Only simulation ticks settle it.
         internal void AllocatePower(bool advance=false)
         {
@@ -345,7 +346,7 @@ namespace Hills
 
         public float MotorSpeed(Site s)
         {
-            if(!s.Motor || (Turbines.Count==0 && Machines.Count==0)) return 1f;
+            if(!s.Motor || !HasPowerEquipment) return 1f;
             AllocatePower();
             if(s.Feeder) return FeederPowered(s) ? 2 : 1;
             var w=SawOperator(Sites.IndexOf(s));
