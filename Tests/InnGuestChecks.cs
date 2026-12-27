@@ -129,7 +129,7 @@ static class InnGuestChecks
     {
         for(int day=1;day<=3;day++)
         {
-            var t=Town.NewVillage(17,Difficulty.Easy);
+            var t=Town.NewVillage(17,Difficulty.Easy,appointMayor:true);
             t.SetPlanning(false); // All three neighbours must be free for rotation.
             t.Workers.Insert(t.Adults,new Worker {Face=1,Name="Liv",X=t.HomeX,Z=t.HomeZ});
             t.Player++;

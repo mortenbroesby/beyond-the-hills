@@ -22,9 +22,9 @@ static class CommunityChecks
     // Downstream resident scenarios resume as Runa after the village handoff.
     internal static bool SettleHere(this Town t,bool delegated)
     {
-        if(!t.OrderVillage(t.StopX,t.StopZ,0,delegated)) return false;
+        if(!t.OrderVillage(t.StopX,t.StopZ,0)) return false;
         t.Tick(4);
-        return t.FoundedVillage && t.TakeControl(t.Player);
+        return t.FoundedVillage && (!delegated || t.Appoint(0)) && t.TakeControl(t.Player);
     }
 
     static Town Restore(Town valley)

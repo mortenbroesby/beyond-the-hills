@@ -243,7 +243,7 @@ namespace Hills
 
         void ScenarioContent(VisualElement body)
         {
-            void Choice(string name,string detail,Func<Town> create,int x,int z,float size)
+            void Choice(string name,string detail,Func<Town> create,int x,int z,float size,bool chooseMayor=false)
             {
                 DialogAction(body,name,()=>
                 {
@@ -253,13 +253,14 @@ namespace Hills
                     StartValley(null,settlement);
                     world.Focus(x,z);
                     world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
+                    if(chooseMayor) Open(Panel.Planner);
                     if(!Save()) Notice("Could not create trial checkpoint");
                 });
                 var label=Caption(body,detail,15,"status");
                 if(CompactChoices) label.style.height=21;
             }
             Group(body,"TEMPORARY · RESETS ON EXIT");
-            Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6);
+            Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6,chooseMayor:true);
             Choice("Electric city","4 residents · Power grid",Town.ElectricVillage,-7,-6,8);
             Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
             ReturnAction(Part(body,"footer"),"Back to settings");

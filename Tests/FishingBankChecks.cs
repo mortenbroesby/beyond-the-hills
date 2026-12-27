@@ -51,7 +51,7 @@ static class FishingBankChecks
     {
         Town Cast(bool founded=false)
         {
-            var t=founded ? Town.NewVillage(9,Difficulty.Normal) : Town.NewJourney(9);
+            var t=founded ? Town.NewVillage(9,Difficulty.Normal,appointMayor:true) : Town.NewJourney(9);
             if(founded) t.TakeControl(t.Player);
             Check(t.FishFromShore() && !t.Reel(),"No bonus en route");
             for(int i=0;i<500 && !t.Reeling;i++) t.Tick(.05f);

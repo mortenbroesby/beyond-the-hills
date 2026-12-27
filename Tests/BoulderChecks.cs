@@ -11,7 +11,7 @@ static class BoulderChecks
 
     public static void Run()
     {
-        foreach(var t in new[]{Town.NewJourney(),Town.NewVillage(7,Difficulty.Normal),Town.NewValley(mode:Difficulty.Easy)})
+        foreach(var t in new[]{Town.NewJourney(),Town.NewVillage(7,Difficulty.Normal,appointMayor:true),Town.NewValley(mode:Difficulty.Easy)})
         {
             if(!t.GuidingHero) t.TakeControl(t.Player);
             var w=t.Workers[t.Player];
@@ -39,7 +39,7 @@ static class BoulderChecks
         var journey=Town.NewJourney(9);
         Check(journey.BreakNearbyBoulder()=="","Find stone from the trail");
         journey.Tick(10);
-        Check(journey.OrderVillage(-5,0,0,false),"Choose a site with personal stone");
+        Check(journey.OrderVillage(-5,0,0),"Choose a site with personal stone");
         journey.Tick(5);
         var founded=BreadRouteChecks.Copy(journey);
         Check(founded.FoundedVillage && founded.ValidBoulders() && !founded.BoulderAt(-3,2) &&
@@ -52,7 +52,7 @@ static class BoulderChecks
         remote.MoveTo(-43,2);
         remote.Tick(40);
         Check(remote.BoulderAt(-43,2),"Discover further outcrops");
-        var occupied=Town.NewVillage(9,Difficulty.Normal);
+        var occupied=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         var hut=new Site { Kind=Kind.Forager,X=-8,Z=2,Complete=true };
         occupied.RegisterSite(hut);
         Check(occupied.BoulderAt(-3,2),"Clear rock");

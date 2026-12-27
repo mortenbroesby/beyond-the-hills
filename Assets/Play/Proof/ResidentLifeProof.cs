@@ -116,6 +116,7 @@ namespace Hills
                 case 1: return CheckPacing(1);
                 case 2:
                     GuestAction("Start in Village");
+                    GuestAction("I’ll build");
                     if(town.SeasonLength!=7 || temporary || !Save()) throw new Exception("Short first year");
                     Open(Panel.Daily);
                     GuestAction("Families");
@@ -183,12 +184,12 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     chosenValley=Valley.Meadow;
                     Open(Panel.Setup);
-                    GuestAction("I’ll build");
                     GuestAction("7 · Short");
                     Shot("ShortYear");
                     break;
                 case 2:
                     GuestAction("Start in Village");
+                    GuestAction("I’ll build");
                     CheckVillageOpening(false);
                     if(!town.ShortFirstYear || town.SeasonLength!=7) throw new Exception("Short opening");
                     Open(Panel.Daily);
@@ -240,12 +241,12 @@ namespace Hills
                     ClearScene();
                     Open(Panel.Setup);
                     if(shortFirstYear) throw new Exception("Reset trial");
-                    GuestAction("Appoint mayor");
                     Shot("StandardYear");
                     break;
                 case 8:
                     GuestAction("Start in Village");
-                    if(town.ShortFirstYear || town.SeasonLength!=14) throw new Exception("Standard opening");
+                    GuestAction("Appoint mayor");
+                    if(!town.Planning || town.ShortFirstYear || town.SeasonLength!=14) throw new Exception("Standard opening");
                     break;
             }
             return ProofAction.Hold;
@@ -1343,7 +1344,7 @@ namespace Hills
         {
             if(step==1)
             {
-                StartValley(null,Town.NewVillage(9,Difficulty.Easy));
+                StartValley(null,Town.NewVillage(9,Difficulty.Easy,appointMayor:true));
                 town.SetStock(Good.Plank,5);
                 Open(Panel.Construct);
                 buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
