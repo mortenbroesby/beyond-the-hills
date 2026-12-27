@@ -67,7 +67,7 @@ namespace Hills
             if(m.Kind==Machine.Battery)
             {
                 var grid=ReadGrid(m.X,m.Z);
-                if(MachinePowered(m)) return grid.Used>grid.Wind ? "Discharging" : "Charging";
+                if(MachinePowered(m)) return grid.Used>grid.Renewable ? "Discharging" : "Charging";
                 return m.Charge==0 ? "Empty" : m.Charge==m.Capacity ? "Full" : "Holding charge";
             }
             if(m.Batch==HandBatch.None) return "Choose a batch";

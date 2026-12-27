@@ -9,7 +9,7 @@ Shader "Valley/Patch" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float _Bed;
+ float _Bed, _PoolLight;
  sampler2D _MainTex;
  float4 _Cast, _Rect, _Sun;
  struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -20,6 +20,10 @@ Shader "Valley/Patch" {
     return o;
  }
  float4 frag(v2f i):SV_Target {
+    if (_PoolLight>.5) {
+        float falloff=saturate(1-dot(i.uv,i.uv));
+        return float4(displayColor(float3(1,.56,.14)),.32*falloff*falloff);
+    }
     if (_Bed>.5) {
         float2 p=abs(i.uv);
         float radius=length(max(p-.62,0));

@@ -547,7 +547,7 @@ namespace Hills
                 GrowFields();
                 GrowBerries();
                 PlanConstruction(ref changes);
-                if(Turbines.Count!=0 || Machines.Count!=0)
+                if(HasPowerEquipment)
                 {
                     AllocatePower(true);
                     foreach(var mill in Sites)
@@ -925,12 +925,13 @@ namespace Hills
                 ConstructionWork.Release(Workers,w.SiteIndex);
                 return;
             }
-            if (s.Kind==Kind.Sawmill && (Turbines.Count!=0 || Machines.Count!=0) && driven.Contains(w))
+            if (s.Kind==Kind.Sawmill && HasPowerEquipment && driven.Contains(w))
             {
                 w.SawRemainder+=w.SawBoost;
                 w.Timer-=w.SawRemainder/2;
                 w.SawRemainder%=2;
             }
+            if(s.DistrictKit && DriveRunning(s)) w.Timer--;
             if (--w.Timer > 0) return;
             if(w.Product==Good.Copper)
             {

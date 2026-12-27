@@ -125,15 +125,15 @@ namespace Hills
 
         struct GridFlow
         {
-            public int Wind,Potential,Demand,Used,StorageDraw,Surplus,Stored,Limited,Essential,ReservedUsed;
-            public int ProtectedDraw => Math.Max(0,Essential-Wind);
-            public bool Request(bool feeder=false)
+            public int Renewable,Potential,Demand,Used,StorageDraw,Surplus,Stored,Limited,Essential,ReservedUsed;
+            public int ProtectedDraw => Math.Max(0,Essential-Renewable);
+            public bool Request(bool feeder=false,int amount=10)
             {
-                Demand+=10;
+                Demand+=amount;
                 int available=feeder ? Potential : Potential-Math.Max(0,Limited-ProtectedDraw);
-                if(available-Used<10) return false;
-                if(feeder) Essential+=10;
-                Used+=10;
+                if(available-Used<amount) return false;
+                if(feeder) Essential+=amount;
+                Used+=amount;
                 return true;
             }
         }
@@ -144,6 +144,7 @@ namespace Hills
         [NonSerialized] HashSet<YardMachine> powered;
         [NonSerialized] Dictionary<int,GridFlow> balance;
 
+        bool HasPowerEquipment => District || Turbines.Count!=0 || Machines.Count!=0;
         // Meter a single snapshot before workers move. Only simulation ticks settle it.
         internal void AllocatePower(bool advance=false)
         {
@@ -157,14 +158,17 @@ namespace Hills
             driven.Clear();
             powered.Clear();
             balance.Clear();
-            if(Poles.Count==0) return;
+            if(!District && Poles.Count==0) return;
             var network=PowerGrid();
+            if(District) RiverSupply(network);
+            bool cut=District && Blackout;
             foreach(var turbine in Turbines)
             {
+                if(cut) break;
                 int group=network.GroupAt(turbine.X,turbine.Z);
                 if(group<0) continue;
                 balance.TryGetValue(group,out var local);
-                local.Wind+=WindPower;
+                local.Renewable+=WindPower;
                 local.Potential+=WindPower;
                 local.Surplus+=WindPower;
                 balance[group]=local;
@@ -178,10 +182,11 @@ namespace Hills
                 if(m.Kind==Machine.Battery)
                 {
                     local.Stored+=m.Charge;
+                    if(cut) { balance[group]=local; continue; }
                     local.Limited+=Math.Min(m.Rate,m.Charge)-FreeRate(m.Charge,m);
                     local.Potential+=Math.Min(m.Rate,m.Charge);
                 }
-                if(m.Kind==Machine.Generator)
+                if(!cut && m.Kind==Machine.Generator)
                     local.Potential+=Math.Min(DeviceRate,m.Fuel+m.Logs*LogEnergy);
                 balance[group]=local;
             }
@@ -217,6 +222,7 @@ namespace Hills
                 if(local.Request()) powered.Add(m);
                 balance[group]=local;
             }
+            if(District) DistrictDemand(network,advance);
             foreach(var m in Machines)
             {
                 if(m.Suspended || m.Kind!=Machine.Battery) continue;
@@ -224,7 +230,7 @@ namespace Hills
                 if(group<0) continue;
                 var local=balance[group];
                 int excess=Math.Max(0,local.Surplus-local.Used);
-                int deficit=Math.Max(0,local.Used-local.Wind-local.StorageDraw);
+                int deficit=Math.Max(0,local.Used-local.Renewable-local.StorageDraw);
                 int input=Math.Min(m.Rate,Math.Min(excess,m.Capacity-m.Charge));
                 int eligible=local.ProtectedDraw-local.ReservedUsed;
                 int output=Draw(m.Charge,m,deficit,ref eligible);
@@ -242,7 +248,7 @@ namespace Hills
                 int group=network.GroupAt(m.X,m.Z);
                 if(group<0) continue;
                 var local=balance[group];
-                int deficit=local.Used-local.Wind-local.StorageDraw;
+                int deficit=local.Used-local.Renewable-local.StorageDraw;
                 int draw=Math.Min(DeviceRate,Math.Min(deficit,m.Fuel+m.Logs*LogEnergy));
                 if(draw<=0) continue;
                 powered.Add(m);
@@ -327,20 +333,20 @@ namespace Hills
         public (int Stored,float Hours,int Spilled) StorageAt(int x,int z)
         {
             var local=ReadGrid(x,z);
-            int gap=local.Demand-local.Wind;
-            float hours=gap<=0 ? 0 : ReserveHours(PowerGrid().GroupAt(x,z),gap,local.ProtectedDraw);
+            int gap=local.Demand-local.Renewable;
+            float hours=Blackout || gap<=0 ? 0 : ReserveHours(PowerGrid().GroupAt(x,z),gap,local.ProtectedDraw);
             return (local.Stored,hours,Math.Max(0,local.Surplus-local.Used));
         }
 
         public (int Generation,int Demand,int Used) PowerAt(int x,int z)
         {
             var local=ReadGrid(x,z);
-            return (local.Wind+local.StorageDraw,local.Demand,local.Used);
+            return (local.Renewable+local.StorageDraw,local.Demand,local.Used);
         }
 
         public float MotorSpeed(Site s)
         {
-            if(!s.Motor || (Turbines.Count==0 && Machines.Count==0)) return 1f;
+            if(!s.Motor || !HasPowerEquipment) return 1f;
             AllocatePower();
             if(s.Feeder) return FeederPowered(s) ? 2 : 1;
             var w=SawOperator(Sites.IndexOf(s));
@@ -351,6 +357,7 @@ namespace Hills
 
         public bool ValidPower()
         {
+            if(!ValidDistrict()) return false;
             if(Turbines==null || Turbines.Count>Cells || Poles==null) return false;
             var seen=new HashSet<int>();
             foreach(var p in Turbines)
