@@ -30,6 +30,7 @@ class ResearchTests(unittest.TestCase):
             ("Milling", "name", "fish smoking"),
             ("Milling", "caption", "Practice"),
             ("Joinery", "requires", "Handcarts"),
+            ("TimberFraming", "row", 7),
             ("Nursery", "discipline", "Agriculture"),
             ("Hospitality", "unlocks", ["Unknown"]),
             ("Hospitality", "unlocks", ["Fishery"]),

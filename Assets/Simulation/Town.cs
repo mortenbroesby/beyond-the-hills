@@ -129,6 +129,7 @@ namespace Hills
         // Inputs and outputs waiting at the gate. Conversion happens only when work completes.
         public Good Ready;
         public int ReadyCount;
+        public bool NextBreadBonus;
         public bool RichPairReady;
         public int StockTarget, MadeToday;
         public bool HasOrders => Complete && Kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or Kind.Windmill or Kind.Bakery;
@@ -875,7 +876,7 @@ namespace Hills
                 if (!s.Complete)
                 {
                     if(ConstructionWork.Deliver(s,w))
-                        ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w)));
+                        ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w)),Learned(Study.TimberFraming));
                     return;
                 }
                 if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;

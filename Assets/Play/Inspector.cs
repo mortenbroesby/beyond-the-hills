@@ -449,8 +449,9 @@ namespace Hills
                     Good input=bakery ? Good.Flour : Good.Grain;
                     Good output=bakery ? Good.Bread : Good.Flour;
                     var batch=ProductionCatalog.Batch(output);
-                    int limit=batch.Yield+(!bakery && town.Learned(Study.Milling) ? 1 : 0);
-                    Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}");
+                    int limit=town.FoodRackCapacity(s);
+                    string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
+                    Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }

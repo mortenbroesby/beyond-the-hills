@@ -328,11 +328,13 @@ Select the finished school, open **Village knowledge** and assign a free village
 | --- | --- | --- |
 | Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing, handcarts and metalworking |
 | Improved milling | 48 seconds | Each grain yields two flour at the windmill |
+| Batch baking | 48 seconds | After milling, every second batch at each bakery gives an extra loaf |
 | Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
 | Handcarts | 48 seconds | After practice, build a hauling post and move two logs at once |
 | Fish smoking | 48 seconds | After milling, prepare three portions from two fish and one hall log |
 | Forestry | 48 seconds | After sawing, build a forester’s lodge and raise the woodcutter target to six trees |
 | Joinery | 48 seconds | After sawing, build a carpenter |
+| Timber framing | 24 seconds | After Joinery, shorten new building work by 20% |
 | Hospitality | 48 seconds | After Joinery, build a tavern |
 | [Metalworking](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
 | [River crafts](#river-crafts) | 48 seconds | After Handcarts and a far bank discovery, choose Stonecutters or Millwrights |
@@ -340,6 +342,10 @@ Select the finished school, open **Village knowledge** and assign a free village
 While a scholar is working, select an unfinished branch and choose [Study next](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/QueuedStudy.png). The same scholar starts it after the current study. Use the [research tree](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Path.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
 **Compare goals.** Open **More → Research → Compare goals**. Each study shows its discipline, benefit and remaining time with a scholar at work at normal speed. Choose a goal to highlight its path. Viewing a study leaves the current scholar and queue alone. Close the comparison to return to the study you were inspecting.
+
+**Choose a workshop benefit.** From scratch, Batch baking takes 120 staffed seconds. Each bakery starts with two loaves, then three, then two again. Look for **Next batch · +1 loaf** at the bakery. A full hall can leave bread waiting on the rack. Raise the bread target if you want to stock up.
+
+Timber framing takes 144 staffed seconds from scratch. It saves labour once materials arrive. Builders already at work finish on their original schedule. Plank costs and delivery times stay the same. Both lessons are optional and the mayor leaves them to you.
 
 **Plan a tavern.** Select the locked tavern in Build or choose **Hospitality** in Research. From scratch, Workshop practice → Efficient sawing → Joinery → Hospitality takes 168 seconds of staffed research. If you have already learned Efficient sawing, only 96 seconds remain. Walking, pauses and finding a free villager add time. Choose **View Workshop practice** to inspect the first missing step, then assign a villager when ready.
 

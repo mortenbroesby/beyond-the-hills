@@ -32,6 +32,9 @@ if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 CheckpointChecks.Run();
 if(args.Contains("--checkpoint-rules")) return;
+ResearchChecks.Run();
+ResearchRewardChecks.Run();
+if(args.Contains("--research")) return;
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 VillageScenarioChecks.Run();
@@ -362,7 +365,6 @@ CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
 SettlementPolicyChecks.Run();
-ResearchChecks.Run();
 {
     var t=Town.NewValley(mode:Difficulty.Easy);
     var w=t.Workers[t.Controlled];
