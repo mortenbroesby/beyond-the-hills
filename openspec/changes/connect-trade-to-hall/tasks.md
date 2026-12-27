@@ -9,5 +9,5 @@
 ## Evidence
 
 - Release Tests passed 103 groups. In `--river-crafts` both trials had 10 planks including 2 protected, 17 stone and 12 bread. After 400 ticks only the settled offer allowed payment. It left the protected timber. Checked cancellation, changing stocks, restore, an earlier cottage order and the frame season gate.
-- Mac player halltrade, offers and stave passed at 390×844 and 1280×720. [Compare offers](../../../captures/Economy/HallOffers.png), [wait for pickup](../../../captures/Economy/HallPending.png), restore, collect and pay separately. Runa kept personal trades.
+- Mac player halltrade, offers and stave passed at 390×844 and 1280×720. [Compare offers](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/HallOffers.png), [wait for pickup](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/HallPending.png), restore, collect and pay separately. Runa kept personal trades.
 - Eight 56-day Normal Lab runs with replay and eight Hard openings matched v208. Strict OpenSpec and cumulative coverage checked. Physical phone and owner assessment of the exchange rate remain open.

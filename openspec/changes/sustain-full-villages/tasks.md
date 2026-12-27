@@ -19,6 +19,6 @@ Run `dotnet run --project Tests -c Release -- --full-winter`. Normal River Meado
 | Manual | 16 | 0 / 12 | 0 / 56 | 14 | 56 / 56 | 0 |
 | Mayor | 2 | 24 / 24 | 24 / 112 | 11 | 112 / 112 | 0 |
 
-All four branches served 448 portions, with no furnished homes and 32 neighbours at thaw. The initial reserve-only action could not staff the second village. The [new option](../../../captures/Economy/LaterFires.png) worked before demand resumed. Compare interventions within each pair. The two layouts also differ in construction and cannot isolate a planning advantage. Other seeds and owner pacing remain open.
+All four branches served 448 portions, with no furnished homes and 32 neighbours at thaw. The initial reserve-only action could not staff the second village. The [new option](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/LaterFires.png) worked before demand resumed. Compare interventions within each pair. The two layouts also differ in construction and cannot isolate a planning advantage. Other seeds and owner pacing remain open.
 
 The full Release suite passed 104 groups. Village Lab matched 3e606b2 daily records including state hashes across four maps and seeds 7 and 17, Normal 56 days and Hard five days. Normal replay and five Lab tests passed. These Lab openings have no invitations. Mac firewood and winter scenarios passed at 390×844 and 1280×720 including the Village action and personal view. This is simulated phone layout evidence.

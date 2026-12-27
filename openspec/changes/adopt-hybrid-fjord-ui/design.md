@@ -1,6 +1,6 @@
 ## Context
 
-Decisions 26–28 protect camera, control and time. MapHud and JourneyHud have different layout paths. The current [conversation](../../../captures/Dialogue/VillageTale.png) and Settings use different controls. The owner selected the prototype’s dark translucent panels, brass frame and stronger faces.
+Decisions 26–28 protect camera, control and time. MapHud and JourneyHud have different layout paths. The current [conversation](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Dialogue/VillageTale.png) and Settings use different controls. The owner selected the prototype’s dark translucent panels, brass frame and stronger faces.
 
 ## Goals / Non-Goals
 

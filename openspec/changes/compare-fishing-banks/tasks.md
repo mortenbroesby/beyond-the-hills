@@ -25,6 +25,6 @@ Only Crown and Inlet have sea. The two measured beaches took longer. This does n
 
 ## Checks
 
-All legal rotations at these sites matched the constructed route. Actual dispatch matched the selected bank. Mac banks passed at 390×844 and 1280×720 including [river](../../../captures/Economy/RiverWalk.png), [sea](../../../captures/Economy/SeaWalk.png), pin and swap with rotation, cancel, restore during the trip, supper and regular checkpoint isolation. Fisher and stoneplots passed at both sizes. The trial starts one bearing around from the default to keep the hall clear of the plan.
+All legal rotations at these sites matched the constructed route. Actual dispatch matched the selected bank. Mac banks passed at 390×844 and 1280×720 including [river](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverWalk.png), [sea](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/SeaWalk.png), pin and swap with rotation, cancel, restore during the trip, supper and regular checkpoint isolation. Fisher and stoneplots passed at both sizes. The trial starts one bearing around from the default to keep the hall clear of the plan.
 
 104 simulation groups and five Village Lab tests passed. Eight 56-day Normal histories with replay and eight Hard openings matched v220. Physical phone and owner assessment remain open.

@@ -10,6 +10,6 @@
 
 `dotnet run --project Tests -c Release` passed 35 groups including private storage, partial stacks, equipment, camp completion, job custody and permanent departure. First Mac run caught a chest hit overlapping wheat in the third rotation. Give crop selection priority over chest picking. Pack access remains available from all bearings.
 
-[Entrance](../../../captures/ChestGate.png) · [Paired inventories](../../../captures/PersonalChest.png) · [Phone tabs](../../../captures/ChestPhone.png)
+[Entrance](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ChestGate.png) · [Paired inventories](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PersonalChest.png) · [Phone tabs](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ChestPhone.png)
 
 Unity 6000.3.31f1 macOS player with `-valleyProof` at 1280×720 and 390×844 passed the harvest rerun, both roles, foreign-build rejection and cases 410–417. Three angles expose the finished hall chest. The opposite diagonal falls back to Pack access. Chrome mouse and touch emulation stored three logs, retrieved one and stored the unequipped pickaxe. Review the 24-slot trial on a physical phone before adding placeable chests.

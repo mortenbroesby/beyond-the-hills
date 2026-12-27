@@ -9,7 +9,7 @@
 
 ## Playable study · 20 December 2026
 
-Compare the [illustrated group](../../../captures/Folk.png) with the [solid cast](../../../captures/PaintedFolk.png) and [four bearings](../rotate-village/tasks.md). The group returns to warm painted trim, grouped green boughs, wool caps, aprons, braids and beards. Faces and clothing use stable resident identifiers. Original portraits remain in the interface. One tree can obscure a villager in the group view. Review silhouette, adult proportions and hand visibility before expanding the catalogue.
+Compare the [illustrated group](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Folk.png) with the [solid cast](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PaintedFolk.png) and [four bearings](../rotate-village/tasks.md). The group returns to warm painted trim, grouped green boughs, wool caps, aprons, braids and beards. Faces and clothing use stable resident identifiers. Original portraits remain in the interface. One tree can obscure a villager in the group view. Review silhouette, adult proportions and hand visibility before expanding the catalogue.
 
 `dotnet run --project Tests -c Release` passed all 21 reported groups. The packaged Mac proof passed same-build recovery, foreign-build rejection, departure, harvest and replanting, construction, eight resident meshes, the walking cycle and loaded and empty turns. Inspect [the shared rig](../../../Assets/World/ResidentRig.cs) and [proof](../../../Assets/Play/PlayerProof.cs). Art acceptance and performance budgets stay open.
 

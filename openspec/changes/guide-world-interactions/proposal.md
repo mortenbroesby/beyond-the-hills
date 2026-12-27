@@ -1,6 +1,6 @@
 ## Why
 
-The [interface review](../../../interface-review.md) and [door capture](../../../captures/HybridFjord/Planning/Door.png) show an avoidable guessing game. A player sees a fraction beside Enter, five empty slots and a separate work picker. They cannot see who else is nearby. The owner wants familiar visual controls, clear consequences and more of the world visible.
+The [interface review](../../../interface-review.md) and [door capture](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Door.png) show an avoidable guessing game. A player sees a fraction beside Enter, five empty slots and a separate work picker. They cannot see who else is nearby. The owner wants familiar visual controls, clear consequences and more of the world visible.
 
 ## What Changes
 

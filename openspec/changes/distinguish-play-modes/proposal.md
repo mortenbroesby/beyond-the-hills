@@ -1,6 +1,6 @@
 ## Why
 
-The same small badge stands for personal tools and village commands. [The resident](../../../captures/GardenOffer.png) needs a clear distinction between personal work and shared stocks. Players want space to watch the village and a way to check plans on demand.
+The same small badge stands for personal tools and village commands. [The resident](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/GardenOffer.png) needs a clear distinction between personal work and shared stocks. Players want space to watch the village and a way to check plans on demand.
 
 ## What Changes
 

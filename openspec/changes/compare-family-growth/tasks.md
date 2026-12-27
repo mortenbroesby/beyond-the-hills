@@ -22,5 +22,5 @@ No missed portions after branching. In each household path the first child arriv
 ## Verification
 
 - Release Tests passed 103 groups. Focused family checks cover an unhoused child, a missed supper, the last portion going to a child, growth with the trial stopped and recovery.
-- Mac families and square passed at 390×844 and 1280×720. [Tor at three nights](../../../captures/Economy/NextWorker.png) became an adult at dawn while Astrid waited. Runa can read the forecast but cannot change the trial.
+- Mac families and square passed at 390×844 and 1280×720. [Tor at three nights](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/NextWorker.png) became an adult at dawn while Astrid waited. Runa can read the forecast but cannot change the trial.
 - Eight 56-day Normal Lab runs with replay and eight Hard openings matched v209. Five Lab tests passed. These compare default play. The ordinary household experiment above exercises optional growth.

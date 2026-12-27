@@ -1,6 +1,6 @@
 # The Living Village
 
-[Watch one hour in 52 seconds](Hour.mp4) · [Benchmark dashboard](Report.md) · [Raw observations](Baseline.csv)
+[Watch one hour in 52 seconds](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LivingVillage/Hour.mp4) · [Benchmark dashboard](Report.md) · [Raw observations](Baseline.csv)
 
 This baseline uses game simulation revision `880931a`. Later changes should rerun the same measurements. No orders, resource grants, speed changes or fixture villages were used in the six starts.
 

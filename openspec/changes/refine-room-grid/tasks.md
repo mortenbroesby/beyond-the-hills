@@ -7,7 +7,7 @@
 - Integrated discovery PR #40 at `8e77eb9`. The lost cabin keeps its fixed cache. It cannot grant access to personal storage.
 - `dotnet run --project Tests -c Release` passed 42 groups, including preview rollback, nine pieces, blocked access, overlap, full-footprint removal and private inventory.
 - Unity 6000.3.31f1 `ValleyBuild.Mac` and packaged `-valleyProof` passed at 390×844 and 844×390. Verified all 81 floor targets and chest lid selection across four bearings, sleep, indoor storage, same-build restore, foreign-build rejection and single-use discoveries.
-- [Placement](../../../captures/CottageGrid.png) · [Two beds and two chests](../../../captures/CottageFloor.png) · [Reverse view](../../../captures/CottageReverse.png) · [Woodcutter](../../../captures/InsideWoodcutter.png)
+- [Placement](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageGrid.png) · [Two beds and two chests](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageFloor.png) · [Reverse view](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageReverse.png) · [Woodcutter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/InsideWoodcutter.png)
 - `openspec validate --all --strict` passed 41 items. `python3 Tools/check-openspec.py origin/main` and `python3 Tools/valleys.py --check` passed.
 - Physical phone testing remains open, especially the precision of tapping adjacent squares.
 

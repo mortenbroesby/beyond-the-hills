@@ -13,5 +13,5 @@ Based on `90db508`, decisions 06, 12, 19, 20, 25–27 and 30. The session respon
 
 - `dotnet run --project Tests -c Release` passed. Checked competing sowing and harvest orders, care, demolition, carrier interruption, same-build replay, daily gifts, hunger and the automated bread chain.
 - `Tools/unity-batch.sh` with `ValleyBuild.Mac`, then the packaged game with `-valleyProof` at 1280 × 720 and 390 × 844 passed. Checked all four bearings at the bridge, offering in transit after restore, far bank in frame, personal garden, iron handoff, same-build recovery and foreign-build rejection.
-- Inspect the [farm](../../../captures/VillageFields.png) and [portrait farm](../../../captures/PortraitFields.png). The keeper and its captures were [retired](../remove-ambient-animals/tasks.md).
+- Inspect the [farm](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageFields.png) and [portrait farm](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitFields.png). The keeper and its captures were [retired](../remove-ambient-animals/tasks.md).
 - Next playtest on a physical phone. Can a player see which bed needs care? Leave acceptance open.
