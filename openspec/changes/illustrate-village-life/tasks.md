@@ -1,0 +1,5 @@
+- [ ] 1. Extend player proof for schedule access, authority and actions.
+- [ ] 2. Implement scrolling People and leadership controls.
+- [ ] 3. Illustrate the schedule and campfire recipes.
+- [ ] 4. Check simulation and packaged player flows in portrait, landscape and desktop.
+- [ ] 5. Owner visual acceptance.
