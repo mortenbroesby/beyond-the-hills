@@ -5,19 +5,25 @@ namespace Hills
         readonly int[] progress;
         internal StudyRules(int[] progress) => this.progress=progress;
 
-        internal static int Cost(Study topic) => topic==Study.Practice ? 400 : 800;
+        internal static int Cost(Study topic) => ResearchCatalog.Cost(topic);
         internal bool Learned(Study topic) => progress[(int)topic]==Cost(topic);
 
         internal const int Count=(int)Study.Rivercraft+1;
-        public static Study? Prerequisite(Study topic) => topic switch
+        public static Study? Prerequisite(Study topic) => ResearchCatalog.Prerequisite(topic);
+
+        internal Study? Next(Study goal)
         {
-            Study.Practice => null,
-            Study.Smoking => Study.Milling,
-            Study.Nursery or Study.Joinery => Study.Sawing,
-            Study.Hospitality => Study.Joinery,
-            Study.Rivercraft => Study.Handcarts,
-            _ => Study.Practice
-        };
+            if(Learned(goal)) return null;
+            while(Prerequisite(goal) is Study prior && !Learned(prior)) goal=prior;
+            return goal;
+        }
+
+        public static bool OnPath(Study goal,Study candidate)
+        {
+            for(Study? step=goal;step.HasValue;step=Prerequisite(step.Value))
+                if(step.Value==candidate) return true;
+            return false;
+        }
 
         internal bool CanStudy(Study topic) => (uint)topic<Count &&
             (Prerequisite(topic) is not Study required || Learned(required));

@@ -362,6 +362,7 @@ CropChecks.Run();
 if(args.Contains("--crops")) return;
 OrientationChecks.Run();
 SettlementPolicyChecks.Run();
+ResearchChecks.Run();
 {
     var t=Town.NewValley(mode:Difficulty.Easy);
     var w=t.Workers[t.Controlled];
