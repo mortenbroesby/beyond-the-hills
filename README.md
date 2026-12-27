@@ -902,7 +902,50 @@ For resident animation, run the Mac player proof with `-valleyScenario resident-
 
 See [Tune village production](Economy/README.md) to edit building costs, pack sizes, trading prices and workshop batches.
 
-Use Unity 6000.3.31f1 with Mac and Web support and .NET 8 for the independent simulation tests. Open the repository root in Unity, load Assets/Valley.unity and press Play. The scene starts through [ValleyGame](Assets/Play/ValleyGame.cs). Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected. For unattended builds, close the project in the Editor and set U to the Unity executable.
+### Live Editor with Unity CLI
+
+Use [Unity CLI](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli) for live Mac Editor work. Install Unity 6000.3.31f1 in the system or user Applications/Unity/Hub/Editor directory. Use a licensed Editor, Python 3, curl and `unity` on PATH (verified with CLI 1.0.1). Start the launcher from your worktree and leave it running until you close the Editor.
+
+```sh
+python3 Tools/unity_editor.py
+```
+
+In a second dedicated shell, run the exact `export UNITY_PROJECT_PATH=…` printed when the scene opens. Verify the path in `unity status` before sending commands. Stop on any failure.
+
+```sh
+unity status --json
+unity command console status
+unity command editor status
+unity command editor set_auto_tick
+unity command editor.playmode set_run_in_background
+unity command editor.playmode start
+unity status --until-ready
+unity command job wait -- --condition '{"member":"UnityEngine.Time.frameCount","op":"changed"}' --timeout 10
+unity command scene get_hierarchy
+unity command capture game_view -- --source screen --output-path Screenshots/title.png
+```
+
+The [launcher](Tools/unity_editor.py) opens `Assets/Valley.unity` in a fresh `Builds/HillsCLI-*/Game` copy of Assets, Packages and ProjectSettings, including local edits. It checks Unity's Pipeline 1.2.0 archive against a pinned SHA-256 and uses a unique product name for preferences. Only the copy gets Pipeline. Each launch needs network access. The first import can take several minutes.
+
+Keep the path bound for every command. Edit sources in the worktree and relaunch to pick up changes. Copy back any intentional Editor authoring separately. The [game](Assets/Play/ValleyGame.cs) starts in Play Mode. Check the actual PNG under `$UNITY_PROJECT_PATH/Screenshots` since a capture can reuse an earlier frame. [Issue #301](https://github.com/mortenbroesby/beyond-the-hills/issues/301#issuecomment-8110787945) shows how to submit the live Runa controls.
+
+Finish in the same shell. Replace 1 with the cursor from your initial console status. If setup failed, use the absolute path printed on stderr to inspect only your own Editor.
+
+```sh
+unity command editor.playmode stop
+unity status --until-ready
+unity command editor.playmode set_run_in_background -- --enabled false
+unity command editor set_auto_tick -- --enabled false
+unity command console get -- --since 1 --level error
+unity close "$UNITY_PROJECT_PATH" --if-saved
+unset UNITY_PROJECT_PATH
+```
+
+Keep any evidence you need, then move only the closed session's HillsCLI directory to Trash.
+
+### Packaged players
+
+Build players from the source worktree with Mac and Web support installed. Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected, and .NET 8 for independent simulation tests. Keep packaged checks separate from Editor captures. For unattended builds, close the source project in the Editor and set U to the Unity executable.
 
 ```sh
 dotnet run --project Tests -c Release
