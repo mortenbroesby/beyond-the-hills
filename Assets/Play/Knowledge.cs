@@ -98,18 +98,13 @@ namespace Hills
             Open(Panel.Knowledge);
         }
 
-        static string StudyName(Study study) => study switch
-        {
-            Study.Practice=>"Workshop practice",
-            Study.Milling=>"Improved milling",
-            Study.Sawing=>"Efficient sawing",
-            Study.Smoking=>"Fish smoking",
-            Study.Nursery=>"Forestry",
-            Study.Joinery=>"Joinery",
-            Study.Hospitality=>"Hospitality",
-            Study.Rivercraft=>"River crafts",
-            Study.Handcarts=>"Handcarts",
-            _=>"Metalworking"
+        static string StudyName(Study study) => ResearchCatalog.Name(study);
+
+        string Benefit(Study topic) => topic switch {
+            Study.Milling=>"Mill "+MillingRate+".",
+            Study.Sawing=>SawingRate+" · Warehouse and Joinery",
+            Study.Rivercraft when town.Learned(topic)=> "One craft at a time · Change after dawn",
+            _=>ResearchCatalog.Benefit(topic)
         };
 
         void CraftComparison()
@@ -163,13 +158,15 @@ namespace Hills
 
         void KnowledgeMap()
         {
+            if(page==3) { CompareGoals(); return; }
             if(page!=0) { CraftComparison(); return; }
             float width=narrow ? Min(W-24,475) : Min(W-40,860);
             float height=narrow ? Min(H-24,672) : 500;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Emblem(x+6,y+3,40,11);
-            Label(x+48,y,width-98,46,"Village research",23,true,Gold);
+            Label(x+48,y,width-230,46,narrow ? "Research" : "Village research",22,true,Gold);
+            if(Button(x+width-180,y+3,126,"Compare goals",size:15,h:40)) { page=3; return; }
             if(Button(x+width-48,y,46,"×",size:24)) { Back(); return; }
             y+=48;
             float w=narrow ? width : width-304, h=height-48-(narrow ? 196 : 0);
@@ -177,13 +174,36 @@ namespace Hills
             StudyDetails(narrow?x:x+w+8,narrow?y+h+6:y,narrow?w:296,narrow?190:h);
         }
 
-        // Two branches share a trunk. Indentation follows the prerequisite depth.
-        static readonly (Study topic,int column,int row)[] ResearchNodes={
-            (Study.Practice,0,0),
-            (Study.Sawing,0,1),(Study.Nursery,0,2),(Study.Joinery,0,3),(Study.Hospitality,0,4),
-            (Study.Metalworking,0,5),
-            (Study.Milling,1,1),(Study.Smoking,1,2),(Study.Handcarts,1,3),(Study.Rivercraft,1,4)
-        };
+        static readonly Study[] Topics=(Study[])System.Enum.GetValues(typeof(Study));
+
+        void CompareGoals()
+        {
+            float width=Min(W-24,760),height=Min(H-24,664);
+            float x=(W-width)/2,y=(H-height)/2;
+            PanelSurface(new Rect(x,y,width,height));
+            Label(x+10,y,width-62,46,"Compare goals",22,true,Gold);
+            if(Button(x+width-48,y,46,"×",size:24)) { Back(); return; }
+            Label(x+6,y+44,width-12,26,"Staffed time at 1× · Select a goal to view its path",15);
+            float w=(width-24)/2,h=(height-82)/5;
+            for(int i=0;i<Topics.Length;i++)
+            {
+                var goal=Topics[i];
+                var plan=town.PlanStudy(goal);
+                var r=new Rect(x+8+i%2*(w+8),y+72+i/2*h,w,h-5);
+                bool selected=goal==inspected;
+                Outline(r,selected ? Moss : Pine,selected ? Gold : Line,10);
+                string time=plan.Next==null ? "Learned" : plan.Seconds+"s";
+                Label(r.x+2,r.y+2,w-4,20,ResearchCatalog.Discipline(goal)+" · "+time,13,false,Gold);
+                Label(r.x+2,r.y+22,w-4,22,StudyName(goal),16,true);
+                Label(r.x+6,r.y+44,w-12,r.height-46,plan.NeedsDiscovery ? "Needs a far bank find" : Benefit(goal),14,false,Cream);
+                if(ActionAt(r,StudyName(goal)))
+                {
+                    inspected=goal;
+                    page=0;
+                    return;
+                }
+            }
+        }
 
         void ResearchTree(float x,float y,float width,float height)
         {
@@ -192,32 +212,24 @@ namespace Hills
             float step=height/6, half=width/2;
             Rect Node(Study study)
             {
-                var cell=ResearchNodes[0];
-                foreach(var candidate in ResearchNodes)
-                    if(candidate.topic==study) { cell=candidate; break; }
+                int column=ResearchCatalog.Column(study),row=ResearchCatalog.Row(study);
                 float inset=0;
                 for(Study? p=StudyRules.Prerequisite(study);p.HasValue;p=StudyRules.Prerequisite(p.Value)) inset+=10;
-                return new Rect(x+cell.column*half+inset+5,y+cell.row*step+2,cell.row==0 ? width-10 : half-inset-8,step-4);
+                return new Rect(x+column*half+inset+5,y+row*step+2,row==0 ? width-10 : half-inset-8,step-4);
             }
-            bool OnPath(Study topic)
-            {
-                for(Study? p=inspected;p.HasValue;p=StudyRules.Prerequisite(p.Value))
-                    if(p==topic) return true;
-                return false;
-            }
+            bool OnPath(Study topic) => StudyRules.OnPath(inspected,topic);
             for(int pass=0;pass<2;pass++)
-            foreach(var node in ResearchNodes)
+            foreach(var topic in Topics)
             {
-                if(OnPath(node.topic)!=(pass==1) || StudyRules.Prerequisite(node.topic) is not Study parent) continue;
-                var child=Node(node.topic);
+                if(OnPath(topic)!=(pass==1) || StudyRules.Prerequisite(topic) is not Study parent) continue;
+                var child=Node(topic);
                 var from=Node(parent);
-                var colour=OnPath(node.topic) ? Gold : Line;
+                var colour=OnPath(topic) ? Gold : Line;
                 Box(new Rect(child.x-8,from.center.y,3,child.center.y-from.center.y+1),colour,1);
                 Box(new Rect(child.x-8,child.center.y-1,9,3),colour,1);
             }
-            foreach(var node in ResearchNodes)
+            foreach(var topic in Topics)
             {
-                Study topic=node.topic;
                 var r=Node(topic);
                 bool selected=topic==inspected;
                 bool learned=town.Learned(topic);
@@ -236,8 +248,7 @@ namespace Hills
                 float side=Min(46,Min(r.height-4,r.width*.26f));
                 ActionIcon(r.x+3,r.center.y-side/2,side,mark);
                 float left=r.x+side+5,span=r.width-side-8;
-                string caption=topic switch {
-                    Study.Sawing=>"Sawing", Study.Milling=>"Milling", Study.Smoking=>"Smoking", _=>name };
+                string caption=ResearchCatalog.Caption(topic);
                 float line=Min(22,r.height/2);
                 Label(left,r.center.y-line,span,line,caption,narrow ? 14 : 17,true,selected || learned ? Gold : Cream);
                 Label(left,r.center.y,span,line,state,narrow ? 13 : 14,false,learned ? Gold : Cream);
@@ -251,24 +262,15 @@ namespace Hills
             int scholar=town.Scholar;
             bool active=scholar>=0 && town.Topic==inspected;
             bool done=town.Learned(inspected);
-            bool locked=!town.CanStudy(inspected);
-            Study required=StudyRules.Prerequisite(inspected) ?? Study.Practice;
+            var plan=town.PlanStudy(inspected);
+            var access=town.AccessToStudy(inspected);
+            bool locked=access==Town.StudyAccess.Prerequisite || plan.NeedsDiscovery;
+            Study required=plan.Next ?? inspected;
             int work=town.StudyTicks(inspected), cost=town.StudyCost(inspected);
             bool river=inspected==Study.Rivercraft;
-            bool needNotes=river && town.RiverSource<0;
+            bool needNotes=plan.NeedsDiscovery;
             bool selected=river && proposedCraft==town.RiverCraft;
-            string benefit=inspected switch {
-                Study.Rivercraft=>done ? "One craft at a time · Change after dawn" : "One study opens both · Choose one",
-                Study.Practice=>"Opens fishing huts and four studies.",
-                Study.Milling=>"Mill "+MillingRate+".",
-                Study.Sawing=>SawingRate+" · Warehouse and Joinery",
-                Study.Smoking=>"2 fish + 1 log make 3 supper portions.",
-                Study.Nursery=>"Lodge groves and 6 woodcutter firs.",
-                Study.Joinery=>"Furnish homes and taverns.",
-                Study.Hospitality=>"Host neighbours over a spare loaf.",
-                Study.Handcarts=>"Hauling post and two-log carts.",
-                _=>"Unlocks charcoal kiln and blacksmith."
-            };
+            string benefit=Benefit(inspected);
             // The chapter illustration is independent of the action textures.
             // Leave room for two lines of explanation on wide layouts.
             Box(new Rect(x,y,width,height),new Color32(87,111,135,255),5);
@@ -284,16 +286,20 @@ namespace Hills
             Label(x+6,y+(narrow?4:154),width-12,30,StudyName(inspected),narrow?21:23,true,Gold);
             Label(x+8,y+(narrow?32:187),width-16,narrow?28:46,benefit,narrow?15:17);
             int school=town.SchoolIndex;
-            Site house=school<0 ? null : town.Sites[school];
-            bool ready=house!=null && house.Complete && !house.Suspended;
-            string status=needNotes?(town.Learned(Study.Handcarts) ? "Bring back a find from across the river" :
-                "Needs Handcarts and far bank notes"):
-                river && done ? (town.RiverCraft==RegionalCraft.None ? "Choose a craft for the village" : CraftName(town.RiverCraft)+" active") :
-                done?"Learned":locked?"Learn "+StudyName(required)+" first":
-                !town.HallReady?"Build the hall to begin":house==null?"Needs a "+BuildingName(Kind.School):
-                house.Suspended?"School suspended":!house.Complete?"School under construction":
-                scholar<0?"Needs one free villager":town.Workers[scholar].Name+" · "+
-                (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic));
+            bool ready=access==Town.StudyAccess.Ready || access==Town.StudyAccess.Worker;
+            string status=access switch {
+                Town.StudyAccess.Discovery=>town.Learned(Study.Handcarts) ? "Bring back a find from across the river" : "Needs Handcarts and far bank notes",
+                Town.StudyAccess.Learned when river=>town.RiverCraft==RegionalCraft.None ? "Choose a craft for the village" : CraftName(town.RiverCraft)+" active",
+                Town.StudyAccess.Learned=>"Learned",
+                Town.StudyAccess.Prerequisite=>"Next · "+StudyName(required),
+                Town.StudyAccess.Hall=>"Build the hall to begin",
+                Town.StudyAccess.School=>"Needs a "+BuildingName(Kind.School),
+                Town.StudyAccess.Suspended=>"School suspended",
+                Town.StudyAccess.Construction=>"School under construction",
+                Town.StudyAccess.Worker=>"No free villager",
+                _=>scholar<0 ? "Needs one free villager" : town.Workers[scholar].Name+" · "+
+                    (!town.ScholarPresent?"Walking to school":active?"At school":StudyName(town.Topic))
+            };
             bool showFace=narrow && scholar>=0 && !done && !locked;
             float statusY=y+(narrow?60:244);
             if(showFace) Portrait(scholar,x+12,statusY,36);
@@ -307,18 +313,10 @@ namespace Hills
                 Box(new Rect(x+18,bar,filled,3),Gold,2);
             }
             Label(x,bar+10,width,22,done && river ? "New batches only · Walks unchanged" : done?"Study complete":
-                (paused?"Time paused · ":"")+SimulationClock.NormalSeconds(cost-work)+" s of study left",15);
+                (paused?"Paused · ":"")+plan.Seconds+(locked?"s total study at 1×":"s of study left"),15);
             y+=height-(narrow?51:65);
-            bool available=scholar>=0 || town.Workers.Exists(worker=>worker.Task==Work.Idle && !worker.Adventurer);
-            Kind? reward=inspected switch {
-                Study.Practice=>Kind.Fishery,
-                Study.Sawing=>Kind.Warehouse,
-                Study.Nursery=>Kind.Forester,
-                Study.Handcarts=>Kind.HaulingPost,
-                Study.Joinery=>Kind.Carpenter,
-                Study.Hospitality=>Kind.Tavern,
-                _=>(Kind?)null
-            };
+            bool available=access!=Town.StudyAccess.Worker;
+            Kind? reward=ResearchCatalog.Reward(inspected);
             string action;
             if(needNotes) action="Open adventure map";
             else if(river && done) action=selected?"Active · Back to village":town.CraftDay==town.Day?"Change at dawn":"Choose "+CraftName(proposedCraft);
@@ -328,7 +326,7 @@ namespace Hills
             else if(done) action=reward.HasValue ? "Build "+BuildingName(reward.Value).ToLowerInvariant() : "Back to village";
             else if(locked) action="View "+StudyName(required);
             else if(!town.HallReady) action="Found the village";
-            else if(house==null) action="Build "+BuildingName(Kind.School)+" · 1 plank";
+            else if(school<0) action="Build "+BuildingName(Kind.School)+" · 1 plank";
             else if(!ready) action="View school";
             else if(active) action="Pause and release";
             else if(scholar>=0) action="Switch study";
@@ -367,7 +365,7 @@ namespace Hills
             else if(done) Map();
             else if(locked) inspected=required;
             else if(!town.HallReady) Open(Panel.Construct);
-            else if(house==null) PlaceMode(Kind.School);
+            else if(school<0) PlaceMode(Kind.School);
             else if(!ready) SelectSite(school,true);
             else if(active) town.PauseStudy();
             else town.StartStudy(inspected);

@@ -529,8 +529,26 @@ namespace Hills
                     PressPower("Hospitality");
                     if(inspected!=Study.Hospitality || town.Scholar>=0) throw new Exception("Browsing research");
                     break;
-                case 13: Shot("Path"); break;
+                case 13:
+                    if(town.PlanStudy(inspected).Seconds!=168) throw new Exception("Tavern route");
+                    Shot("Path");
+                    break;
                 case 14:
+                    PressPower("View Workshop practice");
+                    if(inspected!=Study.Practice || town.Scholar>=0) throw new Exception("First missing step");
+                    PressPower("Compare goals");
+                    Shot("Goals");
+                    break;
+                case 15:
+                    PressPower("Hospitality");
+                    if(page!=0 || inspected!=Study.Hospitality || town.Scholar>=0 || town.QueuedStudy!=-1)
+                        throw new Exception("Goal selection must only inspect");
+                    PressPower("Compare goals");
+                    Back();
+                    if(panel!=Panel.Knowledge || page!=0 || inspected!=Study.Hospitality)
+                        throw new Exception("Return from goal comparison");
+                    break;
+                case 16:
                     Map();
                     town.SetStock(Good.Plank,12);
                     town.Wire=6;
@@ -544,14 +562,14 @@ namespace Hills
                     PressPower("Networks");
                     Shot("Grid");
                     break;
-                case 15:
+                case 17:
                     PressPower("Next network");
                     if(gridIndex!=1 || town.PowerAt(town.Poles[1].X,town.Poles[1].Z).Generation!=0)
                         throw new Exception("Disconnected grid");
                     Shot("SecondGrid");
                     break;
-                case 16: PressPower("Machines"); Shot("Machines"); break;
-                case 17:
+                case 18: PressPower("Machines"); Shot("Machines"); break;
+                case 19:
                     PressPower("Hall workbench");
                     if(site!=0 || !editingOrders || town.Poles.Count!=2) throw new Exception("Component route");
                     break;

@@ -1,0 +1,52 @@
+{
+  "Practice": {
+    "ticks": 400, "requires": null, "unlocks": ["Fishery"],
+    "name": "Workshop practice", "caption": "Practice", "discipline": "Craftsmanship",
+    "column": 0, "row": 0, "benefit": "Build a fisher hut and open new studies."
+  },
+  "Milling": {
+    "ticks": 800, "requires": "Practice", "unlocks": [],
+    "name": "Improved milling", "caption": "Milling", "discipline": "Agriculture",
+    "column": 1, "row": 1, "benefit": "More flour from each grain."
+  },
+  "Sawing": {
+    "ticks": 800, "requires": "Practice", "unlocks": ["Warehouse"],
+    "name": "Efficient sawing", "caption": "Sawing", "discipline": "Craftsmanship",
+    "column": 0, "row": 1, "benefit": "More planks per log and a warehouse."
+  },
+  "Smoking": {
+    "ticks": 800, "requires": "Milling", "unlocks": [],
+    "name": "Fish smoking", "caption": "Smoking", "discipline": "Agriculture",
+    "column": 1, "row": 2, "benefit": "2 fish + 1 log make 3 supper portions."
+  },
+  "Nursery": {
+    "ticks": 800, "requires": "Sawing", "unlocks": ["Forester"],
+    "name": "Forestry", "caption": "Forestry", "discipline": "Forestry",
+    "column": 0, "row": 2, "benefit": "Plant groves and grow 6 woodcutter firs."
+  },
+  "Handcarts": {
+    "ticks": 800, "requires": "Practice", "unlocks": ["HaulingPost"],
+    "name": "Handcarts", "caption": "Handcarts", "discipline": "Logistics",
+    "column": 1, "row": 3, "benefit": "Hauling post and two-log carts."
+  },
+  "Metalworking": {
+    "ticks": 800, "requires": "Practice", "unlocks": ["Kiln", "Blacksmith"],
+    "name": "Metalworking", "caption": "Metalworking", "discipline": "Craftsmanship",
+    "column": 0, "row": 5, "benefit": "Build a charcoal kiln and blacksmith."
+  },
+  "Joinery": {
+    "ticks": 800, "requires": "Sawing", "unlocks": ["Carpenter"],
+    "name": "Joinery", "caption": "Joinery", "discipline": "Craftsmanship",
+    "column": 0, "row": 3, "benefit": "Build a carpenter to furnish homes."
+  },
+  "Hospitality": {
+    "ticks": 800, "requires": "Joinery", "unlocks": ["Tavern"],
+    "name": "Hospitality", "caption": "Hospitality", "discipline": "Community",
+    "column": 0, "row": 4, "benefit": "Host neighbours at a tavern."
+  },
+  "Rivercraft": {
+    "ticks": 800, "requires": "Handcarts", "unlocks": [],
+    "name": "River crafts", "caption": "River crafts", "discipline": "Exploration",
+    "column": 1, "row": 4, "benefit": "Choose Stonecutters or Millwrights."
+  }
+}

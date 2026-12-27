@@ -14,6 +14,8 @@ jobs:
       - run: python3 Tools/valleys.py --check
       - run: python3 Tools/production.py --check
       - run: python3 -B Tools/test_production.py
+      - run: python3 -B Tools/research.py --check
+      - run: python3 -B Tools/test_research.py
       - run: python3 -B Tools/test_unity_editor.py
       - run: python3 -B Tools/test_openspec.py
       - run: python3 Tools/check-openspec.py "$BASE"

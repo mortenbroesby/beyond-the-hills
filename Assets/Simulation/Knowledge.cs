@@ -52,17 +52,7 @@ namespace Hills
             }
         }
 
-        public static Study? RequiredStudy(Kind kind) => kind switch
-        {
-            Kind.Fishery => Study.Practice,
-            Kind.Carpenter => Study.Joinery,
-            Kind.HaulingPost => Study.Handcarts,
-            Kind.Tavern => Study.Hospitality,
-            Kind.Forester => Study.Nursery,
-            Kind.Warehouse => Study.Sawing,
-            Kind.Kiln or Kind.Blacksmith => Study.Metalworking,
-            _ => null
-        };
+        public static Study? RequiredStudy(Kind kind) => ResearchCatalog.RequiredStudy(kind);
 
         public bool Unlocked(Kind kind) => RequiredStudy(kind) is not Study required || Learned(required);
 
@@ -70,16 +60,23 @@ namespace Hills
         public int StudyTicks(Study topic) => StudyProgress[(int)topic];
         public bool Learned(Study topic) => Studies.Learned(topic);
 
-        public Study? NextRiverStudy
+        public Study? NextRiverStudy => Studies.Next(Study.Rivercraft);
+
+        public readonly struct ResearchPlan
         {
-            get
+            public readonly Study? Next;
+            public readonly int Seconds;
+            public readonly bool NeedsDiscovery;
+            public ResearchPlan(Study? next,int ticks,bool needsDiscovery)
             {
-                if(Learned(Study.Rivercraft)) return null;
-                var next=Study.Rivercraft;
-                while(StudyRules.Prerequisite(next) is Study prior && !Learned(prior)) next=prior;
-                return next;
+                Next=next;
+                Seconds=SimulationClock.NormalSeconds(ticks);
+                NeedsDiscovery=needsDiscovery;
             }
         }
+
+        public ResearchPlan PlanStudy(Study goal) =>
+            new ResearchPlan(Studies.Next(goal),RemainingStudy(goal),!HasDiscovery(goal));
 
         public int RemainingStudy(Study topic)
         {
@@ -89,14 +86,32 @@ namespace Hills
             return ticks;
         }
 
+        public enum StudyAccess { Ready, Learned, Discovery, Prerequisite, Hall, School, Construction, Suspended, Worker }
+
+        public StudyAccess AccessToStudy(Study topic)
+        {
+            if(!HasDiscovery(topic)) return StudyAccess.Discovery;
+            if(!Studies.CanStudy(topic)) return StudyAccess.Prerequisite;
+            if(Learned(topic)) return StudyAccess.Learned;
+            if(!HallReady) return StudyAccess.Hall;
+            int index=SchoolIndex;
+            if(index<0) return StudyAccess.School;
+            if(Sites[index].Suspended) return StudyAccess.Suspended;
+            if(!Sites[index].Complete) return StudyAccess.Construction;
+            return AvailableScholar()<0 ? StudyAccess.Worker : StudyAccess.Ready;
+        }
+
+        int AvailableScholar()
+        {
+            int index=Scholar;
+            return index>=0 ? index : Workers.FindIndex(w=>w.Task==Work.Idle && !w.Adventurer);
+        }
+
         public bool StartStudy(Study topic)
         {
-            if(!HallReady || !CanStudy(topic) || Learned(topic)) return false;
+            if(AccessToStudy(topic)!=StudyAccess.Ready) return false;
             int school=SchoolIndex;
-            if(school<0 || !Sites[school].Complete || Sites[school].Suspended) return false;
-            int index=Scholar;
-            if(index<0) index=Workers.FindIndex(w=>w.Task==Work.Idle && !w.Adventurer);
-            if(index<0) return false;
+            int index=AvailableScholar();
             if(topic!=Topic) QueuedStudy=-1;
             Topic=topic;
             Workers[index].Task=Work.Studying;

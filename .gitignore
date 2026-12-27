@@ -11,6 +11,7 @@
 !Tests/*.csproj
 !Tools/SimulationProperties/SimulationProperties.csproj
 !Tools/VillageLab/VillageLab.csproj
+!Tools/ResearchBalance/ResearchBalance.csproj
 *.sln
 *.user
 bin/
