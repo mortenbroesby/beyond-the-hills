@@ -28,3 +28,9 @@
 - Replaced four summary pages with 11 continuous chapters. Includes personal storage and crafting from #21. Trade and renewable mining are planned. Harbours and the winter journey remain possibilities.
 - On the #20 and #21 integration, `dotnet run --project Tests -c Release` passed 36 simulation groups. In case 410 the merged chest test still set the retired Guidance field. Changed it to `SetLesson(Lesson.Off)` so the Mac player compiles.
 - Unity 6000.3.31f1 `ValleyBuild.Mac` followed by `-valleyProof` at 1280 × 720 and 390 × 844 logged `VALLEY PASS 23.9` twice on the final reader. Frames 2–11 check the chapter jumps, final heading alignment and return paths. Case 379 checks the inspector while fishing. Checked paragraph wrapping and contents in both layouts. The first portrait pass showed the penultimate status above the last chapter, now corrected. See the PR for browser input evidence. Physical phones and owner readability review remain open.
+
+## Settings owns the guide
+- [x] 7. Remove the duplicate and close the gap on the fresh menu. Preserve saved and trial actions.
+- [x] 8. Exercise the Settings route, Back and layouts at three sizes. Update player guidance and the current Web settings check.
+
+Unity 6000.3.31f1 ProofMac dialogs at 390×844, 844×390 and 1280×720 passed the Settings → About & roadmap → Back → Settings → Back → title route. The phone-sized satin-menu scenario covered Regular game, New valley confirmation and Continue. The browser scripts for the current release pass node --check. Their full WebGL runs and a physical phone remain unverified.

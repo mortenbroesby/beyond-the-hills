@@ -6,7 +6,7 @@
 
 Spend a day fishing as Runa or plan a Nordic village. Zoom out as you walk to see how the village uses your deliveries.
 
-**About & roadmap** on the first title screen and in Settings opens [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitRoadmap.png).
+From the main menu or during play, choose **Settings → About & roadmap** to open [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitRoadmap.png).
 
 The game reads that file directly. Use `#` for a status, `##` for a chapter and `###` for a subheading. Each other nonempty line is a paragraph. When a feature lands, describe the playable version and move it out of the future chapters. Check both orientations. Changes ship with the next build.
 

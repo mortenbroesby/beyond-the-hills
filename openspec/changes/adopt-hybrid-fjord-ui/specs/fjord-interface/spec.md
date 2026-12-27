@@ -54,3 +54,14 @@ The player SHALL be able to rotate the camera without floating arrow buttons dur
 #### Scenario: Open Settings from the trail or a room
 - **WHEN** a player activates the brass cog
 - **THEN** the named Settings control opens the appropriate settings with camera actions and a route back
+
+### Requirement: Reusable satin controls in Settings
+Settings SHALL use the opening menu’s midnight and brass finishes while retaining native controls and clear states.
+
+#### Scenario: Settings on the title and in a valley
+- **WHEN** a player opens Settings from the title, a room or the valley
+- **THEN** the panel has a brass frame, secondary actions use midnight plates and the primary return uses a warm plate, with readable captions, close control and version
+
+#### Scenario: Use a setting
+- **WHEN** the player focuses, presses or toggles a control
+- **THEN** visual feedback stays within its control, the switch shows both its state and knob position, and the original behaviour and Back route remain intact
