@@ -15,4 +15,6 @@ Add three original instrumentals to the shuffled village rotation. Retain the ca
 
 Offline score, imported resources, village playlist, player proof and listening notes. No simulation or deployment changes.
 
-The owner requested a more memorable melody in Cloudberry Hill after listening to the first render. Retain the other six tracks.
+The owner requested a more memorable melody in Cloudberry Hill after listening to the first render. This first revision covers only Cloudberry Hill.
+
+The owner also likes the walking feel of Across the Footbridge and wants a clearer theme there. Keep Snowmelt intact.

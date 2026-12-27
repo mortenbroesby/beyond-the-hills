@@ -15,3 +15,9 @@ Cloudberry Hill SHALL have a recurring lead phrase.
 #### Scenario: Listening through the piece
 - **WHEN** the opening phrase returns after the middle section
 - **THEN** the listener hears the same rhythm and pitches in the same leading voice and a closing answer
+
+### Requirement: Footbridge theme
+Across the Footbridge SHALL keep its walking rhythm and give the soloists a shared tune.
+#### Scenario: Soloist handoff
+- **WHEN** the whistle enters and the piano returns
+- **THEN** both restate the opening melody above the plucked accompaniment

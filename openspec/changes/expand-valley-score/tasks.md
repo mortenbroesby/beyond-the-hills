@@ -20,4 +20,6 @@ Ran `python3 Tools/web-inputs.py origin/main` (+1,767,609 source bytes with meta
 
 ## Cloudberry Hill revision
 
-- [ ] 4. Revise and listen to the recurring phrase, check export levels and verify the other pieces remain unchanged.
+- [ ] 4. Revise and listen to the recurring phrase, check export levels and verify the unaffected pieces remain unchanged.
+
+- [ ] 5. Check the piano and whistle handoff in Across the Footbridge and recheck both tracks in the rotation.

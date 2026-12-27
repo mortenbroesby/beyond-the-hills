@@ -13,3 +13,7 @@ Check true peaks, encoded sizes and overlapping playback. Keep browser cold-star
 ## Cloudberry Hill revision
 
 Give the listener a recurring two-bar phrase, a contrasting middle and a clear return. Let one voice lead across the changes in texture. Keep the existing duration, mix target and identity in the playlist.
+
+## Across the Footbridge revision
+
+Retain the six-beat walking accompaniment. Introduce a singable piano theme, hand it to the whistle and bring it back on piano with a different cadence. Preserve the rendering of Snowmelt.
