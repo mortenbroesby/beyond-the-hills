@@ -23,3 +23,4 @@ The study SHALL run Unity Animation Rigging on one existing worker and compare t
 #### Scenario: Original heads on shared rigs
 - **WHEN** a candidate wears village or travel clothes
 - **THEN** no stock face is visible, the original head follows the head joint and the proposal accounts for all human views including Runa, villagers, hosts and guests
+- **AND** three Runa directions can be compared on the same body at close and gameplay scales with lighting and pose held constant

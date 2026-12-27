@@ -25,3 +25,5 @@ Use only the CC0 Standard kits, verify both included licenses, compare the non-l
 ## Whole cast and heads
 
 The owner wants replacement across the human cast including Runa, and rejected the kit faces. Keep the reusable clothed rigs for the study, discard their faces, and attach original heads to the head joint. Use the existing portrait sheets and the editable high-resolution sculpt as starting points. Check shoulders, wrists and head seams and distinguish approval of a visual direction from a production migration. Keep the actual game on its current cast while the look is under review.
+
+Compare three original Runa heads on the same outfit with matched lighting and camera. Vary facial proportions, features, complexion and expression. Keep the existing sculpt export reproducible.

@@ -6,3 +6,4 @@
 - [ ] 6. Author separate colour and height sources, generate a linear normal map and verify placement on the moving model.
 - [ ] 7. Check open model rights and render clothed female and male candidates with interchangeable garments.
 - [ ] 8. Replace stock faces in the comparison, inspect the posed variants and map the full migration surface before review.
+- [ ] 9. Show warm grounded, weathered realistic and soft expressive heads at close and gameplay scale for owner selection.
