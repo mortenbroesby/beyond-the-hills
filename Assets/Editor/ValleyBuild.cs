@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -58,49 +59,71 @@ public static class ValleyBuild
     }
 
     [MenuItem("Valley/Build Mac")]
-    public static void Mac() => Build(BuildTarget.StandaloneOSX, "Builds/Mac/Beyond the Hills.app");
-    [MenuItem("Valley/Build Web")]
-    public static void Web() => Build(BuildTarget.WebGL, "Builds/Web");
+    public static void Mac() => BuildMac("Mac", "Builds/Mac/Beyond the Hills.app");
 
     [MenuItem("Valley/Build Mac proofs")]
-    public static void ProofMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProofMac/Beyond the Hills.app", proof:true);
+    public static void ProofMac() => BuildMac("Mac Proof", "Builds/ProofMac/Beyond the Hills.app");
 
-    public static void ProfileMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProfileMac/Valley.app", true);
-    public static void ProfileWeb() => Build(BuildTarget.WebGL, "Builds/ProfileWeb", true);
+    public static void ProfileMac() => BuildMac("Mac Performance", "Builds/ProfileMac/Valley.app");
 
-    static void Build(BuildTarget target,string path,bool profile=false,bool proof=false)
+    [MenuItem("Valley/Build Web")]
+    public static void Web() => BuildWeb("Builds/Web", false);
+    public static void ProfileWeb() => BuildWeb("Builds/ProfileWeb", true);
+
+    static void PrepareBuild(string path)
     {
         Prepare();
         foreach(var shader in Resources.LoadAll<Shader>(""))
             if(ShaderUtil.ShaderHasError(shader)) throw new Exception("Shader failed: "+shader.name);
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes = new[] { Scene }, locationPathName = path, target = target,
-            options = !profile ? BuildOptions.None : target == BuildTarget.WebGL
-                ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.Development,
-            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } :
-                proof ? new[] { "VALLEY_PROOF" } : Array.Empty<string>()
-        });
+    }
+
+    static void RequireSuccess(BuildReport report)
+    {
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
-        if (target == BuildTarget.WebGL)
+    }
+
+    static void BuildMac(string name, string path)
+    {
+        // A target-only build can inherit the active profile's test symbols.
+        string asset = $"Assets/Settings/Build Profiles/{name}.asset";
+        var profile = AssetDatabase.LoadAssetAtPath<BuildProfile>(asset);
+        if (!profile) throw new FileNotFoundException("Missing Mac build profile", asset);
+        PrepareBuild(path);
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions {
+            buildProfile = profile, locationPathName = path
+        });
+        RequireSuccess(report);
+        Debug.Log("Built " + path + " in " + report.summary.totalTime);
+    }
+
+    static void BuildWeb(string path, bool profile)
+    {
+        if (BuildProfile.GetActiveBuildProfile() && EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
+            throw new InvalidOperationException("Switch to Web before exporting from a Mac profile.");
+        PrepareBuild(path);
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            scenes = new[] { Scene }, locationPathName = path, target = BuildTarget.WebGL,
+            options = profile ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.None,
+            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
+        });
+        RequireSuccess(report);
+        foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
+            File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
+        // Use the sleeping troll from the bottom right command slot.
+        var atlas = new Texture2D(2, 2);
+        if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");
+        var icon = new Texture2D(512, 512, TextureFormat.RGB24, false);
+        var pine = new Color32(23,61,49,255);
+        for (int y=0;y<512;y++)
+        for (int x=0;x<512;x++)
         {
-            foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
-                File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
-            // Use the sleeping troll from the bottom right command slot.
-            var atlas = new Texture2D(2, 2);
-            if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");
-            var icon = new Texture2D(512, 512, TextureFormat.RGB24, false);
-            var pine = new Color32(23,61,49,255);
-            for (int y=0;y<512;y++)
-            for (int x=0;x<512;x++)
-            {
-                var pixel = atlas.GetPixelBilinear(.75f+(x+.5f)/2048f,(y+.5f)/2048f);
-                icon.SetPixel(x,y,Color.Lerp(pine,pixel,pixel.a));
-            }
-            File.WriteAllBytes(Path.Combine(path,"troll.png"),icon.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(icon);
-            UnityEngine.Object.DestroyImmediate(atlas);
+            var pixel = atlas.GetPixelBilinear(.75f+(x+.5f)/2048f,(y+.5f)/2048f);
+            icon.SetPixel(x,y,Color.Lerp(pine,pixel,pixel.a));
         }
+        File.WriteAllBytes(Path.Combine(path,"troll.png"),icon.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(icon);
+        UnityEngine.Object.DestroyImmediate(atlas);
         Debug.Log("Built " + path + " in " + report.summary.totalTime);
     }
 }
