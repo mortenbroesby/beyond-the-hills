@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="warm"><stop stop-color="#f2947b"/><stop offset="1" stop-color="#f7ad8a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#a44a42"/><stop offset=".64" stop-color="#ce7262"/><stop offset="1" stop-color="#e29074"/></linearGradient>
+    <g id="cheek">
+      <ellipse cx="145" cy="297" rx="98" ry="78" fill="url(#warm)"/>
+      <path d="M92 271l1 1m19 17h1m17-26h1m24 13h1m9 23h1m18-27h1m-56 39h1m72-24h1" fill="none" stroke="#af6250" stroke-width="5" stroke-linecap="round" opacity=".62"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="#cead86"/>
+  <use href="#cheek"/><use href="#cheek" transform="translate(512) scale(-1 1)"/>
+  <ellipse cx="256" cy="322" rx="43" ry="56" fill="url(#warm)"/>
+  <path d="M206 375 Q235 373 247 369 L256 372 L265 369 Q281 375 307 373 Q258 412 206 375Z" fill="url(#lip)"/>
+  <path d="M203 372 Q255 391 309 370 Q275 384 256 384 Q226 384 203 372" fill="#733d35" stroke="#733d35" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M241 387q14 4 28 0" fill="none" stroke="#eea68a" stroke-width="3" stroke-linecap="round"/>
+</svg>

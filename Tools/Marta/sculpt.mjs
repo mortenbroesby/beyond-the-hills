@@ -1,6 +1,6 @@
 import * as T from 'three';
 const {sin,cos,PI,pow,abs,sqrt,max,min,exp}=Math, tau=2*PI,V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c),mix=(c,d,t)=>C(c).lerp(C(d),min(1,max(0,t))), gauss=(x,s)=>exp(-((x/s)**2));
-import {name,shape,style,hair,red,cream,trim,denim,skin,smileLift,tilt} from './cast.mjs';
+export function sculpt({name,shape,style,hair,red,cream,trim,denim,skin,smileLift,tilt}, headOnly=false){
 const marta=name==='Marta', [waist,belly,shoulders,cheek,jaw]=shape;
 const blush=0xc55a45,lips=0xad4f40,shadow=0x41201b,leather=0x6a4230,brass=0xc0914a;
 const auburn=marta?0x914625:mix(hair,0xffba70,.12), honey=marta?0xb66232:mix(hair,0xffd18a,.25);
@@ -184,6 +184,7 @@ for(let s of [-1,1]){
  },false)
 }
 }
+if(headOnly) return head;
 parent=scene;
 
 // Torso and ribbed knit
@@ -365,4 +366,5 @@ scene.traverse(o=>{
 })
 scene.traverse(o=>{if(!o.isGroup)return;o.position.set(0,0,0);o.rotation.set(0,0,0)})
 
-export {scene};
+return scene;
+}

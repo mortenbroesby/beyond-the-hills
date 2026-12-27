@@ -6,7 +6,8 @@ if(!process.argv[2]){
     process.exit(0);
 }
 if(name==="Runa") throw Error("Build Runa with npm run build in Tools/Runa");
-const {scene}=await import('./sculpt.mjs');
+const {sculpt}=await import('./sculpt.mjs');
+const scene=sculpt(await import('./cast.mjs'));
 import {shade} from './shade.mjs';
 import {MeshoptSimplifier as simplify} from 'meshoptimizer';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
