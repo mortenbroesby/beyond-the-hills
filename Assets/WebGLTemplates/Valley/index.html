@@ -302,7 +302,7 @@ async function startPlayer(){
    else await Promise.race([
     registration.then(()=>navigator.serviceWorker.controller || new Promise(resolve=>
      navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}))),
-    new Promise(resolve=>setTimeout(resolve,350))
+    new Promise(resolve=>setTimeout(resolve,1200))
    ]);
   }catch{} // Opening must work without persistent storage.
  }

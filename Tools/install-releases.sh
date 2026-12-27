@@ -3,6 +3,7 @@ set -euo pipefail
 root="$HOME/Library/Application Support/Beyond the Hills/Release"
 label=dk.broesby.beyondthehills.publish
 plist="$HOME/Library/LaunchAgents/$label.plist"
+(cd "$(dirname "$0")/WebCache" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
 mkdir -p "$root" "$HOME/Library/LaunchAgents"
 install -m 700 "$(dirname "$0")/unity-batch.sh" "$root/unity-batch.sh"
 install -m 700 "$(dirname "$0")/release-head.sh" "$root/release-head.sh"
