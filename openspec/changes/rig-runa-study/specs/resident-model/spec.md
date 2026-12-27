@@ -1,0 +1,22 @@
+## ADDED Requirements
+
+### Requirement: Revisit Runa's animated study
+
+The character study SHALL preserve the matched front and profile T-pose drawing, facial reference and editable skinned models independently of the player build.
+
+#### Scenario: Inspect the source pose
+
+- **WHEN** an artist opens either study with animations stopped in the bind pose
+- **THEN** the hands extend to opposite sides at shoulder height and the reference images remain available alongside the model
+- **AND** the embedded color and normal maps need no network access
+
+#### Scenario: Review motion
+
+- **WHEN** the artist plays Idle or Walk on either model
+- **THEN** the clip loops back to its starting pose and the feet remain grounded in idle
+- **AND** walking alternates supporting legs with opposing arm swings and movement in the braid and mantle
+
+#### Scenario: Compare mesh cost
+
+- **WHEN** the artist inspects the lightweight model
+- **THEN** it retains the rig and clips under 12,000 stored vertices without changing the shipped Runa

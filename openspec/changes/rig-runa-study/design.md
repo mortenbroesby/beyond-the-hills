@@ -1,0 +1,11 @@
+## Context
+
+The playable model in Tools/Runa is baked for Unity, including sampled work and cloth. This study needs an editable bind pose and a comparison across mesh densities. Its models live in art/runa-study outside Assets.
+
+## Decisions
+
+Keep the two original reference images with self-contained binary glTF files. The bind pose preserves level arms. Use bone animation, weighted joints, opposing limbs and secondary motion in the braid and clothing. Both variants share pose timing. Keep color and tangent-space normal textures embedded. Use the existing Three.js dependency under Tools/Runa for an offline motion check.
+
+## Risks and boundaries
+
+Inspect the side view and moving shoulders because the braid and red mantle overlap. Check the support foot in consecutive samples. The smaller model targets the current 12,000 vertex ceiling before Unity baking. No player replacement, new character identity approval, retargeting of work actions or deployment is included.
